@@ -1,0 +1,23 @@
+import {currentMover,applyHangar,openJumpPoint,enterJump,vortexClosure} from './vorchan-operations.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+const fail=m=>{throw new RangeError(m)};
+const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
+const trial=x=>x.private_state.trial;
+const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
+const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
+const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
+export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context){
+ const {checkVictory,next,startMovement,completeTurn}=context;
+ if(command.type==='jump'&&s.phase==='jump_formation'&&s.operations){
+  if(typeof command.open!=='boolean')fail('Choose whether to open a jump point');
+  if(command.open)openJumpPoint(s,ship,command,die);
+  lock();if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))startMovement(s);
+ }else if(command.type==='vortex'&&s.phase==='vortex_closure'&&s.operations){
+  vortexClosure(s,ship,command.maintain);lock();if(members(s).every(p=>s.locks[p]))next(s,'hangar');
+ }else if(command.type==='hangar'&&s.phase==='hangar'&&s.operations){
+  applyHangar(s,ship,command);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);
+ }else if(command.type==='enter-jump'&&s.phase==='movement'&&s.operations){
+  const unit=currentMover(s);enterJump(s,unit,command.pointId);s.unitLocks[unit.id]=true;checkVictory(s);
+ }else return false;
+ return true;
+}
