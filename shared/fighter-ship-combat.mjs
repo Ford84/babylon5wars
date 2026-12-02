@@ -3,6 +3,7 @@ import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,figh
 import {hullProfile} from './vorchar.mjs';
 import {targetFireControlIndex,bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
 import {standardFighterArc} from './fighter-targeting.mjs';
+import {interceptModifiers} from './weapon-interception.mjs';
 import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 
@@ -19,6 +20,15 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const fireControl=fighterWeaponFireControl(weapon,targetFireControlIndex(hull.class));
  const rangePenalty=weapon.rangePenaltyPerHex*range;
  return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,fireControl,rangePenalty,ew,interceptionPenalty,chanceToHit:direction?hull.defence[direction]+fireControl+rangePenalty+ew.total-interceptionPenalty:null};
+}
+export function fighterShipAttackDeclarations(flight,ship,options){
+ const preview=fighterShipPreview(flight,ship,options);
+ if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
+ return fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:preview.weapon.guns},(_,i)=>({id:JSON.stringify(['fighter',flight.id,options.turn,slot,i+1]),source:flight,target:ship,slot,gun:i+1,direction:preview.direction,interceptable:preview.weapon.interceptable===true})));
+}
+export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
+ const attacks=fighterShipAttackDeclarations(flight,ship,options);
+ return interceptModifiers({declarations,defences,ships,fighterAttacks:[...otherFighterAttacks,...attacks]});
 }
 // Each active fighter rolls separately against a ship. Keep rolls immutable for replay.
 export function prepareFighterShipAttack(flight,ship,options,die){
