@@ -1,5 +1,5 @@
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack,resolveFighterVolleys} from './centauri-combat-data.mjs';
-import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage} from './fighter-weapons.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 const fail=m=>{throw new RangeError(m);};
 export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
  const snapshot=structuredClone(flights),seen=new Set(),attacks=[];
@@ -11,12 +11,12 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const ew=fighterEWModifiers({attacker:a,target:b,range:g.range});
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
-  if(weapon.weaponClass==='ionic')fail('Ionic combat not enabled');
-  const chance=target.defence[g.direction]+weapon.rangePenaltyPerHex*g.range+ew.total;
+  const fireControl=fighterWeaponFireControl(weapon,2);
+  const chance=target.defence[g.direction]+weapon.rangePenaltyPerHex*g.range+ew.total+fireControl;
   const result=resolveFlightAttack(a,chance,die(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,die)));
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
-  attacks.push({attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,result,volleys});
+  attacks.push({attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
  }
  return normaliseFighterExchange({flights:snapshot,attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
