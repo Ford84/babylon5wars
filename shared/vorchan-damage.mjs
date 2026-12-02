@@ -1,3 +1,4 @@
+import {weaponTypeForRecord,weaponType} from './weapon-types.mjs';
 import {weaponBehaviour} from './weapon-catalog.mjs';
 import {hullProfile,hullSystems} from './vorchar.mjs';
 // B5W 2E Compendium, Damage Resolution: standard Vorchan volleys.
@@ -52,7 +53,7 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  const {count,sides,bonus,perHex}=option.damageDice;
  const piercingLoss=mode==='Piercing'&&['medium','light_combat'].includes(targetClass)?2:0;damageLoss+=piercingLoss;
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
- return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:behaviour.armourMode==='ignore',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:mode==='Raking'?(behaviour.rakingVolleySize??10):null,piercing:mode==='Piercing'};
+ return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:mode==='Raking'?(behaviour.rakingVolleySize??10):null,piercing:mode==='Piercing'};
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[]}={}){
  const s=systems.get(id);
@@ -65,8 +66,8 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  const penetrated=Math.max(0,damage-armour),marked=Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
  if(marked&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,damageIn:damage,marked,damageOut:matter||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
- return matter||noOverkill?0:Math.max(0,penetrated-marked);
+ trace.push({systemId:id,armour,damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
+ return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
 export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null}){
  if(!state||!int(damage)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
