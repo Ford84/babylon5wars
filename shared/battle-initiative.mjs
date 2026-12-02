@@ -1,0 +1,21 @@
+import {activeSmallCraft} from './vorchan-operations.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+const trial=x=>x.private_state.trial;
+const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
+const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
+const fail=m=>{throw new RangeError(m)};
+export function initiativeOrder(s,die){
+ const units=s.operations?[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).map(x=>({...x,private_state:{trial:{initiative:x.initiative}}}))]:s.ships.filter(x=>live(x,s.turn));
+ const ordered=units.sort((a,b)=>trial(a).initiative.total-trial(b).initiative.total);
+ if(!s.operations&&ordered.length===2&&trial(ordered[0]).initiative.total===trial(ordered[1]).initiative.total){
+  const rolls=[];let a,b;do{a=die(20);b=die(20);rolls.push([a,b]);if(rolls.length>200)fail('Initiative roll-off could not resolve');}while(a===b);
+  record(s,'initiative_rolloff',{ships:ordered.map(x=>x.id),rolls});if(a>b)ordered.reverse();
+ }
+ if(s.operations){
+  // Resolve every opposing tie using the printed bonus, then server roll-offs.
+  ordered.sort((a,b)=>trial(a).initiative.total-trial(b).initiative.total||trial(a).initiative.printedBonus-trial(b).initiative.printedBonus);
+  for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++)if(ordered[i].owner_id!==ordered[j].owner_id&&trial(ordered[i]).initiative.total===trial(ordered[j]).initiative.total&&trial(ordered[i]).initiative.printedBonus===trial(ordered[j]).initiative.printedBonus){let a,b,n=0;do{a=die(20);b=die(20);if(++n>200)fail('Initiative roll-off could not resolve');}while(a===b);record(s,'initiative_rolloff',{ships:[ordered[i].id,ordered[j].id],rolls:[[a,b]]});if(a>b)[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+  s.unitMoveOrder=ordered.map(x=>x.id);s.unitLocks={};
+ }
+ s.moveOrder=ordered.map(x=>x.owner_id);record(s,'initiative_order',{shipIds:ordered.map(x=>x.id)});
+}
