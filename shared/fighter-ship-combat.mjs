@@ -2,13 +2,13 @@ import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAt
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {targetFireControlIndex,bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
-import {standardFighterArc} from './fighter-targeting.mjs';
+import {standardFighterArc,fighterAttackModifiers} from './fighter-targeting.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 
 // Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
-export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0}){
+export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0,targetJammer=false}){
  const hull=hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId);
  if(!hull)throw new RangeError('Unverified ship profile');
  if(!Number.isInteger(interceptionPenalty)||interceptionPenalty<0)throw new RangeError('Invalid interception penalty');
@@ -16,10 +16,8 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const range=hexDistance(flight,ship),bearing=bearingDegrees(flight,ship,{sameHexPrevious}),incoming=facingDirections(flight,ship,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const allowed=flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&standardFighterArc(flight,ship,bearing)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
- const ew=fighterEWModifiers({attacker:flight,target:ship,range});
- const fireControl=fighterWeaponFireControl(weapon,targetFireControlIndex(hull.class));
- const rangePenalty=weapon.rangePenaltyPerHex*range;
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,fireControl,rangePenalty,ew,interceptionPenalty,chanceToHit:direction?hull.defence[direction]+fireControl+rangePenalty+ew.total-interceptionPenalty:null};
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?hull.defence[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer});
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
