@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gzipSync} from 'node:zlib';
+import {assetManifest,validateAssetBytes} from '../scripts/audit-assets.mjs';
+test('manifest includes required schematics and optional known missing models',()=>{
+ const m=assetManifest();
+ assert.equal(new Set(m.map(x=>x.url)).size,m.length);
+ assert.ok(m.find(x=>x.url==='/images/primus-v3-schematic.svg').required);
+ assert.equal(m.find(x=>x.url==='/models/fighters/centauri-sentri-rc3.stl').required,false);
+ assert.equal(m.find(x=>x.url==='/models/vorchan.glb').required,false);
+});
+test('asset headers and compressed payloads are checked',()=>{
+ const glb=Buffer.alloc(24);glb.write('glTF');glb.writeUInt32LE(2,4);glb.writeUInt32LE(24,8);
+ validateAssetBytes(glb,'glb');validateAssetBytes(gzipSync(glb),'glb-gzip');
+ validateAssetBytes(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),'svg');
+ const stl=Buffer.alloc(134);stl.writeUInt32LE(1,80);validateAssetBytes(stl,'stl');
+ for(const format of ['svg','stl','glb','glb-gzip'])assert.throws(()=>validateAssetBytes(Buffer.from('invalid'),format));
+});
