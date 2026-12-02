@@ -36,12 +36,19 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
  const {weapon}=preview;
  if(weapon.damageMode&&weapon.damageMode!=='standard')throw new RangeError('Unsupported fighter damage mode');
+ const attacks=fighterShipAttackDeclarations(flight,ship,options);
+ const intercepts=options.intercepts||{};
+ if(weapon.guns!==1&&attacks.some(a=>intercepts[a.id]?.total))throw new RangeError('Linked gun interception requires verified allocation rules');
  const shots=[];
  for(const slot of fighterFlightStatus(flight).activeSlots){
   const roll=die(20);if(!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('Invalid hit roll');
-  const hit=roll<=preview.chanceToHit;
+  const attack=attacks.find(a=>a.slot===slot&&a.gun===1);
+  const intercept=intercepts[attack.id]??{total:0,contributions:[]};
+  if(!Number.isInteger(intercept.total)||intercept.total>0||(!attack.interceptable&&intercept.total!==0))throw new RangeError('Invalid individual interception modifier');
+  const targetNumber=preview.chanceToHit+intercept.total;
+  const hit=roll<=targetNumber;
   const volleys=hit?Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll:die(20),primaryRoll:die(20)})):[];
-  shots.push({slot,roll,hit,volleys});
+  shots.push({attackId:attack.id,slot,roll,hit,targetNumber,intercept:structuredClone(intercept),volleys});
  }
  return {preview,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }
