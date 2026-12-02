@@ -10,7 +10,7 @@ import {VORCHAR} from './vorchar.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 const attackId=s=>[s.shipId,s.mountId,s.gun].join(':');
 const mounts=new Map([...LIB.weaponMounts,...VORCHAR.weaponMounts,...MOGRATH.weaponMounts,...MOGRATTI.weaponMounts,...PRIMUS.weaponMounts].map(m=>[m.id,m]));
-export function interceptModifiers({declarations,defences,fighterAttacks=[],ships=[]}){
+export function interceptModifiers({declarations,defences,fighterAttacks=[],ships=[],fighterModifiers={}}){
  if(!Array.isArray(declarations)||!Array.isArray(defences))throw new RangeError('Committed fire and defence required');
  const attacks=new Map(),reserves=new Map(),used=new Set(),byAttack=new Map();
  for(const d of declarations)for(const shot of d.fire.shots){
@@ -45,5 +45,6 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i+(g.flightReduction??0));total+=modifier;return {...g,modifier}});
   out[id]={total,contributions};
  }
+ for(const [id,m] of Object.entries(fighterModifiers)){if(!attacks.has(id)||!Number.isInteger(m.total)||m.total>0)throw new RangeError('Invalid fighter interception modifier');const previous=out[id]??{total:0,contributions:[]};out[id]={total:previous.total+m.total,contributions:[...previous.contributions,...m.contributions]};}
  return out;
 }
