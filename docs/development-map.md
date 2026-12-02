@@ -33,3 +33,6 @@ scripts/import-ship.mjs validates bundles and writes shared/imported-ships.mjs, 
 Scenario reproduction: scripts/battle-scenarios.mjs, scripts/run-scenario.mjs, tests/battle-scenarios.test.mjs. See testing-guide.md.
 
 For weapon development, read [Weapon rules reference](weapon-rules-reference.md) first: source-referenced categories, firing modes, special behaviours, implementation coverage and proposed regression cases. Reopen individual source entries before implementing exceptions.
+
+## Stage 18 — initial weapon-type registry
+shared/weapon-types.mjs recognises ten categories, rejects unknown types and refuses executable armour defaults for unsupported categories. weapon-catalog.mjs now derives existing armourMode metadata from the registry without changing card shape or statistics. Legacy fighter cards are mapped explicitly. Overkill and interception metadata are descriptive until their consumers are migrated; ionic support remains partial. tests/weapon-types.test.mjs adds four compatibility/validation tests. CI and deployment verification pending. No unsupported mechanics enabled; further rule implementation requires reopening the original Compendium.
