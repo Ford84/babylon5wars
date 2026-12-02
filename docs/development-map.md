@@ -29,3 +29,5 @@ Unprefixed filenames in the shared column are under shared/. Historical ship/rac
 
 ## Ship import
 scripts/import-ship.mjs validates bundles and writes shared/imported-ships.mjs, consumed by hull-registry and ship-catalog. New records are disabled pending review. See ship-import-guide.md.
+
+Scenario reproduction: scripts/battle-scenarios.mjs, scripts/run-scenario.mjs, tests/battle-scenarios.test.mjs. See testing-guide.md.
