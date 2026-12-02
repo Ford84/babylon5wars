@@ -17,3 +17,12 @@ npm test; npm run build. GitHub Actions regression workflow exists; inspect actu
 User reports manual testing of deployed changes succeeds. Exact deployed commit and automated regression results remain unverified.
 ## Efficiency programme
 Preserve behaviour; extract phase handlers incrementally with tests, then standardise ship and asset records. Benchmark comparable tasks using file reads, bytes, tool calls and elapsed time; Work quota telemetry is not available here.
+
+## Battle controller extraction
+- battle-phase-data.mjs: phase metadata; battle-view.mjs: player-visible state; battle-initialisation.mjs: setup.
+- battle-initiative.mjs: initiative ordering; battle-movement-phase.mjs: movement setup.
+- battle-ew-phase.mjs: EW phase completion; battle-combat-phase.mjs: ship combat resolution.
+- battle-passive.mjs: passive opponent; battle-automatic-phases.mjs: automatic progression.
+- battle-command-dispatch.mjs: common validation, fighter commands, initiative rolls and small craft movement.
+- battle-command-power.mjs, battle-command-ew.mjs, battle-command-operations.mjs, battle-command-movement.mjs, battle-command-combat.mjs: dedicated ship command handlers.
+- automated-battle.mjs retains public API and phase callbacks. Controller reduced from 55,135 to 12,230 characters before import cleanup. Regression and deployment verification pending.
