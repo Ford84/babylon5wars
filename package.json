@@ -8,7 +8,9 @@
     "test": "node --test tests/*.test.mjs",
     "deploy": "npm run build && wrangler deploy",
     "db:local": "wrangler d1 migrations apply b5w-private --local",
-    "db:remote": "wrangler d1 migrations apply b5w-private --remote"
+    "db:remote": "wrangler d1 migrations apply b5w-private --remote",
+    "audit:assets": "node scripts/audit-assets.mjs",
+    "audit:assets:strict": "node scripts/audit-assets.mjs --strict"
   },
   "dependencies": {
     "react": "^19.0.0",
