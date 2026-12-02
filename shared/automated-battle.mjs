@@ -1,3 +1,5 @@
+import {finishEWPhase} from './battle-ew-phase.mjs';
+import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
 import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 import {initiativeOrder} from './battle-initiative.mjs';
 import {initialiseBattle} from './battle-initialisation.mjs';
@@ -91,13 +93,7 @@ function endTurn(s,die){
  for(const ship of s.ships){const resolved=finishShipTurn(trial(ship),s.turn,die);ship.private_state.trial=resolved.trial;record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s);
 }
-function finishEW(s,die){
- record(s,'ew_allocations_revealed',{allocations:s.ships.map(x=>({shipId:x.id,ownerId:x.owner_id,shipLabel:x.label,...trial(x).ewAllocation}))});
- const units=attackShips(s);s.ewSnapshot=ewPositionSnapshot(units);
- const {queue,journal}=disruptionQueue(units,die);s.elintDisruptions=queue;
- for(const result of journal)record(s,'elint_disruption_tiebreak',result);
- if(queue.length)next(s,'ew_disruption');else beginJump(s);
-}
+function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s){if(!s.operations){startMovement(s);return;}next(s,'jump_formation');}
 function postTurn(s){
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>x.carrierId===ship.id&&x.status==='aboard')){x.status='destroyed';x.damage=10;record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
@@ -113,55 +109,8 @@ function completeTurn(s){
  s.turn++;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
-function combat(s,die){
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
- resolveTier(s,die);
-}
-function resolveTier(s,die){
- if(!members(s).every(p=>s.locks[p]))return;
- const ships=attackShips(s);
- if(!s.combatStarted){
-  s.combatStarted=true;s.fireSnapshot=ships;
-  s.dice=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(shot=>({attackId:attackId(shot),playerId:d.playerId,roll:die(20),damageDice:[]})));
- }else if(s.damageRolled===undefined){s.damageRolled=true;} // Preserve dice in older pending battles.
- const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));
- const fire=resolveVorchanShipFire({turn:s.turn,ships:s.fireSnapshot,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,declarations:s.declarations,defences:s.defences,rolls:s.dice,blockingHexes:[],terrainVerified:true,defenderChoices:directions});
- if(!fire.complete)fail('Attack validation failed: '+fire.results.flatMap(x=>x.blockers).join('; '));
- if(!s.damageRolled){
-  for(const attack of fire.results){
-   const dice=s.dice.find(r=>r.attackId===attack.id);dice.hit=attack.hit;
-   if(!attack.hit)continue;
-   dice.locationRoll=die(20);dice.primaryRoll=die(20);
-   const hull=hullProfile(ships.find(x=>x.id===attack.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===attack.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   const option=weapon.id==='plasma-accelerator'?weapon.firingOptions.find(o=>o.turns===(attack.chargeTurns||1)):weapon.firingOptions[0];
-   dice.damageDice=Array.from({length:option.damageDice.count},()=>die(option.damageDice.sides));
-  }
-  s.damageRolled=true;record(s,'combat_dice',{rolls:s.dice});
-  record(s,'weapons_fired',{attacks:fire.results.map(attack=>{
-   const source=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId),dice=s.dice.find(r=>r.attackId===attack.id);
-   const range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
-   const damage=attack.hit?rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,damageLoss:trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0}):null;
-   return {...attack,from:{q:source.q,r:source.r},to:{q:target.q,r:target.r},effect:['plasma_forward','plasma_stream'].includes(attack.mountId)?'plasma':'pulse',damageDice:dice.damageDice,damageResult:damage,damage:damage?.damage??null};
-  })});
- }
- const choices=structuredClone(s.choices);
- for(const attack of fire.results){
-  const shooter=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId);
-  const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious[target.id]});
-  choices[attack.id]={...choices[attack.id],incoming:direction.requiresChoice?directions[shooter.id+':'+target.id]:direction.direction};
- }
- const adjudication=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='shuttle'?{shuttleDamage:x.damage,shipDestroyed:x.damage>=10}:trial(x).condition.damage]))});
- if(s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){x.damage=d.shuttleDamage||0;if(d.shipDestroyed)x.status='destroyed';}}
- s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
- if(!adjudication.complete)return;
- for(const ship of s.ships){
-  const t=trial(ship);t.condition.damage=adjudication.states[ship.id];
-  const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
-  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
-  ship.private_state.trial=projectTrial(t,s.turn);
- }
- record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results});endTurn(s,die);
-}
+function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
+function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
  if(activeFighterFlights(s).length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
