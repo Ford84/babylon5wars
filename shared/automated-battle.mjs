@@ -27,13 +27,9 @@ import {newStagedMovement} from './staged-movement.mjs';
 import {orientationAtMovementStart,normaliseHaltedPivot} from './orientation-stage.mjs';
 import {extraEWCost} from './preturn.mjs';
 import {newCondition,effectiveCondition,projectTrial,systemPowerForHull,rollDie,finishShipTurn,finishCriticalUpkeep} from './ship-condition.mjs';
-export const PLAY_PHASES=Object.freeze([
- {id:'power',label:'Ship Power',group:'initial'}, {id:'initiative',label:'Initiative',group:'initial'},
- {id:'ew_commit',label:'Electronic Warfare',group:'initial'}, {id:'ew_disruption',label:'ELINT Disruption',group:'initial'}, {id:'jump_formation',label:'Jump Point Formation',group:'initial'}, {id:'movement',label:'Unit Movement',group:'movement'},
- {id:'combat_pivot',label:'Combat Pivots',group:'combat'}, {id:'close_combat_ew',label:'Close Combat EW',group:'combat'}, {id:'fighter_orders',label:'Fighter Weapon Orders',group:'combat'}, {id:'fighter_aspect',label:'Fighter Defence Aspect',group:'combat'}, {id:'fighter_damage',label:'Fighter Damage',group:'combat'}, {id:'fire_commit',label:'Weapon Orders',group:'combat'}, {id:'fire_resolution',label:'Defence And Damage',group:'combat'}, {id:'critical_resolution',label:'Critical Checks',group:'end'}, {id:'vortex_closure',label:'Jump Point Closure',group:'end'}, {id:'hangar',label:'Hangar Operations',group:'end'}
-]);
-export const RULES_REVISION=1;
-export const SCENARIO_RULES={id:'vorchan-clear-space-duel',label:'Centauri Fleet Battle',terrain:'Clear Space',weaponCritical13:'No additional effect (the supplied printed chart omits 13).',scope:'Ship weapons, EW, movement, damage and criticals. Jump points and unarmed shuttles are tracked. Ramming and boarding are not enabled in this scenario.'};
+import {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
+import {buildBattleView} from './battle-view.mjs';
+export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -511,13 +507,4 @@ export function executeBattle(state,playerId,command,die=rollDie){
  if(playerId===state.passivePlayerId)fail('The passive opponent is controlled by the server');
  return completePassiveActions(executeCommand(state,playerId,command,die),die);
 }
-export function battleView(s,playerId){
- const required=requiredActors(s),enemyEWRevealed=['ew_disruption','jump_formation','movement','fire_commit','fire_resolution','critical_resolution','vortex_closure','hangar'].includes(s.phase)||s.status==='finished';
- const ships=s.ships.map(ship=>{
-  const t=trial(ship),c=effectiveCondition(t,s.turn),own=ship.owner_id===playerId;
-  return {...ship,private_state:own?ship.private_state:undefined,public_state:{...ship.public_state,travelFacing:ship.speed===0?null:movementHeading({facing:ship.facing,motionFacing:t.movement?.state?.motionFacing,speed:ship.speed}),rolled:!!t.movement?.state?.rolled,condition:{...c,weapons:undefined},damage:s.resolution?.states?.[ship.id]||t.condition.damage,ew:enemyEWRevealed?t.ewAllocation:undefined,deactivated:t.powerAllocation?.turn===s.turn?t.powerAllocation.deactivated:[],shipDataRevision:t.shipDataRevision,jumpCheck:t.jump?.lastCheck},sameHexPrevious:s.approaches[ship.id]||{}};
- });
- const shuttles=(s.shuttles||[]).map(x=>{const d=s.resolution?.states?.[x.id];return shuttleView(d?{...x,damage:d.shuttleDamage||0,status:d.shipDestroyed?'destroyed':x.status}:x);});
- const mover=currentMover(s);
- return {ships,closeCombatOptions:s.phase==='close_combat_ew'?ccewEligible(s).filter(x=>x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>({shipId:x.id,label:x.label,reserved:effectiveCCEWReserve(x,s.elintDisruptions),targets:closeCombatTargets(x,ccewUnits(s)).map(f=>({id:f.id,label:f.label}))})):[],fighterAspect:s.phase==='fighter_aspect'?s.fighterAspects.find(x=>!x.direction):null,fighterOrders:s.phase==='fighter_orders'?fighterOrdersView(activeFighterFlights(s),s.fighterOrders,playerId):null,fighterDamage:s.phase==='fighter_damage'?fighterExchangePrompt(s.fighterExchange):null,carrierEscape:s.carrierEscape||null,elintContext:enemyEWRevealed?{initial:s.ewSnapshot||[],disruptions:s.elintDisruptions||[]}:null,elintDisruption:s.phase==='ew_disruption'?s.elintDisruptions.find(x=>x.removed===null):null,unitPhaseLocks:s.unitPhaseLocks||{},operations:!!s.operations,shuttles,fighterFlights:(s.fighterFlights||[]).filter(x=>x.status==='deployed'||x.owner_id===playerId),jumpPoints:(s.jumpPoints||[]).filter(p=>p.status!=='closed'),movingUnitId:mover?.id,entryPoints:mover?entryOptions(s,mover):[],jumpStatus:Object.fromEntries(s.ships.map(x=>[x.id,jumpAvailability(s,x)])),hangars:s.operations?Object.fromEntries(s.ships.filter(x=>x.owner_id===playerId).map(x=>[x.id,hangarOptions(s,x)])):{},criticalResolution:criticalView(s),resolution:guidedCombatView(s),phase:PLAY_PHASES.find(p=>p.id===s.phase),phases:PLAY_PHASES,scenario:s.scenario,needsAction:required.includes(playerId),required,locked:!!s.locks[playerId],declarations:s.phase==='fire_commit'?s.declarations.filter(d=>d.playerId===playerId):['fire_resolution'].includes(s.phase)?s.declarations:[],defences:s.phase==='fire_resolution'?s.defences.filter(d=>s.combatStarted||d.playerId===playerId):[],pending:s.pending||[],dice:s.combatStarted?s.dice:[],attacks:s.attacks||[],winner:s.winner};
-}
+export function battleView(s,playerId){return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
