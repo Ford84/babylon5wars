@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareWeapon} from '../shared/weapon-validation.mjs';
+import {WEAPON_CATALOG,STAGED_WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+const fixture=()=>({id:'test-plasma',name:'Test Plasma',class:'Plasma',modes:['Raking (5)'],powerRequired:3,maximumRange:null,rangePenaltyPerHex:-1,rangeHexesPerStep:1,fireControl:[2,1,-2],intercept:null,armingTurns:2,firingOptions:[{turns:2,shots:1,damageDice:{count:2,sides:10,bonus:3,perHex:-1}}],behaviours:[],source:{publication:'Synthetic test fixture',reference:'Not official'}});
+test('valid weapon derives type and mode metadata without modifying input',()=>{
+ const w=fixture(),before=structuredClone(w),r=prepareWeapon(w,WEAPON_CATALOG);
+ assert.deepEqual(w,before);assert.deepEqual(r.behaviour,{armourMode:'half',rakingVolleySize:5});assert.equal(r.verification.readyForCombat,false);
+});
+test('duplicate and unsupported rules rejected',()=>{
+ for(const patch of [{id:'twin-array'},{class:'Antimatter'},{modes:['Pulse']},{behaviours:['overheat']},{behaviours:['variable-charge']}])assert.throws(()=>prepareWeapon({...fixture(),...patch},WEAPON_CATALOG));
+});
+test('malformed statistics and missing provenance rejected',()=>{
+ for(const patch of [{powerRequired:-1},{fireControl:[1,2]},{intercept:1},{source:null},{maximumRange:0},{firingOptions:[]},{modes:['Raking (0)']},{behaviour:{armourMode:'ignore'}}])assert.throws(()=>prepareWeapon({...fixture(),...patch}));
+});
+test('staged weapons are not executable',()=>{
+ for(const id of Object.keys(STAGED_WEAPON_CATALOG))assert.equal(Object.hasOwn(WEAPON_CATALOG,id),false);
+});
