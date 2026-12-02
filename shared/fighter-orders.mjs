@@ -7,7 +7,6 @@ export function commitFighterOrders(flights,commitments,playerId,orders,geometry
   const a=own.find(f=>f.id===o.attackerId),b=active.find(f=>f.id===o.targetId&&f.owner_id!==playerId);
   if(!a||!b||seen.has(a.id)||!geometry(a,b).allowed)throw new RangeError('Illegal fighter attack');
   const weapon=selectFighterWeapon(fighterFlightData(a.flightType),a,turn,o.weaponId??'primary');
-  if(weapon.weaponClass==='ionic')throw new RangeError('Ionic combat not enabled');
   seen.add(a.id);return {attackerId:a.id,targetId:b.id,...(o.weaponId!==undefined?{weaponId:weapon.id}:{})};
  });
  return {...commitments,[playerId]:validated};
