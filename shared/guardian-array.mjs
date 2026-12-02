@@ -1,3 +1,4 @@
+import {weaponBehaviour} from './weapon-catalog.mjs';
 import {hullWeapon} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
 import {facingDirections,checkMountArc} from './weapon-targeting.mjs';
@@ -33,7 +34,8 @@ export function guardianCanProtect({defender,source,target,mount,direction=null}
 
  if(!checkMountArc({shooter:defender,target:source,arc:mount.arc}).allowed)return false;
  if(defender.id===target.id)return true;
- if(hullWeapon(defender.public_state?.libraryId,mount.id)?.id!=='guardian-array')return false;
+ const weapon=hullWeapon(defender.public_state?.libraryId,mount.id);
+ if(!weapon||weaponBehaviour(weapon.id).guardianInterception!==true)return false;
  const shot=facingDirections(source,target),guard=facingDirections(defender,target);
  const aspects=x=>x.requiresChoice?x.choices||[]:[x.direction];
  if(!aspects(guard).some(x=>(direction?[direction]:aspects(shot)).includes(x)))return false;
