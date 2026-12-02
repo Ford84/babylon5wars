@@ -1,0 +1,21 @@
+import {PLAY_PHASES} from './battle-phase-data.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {movementHeading} from './movement-rules.mjs';
+import {shuttleView,currentMover,entryOptions,jumpAvailability,hangarOptions,activeFighterFlights} from './vorchan-operations.mjs';
+import {effectiveCCEWReserve} from './elint.mjs';
+import {closeCombatTargets} from './close-combat-ew.mjs';
+import {fighterOrdersView} from './fighter-orders.mjs';
+import {fighterExchangePrompt} from './fighter-combat.mjs';
+import {criticalView} from './guided-criticals.mjs';
+import {guidedCombatView} from './guided-combat.mjs';
+const trial=x=>x.private_state.trial;
+export function buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits}){
+ const required=requiredActors(s),enemyEWRevealed=['ew_disruption','jump_formation','movement','fire_commit','fire_resolution','critical_resolution','vortex_closure','hangar'].includes(s.phase)||s.status==='finished';
+ const ships=s.ships.map(ship=>{
+  const t=trial(ship),c=effectiveCondition(t,s.turn),own=ship.owner_id===playerId;
+  return {...ship,private_state:own?ship.private_state:undefined,public_state:{...ship.public_state,travelFacing:ship.speed===0?null:movementHeading({facing:ship.facing,motionFacing:t.movement?.state?.motionFacing,speed:ship.speed}),rolled:!!t.movement?.state?.rolled,condition:{...c,weapons:undefined},damage:s.resolution?.states?.[ship.id]||t.condition.damage,ew:enemyEWRevealed?t.ewAllocation:undefined,deactivated:t.powerAllocation?.turn===s.turn?t.powerAllocation.deactivated:[],shipDataRevision:t.shipDataRevision,jumpCheck:t.jump?.lastCheck},sameHexPrevious:s.approaches[ship.id]||{}};
+ });
+ const shuttles=(s.shuttles||[]).map(x=>{const d=s.resolution?.states?.[x.id];return shuttleView(d?{...x,damage:d.shuttleDamage||0,status:d.shipDestroyed?'destroyed':x.status}:x);});
+ const mover=currentMover(s);
+ return {ships,closeCombatOptions:s.phase==='close_combat_ew'?ccewEligible(s).filter(x=>x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>({shipId:x.id,label:x.label,reserved:effectiveCCEWReserve(x,s.elintDisruptions),targets:closeCombatTargets(x,ccewUnits(s)).map(f=>({id:f.id,label:f.label}))})):[],fighterAspect:s.phase==='fighter_aspect'?s.fighterAspects.find(x=>!x.direction):null,fighterOrders:s.phase==='fighter_orders'?fighterOrdersView(activeFighterFlights(s),s.fighterOrders,playerId):null,fighterDamage:s.phase==='fighter_damage'?fighterExchangePrompt(s.fighterExchange):null,carrierEscape:s.carrierEscape||null,elintContext:enemyEWRevealed?{initial:s.ewSnapshot||[],disruptions:s.elintDisruptions||[]}:null,elintDisruption:s.phase==='ew_disruption'?s.elintDisruptions.find(x=>x.removed===null):null,unitPhaseLocks:s.unitPhaseLocks||{},operations:!!s.operations,shuttles,fighterFlights:(s.fighterFlights||[]).filter(x=>x.status==='deployed'||x.owner_id===playerId),jumpPoints:(s.jumpPoints||[]).filter(p=>p.status!=='closed'),movingUnitId:mover?.id,entryPoints:mover?entryOptions(s,mover):[],jumpStatus:Object.fromEntries(s.ships.map(x=>[x.id,jumpAvailability(s,x)])),hangars:s.operations?Object.fromEntries(s.ships.filter(x=>x.owner_id===playerId).map(x=>[x.id,hangarOptions(s,x)])):{},criticalResolution:criticalView(s),resolution:guidedCombatView(s),phase:PLAY_PHASES.find(p=>p.id===s.phase),phases:PLAY_PHASES,scenario:s.scenario,needsAction:required.includes(playerId),required,locked:!!s.locks[playerId],declarations:s.phase==='fire_commit'?s.declarations.filter(d=>d.playerId===playerId):['fire_resolution'].includes(s.phase)?s.declarations:[],defences:s.phase==='fire_resolution'?s.defences.filter(d=>s.combatStarted||d.playerId===playerId):[],pending:s.pending||[],dice:s.combatStarted?s.dice:[],attacks:s.attacks||[],winner:s.winner};
+}
