@@ -10,7 +10,8 @@ const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.declarations.some(d=>d.fire.shots.some(x=>activeFighterFlights(s).some(f=>f.id===x.targetId)))&&!s.defences.some(d=>Object.keys(d.fighterModifiers||{}).length||(d.fighterAttacks||[]).length)&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if(!members(s).every(p=>s.locks[p]))return;
+ if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
@@ -55,7 +56,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!adjudication.complete)return;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,d);const update=s.defences.flatMap(x=>x.fighterUpdates||[]).find(x=>x.id===f.id);if(update){f.lastWeaponTurn=update.lastWeaponTurn;f.weaponHistory=update.weaponHistory;}}
  for(const ship of s.ships){
-  const t=trial(ship);t.condition.damage=adjudication.states[ship.id];
+  const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
   for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
   ship.private_state.trial=projectTrial(t,s.turn);
