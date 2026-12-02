@@ -1,0 +1,32 @@
+// Common structural validation; source-specific audits remain authoritative.
+export function validateShipRecord(ship){
+ const issues=[],warnings=[],bad=(path,message)=>issues.push({path,message}),warn=(path,message)=>warnings.push({path,message});
+ const integer=(v,min=0)=>Number.isInteger(v)&&v>=min;
+ const array=(v)=>Array.isArray(v)?v:[];
+ const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
+ if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
+ for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
+ for(const k of ['combatPoints','sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
+ if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
+ for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
+ for(const k of ['turnCost','turnDelay'])if(!Array.isArray(ship[k])||ship[k].length!==12||ship[k].some(v=>!integer(v)))bad(k,'Expected twelve nonnegative speed entries');
+ const systems=array(ship.scs?.systems),weapons=array(ship.weapons),mounts=array(ship.weaponMounts);
+ if(!systems.length)bad('scs.systems','Missing systems');
+ unique(systems,'scs.systems');const weaponIds=unique(weapons,'weapons');unique(mounts,'weaponMounts');
+ const boxes=new Set(),numbers=new Set();let total=0;
+ for(const s of systems){
+  const p='scs.systems.'+s.id;
+  if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
+  if(!integer(s.boxes,1)||array(s.damageBoxes).length!==s.boxes||array(s.rows).some(v=>!integer(v,1))||array(s.rows).reduce((a,b)=>a+b,0)!==s.boxes)bad(p,'Damage track count mismatch');
+  if(s.verified!==true)bad(p,'System not verified');
+  for(const b of array(s.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[2]<=r[0]||r[3]<=r[1])bad(p,'Invalid damage rectangle');else{const key=r.join(',');if(boxes.has(key))bad(p,'Duplicate damage rectangle');boxes.add(key);}total++;}
+ }
+ if(ship.damageDiagram?.totalBoxes!==total)bad('damageDiagram.totalBoxes','Whole-sheet count mismatch');
+ for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length)bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
+ for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360)bad(p,'Invalid or unverified arc');}
+ for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
+ for(const section of ['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ for(const [section,chart] of Object.entries(ship.hitCharts||{})){let next=1;for(const row of array(chart)){if(!Array.isArray(row)||row[0]!==next||!integer(row[1],next)||typeof row[2]!=='string'){bad('hitCharts.'+section,'Invalid or discontinuous hit range');break;}next=row[1]+1;}if(next!==21)bad('hitCharts.'+section,'Expected complete d20 coverage');}
+ for(const k of ['fighters','shuttles'])if(!integer(ship.hangar?.[k]))bad('hangar.'+k,'Invalid capacity');
+ return {valid:issues.length===0,issues,warnings,systemCount:systems.length,damageBoxCount:total,mountCount:mounts.length};
+}
