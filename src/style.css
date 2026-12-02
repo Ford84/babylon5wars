@@ -134,3 +134,16 @@ h2,h3,h4,h5,h6{letter-spacing:.015em}
 .shuttle-damage-track{display:flex;gap:3px;margin:.5rem 0 1rem}.shuttle-damage-track span{border:1px solid #82a1b9;width:20px;height:22px;text-align:center}.shuttle-damage-track .marked{background:#681d30;color:#ffb5c0}
 
 .fleet-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.fleet-entry{border-bottom:1px solid #45617e;padding:.7rem 0}.fleet-entry input{max-width:7rem}@media(max-width:700px){.fleet-columns{grid-template-columns:1fr}}
+
+/* SCS typography: scoped to the live control-sheet dialog. */
+@font-face{font-family:"Badloc ICG";src:url("/fonts/Badloc%20ICG.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"City Medium Italic";src:url("/fonts/City%20MediumItalic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Omni Black";src:url("/fonts/OmniBlackRegular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Engravers Gothic BT";src:url("/fonts/EngraversGothic%20BT%20Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"OCR-A BT";src:url("/fonts/OCR-a___.ttf") format("truetype");font-weight:400;font-display:swap}
+.live-scs{font-family:City,sans-serif;font-weight:500}
+.live-scs .sectionhead h2{font-family:"Badloc ICG",City,sans-serif;font-weight:400}
+.live-scs h3,.live-scs summary{font-family:"Omni Black",City,sans-serif;font-weight:400}
+.live-scs th,.live-scs td:first-child{font-family:"Engravers Gothic BT",City,sans-serif;font-weight:400}
+.live-scs td:not(:first-child){font-family:"OCR-A BT",monospace;font-weight:400}
+.live-scs em{font-family:"City Medium Italic",City,sans-serif;font-style:italic;font-weight:400}
