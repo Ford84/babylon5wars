@@ -26,3 +26,11 @@ Preserve behaviour; extract phase handlers incrementally with tests, then standa
 - battle-command-dispatch.mjs: common validation, fighter commands, initiative rolls and small craft movement.
 - battle-command-power.mjs, battle-command-ew.mjs, battle-command-operations.mjs, battle-command-movement.mjs, battle-command-combat.mjs: dedicated ship command handlers.
 - automated-battle.mjs retains public API and phase callbacks. Controller reduced from 55,135 to 12,230 characters before import cleanup. Regression and deployment verification pending.
+
+## Stage 4: interface modules
+- src/BattleActions.jsx: phase routing, acting ship selection, existing phase panels. Reduced from 30,879 to 4,276 characters.
+- src/PowerActions.jsx: power allocation; MovementActions.jsx: movement and manoeuvres; WeaponActions.jsx: weapon orders and defence; FighterActions.jsx: fighter orders, damage, aspect, pivots and carrier escape; CloseCombatActions.jsx: close combat EW; BattleActionInputs.jsx: shared numeric input.
+- src/main.jsx: application state, API calls, polling, tactical map and dialogs. Reduced from 15,448 to 7,626 characters.
+- src/PlayerAccess.jsx: authentication presentation; LobbyScreen.jsx: lobby and setup; BattleTimeline.jsx: turn sequence and jump checks; ShipSummaries.jsx: ownership-coloured tactical summaries.
+- src/ShipSystems.jsx and ship-negative-effects.mjs: collapsible SCS tracks and current effects. Preserve existing information visibility.
+- Stage 4 extraction committed; automated build, regression and deployment verification pending. No intentional rules or layout changes.
