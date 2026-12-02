@@ -1,3 +1,4 @@
+import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {beginGuidedCombat} from './guided-combat.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
@@ -34,7 +35,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
    if(!attack.hit)continue;
    dice.locationRoll=die(20);dice.primaryRoll=die(20);
    const hull=hullProfile(ships.find(x=>x.id===attack.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===attack.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   const option=weapon.id==='plasma-accelerator'?weapon.firingOptions.find(o=>o.turns===(attack.chargeTurns||1)):weapon.firingOptions[0];
+   const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns??1}:{});
    dice.damageDice=Array.from({length:option.damageDice.count},()=>die(option.damageDice.sides));
   }
   s.damageRolled=true;record(s,'combat_dice',{rolls:s.dice});

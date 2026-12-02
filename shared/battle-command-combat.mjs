@@ -29,7 +29,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
   const ships=attackShips(s),fire=validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
   if(fire.shots.some(x=>x.shipId!==ship.id))fail('Commit this ship’s weapons separately');
-  for(const shot of fire.shots){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.mountId==='plasma_forward'?shot.chargeTurns:null});if(!r.ready)fail(r.reasons.join('; '));}
+  for(const shot of fire.shots){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='defence'&&s.phase==='fire_resolution'&&!s.combatStarted){

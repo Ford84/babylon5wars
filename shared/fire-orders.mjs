@@ -1,3 +1,4 @@
+import {firingInterval,variableRate} from './weapon-rate-of-fire.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {guardianCanProtect,guardianModeForMount} from './guardian-array.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -34,10 +35,11 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(!integer(shot.order)||shot.order<1||shot.order>100)throw new RangeError('Declare firing order before dice');
   }else if(!weapon.intercept||weapon.id==='guardian-array'&&guardianModeForMount(ship.private_state?.trial,mount.id).mode!=='defensive')throw new RangeError(weapon.name+' cannot intercept in its current mode');
   else if(shot.targetId!==undefined||shot.order!==undefined)throw new RangeError('Defensive reserve cannot preselect incoming attacks');
-  if(mount.weaponId==='plasma-accelerator'){
-   if(shot.role==='defensive')throw new RangeError('Plasma accelerator cannot intercept');
-   if(![1,2,3].includes(shot.chargeTurns))throw new RangeError('Plasma charge interval must be 1, 2 or 3 turns');
-  }else if(shot.chargeTurns!==undefined)throw new RangeError('Twin Array has no plasma charge');
+  if(variableRate(weapon)){
+   if(mount.weaponId==='plasma-accelerator'&&shot.role==='defensive')throw new RangeError('Plasma accelerator cannot intercept');
+   if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a firing interval');
+   firingInterval(weapon,shot);
+  }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
   out.push({...shot,mode:shot.mode||weapon.modes[0]});
  }
  const orders=new Map();

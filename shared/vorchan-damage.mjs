@@ -1,3 +1,4 @@
+import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponType} from './weapon-types.mjs';
 import {weaponBehaviour} from './weapon-catalog.mjs';
@@ -49,7 +50,7 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  if(!mount||!int(range)||!hull.weapons.find(w=>w.id===mount.weaponId).modes.includes(mode))throw new RangeError('Invalid weapon or range');
  const weapon=hull.weapons.find(w=>w.id===mount.weaponId);
  const behaviour=weaponBehaviour(weapon.id);
- const option=behaviour.variableCharge?weapon.firingOptions.find(o=>o.turns===chargeTurns):weapon.firingOptions[0];
+ const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
  const {count,sides,bonus,perHex}=option.damageDice;
  const modeRule=executableShipMode(mode);

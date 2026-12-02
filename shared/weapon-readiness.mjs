@@ -1,3 +1,4 @@
+import {rateReadiness,variableRate} from './weapon-rate-of-fire.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {guardianModeForMount} from './guardian-array.mjs';
@@ -27,7 +28,7 @@ export function auditVorchanWeapons(){
  if(!SCS.completeness.allDamageBoxesCounted)problems.push('Whole-ship SCS damage-box audit incomplete');
  return {inventory:mounts,problems,readyForAutomaticFire:problems.length===0};
 }
-export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null}){
+export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateOfFireTurns=null,mode=null}){
  const hull=hullProfile(trial?.libraryId||LIB.id),profile=hull?.weaponMounts.find(m=>m.id===mountId),mount=profile?{...profile,mountId:profile.id,firingArcVerified:profile.arc.verified,individualGuns:profile.weaponId==='twin-array'?2:1}:null;
  if(!mount)throw new RangeError('Unknown Vorchan weapon mount');
  if(!Number.isInteger(turn)||turn<1||!Number.isInteger(gun)||gun<1||gun>mount.individualGuns)throw new RangeError('Invalid weapon turn or gun');
@@ -43,9 +44,8 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null}){
  if(weapon.id==='guardian-array'&&guardian?.mode==='switching')reasons.push('Guardian Array changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
  if(!state||!Number.isInteger(state.lastFiredTurn)||!Number.isInteger(state.lastActivatedTurn))reasons.push('Authoritative per-gun arming history unavailable');
- if(mount.weaponId==='plasma-accelerator'&&(!Number.isInteger(chargeTurns)||chargeTurns<1||chargeTurns>3))reasons.push('Choose one-, two- or three-turn plasma charge');
- if(state&&Number.isInteger(chargeTurns)&&(turn-state.lastFiredTurn<chargeTurns||turn-state.lastActivatedTurn+1<chargeTurns))reasons.push('Plasma weapon has not armed for chosen firing interval');
- if(state&&weapon.armingTurns>1&&(turn-state.lastFiredTurn<weapon.armingTurns||turn-state.lastActivatedTurn+1<weapon.armingTurns))reasons.push('Weapon is rearming for '+weapon.armingTurns+' turns');
- if(state&&turn<=state.lastFiredTurn)reasons.push('Gun has already fired this turn');
- return {mountId,gun,turn,ready:reasons.length===0,reasons,individualGuns:mount.individualGuns,chargeTurns:mount.weaponId==='plasma-accelerator'?chargeTurns:null};
+ if(variableRate(weapon)&&chargeTurns==null&&rateOfFireTurns==null)reasons.push('Choose a firing interval');
+ let interval=null;
+ try{const r=rateReadiness({weapon,history:state,turn,order:{chargeTurns,rateOfFireTurns}});interval=r.turns;if(!r.ready)reasons.push(r.reason);}catch(err){reasons.push(err.message);}
+ return {mountId,gun,turn,ready:reasons.length===0,reasons,individualGuns:mount.individualGuns,chargeTurns:mount.weaponId==='plasma-accelerator'?chargeTurns??rateOfFireTurns:null,...(variableRate(weapon)?{rateOfFireTurns:interval}:{})};
 }

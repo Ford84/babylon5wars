@@ -45,7 +45,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    const ships=attackShips(s);
    for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(x.kind==='shuttle'||live(x,s.turn)));
-    const any=hullProfile(trial(ship).libraryId).weaponMounts.some(m=>[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,chargeTurns:m.weaponId==='plasma-accelerator'?1:null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc}).allowed));
+    const any=hullProfile(trial(ship).libraryId).weaponMounts.some(m=>[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:hullProfile(trial(ship).libraryId).weapons.find(w=>w.id===m.weaponId)?.firingOptions.length>1?Math.min(...hullProfile(trial(ship).libraryId).weapons.find(w=>w.id===m.weaponId).firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc}).allowed));
     if(!any){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}

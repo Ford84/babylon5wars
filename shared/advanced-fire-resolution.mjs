@@ -1,0 +1,57 @@
+// Advanced ship-fire adapters. These work on reviewed cards and immutable
+// snapshots. Catalogue activation and small-craft stack prompts are separate.
+import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
+import {rateReadiness} from './weapon-rate-of-fire.mjs';
+import {resolvePulse} from './pulse-fire.mjs';
+import {sustainedShot,resolveSustainedShot,recordSustainedDefences,resetSustainedAfterNormalShot} from './sustained-fire.mjs';
+import {absorbShieldVolleys} from './shields.mjs';
+import {adaptiveProtection} from './adaptive-armour.mjs';
+const fail=m=>{throw new RangeError(m)};
+export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},conditions}){
+ const mode=order.mode??weapon.modes[0],state=trial.advancedSystems?.sustained?.[mountId];
+ if(mode==='Sustained'){
+  if(!state)return {ready:false,reason:'Missing sustained state'};
+  if(state.turn!==turn)return {ready:false,reason:'Sustained state is from another turn'};
+  const cfg=prepareAdvancedWeapon(weapon).sustained;
+  if(!conditions)return {ready:false,reason:'Verified sustained arc and target required'};
+  const shot=sustainedShot(cfg,state,conditions);
+  return {ready:shot.allowed,reason:shot.reason??null,automaticHit:shot.automaticHit===true,sustained:true};
+ }
+ if(state?.active)return {ready:false,reason:'Sustained attack must finish before normal fire'};
+ return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
+}
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null}){
+ const profile=prepareAdvancedWeapon(weapon).pulse;
+ if(!profile)fail('Not a pulse weapon');
+ const option=weapon.firingOptions.find(o=>o.turns===rateOfFireTurns)?.pulse;
+ if(!option)fail('Invalid pulse rate of fire');
+ const kind=option.volleyCountBonus?'normal':'rapid';
+ const result=resolvePulse({profile,option:kind,targetNumber,attackRoll,volleyRoll});
+ const raw=result.volleys.map(v=>v.damage);
+ const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
+ const category=weapon.class.toLowerCase();
+ return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns,volleyRoll,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
+}
+export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
+ return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};
+}
+// A continuation shares its first-shot identity; paid defences are read
+// from the immutable pre-fire snapshot rather than mutable damage tracks.
+export function sustainedDamage({weapon,trial,mountId,targetId,damage,shield,adaptiveArmour}){
+ const state=trial.advancedSystems?.sustained?.[mountId];
+ if(!state)fail('Missing sustained state');
+ const used=state.active?.usedDefences??[];
+ const key=id=>'shield:'+targetId+':'+id;
+ const r=shield?absorbShieldVolleys({shield},[damage.damage],{mode:'sustained',usedDefences:used,targetId}):{damage:[damage.damage],absorbed:[0],usedDefences:used};
+ const cat=weapon.class.toLowerCase();
+ return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:cat};
+}
+export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,damage,trace=[]}){
+ const state=trial.advancedSystems?.sustained?.[mountId];if(!state)return;
+ if(mode!=='Sustained'){trial.advancedSystems.sustained[mountId]=resetSustainedAfterNormalShot(state);return;}
+ const cfg=prepareAdvancedWeapon(weapon).sustained;
+ let n=resolveSustainedShot(cfg,state,conditions,hit);
+ const keys=[...(damage?.usedDefences??[]),...trace.filter(x=>x.armour>0||x.adaptiveArmour>0).map(x=>'armour:'+targetId+':'+x.systemId)];
+ if(hit&&keys.length)n=recordSustainedDefences(n,keys);
+ trial.advancedSystems.sustained[mountId]=n;
+}
