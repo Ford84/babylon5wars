@@ -32,5 +32,5 @@ export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,d
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
  const defence=direction?fighterFlightData(target.flightType).defence[direction]:null;
- return {allowed,range,direction,incoming,bearing,los,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
+ return {allowed,range,direction,incoming,bearing,los,targetJammer,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
 }
