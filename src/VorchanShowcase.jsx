@@ -1,21 +1,12 @@
-import {SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,MODEL_DEFAULTS} from '../shared/ship-assets.mjs';
+import {loadModelAsset} from './model-loaders.js';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme, getVorchanMaterial} from './vorchanMaterial.js';
 
-import {MOGRATH} from '../shared/mograth.mjs';
-import {MOGRATTI} from '../shared/mogratti.mjs';
-export const SHOWCASE_MODELS=[
- ...VORCHAN_MODELS.map(m=>({...m,label:'Vorchan Attack Cruiser',format:'stl'})),
- {id:'vorchar',label:'Vorchar Warscout (Shared Hull)',url:VORCHAN_MODELS[0].url,format:'stl'},
- ...[MOGRATH,MOGRATTI].map(h=>({id:h.id,label:h.name,url:h.modelUrl,format:'glb-gzip'})),
- {id:'primus',label:'Primus Battlecruiser (Tactical Token)',format:'token'},
- ...Object.values(SMALL_CRAFT_ASSETS)
-];
+export {SHOWCASE_MODELS};
 function ModelViewport({ model }) {
   const mount = useRef(null);
   const [status, setStatus] = useState('Loading model…');
@@ -88,12 +79,11 @@ function ModelViewport({ model }) {
     animate();
 
     if(model.format==='token'){
-      const shape=new THREE.Shape();const points=model.id==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:model.id==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.id==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · placeholder geometry');
-    }else if(model.format==='glb-gzip'){
-      (async()=>{const response=await fetch(model.url);if(!response.ok)throw Error('Model unavailable');const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const object=(await new GLTFLoader().parseAsync(bytes,'')).scene;if(!alive)return;const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=28/Math.max(size.x,size.y,size.z,1);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
-    }else new STLLoader().load(
-      model.url,
-      (loaded) => {
+      const shape=new THREE.Shape();const points=(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar((model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · placeholder geometry');
+    }else if(['glb','glb-gzip'].includes(model.format)){
+      (async()=>{const object=(await loadModelAsset(model)).clone(true);if(!alive)return;const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/Math.max(size.x,size.y,size.z,1);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+    }else loadModelAsset(model).then(source=>{
+      const loaded=source.clone();
         if (!alive) {
           loaded.dispose();
           return;
@@ -105,18 +95,15 @@ function ModelViewport({ model }) {
         const size = bounds.getSize(new THREE.Vector3());
         const centre = bounds.getCenter(new THREE.Vector3());
         geometry.translate(-centre.x, -centre.y, -centre.z);
-        if(model.id==='sentri'){const p=geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const z=p.getZ(i),x=p.getX(i),shade=.83+.17*Math.cos(z*.12+x*.08)**2;const col=new THREE.Color().setRGB(.46*shade,.33*shade,.65*shade,THREE.SRGBColorSpace);colors.push(col.r,col.g,col.b);}geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));}else applyVorchanColourScheme(geometry);
+        if(model.palette==='sentri'){const p=geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const z=p.getZ(i),x=p.getX(i),shade=.83+.17*Math.cos(z*.12+x*.08)**2;const col=new THREE.Color().setRGB(.46*shade,.33*shade,.65*shade,THREE.SRGBColorSpace);colors.push(col.r,col.g,col.b);}geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));}else applyVorchanColourScheme(geometry);
         const mesh = new THREE.Mesh(geometry, material);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.scale.setScalar(28 / Math.max(size.x, size.y, size.z, 1));
+        mesh.rotation.set(...(model.previewRotation||MODEL_DEFAULTS.previewRotation));
+        mesh.scale.setScalar((model.previewSize||28) / Math.max(size.x, size.y, size.z, 1));
         group.add(mesh);
         setStatus(`${model.label} · drag to rotate · scroll to zoom`);
-      },
-      undefined,
-      () => {
+      }).catch(() => {
         if (alive) setStatus('Could not load this model. Please try another variant.');
-      },
-    );
+      });
 
     return () => {
       alive = false;
