@@ -30,8 +30,8 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
    if(!slots.includes(choice.fighterSlot)){pending.push({attackId:shot.id,type:'fighterSlot',choices:slots});break;}
-   if(rolledDamage.piercing||rolledDamage.plasma||rolledDamage.matter)throw new RangeError('Special damage against fighters requires verified rules');
-   const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage]});
+   if(rolledDamage.piercing||rolledDamage.plasmaStream)throw new RangeError('Unsupported fighter piercing or permanent armour erosion');
+   const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter});
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
   if(target.kind==='shuttle'){const marked=Math.min(10,states[target.id].shuttleDamage+Math.max(0,rolledDamage.damage-(rolledDamage.matter?0:rolledDamage.plasma?Math.floor((target.stats?.armour||0)/2):(target.stats?.armour||0))));const trace=[{systemId:'shuttle_hull',armour:target.stats?.armour||0,marked:marked-states[target.id].shuttleDamage,destroyed:marked===10}];states[target.id]={shuttleDamage:marked,shipDestroyed:marked===10};outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:marked===10});continue;}
