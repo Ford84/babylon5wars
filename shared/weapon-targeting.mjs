@@ -1,3 +1,4 @@
+import {shipModeOrNull} from './weapon-modes.mjs';
 import {fighterFlightData,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -91,15 +92,15 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const rangePenalty=weaponRangePenalty({range:distance,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ew=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
- const firingMode=mode||weapon.modes[0],modeModifier=firingMode==='Piercing'?-4:0;
+ const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode),modeModifier=modeRule?.hitModifier??0;
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
  const fighterJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
  const total=defence===null?null:defence+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier;
  const blockers=[];
- if(!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
- if(firingMode==='Piercing'&&(target.hullClass==='shuttle'||target.hullClass==='fighter'))blockers.push('Piercing cannot target fighters or shuttles');
- if(firingMode==='Piercing'&&attackerOffensiveEW+elintOffensive<4)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
+ if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
+ if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
+ if(modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
  if(fireControl===null)blockers.push('This weapon can only attack fighters or shuttles');
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
