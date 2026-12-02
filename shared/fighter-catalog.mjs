@@ -33,7 +33,7 @@ export const RUTARIAN_FLIGHT_DATA={
  turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
  armour:{forward:4,port:3,starboard:3,aft:1},
  weapon:{name:'Light Particle Gun',guns:2,linked:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'},
- alternateWeapon:{name:'Ion Bolt',guns:1,weaponClass:'ionic',damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null},
+ alternateWeapon:{name:'Ion Bolt',guns:1,weaponClass:'ionic',damageMode:'standard',interceptable:true,linked:false,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null},
  specialRules:{stealth:true,mutuallyExclusiveWeapons:true},
  flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(row=>({...row})),
  selectable:false
@@ -43,7 +43,7 @@ export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id);
+ const data=[...FIGHTER_CATALOG,RUTARIAN_FLIGHT_DATA].find(x=>x.id===id);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
