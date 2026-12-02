@@ -1,0 +1,64 @@
+import {activeSmallCraft,jumpAvailability,jumpCheck,hangarOptions,currentMover} from './vorchan-operations.mjs';
+import {hullProfile} from './vorchar.mjs';
+import {fixedEWForUnits,elintBudget} from './elint.mjs';
+import {movementOptions} from './movement-options.mjs';
+import {weaponReadiness} from './weapon-readiness.mjs';
+import {facingDirections,checkMountArc as __arc} from './weapon-targeting.mjs';
+import {validateDefensiveAssignment} from './fire-orders.mjs';
+import {attackId} from './weapon-resolution.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+const trial=x=>x.private_state.trial;
+const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
+const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
+export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
+ // Iterate only through phases whose remaining work has no player decision.
+ for(let step=0;step<12&&s.status==='active';step++){
+  if(s.carrierEscape)break;
+  const phase=s.phase;let changed=false;
+  // Ship-only phases must not require orders from owners without operational ships.
+  if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
+   for(const id of new Set([...s.ships,...activeSmallCraft(s)].map(x=>x.owner_id)))if(!s.ships.some(x=>x.owner_id===id&&live(x,s.turn))&&!s.locks[id]){s.locks[id]=true;changed=true;}
+  }
+  if(phase==='power'&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
+  if(s.operations&&phase==='jump_formation'){
+   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!effectiveCondition(trial(ship),s.turn).destroyedSystems.includes('jump_aft_centre'))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
+   if(checkVictory(s)){changed=true;}else if(members(s).every(p=>s.locks[p])){startMovement(s);changed=true;}
+  }else if(s.operations&&phase==='vortex_closure'){
+   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!s.jumpPoints.some(p=>p.shipId===ship.id&&p.status==='open'&&p.activeTurn<=s.turn)){markShip(s,ship);changed=true;}
+   if(members(s).every(p=>s.locks[p])){next(s,'hangar');changed=true;}
+  }else if(s.operations&&phase==='hangar'){
+   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.lossRequired&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length)){markShip(s,ship);changed=true;}}
+   if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
+  }else if(phase==='ew_commit'){
+   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
+    const t=trial(ship),e=effectiveCondition(t,s.turn),available=e.sensorStrength+(e.sensorStrength?t.powerAllocation.extraEW:0);
+    const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
+    if(available===0||fixed&&available>=previous){t.ewAllocation={turn:s.turn,defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
+   }
+   if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
+  }else if(phase==='movement'){
+   const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
+   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
+  }else if(phase==='fire_commit'){
+   const ships=attackShips(s);
+   for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
+    const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(x.kind==='shuttle'||live(x,s.turn)));
+    const any=hullProfile(trial(ship).libraryId).weaponMounts.some(m=>[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,chargeTurns:m.weaponId==='plasma-accelerator'?1:null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc}).allowed));
+    if(!any){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
+   }
+   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}
+  }else if(phase==='fire_resolution'&&!s.combatStarted){
+   const ships=attackShips(s);
+   for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]).filter((x,i,a)=>a.findIndex(y=>y.owner_id===x.owner_id)===i)){
+    const incoming=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(y=>y.id===x.targetId&&y.owner_id===ship.owner_id)));
+    const reserves=s.declarations.filter(d=>d.playerId===ship.owner_id).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive'));
+    const boundary=incoming.some(shot=>{const a=ships.find(x=>x.id===shot.shipId);const target=ships.find(x=>x.id===shot.targetId);return facingDirections(a,target,{sameHexPrevious:a.sameHexPrevious[target.id]}).requiresChoice;});
+    const canIntercept=reserves.some(reserve=>incoming.some(shot=>{try{return validateDefensiveAssignment({playerId:ship.owner_id,ships,declarations:s.declarations,assignments:[{shipId:reserve.shipId,mountId:reserve.mountId,gun:reserve.gun,attackId:attackId(shot)}]}).assignments.length>0;}catch{return false;}}));
+    if(!boundary&&!canIntercept){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
+   }
+   if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
+  }
+  if(!changed||s.combatStarted)break;
+ }
+}
