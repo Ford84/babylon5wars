@@ -1,3 +1,5 @@
+import {initialiseMovementPhase} from './battle-movement-phase.mjs';
+import {initiativeOrder} from './battle-initiative.mjs';
 import {initialiseBattle} from './battle-initialisation.mjs';
 import {closeCombatTargets,allocateCloseCombatEW} from './close-combat-ew.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
@@ -74,46 +76,7 @@ function checkVictory(s){
  const alive=s.ships.filter(x=>live(x,s.turn));
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s){
- next(s,'movement');
- for(const ship of s.ships.filter(x=>live(x,s.turn))){
-  const t=trial(ship),old=t.movement?.state;
-  const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
-  Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;
-  t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
-  const e=effectiveCondition(t,s.turn);
-  if(e.engineShort==='runaway'&&!e.powerOff){
-   const thrust=Math.max(0,10-t.condition.effects.engineLoss),main=['aft_port_thrust','aft_starboard_thrust'].filter(id=>e.thrusterRatings[id]>0);
-   if(main.length){
-    if(state.pivotActive||state.pivotInProgress){const d=t.condition.damage.tracks.primary_structure;d.marked=Math.min(hullSystems(t.libraryId).find(system=>system.id==='primary_structure').boxes,d.marked+thrust);}
-    else{ship.speed+=Math.floor(thrust/LIB.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);}
-    const ledger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));
-    for(let i=0;i<thrust;i++)ledger[main[i%main.length]].used++;
-    t.movement.thrusterLedger=ledger;t.movement.engineThrustSpent=thrust;state.thrustSpent=thrust;state.started=true;
-    record(s,'forced_acceleration',{shipId:ship.id,thrust,speed:ship.speed});
-   }
-  }
-  if(!Object.keys(t.movement.thrusterLedger).length)t.movement.thrusterLedger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));
-  ship.private_state.trial=projectTrial(t,s.turn);
- }
- if(s.operations){for(const x of activeShuttles(s))newShuttleMovement(x);for(const x of activeFighterFlights(s))newFighterMovement(x);}
- checkVictory(s);
-}
-function initiativeOrder(s,die){
- const units=s.operations?[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).map(x=>({...x,private_state:{trial:{initiative:x.initiative}}}))]:s.ships.filter(x=>live(x,s.turn));
- const ordered=units.sort((a,b)=>trial(a).initiative.total-trial(b).initiative.total);
- if(!s.operations&&ordered.length===2&&trial(ordered[0]).initiative.total===trial(ordered[1]).initiative.total){
-  const rolls=[];let a,b;do{a=die(20);b=die(20);rolls.push([a,b]);if(rolls.length>200)fail('Initiative roll-off could not resolve');}while(a===b);
-  record(s,'initiative_rolloff',{ships:ordered.map(x=>x.id),rolls});if(a>b)ordered.reverse();
- }
- if(s.operations){
-  // Resolve every opposing tie using the printed bonus, then server roll-offs.
-  ordered.sort((a,b)=>trial(a).initiative.total-trial(b).initiative.total||trial(a).initiative.printedBonus-trial(b).initiative.printedBonus);
-  for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++)if(ordered[i].owner_id!==ordered[j].owner_id&&trial(ordered[i]).initiative.total===trial(ordered[j]).initiative.total&&trial(ordered[i]).initiative.printedBonus===trial(ordered[j]).initiative.printedBonus){let a,b,n=0;do{a=die(20);b=die(20);if(++n>200)fail('Initiative roll-off could not resolve');}while(a===b);record(s,'initiative_rolloff',{ships:[ordered[i].id,ordered[j].id],rolls:[[a,b]]});if(a>b)[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
-  s.unitMoveOrder=ordered.map(x=>x.id);s.unitLocks={};
- }
- s.moveOrder=ordered.map(x=>x.owner_id);record(s,'initiative_order',{shipIds:ordered.map(x=>x.id)});
-}
+function startMovement(s){return initialiseMovementPhase(s,{next,checkVictory});}
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?activeShuttles(s).map(x=>shuttleCombatUnit(x)):[]);}
 function endTurn(s,die){
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
