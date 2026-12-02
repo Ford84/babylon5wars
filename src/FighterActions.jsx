@@ -1,3 +1,4 @@
+import AnimatedDice from './AnimatedDice.jsx';
 import {fighterFlightData as pivotFlightData} from '../shared/centauri-combat-data.mjs';
 import {fighterTargeting} from '../shared/fighter-targeting.mjs';
 import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
@@ -33,3 +34,5 @@ export function CombatPivots({detail,userId,send,busy}){
 }
 
 export function FighterAspect({detail,userId,send,busy}){const p=detail.fighterAspect;return <section className="panel battle-actions"><h2>Fighter Defence Aspect</h2>{p?.actorId===userId?<><p>Choose Incoming Direction</p>{p.choices.map(direction=><button key={direction} disabled={busy} onClick={()=>send({type:'fighter-aspect',direction})}>{direction}</button>)}</>:<p>Waiting For Defender</p>}</section>;}
+
+export function FighterAttackResult({detail,userId,send,busy}){const p=detail.fighterAttackResult,[settled,setSettled]=useState(false);if(!p)return null;const r=p.result;return <section className="panel battle-actions"><h2>Fighter Attack Result</h2><AnimatedDice values={[r.roll]} sides={20} label="Flight Attack d20" onSettled={()=>setSettled(true)}/>{settled&&<><p>Target Number: {r.chanceToHit} · Roll: {r.roll} · {r.hits} Of {r.activeCount} Fighters Hit</p><p>Interception: {p.intercept?.total??0}</p><button disabled={busy||p.actorId!==userId} onClick={()=>send({type:'fighter-attack-ok',attackId:p.attackId})}>OK</button></>}{p.actorId!==userId&&<p>Waiting For Attacker</p>}</section>;}
