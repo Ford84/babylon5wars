@@ -60,6 +60,13 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   p.direction=command.direction;if(s.fighterAspects.every(x=>x.direction))endTurn(s,die);
   settleAutomaticActions(s,die);return s;
  }
+ if(s.phase==='fighter_attack_result'){
+  const p=s.fighterResultQueue[0];
+  if(command.type!=='fighter-attack-ok'||p.actorId!==playerId||p.attackId!==command.attackId)fail('Acknowledge the current fighter attack');
+  record(s,'fighter_attack_acknowledged',{attackId:p.attackId});s.fighterResultQueue.shift();
+  if(!s.fighterResultQueue.length){const tier=s.fighterResultTier;s.fighterResultTier=null;if(tier==='exchange'){if(fighterExchangePrompt(s.fighterExchange))next(s,'fighter_damage');else finishFighterCombat(s,die);}else if(resolveFighterShipDamage(s,{}))endTurn(s,die);}
+  settleAutomaticActions(s,die);return s;
+ }
  if(s.phase==='fighter_ship_damage'){
   const p=s.fighterShipPending;
   if(command.type!=='fighter-ship-damage'||p.actorId!==playerId||!p.choices.includes(command.choice))fail('Choose legal ship damage location');
