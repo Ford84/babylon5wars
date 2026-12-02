@@ -17,3 +17,8 @@ Use the original 2nd Edition Rules Compendium.pdf and official SCS PDFs in the p
 For every new rule change record publication, edition, printed/PDF page, short paraphrase, interpretation, relevant test and any user decision. Do not treat this index as a verified page-level rules audit.
 
 For weapon development, read [Weapon rules reference](weapon-rules-reference.md) first: source-referenced categories, firing modes, special behaviours, implementation coverage and proposed regression cases. Reopen individual source entries before implementing exceptions.
+
+## Covran / White Star preparation — 2 December 2026
+- Covran Scout official SCS, Version 2: 2E/SF, PDF p1: engine 8, efficiency 3/1; original 2nd Edition Rules Compendium PDF p22, Engines / Power and Thrust: free thrust comes from the engine icon, additional thrust uses the printed efficiency. Corrected shared condition, command, budget and power UI to use each hull's own values. Tests: `new-ship-preparation.test.mjs`, plus existing power and Mograth regressions.
+- Covran SCS p1: four separately numbered Guardian Arrays. Extended the existing Guardian mode lifecycle to each mount while retaining legacy single-array saves; no new mode timing interpretation. Test: independent switching through two turns, declaration eligibility and legacy Mograth tests.
+- White Star Standard Model SCS, Version 3: 2E/SF, PDF p1: 275 ship squares and 32 flyer squares; staged source only. Rules reopened: Compendium PDF p83 (pulsar rapid fire max 3); Kitchen Sink PDF pp35–36, 52–53, 87, 98–99. See WHITE_STAR_PREPARATION.md. Pulse, sustained fire, molecular type, shields, jammer, adaptive armour and combat flyers remain unimplemented for this hull; none is silently enabled.

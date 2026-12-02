@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme, getVorchanMaterial} from './vorchanMaterial.js';
+import {SHIP_RACES,shipRaceId,shipsForRace} from '../shared/ship-races.mjs';
 
 export {SHOWCASE_MODELS};
 function ModelViewport({ model }) {
@@ -131,22 +132,28 @@ function ModelViewport({ model }) {
 export {VORCHAN_MODELS};
 
 export default function VorchanShowcase({selectedModelId, onSelectedModelChange, showSelector = true} = {}) {
-  const [localSelected, setLocalSelected] = useState(VORCHAN_MODELS[0].id);
+  const [localSelected, setLocalSelected] = useState(SHOWCASE_MODELS.some(m=>m.id===selectedModelId)?selectedModelId:VORCHAN_MODELS[0].id);
+  const [race,setRace]=useState(()=>shipRaceId(SHOWCASE_MODELS.find(m=>m.id===selectedModelId))||'centauri');
   const [open, setOpen] = useState(false);
-  const model = SHOWCASE_MODELS.find(item => item.id === localSelected) || SHOWCASE_MODELS[0];
+  const raceModels=shipsForRace(SHOWCASE_MODELS,race);
+  const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
+  // Browsing presentation models must not change the battle's shared STL choice.
   const setSelected = setLocalSelected;
+  const changeRace=id=>{setRace(id);setSelected(shipsForRace(SHOWCASE_MODELS,id)[0].id);};
 
   return (
     <section className="panel vorchan-showcase" aria-labelledby="vorchan-showcase-title">
       <div className="sectionhead">
-        <h2 id="vorchan-showcase-title">Centauri 3D Model Viewer</h2>
+        <h2 id="vorchan-showcase-title">3D Model Viewer</h2>
         <span>Public 3D preview</span>
       </div>
-      <p>Inspect the available Centauri ships, fighters and shuttles in the interactive viewer. Drag to rotate and use the scroll wheel or trackpad to zoom.</p>
+      <p>Choose A Race, Then Inspect Its Ships, Fighters And Shuttles. Drag To Rotate And Scroll To Zoom.</p>
       <div className="model-showcase-controls">
-        {showSelector && SHOWCASE_MODELS.length > 1 && <><label htmlFor="vorchan-model-choice">Select model</label>
+        {showSelector && <><label htmlFor="model-race-choice">Race</label>
+        <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{SHIP_RACES.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
+        <label htmlFor="vorchan-model-choice">Select Model</label>
         <select id="vorchan-model-choice" value={model.id} onChange={(event) => setSelected(event.target.value)}>
-          {SHOWCASE_MODELS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          {raceModels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select></>}
         <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
           {open ? 'Close 3D viewer' : `Preview ${model.label}`}

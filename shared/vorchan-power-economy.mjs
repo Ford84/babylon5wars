@@ -13,7 +13,7 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const destroyed=trial.destroyedSystems??[];
  if(!Array.isArray(destroyed))throw new RangeError('Invalid destroyed systems');
  if(deactivated.some(id=>destroyed.includes(id)))throw new RangeError('Destroyed systems cannot release power');
- const engine=VORCHAN_SCS_IDENTIFICATION.systems.find(s=>s.id==='engine');
+ const engine=hull.scs.systems.find(s=>s.id==='engine');
  const engineDestroyed=destroyed.includes('engine')||trial.engineDestroyed===true;
  const reactorDestroyed=destroyed.includes('reactor')||trial.reactorDestroyed===true;
  if(reactorDestroyed)throw new RangeError('Reactor destroyed: ship is destroyed');
@@ -25,7 +25,7 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const freedPower=deactivated.reduce((n,id)=>n+switchable[id],0);
  const shutdown=trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown;
  const availablePower=shutdown?0:hull.extraPower+freedPower-reactorLoss;
- const thrustPower=purchasedThrust*LIB.engineEfficiency.power;
+ const thrustPower=purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust;
  const requiredPower=thrustPower+extraEWPower;
  const reactorShutdown=availablePower<0;
  if(reactorShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');

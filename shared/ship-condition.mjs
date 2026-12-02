@@ -26,7 +26,7 @@ export function effectiveCondition(trial,turn){
  const powerOff=trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,
- freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,10-e.engineLoss),
+ freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)-e.engineLoss),
  engineShort,
  sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength-e.sensorLoss),
  reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0),
@@ -43,7 +43,7 @@ export function projectTrial(trial,turn){
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,n.condition.damage.tracks[id].marked]));
  n.thrusterCriticalEffects=n.condition.effects.thrusters;
- n.verifiedEngineThrustLoss=10-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
+ n.verifiedEngineThrustLoss=(hullSystems(n.libraryId).find(s=>s.id==='engine')?.iconValue??10)-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;
 }
 export function rollDie(sides){const b=new Uint32Array(1),limit=Math.floor(4294967296/sides)*sides;do crypto.getRandomValues(b);while(b[0]>=limit);return b[0]%sides+1;}

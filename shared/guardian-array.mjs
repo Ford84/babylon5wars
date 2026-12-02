@@ -3,8 +3,11 @@ import {hullWeapon} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
 import {facingDirections,checkMountArc} from './weapon-targeting.mjs';
 // Guardian arrays follow Interceptor mode-switch timing, without an energy web.
-export function guardianPowerMode(trial,turn,requested){
- const old=trial.guardianMode||{mode:'defensive'};
+export function guardianModeForMount(trial,mountId='guardian'){
+ return trial?.guardianModes?.[mountId]??trial?.guardianMode??{mode:'defensive'};
+}
+export function guardianPowerMode(trial,turn,requested,mountId='guardian'){
+ const old=guardianModeForMount(trial,mountId);
  const current=old.mode==='switching'&&old.readyTurn<=turn?{mode:old.pendingMode}:old;
  const desired=requested??(current.mode==='switching'?current.pendingMode:current.mode);
  if(!['offensive','defensive'].includes(desired))throw new RangeError('Choose a Guardian Array mode');

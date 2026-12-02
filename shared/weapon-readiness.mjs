@@ -1,5 +1,6 @@
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {guardianModeForMount} from './guardian-array.mjs';
 // Vorchan 2E/SF SCS weapon readiness preflight; pure, conservative and non-mutating.
 // Do not infer charge/cooldown progress from a missing authoritative weapon history.
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -38,7 +39,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null}){
  if(trial?.destroyedSystems?.includes(mountId))reasons.push('Mount destroyed');
  if(trial?.powerAllocation?.deactivated?.includes(mountId))reasons.push('Mount deactivated');
  if(!mount.firingArcVerified)reasons.push('Physical SCS firing arc unverified');
- const weapon=hull.weapons.find(w=>w.id===mount.weaponId),guardian=trial?.guardianMode;
+ const weapon=hull.weapons.find(w=>w.id===mount.weaponId),guardian=guardianModeForMount(trial,mountId);
  if(weapon.id==='guardian-array'&&guardian?.mode==='switching')reasons.push('Guardian Array changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
  if(!state||!Number.isInteger(state.lastFiredTurn)||!Number.isInteger(state.lastActivatedTurn))reasons.push('Authoritative per-gun arming history unavailable');
