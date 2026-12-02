@@ -1,3 +1,5 @@
+import {runPassiveActions} from './battle-passive.mjs';
+import {advanceAutomaticPhases} from './battle-automatic-phases.mjs';
 import {finishEWPhase} from './battle-ew-phase.mjs';
 import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
 import {initialiseMovementPhase} from './battle-movement-phase.mjs';
@@ -132,58 +134,7 @@ function finishFighterCombat(s,die){
  for(const f of result.flights){const existing=s.fighterFlights.find(x=>x.id===f.id);Object.assign(existing,f);}
  record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterExchange=null;endTurn(s,die);
 }
-function settleAutomaticActions(s,die){
- // Iterate only through phases whose remaining work has no player decision.
- for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape)break;
-  const phase=s.phase;let changed=false;
-  // Ship-only phases must not require orders from owners without operational ships.
-  if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
-   for(const id of new Set([...s.ships,...activeSmallCraft(s)].map(x=>x.owner_id)))if(!s.ships.some(x=>x.owner_id===id&&live(x,s.turn))&&!s.locks[id]){s.locks[id]=true;changed=true;}
-  }
-  if(phase==='power'&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
-  if(s.operations&&phase==='jump_formation'){
-   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!effectiveCondition(trial(ship),s.turn).destroyedSystems.includes('jump_aft_centre'))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
-   if(checkVictory(s)){changed=true;}else if(members(s).every(p=>s.locks[p])){startMovement(s);changed=true;}
-  }else if(s.operations&&phase==='vortex_closure'){
-   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!s.jumpPoints.some(p=>p.shipId===ship.id&&p.status==='open'&&p.activeTurn<=s.turn)){markShip(s,ship);changed=true;}
-   if(members(s).every(p=>s.locks[p])){next(s,'hangar');changed=true;}
-  }else if(s.operations&&phase==='hangar'){
-   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.lossRequired&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length)){markShip(s,ship);changed=true;}}
-   if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
-  }else if(phase==='ew_commit'){
-   for(const ship of s.ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
-    const t=trial(ship),e=effectiveCondition(t,s.turn),available=e.sensorStrength+(e.sensorStrength?t.powerAllocation.extraEW:0);
-    const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
-    if(available===0||fixed&&available>=previous){t.ewAllocation={turn:s.turn,defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
-   }
-   if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
-  }else if(phase==='movement'){
-   const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
-   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
-   if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
-  }else if(phase==='fire_commit'){
-   const ships=attackShips(s);
-   for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
-    const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(x.kind==='shuttle'||live(x,s.turn)));
-    const any=hullProfile(trial(ship).libraryId).weaponMounts.some(m=>[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,chargeTurns:m.weaponId==='plasma-accelerator'?1:null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc}).allowed));
-    if(!any){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
-   }
-   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}
-  }else if(phase==='fire_resolution'&&!s.combatStarted){
-   const ships=attackShips(s);
-   for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]).filter((x,i,a)=>a.findIndex(y=>y.owner_id===x.owner_id)===i)){
-    const incoming=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(y=>y.id===x.targetId&&y.owner_id===ship.owner_id)));
-    const reserves=s.declarations.filter(d=>d.playerId===ship.owner_id).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive'));
-    const boundary=incoming.some(shot=>{const a=ships.find(x=>x.id===shot.shipId);const target=ships.find(x=>x.id===shot.targetId);return facingDirections(a,target,{sameHexPrevious:a.sameHexPrevious[target.id]}).requiresChoice;});
-    const canIntercept=reserves.some(reserve=>incoming.some(shot=>{try{return validateDefensiveAssignment({playerId:ship.owner_id,ships,declarations:s.declarations,assignments:[{shipId:reserve.shipId,mountId:reserve.mountId,gun:reserve.gun,attackId:attackId(shot)}]}).assignments.length>0;}catch{return false;}}));
-    if(!boundary&&!canIntercept){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
-   }
-   if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
-  }
-  if(!changed||s.combatStarted)break;
- }
-}
+function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat});}
 function executeCommand(state,playerId,command,die=rollDie){
  const s=structuredClone(state);s.journal=[];if(s.unitPhaseStamp!==s.turn+':'+s.phase){s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+s.phase;}
  if(s.combatFlow===undefined&&!s.combatStarted)s.combatFlow='guided';
@@ -363,47 +314,7 @@ function executeCommand(state,playerId,command,die=rollDie){
 }
 // The passive opponent uses the same validated commands and rules as a player.
 // Only the server sets passivePlayerId, when creating an explicit solo test.
-export function completePassiveActions(state,die=rollDie){
- let s=state;const journal=[...(s.journal||[])];
- for(let i=0;i<500;i++){
-  const id=s.passivePlayerId;
-  if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
-  const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
-  if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
-  else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
-  else if(s.phase==='combat_pivot')command={type:'combat-pivot-done'};
-  else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[]};
-  else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
-  else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
-  else if(s.phase==='power')command={type:'power'};
-  else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ew_commit')command={type:'ew',defensive:0,offensive:{}};
-  else if(s.phase==='ew_disruption'){const r=s.elintDisruptions.find(x=>x.removed===null);let left=r.capacity;const removed={};for(const [key,n] of Object.entries(r.choices)){removed[key]=Math.min(n,left);left-=removed[key];}command={type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed};}
-  else if(s.phase==='jump_formation')command={type:'jump',open:false};
-  else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
-  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
-  else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
-  else if(s.phase==='movement')command=trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
-  else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}
-  else if(s.phase==='fire_commit')command={type:'fire',fire:{shots:[]}};
-  else if(s.phase==='fire_resolution'&&s.resolution){
-   const r=s.resolution;command={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
-  }else if(s.phase==='fire_resolution'&&s.combatStarted){
-   const pending=s.pending[0];command={type:'damage-choice',attackId:pending.attackId,value:pending.choices[0]};
-  }else if(s.phase==='fire_resolution'){
-   const ships=attackShips(s),directions={};
-   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&x.targetId===ship.id))){
-    const source=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===ship.id),aspect=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious[target.id]});
-    if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];
-   }
-   command={type:'defence',assignments:[],directions};
-  }else fail('Passive opponent reached an unsupported phase');
-  if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
-  s=executeCommand(s,id,command,die);journal.push(...s.journal);
-  journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
- }
- fail('Passive opponent action limit reached');
-}
+export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
 export function executeBattle(state,playerId,command,die=rollDie){
  if(playerId===state.passivePlayerId)fail('The passive opponent is controlled by the server');
  return completePassiveActions(executeCommand(state,playerId,command,die),die);
