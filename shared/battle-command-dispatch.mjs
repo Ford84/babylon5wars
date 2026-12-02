@@ -49,7 +49,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.phase==='fighter_orders'){
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
   const flights=activeFighterFlights(s),geometry=(a,b)=>fighterTargeting(a,b);
-  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry);
+  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn);
   if(fighterOrdersReady(flights,s.fighterOrders))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
  }
