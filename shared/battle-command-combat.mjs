@@ -1,3 +1,4 @@
+import {weaponTypeForRecord} from './weapon-types.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 import {fighterFlightData} from './centauri-combat-data.mjs';
 import {selectFighterWeapon} from './fighter-weapons.mjs';
@@ -55,7 +56,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(allocations.some(a=>!reserves.some(o=>o.attackerId===a.flightId)))fail('Flight not reserved for defence');
   const attacks=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>{
    const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   return {id:attackId(x),source,target,interceptable:weapon.class!=='Laser'&&weapon.id!=='battle-laser'};
+   return {id:attackId(x),source,target,interceptable:weaponTypeForRecord(weapon).interceptable===true};
   }));
   attacks.push(...fighterAttacks);
   const fighterModifiers={},fighterUpdates=[];
