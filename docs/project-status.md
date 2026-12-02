@@ -28,3 +28,6 @@ shared/weapon-modes.mjs registers seven modes; Standard, Raking (including param
 
 ## Stage 20 — special weapon behaviours
 shared/weapon-behaviours.mjs registers 17 behaviours and composes three existing flags (variable charge, armour erosion, guardian interception). Catalogue assignments replace specialRules; legacy raking overrides retained. Weapon resolution uses variable-charge flag and firing-option shot count for initial history; guardian geometry and interception eligibility use guardian flag. Other Guardian mode switching, UI, command validation and fighter exclusive-energy-fire remain legacy paths; unsupported registry entries reject composition. Four tests added. No new rule algorithms or source corrections; Stage 17 register and current code are the compatibility basis. CI/deployment pending.
+
+## Stage 21
+Weapon JSON validator, dry-run/apply CLI, isolated staged catalogue, four tests and docs/weapon-import-guide.md added. Fixed-charge single-shot ship records only; no special behaviour or fighter imports, no automated promotion. No official weapon imported. CI and end-to-end CLI verification pending.
