@@ -16,6 +16,8 @@ test('every selectable catalogue ship has a unique registered hull and schematic
 test('small craft assets and typography retain their existing roles',()=>{
  assert.equal(SMALL_CRAFT_ASSETS.sentri.format,'stl');
  assert.equal(SMALL_CRAFT_ASSETS.larisi.format,'glb-gzip');
- assert.equal(SMALL_CRAFT_ASSETS.razik.format,'token');
+ assert.equal(SMALL_CRAFT_ASSETS.razik.format,'glb-gzip');
  assert.equal(SCS_FONT_ROLES.section,'Omni Black');
 });
+
+test('Rutarian preview uses supplied painted model',()=>{assert.equal(SMALL_CRAFT_ASSETS.rutarian.format,'glb-gzip');assert.ok(SMALL_CRAFT_ASSETS.rutarian.url.endsWith('centauri-rutarian-painted.glb.gz'));});
