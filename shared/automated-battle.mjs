@@ -1,3 +1,5 @@
+import {interceptModifiers} from './weapon-interception.mjs';
+import {fighterFlightStatus as interceptionFlightStatus} from './centauri-combat-data.mjs';
 import {dispatchBattleCommand} from './battle-command-dispatch.mjs';
 import {runPassiveActions} from './battle-passive.mjs';
 import {advanceAutomaticPhases} from './battle-automatic-phases.mjs';
@@ -83,16 +85,20 @@ function endTurn(s,die){
   const flights=activeFighterFlights(s),ships=s.ships.filter(x=>live(x,s.turn));
   const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId));
   const aspects=s.fighterAspects??=[];
+  const committedDirections=Object.assign({},...s.defences.map(d=>d.directions||{}));
   for(const o of orders){
    if(aspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;
    const a=flights.find(x=>x.id===o.attackerId),b=ships.find(x=>x.id===o.targetId);
    const p=fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
-   if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:null});
+   if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:committedDirections[a.id+':'+b.id]??null});
   }
   s.fighterAspects=aspects;
   if(aspects.some(a=>!a.direction)){next(s,'fighter_aspect');return;}
   if(!s.fighterShipTier){
-   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects},die);
+   const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
+   const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
+   const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks});
+   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts},die);
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});
   }
