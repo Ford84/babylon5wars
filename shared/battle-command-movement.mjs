@@ -1,0 +1,38 @@
+import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump} from './vorchan-operations.mjs';
+import {commitMovement} from './movement-commit.mjs';
+import {MAP_PRESETS} from './battle-setup.mjs';
+import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+const fail=m=>{throw new RangeError(m)};
+const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
+const trial=x=>x.private_state.trial;
+const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
+const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
+const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
+export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
+ const {checkVictory,next,beginFighterOrders}=context;
+ if(command.type==='move'&&s.phase==='movement'){
+  const action=command.action,advanceAfter=command.advanceAfter??0;
+  if(!int(advanceAfter)||advanceAfter>10000||advanceAfter&&['advance','slide','extended-cancel'].includes(action?.type))fail('Invalid automatic movement segment');
+  if(!action||e.commandDisabled&&action.type!=='advance')fail('Command damage permits only inertial movement');
+  if(e.powerOff&&action.type!=='advance')fail('Reactor shutdown permits only inertial movement');
+  const before=s.ships.map(x=>({id:x.id,q:x.q,r:x.r}));
+  let result;
+  const apply=(a)=>{const from={q:ship.q,r:ship.r};result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset});Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
+  if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset});Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
+  else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
+
+  if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of s.ships.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
+   const a=before.find(x=>x.id===ship.id),b=before.find(x=>x.id===other.id);
+   if(a.q!==b.q||a.r!==b.r){s.approaches[ship.id]={...s.approaches[ship.id],[other.id]:{shooter:a,target:b}};s.approaches[other.id]={...s.approaches[other.id],[ship.id]:{shooter:b,target:a}};}
+  }
+  const bounds=MAP_PRESETS[s.mapPreset];
+  if(ship.q<0||ship.q>=bounds.columns||ship.r<0||ship.r>=bounds.rows){ship.withdrawn=true;record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
+  if(s.operations&&ship.escaped)checkVictory(s);
+  record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent});
+ }else if(command.type==='movement-done'&&s.phase==='movement'){
+  const mover=s.operations?currentMover(s):ship;
+  if((['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
+  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s))beginFighterOrders(s);}else{lock();if(members(s).every(p=>s.locks[p]))next(s,'fire_commit');}
+ }else return false;
+ return true;
+}
