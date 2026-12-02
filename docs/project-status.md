@@ -1,0 +1,16 @@
+# Project status — 2 December 2026
+Last verified application release: e855c484623d628235347e87cbe3096add3b2321.
+GitHub import run 46955920035: 402/402 tests, build successful, five editable SVGs pushed. Cloudflare build 12cd3635-e677-4902-a78d-15a44973b7a6 succeeded. These are historical verified results, not a guarantee about later HEAD.
+## Implemented
+- Modular battle controller and UI, shared weapon/fighter catalogues, hull validation, asset registry and loaders.
+- Vorchan, Vorchar, Mograth, Mogratti and Primus catalogue entries; Sentri, Razik and Rutarian fighter purchases and combat paths.
+- Fighter declarations, ship/fighter targeting, defensive allocation, guided attack acknowledgement and damage paths. Full interactive dice system is not complete.
+- Textured fighter and Primus models; five editable SCS assets and static fallback renderer.
+- Locked dependency installation, asset audit, regression tests and production build gate.
+## Outstanding / verification debt
+- Browser-test actual editable SCS activation (fallback can mask failures), font fidelity, model orientation/scale, damage alignment and complete fighter gameplay.
+- Review fighter drop-out timing and other source-dependent edge cases before changing rules.
+- Reproduce SCS importer output from original PDFs; successful archive import does not prove the checked-in converter reproduces it. Verify font embedding rights.
+- Stage 12: login version/build/date; stage 13: universal hull data boundaries; stage 14: repeatable ship import; stage 15: reusable battle scenarios; stage 16: universal interactive dice (Work mode).
+## Efficiency baseline
+At refactoring milestone: controller 55,135 -> 14,910 characters; BattleActions 30,879 -> 4,539; main 15,448 -> 7,626. Combined 101,462 -> 27,075 (73.3% reduction in entry-point size, not total code). Compare matched future tasks by file reads, bytes, tool calls, elapsed time and regressions. No Work quota telemetry available.
