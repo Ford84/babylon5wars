@@ -80,7 +80,7 @@ function App(){
     <BattleJournal events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
-   {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} onClose={()=>setSCS(false)}/>}
+   {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} fighterFlights={(detail.fighterFlights||[]).filter(x=>x.carrierId===current.id)} turn={detail.game.turn} onClose={()=>setSCS(false)}/>}
   </>}
  </main>;
 }
