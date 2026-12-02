@@ -1,3 +1,4 @@
+import {applyDefensiveCritical} from './advanced-defences.mjs';
 import {fixedSystemPower} from './advanced-ship-state.mjs';
 import {hullProfile,hullSystems,hullThrusters,hullWeapon} from './vorchar.mjs';
 import {VORCHAN_SCS_IDENTIFICATION as SCS,VORCHAN_THRUSTER_RATINGS} from './vorchan-scs-identification.mjs';
@@ -72,6 +73,8 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    e.weapons[id]=w;entry.effects=crit.effects;
    if(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20){const lost=w.destroyedGuns||[];const gun=lost.includes(2)?1:2;w.destroyedGuns=[...lost,gun];entry.effects=['Gun '+gun+' Destroyed'];if(w.destroyedGuns.length>=2){c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Twin Array Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
+  }else if(['shield','jammer'].includes(sys.kind)){
+   entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
   }else if(sys.kind==='engine'){
    if(m>=15&&m<=20||m>=28){e.engineLoss+=2;entry.effects.push('Free Thrust Reduced By 2');}
    if(m>=21){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}

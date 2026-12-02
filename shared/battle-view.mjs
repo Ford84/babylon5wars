@@ -1,3 +1,4 @@
+import {defenceState} from './advanced-defences.mjs';
 import {PLAY_PHASES} from './battle-phase-data.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {movementHeading} from './movement-rules.mjs';
@@ -13,7 +14,7 @@ export function buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnit
  const required=requiredActors(s),enemyEWRevealed=['ew_disruption','jump_formation','movement','fire_commit','fire_resolution','critical_resolution','vortex_closure','hangar'].includes(s.phase)||s.status==='finished';
  const ships=s.ships.map(ship=>{
   const t=trial(ship),c=effectiveCondition(t,s.turn),own=ship.owner_id===playerId;
-  return {...ship,private_state:own?ship.private_state:undefined,public_state:{...ship.public_state,travelFacing:ship.speed===0?null:movementHeading({facing:ship.facing,motionFacing:t.movement?.state?.motionFacing,speed:ship.speed}),rolled:!!t.movement?.state?.rolled,condition:{...c,weapons:undefined},damage:s.resolution?.states?.[ship.id]||t.condition.damage,ew:enemyEWRevealed?t.ewAllocation:undefined,deactivated:t.powerAllocation?.turn===s.turn?t.powerAllocation.deactivated:[],shipDataRevision:t.shipDataRevision,jumpCheck:t.jump?.lastCheck},sameHexPrevious:s.approaches[ship.id]||{}};
+  return {...ship,private_state:own?ship.private_state:undefined,public_state:{...ship.public_state,travelFacing:ship.speed===0?null:movementHeading({facing:ship.facing,motionFacing:t.movement?.state?.motionFacing,speed:ship.speed}),rolled:!!t.movement?.state?.rolled,condition:{...c,weapons:undefined},...(t.advancedSystems?{advancedDefence:defenceState(ship,s.turn)}:{}),damage:s.resolution?.states?.[ship.id]||t.condition.damage,ew:enemyEWRevealed?t.ewAllocation:undefined,deactivated:t.powerAllocation?.turn===s.turn?t.powerAllocation.deactivated:[],shipDataRevision:t.shipDataRevision,jumpCheck:t.jump?.lastCheck},sameHexPrevious:s.approaches[ship.id]||{}};
  });
  const shuttles=(s.shuttles||[]).map(x=>{const d=s.resolution?.states?.[x.id];return shuttleView(d?{...x,damage:d.shuttleDamage||0,status:d.shipDestroyed?'destroyed':x.status}:x);});
  const mover=currentMover(s);

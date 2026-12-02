@@ -1,0 +1,82 @@
+// Stage 11C: common server-side defensive integration. Clear-space rules.
+import {hullProfile} from './hull-registry.mjs';
+import {advancedDefenceCondition} from './advanced-ship-state.mjs';
+import {jammerState,jammerCritical,jammerTargeting} from './jammers.mjs';
+import {selectShield,shieldHitModifier,absorbShieldVolleys} from './shields.mjs';
+import {adaptiveOptions,allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveProtection} from './adaptive-armour.mjs';
+import {hexDistance} from './phases.mjs';
+import {checkMountArc} from './weapon-targeting.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
+const trial=u=>u?.private_state?.trial;
+export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
+const faction=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction;
+export function defenceState(unit,turn,hull=unitHull(unit)){
+ const t=trial(unit);
+ if(hull&&t?.advancedSystems){
+  const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
+  return advancedDefenceCondition(hull,t,turn,dead);
+ }
+ return unit?.public_state?.advancedDefence??null;
+}
+export function jammerAgainst(attacker,target,turn){
+ const d=defenceState(target,turn);
+ const a=faction(attacker),b=faction(target);
+ const penetrates=!!a&&(a===b||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
+ const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
+ return states.find(j=>jammerState(j)==='full')??states.find(j=>jammerState(j)==='partial')??{};
+}
+export function jammerBlocksLink(attacker,target,turn){return jammerState(jammerAgainst(attacker,target,turn))!=='none';}
+export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,ordinaryLockOn=true}){
+ return jammerTargeting({baseRangePenalty,offensiveEW,ordinaryLockOn,jammer:jammerAgainst(attacker,target,turn)});
+}
+// In the staged White Star, arcs meet at the fore/aft boundary. Until 11H
+// exposes choices, choose the strongest covering shield; ties prefer absorption,
+// then stable ID. An explicit defender choice is supported and validated.
+export function shieldForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId}){
+ const d=defenceState(target,turn,hull);
+ if(!d?.shields?.length||!hull)return null;
+ const previous=attacker.sameHexPrevious?.[target.id];
+ const coveringIds=hull.scs.systems.filter(s=>s.kind==='shield'&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
+ let selection=selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId});
+ if(selection.requiresChoice){
+  const best=[...selection.choices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0];
+  selection=selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId:best.id});
+ }
+ return selection.shield;
+}
+export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory}){
+ const r=shield?absorbShieldVolleys({shield},[damage]):{damage:[damage],absorbed:[0]};
+ const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory):0;
+ return {damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptive};
+}
+export function adaptiveDecisionRequired(t,turn){
+ const a=t?.advancedSystems?.adaptiveArmour;if(!a||a.lastEWTurn>=turn)return false;
+ return Object.values(adaptiveOptions(a,turn).available).some(n=>n>0);
+}
+export function commitAdaptiveDecision(t,turn,additions={}){
+ if(!additions||typeof additions!=='object'||Array.isArray(additions))throw new RangeError('Invalid adaptive allocation');
+ const a=t?.advancedSystems?.adaptiveArmour;
+ if(!a){if(Object.keys(additions).length)throw new RangeError('Ship has no adaptive armour');return;}
+ t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(a,{turn,phase:'ew',additions});
+}
+export function applyExposure(t,{attackId,weaponCategory,damageBeforeArmour,turn}){
+ const a=t?.advancedSystems?.adaptiveArmour;if(!a)return;
+ t.advancedSystems.adaptiveArmour=recordAdaptiveExposure(a,{attackId,weaponCategory,hit:true,damageBeforeArmour,turn});
+}
+export function applyDefensiveCritical(state,systemId,kind,total){
+ if(!state||!Number.isInteger(total)||total<1)throw new RangeError('Invalid specialist critical state');
+ if(kind==='shield'){
+  const s=state.shields[systemId];if(!s)throw new RangeError('Unknown shield');
+  const effects=[];
+  if(total>=16&&total<=19||total>=25){s.criticalLoss++;effects.push('Shield Strength Reduced By 1');}
+  if(total>=20){s.absorptionDisabled=true;effects.push('Shield Damage Absorption Disabled');}
+  return effects;
+ }
+ if(kind==='jammer'){
+  const s=state.jammers[systemId];if(!s)throw new RangeError('Unknown jammer');
+  const c=jammerCritical(total);
+  if(c==='burnout'||c==='partial'&&s.critical==='none')s.critical=c;
+  return c==='none'?[]:[c==='burnout'?'Complete Jammer Burnout':'Partial Jammer Burnout'];
+ }
+ throw new RangeError('Not a defensive system');
+}

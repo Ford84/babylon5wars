@@ -1,3 +1,4 @@
+import {commitAdaptiveDecision} from './advanced-defences.mjs';
 import {elintBudget,validateElint,fixedEWForUnits,selectDisruption} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {activeShuttles} from './vorchan-operations.mjs';
@@ -24,6 +25,8 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
    const pe=previous.elint||{};if(elint.blanket>(pe.blanket||0)||['defensive','disruption'].some(k=>Object.entries(elint[k]).some(([id,n])=>n>(pe[k]?.[id]||0))))fail('Command damage fixes ELINT allocations too');
    if(defensive>previous.defensive+lost||Object.entries(offensive).some(([id,v])=>v>(previous.offensive[id]||0))||spent!==Math.min(available,original))fail('Command damage fixes last turn’s EW; reduce allocations only if current output requires it');
   }
+  commitAdaptiveDecision(t,s.turn,command.adaptiveArmour??{});
+  if(t.advancedSystems?.adaptiveArmour)record(s,'adaptive_armour_allocated',{shipId:ship.id,allocated:{...t.advancedSystems.adaptiveArmour.allocated}});
   t.ewAllocation={turn:s.turn,defensive,offensive,elint,available,closeCombatReserve:reserved,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
   if(members(s).every(p=>s.locks[p])){finishEW(s,die);}
  }else if(command.type==='elint-disrupt'&&s.phase==='ew_disruption'){

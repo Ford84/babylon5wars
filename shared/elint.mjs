@@ -1,3 +1,4 @@
+import {jammerBlocksLink,defenceState} from './advanced-defences.mjs';
 // Second Edition Rules Compendium: Offensive / Defensive / Disruption ELINT,
 // Blanket Protection and Identification. Clear-space LOS; no guessed hidden units.
 import {hexDistance} from './phases.mjs';
@@ -58,14 +59,16 @@ export function effectiveOwnOEW(unit,key,units,initial,disruptions=[]){
 }
 export function elintAttackEffects({shooter,target,units,initial=units,disruptions=[],baseDefence}){
  const own=(u,key)=>effectiveOwnOEW(u,key,units,initial,disruptions),o=own(shooter,ewKey(target));
+ const turn=alloc(shooter).turn??alloc(target).turn??1;
+ const clear=(a,b)=>!jammerBlocksLink(a,b,turn);
  let offensive=0,offensiveScoutId=null,loanedDefence=0,blanket=0;const defensiveSources=[];
  for(const scout of scouts(units)){
   const a=alloc(scout),e=a.elint||{};
-  if(scout.owner_id===shooter.owner_id&&scout.id!==shooter.id&&!e.blanket&&o.value>=2&&rangeAtBoth(scout,shooter,initial,30)&&rangeAtBoth(scout,target,initial,30)&&own(scout,ewKey(shooter)).value>=1){
+  if(scout.owner_id===shooter.owner_id&&scout.id!==shooter.id&&!e.blanket&&o.value>=2&&rangeAtBoth(scout,shooter,initial,30)&&rangeAtBoth(scout,target,initial,30)&&own(scout,ewKey(shooter)).value>=1&&clear(scout,shooter)&&clear(scout,target)&&clear(shooter,target)){
    const bonus=Math.floor(own(scout,ewKey(target)).value/(shooter.kind==='shuttle'?4:2));if(bonus>offensive){offensive=bonus;offensiveScoutId=scout.id;}
   }
   if(scout.owner_id===target.owner_id){
-   if(scout.id!==target.id&&rangeAtBoth(scout,target,initial,50)){const bonus=Math.floor((e.defensive?.[ewKey(target)]||0)/2);loanedDefence+=bonus;if(bonus)defensiveSources.push({scoutId:scout.id,bonus});}
+   if(scout.id!==target.id&&rangeAtBoth(scout,target,initial,50)&&clear(scout,target)){const bonus=Math.floor((e.defensive?.[ewKey(target)]||0)/2);loanedDefence+=bonus;if(bonus)defensiveSources.push({scoutId:scout.id,bonus});}
    if(within(scout,target,20))blanket=Math.max(blanket,Math.floor((e.blanket||0)/4));
   }
  }
