@@ -17,6 +17,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='combat_pivot')command={type:'combat-pivot-done'};
   else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[]};
   else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
+  else if(s.phase==='fighter_attack_result')command={type:'fighter-attack-ok',attackId:s.fighterResultQueue[0].attackId};
+  else if(s.phase==='fighter_ship_damage')command={type:'fighter-ship-damage',choice:s.fighterShipPending.choices[0]};
   else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
   else if(s.phase==='power')command={type:'power'};
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
@@ -35,8 +37,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    const pending=s.pending[0];command={type:'damage-choice',attackId:pending.attackId,value:pending.choices[0]};
   }else if(s.phase==='fire_resolution'){
    const ships=attackShips(s),directions={};
-   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&x.targetId===ship.id))){
-    const source=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===ship.id),aspect=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious[target.id]});
+   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(u=>u.id===x.targetId&&u.owner_id===id)))){
+    const source=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===shot.targetId),aspect=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
     if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];
    }
    command={type:'defence',assignments:[],directions};
