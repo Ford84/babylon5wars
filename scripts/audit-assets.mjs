@@ -16,7 +16,7 @@ export function assetManifest(){
   add(hullAssets(h.id)?.scsImage,'svg');
   const m=hullModel(h.id);if(m?.format!=='token')add(m?.url,m?.format);
  }
- for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format,m.id!=='sentri');
+ for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);
  add('/models/vorchan.glb','glb',false);
  return [...entries.values()];
 }
