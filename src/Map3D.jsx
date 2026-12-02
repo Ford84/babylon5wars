@@ -1,4 +1,4 @@
-import {SMALL_CRAFT_ASSETS,hullModel,fighterModel,MODEL_DEFAULTS} from '../shared/ship-assets.mjs';
+import {SMALL_CRAFT_ASSETS,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
@@ -59,9 +59,8 @@ function colourSentri(g){
 function makeFighterFormation(flight,fighterGeometries){
  const group=new THREE.Group();
  const config=fighterModel(flight.flightType),positions=config.formation,loaded=fighterGeometries.get(flight.flightType);
- for(const f of flight.fighters||[]){
-  if(f.destroyed||f.droppedOut)continue;
-  const p=positions[f.slot-1];if(!p)continue;
+ for(const slot of activeFighterSlots(flight)){
+  const p=positions[slot-1];if(!p)continue;
   const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
   mesh.position.set(p[0],1,p[1]);group.add(mesh);
  }
