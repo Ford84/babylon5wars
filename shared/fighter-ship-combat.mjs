@@ -51,3 +51,21 @@ export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
  return applyVorchanStandardVolley({state,damage:volley.damage,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
+
+ // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
+export function applyFighterShipGroup(state,preview,group,choices={}){
+ if(!Array.isArray(group?.volleys)||group.volleys.length!==preview.weapon.guns)throw new RangeError('Invalid fighter volley group');
+ if(group.volleys.length>1&&!preview.weapon.linked)throw new RangeError('Unlinked weapons require separate groups');
+ const first=group.volleys[0];
+ if(group.volleys.some(v=>v.locationRoll!==first.locationRoll||v.primaryRoll!==first.primaryRoll))throw new RangeError('Linked weapons must share hit location');
+ let current=state,linkedLocation=null;
+ const results=[];
+ for(const volley of group.volleys){
+  if(current.shipDestroyed)break;
+  const result=applyVorchanStandardVolley({state:current,damage:volley.damage,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  if(result.requiresChoice)return result;
+  linkedLocation??=result.hit;
+  current=result.state;results.push(result);
+ }
+ return {requiresChoice:false,state:current,results,trace:results.flatMap(r=>r.trace),linkedLocation};
+}
