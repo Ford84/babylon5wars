@@ -62,7 +62,7 @@ function makeFighterFormation(flight,fighterGeometries){
  for(const f of flight.fighters||[]){
   if(f.destroyed||f.droppedOut)continue;
   const p=positions[f.slot-1];if(!p)continue;
-  const mesh=new THREE.Mesh(loaded||fighterGeometry,loaded?sentriMaterial:fighterMaterial);
+  const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
   mesh.position.set(p[0],1,p[1]);group.add(mesh);
  }
  return group;
@@ -101,8 +101,19 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable');});
   }
   for(const id of new Set(ships.filter(s=>s.kind==='fighter-flight').map(s=>s.flightType))){
-   const model=fighterModel(id);if(model.format!=='stl')continue;
-   loadModelAsset(model).then(source=>{if(!alive)return;const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const scale=(model.mapSize||4.8)/Math.max(size.x,size.z,1);g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);fighterGeometries.set(id,g);redraw(factory);}).catch(()=>{});
+   const model=fighterModel(id);if(!model.url||!['stl','glb','glb-gzip'].includes(model.format))continue;
+   loadModelAsset(model).then(source=>{if(!alive)return;
+    if(model.format==='stl'){
+     const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const scale=(model.mapSize||4.8)/Math.max(size.x,size.z,1);g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));
+    }else{
+     const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);object.rotation.set(...(model.mapRotation||[0,0,0]));pivot.updateMatrixWorld(true);
+     const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
+     const extent=Math.max(size.x,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid fighter model bounds');
+     const centred=new THREE.Group();pivot.position.copy(centre.negate());centred.add(pivot);centred.scale.setScalar((model.mapSize||4.8)/extent);
+     fighterGeometries.set(id,()=>centred.clone(true));
+    }
+    redraw(factory);
+   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable · Using Map Token');});
   }
   loadLarisi().then(source=>{if(alive){shuttleFactory=()=>source.clone(true);redraw(factory);}}).catch(()=>{if(alive)setModelStatus('Shuttle Model Unavailable · Using Map Token');});
   const useGeometry=(geometry,label)=>{geometry.computeVertexNormals();geometry.computeBoundingBox();const size=geometry.boundingBox.getSize(new THREE.Vector3());const centre=geometry.boundingBox.getCenter(new THREE.Vector3());geometry.translate(-centre.x,-centre.y,-centre.z);applyVorchanColourScheme(geometry);const scale=14/Math.max(size.x,size.y,size.z,1);const material=getVorchanMaterial({detailed:true});factory=()=>{const group=new THREE.Group();const mesh=new THREE.Mesh(geometry,material);mesh.scale.setScalar(scale);mesh.rotation.set(-Math.PI/2,0,Math.PI);group.add(mesh);return group;};setModelStatus(hullFactories.size?'Ship Models Loaded':label);redraw(factory);};
