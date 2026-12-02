@@ -1,0 +1,11 @@
+# Babylon 5 Wars development instructions
+- Preserve existing gameplay and UI. User reports deployed implementations work in manual testing.
+- Read docs/development-map.md before searching the repository.
+- Inspect only relevant functions and their tests; use targeted searches rather than repeatedly reading entire files.
+- Prefer a local checkout and patch-based edits. Batch related changes in one commit.
+- Reuse existing weapon, hull, movement and fighter rules; do not duplicate mechanics.
+- Consult verified rule references before changing rules. Record source/page and interpretation when researching new mechanics.
+- Run targeted tests, then npm test and npm run build before deployment when execution is available.
+- Distinguish user-tested, automated-tested, committed and deployed status. Never claim unobserved results.
+- Do not refactor unrelated code during feature implementation. Do not deploy unverified structural refactors.
+- Update the development map and status only when relevant. Keep documentation concise.
