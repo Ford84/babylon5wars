@@ -1,3 +1,4 @@
+import {validateShipRecord} from './ship-validation.mjs';
 import {PRIMUS,auditPrimusIdentification} from './primus.mjs';
 import {MOGRATTI,auditMograttiIdentification} from './mogratti.mjs';
 import {MOGRATH,auditMograthIdentification} from './mograth.mjs';
@@ -15,5 +16,6 @@ export const BUILTIN_SHIP_CATALOG=Object.freeze([Object.freeze({
  automaticCombatReady:true,
  supportedScenarios:Object.freeze(['vorchan-clear-space-duel']),
 }),Object.freeze({...VORCHAR,verification:auditVorcharIdentification()}),Object.freeze({...MOGRATH,verification:auditMograthIdentification()}),Object.freeze({...MOGRATTI,verification:auditMograttiIdentification()}),Object.freeze({...PRIMUS,verification:auditPrimusIdentification()})]);
+export function auditBuiltinShipRecords(){return BUILTIN_SHIP_CATALOG.map(ship=>({id:ship.id,...validateShipRecord(ship)}));}
 export function getBuiltinShip(id){return BUILTIN_SHIP_CATALOG.find(s=>s.id===id)||null;}
 export function listBuiltinShips(){return BUILTIN_SHIP_CATALOG.map(({id,name,faction,source,dataRevision,sensorStrength,elint,combatPoints,hangar,fighterComplement,defence,initiativeBonus,weapons,weaponMounts,scs,verification,selectable,automaticCombatReady,supportedScenarios})=>({id,name,faction,source,dataRevision,sensorStrength,elint,combatPoints,hangar,fighterComplement,defence,initiativeBonus,weapons,weaponMounts,systems:scs.systems.map(({id,kind,section,armour,boxes,rows,verified})=>({id,kind,section,armour,boxes,rows,verified})),verification,selectable,automaticCombatReady,supportedScenarios}));}
