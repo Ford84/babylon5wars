@@ -1,0 +1,22 @@
+import {RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
+import {hullProfile} from './vorchar.mjs';
+import {fighterPurchase} from './fleet-setup.mjs';
+import {newCondition,projectTrial} from './ship-condition.mjs';
+import {initialWeaponHistory} from './weapon-resolution.mjs';
+import {enableOperations} from './vorchan-operations.mjs';
+const fail=m=>{throw new RangeError(m)};
+export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false}={}){
+ if(passivePlayerId&&!players.some(p=>p.user_id===passivePlayerId&&p.role==='passive'))fail('Invalid passive opponent');
+ if(rows.length<2||rows.length>24||players.length!==2||players.some(p=>!rows.some(x=>x.owner_id===p.user_id))||rows.some(x=>!players.some(p=>p.user_id===x.owner_id)))fail('Assign a supported fleet to each of two players');
+ const ships=rows.map(row=>{
+  const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
+  const hull=hullProfile(t?.libraryId);
+  if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
+  if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
+  const n={...structuredClone(t),rulesRevision:RULES_REVISION,condition:newCondition(hull.id),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
+  for(const guns of Object.values(n.weaponReadiness))for(const h of Object.values(guns)){h.lastFiredTurn=-2;h.lastActivatedTurn=-1;}
+  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+fighterPurchase(hull,t.fighterFlights??{}).points,fighterFlights:t.fighterFlights??{}},private_state:{trial:projectTrial(n,1)}};
+ });
+ const battle={passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal:[],scenario:SCENARIO_RULES};if(operations)enableOperations(battle);return battle;
+}
