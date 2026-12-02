@@ -1,3 +1,6 @@
+import {fighterTargeting} from './fighter-targeting.mjs';
+import {fighterFlightData} from './centauri-combat-data.mjs';
+import {selectFighterWeapon} from './fighter-weapons.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
@@ -29,11 +32,14 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='defence'&&s.phase==='fire_resolution'&&!s.combatStarted){
+  if(s.locks[playerId])fail('Defence already committed');
   const ships=attackShips(s),directions=command.directions||{};
   const fighterAttacks=Object.values(s.fighterOrders||{}).flat().flatMap(o=>{
-   const source=activeFighterFlights(s).find(f=>f.id===o.attackerId),target=s.ships.find(x=>x.id===o.targetId);
+   const source=activeFighterFlights(s).find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
    if(!source||!target||o.role==='defensive')return [];
-   const p=fighterShipPreview(source,target,{turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]});
+   const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
+   if(target.kind==='shuttle')return [];
+   const p=target.kind==='fighter-flight'?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);
    if(!p.allowed)return [];
    return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:fighterFlightStatus(source).activeCount}];
   });
@@ -51,6 +57,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
    return {id:attackId(x),source,target,interceptable:weapon.class!=='Laser'&&weapon.id!=='battle-laser'};
   }));
+  attacks.push(...fighterAttacks);
   const fighterModifiers={},fighterUpdates=[];
   for(const o of reserves){
    const flight=activeFighterFlights(s).find(f=>f.id===o.attackerId);
