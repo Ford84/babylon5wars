@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {WEAPON_TYPES,weaponType,weaponTypeBehaviour,weaponTypeForRecord} from '../shared/weapon-types.mjs';
+import {WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+test('all ten types are recognised and immutable',()=>{
+ assert.equal(Object.keys(WEAPON_TYPES).length,10);
+ assert.equal(weaponType('Plasma'),WEAPON_TYPES.plasma);
+ assert.ok(Object.values(WEAPON_TYPES).every(Object.isFrozen));
+ assert.throws(()=>weaponType('unknown'),/Unknown/);
+});
+test('existing catalogue armour metadata is unchanged',()=>{
+ for(const w of Object.values(WEAPON_CATALOG)){
+  const expected=w.class==='Plasma'?'half':w.class==='Matter'?'ignore':'normal';
+  assert.equal(w.behaviour.armourMode,expected,w.id);
+  assert.equal(weaponTypeForRecord(w).armourMode,expected,w.id);
+ }
+ assert.equal(weaponTypeForRecord(WEAPON_CATALOG['light-particle-gun']).id,'particle');
+ assert.equal(weaponTypeForRecord(WEAPON_CATALOG['ion-bolt']).id,'ionic');
+});
+test('unsupported types cannot supply executable armour defaults',()=>{
+ for(const t of Object.values(WEAPON_TYPES).filter(t=>t.status==='unsupported'))assert.throws(()=>weaponTypeBehaviour(t.id),/Unsupported/);
+ assert.throws(()=>weaponTypeForRecord({id:'unclassified'}),/Unknown/);
+});
+test('type metadata distinguishes armour, overkill and interception',()=>{
+ assert.equal(WEAPON_TYPES.matter.overkill,'discard');
+ assert.equal(WEAPON_TYPES.laser.interceptable,false);
+ assert.deepEqual(weaponTypeBehaviour('plasma'),{armourMode:'half'});
+});
