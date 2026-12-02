@@ -4,13 +4,13 @@ import {hullProfile} from './vorchar.mjs';
 import {rollVorchanDamage} from './vorchan-damage.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
-import {activeShuttles} from './vorchan-operations.mjs';
+import {activeFighterFlights,activeShuttles} from './vorchan-operations.mjs';
 import {projectTrial} from './ship-condition.mjs';
 const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.declarations.some(d=>d.fire.shots.some(x=>activeFighterFlights(s).some(f=>f.id===x.targetId)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
@@ -46,10 +46,11 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious[target.id]});
   choices[attack.id]={...choices[attack.id],incoming:direction.requiresChoice?directions[shooter.id+':'+target.id]:direction.direction};
  }
- const adjudication=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='shuttle'?{shuttleDamage:x.damage,shipDestroyed:x.damage>=10}:trial(x).condition.damage]))});
- if(s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){x.damage=d.shuttleDamage||0;if(d.shipDestroyed)x.status='destroyed';}}
+ const adjudication=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?{shuttleDamage:x.damage,shipDestroyed:x.damage>=10}:trial(x).condition.damage]))});
+ if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){x.damage=d.shuttleDamage||0;if(d.shipDestroyed)x.status='destroyed';}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
+ if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,d);}
  for(const ship of s.ships){
   const t=trial(ship);t.condition.damage=adjudication.states[ship.id];
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
