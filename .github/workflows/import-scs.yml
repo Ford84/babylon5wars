@@ -1,0 +1,40 @@
+name: Import editable SCS sheets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify
+        run: |
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/8g1ce1u9zksmadqki0w28/scs-converted.zip?rlkey=fqpuldf7vdvrao9jq5l4qd9px&dl=1' -o /tmp/scs.zip
+          echo '083a15df80b73c6224c4e3b32e6ea4801e74d80d86bc02b4f32d6b1f77f52bc1  /tmp/scs.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, pathlib, xml.etree.ElementTree as ET
+          ns = '{http://www.w3.org/2000/svg}'
+          with zipfile.ZipFile('/tmp/scs.zip') as z:
+              for ship in ['vorchan','vorchar','mograth','mogratti','primus']:
+                  name = ship + '-live.svg'
+                  data = z.read('scs-converted/' + name)
+                  root = ET.fromstring(data)
+                  assert root.tag == ns+'svg'
+                  assert [float(x) for x in root.attrib['viewBox'].split()] == [0,0,612,792]
+                  assert list(root.iter(ns+'text'))
+                  pathlib.Path('public/images',name).write_bytes(data)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund && npm run audit:assets && npm test && npm run build
+      - name: Commit verified sheets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/*-live.svg
+          git diff --cached --quiet && exit 0
+          git commit -m "Install five editable font-controlled SCS sheets"
+          git push origin HEAD:main
