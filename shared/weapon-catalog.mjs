@@ -1,3 +1,4 @@
+import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 // Migrated from existing ship and fighter SCS records; no statistics changed.
 const weapon=(id,name,cls,count,bonus,perHex,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,turns,mode='Standard',intercept=null)=>({id,name,class:cls,damage:`${count}d10+${bonus}${perHex?' − Range':''}`,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,armingTurns:turns,intercept,modes:[mode],firingOptions:[{turns,shots:1,damageDice:{count,sides:10,bonus,perHex}}]});
 const shipRecords=[...[
@@ -30,7 +31,7 @@ const specialRules={
  'plasma-stream':{rakingVolleySize:5,armourErosion:true},
  'battle-laser':{rakingVolleySize:10}
 };
-export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{armourMode:w.class==='Plasma'?'half':w.class==='Matter'?'ignore':'normal',...specialRules[w.id]}}])));
+export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...specialRules[w.id]}}])));
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
