@@ -1,3 +1,4 @@
+import {shipModeOrNull} from './weapon-modes.mjs';
 import {beamPlan,piercingSections,applyBeamPart} from './beam-damage.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
@@ -28,7 +29,7 @@ function prepareLocation(s){
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));r.incoming=direction.requiresChoice?directions[source.id+':'+target.id]:direction.direction;
  s.choices[r.attack.id]={incoming:r.incoming};
  if(target.kind==='fighter-flight'){r.candidates=fighterFlightStatus(r.states[target.id]).activeSlots;r.stage='fighter_slot_choice';r.actorId=target.owner_id;return;}
- if(target.kind!=='shuttle'&&(['Raking','Piercing','Raking (5)'].includes(r.attack.mode))){r.raking=true;r.stage='damage_roll';r.actorId=source.owner_id;return;}
+ if(target.kind!=='shuttle'&&(['raking','piercing'].includes(shipModeOrNull(r.attack.mode)?.resolution))){r.raking=true;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(target.kind==='shuttle'){r.chart=null;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital',beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
