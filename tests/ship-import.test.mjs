@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareShip} from '../scripts/import-ship.mjs';
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
+function fixture(){
+ const s=structuredClone(HULL_PROFILES.find(h=>h.id.includes('primus')));
+ return {...s,id:'test-import-ship',name:'Test Import',selectable:false,automaticCombatReady:false,weapons:s.weapons.map(w=>({id:w.id,mounts:w.mounts})),scsImage:'/images/test-import-v1-schematic.svg',modelUrl:'/models/ships/test-import.glb.gz',modelFormat:'glb-gzip'};
+}
+test('valid import uses catalogue weapons and remains disabled',()=>{
+ const s=prepareShip(fixture());
+ assert.equal(s.selectable,false);
+ assert.equal(s.automaticCombatReady,false);
+ assert.equal(s.verification.sourceReviewed,false);
+ assert.equal(s.weapons[0].powerRequired,6);
+});
+test('import rejects duplicate IDs, unsupported weapons and premature activation',()=>{
+ assert.throws(()=>prepareShip({...fixture(),id:HULL_PROFILES[0].id}),/Duplicate/);
+ assert.throws(()=>prepareShip({...fixture(),selectable:true}),/disabled/);
+ assert.throws(()=>prepareShip({...fixture(),weapons:[{id:'unknown',mounts:1}]}),/Unsupported/);
+ assert.throws(()=>prepareShip({...fixture(),scsImage:'/images/../bad.svg'}),/schematic/);
+});
+test('runtime and fleet catalogue IDs stay aligned',()=>{
+ assert.deepEqual(HULL_PROFILES.map(h=>h.id),BUILTIN_SHIP_CATALOG.map(h=>h.id));
+});
