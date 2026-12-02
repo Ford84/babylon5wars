@@ -1,3 +1,4 @@
+import {weaponBehaviour} from './weapon-catalog.mjs';
 import {hullProfile,hullSystems} from './vorchar.mjs';
 // B5W 2E Compendium, Damage Resolution: standard Vorchan volleys.
 // Pure and immutable. All hit rolls, defender system choices and dice are supplied
@@ -45,12 +46,13 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  const mount=hull.weaponMounts.find(m=>m.id===mountId);
  if(!mount||!int(range)||!hull.weapons.find(w=>w.id===mount.weaponId).modes.includes(mode))throw new RangeError('Invalid weapon or range');
  const weapon=hull.weapons.find(w=>w.id===mount.weaponId);
- const option=mount.weaponId==='plasma-accelerator'?weapon.firingOptions.find(o=>o.turns===chargeTurns):weapon.firingOptions[0];
+ const behaviour=weaponBehaviour(weapon.id);
+ const option=behaviour.variableCharge?weapon.firingOptions.find(o=>o.turns===chargeTurns):weapon.firingOptions[0];
  if(!option)throw new RangeError('Invalid plasma charge');
  const {count,sides,bonus,perHex}=option.damageDice;
  const piercingLoss=mode==='Piercing'&&['medium','light_combat'].includes(targetClass)?2:0;damageLoss+=piercingLoss;
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
- return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:weapon.class==='Plasma',matter:weapon.class==='Matter',plasmaStream:weapon.id==='plasma-stream',raking:weapon.id==='plasma-stream'?5:mode==='Raking'?10:null,piercing:mode==='Piercing'};
+ return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:behaviour.armourMode==='ignore',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:mode==='Raking'?(behaviour.rakingVolleySize??10):null,piercing:mode==='Piercing'};
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[]}={}){
  const s=systems.get(id);
