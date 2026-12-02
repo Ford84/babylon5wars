@@ -1,3 +1,4 @@
+import {SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -13,9 +14,7 @@ export const SHOWCASE_MODELS=[
  {id:'vorchar',label:'Vorchar Warscout (Shared Hull)',url:VORCHAN_MODELS[0].url,format:'stl'},
  ...[MOGRATH,MOGRATTI].map(h=>({id:h.id,label:h.name,url:h.modelUrl,format:'glb-gzip'})),
  {id:'primus',label:'Primus Battlecruiser (Tactical Token)',format:'token'},
- {id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'},
- {id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-rc3.stl',format:'stl'},
- {id:'razik',label:'Razik Light Fighter (Tactical Token)',format:'token'}
+ ...Object.values(SMALL_CRAFT_ASSETS)
 ];
 function ModelViewport({ model }) {
   const mount = useRef(null);
