@@ -9,6 +9,6 @@ test('Rutarian official SCS statistics and weapon options',()=>{
  assert.deepEqual(r.alternateWeapon.fireControl,[0,0,-4]);
  assert.equal(r.specialRules.stealth,true);
  assert.equal(r.specialRules.mutuallyExclusiveWeapons,true);
- assert.equal(r.selectable,false);
- assert.ok(!fighterOptionsForCarrier({faction:'Centauri Republic',hangar:{fighters:12}}).some(f=>f.id===r.id));
+ assert.equal(r.selectable,true);
+ assert.ok(fighterOptionsForCarrier({faction:'Centauri Republic',hangar:{fighters:12}}).some(f=>f.id===r.id));
 });
