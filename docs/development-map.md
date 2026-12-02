@@ -49,3 +49,10 @@ Preserve behaviour; extract phase handlers incrementally with tests, then standa
 
 - Asset audit: npm run audit:assets checks registered public paths, SVG root, STL structure, GLB headers and gzip decompression. npm run audit:assets:strict also fails on warnings. GitHub regression workflow runs normal audit; known missing Sentri STL and legacy Vorchan fallback GLB are optional warnings pending replacement. This is structural validation, not full visual/mesh validation. Cloudflare deployment is not yet gated by regression.
 - Omni Black identity confirmed from supplied TrueType metadata: PostScript OmniBlack, Image Club Graphics copyright 1992, Fontographer 3.5 dated 12/2/92. Font role mapping unchanged; no font binaries committed. Web embedding rights not established.
+
+## Stage 6 — CI and deployment
+- Stage 5 baseline verified: GitHub Actions run 46924273450, 379/379 tests passed, 10 assets checked (0 errors, 2 known missing-model warnings), Vite build 2.67s. Browser gameplay remains unverified.
+- Single GitHub workflow .github/workflows/regression.yml handles asset audit, tests, build, frontend artifact and generated dependency-lock artifact. Uses npm ci when lockfile exists, npm install otherwise. Duplicate ci.yml removed.
+- Cloudflare production trigger updated 2026-12-02 to build command npm run audit:assets && npm test && npm run build, deploy command npx wrangler deploy, main branch only. Cloudflare independently gates deployment on successful validation; no new credentials or database changes. GitHub workflow is independent, not the deployment trigger.
+- Remaining: retrieve generated lockfile and commit it, verify consolidated workflow and gated Cloudflare build. Live browser gameplay and failure-path deployment verification outstanding.
+- Status: GitHub Actions https://github.com/Ford84/babylon5wars/actions ; Cloudflare Workers Builds dashboard. Never claim deployment from a successful GitHub run alone.
