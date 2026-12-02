@@ -2,7 +2,7 @@ import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAt
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {fighterAttackModifiers} from './fighter-targeting.mjs';
 const fail=m=>{throw new RangeError(m);};
-export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
+export function prepareFighterExchange(flights,orders,geometry,die,turn=1,intercepts={}){
  const snapshot=structuredClone(flights),seen=new Set(),attacks=[];
  for(const order of orders){
   const a=snapshot.find(f=>f.id===order.attackerId),b=snapshot.find(f=>f.id===order.targetId);
@@ -12,10 +12,14 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
   const {ew,fireControl,chanceToHit:chance}=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
-  const result=resolveFlightAttack(a,chance,die(20),weapon);
+  const attackId=JSON.stringify(['fighter-flight',a.id,turn,weapon.id]);
+  const intercept=intercepts[attackId]??{total:0,contributions:[]};
+  if(!Number.isInteger(intercept.total)||intercept.total>0||(intercept.total!==0&&weapon.interceptable!==true))fail('Invalid fighter interception modifier');
+  const targetNumber=chance+intercept.total;
+  const result=resolveFlightAttack(a,targetNumber,die(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,die)));
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
-  attacks.push({attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
+  attacks.push({attackId,intercept,targetNumber,attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
  }
  return normaliseFighterExchange({flights:snapshot,attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
