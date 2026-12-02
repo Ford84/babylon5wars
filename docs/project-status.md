@@ -31,3 +31,6 @@ shared/weapon-behaviours.mjs registers 17 behaviours and composes three existing
 
 ## Stage 21
 Weapon JSON validator, dry-run/apply CLI, isolated staged catalogue, four tests and docs/weapon-import-guide.md added. Fixed-charge single-shot ship records only; no special behaviour or fighter imports, no automated promotion. No official weapon imported. CI and end-to-end CLI verification pending.
+
+## Stage 22 verification
+Commit 9223a30: GitHub run 46966160320, job 143767560441, 433/433 tests passed, zero failed/skipped; asset audit 13 checked, zero errors, one legacy Vorchan path warning; Vite build 2.15s. Cloudflare build d9019b0b-e274-4965-948c-e3daccc70a64 succeeded 2026-12-02 20:43:51 UTC. Added isolated CLI integration test in d91775d (expected 434 tests; execution pending). Remaining limitations: staged promotion manual, fighter imports and special behaviour imports blocked, legacy Guardian UI/commands and fighter energy restrictions, downstream matter flag coupling, unsupported types/modes, browser gameplay not independently verified. Passing tests demonstrate covered compatibility, not full rulebook fidelity. No production data changed.
