@@ -35,14 +35,9 @@ export const VORCHAR = {
 };
 
 const vorchan = {...base,scs:VORCHAN_SCS_IDENTIFICATION};
-export function hullProfile(id){
- if(id===PRIMUS.id)return PRIMUS;
- if(id===MOGRATTI.id)return MOGRATTI;
- if(id===MOGRATH.id)return MOGRATH;
- if(id===VORCHAR_ID)return VORCHAR;
- if(id===base.id)return vorchan;
- return null;
-}
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS]);
+const hullById=new Map(HULL_PROFILES.map(hull=>[hull.id,hull]));
+export function hullProfile(id){return hullById.get(id)||null;}
 
 export function hullSystems(id){
  return (hullProfile(id)||vorchan).scs.systems;
