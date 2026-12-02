@@ -1,3 +1,4 @@
+import {fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {beamPlan,applyBeamPart} from './beam-damage.mjs';
 import {hullProfile} from './vorchar.mjs';
 // W8: deterministic same-tier Vorchan damage reducer. This is a pure
@@ -11,7 +12,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
- const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='shuttle'?{shuttleDamage:s.damage,shipDestroyed:s.damage>=10}:initialVorchanDamage(s.public_state?.libraryId)))]));
+ const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?{shuttleDamage:s.damage,shipDestroyed:s.damage>=10}:initialVorchanDamage(s.public_state?.libraryId)))]));
  const outcomes=[],pending=[];
  const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
@@ -24,7 +25,15 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(!incoming||direction.requiresChoice&&!direction.choices?.includes(incoming)){
    pending.push({attackId:shot.id,type:'incoming',choices:direction.choices||[]});break;
   }
-  const rolledDamage=rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
+  const rolledDamage=rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
+  if(target.kind==='fighter-flight'){
+   const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
+   if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
+   if(!slots.includes(choice.fighterSlot)){pending.push({attackId:shot.id,type:'fighterSlot',choices:slots});break;}
+   if(rolledDamage.raking||rolledDamage.piercing||rolledDamage.plasma||rolledDamage.matter)throw new RangeError('Special damage against fighters requires verified rules');
+   const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage]});
+   states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
+  }
   if(target.kind==='shuttle'){const marked=Math.min(10,states[target.id].shuttleDamage+Math.max(0,rolledDamage.damage-(rolledDamage.matter?0:rolledDamage.plasma?Math.floor((target.stats?.armour||0)/2):(target.stats?.armour||0))));const trace=[{systemId:'shuttle_hull',armour:target.stats?.armour||0,marked:marked-states[target.id].shuttleDamage,destroyed:marked===10}];states[target.id]={shuttleDamage:marked,shipDestroyed:marked===10};outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:marked===10});continue;}
   if((rolledDamage.raking||rolledDamage.piercing)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
