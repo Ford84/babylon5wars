@@ -21,14 +21,15 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.active)return {ready:false,reason:'Sustained attack must finish before normal fire'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0}){
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
  const option=weapon.firingOptions.find(o=>o.turns===rateOfFireTurns)?.pulse;
  if(!option)fail('Invalid pulse rate of fire');
  const kind=option.volleyCountBonus?'normal':'rapid';
  const result=resolvePulse({profile,option:kind,targetNumber,attackRoll,volleyRoll});
- const raw=result.volleys.map(v=>v.damage);
+ if(!Number.isInteger(damageLoss)||damageLoss<0)fail('Invalid pulse damage critical');
+ const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const category=weapon.class.toLowerCase();
  return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns,volleyRoll,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};

@@ -59,9 +59,13 @@ export function commitAdaptiveDecision(t,turn,additions={}){
  if(!a){if(Object.keys(additions).length)throw new RangeError('Ship has no adaptive armour');return;}
  t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(a,{turn,phase:'ew',additions});
 }
-export function applyExposure(t,{attackId,weaponCategory,damageBeforeArmour,turn}){
+export function applyExposure(t,{attackId,weaponCategory,damageBeforeArmour,turn,continuationId}){
  const a=t?.advancedSystems?.adaptiveArmour;if(!a)return;
- t.advancedSystems.adaptiveArmour=recordAdaptiveExposure(a,{attackId,weaponCategory,hit:true,damageBeforeArmour,turn});
+ const id=continuationId??attackId;
+ // A sustained beam can first hit on its second/third turn. Release the
+ // point then, not on its earlier miss, and never release it a second time.
+ if(continuationId&&Object.keys(a.seen).some(k=>JSON.parse(k)[1]===id))return;
+ t.advancedSystems.adaptiveArmour=recordAdaptiveExposure(a,{attackId:id,weaponCategory,hit:true,damageBeforeArmour,turn});
 }
 export function applyDefensiveCritical(state,systemId,kind,total){
  if(!state||!Number.isInteger(total)||total<1)throw new RangeError('Invalid specialist critical state');

@@ -44,7 +44,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(weapon.id==='guardian-array'&&guardian?.mode==='switching')reasons.push('Guardian Array changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
  if(!state||!Number.isInteger(state.lastFiredTurn)||!Number.isInteger(state.lastActivatedTurn))reasons.push('Authoritative per-gun arming history unavailable');
- if(variableRate(weapon)&&chargeTurns==null&&rateOfFireTurns==null)reasons.push('Choose a firing interval');
+ if(variableRate(weapon)&&chargeTurns==null&&rateOfFireTurns==null)reasons.push('Choose a charge interval / rate of fire');
  let interval=null;
  const sustained=trial?.advancedSystems?.sustained?.[mountId];
  if(mode==='Sustained'){if(!sustained||sustained.turn!==turn||!sustained.online||sustained.completed||sustained.armed<(weapon.armingTurns??1))reasons.push('Sustained weapon is not double-armed');}
