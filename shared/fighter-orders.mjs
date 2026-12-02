@@ -1,3 +1,4 @@
+import {fighterDefensiveReserve} from './fighter-defensive-fire.mjs';
 import {selectFighterWeapon} from './fighter-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
 export function commitFighterOrders(flights,commitments,playerId,orders,geometry,turn=1,shipTargets=[]){
@@ -5,6 +6,7 @@ export function commitFighterOrders(flights,commitments,playerId,orders,geometry
  const active=flights.filter(f=>f.status==='deployed'&&fighterFlightStatus(f).activeCount>0),own=active.filter(f=>f.owner_id===playerId),seen=new Set();
  const validated=orders.map(o=>{
   const a=own.find(f=>f.id===o.attackerId),b=[...active,...shipTargets].find(f=>f.id===o.targetId&&f.owner_id!==playerId);
+  if(o.role==='defensive'){if(!a||seen.has(a.id))throw new RangeError('Invalid defensive flight');fighterDefensiveReserve(a,turn,o.weaponId??'primary');seen.add(a.id);return {attackerId:a.id,role:'defensive',weaponId:o.weaponId??'primary'};}
   if(!a||!b||seen.has(a.id)||!geometry(a,b,o).allowed)throw new RangeError('Illegal fighter attack');
   const weapon=selectFighterWeapon(fighterFlightData(a.flightType),a,turn,o.weaponId??'primary');
   seen.add(a.id);return {attackerId:a.id,targetId:b.id,...(o.weaponId!==undefined?{weaponId:weapon.id}:{})};
