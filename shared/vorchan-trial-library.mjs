@@ -1,3 +1,4 @@
+import {shipWeapon} from './weapon-catalog.mjs';
 // Official Centauri Vorchan Warship, Version 3: 2E/SF, single-page SCS.
 // Printed values cross-checked against the original vector diagram and icon legend.
 import {VORCHAN_SCS_IDENTIFICATION as SCS} from './vorchan-scs-identification.mjs';
@@ -13,23 +14,7 @@ export const VORCHAN_LIBRARY_RECORD=Object.freeze({
  turnCost:[1,1,2,2,3,3,4,4,5,5,6,6],
  turnDelay:[1,1,1,2,2,2,3,3,3,4,4,4],
  hangar:{fighters:0,shuttles:2,shuttleThrust:4,shuttleDamageBoxes:10,shuttleArmour:0,shuttleDefence:[8,10]},
- weapons:[
-  {id:'plasma-accelerator',name:'Plasma Accelerator',mounts:1,class:'Plasma',modes:['Standard'],
-   powerRequired:5,maximumRange:null,rangePenaltyPerHex:-1,damageRangePenaltyPerHex:-1,
-   damage:'4d10+12 minus 1 per hex',damageDice:{count:4,sides:10,bonus:12,perHex:-1},
-   rangePenalty:'-1 per hex',fireControl:[3,1,-4],intercept:null,rateOfFire:'1 per 3 turns',
-   firingOptions:[
-    {shots:1,turns:3,damageDice:{count:4,sides:10,bonus:12,perHex:-1}},
-    {shots:1,turns:1,damageDice:{count:1,sides:10,bonus:4,perHex:-1}},
-    {shots:1,turns:2,damageDice:{count:2,sides:10,bonus:8,perHex:-1}}
-   ],
-   alternates:[{rateOfFire:'1 per turn',damage:'1d10+4 minus 1 per hex'},{rateOfFire:'1 per 2 turns',damage:'2d10+8 minus 1 per hex'}]},
-  {id:'twin-array',name:'Twin Array',mounts:2,class:'Particle',modes:['Standard'],
-   powerRequired:2,maximumRange:null,rangePenaltyPerHex:-2,damageRangePenaltyPerHex:0,
-   damage:'1d10+4',damageDice:{count:1,sides:10,bonus:4,perHex:0},
-   rangePenalty:'-2 per hex',fireControl:[4,5,6],intercept:-2,rateOfFire:'2 per turn',
-   firingOptions:[{shots:2,turns:1,damageDice:{count:1,sides:10,bonus:4,perHex:0}}]}
- ],
+ weapons:[shipWeapon('plasma-accelerator',1),shipWeapon('twin-array',2)],
  weaponMounts:[
   {id:'plasma_forward',weaponId:'plasma-accelerator',mountNumber:1,section:'forward',armour:4,damageBoxes:SCS.systems.find(s=>s.id==='plasma_forward').boxes,arc:{verified:true,start:315,end:45,coverageDegrees:90,orientation:'forward',source:'player-confirmed Vorchan v3 SCS firing arc'}},
   {id:'twin_nose_port',weaponId:'twin-array',mountNumber:2,section:'forward',armour:3,damageBoxes:6,arc:{verified:true,start:225,end:135,coverageDegrees:270,orientation:'forward',source:'player-confirmed Vorchan v3 SCS firing arc'}},
