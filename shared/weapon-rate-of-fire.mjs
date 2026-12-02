@@ -23,7 +23,7 @@ export function rateReadiness({weapon,history,turn,order={}}){
  if(!history||!Number.isInteger(history.lastFiredTurn)||!Number.isInteger(history.lastActivatedTurn))return {ready:false,turns,option,reason:'Missing per-gun arming history'};
  if(turn<=history.lastFiredTurn||turn<history.lastActivatedTurn)return {ready:false,turns,option,reason:'Gun not ready'};
  const ready=turn-history.lastFiredTurn>=turns&&turn-history.lastActivatedTurn+1>=turns;
- return {ready,turns,option,reason:ready?null:'Weapon insufficiently charged for selected rate of fire'};
+ return {ready,turns,option,reason:ready?null:'Weapon rearming: insufficiently charged for selected rate of fire'};
 }
 export function selectedFiringOption(weapon,order={}){
  return weapon.firingOptions.find(x=>x.turns===firingInterval(weapon,order));

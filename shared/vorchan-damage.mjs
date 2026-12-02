@@ -53,7 +53,7 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
  const {count,sides,bonus,perHex}=option.damageDice;
- const modeRule=executableShipMode(mode);
+ const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
  return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};

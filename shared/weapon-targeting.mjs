@@ -1,3 +1,4 @@
+import {advancedModeForCard} from './advanced-fire-resolution.mjs';
 import {defenceRange,shieldForAttack} from './advanced-defences.mjs';
 import {shipModeOrNull} from './weapon-modes.mjs';
 import {fighterFlightData,fighterEWModifiers} from './centauri-combat-data.mjs';
@@ -97,7 +98,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const shield=shieldForAttack({attacker:shooter,target,turn,range:distance});
  const shieldModifier=-(shield?.strength??0);
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
- const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode),modeModifier=modeRule?.hitModifier??0;
+ const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
  const fighterJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});

@@ -1,3 +1,4 @@
+import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {beginGuidedCombat} from './guided-combat.mjs';
@@ -13,7 +14,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
@@ -62,6 +63,10 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
   for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of fire.results.filter(x=>x.shipId===ship.id)){
+   const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);
+   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,conditions:a.sustainedConditions,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
+  }
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results});endTurn(s,die);

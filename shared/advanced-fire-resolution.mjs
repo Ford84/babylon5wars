@@ -1,3 +1,4 @@
+import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
 // Advanced ship-fire adapters. These work on reviewed cards and immutable
 // snapshots. Catalogue activation and small-craft stack prompts are separate.
 import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
@@ -55,3 +56,22 @@ export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,condition
  if(hit&&keys.length)n=recordSustainedDefences(n,keys);
  trial.advancedSystems.sustained[mountId]=n;
 }
+
+// Only server-generated movement records can qualify a continuation. A
+// missing record never grants an automatic hit. Stage 11E produces records.
+export function verifiedSustainedConditions({source,target,mount,turn,blockingHexes=[],terrainVerified=true}){
+ const trial=source.private_state?.trial;
+ const record=trial?.advancedSystems?.sustainedMovement?.[mount.id];
+ return sustainedConditions({targetId:target.id,inArc:checkMountArc({shooter:source,target,arc:mount.arc}).allowed,
+ lineOfSight:terrainVerified&&!target.withdrawn&&lineOfSight({shooter:source,target,blockingHexes}).clear,
+ movementQualified:record?.turn===turn&&record.targetId===target.id&&record.qualified===true});
+}
+export function advancedModeForCard(weapon,mode){
+ // These two reviewed modes have a staged combat path, but the public
+ // executable registry and hull selection are NOT promoted by this helper.
+ if(!weapon?.modes?.includes(mode))return null;
+ if(mode==='Pulse'&&weapon.firingOptions?.some(o=>o.pulse))return {resolution:'pulse',hitModifier:0};
+ if(mode==='Sustained'&&Number.isInteger(weapon.sustainedTurns))return {resolution:'sustained',hitModifier:0};
+ return null;
+}
+export function pulseVolleyPlan(damage){return damage.pulseVolleys.map(d=>({damage:d,chart:null})).filter(p=>p.damage>0);}

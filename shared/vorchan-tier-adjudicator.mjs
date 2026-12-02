@@ -1,3 +1,4 @@
+import {buildPulseDamage,sustainedDamage} from './advanced-fire-resolution.mjs';
 import {defensiveDamage} from './advanced-defences.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
@@ -27,14 +28,17 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(!incoming||direction.requiresChoice&&!direction.choices?.includes(incoming)){
    pending.push({attackId:shot.id,type:'incoming',choices:direction.choices||[]});break;
   }
-  const rolledDamage=rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
+  const sh=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=sh.weaponMounts.find(m=>m.id===shot.mountId),weapon=sh.weapons.find(w=>w.id===mount.weaponId);
+  const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
+  let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive}):rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
   const a=target.private_state?.trial?.advancedSystems;
-  if(a){
+  if(shot.mode==='Sustained')rolledDamage=sustainedDamage({weapon,trial:shooter.private_state.trial,mountId:shot.mountId,targetId:target.id,damage:rolledDamage,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive});
+  if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
    const weaponCategory=weaponTypeForRecord(h.weapons.find(w=>w.id===mount.weaponId)).id;
    Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
-   if(a.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory,damageBeforeArmour:rolledDamage.damage});
   }
+  if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
   if(target.kind==='fighter-flight'){
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
@@ -44,17 +48,17 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
   if(target.kind==='shuttle'){const marked=Math.min(10,states[target.id].shuttleDamage+Math.max(0,rolledDamage.damage-(rolledDamage.matter?0:rolledDamage.plasma?Math.floor((target.stats?.armour||0)/2):(target.stats?.armour||0))));const trace=[{systemId:'shuttle_hull',armour:target.stats?.armour||0,marked:marked-states[target.id].shuttleDamage,destroyed:marked===10}];states[target.id]={shuttleDamage:marked,shipDestroyed:marked===10};outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:marked===10});continue;}
-  if((rolledDamage.raking||rolledDamage.piercing)&&target.kind!=='shuttle'){
+  if((rolledDamage.raking||rolledDamage.piercing||rolledDamage.pulse)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
-   if(rolledDamage.damage===0){outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false});continue;}
-   const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[]),armourPaid=[];
+   if(rolledDamage.damage===0){outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
+   const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[]),armourPaid=[...(rolledDamage.previousArmourPaid??[])];
    if(!Array.isArray(rolled.subVolleys)||rolled.subVolleys.length>plan.length)throw new RangeError('Recorded plasma stream sub-volleys required');
    for(let i=0;i<rolled.subVolleys.length&&!state.shipDestroyed;i++){
     const v=rolled.subVolleys[i],result=applyBeamPart({state,damage:rolledDamage,part:plan[i],location:v,incoming,armourPaid});
     if(result.requiresChoice)throw new RangeError('Incomplete recorded raking choice');state=result.state;trace.push(...result.trace);armourPaid.push(...result.trace.map(t=>t.systemId));
    }
    if(!state.shipDestroyed&&rolled.subVolleys.length!==plan.length)throw new RangeError('Incomplete plasma stream journal');
-   states[target.id]=state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed});continue;
+   states[target.id]=state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;
   }
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;

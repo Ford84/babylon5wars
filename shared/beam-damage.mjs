@@ -1,3 +1,4 @@
+import {pulseVolleyPlan} from './advanced-fire-resolution.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 // Compendium pp. 41–42: raking armour is paid once per shot; piercing has no overkill.
 import {hullProfile} from './vorchar.mjs';
@@ -11,6 +12,7 @@ export function piercingSections(libraryId,incoming,sideChoice=null){
  return [sideChoice,'primary'];
 }
 export function beamPlan(damage,libraryId,incoming,sideChoice,extras=[]){
+ if(damage.pulse)return pulseVolleyPlan(damage);
  if(damage.raking)return Array.from({length:Math.ceil(damage.damage/damage.raking)},(_,i)=>({damage:Math.min(damage.raking,damage.damage-i*damage.raking),chart:null}));
  const sections=piercingSections(libraryId,incoming,sideChoice);if(!sections)throw new RangeError('Defender must choose the piercing entry section');
  const remainder=damage.damage%sections.length;
