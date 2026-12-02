@@ -17,3 +17,6 @@ At refactoring milestone: controller 55,135 -> 14,910 characters; BattleActions 
 
 ## Stage 17 weapon research
 Weapon categories (10), general modes (7), initial special-behaviour register and current catalogue mapping documented in docs/weapon-rules-reference.md (d6f9a07). Source references are one-based PDF pages. No mechanics changed. Named weapon exceptions and supplements are not exhaustively audited. Stages 18–22 remain implementation work. User reports existing game works correctly after stages 12–15; exact visual test coverage not independently observed.
+
+## Stage 18 — initial weapon-type registry
+shared/weapon-types.mjs recognises ten categories, rejects unknown types and refuses executable armour defaults for unsupported categories. weapon-catalog.mjs now derives existing armourMode metadata from the registry without changing card shape or statistics. Legacy fighter cards are mapped explicitly. Overkill and interception metadata are descriptive until their consumers are migrated; ionic support remains partial. tests/weapon-types.test.mjs adds four compatibility/validation tests. CI and deployment verification pending. No unsupported mechanics enabled; further rule implementation requires reopening the original Compendium.
