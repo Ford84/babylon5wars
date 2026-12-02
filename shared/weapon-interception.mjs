@@ -19,7 +19,7 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   else if(shot.role==='defensive')reserves.set(key,{...shot,playerId:d.playerId});
  }
  for(const a of fighterAttacks){
-  if(!a.id||attacks.has(a.id)||!a.source||!a.target||a.source.owner_id===a.target.owner_id)throw new RangeError('Invalid fighter attack identity');
+  if(!Number.isInteger(a.flightSize)||a.flightSize<1||a.flightSize>6||!a.id||attacks.has(a.id)||!a.source||!a.target||a.source.owner_id===a.target.owner_id)throw new RangeError('Invalid fighter attack identity');
   attacks.set(a.id,{...a,playerId:a.source.owner_id,targetId:a.target.id,fighter:true});
  }
  const byId=new Map(ships.map(s=>[s.id,s]));
@@ -35,14 +35,14 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
-  group.push({gunId:key,base:weapon.intercept});
+  group.push({gunId:key,base:weapon.intercept,...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};
  for(const [id,group] of byAttack){
   group.sort((a,b)=>a.gunId.localeCompare(b.gunId));
   let total=0;
-  const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i);total+=modifier;return {...g,modifier}});
+  const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i+(g.flightReduction??0));total+=modifier;return {...g,modifier}});
   out[id]={total,contributions};
  }
  return out;
