@@ -15,3 +15,5 @@ Use the original 2nd Edition Rules Compendium.pdf and official SCS PDFs in the p
 - Fighter plasma-stream armour erosion is implemented as facing-specific; confirm the combination against source before treating as definitive.
 - Fighter drop-out timing requires review: distinguish newly damaged fighters in a fire step from previously damaged survivors.
 For every new rule change record publication, edition, printed/PDF page, short paraphrase, interpretation, relevant test and any user decision. Do not treat this index as a verified page-level rules audit.
+
+For weapon development, read [Weapon rules reference](weapon-rules-reference.md) first: source-referenced categories, firing modes, special behaviours, implementation coverage and proposed regression cases. Reopen individual source entries before implementing exceptions.
