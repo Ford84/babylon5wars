@@ -1,6 +1,7 @@
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack,resolveFighterVolleys} from './centauri-combat-data.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage} from './fighter-weapons.mjs';
 const fail=m=>{throw new RangeError(m);};
-export function prepareFighterExchange(flights,orders,geometry,die){
+export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
  const snapshot=structuredClone(flights),seen=new Set(),attacks=[];
  for(const order of orders){
   const a=snapshot.find(f=>f.id===order.attackerId),b=snapshot.find(f=>f.id===order.targetId);
@@ -9,10 +10,12 @@ export function prepareFighterExchange(flights,orders,geometry,die){
   const g=geometry(a,b),d=fighterFlightData(a.flightType),target=fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const ew=fighterEWModifiers({attacker:a,target:b,range:g.range});
-  const chance=target.defence[g.direction]+d.weapon.rangePenaltyPerHex*g.range+ew.total;
-  const result=resolveFlightAttack(a,chance,die(20));
-  const bonus=d.weapon.damage==='1d6+2'?2:1;
-  const volleys=Array.from({length:result.hits},()=>Array.from({length:d.weapon.guns},()=>die(6)+bonus));
+  const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
+  if(weapon.weaponClass==='ionic')fail('Ionic combat not enabled');
+  const chance=target.defence[g.direction]+weapon.rangePenaltyPerHex*g.range+ew.total;
+  const result=resolveFlightAttack(a,chance,die(20),weapon);
+  const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,die)));
+  Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
   attacks.push({attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,result,volleys});
  }
  return normaliseFighterExchange({flights:snapshot,attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
@@ -23,7 +26,7 @@ export function advanceFighterExchange(exchange,playerId,slot){
   const a=s.attacks[s.attackIndex],i=s.flights.findIndex(f=>f.id===a.targetId);
   if(s.volleyIndex>=a.volleys.length||!fighterFlightStatus(s.flights[i]).activeCount){s.attackIndex++;s.volleyIndex=0;continue;}
   if(playerId!==a.defenderId)fail('Defender must select fighter');
-  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:true});
+  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked});
   s.flights[i]=r.flight;s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
   break;
  }
