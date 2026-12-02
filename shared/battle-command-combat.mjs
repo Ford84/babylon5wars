@@ -1,3 +1,5 @@
+import {resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
+import {hullProfile} from './vorchar.mjs';
 import {activeShuttles,activeFighterFlights,fighterCombatPivot} from './vorchan-operations.mjs';
 import {advanceCriticals} from './guided-criticals.mjs';
 import {advanceGuidedCombat} from './guided-combat.mjs';
@@ -29,7 +31,23 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const expected=new Map();
   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(y=>y.id===x.targetId&&y.owner_id===playerId)))){const shooter=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===shot.targetId),f=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious[target.id]});if(f.requiresChoice)expected.set(shooter.id+':'+target.id,f.choices);}
   if(Object.keys(directions).some(id=>!expected.has(id))||[...expected].some(([id,choices])=>!choices?.includes(directions[id])))fail('Select each legal incoming boundary aspect before rolling');
-  s.defences.push({playerId,defence,directions});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
+  const allocations=command.fighterAssignments??[];
+  if(!Array.isArray(allocations))fail('Invalid fighter defensive allocations');
+  const orders=Object.values(s.fighterOrders||{}).flat();
+  const reserves=orders.filter(o=>o.role==='defensive'&&activeFighterFlights(s).some(f=>f.id===o.attackerId&&f.owner_id===playerId));
+  if(allocations.some(a=>!reserves.some(o=>o.attackerId===a.flightId)))fail('Flight not reserved for defence');
+  const attacks=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>{
+   const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
+   return {id:attackId(x),source,target,interceptable:weapon.class!=='Laser'&&weapon.id!=='battle-laser'};
+  }));
+  const fighterModifiers={},fighterUpdates=[];
+  for(const o of reserves){
+   const flight=activeFighterFlights(s).find(f=>f.id===o.attackerId);
+   const result=resolveFighterDefensiveFire({flight,turn:s.turn,weaponId:o.weaponId,assignments:allocations.filter(a=>a.flightId===flight.id),attacks,offensiveOrders:orders.filter(x=>x.role!=='defensive')});
+   fighterUpdates.push(result.flight);
+   for(const [id,m] of Object.entries(result.modifiers)){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
+  }
+  s.defences.push({playerId,defence,directions,fighterModifiers,fighterUpdates});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
  }else if(['critical-roll','critical-ok'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
   if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){
