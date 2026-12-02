@@ -1,3 +1,4 @@
+import {composeWeaponBehaviours} from './weapon-behaviours.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 // Migrated from existing ship and fighter SCS records; no statistics changed.
@@ -27,13 +28,14 @@ const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',interce
 {id:'ion-bolt',name:'Ion Bolt',weaponClass:'ionic',damageMode:'standard',interceptable:true,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null}];
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Behaviour metadata mirrors the existing damage engine; not a new rules audit.
-const specialRules={
- 'plasma-accelerator':{variableCharge:true},
- 'plasma-stream':{rakingVolleySize:5,armourErosion:true},
- 'battle-laser':{rakingVolleySize:10}
+const behaviourAssignments={
+ 'plasma-accelerator':['variable-charge'],
+ 'plasma-stream':['armour-erosion'],
+ 'guardian-array':['guardian-interception']
 };
+const modeOverrides={'plasma-stream':{rakingVolleySize:5},'battle-laser':{rakingVolleySize:10}};
 for(const w of shipRecords)for(const m of w.modes)executableShipMode(m);
-export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...specialRules[w.id]}}])));
+export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...composeWeaponBehaviours(behaviourAssignments[w.id]),...modeOverrides[w.id]}}])));
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
