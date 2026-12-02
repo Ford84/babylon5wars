@@ -1,3 +1,4 @@
+import {initialiseAdvancedState} from './advanced-ship-state.mjs';
 import {RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {fighterPurchase} from './fleet-setup.mjs';
@@ -14,6 +15,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   const n={...structuredClone(t),rulesRevision:RULES_REVISION,condition:newCondition(hull.id),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const guns of Object.values(n.weaponReadiness))for(const h of Object.values(guns)){h.lastFiredTurn=-2;h.lastActivatedTurn=-1;}
   return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+fighterPurchase(hull,t.fighterFlights??{}).points,fighterFlights:t.fighterFlights??{}},private_state:{trial:projectTrial(n,1)}};

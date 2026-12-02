@@ -1,3 +1,4 @@
+import {fixedSystemPower,calculateReactorBudget} from './advanced-ship-state.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {VORCHAN_SCS_IDENTIFICATION} from './vorchan-scs-identification.mjs';
@@ -8,7 +9,7 @@ const nonnegative=n=>Number.isInteger(n)&&n>=0;
 export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,extraEWPower=0}){
  const hull=hullProfile(trial?.libraryId);
  if(!hull||!nonnegative(turn)||turn<1||!Array.isArray(deactivated)||!nonnegative(purchasedThrust)||!nonnegative(extraEWPower))throw new RangeError('Invalid power state');
- const switchable=Object.fromEntries(hull.scs.systems.flatMap(s=>{const power=s.powerRequired??hull.weapons.find(w=>w.id===s.weaponCardId)?.powerRequired;return power?[[s.id,power]]:[]}));
+ const switchable=fixedSystemPower(hull);
  if(new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(switchable,id)))throw new RangeError('Only verified power-using Vorchan mounts can be deactivated');
  const destroyed=trial.destroyedSystems??[];
  if(!Array.isArray(destroyed))throw new RangeError('Invalid destroyed systems');
@@ -22,15 +23,10 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const engineLoss=trial.verifiedEngineThrustLoss??0;
  if(!nonnegative(reactorLoss)||!nonnegative(engineLoss))throw new RangeError('Unverified reactor/engine critical');
  if(Object.keys(trial.systemDamage??{}).some(id=>id==='engine'||id==='reactor')&&trial.criticalDamageAdjudicated!==true)throw new RangeError('Engine/reactor damage requires critical adjudication');
- const freedPower=deactivated.reduce((n,id)=>n+switchable[id],0);
- const shutdown=trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown;
- const availablePower=shutdown?0:hull.extraPower+freedPower-reactorLoss;
- const thrustPower=purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust;
- const requiredPower=thrustPower+extraEWPower;
- const reactorShutdown=availablePower<0;
- if(reactorShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
+ const shutdown=!!(trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown);
+ const reserved=trial.powerAllocation?.turn===turn?trial.powerAllocation.advancedPower??{}:{};
+ const {freedPower,availablePower,thrustPower,requiredPower}=calculateReactorBudget({hull,deactivated,destroyedSystems:destroyed,reactorLoss,purchasedThrust,ewPower:extraEWPower,sustainedPower:reserved.sustained??0,tractorPower:reserved.tractor??0,shutdown,maintainingJump:!!trial.jump?.maintaining});
  if(engineDestroyed&&purchasedThrust>0)throw new RangeError('Destroyed engine cannot purchase thrust');
- if(requiredPower>availablePower)throw new RangeError('Insufficient reactor power');
- const freeThrust=engineDestroyed?0:Math.max(0,(engine?.iconValue??10)-engineLoss);
+ const freeThrust=engineDestroyed||shutdown?0:Math.max(0,(engine?.iconValue??10)-engineLoss);
  return {turn,deactivated:[...deactivated],freedPower,reactorLoss,availablePower,requiredPower,unusedPower:availablePower-requiredPower,purchasedThrust,thrustPower,extraEWPower,freeThrust,availableThrust:engineDestroyed?0:freeThrust+purchasedThrust,engineDestroyed};
 }

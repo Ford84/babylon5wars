@@ -1,3 +1,4 @@
+import {prepareShipPower,publicPowerJournal} from './advanced-ship-state.mjs';
 import {guardianPowerMode} from './guardian-array.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
@@ -28,18 +29,16 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(e.commandDisabled||e.engineShort||e.destroyedSystems.includes('engine')))fail('This engine cannot purchase thrust');
   if(extraEW&&(deactivated.includes('sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
-  let reactorShutdown=shutdown||hull.extraPower+deactivated.reduce((n,id)=>n+systemPower[id],0)-e.reactorLoss<0;
-  const available=reactorShutdown||s.operations&&t.jump?.maintaining?0:hull.extraPower+deactivated.reduce((n,id)=>n+systemPower[id],0)-e.reactorLoss;
-  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
-  const spent=thrustPower+extraEWCost(hull.sensorStrength,extraEW);
-  if(reactorShutdown&&(purchasedThrust||extraEW)||spent>available)fail('Power purchases exceed available reactor power');
+  const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{}});
+  const reactorShutdown=prepared.allocation.reactorShutdown;
   if(!reactorShutdown&&t.condition.effects.containmentBreach){const roll=die(100),chance=t.condition.damage.tracks.reactor.marked;record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=12;record(s,'reactor_explosion',{shipId:ship.id});}}
-  const inactive=reactorShutdown?Object.keys(systemPower).filter(id=>!e.destroyedSystems.includes(id)):deactivated;
+  const inactive=prepared.allocation.deactivated;
   if(s.operations){const powered=!reactorShutdown&&!inactive.includes('jump_aft_centre');if(powered&&t.jump.powered===false)t.jump.readyTurn=s.turn+160;t.jump.powered=powered;if(!powered)t.jump.maintaining=false;}
   const previous=t.powerAllocation?.deactivated||[];
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id])){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
-  t.powerAllocation={turn:s.turn,purchasedThrust,extraEW,deactivated:inactive,reactorShutdown,unusedPower:available-spent,availablePower:available,thrustPower,ewPower:extraEWCost(hull.sensorStrength,extraEW)};
-  t=projectTrial(t,s.turn);ship.private_state.trial=t;record(s,'power_committed',{shipId:ship.id,allocation:t.powerAllocation});lock();
+  t.powerAllocation=prepared.allocation;
+  if(prepared.advancedSystems)t.advancedSystems=prepared.advancedSystems;
+  t=projectTrial(t,s.turn);ship.private_state.trial=t;record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();
   if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
  }else return false;
  return true;

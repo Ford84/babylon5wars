@@ -1,0 +1,122 @@
+// Stage 11B: authoritative, serializable ship power and specialist state.
+// The hull and damage inputs are server-owned; command inputs are choices only.
+import {createAdaptiveArmour} from './adaptive-armour.mjs';
+import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedConfig} from './sustained-fire.mjs';
+import {shieldSnapshot} from './shields.mjs';
+import {powerBudget,extraEWCost} from './preturn.mjs';
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
+const int=n=>Number.isSafeInteger(n)&&n>=0;
+const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+const cards=hull=>new Map((hull.weapons??[]).map(w=>[w.id,w]));
+export function fixedSystemPower(hull){
+ const byId=cards(hull),mounts=new Map((hull.weaponMounts??[]).map(m=>[m.id,m.weaponId]));
+ return Object.fromEntries(hull.scs.systems.flatMap(s=>{
+  const p=s.powerRequired??byId.get(mounts.get(s.id)??s.weaponCardId)?.powerRequired;
+  return int(p)?[[s.id,p]]:[];
+ }));
+}
+export function advancedSystemConfig(hull){
+ const byId=cards(hull),systems=hull.scs.systems;
+ return {sustained:Object.fromEntries((hull.weaponMounts??[]).flatMap(m=>{
+  const w=byId.get(m.weaponId);
+  return w?.modes?.includes('Sustained')?[[m.id,sustainedConfig({power:w.powerRequired,armingTurns:w.armingTurns,maxTurns:w.sustainedTurns??2,damageMode:w.modes.includes('Raking')?'raking':'standard'})]]:[];
+ })),shields:systems.filter(s=>s.kind==='shield').map(s=>({id:s.id,strength:s.shieldFactor})),
+ jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
+ tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),
+ adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.combatFlyers?.capacity??0};
+}
+export function initialiseAdvancedState(hull){
+ const c=advancedSystemConfig(hull);
+ if(!c.adaptive&&!c.flyerCapacity&&!c.shields.length&&!c.jammers.length&&!c.tractors.length&&!Object.keys(c.sustained).length)return null;
+ // No unsupported scenario-specific prior allocation is silently inferred.
+ const initial=c.adaptive?.initiallyAllocated??{};
+ check(!Object.values(initial).some(n=>n!==0),'Prior adaptive allocation requires scenario adjudication');
+ return {revision:1,sustained:Object.fromEntries(Object.keys(c.sustained).map(id=>[id,initialSustainedState()])),
+ shields:Object.fromEntries(c.shields.map(s=>[s.id,{criticalLoss:0,absorptionDisabled:false}])),
+ jammers:Object.fromEntries(c.jammers.map(id=>[id,{critical:'none'}])),
+ adaptiveArmour:c.adaptive?createAdaptiveArmour({pool:c.adaptive.pool,maximumPerCategory:c.adaptive.maximumPerWeaponType}):null,
+ tractorReservations:{},combatFlyers:[]};
+}
+// All extra demands compete for the SAME surplus. Base weapon power is already
+// included in the printed SCS deficit. Zero-power diamonds release zero.
+export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shutdown=false,maintainingJump=false,allowShutdown=false}){
+ const fixed=fixedSystemPower(hull);
+ check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length&&deactivated.every(id=>Object.hasOwn(fixed,id)),'Invalid power deactivation');
+ check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
+ check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower].every(int),'Invalid power demand');
+ check(typeof shutdown==='boolean'&&typeof maintainingJump==='boolean','Invalid power state');
+ const base=powerBudget({extraPower:hull.extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
+ const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
+ const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower;
+ if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
+ const reactorShutdown=shutdown||base.reactorShutdown;
+ const availablePower=reactorShutdown||maintainingJump?0:base.available;
+ check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');
+ return {freedPower:base.recovered,shortage:base.shortage,reactorShutdown,availablePower,requiredPower,unusedPower:availablePower-requiredPower,thrustPower,ewPower,sustainedPower,tractorPower};
+}
+// Accept only mount IDs (double arming) and explicit reservations (tractor).
+// The actual tractor cost will be determined by server geometry in Stage 11G.
+export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={}}){
+ check(int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Power already committed or invalid turn');
+ check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length,'Invalid power allocation');
+ check(Array.isArray(doubleArm)&&new Set(doubleArm).size===doubleArm.length&&obj(tractorReserve)&&Object.values(tractorReserve).every(int),'Invalid advanced power choices');
+ check(int(extraEW),'Invalid extra EW');
+ const c=advancedSystemConfig(hull),initial=initialiseAdvancedState(hull);
+ const state=trial.advancedSystems??initial;
+ check(!initial||state?.revision===1,'Invalid advanced state revision');
+ check(!initial||trial.advancedSystems||turn===1,'Advanced state missing from ongoing battle');
+ check(doubleArm.every(id=>Object.hasOwn(c.sustained,id))&&Object.keys(tractorReserve).every(id=>c.tractors.includes(id)),'Unknown advanced power mount');
+ const dead=new Set(destroyedSystems),inactive=new Set(deactivated);
+ for(const [id,sc] of Object.entries(c.sustained)){
+  const prev=state.sustained[id];
+  check(prev&&prev.turn===turn-1,'Missing sustained arming history');
+  if(prev.cooldownTurn===turn&&!dead.has(id))inactive.add(id);
+ }
+ check(!doubleArm.some(id=>dead.has(id)||inactive.has(id)),'Inactive or cooling weapon cannot double-arm');
+ check(!Object.entries(tractorReserve).some(([id,p])=>p&&(dead.has(id)||inactive.has(id))),'Inactive tractor cannot reserve power');
+ const doubleIds=Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
+ const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
+ const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
+ const allocation={turn,purchasedThrust,extraEW,deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
+ if(!state)return {allocation,advancedSystems:null,budget:b};
+ const next=structuredClone(state);
+ for(const [id,sc] of Object.entries(c.sustained)){
+  const prev=state.sustained[id],online=!b.reactorShutdown&&!dead.has(id)&&!actualInactive.includes(id);
+  let n=beginSustainedTurn(sc,prev,{turn,power:online?sc.power*(doubleIds.includes(id)?2:1):0,online});
+  if(!online&&!n.completed)n=endSustainedWithoutShot(n,{offlineEntireTurn:true});
+  next.sustained[id]=n;
+ }
+ next.tractorReservations=b.reactorShutdown?{}:{...tractorReserve};
+ allocation.advancedPower={sustained:b.sustainedPower,tractor:b.tractorPower};
+ allocation.doubleArmed=b.reactorShutdown?[]:doubleIds;
+ return {allocation,advancedSystems:next,budget:b};
+}
+// End-of-turn hook: unspent sustained fire is not carried into the next turn
+// as a phantom shot. Stage 11D records actual shots before this hook.
+export function finishAdvancedPowerTurn(trial,turn){
+ if(!trial.advancedSystems)return trial;
+ const next=structuredClone(trial);
+ for(const [id,s] of Object.entries(next.advancedSystems.sustained)){
+  if(s.turn!==turn)throw new RangeError('Sustained turn state out of sync');
+  if(!s.completed)next.advancedSystems.sustained[id]=endSustainedWithoutShot(s,{offlineEntireTurn:!s.online&&s.power===0});
+ }
+ return next;
+}
+// Authoritative projections for the next defensive integration stage.
+// No private arming or reserved power is exported to opponents.
+export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[]){
+ if(!trial.advancedSystems)return null;
+ const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
+ const p=trial.powerAllocation,off=p?.turn===turn&&p.reactorShutdown;
+ const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
+ return {shields:shieldSnapshot(c.shields.map(s=>({...s,...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!inactive(s.id)}))),
+ jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),
+ adaptiveArmour:{...a.adaptiveArmour?.allocated}};
+}
+export function publicPowerJournal(allocation){
+ if(!allocation.advancedPower)return allocation;
+ // Double arming is secret until fired. Surplus/purchases can disclose it.
+ return {turn:allocation.turn,deactivated:allocation.deactivated,reactorShutdown:allocation.reactorShutdown};
+}

@@ -1,3 +1,4 @@
+import {fixedSystemPower} from './advanced-ship-state.mjs';
 import {hullProfile,hullSystems,hullThrusters,hullWeapon} from './vorchar.mjs';
 import {VORCHAN_SCS_IDENTIFICATION as SCS,VORCHAN_THRUSTER_RATINGS} from './vorchan-scs-identification.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -9,10 +10,7 @@ export const SYSTEM_POWER=Object.freeze({...Object.fromEntries(LIB.weaponMounts.
 export function systemPowerForHull(id){
  const hull=hullProfile(id);
  if(!hull)return SYSTEM_POWER;
- return Object.fromEntries(hull.scs.systems.flatMap(system=>{
-  const power=system.powerRequired??hull.weapons.find(weapon=>weapon.id===system.weaponCardId)?.powerRequired;
-  return power?[[system.id,power]]:[];
- }));
+ return fixedSystemPower(hull);
 }
 export const labelSystem=id=> (/^laser_\d+$/.test(id)?'Battle Laser · Mount '+id.split('_')[1]:/^twin_\d+$/.test(id)?'Twin Array · Mount '+id.split('_')[1]:null)||({twin_primary:'Twin Array · Mount 6 (Primary)',plasma_stream:'Plasma Stream · Mount 1',matter_port:'Matter Cannon · Mount 2 (Port)',matter_starboard:'Matter Cannon · Mount 3 (Starboard)',twin_port:'Twin Array · Mount 4 (Port)',twin_starboard:'Twin Array · Mount 5 (Starboard)',guardian:'Guardian Array · Mount 6',twin_nose_centre:'Twin Array · Mount 1 (Nose)'}[id]||SYSTEMS.get(id)?.displayName)||id.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 export function newCondition(libraryId){return {damage:initialVorchanDamage(libraryId),effects:{weapons:{},thrusters:{},engineLoss:0,sensorLoss:0,reactorLoss:0,initiativeLoss:0,fireControlLoss:0,offensiveLimited:false,hangarSlow:0,hangarCollapse:0},lastCriticalTurn:0};}

@@ -1,3 +1,4 @@
+import {finishAdvancedPowerTurn} from './advanced-ship-state.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 import {fighterFlightStatus as interceptionFlightStatus} from './centauri-combat-data.mjs';
 import {dispatchBattleCommand} from './battle-command-dispatch.mjs';
@@ -135,6 +136,7 @@ function postTurn(s){
 }
 function completeTurn(s){
  if(checkVictory(s))return;
+ for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
  s.turn++;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
