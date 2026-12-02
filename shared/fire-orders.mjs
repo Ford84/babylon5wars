@@ -25,11 +25,11 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
-   if(weapon.id==='guardian-array'&&(target.kind!=='shuttle'||ship.private_state?.trial?.guardianMode?.mode!=='offensive'))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');
+   if(weapon.id==='guardian-array'&&(!['shuttle','fighter-flight'].includes(target.kind)||ship.private_state?.trial?.guardianMode?.mode!=='offensive'))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');
    const arc=checkMountArc({shooter:ship,target,arc:mount.arc});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
-   if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(target.kind==='shuttle'||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
+   if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    if(shot.calledShot!==undefined&&shot.calledShot!==null)throw new RangeError('Called shots require separate verified rules');
    if(!integer(shot.order)||shot.order<1||shot.order>100)throw new RangeError('Declare firing order before dice');
   }else if(!weapon.intercept||weapon.id==='guardian-array'&&ship.private_state?.trial?.guardianMode?.mode!=='defensive')throw new RangeError(weapon.name+' cannot intercept in its current mode');
