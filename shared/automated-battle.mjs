@@ -99,7 +99,8 @@ function endTurn(s,die){
   if(!s.fighterShipTier){
    const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
    const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
-   const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks});
+   const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
+   const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers});
    s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts},die);
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});
@@ -112,11 +113,12 @@ function endTurn(s,die){
  postTurn(s);
 }
 function resolveFighterShipDamage(s,choices){
+ const previousAttack=s.fighterShipTier.attackIndex,previousGroup=s.fighterShipTier.groupIndex;
  const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries(s.ships.map(x=>[x.id,trial(x).condition.damage])),choices);
  s.fighterShipTier=r.tier;
  for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];ship.private_state.trial=projectTrial(t,s.turn);}
  record(s,'fighter_ship_damage',{outcomes:r.log});
- s.fighterShipPending=r.pending;
+ s.fighterShipPending=r.pending;s.fighterShipChoices=r.pending&&r.tier.attackIndex===previousAttack&&r.tier.groupIndex===previousGroup?choices:{};
  if(r.pending){next(s,'fighter_ship_damage');return false;}
  s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;return true;
 }
