@@ -1,0 +1,41 @@
+name: Import Primus model
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate
+        run: |
+          mkdir -p public/models/ships
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/4mtibzu1gl4c7m6f3zj93/centauri-primus-painted.glb.gz?rlkey=grms8v03uhgg26ljnikfr5xfd&dl=1' -o public/models/ships/centauri-primus-painted.glb.gz
+          echo '77984e5942b4bca3de3335b2022413380e7025ae02e4989b55c885f1d2ee97d7  public/models/ships/centauri-primus-painted.glb.gz' | sha256sum -c -
+          python3 - <<'PY'
+          import gzip,struct,json,pathlib
+          p=pathlib.Path('public/models/ships/centauri-primus-painted.glb.gz')
+          b=gzip.decompress(p.read_bytes())
+          assert struct.unpack('<4sII',b[:12])==(b'glTF',2,len(b))
+          n,k=struct.unpack('<I4s',b[12:20])
+          assert k==b'JSON'
+          d=json.loads(b[20:20+n])
+          assert d.get('textures') and d.get('images')
+          p=pathlib.Path('shared/primus.mjs')
+          s=p.read_text()
+          assert "mapToken:'primus'" in s
+          p.write_text(s.replace("mapToken:'primus'","modelUrl:'/models/ships/centauri-primus-painted.glb.gz',modelFormat:'glb-gzip',modelConfig:{mapSize:22,mapRotation:[0,0,0],previewSize:28,previewRotation:[0,0,0]}"))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund && npm run audit:assets && npm test && npm run build
+      - name: Commit verified model
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/ships/centauri-primus-painted.glb.gz shared/primus.mjs
+          git commit -m "Integrate textured Primus battlecruiser"
+          git push origin HEAD:main
