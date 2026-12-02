@@ -9,6 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "db:local": "wrangler d1 migrations apply b5w-private --local",
     "db:remote": "wrangler d1 migrations apply b5w-private --remote",
+    "import:ship": "node scripts/import-ship.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict"
   },
