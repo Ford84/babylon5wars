@@ -1,18 +1,15 @@
-import FleetSetup from './FleetSetup.jsx';
+import PlayerAccess from './PlayerAccess.jsx';
+import LobbyScreen from './LobbyScreen.jsx';
 import ShipSummaries from './ShipSummaries.jsx';
 import BattleTimeline from './BattleTimeline.jsx';
 import InitiativeDialog from './InitiativeDialog.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import Map3D,{saveLocalVorchanModel,clearLocalVorchanModel,hasLocalVorchanModel} from './Map3D.jsx';
+import Map3D,{hasLocalVorchanModel} from './Map3D.jsx';
 import Map2D from './Map2D.jsx';
-import VorchanShowcase from './VorchanShowcase.jsx';
-import BattleSetupPanel from './BattleSetupPanel.jsx';
-import BattleLobbyList from './BattleLobbyList.jsx';
 import ShipSystems from './ShipSystems.jsx';
 import BattleActions from './BattleActions.jsx';
 import {useWeaponPlayback,ShotResults} from './WeaponEffects.jsx';
-import {SCENARIO_RULES} from '../shared/automated-battle.mjs';
 import BattleJournal from './BattleJournal.jsx';
 import './style.css';
 
@@ -49,17 +46,8 @@ function App(){
  const openGame=id=>{setGame(id);setDetail(null);setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
-  {!token?<><section className="panel auth-panel"><h2>Player Access</h2><form onSubmit={e=>{e.preventDefault();login(false);}}><label>Player Name<input required autoComplete="username" maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><label>Password<input required type="password" autoComplete="current-password" minLength={12} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy}>Sign In</button><button type="button" className="secondary" disabled={busy||name.length<3||password.length<12} onClick={()=>login(true)}>Create Account</button></form></section><VorchanShowcase selectedModelId={modelId} onSelectedModelChange={setModel}/></>:!active?<>
-   <section className="panel"><h2>Battle Lobby</h2><p>Signed In As {user?.display_name||user?.name}</p><label>Battle Name<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}/></label><button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset,modelId});openGame(g.id);})}>Create Battle</button><button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset,modelId,mode:'solo-test'});setPositions([{q:3,r:10,facing:0},{q:6,r:7,facing:3}]);openGame(g.id);})}>Create Solo Test</button><p>Solo Test adds a passive opponent automatically. No second login is needed.</p><label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label><button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId);setJoin('');})}>Join Battle</button>
-    <BattleLobbyList games={games} userId={user?.id} currentGameId={gameId} deletingGameId={busy?'busy':''} onOpen={g=>openGame(g.id)} onDelete={g=>{if(window.confirm('Delete this battle and its saved records?'))action(async()=>{await api('/games/'+g.id,'DELETE');if(g.id===gameId)openGame('');});}}/>
-   </section>
-   <details className="panel"><summary>Scenario Rules</summary><p>{SCENARIO_RULES.label} · {SCENARIO_RULES.terrain}</p><p>{SCENARIO_RULES.scope}</p><p>Weapon Critical 13: {SCENARIO_RULES.weaponCritical13}</p><p>All weapons start fully armed. Criticals and upkeep resolve automatically.</p></details>
-   <BattleSetupPanel game={detail?.game} user={user} mapPreset={mapPreset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} modelId={modelId} onModelChange={value=>setup({modelId:value})} busy={busy} positions={positions} onPositionsChange={setPositions} hasLocalModel={localModel} onLocalModel={file=>file&&action(async()=>{await saveLocalVorchanModel(file);setLocal(true);})} onClearLocalModel={()=>action(async()=>{await clearLocalVorchanModel();setLocal(false);})}/>
-   {detail?.game.status==='setup'&&<section className="panel"><h2>{detail.game.title}</h2><h3>{detail.game.mode==='solo-test'?'Solo Test · You And A Passive Opponent':'Players · '+detail.members.length+'/2'}</h3>{detail.game.mode==='solo-test'&&<p>The opponent holds fire and makes no voluntary moves. Its required actions and damage choices complete automatically.</p>}{detail.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
-    {detail.game.host_id===user?.id&&<>{detail.game.mode!=='solo-test'&&<button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>}{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}
-
-    </>}{detail.ships.map(s=><p key={s.id}>{s.label} · Hex ({s.q}, {s.r})</p>)}</section>}
-   {detail?.game.status==='setup'&&<FleetSetup key={gameId+':'+detail.game.revision+':'+detail.members.length} detail={detail} userId={user?.id} busy={busy} onStart={()=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:detail.game.revision});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:detail.game.revision,...data});})}/>}
+  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>
+   <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,localModel,setLocal,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>
    <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
