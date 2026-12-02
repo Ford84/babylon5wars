@@ -28,3 +28,9 @@ export function rollFighterWeaponDamage(weapon,die){
  for(let i=0;i<count;i++){const roll=die(sides);if(!Number.isInteger(roll)||roll<1||roll>sides)throw new RangeError('Invalid damage roll');total+=roll;}
  return Math.max(0,total);
 }
+
+// Compendium: Adding Weapon Fire Control Modifiers. Index 0 large, 1 medium, 2 small.
+export function fighterWeaponFireControl(weapon,targetSizeIndex){
+ if(!Number.isInteger(targetSizeIndex)||targetSizeIndex<0||targetSizeIndex>2)throw new RangeError('Invalid target size');
+ return weapon.fireControl?.[targetSizeIndex]??0;
+}
