@@ -1,3 +1,5 @@
+import {weaponRecord} from './weapon-catalog.mjs';
+import {weaponTypeForRecord} from './weapon-types.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {guardianCanProtect} from './guardian-array.mjs';
 import {PRIMUS} from './primus.mjs';
@@ -26,7 +28,9 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
  for(const d of defences)for(const a of d.defence?.assignments||[]){
   const key=attackId(a),reserve=reserves.get(key),attack=attacks.get(a.attackId),hull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),mount=hull?.weaponMounts.find(m=>m.id===a.mountId)||mounts.get(a.mountId);
   if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&mount?.weaponId!=='guardian-array'||!mount)throw new RangeError('Invalid or duplicated defensive interception');
-  if(mounts.get(attack.mountId)?.weaponId==='battle-laser')throw new RangeError('Laser weapons cannot be intercepted');
+  const sourceHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId);
+  const attackMount=sourceHull?.weaponMounts.find(m=>m.id===attack.mountId)||mounts.get(attack.mountId);
+  if(!attack.fighter&&attackMount&&!weaponTypeForRecord(weaponRecord(attackMount.weaponId)).interceptable)throw new RangeError('Laser weapons cannot be intercepted');
   if(attack.fighter){
    const defender=byId.get(a.shipId);
    if(!defender||defender.owner_id!==d.playerId||attack.interceptable!==true||!guardianCanProtect({defender,source:attack.source,target:attack.target,mount,direction:attack.direction}))throw new RangeError('Invalid fighter interception geometry or weapon');
