@@ -77,7 +77,7 @@ function endTurn(s,die){
   if(!s.fighterAspects){s.fighterAspects=orders.flatMap(o=>{const a=flights.find(f=>f.id===o.attackerId),b=flights.find(f=>f.id===o.targetId),g=fighterTargeting(a,b);return g.incoming.choices?[{...o,actorId:b.owner_id,choices:g.incoming.choices,direction:null}]:[];});}
   if(s.fighterAspects.some(x=>!x.direction)){next(s,'fighter_aspect');return;}
   s.fighterResolvedTurn=s.turn;
-  if(orders.length){s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn);record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
+  {s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn);record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s),ships=s.ships.filter(x=>live(x,s.turn));
