@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createAdaptiveArmour as create,recordAdaptiveExposure as hit,adaptiveOptions as options,allocateAdaptiveArmour as alloc,absorbAdaptiveArmour as absorb} from '../shared/adaptive-armour.mjs';
+const event=(id,c='laser',extra={})=>({attackId:id,weaponCategory:c,hit:true,damageBeforeArmour:10,turn:1,...extra});
+const ew=(s,additions,turn=2)=>alloc(s,{turn,phase:'ew',additions});
+test('no starting exposure',()=>assert.equal(options(create(),1).available.laser,0));
+test('miss and shield zero do not release',()=>{let s=create();s=hit(s,event('a','laser',{hit:false}));s=hit(s,event('b','laser',{damageBeforeArmour:0}));assert.equal(options(s,2).available.laser,0)});
+test('raking or pulses deduplicate attack',()=>{let s=create({maximumPerCategory:3});for(let i=0;i<7;i++)s=hit(s,event('a'));assert.equal(options(s,2).available.laser,1)});
+test('distinct weapons release distinct points',()=>{let s=create({maximumPerCategory:3});for(let i=0;i<3;i++)s=hit(s,event(String(i),'particle'));assert.equal(options(s,2).available.particle,3)});
+test('same-turn exposure unavailable',()=>assert.equal(options(hit(create(),event('a')),1).available.laser,0));
+test('White Star cap',()=>{let s=hit(hit(create(),event('a')),event('b'));assert.throws(()=>ew(s,{laser:2}));assert.equal(ew(s,{laser:1}).allocated.laser,1)});
+test('pool shared across categories',()=>{let s=create();for(const c of ['laser','particle','matter','plasma'])s=hit(s,event(c,c));assert.throws(()=>ew(s,{laser:1,particle:1,matter:1,plasma:1}));assert.equal(options(ew(s,{laser:1,particle:1,matter:1}),3).remaining,0)});
+test('defer and no reassignment',()=>{let s=ew(hit(create(),event('a')),{});s=ew(s,{laser:1},3);assert.throws(()=>ew(s,{laser:-1},4));assert.throws(()=>ew(s,{},3));assert.equal(s.allocated.laser,1)});
+test('matter ignores permanent only',()=>{let s=ew(hit(create(),event('a','matter')),{matter:1});assert.deepEqual(absorb(s,{weaponCategory:'matter',damage:10,effectivePermanentArmour:0}),{damage:9,permanentAbsorbed:0,adaptiveAbsorbed:1})});
+test('plasma effective permanent plus full adaptive',()=>{let s=ew(hit(create(),event('a','plasma')),{plasma:1});assert.equal(absorb(s,{weaponCategory:'plasma',damage:10,effectivePermanentArmour:2}).damage,7)});
+test('prior exposure and phase validation',()=>{let s=create({priorExposure:{laser:1}});assert.throws(()=>alloc(s,{turn:1,phase:'combat',additions:{laser:1}}));assert.equal(ew(s,{laser:1},1).allocated.laser,1)});
+test('armour stopping all damage still permits exposure',()=>{let s=hit(create(),event('a','laser',{damageBeforeArmour:1}));assert.equal(absorb(s,{weaponCategory:'laser',damage:1,effectivePermanentArmour:5}).damage,0);assert.equal(options(s,2).available.laser,1)});

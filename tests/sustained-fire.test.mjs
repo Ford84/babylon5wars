@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as m from '../shared/sustained-fire.mjs';
+const c=m.sustainedConfig({power:5,armingTurns:3,maxTurns:3});const q={targetId:'enemy',inArc:true,lineOfSight:true,movementQualified:true};
+const begin=(s,p=10,online=true)=>m.beginSustainedTurn(c,s,{turn:s.turn+1,power:p,online});
+const ready=()=>{let s=m.initialSustainedState();for(let i=0;i<2;i++)s=m.endSustainedWithoutShot(begin(s));return begin(s)};
+const fire=(s,hit=true)=>m.resolveSustainedShot(c,s,q,hit);
+test('no prearmed start',()=>assert.equal(m.sustainedShot(c,begin(m.initialSustainedState()),q).allowed,false));
+test('three consecutive double-power turns',()=>assert.equal(m.sustainedShot(c,ready(),q).allowed,true));
+test('holding at normal power loses double arming',()=>assert.equal(begin(m.endSustainedWithoutShot(ready()),5).armed,0));
+test('first miss permits reroll, later hit automatic',()=>{let s=begin(fire(ready(),false));assert.equal(m.sustainedShot(c,s,q).automaticHit,false);s=begin(fire(s));assert.equal(m.sustainedShot(c,s,q).automaticHit,true)});
+test('target cannot change',()=>assert.throws(()=>m.sustainedShot(c,begin(fire(ready())),{...q,targetId:'other'})));
+test('movement and LOS required',()=>{let s=begin(fire(ready()));for(const k of ['movementQualified','lineOfSight','inArc'])assert.equal(m.sustainedShot(c,s,{...q,[k]:false}).allowed,false)});
+test('defences applied only once per continuous attack',()=>{let s=m.recordSustainedDefences(fire(ready()),['structure:forward','shield:1']);s=begin(s);assert.equal(m.sustainedDefenceAvailable(s,'structure:forward'),false);assert.equal(m.sustainedDefenceAvailable(s,'structure:aft'),true)});
+test('three shots then mandatory offline turn',()=>{let s=fire(begin(fire(begin(fire(ready())))));assert.equal(s.cooldownTurn,6);assert.throws(()=>begin(s));s=begin(s,0,false);assert.equal(begin(s).armed,1)});
+test('aborted attack requires cooldown unless offline throughout',()=>{let s=fire(ready());assert.equal(m.endSustainedWithoutShot(begin(s,0,false),{offlineEntireTurn:true}).cooldownTurn,null);assert.equal(m.endSustainedWithoutShot(begin(s)).cooldownTurn,5)});
+test('normal shot clears double arming',()=>assert.equal(m.resetSustainedAfterNormalShot(ready()).armed,0));

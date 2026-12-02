@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {jammerCritical,jammerState,jammerTargeting,jammerAllowsElint} from '../shared/jammers.mjs';
+const active={installed:true};const target=(opts={})=>jammerTargeting({baseRangePenalty:-3,offensiveEW:3,jammer:active,...opts});
+test('full jammer blocks lock but preserves OEW',()=>{let r=target();assert.equal(r.lockOn,false);assert.equal(r.rangePenalty,-6);assert.equal(r.offensiveEW,3)});
+test('rounded penalty doubled not distance',()=>assert.equal(target({baseRangePenalty:-2}).rangePenalty,-4));
+test('partial burnout rounds up',()=>assert.equal(target({baseRangePenalty:-7,jammer:{...active,critical:'partial'}}).rangePenalty,-11));
+test('partial without EW doubles',()=>assert.equal(target({offensiveEW:0,jammer:{...active,critical:'partial'}}).rangePenalty,-6));
+test('critical thresholds',()=>assert.deepEqual([15,16,22,23].map(jammerCritical),['none','partial','partial','burnout']));
+test('disabled destroyed burned out or penetrated',()=>{for(const x of [{powered:false},{destroyed:true},{critical:'burnout'},{penetrates:true}])assert.equal(target({jammer:{...active,...x}}).rangePenalty,-3)});
+test('ballistic range floors',()=>assert.equal(target({maximumLaunchRange:15}).maximumLaunchRange,7));
+test('ordinary no lock not doubled twice',()=>assert.equal(target({offensiveEW:0}).rangePenalty,-6));
+test('fighter ordinary lock on can be supplied',()=>assert.equal(target({offensiveEW:0,ordinaryLockOn:true,jammer:{}}).rangePenalty,-3));
+test('ELINT offensive requires all three links',()=>{for(const k of ['scoutToFriendly','scoutToEnemy','friendlyToEnemy'])assert.equal(jammerAllowsElint({operation:'offensive',[k]:active}),false)});
+test('defensive blocked but blanket and disruption unaffected',()=>{for(const [operation,expected] of [['defensive',false],['blanket',true],['disruption',true]])assert.equal(jammerAllowsElint({operation,scoutToFriendly:active}),expected)});
+test('invalid input rejected',()=>assert.throws(()=>target({baseRangePenalty:3})));
