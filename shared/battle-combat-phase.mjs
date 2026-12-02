@@ -10,7 +10,7 @@ const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.declarations.some(d=>d.fire.shots.some(x=>activeFighterFlights(s).some(f=>f.id===x.targetId)))&&!s.defences.some(d=>Object.keys(d.fighterModifiers||{}).length)&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing'].includes(x.mode))))&&!s.declarations.some(d=>d.fire.shots.some(x=>activeFighterFlights(s).some(f=>f.id===x.targetId)))&&!s.defences.some(d=>Object.keys(d.fighterModifiers||{}).length||(d.fighterAttacks||[]).length)&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
@@ -23,7 +23,8 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));
  const fighterModifiers={};
  for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
- const fire=resolveVorchanShipFire({fighterModifiers,turn:s.turn,ships:s.fireSnapshot,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,declarations:s.declarations,defences:s.defences,rolls:s.dice,blockingHexes:[],terrainVerified:true,defenderChoices:directions});
+ const fighterAttacks=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
+ const fire=resolveVorchanShipFire({fighterAttacks,fighterModifiers,turn:s.turn,ships:s.fireSnapshot,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,declarations:s.declarations,defences:s.defences,rolls:s.dice,blockingHexes:[],terrainVerified:true,defenderChoices:directions});
  if(!fire.complete)fail('Attack validation failed: '+fire.results.flatMap(x=>x.blockers).join('; '));
  if(!s.damageRolled){
   for(const attack of fire.results){
