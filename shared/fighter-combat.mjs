@@ -1,5 +1,6 @@
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
+import {fighterAttackModifiers} from './fighter-targeting.mjs';
 const fail=m=>{throw new RangeError(m);};
 export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
  const snapshot=structuredClone(flights),seen=new Set(),attacks=[];
@@ -9,10 +10,8 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
   seen.add(a.id);
   const g=geometry(a,b),d=fighterFlightData(a.flightType),target=fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
-  const ew=fighterEWModifiers({attacker:a,target:b,range:g.range});
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
-  const fireControl=fighterWeaponFireControl(weapon,2);
-  const chance=target.defence[g.direction]+weapon.rangePenaltyPerHex*g.range+ew.total+fireControl;
+  const {ew,fireControl,chanceToHit:chance}=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
   const result=resolveFlightAttack(a,chance,die(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,die)));
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
