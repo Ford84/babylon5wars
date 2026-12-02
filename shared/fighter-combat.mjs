@@ -8,7 +8,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1){
   const a=snapshot.find(f=>f.id===order.attackerId),b=snapshot.find(f=>f.id===order.targetId);
   if(!a||!b||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
   seen.add(a.id);
-  const g=geometry(a,b),d=fighterFlightData(a.flightType),target=fighterFlightData(b.flightType);
+  const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
   const {ew,fireControl,chanceToHit:chance}=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
