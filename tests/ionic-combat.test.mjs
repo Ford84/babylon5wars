@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {RUTARIAN_FLIGHT_DATA as data} from '../shared/fighter-catalog.mjs';
+import {newFighterFlight,newRazikFlight} from '../shared/centauri-combat-data.mjs';
+import {fighterWeaponFireControl} from '../shared/fighter-weapons.mjs';
+import {prepareFighterExchange,advanceFighterExchange} from '../shared/fighter-combat.mjs';
+import {commitFighterOrders} from '../shared/fighter-orders.mjs';
+const geometry=()=>({allowed:true,range:1,direction:'forward'});
+const flights=()=>[{...newFighterFlight(data.id),id:'a',owner_id:'one',kind:'fighter-flight',status:'deployed'},{...newRazikFlight(),id:'b',owner_id:'two',kind:'fighter-flight',status:'deployed'}];
+const orders=[{attackerId:'a',targetId:'b',weaponId:'alternate'}];
+test('Ion Bolt is standard damage and uses target size fire control',()=>{
+ assert.equal(data.alternateWeapon.damageMode,'standard');
+ assert.equal(data.alternateWeapon.interceptable,true);
+ assert.deepEqual([0,1,2].map(i=>fighterWeaponFireControl(data.alternateWeapon,i)),[0,0,-4]);
+ const f=flights();
+ const committed=commitFighterOrders(f,{},'one',orders,geometry,1);
+ const exchange=prepareFighterExchange(f,committed.one,geometry,s=>s===20?1:3,1);
+ const attack=exchange.attacks[0];
+ assert.equal(attack.fireControl,-4);
+ assert.equal(attack.result.chanceToHit,6);
+ assert.equal(attack.result.linked,false);
+ assert.deepEqual(attack.volleys[0],[9]);
+ const damaged=advanceFighterExchange(exchange,'two',1);
+ assert.equal(damaged.flights[1].fighters[0].damage,8);
+ assert.equal(damaged.flights[1].fighters[0].destroyed,true);
+ assert.throws(()=>commitFighterOrders(exchange.flights,{},'one',orders,geometry,2));
+ assert.doesNotThrow(()=>commitFighterOrders(exchange.flights,{},'one',orders,geometry,3));
+});

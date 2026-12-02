@@ -1,0 +1,37 @@
+// Migrated from existing ship and fighter SCS records; no statistics changed.
+const weapon=(id,name,cls,count,bonus,perHex,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,turns,mode='Standard',intercept=null)=>({id,name,class:cls,damage:`${count}d10+${bonus}${perHex?' − Range':''}`,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,armingTurns:turns,intercept,modes:[mode],firingOptions:[{turns,shots:1,damageDice:{count,sides:10,bonus,perHex}}]});
+const shipRecords=[...[
+  {id:'plasma-accelerator',name:'Plasma Accelerator',class:'Plasma',modes:['Standard'],
+   powerRequired:5,maximumRange:null,rangePenaltyPerHex:-1,damageRangePenaltyPerHex:-1,
+   damage:'4d10+12 minus 1 per hex',damageDice:{count:4,sides:10,bonus:12,perHex:-1},
+   rangePenalty:'-1 per hex',fireControl:[3,1,-4],intercept:null,rateOfFire:'1 per 3 turns',
+   firingOptions:[
+    {shots:1,turns:3,damageDice:{count:4,sides:10,bonus:12,perHex:-1}},
+    {shots:1,turns:1,damageDice:{count:1,sides:10,bonus:4,perHex:-1}},
+    {shots:1,turns:2,damageDice:{count:2,sides:10,bonus:8,perHex:-1}}
+   ],
+   alternates:[{rateOfFire:'1 per turn',damage:'1d10+4 minus 1 per hex'},{rateOfFire:'1 per 2 turns',damage:'2d10+8 minus 1 per hex'}]},
+  {id:'twin-array',name:'Twin Array',class:'Particle',modes:['Standard'],
+   powerRequired:2,maximumRange:null,rangePenaltyPerHex:-2,damageRangePenaltyPerHex:0,
+   damage:'1d10+4',damageDice:{count:1,sides:10,bonus:4,perHex:0},
+   rangePenalty:'-2 per hex',fireControl:[4,5,6],intercept:-2,rateOfFire:'2 per turn',
+   firingOptions:[{shots:2,turns:1,damageDice:{count:1,sides:10,bonus:4,perHex:0}}]}
+ ],{id:'battle-laser',name:'Battle Laser',class:'Laser',powerRequired:6,modes:['Raking','Piercing'],damage:'4d10+12',rangePenaltyPerHex:-1,rangeHexesPerStep:4,fireControl:[4,3,-3],intercept:null,armingTurns:3,firingOptions:[{turns:3,shots:1,damageDice:{count:4,sides:10,bonus:12,perHex:0}}]},
+ weapon('plasma-stream','Plasma Stream','Plasma',3,4,-1,-1,1,[2,2,-4],7,2,'Raking (5)'),
+ weapon('matter-cannon','Matter Cannon','Matter',2,2,0,-1,2,[3,3,-2],4,2),
+ weapon('guardian-array','Guardian Array','Particle',1,5,0,-3,1,[null,null,8],2,1,'Standard',-3)];
+const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',interceptable:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
+{id:'ultralight-particle-beam',name:'Ultralight Particle Beam',interceptable:true,damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
+{id:'ion-bolt',name:'Ion Bolt',weaponClass:'ionic',damageMode:'standard',interceptable:true,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null}];
+function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
+// Behaviour metadata mirrors the existing damage engine; not a new rules audit.
+const specialRules={
+ 'plasma-accelerator':{variableCharge:true},
+ 'plasma-stream':{rakingVolleySize:5,armourErosion:true},
+ 'battle-laser':{rakingVolleySize:10}
+};
+export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{armourMode:w.class==='Plasma'?'half':w.class==='Matter'?'ignore':'normal',...specialRules[w.id]}}])));
+export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
+export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
+export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
+export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}

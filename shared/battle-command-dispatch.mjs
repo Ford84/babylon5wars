@@ -1,5 +1,6 @@
 import {initiativeOrder} from './battle-initiative.mjs';
 import {allocateCloseCombatEW} from './close-combat-ew.mjs';
+import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 import {commitFighterOrders,fighterOrdersReady} from './fighter-orders.mjs';
 import {advanceFighterExchange,fighterExchangePrompt} from './fighter-combat.mjs';
@@ -23,7 +24,7 @@ const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function dispatchBattleCommand(state,playerId,command,die,context){
- const {requiredActors,checkVictory,settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,markShip,attackShips,finishEW,beginJump,startMovement,completeTurn,beginFighterOrders,combat,postTurn,resolveTier}=context;
+ const {requiredActors,checkVictory,settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage,markShip,attackShips,finishEW,beginJump,startMovement,completeTurn,beginFighterOrders,combat,postTurn,resolveTier}=context;
  const s=structuredClone(state);s.journal=[];if(s.unitPhaseStamp!==s.turn+':'+s.phase){s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+s.phase;}
  if(s.combatFlow===undefined&&!s.combatStarted)s.combatFlow='guided';
  if(s.status!=='active')fail('This battle has finished');
@@ -48,8 +49,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  }
  if(s.phase==='fighter_orders'){
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
-  const flights=activeFighterFlights(s),geometry=(a,b)=>fighterTargeting(a,b);
-  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry);
+  const flights=activeFighterFlights(s),geometry=(a,b,o)=>b.kind==='fighter-flight'?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
+  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,s.ships.filter(x=>live(x,s.turn)));
   if(fighterOrdersReady(flights,s.fighterOrders))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
  }
@@ -57,6 +58,20 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const p=s.fighterAspects.find(x=>!x.direction);
   if(command.type!=='fighter-aspect'||p.actorId!==playerId||!p.choices.includes(command.direction))fail('Choose a legal incoming aspect');
   p.direction=command.direction;if(s.fighterAspects.every(x=>x.direction))endTurn(s,die);
+  settleAutomaticActions(s,die);return s;
+ }
+ if(s.phase==='fighter_attack_result'){
+  const p=s.fighterResultQueue[0];
+  if(command.type!=='fighter-attack-ok'||p.actorId!==playerId||p.attackId!==command.attackId)fail('Acknowledge the current fighter attack');
+  record(s,'fighter_attack_acknowledged',{attackId:p.attackId});s.fighterResultQueue.shift();
+  if(!s.fighterResultQueue.length){const tier=s.fighterResultTier;s.fighterResultTier=null;if(tier==='exchange'){if(fighterExchangePrompt(s.fighterExchange))next(s,'fighter_damage');else finishFighterCombat(s,die);}else if(resolveFighterShipDamage(s,{}))endTurn(s,die);}
+  settleAutomaticActions(s,die);return s;
+ }
+ if(s.phase==='fighter_ship_damage'){
+  const p=s.fighterShipPending;
+  if(command.type!=='fighter-ship-damage'||p.actorId!==playerId||!p.choices.includes(command.choice))fail('Choose legal ship damage location');
+  s.fighterShipChoices={...s.fighterShipChoices,[p.choiceType==='system'?'systemChoice':'sideChoice']:command.choice};
+  if(resolveFighterShipDamage(s,s.fighterShipChoices)){s.fighterShipChoices={};endTurn(s,die);}
   settleAutomaticActions(s,die);return s;
  }
  if(s.phase==='fighter_damage'){

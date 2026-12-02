@@ -1,3 +1,4 @@
+import {fighterWeapon} from './weapon-catalog.mjs';
 export const SENTRI_FLIGHT_DATA={
  // Source: centauri sentri medium fighters.pdf, Ships of the Fleet, Version 3: 2E/SF.
  id:'centauri-sentri-v3-2e-sf',name:'Sentri Medium Fighter',faction:'Centauri',class:'medium fighter',serviceYear:2202,
@@ -8,7 +9,7 @@ export const SENTRI_FLIGHT_DATA={
  turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
  armour:{forward:3,port:3,starboard:3,aft:2},
  // The sheet uses the standard narrow fighter hex diagram, not a numeric ship arc.
- weapon:{name:'Light Particle Gun',guns:2,linked:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'},
+ weapon:fighterWeapon('light-particle-gun',2,true,{firingArc:'standard-fighter-forward'}),
  flightLevelCombat:[{relative:'5 or more above',fraction:'0'},{relative:'3–4 above',fraction:'1/6'},{relative:'1–2 above',fraction:'1/3'},{relative:'0–2 below',fraction:'1/2'},{relative:'3–4 below',fraction:'2/3'},{relative:'5–6 below',fraction:'5/6'},{relative:'7 or more below',fraction:'all'}]
 };
 // Source: centauri razik light fighter.pdf, Ships of the Fleet, Version 2: 2E/SF.
@@ -19,11 +20,27 @@ export const RAZIK_FLIGHT_DATA={
  defence:{forward:6,aft:6,port:5,starboard:5},
  turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
  armour:{forward:1,port:2,starboard:2,aft:1},
- weapon:{name:'Ultralight Particle Beam',guns:2,linked:true,damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'},
+ weapon:fighterWeapon('ultralight-particle-beam',2,true,{firingArc:'standard-fighter-forward'}),
  flightLevelCombat:[{relative:'5 or more above',fraction:'0'},{relative:'3–4 above',fraction:'1/6'},{relative:'1–2 above',fraction:'1/3'},{relative:'0–2 below',fraction:'1/2'},{relative:'3–4 below',fraction:'2/3'},{relative:'5–6 below',fraction:'5/6'},{relative:'7 or more below',fraction:'all'}]
 };
 
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA]);
+// Source: Ships of the Fleet, centauri rutarian strike fighter.pdf, Version 2: 2E/SF, page 1.
+// Enabled on development branch for regression verification.
+export const RUTARIAN_FLIGHT_DATA={
+ id:'centauri-rutarian-v2-2e-sf',name:'Rutarian Strike Fighter',faction:'Centauri',class:'medium fighter',serviceYear:2258,
+ fighterCount:6,flightsPerPrintedSheet:8,combatPoints:75,fullFlightCombatPoints:450,
+ rammingFactor:22,structureBoxes:11,jinkingLimit:8,freeThrust:10,initiativeBonus:18,offensiveBonus:5,
+ defence:{forward:6,aft:6,port:4,starboard:4},
+ turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
+ armour:{forward:4,port:3,starboard:3,aft:1},
+ weapon:fighterWeapon('light-particle-gun',2,true,{firingArc:'standard-fighter-forward'}),
+ alternateWeapon:fighterWeapon('ion-bolt',1,false),
+ specialRules:{stealth:true,mutuallyExclusiveWeapons:true},
+ flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(row=>({...row})),
+ selectable:true
+};
+
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){

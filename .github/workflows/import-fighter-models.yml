@@ -1,0 +1,52 @@
+name: Import fighter models
+on:
+  push:
+    branches: [stage7-fighter-models]
+    paths: ['.github/workflows/import-fighter-models.yml']
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: Dropbox download URL
+        required: true
+      sha256:
+        description: Archive SHA256
+        required: true
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/stage7-fighter-models'
+    runs-on: ubuntu-latest
+    env:
+      ARCHIVE_URL: ${{ inputs.archive_url || 'https://www.dropbox.com/scl/fi/7ztemybi0r359pxj2ra4h/fighter-model-assets.zip?rlkey=etyddxb64s083cdzpm01sl7tj&dl=1' }}
+      ARCHIVE_SHA: ${{ inputs.sha256 || '7aa9c87113e873b9ffc6599e56f9f018d9314031f392c429e51019c02a4bffb4' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify
+        run: |
+          curl --fail --location --proto '=https' --max-time 120 "$ARCHIVE_URL" -o /tmp/fighter-models.zip
+          printf '%s  %s\n' "$ARCHIVE_SHA" /tmp/fighter-models.zip | sha256sum -c -
+      - name: Extract approved models
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, gzip, struct
+          paths = ['public/models/fighters/centauri-razik-painted.glb.gz','public/models/fighters/centauri-rutarian-painted.glb.gz']
+          with zipfile.ZipFile('/tmp/fighter-models.zip') as z:
+              assert sorted(z.namelist()) == sorted(paths)
+              for name in paths:
+                  data = z.read(name)
+                  glb = gzip.decompress(data)
+                  assert struct.unpack('<4sII', glb[:12]) == (b'glTF', 2, len(glb))
+                  p = pathlib.Path(name)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(data)
+          PY
+      - name: Commit verified models
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/fighters/centauri-{razik,rutarian}-painted.glb.gz
+          if ! git diff --cached --quiet; then
+            git commit -m "Import verified fighter models"
+            git push origin HEAD:stage7-fighter-models
+          fi

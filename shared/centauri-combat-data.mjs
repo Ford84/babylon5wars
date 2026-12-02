@@ -62,7 +62,8 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false}){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false}){
+ if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
  const {data}=selectedFighter(flight,slot);
  if(!Object.hasOwn(data.armour,direction))throw new RangeError('invalid incoming direction');
  if(!Array.isArray(volleys)||volleys.length===0||(!linked&&volleys.length!==1))throw new RangeError('one volley or a linked group required');
@@ -72,18 +73,23 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
  for(const rawDamage of volleys){
   const fighter=next.fighters.find(f=>f.slot===slot);
   if(fighter.destroyed){results.push({slot,rawDamage,armourApplied:0,structureDamage:0,overkill:0,wasted:true,destroyed:true});continue;}
-  const armourApplied=Math.min(rawDamage,data.armour[direction]);
+  const previousLoss=fighter.armourLoss?.[direction]??0;
+  const currentArmour=Math.max(0,data.armour[direction]-previousLoss);
+  const armour=matter?0:plasma?Math.floor(currentArmour/2):currentArmour;
+  const armourLost=armourErosion?Math.min(currentArmour,Math.floor(rawDamage/5)):0;
+  const armourApplied=Math.min(rawDamage,armour);
   const penetrating=rawDamage-armourApplied;
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
-  results.push({slot,rawDamage,armourApplied,structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
+  results.push({slot,rawDamage,armourApplied,...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }
 
 // Rules Compendium: Fighter Flight Level Combat Resolution.
 // chanceToHit is the final modified target number, not clamped to the d20 range.
-export function resolveFlightAttack(flight,chanceToHit,roll){
+export function resolveFlightAttack(flight,chanceToHit,roll,weapon=fighterFlightData(flight.flightType).weapon){
  if(!Number.isSafeInteger(chanceToHit))throw new RangeError('chance to hit');
  if(!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('d20');
  const data=fighterFlightData(flight.flightType);
@@ -91,7 +97,7 @@ export function resolveFlightAttack(flight,chanceToHit,roll){
  const margin=chanceToHit-roll;
  const sixths=margin>=7?6:margin>=5?5:margin>=3?4:margin>=0?3:margin>=-2?2:margin>=-4?1:0;
  const hits=Math.floor((activeCount*sixths+3)/6);
- return {chanceToHit,roll,margin,activeCount,fraction:data.flightLevelCombat[sixths].fraction,hits,misses:activeCount-hits,weapon:data.weapon.name,gunHits:hits*data.weapon.guns,linked:data.weapon.linked};
+ return {chanceToHit,roll,margin,activeCount,fraction:data.flightLevelCombat[sixths].fraction,hits,misses:activeCount-hits,weapon:weapon.name,gunHits:hits*weapon.guns,linked:!!weapon.linked};
 }
 
  // Compendium: Jinking, Fighter and Shuttle EW, Applying EW Modifiers.

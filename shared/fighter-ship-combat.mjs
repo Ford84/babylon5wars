@@ -1,0 +1,71 @@
+import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
+import {hullProfile} from './vorchar.mjs';
+import {targetFireControlIndex,bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
+import {standardFighterArc,fighterAttackModifiers} from './fighter-targeting.mjs';
+import {interceptModifiers} from './weapon-interception.mjs';
+import {hexDistance} from './phases.mjs';
+import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
+
+// Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
+export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0,targetJammer=false}){
+ const hull=hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId);
+ if(!hull)throw new RangeError('Unverified ship profile');
+ if(!Number.isInteger(interceptionPenalty)||interceptionPenalty<0)throw new RangeError('Invalid interception penalty');
+ const weapon=selectFighterWeapon(fighterFlightData(flight.flightType),flight,turn,weaponId);
+ const range=hexDistance(flight,ship),bearing=bearingDegrees(flight,ship,{sameHexPrevious}),incoming=facingDirections(flight,ship,{sameHexPrevious});
+ const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
+ const allowed=flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&standardFighterArc(flight,ship,bearing)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?hull.defence[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer});
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty:null};
+}
+export function fighterShipAttackDeclarations(flight,ship,options){
+ const preview=fighterShipPreview(flight,ship,options);
+ if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
+ return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:fighterFlightStatus(flight).activeCount}];
+}
+export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
+ const attacks=fighterShipAttackDeclarations(flight,ship,options);
+ return interceptModifiers({declarations,defences,ships,fighterAttacks:[...otherFighterAttacks,...attacks]});
+}
+// Compendium: Flight Level Combat Resolution; one roll per grouped weapon attack.
+export function prepareFighterShipAttack(flight,ship,options,die){
+ const preview=fighterShipPreview(flight,ship,options);
+ if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
+ const {weapon}=preview;
+ if(weapon.damageMode&&weapon.damageMode!=='standard')throw new RangeError('Unsupported fighter damage mode');
+ const [attack]=fighterShipAttackDeclarations(flight,ship,options);
+ const intercept=options.intercepts?.[attack.id]??{total:0,contributions:[]};
+ if(!Number.isInteger(intercept.total)||intercept.total>0||(!attack.interceptable&&intercept.total!==0))throw new RangeError('Invalid grouped interception modifier');
+ if(options.interceptionPenalty)throw new RangeError('Use grouped interception, not a separate penalty');
+ const targetNumber=preview.chanceToHit+intercept.total;
+ const roll=die(20);
+ const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
+ const shots=Array.from({length:result.hits},(_,i)=>{
+  const locationRoll=die(20),primaryRoll=die(20);
+  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
+ });
+ return {attackId:attack.id,preview,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
+}
+export function applyFighterShipVolley(state,preview,volley,choices={}){
+ if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
+ return applyVorchanStandardVolley({state,damage:volley.damage,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+}
+
+ // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
+export function applyFighterShipGroup(state,preview,group,choices={}){
+ if(!Array.isArray(group?.volleys)||group.volleys.length!==preview.weapon.guns)throw new RangeError('Invalid fighter volley group');
+ if(group.volleys.length>1&&!preview.weapon.linked)throw new RangeError('Unlinked weapons require separate groups');
+ const first=group.volleys[0];
+ if(group.volleys.some(v=>v.locationRoll!==first.locationRoll||v.primaryRoll!==first.primaryRoll))throw new RangeError('Linked weapons must share hit location');
+ let current=state,linkedLocation=null;
+ const results=[];
+ for(const volley of group.volleys){
+  if(current.shipDestroyed)break;
+  const result=applyVorchanStandardVolley({state:current,damage:volley.damage,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  if(result.requiresChoice)return result;
+  linkedLocation??=result.hit;
+  current=result.state;results.push(result);
+ }
+ return {requiresChoice:false,state:current,results,trace:results.flatMap(r=>r.trace),linkedLocation};
+}
