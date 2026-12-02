@@ -34,3 +34,10 @@ Preserve behaviour; extract phase handlers incrementally with tests, then standa
 - src/PlayerAccess.jsx: authentication presentation; LobbyScreen.jsx: lobby and setup; BattleTimeline.jsx: turn sequence and jump checks; ShipSummaries.jsx: ownership-coloured tactical summaries.
 - src/ShipSystems.jsx and ship-negative-effects.mjs: collapsible SCS tracks and current effects. Preserve existing information visibility.
 - Stage 4 extraction committed; automated build, regression and deployment verification pending. No intentional rules or layout changes.
+
+## Stage 5: ship and asset integration (initial pass)
+- HULL_PROFILES in shared/vorchar.mjs is the runtime hull registry; shared/ship-catalog.mjs is the verified fleet catalogue. Keep IDs aligned.
+- shared/ship-assets.mjs centralises schematic resolution, small craft model paths and SCS typography roles. Font roles are metadata only; no font binaries added. Omni Black identity pending.
+- New hull workflow: transcribe source SCS with provenance, verify system tracks and armour, weapon mounts/arcs, hit charts, movement and hangar data; register hull and catalogue entry; assign schematic/model assets; add regression fixtures; test fleet setup and combat. Never mark incomplete records combat-ready.
+- tests/ship-assets.test.mjs checks catalogue/registry consistency and asset roles. Asset existence, full schema validation, racial fighter purchase and model generalisation remain follow-up work.
+- 2 December: user confirmed Stage 4 visual changes on live deployment; Cloudflare GitHub main build trigger configured and initial build succeeded. Full regression results not yet verified.
