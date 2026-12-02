@@ -8,6 +8,7 @@ GitHub import run 46955920035: 402/402 tests, build successful, five editable SV
 - Textured fighter and Primus models; five editable SCS assets and static fallback renderer.
 - Locked dependency installation, asset audit, regression tests and production build gate.
 ## Outstanding / verification debt
+- Centurion Attack Cruiser imported and enabled for user manual testing in release 0.8.1: 725 points, nine weapon mounts, 26 systems, 485 damage squares, editable/static SCS and textured model. Runtime selection and automatic combat are enabled; visual/gameplay acceptance remains pending user testing. Source bundle stays disabled for importer safety; runtime entry lives in shared/imported-ships.mjs.
 - Browser-test actual editable SCS activation (fallback can mask failures), font fidelity, model orientation/scale, damage alignment and complete fighter gameplay.
 - Review fighter drop-out timing and other source-dependent edge cases before changing rules.
 - Reproduce SCS importer output from original PDFs; successful archive import does not prove the checked-in converter reproduces it. Verify font embedding rights.
