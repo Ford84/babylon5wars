@@ -24,7 +24,14 @@ const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',damage:
 {id:'ultralight-particle-beam',name:'Ultralight Particle Beam',damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
 {id:'ion-bolt',name:'Ion Bolt',guns:1,weaponClass:'ionic',damageMode:'standard',interceptable:true,linked:false,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null}];
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
-export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,w])));
+// Behaviour metadata mirrors the existing damage engine; not a new rules audit.
+const specialRules={
+ 'plasma-accelerator':{variableCharge:true},
+ 'plasma-stream':{rakingVolleySize:5,armourErosion:true},
+ 'battle-laser':{rakingVolleySize:10}
+};
+export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{armourMode:w.class==='Plasma'?'half':w.class==='Matter'?'ignore':'normal',...specialRules[w.id]}}])));
+export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}
