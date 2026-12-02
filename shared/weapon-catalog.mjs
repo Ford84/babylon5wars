@@ -1,3 +1,4 @@
+import {IMPORTED_WEAPONS} from './imported-weapons.mjs';
 import {composeWeaponBehaviours} from './weapon-behaviours.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
@@ -40,3 +41,6 @@ export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}
+
+// Staged records are visible for review but not executable or available to ship imports.
+export const STAGED_WEAPON_CATALOG=freeze(Object.fromEntries(IMPORTED_WEAPONS.map(w=>[w.id,structuredClone(w)])));
