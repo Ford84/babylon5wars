@@ -56,3 +56,8 @@ Preserve behaviour; extract phase handlers incrementally with tests, then standa
 - Cloudflare production trigger updated 2026-12-02 to build command npm run audit:assets && npm test && npm run build, deploy command npx wrangler deploy, main branch only. Cloudflare independently gates deployment on successful validation; no new credentials or database changes. GitHub workflow is independent, not the deployment trigger.
 - Remaining: retrieve generated lockfile and commit it, verify consolidated workflow and gated Cloudflare build. Live browser gameplay and failure-path deployment verification outstanding.
 - Status: GitHub Actions https://github.com/Ford84/babylon5wars/actions ; Cloudflare Workers Builds dashboard. Never claim deployment from a successful GitHub run alone.
+
+### Stage 6 verification update
+- Consolidated workflow run 46924708952 passed all steps and exported both artifacts. package-lock.json is committed (blob 0c2ffd6012e1c91db641117a3250bc47781c0e06, lockfileVersion 3).
+- Protected Cloudflare build 049b1679-b194-4971-8af9-e656b62fc176 succeeded; deployment 49274777-cc6e-4102-a838-b5f9307a26c0 at 16:22:59 UTC, 100% traffic.
+- GitHub CI now requires npm ci, read-only contents permissions and checkout without persisted credentials; temporary lockfile writer removed. Cloudflare build command now requires npm ci before audit, tests and build. Final locked pipeline execution still to be confirmed. Known optional model warnings and browser gameplay verification remain outstanding.
