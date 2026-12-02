@@ -1,3 +1,4 @@
+import {IMPORTED_SHIPS} from './imported-ships.mjs';
 import {PRIMUS} from './primus.mjs';
 import {MOGRATTI} from './mogratti.mjs';
 import {MOGRATH} from './mograth.mjs';
@@ -5,7 +6,7 @@ import {VORCHAR} from './vorchar-data.mjs';
 import {VORCHAN_LIBRARY_RECORD as base} from './vorchan-trial-library.mjs';
 import {VORCHAN_SCS_IDENTIFICATION} from './vorchan-scs-identification.mjs';
 const vorchan={...base,scs:VORCHAN_SCS_IDENTIFICATION};
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS]);
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,...IMPORTED_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
