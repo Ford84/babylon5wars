@@ -1,4 +1,4 @@
-import {fighterFlightData,fighterFlightStatus,fighterEWModifiers} from './centauri-combat-data.mjs';
+import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {targetFireControlIndex,bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
@@ -24,33 +24,30 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
- return fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:preview.weapon.guns},(_,i)=>({id:JSON.stringify(['fighter',flight.id,options.turn,slot,i+1]),source:flight,target:ship,slot,gun:i+1,direction:preview.direction,interceptable:preview.weapon.interceptable===true})));
+ return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:fighterFlightStatus(flight).activeCount}];
 }
 export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
  const attacks=fighterShipAttackDeclarations(flight,ship,options);
  return interceptModifiers({declarations,defences,ships,fighterAttacks:[...otherFighterAttacks,...attacks]});
 }
-// Each active fighter rolls separately against a ship. Keep rolls immutable for replay.
+// Compendium: Flight Level Combat Resolution; one roll per grouped weapon attack.
 export function prepareFighterShipAttack(flight,ship,options,die){
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
  const {weapon}=preview;
  if(weapon.damageMode&&weapon.damageMode!=='standard')throw new RangeError('Unsupported fighter damage mode');
- const attacks=fighterShipAttackDeclarations(flight,ship,options);
- const intercepts=options.intercepts||{};
- if(weapon.guns!==1&&attacks.some(a=>intercepts[a.id]?.total))throw new RangeError('Linked gun interception requires verified allocation rules');
- const shots=[];
- for(const slot of fighterFlightStatus(flight).activeSlots){
-  const roll=die(20);if(!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('Invalid hit roll');
-  const attack=attacks.find(a=>a.slot===slot&&a.gun===1);
-  const intercept=intercepts[attack.id]??{total:0,contributions:[]};
-  if(!Number.isInteger(intercept.total)||intercept.total>0||(!attack.interceptable&&intercept.total!==0))throw new RangeError('Invalid individual interception modifier');
-  const targetNumber=preview.chanceToHit+intercept.total;
-  const hit=roll<=targetNumber;
-  const volleys=hit?Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll:die(20),primaryRoll:die(20)})):[];
-  shots.push({attackId:attack.id,slot,roll,hit,targetNumber,intercept:structuredClone(intercept),volleys});
- }
- return {preview,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
+ const [attack]=fighterShipAttackDeclarations(flight,ship,options);
+ const intercept=options.intercepts?.[attack.id]??{total:0,contributions:[]};
+ if(!Number.isInteger(intercept.total)||intercept.total>0||(!attack.interceptable&&intercept.total!==0))throw new RangeError('Invalid grouped interception modifier');
+ if(options.interceptionPenalty)throw new RangeError('Use grouped interception, not a separate penalty');
+ const targetNumber=preview.chanceToHit+intercept.total;
+ const roll=die(20);
+ const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
+ const shots=Array.from({length:result.hits},(_,i)=>{
+  const locationRoll=die(20),primaryRoll=die(20);
+  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
+ });
+ return {attackId:attack.id,preview,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
