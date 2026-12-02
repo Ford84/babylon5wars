@@ -74,12 +74,13 @@ function startMovement(s){return initialiseMovementPhase(s,{next,checkVictory});
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>shuttleCombatUnit(x)),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
-  const flights=activeFighterFlights(s),geometry=(a,b)=>{const g=fighterTargeting(a,b,{defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
+  const flights=activeFighterFlights(s),geometry=(a,b,o)=>{const g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary',defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
   const orders=Object.values(s.fighterOrders).flat().filter(o=>flights.some(f=>f.id===o.attackerId)&&flights.some(f=>f.id===o.targetId));
-  if(!s.fighterAspects){s.fighterAspects=orders.flatMap(o=>{const a=flights.find(f=>f.id===o.attackerId),b=flights.find(f=>f.id===o.targetId),g=fighterTargeting(a,b);return g.incoming.choices?[{...o,actorId:b.owner_id,choices:g.incoming.choices,direction:null}]:[];});}
+  if(!s.fighterAspects){s.fighterAspects=orders.flatMap(o=>{const a=flights.find(f=>f.id===o.attackerId),b=flights.find(f=>f.id===o.targetId),g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary'});return g.incoming.choices?[{...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null}]:[];});}
   if(s.fighterAspects.some(x=>!x.direction)){next(s,'fighter_aspect');return;}
   s.fighterResolvedTurn=s.turn;
-  {s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn);record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
+  {const intercepts={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=intercepts[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
+  s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,intercepts);record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s),ships=s.ships.filter(x=>live(x,s.turn));
