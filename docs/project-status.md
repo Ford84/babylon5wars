@@ -11,6 +11,6 @@ GitHub import run 46955920035: 402/402 tests, build successful, five editable SV
 - Browser-test actual editable SCS activation (fallback can mask failures), font fidelity, model orientation/scale, damage alignment and complete fighter gameplay.
 - Review fighter drop-out timing and other source-dependent edge cases before changing rules.
 - Reproduce SCS importer output from original PDFs; successful archive import does not prove the checked-in converter reproduces it. Verify font embedding rights.
-- Stage 12: login version/build/date; stage 13: universal hull data boundaries; stage 14: repeatable ship import; stage 15: reusable battle scenarios; stage 16: universal interactive dice (Work mode).
+- Stage 12 implemented (921b18f): login version/build/date from release.json and Vite build metadata; CI and browser verification pending. Increment release.json for intentional releases; build commit/date are automatic. Stage 13: universal hull data boundaries; stage 14: repeatable ship import; stage 15: reusable battle scenarios; stage 16: universal interactive dice (Work mode).
 ## Efficiency baseline
 At refactoring milestone: controller 55,135 -> 14,910 characters; BattleActions 30,879 -> 4,539; main 15,448 -> 7,626. Combined 101,462 -> 27,075 (73.3% reduction in entry-point size, not total code). Compare matched future tasks by file reads, bytes, tool calls, elapsed time and regressions. No Work quota telemetry available.
