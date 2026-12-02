@@ -1,3 +1,4 @@
+import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {SHUTTLE} from './vorchan-operations.mjs';
 // B5W 2E Compendium, Weapons Fire: direction, arcs, LOS, EW and range.
@@ -91,7 +92,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeModifier=firingMode==='Piercing'?-4:0;
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
- const total=defence===null?null:defence+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier;
+ const stealthModifier=stealthDefenceModifier({stealth:targetHull?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
+ const total=defence===null?null:defence+stealthModifier+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier;
  const blockers=[];
  if(!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(firingMode==='Piercing'&&(target.hullClass==='shuttle'||target.hullClass==='fighter'))blockers.push('Piercing cannot target fighters or shuttles');
@@ -100,6 +102,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(ew.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,stealthModifier,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(ew.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}
