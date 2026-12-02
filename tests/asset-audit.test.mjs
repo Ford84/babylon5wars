@@ -6,7 +6,11 @@ test('manifest includes required schematics and optional known missing models',(
  const m=assetManifest();
  assert.equal(new Set(m.map(x=>x.url)).size,m.length);
  assert.ok(m.find(x=>x.url==='/images/primus-v3-schematic.svg').required);
- assert.equal(m.find(x=>x.url==='/models/fighters/centauri-sentri-rc3.stl').required,false);
+ for(const fighter of ['sentri','razik','rutarian']){
+  const asset=m.find(x=>x.url===`/models/fighters/centauri-${fighter}-painted.glb.gz`);
+  assert.ok(asset?.required);
+  assert.equal(asset.format,'glb-gzip');
+ }
  assert.equal(m.find(x=>x.url==='/models/vorchan.glb').required,false);
 });
 test('asset headers and compressed payloads are checked',()=>{
