@@ -1,0 +1,49 @@
+import {rollDie} from './ship-condition.mjs';
+import {currentMover,activeSmallCraft,hangarOptions} from './vorchan-operations.mjs';
+import {fighterExchangePrompt} from './fighter-combat.mjs';
+import {facingDirections} from './weapon-targeting.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+const trial=x=>x.private_state.trial;
+const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
+const fail=m=>{throw new RangeError(m)};
+export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible,attackShips,executeCommand}){
+ let s=state;const journal=[...(s.journal||[])];
+ for(let i=0;i<500;i++){
+  const id=s.passivePlayerId;
+  if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
+  const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
+  if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
+  else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
+  else if(s.phase==='combat_pivot')command={type:'combat-pivot-done'};
+  else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[]};
+  else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
+  else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
+  else if(s.phase==='power')command={type:'power'};
+  else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
+  else if(s.phase==='ew_commit')command={type:'ew',defensive:0,offensive:{}};
+  else if(s.phase==='ew_disruption'){const r=s.elintDisruptions.find(x=>x.removed===null);let left=r.capacity;const removed={};for(const [key,n] of Object.entries(r.choices)){removed[key]=Math.min(n,left);left-=removed[key];}command={type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed};}
+  else if(s.phase==='jump_formation')command={type:'jump',open:false};
+  else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
+  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
+  else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
+  else if(s.phase==='movement')command=trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
+  else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}
+  else if(s.phase==='fire_commit')command={type:'fire',fire:{shots:[]}};
+  else if(s.phase==='fire_resolution'&&s.resolution){
+   const r=s.resolution;command={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
+  }else if(s.phase==='fire_resolution'&&s.combatStarted){
+   const pending=s.pending[0];command={type:'damage-choice',attackId:pending.attackId,value:pending.choices[0]};
+  }else if(s.phase==='fire_resolution'){
+   const ships=attackShips(s),directions={};
+   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&x.targetId===ship.id))){
+    const source=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===ship.id),aspect=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious[target.id]});
+    if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];
+   }
+   command={type:'defence',assignments:[],directions};
+  }else fail('Passive opponent reached an unsupported phase');
+  if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
+  s=executeCommand(s,id,command,die);journal.push(...s.journal);
+  journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
+ }
+ fail('Passive opponent action limit reached');
+}
