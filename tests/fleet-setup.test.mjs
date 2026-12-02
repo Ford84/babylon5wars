@@ -46,7 +46,7 @@ test('Primus purchases whole six-fighter flights with verified costs and capacit
  const validated=validateFleet(e,members,'standard','meeting');
  assert.equal(fleetTotals(validated,members)[0].ships[0].points,1262);
  assert.equal(fleetTotals(validated,members)[0].points,1622);
- const p=fighterPurchase({hangar:{fighters:12}},e[0].fighterFlights);
+ const p=fighterPurchase({faction:'Centauri Republic',hangar:{fighters:12}},e[0].fighterFlights);
  assert.equal(p.count,12);assert.equal(p.points,432);assert.equal(p.flights.length,2);
  assert.ok(p.flights.every(f=>f.fighters.length===6));
  for(const bad of [{[sentri]:3},{[sentri]:2,[razik]:1},{[sentri]:0.5},{[razik]:-1},{unknown:1}]){
