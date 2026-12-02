@@ -37,7 +37,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   else if(weapon.armingTurns>1&&(turn-history.lastFiredTurn<weapon.armingTurns||turn-history.lastActivatedTurn+1<weapon.armingTurns))blockers.push('Weapon rearming');
   else if(mount.weaponId==='plasma-accelerator'&&turn-history.lastFiredTurn<shot.chargeTurns)blockers.push('Plasma insufficiently charged');
   const attackerEW=trial?.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.kind==='shuttle'?target.carrierId+'-shuttle-flight':target.id]??0:null;
-  const defenderEW=target.kind==='shuttle'?0:target.private_state?.trial?.ewAllocation?.turn===turn?target.private_state.trial.ewAllocation.defensive:null;
+  const defenderEW=['shuttle','fighter-flight'].includes(target.kind)?0:target.private_state?.trial?.ewAllocation?.turn===turn?target.private_state.trial.ewAllocation.defensive:null;
   if(attackerEW===null||defenderEW===null)blockers.push('Missing committed EW');
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   const effects=condition?.weapons?.[shot.mountId];
@@ -45,7 +45,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const defenderDirection=defenderChoices[source.id+':'+target.id]??null;
   let preview=null;
   const targetLibraryId=target.public_state?.libraryId;
-  const targetHullClass=hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
+  const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
   const sourceLibraryId=source.public_state?.libraryId;
   const sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
   try{
