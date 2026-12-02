@@ -25,7 +25,7 @@ export const RAZIK_FLIGHT_DATA={
 };
 
 // Source: Ships of the Fleet, centauri rutarian strike fighter.pdf, Version 2: 2E/SF, page 1.
-// Not selectable until stealth, ionic damage and alternate weapon readiness are implemented.
+// Enabled on development branch for regression verification.
 export const RUTARIAN_FLIGHT_DATA={
  id:'centauri-rutarian-v2-2e-sf',name:'Rutarian Strike Fighter',faction:'Centauri',class:'medium fighter',serviceYear:2258,
  fighterCount:6,flightsPerPrintedSheet:8,combatPoints:75,fullFlightCombatPoints:450,
@@ -37,14 +37,14 @@ export const RUTARIAN_FLIGHT_DATA={
  alternateWeapon:fighterWeapon('ion-bolt',1,false),
  specialRules:{stealth:true,mutuallyExclusiveWeapons:true},
  flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(row=>({...row})),
- selectable:false
+ selectable:true
 };
 
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA]);
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=[...FIGHTER_CATALOG,RUTARIAN_FLIGHT_DATA].find(x=>x.id===id);
+ const data=FIGHTER_CATALOG.find(x=>x.id===id);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
