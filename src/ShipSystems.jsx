@@ -1,5 +1,6 @@
 import {hullAssets} from '../shared/ship-assets.mjs';
 import React from 'react';
+import ScsArtwork from './ScsArtwork.jsx';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 import {hullSystems,hullProfile,VORCHAR_ID} from '../shared/vorchar.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
@@ -14,7 +15,7 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
    <p>Damage marks update automatically after fire resolves. Each red cross is one destroyed box.</p>
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id)} · Current Armour {Math.max(0,(hullSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={ship.label+" Control Sheet"}>
-    <image href={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"} x="0" y="0" width="612" height="792"/>
+    <ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/>
     {scsDamageMarkers(damage,libraryId).map(box=>{const [x,y,right,bottom]=box.rect;return <g key={box.id}><title>{labelSystem(box.systemId)}: Destroyed Box</title><rect x={x} y={y} width={right-x} height={bottom-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${right-.6},${bottom-.6} M${right-.6},${y+.6} L${x+.6},${bottom-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
    </svg>
    {shuttles.length>0&&<details><summary>Shuttle Tracks ({shuttles.length})</summary>{shuttles.map(x=><div key={x.id}><p>{x.label} · {x.status} · Damage {x.public_state.damage.shuttleDamage}/10 · Thrust 4 · Armour 0 · Defence 8/10</p><div className="shuttle-damage-track" aria-label={x.label+' Damage '+x.public_state.damage.shuttleDamage+' Of 10'}>{Array.from({length:10},(_,i)=><span key={i} className={i<x.public_state.damage.shuttleDamage?'marked':''}>{i<x.public_state.damage.shuttleDamage?'×':''}</span>)}</div></div>)}</details>}
