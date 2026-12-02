@@ -1,3 +1,4 @@
+import {weaponBehaviour,weaponRecord} from './weapon-catalog.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -11,7 +12,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>[s.shipId,s.mountId,s.gun].join(':');
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.map(m=>[m.id,Object.fromEntries(Array.from({length:m.weaponId==='twin-array'?2:1},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.map(m=>[m.id,Object.fromEntries(Array.from({length:Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
@@ -35,7 +36,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(!history||!Number.isInteger(history.lastFiredTurn)||!Number.isInteger(history.lastActivatedTurn))blockers.push('Missing per-gun arming history');
   else if(turn<=history.lastFiredTurn||turn<history.lastActivatedTurn)blockers.push('Gun not ready');
   else if(weapon.armingTurns>1&&(turn-history.lastFiredTurn<weapon.armingTurns||turn-history.lastActivatedTurn+1<weapon.armingTurns))blockers.push('Weapon rearming');
-  else if(mount.weaponId==='plasma-accelerator'&&turn-history.lastFiredTurn<shot.chargeTurns)blockers.push('Plasma insufficiently charged');
+  else if(weaponBehaviour(mount.weaponId).variableCharge===true&&turn-history.lastFiredTurn<shot.chargeTurns)blockers.push('Plasma insufficiently charged');
   const attackerEW=trial?.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.kind==='shuttle'?target.carrierId+'-shuttle-flight':target.id]??0:null;
   const defenderEW=['shuttle','fighter-flight'].includes(target.kind)?0:target.private_state?.trial?.ewAllocation?.turn===turn?target.private_state.trial.ewAllocation.defensive:null;
   if(attackerEW===null||defenderEW===null)blockers.push('Missing committed EW');
