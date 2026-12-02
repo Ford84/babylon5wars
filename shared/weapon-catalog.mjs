@@ -20,9 +20,9 @@ const shipRecords=[...[
  weapon('plasma-stream','Plasma Stream','Plasma',3,4,-1,-1,1,[2,2,-4],7,2,'Raking (5)'),
  weapon('matter-cannon','Matter Cannon','Matter',2,2,0,-1,2,[3,3,-2],4,2),
  weapon('guardian-array','Guardian Array','Particle',1,5,0,-3,1,[null,null,8],2,1,'Standard',-3)];
-const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
-{id:'ultralight-particle-beam',name:'Ultralight Particle Beam',damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
-{id:'ion-bolt',name:'Ion Bolt',guns:1,weaponClass:'ionic',damageMode:'standard',interceptable:true,linked:false,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null}];
+const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',interceptable:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
+{id:'ultralight-particle-beam',name:'Ultralight Particle Beam',interceptable:true,damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
+{id:'ion-bolt',name:'Ion Bolt',weaponClass:'ionic',damageMode:'standard',interceptable:true,damage:'3d6',rangePenaltyPerHex:-1,fireControl:[0,0,-4],rateOfFire:'once per two turns',rechargeTurns:2,interceptRating:null}];
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Behaviour metadata mirrors the existing damage engine; not a new rules audit.
 const specialRules={
