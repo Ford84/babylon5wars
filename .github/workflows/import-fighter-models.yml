@@ -1,7 +1,7 @@
 name: Import fighter models
 on:
   push:
-    branches: [stage7-fighter-models]
+    branches: [main]
     paths: ['.github/workflows/import-fighter-models.yml']
   workflow_dispatch:
     inputs:
@@ -15,11 +15,11 @@ permissions:
   contents: write
 jobs:
   import:
-    if: github.ref == 'refs/heads/stage7-fighter-models'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      ARCHIVE_URL: ${{ inputs.archive_url || 'https://www.dropbox.com/scl/fi/7ztemybi0r359pxj2ra4h/fighter-model-assets.zip?rlkey=etyddxb64s083cdzpm01sl7tj&dl=1' }}
-      ARCHIVE_SHA: ${{ inputs.sha256 || '7aa9c87113e873b9ffc6599e56f9f018d9314031f392c429e51019c02a4bffb4' }}
+      ARCHIVE_URL: ${{ inputs.archive_url || 'https://www.dropbox.com/scl/fi/topduf0ox0hzux375vdwb/standardised-fighters.zip?rlkey=yhralhi7s2os4v8veshml92lu&dl=1' }}
+      ARCHIVE_SHA: ${{ inputs.sha256 || '01b6b4e5251bc2a7ff85994a06e5e7c8360109f315ab2e81ef853df067695114' }}
     steps:
       - uses: actions/checkout@v4
       - name: Download and verify
@@ -29,14 +29,18 @@ jobs:
       - name: Extract approved models
         run: |
           python3 - <<'PY'
-          import zipfile, pathlib, gzip, struct
-          paths = ['public/models/fighters/centauri-razik-painted.glb.gz','public/models/fighters/centauri-rutarian-painted.glb.gz']
+          import zipfile, pathlib, gzip, struct, json
+          paths = ['public/models/fighters/centauri-sentri-painted.glb.gz','public/models/fighters/centauri-razik-painted.glb.gz','public/models/fighters/centauri-rutarian-painted.glb.gz']
           with zipfile.ZipFile('/tmp/fighter-models.zip') as z:
-              assert sorted(z.namelist()) == sorted(paths)
+              assert sorted(z.namelist()) == sorted(paths + ['manifest.json'])
               for name in paths:
                   data = z.read(name)
                   glb = gzip.decompress(data)
                   assert struct.unpack('<4sII', glb[:12]) == (b'glTF', 2, len(glb))
+                  length, kind = struct.unpack('<I4s', glb[12:20])
+                  assert kind == b'JSON'
+                  doc = json.loads(glb[20:20+length])
+                  assert doc.get('textures') and doc.get('images')
                   p = pathlib.Path(name)
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_bytes(data)
@@ -45,8 +49,19 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/models/fighters/centauri-{razik,rutarian}-painted.glb.gz
+          git add public/models/fighters/centauri-{sentri,razik,rutarian}-painted.glb.gz
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('shared/ship-assets.mjs')
+          s=p.read_text().replace("centauri-sentri-rc3.stl',format:'stl'","centauri-sentri-painted.glb.gz',format:'glb-gzip'").replace("palette:'sentri',mapSize:4.8,mapRotation:[-Math.PI/2,Math.PI/2,0]","mapSize:4.8,mapRotation:[0,0,0]")
+          p.write_text(s)
+          for name in ['tests/ship-assets.test.mjs','tests/model-registry.test.mjs']:
+              p=Path(name)
+              s=p.read_text().replace("SMALL_CRAFT_ASSETS.sentri.format,'stl'","SMALL_CRAFT_ASSETS.sentri.format,'glb-gzip'").replace("sentri.format,'stl'","sentri.format,'glb-gzip'")
+              p.write_text(s)
+          PY
+          git add shared/ship-assets.mjs tests/ship-assets.test.mjs tests/model-registry.test.mjs
           if ! git diff --cached --quiet; then
             git commit -m "Import verified fighter models"
-            git push origin HEAD:stage7-fighter-models
+            git push origin HEAD:main
           fi
