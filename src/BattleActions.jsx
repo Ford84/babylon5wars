@@ -6,7 +6,7 @@ import GuidedCombat from './GuidedCombat.jsx';
 import {Power} from './PowerActions.jsx';
 import {Movement} from './MovementActions.jsx';
 import {Weapons,Defence} from './WeaponActions.jsx';
-import {CarrierEscape,FighterOrders,FighterDamage,CombatPivots,FighterAspect} from './FighterActions.jsx';
+import {CarrierEscape,FighterOrders,FighterDamage,FighterAttackResult,FighterShipDamage,CombatPivots,FighterAspect} from './FighterActions.jsx';
 import {CloseCombatEW} from './CloseCombatActions.jsx';
 export default function BattleActions(props){
  const {detail,userId,send}=props,[chosen,setChosen]=useState('');
@@ -15,6 +15,8 @@ export default function BattleActions(props){
  if(detail.game.phase_id==='close_combat_ew')return <CloseCombatEW key={detail.closeCombatOptions?.[0]?.shipId} {...props}/>;
  if(detail.game.phase_id==='fighter_orders')return <FighterOrders key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='fighter_aspect')return <FighterAspect {...props}/>;
+ if(detail.game.phase_id==='fighter_attack_result')return <FighterAttackResult key={detail.fighterAttackResult?.attackId} {...props}/>;
+ if(detail.game.phase_id==='fighter_ship_damage')return <FighterShipDamage {...props}/>;
  if(detail.game.phase_id==='fighter_damage')return <FighterDamage {...props}/>;
  const own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state.condition.shipDestroyed),movement=detail.game.phase_id==='movement',selected=movement?own.find(x=>x.id===detail.movingUnitId):own.find(x=>x.id===chosen&&!detail.unitPhaseLocks?.[x.id])||own.find(x=>!detail.unitPhaseLocks?.[x.id])||own[0];
  return <>{!movement&&own.length>1&&detail.needsAction&&!detail.resolution&&!detail.criticalResolution&&!['initiative','ew_disruption'].includes(detail.game.phase_id)&&<label>Acting Ship<select value={selected?.id} onChange={e=>setChosen(e.target.value)}>{own.filter(x=>!detail.unitPhaseLocks?.[x.id]).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<UnitBattleActions key={selected?.id+':'+detail.game.phase_id} {...props} activeShipId={selected?.id} send={c=>send({...c,shipId:selected?.id})}/></>;
