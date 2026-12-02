@@ -30,7 +30,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
    if(!slots.includes(choice.fighterSlot)){pending.push({attackId:shot.id,type:'fighterSlot',choices:slots});break;}
-   if(rolledDamage.raking||rolledDamage.piercing||rolledDamage.plasma||rolledDamage.matter)throw new RangeError('Special damage against fighters requires verified rules');
+   if(rolledDamage.piercing||rolledDamage.plasma||rolledDamage.matter)throw new RangeError('Special damage against fighters requires verified rules');
    const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage]});
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
