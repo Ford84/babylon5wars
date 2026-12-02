@@ -1,3 +1,4 @@
+import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {fighterFlightData,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
 import {fighterWeaponOptions,fighterWeaponFireControl} from './fighter-weapons.mjs';
@@ -9,15 +10,17 @@ export function standardFighterArc(attacker,target,bearing){
  return Math.abs(relative)<=30+1e-8;
 }
 // Compendium: Jinking and Flight Level Combat. Jammer and target jinking do not stack.
-export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=false}){
+export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=false,lockedOn=true}){
  const ew=fighterEWModifiers({attacker,target,range});
  const baseRangePenalty=weapon.rangePenaltyPerHex*range;
  const jammerPenalty=targetJammer?baseRangePenalty:0;
  const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty);
  const rangePenalty=baseRangePenalty+(jammerPenalty<ew.targetJinking?jammerPenalty:0);
  const adjustedEW={...ew,targetJinking:jammerPenalty<ew.targetJinking?0:ew.targetJinking,total:ew.total-ew.targetJinking+(jammerPenalty<ew.targetJinking?0:ew.targetJinking)};
+ const stealth=target.kind==='fighter-flight'?fighterFlightData(target.flightType).specialRules?.stealth===true:target.specialRules?.stealth===true;
+ const stealthModifier=stealthDefenceModifier({stealth,lockedOn});
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex);
- return {ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+fireControl+rangePenalty+adjustedEW.total};
+ return {lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total};
 }
 export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=null,weaponId='primary',targetJammer=false}={}){
  const data=fighterFlightData(attacker.flightType),range=hexDistance(attacker,target);
