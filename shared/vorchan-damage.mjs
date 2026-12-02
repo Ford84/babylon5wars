@@ -24,9 +24,9 @@ export function damageSystemCandidates(token,section,libraryId){
   side_thrust:['port_thrust','starboard_thrust'],sensors:['sensors'],engine:['engine'],
   hangar:['hangar'],reactor:['reactor'],command:['command'],
   main_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='aft').map(s=>s.id),
-  jump_drive:['jump_aft_centre']
+  jump_drive:['jump_aft_centre'], improved_neutron_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='improved-neutron-laser').map(s=>s.id),molecular_pulsar:hullSystems(libraryId).filter(s=>s.weaponCardId==='molecular-pulsar').map(s=>s.id),em_shield:hullSystems(libraryId).filter(s=>s.kind==='shield').map(s=>s.id),jammer:hullSystems(libraryId).filter(s=>s.kind==='jammer').map(s=>s.id),tractor:hullSystems(libraryId).filter(s=>s.kind==='tractor').map(s=>s.id)
  }[token]||[];
- return candidates.filter(id=>{const s=systems.get(id);return s&&(s.section===section||section==='primary'||token==='jump_drive')&&!(section==='primary'&&s.kind==='weapon'&&hullProfile(libraryId)?.hitCharts.primary.some(row=>row[2]===token)&&s.section!=='primary')});
+ return candidates.filter(id=>{const s=systems.get(id);return s&&(s.section===section||section==='primary'||['jump_drive','em_shield'].includes(token))&&!(section==='primary'&&s.kind==='weapon'&&hullProfile(libraryId)?.hitCharts.primary.some(row=>row[2]===token)&&s.section!=='primary')});
 }
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
@@ -57,7 +57,7 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
  return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
-function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[]}={}){
+function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0}={}){
  const s=systems.get(id);
  if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
@@ -65,14 +65,15 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  if(remaining===0)return damage;
  const currentArmour=Math.max(0,s.armour-(next.armourLoss?.[id]||0)),armour=matter||armourPaid.includes(id)?0:plasma?Math.floor(currentArmour/2):currentArmour;
  if(plasmaStream&&damage>=5){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+Math.min(1,currentArmour);}
- const penetrated=Math.max(0,damage-armour),marked=Math.min(remaining,penetrated);
+ const adaptive=armourPaid.includes(id)?0:adaptiveArmour;
+ const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
  if(marked&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
+ trace.push({systemId:id,armour,...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
-export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null}){
- if(!state||!int(damage)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
+export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0}){
+ if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
  const systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,system]));
@@ -90,7 +91,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  const medium=hullProfile(state.libraryId)?.class==='medium';
  let structure=medium?'primary_structure':systems.has(hit.section+'_structure')?hit.section+'_structure':'primary_structure';
  let remaining=damage;
- if(selected)remaining=applyToTrack(next,selected,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid});
+ if(selected)remaining=applyToTrack(next,selected,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour});
  else if(linkedLocation?.systemId&&systems.has(linkedLocation.systemId)){
   const original=systems.get(linkedLocation.systemId);
   structure=medium?'primary_structure':systems.has(original.section+'_structure')?original.section+'_structure':'primary_structure';
@@ -103,10 +104,10 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   else if(selected)structure=medium?'primary_structure':systems.has(systems.get(selected).section+'_structure')?systems.get(selected).section+'_structure':'primary_structure';
   if(!selected||systems.get(selected).kind!=='structure'){
    if(next.tracks[structure]?.marked===systems.get(structure)?.boxes)structure='primary_structure';
-   if(remaining>0)remaining=applyToTrack(next,structure,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid});
-   if(remaining>0&&structure!=='primary_structure')remaining=applyToTrack(next,'primary_structure',remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid});
+   if(remaining>0)remaining=applyToTrack(next,structure,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour});
+   if(remaining>0&&structure!=='primary_structure')remaining=applyToTrack(next,'primary_structure',remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour});
   }else if(remaining>0&&structure!=='primary_structure'){
-   remaining=applyToTrack(next,'primary_structure',remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid});
+   remaining=applyToTrack(next,'primary_structure',remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour});
   }
  }
  next.destroyedSections=['forward','aft','port','starboard'].filter(section=>systems.has(section+'_structure')&&next.tracks[section+'_structure']?.marked===systems.get(section+'_structure').boxes);

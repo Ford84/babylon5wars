@@ -1,3 +1,5 @@
+import {defensiveDamage} from './advanced-defences.mjs';
+import {weaponTypeForRecord} from './weapon-types.mjs';
 import {fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {beamPlan,applyBeamPart} from './beam-damage.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -13,7 +15,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
  const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?{shuttleDamage:s.damage,shipDestroyed:s.damage>=10}:initialVorchanDamage(s.public_state?.libraryId)))]));
- const outcomes=[],pending=[];
+ const outcomes=[],pending=[],exposures=[];
  const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
@@ -26,6 +28,13 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    pending.push({attackId:shot.id,type:'incoming',choices:direction.choices||[]});break;
   }
   const rolledDamage=rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
+  const a=target.private_state?.trial?.advancedSystems;
+  if(a){
+   const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
+   const weaponCategory=weaponTypeForRecord(h.weapons.find(w=>w.id===mount.weaponId)).id;
+   Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
+   if(a.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory,damageBeforeArmour:rolledDamage.damage});
+  }
   if(target.kind==='fighter-flight'){
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
@@ -53,10 +62,10 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const sideChoice=automaticSide||choice.sideChoice||null;
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
-  const result=applyVorchanStandardVolley({state:states[target.id],damage:rolledDamage.damage,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,eligibleSystemIds});
+  const result=applyVorchanStandardVolley({state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,eligibleSystemIds});
   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType,choices:result.choices||[]});break}
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});
  }
- return {simultaneousTier:'ship',states,outcomes,pending,complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
+ return {simultaneousTier:'ship',states,outcomes,pending,exposures,complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
 }
