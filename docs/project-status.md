@@ -8,7 +8,7 @@ GitHub import run 46955920035: 402/402 tests, build successful, five editable SV
 - Textured fighter and Primus models; five editable SCS assets and static fallback renderer.
 - Locked dependency installation, asset audit, regression tests and production build gate.
 ## Outstanding / verification debt
-- Centurion v2 import prepared in `ship-imports/centurion/` (26 systems, 485 squares, nine mounts); source draft and two SCS SVGs validate. Finished textured model from the parallel chat is pending; full bundle dry run stops there. Not registered or enabled. Preparation baseline `4eff756`: 437 local tests and build passed; no browser/deployment verification. See bundle README.
+- Centurion v2 complete import bundle prepared in `ship-imports/centurion/` (26 systems, 485 squares, nine mounts, two SCS SVGs, textured gzip GLB). Full importer dry run passes; not registered or enabled. Model root normalised to canonical facing and 20 map units. Baseline `4eff756`: 438 local tests and build passed. WebGL unavailable in QA browser; battlefield rendering/gameplay and deployment remain unverified. See bundle README.
 - Browser-test actual editable SCS activation (fallback can mask failures), font fidelity, model orientation/scale, damage alignment and complete fighter gameplay.
 - Review fighter drop-out timing and other source-dependent edge cases before changing rules.
 - Reproduce SCS importer output from original PDFs; successful archive import does not prove the checked-in converter reproduces it. Verify font embedding rights.

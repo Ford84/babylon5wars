@@ -16,13 +16,15 @@ The hull registry and shared catalogue now consume a generated imported-ships re
 - No inherited Vorchan/Primus defaults: engine, movement, hangar and all hull fields are explicit. Zero fighters; two shuttles; launch rate 1; shuttle thrust 4, armour 0, defence 8/10.
 - Structural importer validation passes with zero warnings. Draft is outside the live catalogue and has both activation flags false.
 
-## Pending before import/activation
+## Model packaging and remaining verification
 
-The user reports the converted/textured model is being prepared in another chat in this project. No finished Centurion asset was available during preparation. The expected bundle filename is `centauri-centurion-painted.glb.gz`; do not substitute the STL or another ship's model. Copy the completed asset here, or adjust modelUrl to its final name.
+Completed model: `Centurion_Attack_Cruiser.glb`, source SHA-256 `e582c42ee51d73e26520fe7f2ce3365fa63287072b78cca9149ab17432f14e3d`. The bundle includes `centauri-centurion-painted.glb.gz` (6,317,278 bytes), with both PNG textures embedded: base colour and metallic/roughness. Geometry, UVs and embedded image bytes are retained.
 
-Model size 20 on the map, preview size 28 and zero rotations are **provisional**, not verified orientation/scale. Inspect the actual asset and correct these before activation. A ship bundle dry run currently stops on the missing model; no import was applied.
+The original model is centred, Y-up, with its narrow bow at +Z. `scripts/prepare-centurion-model.py` rotates the root 180° around Y to face canonical -Z and uniformly scales its 56.6773-unit extent to 20 map units. The ship GLB path in Map3D currently ignores mapSize and only applies mapRotation/mapScale; normalising the root makes the prepared map size effective without changing shared rendering code. The preview normalises to previewSize 28. Zero configuration rotations are intentional after packaging. The original Library model is unchanged.
 
-Actual editable SVG activation, font fidelity, model textures/orientation/centring/scale, live damage alignment and gameplay still require browser verification. Static SVG fallback does not prove the editable SVG loaded. Source transcription is prepared for review; importer approval remains false. No production release or deployment is part of this preparation.
+The full bundle dry run now passes, with both activation flags false. No import has been applied and the ship is outside the playable catalogue. Source transcription and battlefield play still need review before activation. Intended map size 20 needs comparison beside the existing fleet. Browser WebGL is disabled in the available verification environment, so actual 3D rendering could not be confirmed; do not treat structural GLB checks as rendering proof.
+
+Actual editable SVG activation, font fidelity and live damage alignment remain unverified. The browser preview failed on WebGL initialisation before these checks could complete; the browser transport then disconnected. Static SVG fallback is not evidence that editable artwork loaded.
 
 ## Reproduce and complete
 
@@ -34,7 +36,7 @@ python scripts/import-scs.py /absolute/path/to/centurion.pdf ship-imports/centur
 node --test tests/centurion-preparation.test.mjs
 ```
 
-The audit regenerates the vector tracks and static artwork. Review ship.json against the original source after regeneration. Once the completed model is present:
+Package the original completed GLB with `python scripts/prepare-centurion-model.py /absolute/path/to/Centurion_Attack_Cruiser.glb`. The audit regenerates the vector tracks and static artwork. Review ship.json against the original source after regeneration. The completed model is already included; import with:
 
 ```sh
 npm run import:ship -- ./ship-imports/centurion
@@ -48,4 +50,4 @@ Review the generated registry and assets, complete browser checks, then enable s
 
 ## Local verification
 
-On the preparation branch based on `4eff756`: all 437 tests passed, including three Centurion source-regression checks; production build succeeded. Live-catalogue asset audit: 13 assets checked, zero errors, one existing `/models/vorchan.glb` warning. Both staged Centurion SVGs pass asset-byte validation. The full bundle dry run correctly stops on the absent textured GLB; no registry/assets were applied. Browser, GitHub CI and Cloudflare deployment were not verified for this preparation.
+On the preparation branch based on `4eff756`: all 438 tests passed, including four Centurion checks; production build succeeded. Live-catalogue asset audit: 13 assets checked, zero errors, one existing `/models/vorchan.glb` warning. Both staged Centurion SVGs pass asset-byte validation. The full bundle dry run passes; no registry/assets were applied. GitHub CI and Cloudflare deployment are not verified for this preparation.
