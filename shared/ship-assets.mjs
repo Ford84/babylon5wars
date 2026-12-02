@@ -18,7 +18,8 @@ export const MODEL_DEFAULTS=Object.freeze({previewSize:28,previewRotation:[-Math
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
 export const FIGHTER_MODELS=Object.freeze({
  'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,palette:'sentri',mapSize:4.8,mapRotation:[-Math.PI/2,Math.PI/2,0],formation:FIGHTER_FORMATION},
- 'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:4.8,mapRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION}
+ 'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:4.8,mapRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
+ 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
@@ -32,5 +33,5 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,label:'Vorchan Attack Cruiser',format:'stl'})),
  { ...MODEL_DEFAULTS,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',url:VORCHAN_MODELS[0].url,format:'stl'},
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
- SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],SMALL_CRAFT_ASSETS.rutarian
+ SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']
 ]);
