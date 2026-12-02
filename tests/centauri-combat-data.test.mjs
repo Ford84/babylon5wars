@@ -49,7 +49,7 @@ test('Sentri statistics match the official Version 3 2E/SF fighter sheet',()=>{
  assert.deepEqual(s.defence,{forward:7,aft:7,port:5,starboard:5});
  assert.deepEqual(s.armour,{forward:3,port:3,starboard:3,aft:2});
  assert.deepEqual([s.turnCostDivisor,s.turnDelay,s.accelerationCost,s.decelerationCost,s.pivotCost,s.rollCost],[3,0,1,1,1,1]);
- assert.deepEqual(s.weapon,{name:'Light Particle Gun',guns:2,linked:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'});
+ assert.deepEqual(s.weapon,{name:'Light Particle Gun',guns:2,linked:true,interceptable:true,behaviour:{armourMode:'normal'},damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'});
  assert.deepEqual(s.flightLevelCombat.map(x=>x.fraction),['0','1/6','1/3','1/2','2/3','5/6','all']);
 });
 
@@ -62,7 +62,7 @@ test('Razik statistics match the official Version 2 2E/SF fighter sheet',()=>{
  assert.deepEqual(r.defence,{forward:6,aft:6,port:5,starboard:5});
  assert.deepEqual(r.armour,{forward:1,port:2,starboard:2,aft:1});
  assert.deepEqual([r.turnCostDivisor,r.turnDelay,r.accelerationCost,r.decelerationCost,r.pivotCost,r.rollCost],[3,0,1,1,1,1]);
- assert.deepEqual(r.weapon,{name:'Ultralight Particle Beam',guns:2,linked:true,damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'});
+ assert.deepEqual(r.weapon,{name:'Ultralight Particle Beam',guns:2,linked:true,interceptable:true,behaviour:{armourMode:'normal'},damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn',firingArc:'standard-fighter-forward'});
  assert.deepEqual(r.flightLevelCombat,[{relative:'5 or more above',fraction:'0'},{relative:'3–4 above',fraction:'1/6'},{relative:'1–2 above',fraction:'1/3'},{relative:'0–2 below',fraction:'1/2'},{relative:'3–4 below',fraction:'2/3'},{relative:'5–6 below',fraction:'5/6'},{relative:'7 or more below',fraction:'all'}]);
  assert.notEqual(r.flightLevelCombat,SENTRI_FLIGHT_DATA.flightLevelCombat);
 });
