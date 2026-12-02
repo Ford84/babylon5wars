@@ -1,0 +1,72 @@
+# Weapon rules reference — Stage 17
+Source: Babylon 5 Wars Rules Compendium, Second Edition, copyright 2000, project PDF "2nd Edition Rules Compendium.pdf". References below are **one-based PDF page numbers**, not assumed printed pagination. Rules are paraphrased. This is a research register, not executable configuration. Coverage labels describe existing code, not a certification of complete rule fidelity.
+
+## Weapon categories (PDF p67; technology chapter pp68–104 and following)
+| Type ID | Source | General rule / exceptions | Current coverage |
+|---|---|---|---|
+| particle | 67–76 | Ordinary damage and armour; interceptable; defensive capability depends on rating. Pulse and other modes are separate. | Existing Twin Array, Guardian Array and fighter guns; special variants not audited |
+| laser | 67,77–78 | Cannot normally be intercepted or fire defensively; typically raking, but use listed modes. | Battle Laser; exceptions and hybrid arrays pending |
+| plasma | 67,79–82 | Effective armour floor(A/2), no permanent reduction by default; usually range-dependent damage, use actual card; interceptable. Mag gun exception to range loss. | Accelerator and Stream; special cases pending |
+| molecular | 67,83–86 | No universal special damage procedure; interceptable except stated exceptions; some weapons ignore armour. | Not established |
+| electromagnetic | 67,87–90 | Weapon-specific critical, dropout or disabling effects; no blanket extra critical rule. | Not established |
+| matter | 67,91–92 | Ignore armour, discard overkill; interceptable. | Matter Cannon |
+| gravitic | 67,93–98 | Extra power, split fire, forced movement/facing and shields depend on device; some effects precede ordinary fire. | Not established |
+| antimatter | 67,99–100 | X = target number minus actual roll; negative misses, cap X only if specified. Damage formula per card. Roll even for automatic hits. Without lock-on double distance before calculating range penalty, not penalty itself. Separate critical chart. Interceptable. | Not established |
+| ionic | 67,101 | No universal radiation damage modifier; interceptable; Ion Bolt excludes other energy weapons on firing turn. Ion torpedo is ballistic. | Ion Bolt fighter path; other ionic weapons not established |
+| ballistic | 67,102–104 | Launch before movement, resolve before other fire; fixed target and origin; LOS at launch, separate launch/distance ranges, normally no range penalty; no intercept degradation. Proximity exceptions below. | Not established |
+
+## Firing modes (PDF pp42–47)
+| Mode ID | Source | Resolution contract | Coverage |
+|---|---|---|---|
+| standard | 42 | One volley; normal location, armour and overkill subject to type/behaviour. | Implemented |
+| raking | 42 | Split total into full subvolleys (default 10, card may specify X) then remainder. Separate location rolls; armour/shields already paid on same shot not paid again. Against fighter/shuttle use entire damage on one individual in standard mode. | Implemented for existing weapons; audit exceptions |
+| piercing | 43 | Declare before roll; >=4 OEW, -4 hit; lock-on not required (jammer allowed). Capital/base three sections; HCV fore/aft three, side two with defender resolving ambiguity. Medium/LCV one volley, -2 per damage die minimum 1 per die. No smaller targets. Divide evenly, defender allocates remainder to distinct sections; reroll primary on side charts; discard overkill and damage to lost sections. | Existing Battle Laser path; HCV/base and all edge cases not certified |
+| sustained | 43–45 | Double power throughout arming and holding; private until fire. Damage uses first listed ordinary mode (raking for sustained-only unless specified). Same target on continuation; maintain double arming, LOS and arc through movement, with prescribed immediate reacquisition exception. Auto-hit after earlier hit, otherwise reroll. Carry armour/shield-paid state across turns. Default two turns, S(X) overrides. One full deactivated cooldown turn; interrupted final turn may count. Not prearmed unless exception. | Not established |
+| flash | 46 | Single volley, reroll location for excess rather than ordinary structural overflow; armour each new location. Primary forbidden until facing section's systems AND structure exhausted. Other units in hex (including friends) receive 25% original damage, half-up; exceptions such as energy mine use full damage instead. | Not established |
+| pulse | 46–47 | One hit roll, separate volley-count roll plus floor(hit margin/grouping range), normally grouping 4 but card overrides; cap at card maximum. Each pulse independent location and armour. Roll even for automatic hit. Against selected small-craft units in same hex use best defence; defender distributes pulses among selected targets. | Not established |
+| linked | 47 | One hit roll and common location/individual; separate volleys and armour. Later shots after system destroyed go to structure without destroyed-system armour. Default standard damage. | Fighter linked path; audit edge cases |
+
+Special is a card-specific designation, not an eighth generic damage algorithm. Hybrid weapons may list multiple modes and type-dependent profiles. Never infer mode permission from type.
+
+## Special behaviour research register
+| Behaviour ID | Source PDF | Contract / research boundary | Coverage |
+|---|---|---|---|
+| variable-charge | 79–81 | Alternate arming durations and damage formulas from actual card; no generic assumed multiplier. | Plasma Accelerator |
+| armour-erosion | 81 | Plasma Stream uses five-point raking; permanent armour weakening; unlike normal raking, subsequent subvolleys do not bypass armour already encountered. Review exact erosion ordering and fighter interaction before changes. | Existing implementation needs audit |
+| guardian-interception | 73–74 | Protect nearby friendly target only with prescribed geometry, arc, defensive allocation and availability; not offensive simultaneously. | Existing Guardian Array path; audit |
+| repeat-on-hit | 69 | Particle Repeater conditional additional attacks with escalating penalty and lock-on; exact limits per description. | Pending |
+| sustained-power-exception | 70 | Particle Cutter has special power and initial arming exceptions; other sustained restrictions remain. | Pending |
+| combined-fire | 71 | Particle Concentrator may combine with eligible nearby units; review geometry and aggregation before enabling. | Pending |
+| overheat | 72 | Quad Array rapid fire may require cooldown or special critical roll; use weapon-specific thresholds. | Pending |
+| energy-web | 73,81–82 | Interceptor/plasma web protection is not ordinary interception; weapon-specific effects and exceptions require separate research. | Pending |
+| automatic-proximity-defence | 74–75 | Pulsar mine automatic small-craft attacks in movement, finite target capacity and defender selection. | Pending |
+| hybrid-mode | 77–78 | Laser/pulse arrays switch profiles; cooldown may constrain other profile. | Pending |
+| forced-movement | 93–98 | Gravitic devices can alter target movement/facing before ordinary fire; exact device timing required. | Pending |
+| tractor | 93–94 | Separate tractor stage, eligibility, relative velocity, power and capture rules; not normal damage. | Pending |
+| accuracy-damage | 99–100 | Antimatter margin-based formula and optional cap; separate critical table. | Pending |
+| exclusive-energy-fire | 101 | Ion Bolt prevents other energy weapon use by same fighter that turn. | Existing fighter path |
+| ballistic-launch | 102–104 | Record origin, target, warhead, launch and travel range; resolve before ordinary fire. | Pending |
+| missile-ammunition | 103–104 | Track rack inventory, missile-specific range, fire control conditional on LOS, magazine critical; fighter launches independent of flight rolls. | Pending |
+| proximity-target | 104 | Secret hex target unless exception; launch LOS, no lock-on, usually no hit roll; scatter if specified; ordinary interception unavailable; half damage against enormous units. | Pending |
+
+This is a first-pass special-behaviour index, not an exhaustive inventory of every named weapon exception in the compendium or supplements. Read the full individual entry and critical tables before implementing any pending item.
+
+## Current catalogue mapping
+| ID | Type | Modes | Extra |
+|---|---|---|---|
+| plasma-accelerator | plasma | standard | variable-charge |
+| twin-array | particle | standard | two shots per turn |
+| battle-laser | laser | raking,piercing | raking size 10 |
+| plasma-stream | plasma | raking | size 5, armour-erosion |
+| matter-cannon | matter | standard | type effects |
+| guardian-array | particle | standard | guardian-interception; small craft offensive restriction |
+| light-particle-gun | particle (proposed normalisation) | standard/linked installation | fighter schema |
+| ultralight-particle-beam | particle (proposed normalisation) | standard/linked installation | fighter schema |
+| ion-bolt | ionic | standard | exclusive-energy-fire |
+
+Statistics remain in weapon-catalog.mjs and official SCS; do not replace them with illustrative rulebook examples. For example p79's accelerator damage example differs from current catalogue; reconcile against exact SCS before changing.
+
+## Implementation audit and next stages
+Current weapon-catalog.mjs derives armourMode from class and assigns specialRules by weapon ID. Fighter records use different field names. weapon-targeting.mjs hardcodes piercing requirements. vorchan-damage.mjs handles type armour, overkill and mode flags. Its armourPaid handling needs explicit Plasma Stream exception audit against p81. Unknown type/mode must fail closed in future registries, not default silently to normal. Stages 18–22 should migrate existing behaviour with compatibility tests, then implement unsupported mechanics separately. No new rules enabled by this document.
+
+Minimum future tests: armour 5 plasma -> 2; matter overkill discarded; raking 25 -> 10/10/5 and repeated location armour once; raking small craft one target; piercing OEW 3/4, jammer, HCV geometry and remainder; sustained interruption/continuation/cooldown; flash primary gating and collateral; pulse margin/cap and small craft distribution; linked destroyed system; antimatter range doubling and margin; ballistic launch/impact and no degradation. These are proposed tests, not executed results.
