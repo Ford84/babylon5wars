@@ -1,5 +1,6 @@
 import FleetSetup from './FleetSetup.jsx';
-import {facingLabel} from '../shared/ship-facing.mjs';
+import ShipSummaries from './ShipSummaries.jsx';
+import BattleTimeline from './BattleTimeline.jsx';
 import InitiativeDialog from './InitiativeDialog.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -11,8 +12,7 @@ import BattleLobbyList from './BattleLobbyList.jsx';
 import ShipSystems from './ShipSystems.jsx';
 import BattleActions from './BattleActions.jsx';
 import {useWeaponPlayback,ShotResults} from './WeaponEffects.jsx';
-import {PLAY_PHASES,SCENARIO_RULES} from '../shared/automated-battle.mjs';
-import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {SCENARIO_RULES} from '../shared/automated-battle.mjs';
 import BattleJournal from './BattleJournal.jsx';
 import './style.css';
 
@@ -46,11 +46,6 @@ function App(){
  const login=register=>action(async()=>{if(register)await api('/register','POST',{name,password});const result=await api('/login','POST',{name,password});sessionStorage.setItem('b5w_token',result.token);setToken(result.token);setPassword('');});
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
  const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=detail&&detail.game.status!=='setup';
- const ownerId=unit=>unit.owner_id??ships.find(s=>s.id===unit.carrierId)?.owner_id;
- const ownerLabel=unit=>detail?.members?.find(m=>m.user_id===ownerId(unit))?.display_name||(ownerId(unit)===user?.id?'Your Fleet':ownerId(unit)?'Opposing Fleet':'Unknown Owner');
- const ownerStyle=unit=>{const id=ownerId(unit),own=id!=null&&id===user?.id,colour=id==null?'#9ca3af':own?'#60a5fa':'#f87171';return {borderColor:colour,borderLeft:'4px solid '+colour,background: id==null?'#252b35':own?'#142b46':'#3b2029',color:'#f1f5f9'};};
- const ownerCaption=unit=><span style={{color:ownerId(unit)==null?'#cbd5e1':ownerId(unit)===user?.id?'#93c5fd':'#fca5a5',fontWeight:700}}>{ownerId(unit)===user?.id?'Your Fleet':ownerId(unit)?'Opposing Fleet':'Unknown Owner'} · {ownerLabel(unit)}</span>;
-
  const openGame=id=>{setGame(id);setDetail(null);setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
@@ -66,14 +61,10 @@ function App(){
     </>}{detail.ships.map(s=><p key={s.id}>{s.label} · Hex ({s.q}, {s.r})</p>)}</section>}
    {detail?.game.status==='setup'&&<FleetSetup key={gameId+':'+detail.game.revision+':'+detail.members.length} detail={detail} userId={user?.id} busy={busy} onStart={()=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:detail.game.revision});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:detail.game.revision,...data});})}/>}
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
-   <section className="panel turn-timeline"><div className="sectionhead"><h2>{detail.game.title} · {detail.game.status==='finished'?'Battle Finished':'Turn '+detail.game.turn+' · '+detail.phase.label}</h2><span className="pill">{detail.game.status==='finished'?(detail.winner?detail.members.find(m=>m.user_id===detail.winner)?.display_name+' Wins':'Draw'):detail.needsAction?'Your Action':'Waiting'}</span></div>
-    <p>{detail.members.map(m=>`${m.display_name}: ${ships.filter(x=>x.owner_id===m.user_id).reduce((n,x)=>n+(x.public_state.combatPoints||LIB.combatPoints),0)} Points`).join(' · ')}</p><nav className="phase-nav" aria-label="Turn Sequence">{PLAY_PHASES.map(p=><span className={p.id===detail.game.phase_id?'current-phase':''} key={p.id}>{p.label}</span>)}</nav>
-    {detail.game.status==='finished'&&<p>All final damage and critical results are saved below.</p>}
-   </section>
-   {ships.filter(x=>x.public_state.jumpCheck?.turn===detail.game.turn).map(x=><section className="panel" key={x.id}><h2>Jump Engine Check · {x.label}</h2><p>d100 {x.public_state.jumpCheck.roll} · {x.public_state.jumpCheck.risk}% Explosion Risk · <strong>{x.public_state.jumpCheck.exploded?'Ship Destroyed':'Jump Engine Safe'}</strong></p></section>)}
+   <BattleTimeline detail={detail} ships={ships}/>
    <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
     {mapMode==='3d'?<Map3D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} modelId={modelId} volley={volley}/>:<Map2D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} volley={volley}/>}
-    <div className="ship-status-grid">{ships.map(s=><button className="secondary" style={ownerStyle(s)} key={s.id} onClick={()=>{setSelected(s.id);setSCS(true);}}><strong>{s.label} · {s.public_state.combatPoints||LIB.combatPoints} Points</strong>{ownerCaption(s)}<span>{s.public_state.condition.shipDestroyed?'Destroyed':s.withdrawn?'Withdrawn':'Speed '+s.speed+' · '+(s.public_state.condition.commandDisabled?'Command Disabled':'Hex '+s.q+', '+s.r)}</span><span>Facing: {facingLabel(s.facing)}</span><span>Travel Direction: {s.public_state.travelFacing===null?'Stationary':facingLabel(s.public_state.travelFacing)}</span><span>Open Live SCS</span></button>)}</div><div className="ship-status-grid">{shuttles.filter(x=>x.status!=='aboard').map(x=><button key={x.id} className="secondary" style={ownerStyle(x)} onClick={()=>setSelected(x.id)}><strong>{x.label}</strong>{ownerCaption(x)}<span>{x.status} · Damage {x.public_state.damage.shuttleDamage}/10 · Armour 0</span><span>Speed {x.speed} · Hex ({x.q}, {x.r})</span><span>Facing: {facingLabel(x.facing)} · Travel: {x.public_state.travelFacing===null?'Stationary':facingLabel(x.public_state.travelFacing)}</span></button>)}</div><div className="ship-status-grid">{fighterFlights.map(x=><button key={x.id} className="secondary" style={ownerStyle(x)} onClick={()=>setSelected(x.id)}><strong>{x.label}</strong>{ownerCaption(x)}<span>{x.fighters.filter(f=>!f.destroyed&&!f.droppedOut).length}/6 Active Fighters</span><span>Speed {x.speed} · Hex ({x.q}, {x.r})</span><span>Facing: {facingLabel(x.facing)}</span></button>)}</div>{detail.jumpPoints?.map(p=><p key={p.id}>{p.label} · {p.status==='forming'?'Forming · Usable From Turn '+p.activeTurn:p.forcedClose?'Open · Closes At Turn’s End':'Open'} · Hex ({p.q}, {p.r}) · Entry From {facingLabel(p.facing)}</p>)}
+    <ShipSummaries {...{ships,shuttles,fighterFlights,detail,user,setSelected,setSCS}}/>
    </section><aside>
     <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack}/>
     {!detail.resolution&&<ShotResults event={latest} replay={replay}/>}
