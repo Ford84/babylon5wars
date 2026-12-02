@@ -19,6 +19,7 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,palette:'sentri',mapSize:4.8,mapRotation:[-Math.PI/2,Math.PI/2,0],formation:FIGHTER_FORMATION},
  'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,formation:FIGHTER_FORMATION}
 });
+export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
