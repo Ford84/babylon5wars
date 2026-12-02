@@ -1,4 +1,4 @@
-import {hullProfile,HULL_PROFILES} from './vorchar.mjs';
+import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 export const SMALL_CRAFT_ASSETS=Object.freeze({
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
