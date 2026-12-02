@@ -1,3 +1,4 @@
+import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponType} from './weapon-types.mjs';
 import {weaponBehaviour} from './weapon-catalog.mjs';
 import {hullProfile,hullSystems} from './vorchar.mjs';
@@ -51,9 +52,10 @@ export function rollVorchanDamage({mountId,chargeTurns=3,dice,range,damageLoss=0
  const option=behaviour.variableCharge?weapon.firingOptions.find(o=>o.turns===chargeTurns):weapon.firingOptions[0];
  if(!option)throw new RangeError('Invalid plasma charge');
  const {count,sides,bonus,perHex}=option.damageDice;
- const piercingLoss=mode==='Piercing'&&['medium','light_combat'].includes(targetClass)?2:0;damageLoss+=piercingLoss;
+ const modeRule=executableShipMode(mode);
+ const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
- return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:mode==='Raking'?(behaviour.rakingVolleySize??10):null,piercing:mode==='Piercing'};
+ return {weaponId:weapon.id,mode,dice:[...dice],range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},raw:dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus),damage:Math.max(0,dice.reduce((a,b)=>a+Math.max(1,b-damageLoss),bonus)+range*perHex),plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[]}={}){
  const s=systems.get(id);
