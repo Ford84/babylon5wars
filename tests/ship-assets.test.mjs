@@ -14,7 +14,7 @@ test('every selectable catalogue ship has a unique registered hull and schematic
  assert.equal(hullAssets('unknown'),null);
 });
 test('small craft assets and typography retain their existing roles',()=>{
- assert.equal(SMALL_CRAFT_ASSETS.sentri.format,'stl');
+ assert.equal(SMALL_CRAFT_ASSETS.sentri.format,'glb-gzip');
  assert.equal(SMALL_CRAFT_ASSETS.larisi.format,'glb-gzip');
  assert.equal(SMALL_CRAFT_ASSETS.razik.format,'glb-gzip');
  assert.equal(SCS_FONT_ROLES.section,'Omni Black');

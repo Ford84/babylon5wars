@@ -9,7 +9,7 @@ test('all existing hulls resolve model configurations',()=>{
 });
 test('fighter formations preserve six slots and token fallback',()=>{
  const sentri=fighterModel('centauri-sentri-v3-2e-sf');
- assert.equal(sentri.format,'stl');assert.equal(sentri.mapSize,4.8);
+ assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,4.8);
  assert.equal(sentri.formation.length,6);
  assert.equal(fighterModel('centauri-razik-v2-2e-sf').format,'glb-gzip');
  assert.equal(fighterModel('unknown').format,'token');
