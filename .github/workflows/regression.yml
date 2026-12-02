@@ -8,17 +8,15 @@ permissions:
   contents: read
 jobs:
   regression:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npm ci --no-audit --no-fund
       - run: npm run audit:assets
       - run: npm test
       - run: npm run build
@@ -30,12 +28,3 @@ jobs:
         with:
           name: dependency-lock
           path: package-lock.json
-      - name: Persist initial validated lockfile
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f package-lock.json
-          git commit -m "Pin validated npm dependency tree"
-          git push origin HEAD:main
