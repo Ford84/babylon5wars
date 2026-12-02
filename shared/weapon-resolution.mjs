@@ -13,12 +13,12 @@ export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  return Object.fromEntries(hullProfile(libraryId).weaponMounts.map(m=>[m.id,Object.fromEntries(Array.from({length:m.weaponId==='twin-array'?2:1},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
 }
-export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[]}){
+export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const defenceMap=new Map(defences.flatMap(d=>(d.defence?.assignments||[]).map(a=>[a.attackId,a])));
  const rollMap=new Map(rolls.map(r=>[r.attackId,r.roll]));
- const intercepts=interceptModifiers({declarations,defences});
+ const intercepts=interceptModifiers({declarations,defences,ships,fighterAttacks,fighterModifiers});
  const seen=new Set(),results=[];
  const shots=declarations.flatMap(d=>d.fire.shots.filter(s=>s.role==='offensive').map(s=>({...s,playerId:d.playerId})));
  for(const shot of shots){
