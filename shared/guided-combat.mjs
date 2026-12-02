@@ -88,7 +88,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
   if(r.stage==='attack_roll'){
    d.roll=die(20);const directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
    const fighterModifiers={};for(const entry of s.defences)for(const [id,m] of Object.entries(entry.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
-   const fighterAttacks=[...new Map(s.defences.flatMap(x=>x.fighterAttacks||[]).map(a=>[a.id,a])).values()];
+   const fighterAttacks=[...new Map(s.defences.flatMap(x=>x.fighterAttacks||[]).map(a=>[a.id,a])).values()].map(a=>({...a,direction:directions[a.source.id+':'+a.target.id]??a.direction}));
    const fire=resolveVorchanShipFire({fighterModifiers,fighterAttacks,turn:s.turn,ships:s.fireSnapshot,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,declarations:s.declarations,defences:s.defences,rolls:s.dice,terrainVerified:true,blockingHexes:[],defenderChoices:directions});
    const attack=fire.results.find(x=>x.id===a.id);if(attack.blockers.length)fail(attack.blockers.join('; '));
    r.attack={...attack};d.hit=attack.hit;s.attacks.push(attack);r.stage='attack_result';record(s,'attack_rolled',{attack});
