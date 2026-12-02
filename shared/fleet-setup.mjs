@@ -1,14 +1,16 @@
 import {getBuiltinShip} from './ship-catalog.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {hexDistance} from './phases.mjs';
-import {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,newFighterFlight} from './centauri-combat-data.mjs';
-export const FIGHTER_PURCHASE_OPTIONS=[SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA];
+import {newFighterFlight} from './centauri-combat-data.mjs';
+import {FIGHTER_CATALOG,fighterOptionsForCarrier} from './fighter-catalog.mjs';
+export {fighterOptionsForCarrier};
+export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 export function fighterPurchase(ship,selection={}){
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
  let count=0,points=0;const flights=[];
  for(const [id,n] of Object.entries(selection)){
-  const data=FIGHTER_PURCHASE_OPTIONS.find(x=>x.id===id);
+  const data=fighterOptionsForCarrier(ship).find(x=>x.id===id);
   if(!data||!Number.isInteger(n)||n<0||n>Math.floor(capacity/6))throw new RangeError('Invalid fighter flight purchase');
   count+=n*6;points+=n*data.fullFlightCombatPoints;
   if(count>capacity)throw new RangeError('Fighter hangar capacity exceeded');
