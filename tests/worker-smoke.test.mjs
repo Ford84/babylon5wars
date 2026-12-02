@@ -9,8 +9,8 @@ async function request(path,options={}){
 }
 test('worker serves health, phases and verified catalogue without authentication or database',async()=>{
  const health=await request('/api/health');
- assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,11);
- const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,11);
+ assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,16);
+ const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,16);
  const catalogue=await request('/api/ships/catalog');assert.equal(catalogue.status,200);
  assert.equal(catalogue.body.length,5);assert.equal(catalogue.body[0].automaticCombatReady,true);
 });
