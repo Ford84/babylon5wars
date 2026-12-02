@@ -26,3 +26,6 @@ Unprefixed filenames in the shared column are under shared/. Historical ship/rac
 - Catalogues own weapon/fighter/hull data; assets are resolved separately. Do not infer missing source statistics.
 - SCS artwork is presentation, not authoritative damage data. Keep original coordinate system and overlay tracks.
 - Full interactive dice and further universal hull schema/mechanics extraction remain future work. hull-registry.mjs owns generic lookups; vorchar-data.mjs owns the Vorchar record; vorchar.mjs re-exports legacy API.
+
+## Ship import
+scripts/import-ship.mjs validates bundles and writes shared/imported-ships.mjs, consumed by hull-registry and ship-catalog. New records are disabled pending review. See ship-import-guide.md.
