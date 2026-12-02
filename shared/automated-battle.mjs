@@ -1,3 +1,4 @@
+import {applyExposure} from './advanced-defences.mjs';
 import {finishAdvancedPowerTurn} from './advanced-ship-state.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 import {fighterFlightStatus as interceptionFlightStatus} from './centauri-combat-data.mjs';
@@ -117,7 +118,7 @@ function resolveFighterShipDamage(s,choices){
  const previousAttack=s.fighterShipTier.attackIndex,previousGroup=s.fighterShipTier.groupIndex;
  const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries(s.ships.map(x=>[x.id,trial(x).condition.damage])),choices);
  s.fighterShipTier=r.tier;
- for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];ship.private_state.trial=projectTrial(t,s.turn);}
+ for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];for(const result of r.log.filter(x=>x.targetId===ship.id))for(const e of result.exposures??[])applyExposure(t,{...e,turn:s.turn});ship.private_state.trial=projectTrial(t,s.turn);}
  record(s,'fighter_ship_damage',{outcomes:r.log});
  s.fighterShipPending=r.pending;s.fighterShipChoices=r.pending&&r.tier.attackIndex===previousAttack&&r.tier.groupIndex===previousGroup?choices:{};
  if(r.pending){next(s,'fighter_ship_damage');return false;}

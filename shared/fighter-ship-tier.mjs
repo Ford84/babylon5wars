@@ -24,7 +24,7 @@ export function advanceFighterShipTier(tier,states,choices={}){
   if(state.shipDestroyed||next.groupIndex>=a.shots.length){next.attackIndex++;next.groupIndex=0;continue;}
   const r=applyFighterShipGroup(state,a.preview,a.shots[next.groupIndex],choices);
   if(r.requiresChoice)return {tier:next,states:damage,log,pending:{...r,actorId:a.defenderId,targetId:a.targetId}};
-  damage[a.targetId]=r.state;log.push({attackId:a.attackId,targetId:a.targetId,trace:r.trace});next.groupIndex++;choices={};
+  damage[a.targetId]=r.state;log.push({attackId:a.attackId,targetId:a.targetId,trace:r.trace,...(r.exposures?.length?{exposures:r.exposures.map(e=>({...e,attackId:JSON.stringify([a.attackId,next.groupIndex,e.gun])}))}:{})});next.groupIndex++;choices={};
  }
  return {tier:next,states:damage,log,pending:null};
 }

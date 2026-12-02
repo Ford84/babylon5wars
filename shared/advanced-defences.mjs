@@ -2,7 +2,7 @@
 import {hullProfile} from './hull-registry.mjs';
 import {advancedDefenceCondition} from './advanced-ship-state.mjs';
 import {jammerState,jammerCritical,jammerTargeting} from './jammers.mjs';
-import {selectShield,shieldHitModifier,absorbShieldVolleys} from './shields.mjs';
+import {selectShield,absorbShieldVolleys} from './shields.mjs';
 import {adaptiveOptions,allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveProtection} from './adaptive-armour.mjs';
 import {hexDistance} from './phases.mjs';
 import {checkMountArc} from './weapon-targeting.mjs';
@@ -16,7 +16,7 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
   const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
   return advancedDefenceCondition(hull,t,turn,dead);
  }
- return unit?.public_state?.advancedDefence??null;
+ return t?null:unit?.public_state?.advancedDefence??null;
 }
 export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
