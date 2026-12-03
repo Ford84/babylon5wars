@@ -1,0 +1,56 @@
+name: Final Maximus import
+on:
+  push:
+    branches: [maximus-guardian-module]
+    paths: ['Maximus-Complete-Import-Bundle.zip']
+permissions:
+  contents: write
+concurrency:
+  group: final-maximus-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/maximus-guardian-module'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract only the audited assets
+        run: |
+          echo '9d19150f68f709783b699f87fac58fdea80952d166cea3cd657837091487c944  Maximus-Complete-Import-Bundle.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, zipfile
+          root=pathlib.Path('ship-imports/maximus')
+          with zipfile.ZipFile('Maximus-Complete-Import-Bundle.zip') as z:
+              for name in ['ship.json','maximus-live.svg','maximus-v2-schematic.svg','centauri-maximus-painted.glb.gz','scs-audit.json','browser-audit.json','vector-tracks.json','source-notes.json']:
+                  (root/name).write_bytes(z.read('ship-imports/maximus/'+name))
+          PY
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/finalise-maximus.mjs
+      - run: npm run audit:assets
+      - run: REQUIRE_MAXIMUS=1 npm test
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Existing browser regressions
+        run: |
+          node scripts/dev.mjs --port 5173 > /tmp/b5w-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/b5w-preview.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:5173/api/health && break; sleep 1; done
+          node scripts/white-star-browser-smoke.mjs
+          node scripts/map-environment-browser-smoke.mjs
+          node scripts/solo-circle-browser-smoke.mjs
+          node scripts/lobby-preview-browser-smoke.mjs
+          node scripts/hyperspace-current-browser-smoke.mjs
+      - name: Commit only validated import to the Maximus PR branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm Maximus-Complete-Import-Bundle.zip
+          git add ship-imports/maximus shared/imported-ships.mjs public/images/maximus-live.svg public/images/maximus-v2-schematic.svg public/models/ships/centauri-maximus-painted.glb.gz
+          git commit -m 'Register and enable tested Maximus Defense Frigate'
+          git push origin HEAD:maximus-guardian-module
