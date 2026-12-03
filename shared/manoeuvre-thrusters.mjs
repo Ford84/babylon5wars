@@ -1,5 +1,5 @@
 import {hullProfile} from './vorchar.mjs';
-import {speedThrusterSection,graviticTurnSections,graviticSlideSection} from './advanced-movement.mjs';
+import {speedThrusterSection} from './advanced-movement.mjs';
 import {hullSystems} from './vorchar.mjs';
 export const thrusterGroups=id=>Object.fromEntries(['aft','forward','port','starboard'].map(section=>[section,hullSystems(id).filter(s=>s.kind==='thruster'&&s.section===section).map(s=>s.id)]));
 // Second Edition Compendium: Movement & Maneuver, acceleration, turns, slides,
@@ -20,12 +20,12 @@ export function validateManoeuvreThrusters({action,oldState,cost,allocation,libr
  }else if(action.type==='slide'){
   // Slide to starboard uses port thrust; reverse travel swaps side requirements.
   const side=oldState.speed<0?same(action.direction):opposite(action.direction);
-  groups=gravitic?[all[graviticSlideSection(oldState,action.direction)]]:[side];
+  groups=[side];
  }else if(action.type==='turn'||action.type==='extended-start'||action.type==='extended-complete'){
   const reverse=oldState.speed<0;
   const direction=action.type==='extended-complete'?oldState.extendedTurn?.direction:action.direction;
   if(![-1,1].includes(direction))throw new RangeError('Invalid extended turn direction');
-  groups=gravitic?graviticTurnSections(oldState,direction).map(section=>all[section]):[reverse?forward:aft,reverse?same(direction):opposite(direction)];
+  groups=[reverse?forward:aft,reverse?same(direction):opposite(direction)];
  }else if(action.type==='pivot-start'||action.type==='pivot-halt'||action.type==='agile-pivot'){
   groups=groupForPair[action.thrusterPair];
   if(!groups)throw new RangeError('Invalid pivot thruster pair');

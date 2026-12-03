@@ -1,4 +1,4 @@
-import {speedThrusterSection,graviticTurnSections,graviticSlideSection,advancedTurnPlan} from './advanced-movement.mjs';
+import {speedThrusterSection,advancedTurnPlan} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {applyVorchanStage} from './vorchan-stage-server.mjs';
@@ -35,13 +35,13 @@ export function movementOptions(ship,turn,mapPreset='standard'){
  }
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
-  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5),hull.graviticDrive?[all[graviticSlideSection(state,d)]]:[[side(d)]]);
+  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5),[[side(d)]]);
   const delay=vorchanTurnDelayAtSpeed(speed,hull.turnDelay,hull.turnDelayDivisor||3),cost=turnCostAtSpeed(speed,hull.turnCost,hull.turnCostDivisor||2);
   for(const steps of (hull.agile?[1,2,3]:[1]))for(let shorter=0;shorter<=Math.max(0,delay-1);shorter++)for(const retainPivot of hull.graviticDrive&&state.pivotActive?[false,true]:[false]){
    const action={type:'turn',direction:d,shortenBy:shorter,...(hull.agile?{steps}:{}),...(retainPivot?{retainPivot:true}:{})};
    let price=cost*(hull.agile&&state.pivotActive?1:steps)+shorter;
    if(hull.agile||hull.graviticDrive){try{price=advancedTurnPlan(state,action,hull).cost;}catch{continue;}}
-   const groups=hull.graviticDrive?graviticTurnSections(state,d).map(section=>all[section]):[reverse?forward:aft,[side(d)]];
+   const groups=[reverse?forward:aft,[side(d)]];
    add((state.pivotActive?'Turn Into Pivot · ':steps>1?'Snap Turn '+steps*60+'° · ':'Turn ')+name+(retainPivot?' · Retain Pivot':'' )+(shorter?' · Shorten Delay '+shorter:''),action,price,groups);
   }
   if(!state.extendedTurn)for(let initial=Math.ceil(cost/4);initial<cost;initial++)add('Begin Extended Turn '+name+' · Pay '+initial,{type:'extended-start',direction:d,initialThrust:initial},initial,[reverse?forward:aft,[side(d)]]);

@@ -14,19 +14,6 @@ export function relativeThrustSection(state,nozzleHeading){
  const relative=mod(nozzleHeading-offset);
  return ['forward','starboard','starboard','aft','port','port'][state.rolled?mod(-relative):relative];
 }
-export function graviticTurnSections(state,direction){
- require([-1,1].includes(direction),'Invalid turn direction');
- const reverse=state.speed<0;
- // Ordinary turn split is unchanged for unpivoted hulls. For a pivoted
- // gravitic hull, rotate the nominal aft/retro and opposing side nozzles
- // into the actual facing. If both map to one section, use that section.
- const main=reverse?0:3,side=(reverse?-direction:direction)===1?5:1;
- return [...new Set([relativeThrustSection(state,main),relativeThrustSection(state,side)])];
-}
-export function graviticSlideSection(state,direction){
- require([-1,1].includes(direction),'Invalid slide direction');
- return relativeThrustSection(state,(state.speed<0?-direction:direction)===1?5:1);
-}
 // Signed speed is relative to motionFacing, not the nose. Positive change
 // requires thrust opposite that reference heading, even while moving in reverse.
 export function speedThrusterSection(state,change,{graviticDrive=false}={}){

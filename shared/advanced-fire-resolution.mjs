@@ -63,7 +63,7 @@ export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,condition
 export function verifiedSustainedConditions({source,target,mount,turn,blockingHexes=[],terrainVerified=true}){
  const trial=source.private_state?.trial;
  const record=trial?.advancedSystems?.sustainedMovement?.[mount.id];
- return sustainedConditions({targetId:target.id,inArc:checkMountArc({shooter:source,target,arc:mount.arc}).allowed,
+ return sustainedConditions({targetId:target.id,inArc:checkMountArc({shooter:source,target,arc:mount.arc,sameHexPrevious:record?.turn===turn&&record.targetId===target.id?record.approach??null:null}).allowed,
  lineOfSight:terrainVerified&&!target.withdrawn&&lineOfSight({shooter:source,target,blockingHexes}).clear,
  movementQualified:record?.turn===turn&&record.targetId===target.id&&record.qualified===true});
 }

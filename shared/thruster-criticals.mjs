@@ -6,17 +6,24 @@ export function effectiveThrusterRating(printedRating,effects={}){
  if(!integer(printedRating)||!integer(effects.outletFailures??0))throw new RangeError('Invalid rating or outlet failures');
  return Math.max(0,printedRating-(effects.outletFailures??0));
 }
-export function resolveOverthrustCritical({id,used,rating,markedDamage=0,roll,effects={}}){
+// Each gravitic thruster ignores the first efficiency critical in a
+// scenario; its outlet component, if any, still applies. Persist the flag.
+export function thrusterCriticalEffects({total,effects={},graviticDrive=false}){
+ if(!integer(total)||total<1)throw new RangeError('Invalid critical total');
+ const outlet=total>=15&&total<=19||total>=25,efficiencyRolled=total>=20;
+ const ignored=graviticDrive&&efficiencyRolled&&!effects.graviticEfficiencyIgnored&&!(effects.efficiencyLosses>0);
+ const efficiency=efficiencyRolled&&!ignored;
+ return {outlet,efficiency,ignored,effects:{...effects,outletFailures:(effects.outletFailures??0)+(outlet?1:0),efficiencyLosses:(effects.efficiencyLosses??0)+(efficiency?1:0),...(ignored?{graviticEfficiencyIgnored:true}:{})}};
+}
+export function resolveOverthrustCritical({id,used,rating,markedDamage=0,roll,effects={},graviticDrive=false}){
  if(!id||![used,rating,markedDamage].every(integer)||!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('Invalid overthrust critical input');
  const overthrust=used-rating;
  if(overthrust<=0)throw new RangeError('Thruster did not overthrust');
  if(used>2*rating)throw new RangeError('Over twice thruster rating');
  const modifiedRoll=roll+markedDamage+overthrust;
- const outlet=modifiedRoll>=15&&modifiedRoll<=19||modifiedRoll>=25;
- const efficiency=modifiedRoll>=20;
- const updated={outletFailures:(effects.outletFailures??0)+(outlet?1:0),efficiencyLosses:(effects.efficiencyLosses??0)+(efficiency?1:0)};
+ const {outlet,efficiency,ignored,effects:updated}=thrusterCriticalEffects({total:modifiedRoll,effects,graviticDrive});
  const newRating=effectiveThrusterRating(rating+(effects.outletFailures??0), updated);
- return {id,roll,markedDamage,overthrust,modifiedRoll,result:modifiedRoll<15?'none':outlet&&efficiency?'both':outlet?'outlet-failure':'efficiency-reduced',effects:updated,ratingAfterCritical:newRating,destroyedByOutlet:newRating===0&&outlet};
+ return {id,roll,markedDamage,overthrust,modifiedRoll,result:outlet&&efficiency?'both':outlet?'outlet-failure':efficiency?'efficiency-reduced':'none',...(ignored?{graviticEfficiencyIgnored:true}:{}),effects:updated,ratingAfterCritical:newRating,destroyedByOutlet:newRating===0&&outlet};
 }
 export function thrusterCostForOutput(output,effects={}){
  if(!integer(output)||!integer(effects.outletFailures??0)||!integer(effects.efficiencyLosses??0))throw new RangeError('Invalid thruster output');

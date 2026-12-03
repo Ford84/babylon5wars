@@ -71,11 +71,10 @@ export function movementSamples(before,result){
    u={...u,q:point.q,r:point.r};
    samples.push(u);
   }
-  // The movement adapter invokes this once per primitive, including
-  // speed, rolls, pivot and snap turns (instantaneous manoeuvres).
  }
  const last={...before,...result.nextShip,private_state:result.nextPrivateState};
- samples.push(last);
+ if(samples.length&&samples.at(-1).q===last.q&&samples.at(-1).r===last.r)samples[samples.length-1]=last;
+ else samples.push(last);
  return samples;
 }
 export function finishSustainedMovement(battle){

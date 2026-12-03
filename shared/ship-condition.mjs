@@ -1,3 +1,4 @@
+import {thrusterCriticalEffects} from './thruster-criticals.mjs';
 import {orientationEffects} from './advanced-movement.mjs';
 import {applyDefensiveCritical} from './advanced-defences.mjs';
 import {fixedSystemPower} from './advanced-ship-state.mjs';
@@ -61,10 +62,10 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  const entry={systemId:id,roll,modifier:marked,total:m,kind:check.kind,effects:[]};
   if(sys.kind==='thruster'){
    // Ordinary damage checks and overthrust checks are independent.
-   const total=m+(overthrust?.excess||0),outlet=total>=15&&total<=19||total>=25,efficiencyRolled=total>=20;
-   const previous=e.thrusters[id]||{},gravitic=hullProfile(trial.libraryId)?.graviticDrive===true;
-   const ignored=gravitic&&efficiencyRolled&&!previous.graviticEfficiencyIgnored&&!(previous.efficiencyLosses>0),efficiency=efficiencyRolled&&!ignored;
-   e.thrusters[id]={...previous,outletFailures:(previous.outletFailures||0)+(outlet?1:0),efficiencyLosses:(previous.efficiencyLosses||0)+(efficiency?1:0),...(ignored?{graviticEfficiencyIgnored:true}:{})};
+   const total=m+(overthrust?.excess||0);
+   const critical=thrusterCriticalEffects({total,effects:e.thrusters[id]||{},graviticDrive:hullProfile(trial.libraryId)?.graviticDrive===true});
+   const {outlet,efficiency,ignored}=critical;
+   e.thrusters[id]=critical.effects;
    if(effectiveThrusterRating(hullThrusters(trial.libraryId)[id],e.thrusters[id])===0)c.damage.tracks[id].marked=sys.boxes;
    entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[]),...(ignored?['First Gravitic Efficiency Critical Ignored']:[])];
   }else if(sys.kind==='weapon'){
