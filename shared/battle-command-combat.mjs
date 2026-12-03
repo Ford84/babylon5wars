@@ -1,3 +1,4 @@
+import {validateBallisticDefence,chooseBallisticDamage} from './ballistic-ship-tier.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
 import {incomingShipAspects} from './small-craft-pulse.mjs';
@@ -38,6 +39,8 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   for(const shot of fire.shots){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
+ }else if(command.type==='ballistic-choice'&&s.phase==='fire_resolution'&&s.ballisticPending){
+  chooseBallisticDamage(s,playerId,command);combat(s,die);
  }else if(command.type==='defence'&&s.phase==='fire_resolution'&&!s.combatStarted){
   if(s.locks[playerId])fail('Defence already committed');
   const ships=attackShips(s),directions=command.directions||{};
@@ -54,6 +57,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    if(source&&target)fighterAttacks.push(combatFlyerInterceptionAttack(source,target,o,s.turn,directions[source.id+':'+target.id]));
   }
   const defence=validateDefensiveAssignment({playerId,ships,declarations:s.declarations,assignments:command.assignments||[],directions,fighterAttacks});
+  const ballistic=validateBallisticDefence(s,ships,playerId,{assignments:command.ballisticAssignments??[],directions:command.ballisticDirections??{},shieldChoices:command.ballisticShieldChoices??{},ordinaryAssignments:defence.assignments});
   const expected=incomingShipAspects(s.declarations,ships,playerId);
   for(const a of fighterAttacks.filter(a=>a.target.owner_id===playerId)){const f=facingDirections(a.source,a.target);if(f.requiresChoice)expected.set(a.source.id+':'+a.target.id,f.choices);}
   if(Object.keys(directions).some(id=>!expected.has(id))||[...expected].some(([id,choices])=>!choices?.includes(directions[id])))fail('Select each legal incoming boundary aspect before rolling');
@@ -75,7 +79,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    fighterUpdates.push(result.flight);
    for(const [id,m] of Object.entries(result.modifiers)){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   }
-  s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
+  s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
  }else if(['critical-roll','critical-ok'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
   if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){
