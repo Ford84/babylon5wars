@@ -1,0 +1,116 @@
+// Authoritative ballistic ship tier, resolved before conventional ship fire.
+// Ballistic and conventional defensive allocations share the same reserve pool.
+import {BALLISTIC_TORPEDO,ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+import {checkMountArc,facingDirections} from './weapon-targeting.mjs';
+import {guardianCanProtect} from './guardian-array.mjs';
+import {shieldSelectionForAttack,applyExposure} from './advanced-defences.mjs';
+const fail=m=>{throw new RangeError(m);};
+const trial=x=>x.private_state.trial;
+const gunKey=x=>[x.shipId,x.mountId,x.gun].join(':');
+const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
+const active=(s,t)=>s&&!s.withdrawn&&!effectiveCondition(trial(s),t).shipDestroyed;
+export function incomingBallisticShips(s,units,playerId){
+ return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled).flatMap(salvo=>{
+  const source=units.find(u=>u.id===salvo.sourceId),target=units.find(u=>u.id===salvo.targetId);
+  if(!source||!target||!target.private_state?.trial||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
+  const impact=ballisticImpact(salvo,target,{...BALLISTIC_TORPEDO,maximumTravelRange:salvo.maximumTravelRange??25});
+  if(!impact.eligible)return [];
+  const origin=ballisticOriginSource(salvo,source,target,s.lastHexEntry??{});
+  const aspect=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
+  const shield=shieldSelectionForAttack({attacker:origin,target,turn:s.turn,range:impact.distance});
+  return [{salvo,source,target,origin,aspect,shield}];
+ });
+}
+function reserves(s,playerId){return (s.declarations??[]).filter(d=>d.playerId===playerId).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive'));}
+function rating(entry,reserve,units,turn){
+ const defender=units.find(u=>u.id===reserve.shipId);
+ if(!active(defender,turn))return null;
+ const hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===reserve.mountId),weapon=hull.weapons.find(w=>w.id===mount?.weaponId);
+ if(!mount||!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)return null;
+ const c=effectiveCondition(trial(defender),turn);
+ if(c.powerOff||c.commandDisabled||c.destroyedSystems.includes(mount.id)||trial(defender).powerAllocation?.deactivated?.includes(mount.id)||c.weapons[mount.id]?.destroyedGuns?.includes(reserve.gun))return null;
+ const previous=entry.origin.sameHexPrevious[entry.target.id];
+ const legal=defender.id===entry.target.id?checkMountArc({shooter:defender,target:entry.origin,arc:mount.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed:guardianCanProtect({defender,source:entry.origin,target:entry.target,mount});
+ return legal?weapon.intercept:null;
+}
+export function ballisticDefenceView(s,units,playerId){
+ return incomingBallisticShips(s,units,playerId).map(e=>({
+ id:e.salvo.id,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
+ aspectChoices:e.aspect.requiresChoice?e.aspect.choices??[]:[],requiresAspect:e.aspect.requiresChoice,
+ shieldChoices:e.shield.requiresChoice?e.shield.choices:[],allowedGuns:reserves(s,playerId).filter(r=>rating(e,r,units,s.turn)!==null).map(gunKey)
+ }));
+}
+export function validateBallisticDefence(s,units,playerId,{assignments=[],directions={},shieldChoices={},ordinaryAssignments=[]}={}){
+ if(!Array.isArray(assignments)||!directions||typeof directions!=='object'||Array.isArray(directions)||!shieldChoices||typeof shieldChoices!=='object'||Array.isArray(shieldChoices))fail('Invalid ballistic defence');
+ const entries=incomingBallisticShips(s,units,playerId),view=ballisticDefenceView(s,units,playerId);
+ const used=new Set(ordinaryAssignments.map(gunKey)),out=[];
+ if(Object.keys(directions).some(id=>!view.some(e=>e.id===id&&e.requiresAspect))||view.some(e=>e.requiresAspect&&!e.aspectChoices.includes(directions[e.id])))fail('Choose a verified ballistic incoming aspect');
+ if(Object.keys(shieldChoices).some(id=>!view.some(e=>e.id===id&&e.shieldChoices.length))||view.some(e=>e.shieldChoices.length&&!e.shieldChoices.some(c=>c.id===shieldChoices[e.id])))fail('Choose each overlapping ballistic shield');
+ for(const a of assignments){
+  const r=reserves(s,playerId).find(x=>gunKey(x)===gunKey(a)),e=entries.find(x=>x.salvo.id===a.attackId);
+  if(!r||!e||used.has(gunKey(r)))fail('Ballistic interception needs a unique reserved gun');
+  const base=rating(e,r,units,s.turn);if(base===null)fail('Gun cannot intercept this launch hex');
+  used.add(gunKey(r));out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,attackId:e.salvo.id,gunId:gunKey(r),base});
+ }
+ return {assignments:out,directions:{...directions},shieldChoices:{...shieldChoices}};
+}
+function filterAfterBallistics(s){
+ const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
+ const ships=new Map(s.ships.map(x=>[x.id,x]));
+ for(const d of s.defences)for(const a of d.ballistic?.assignments??[]){
+  const t=trial(ships.get(a.shipId)),history=t.weaponReadiness?.[a.mountId]?.[a.gun];if(history)history.lastFiredTurn=s.turn;
+ }
+ const liveGun=x=>{
+  const ship=ships.get(x.shipId);if(!active(ship,s.turn)||spent.has(gunKey(x)))return false;
+  const c=effectiveCondition(trial(ship),s.turn);
+  return !c.powerOff&&!c.commandDisabled&&!c.destroyedSystems.includes(x.mountId)&&!c.weapons[x.mountId]?.destroyedGuns?.includes(x.gun);
+ };
+ for(const d of s.declarations)d.fire.shots=d.fire.shots.filter(x=>liveGun(x)&&(!ships.has(x.targetId)||active(ships.get(x.targetId),s.turn)));
+ const keys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(gunKey)));
+ const reserveKeys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive').map(gunKey)));
+ const fighterIds=new Set(s.defences.flatMap(d=>(d.fighterAttacks??[]).map(a=>a.id)));
+ for(const d of s.defences){
+  d.defence.assignments=d.defence.assignments.filter(a=>reserveKeys.has(gunKey(a))&&(keys.has(a.attackId)||fighterIds.has(a.attackId)));
+  d.fighterModifiers=Object.fromEntries(Object.entries(d.fighterModifiers??{}).filter(([id])=>keys.has(id)||fighterIds.has(id)));
+ }
+}
+// The tier's input snapshot stays private. Damage is applied only when every
+// independent volley and defender decision is complete; all torpedoes already
+// launched remain simultaneous even if their source is destroyed in the tier.
+export function resolveBallisticShipTier(s,units,die){
+ if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
+ if(s.ballisticSalvos.some(a=>a.targetKind!=='ship'))fail('Ballistic small-craft resolution is not yet enabled');
+ if(!s.ballisticTier){
+  const entries=incomingBallisticShips(s,units),attacks=[];
+  for(const e of entries){
+   const d=s.defences.find(d=>d.playerId===e.target.owner_id)?.ballistic??{};
+   attacks.push(prepareBallisticShipAttack({salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)},die));
+  }
+  s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(s.ships.map(x=>[x.id,structuredClone(trial(x).condition.damage)]))};
+  record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber}))});
+ }
+ const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[];
+ for(let i=0;i<tier.attacks.length;i++){
+  const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId);
+  const r=advanceBallisticShipAttack(a,states[target.id],{die,choices:tier.choices[a.salvo.id]??{},adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
+  tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
+  if(!r.complete){s.ballisticPending=r.pending;return false;}
+ }
+ for(const x of s.ships){
+  const t=trial(x);t.condition.damage=states[x.id];
+  for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
+  x.private_state.trial=projectTrial(t,s.turn);
+ }
+ for(const a of s.ballisticSalvos)a.resolved=true;
+ record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
+ filterAfterBallistics(s);return true;
+}
+export function chooseBallisticDamage(s,playerId,command){
+ const p=s.ballisticPending;if(!p||p.actorId!==playerId||command.attackId!==p.attackId||command.hitIndex!==p.hitIndex||!p.choices?.includes(command.value))fail('Select a legal ballistic damage choice');
+ const all=s.ballisticTier.choices[p.attackId]??={};const hit=all[p.hitIndex]??={};
+ if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else fail('Unsupported ballistic damage choice');
+ s.ballisticPending=null;
+}
