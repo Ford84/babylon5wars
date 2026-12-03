@@ -23,7 +23,7 @@ export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assi
   if(!group||used.has(group.id)||!attack||attack.interceptable!==true||attack.source?.owner_id===flight.owner_id)throw new RangeError('Invalid defensive assignment');
   if(defensiveInterceptMission&&!attack.ballistic)throw new RangeError('Defensive Intercept mission only engages ballistic weapons');
   const own=(attack.targets??[attack.target]).some(x=>x?.id===flight.id&&x.owner_id===flight.owner_id);
-  const escort=defensiveInterceptMission&&attack.ballistic===true&&!!attack.target?.private_state?.trial&&attack.target?.owner_id===flight.owner_id&&attack.target.q===flight.q&&attack.target.r===flight.r;
+  const escort=defensiveInterceptMission&&attack.ballistic===true&&!['fighter-flight','shuttle','combat-flyer'].includes(attack.target?.kind)&&attack.target?.owner_id===flight.owner_id&&attack.target.q===flight.q&&attack.target.r===flight.r;
   if(!own&&!escort)throw new RangeError('Flight cannot protect this target');
   const source=attack.ballistic?attack.launchHex:attack.source;
   if(!source||!standardFighterArc(flight,source,bearingDegrees(flight,source,{sameHexPrevious:flight.sameHexPrevious?.[source.id]??attack.sameHexPrevious??null})))throw new RangeError('Incoming attack outside fighter arc');
