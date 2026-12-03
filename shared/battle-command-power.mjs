@@ -3,7 +3,7 @@ import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from './jump-power.mjs
 import {reactorOverloadAllowed} from './reactor-survival.mjs';
 import {refreshTractorLinks} from './battle-tractors.mjs';
 import {prepareShipPower,publicPowerJournal} from './advanced-ship-state.mjs';
-import {guardianPowerMode} from './guardian-array.mjs';
+import {guardianPowerMode,guardianMounts} from './guardian-array.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {extraEWCost} from './preturn.mjs';
@@ -19,7 +19,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='power'&&s.phase==='power'){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id);
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
-  const guardians=hull.weaponMounts.filter(m=>m.weaponId==='guardian-array'&&!e.destroyedSystems.includes(m.id));
+  const guardians=guardianMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
   const requestedModes=command.guardianModes??{};
   if(!requestedModes||Array.isArray(requestedModes)||typeof requestedModes!=='object'||Object.keys(requestedModes).some(id=>!guardians.some(m=>m.id===id)))fail('Invalid Guardian Array mounts');
   for(const mount of guardians){
