@@ -41,7 +41,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const interception=ballisticInterception(intercepts);
  const breakdown={baseDefence,fireControl,offensiveEW:ew.ownOffensive,defensiveEW:-defensiveEW,elintOffensive:ew.offensive,elintDefensive:-ew.defensive,condition:condition.fireModifier,stealth,shield:-(shield.shield?.strength??0),interception:interception.total};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
- return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception};
+ return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }
 export function prepareBallisticShipAttack(args,die){
  const preview=ballisticShipPreview(args),salvo=args.salvo;
@@ -72,7 +72,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
   const r=applyVorchanStandardVolley({state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
-  if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.origin.owner_id===s.ownerId?s.targetId:null,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices}};
+  if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices}};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});
  }
