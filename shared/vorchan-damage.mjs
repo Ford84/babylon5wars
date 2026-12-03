@@ -20,6 +20,7 @@ export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
  const candidates={
   retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:['plasma_forward'],
+  heavy_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-array').map(s=>s.id),
   twin_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='twin-array').map(s=>s.id),
   battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:['plasma_stream'],matter_cannon:['matter_port','matter_starboard'],guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
   forward_structure:['forward_structure'],aft_structure:['aft_structure'],primary_structure:['primary_structure'],

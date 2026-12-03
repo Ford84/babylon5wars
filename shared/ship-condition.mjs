@@ -1,3 +1,4 @@
+import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
@@ -73,11 +74,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[]),...(ignored?['First Gravitic Efficiency Critical Ignored']:[])];
   }else if(sys.kind==='weapon'){
    const crit=weaponCritical({systemId:id,roll,marked,libraryId:trial.libraryId});
-   const w=e.weapons[id]||{rangeLoss:0,damageLoss:0};
-   if(!(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
-   if(!(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20)&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
+   const w=e.weapons[id]||{rangeLoss:0,damageLoss:0},card=hullWeapon(trial.libraryId,id),barrelCritical=arrayBarrelCritical(card,m);
+   if(!(barrelCritical)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
+   if(!(barrelCritical)&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
    e.weapons[id]=w;entry.effects=crit.effects;
-   if(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20){const lost=w.destroyedGuns||[];const gun=lost.includes(2)?1:2;w.destroyedGuns=[...lost,gun];entry.effects=['Gun '+gun+' Destroyed'];if(w.destroyedGuns.length>=2){c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Twin Array Destroyed');}}
+   if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
   }else if(['shield','jammer'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);

@@ -2,6 +2,7 @@
 const active=(id,flags)=>Object.freeze({id,status:'implemented',flags:Object.freeze(flags)});
 const pending=id=>Object.freeze({id,status:'unsupported'});
 export const WEAPON_BEHAVIOURS=Object.freeze(Object.fromEntries([
+ active('independent-array',{independentGuns:2,arrayBarrelCritical:true}),
  active('variable-charge',{variableCharge:true}),
  active('armour-erosion',{armourErosion:true}),
  active('guardian-interception',{guardianInterception:true}),
