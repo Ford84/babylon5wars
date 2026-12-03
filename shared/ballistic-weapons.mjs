@@ -28,8 +28,8 @@ export function newBallisticLauncher({profile=BALLISTIC_TORPEDO,turn=1,stored=pr
 export function updateBallisticPower(state,{turn,powered,destroyed=false,profile=BALLISTIC_TORPEDO}){
  stateValid(state,profile);require(int(turn,state.turn,state.turn+1)&&typeof powered==='boolean'&&typeof destroyed==='boolean','Invalid ballistic power transition');
  const online=powered&&!destroyed;
- if(!online)return {turn,online:false,stored:0};
- return {turn,online:true,stored:Math.min(profile.capacity,state.stored+(turn>state.turn?profile.chargePerPoweredTurn:0))};
+ if(!online)return {...state,turn,online:false,stored:0};
+ return {...state,turn,online:true,stored:Math.min(profile.capacity,state.stored+(turn>state.turn?profile.chargePerPoweredTurn:0))};
 }
 export function ballisticLaunchLimit(profile,jammed=false){
  return jammed?Math.floor(profile.maximumLaunchRange/2):profile.maximumLaunchRange;
