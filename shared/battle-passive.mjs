@@ -1,3 +1,4 @@
+import {launchOptions} from './ballistic-battle.mjs';
 import {passivePowerChoices} from './advanced-ship-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {incomingShipAspects} from './small-craft-pulse.mjs';
@@ -28,6 +29,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
+  else if(s.phase==='ballistic_launch'){const eligible=candidates.find(x=>!s.unitPhaseLocks?.[x.id]&&launchOptions(x,attackShips(s),s.turn).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
   else if(s.phase==='ew_commit')command={type:'ew',defensive:0,offensive:{}};
   else if(s.phase==='ew_disruption'){const r=s.elintDisruptions.find(x=>x.removed===null);let left=r.capacity;const removed={};for(const [key,n] of Object.entries(r.choices)){removed[key]=Math.min(n,left);left-=removed[key];}command={type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed};}
   else if(s.phase==='jump_formation')command={type:'jump',open:false};
