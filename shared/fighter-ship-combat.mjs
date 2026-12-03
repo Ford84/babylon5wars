@@ -10,7 +10,7 @@ import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 
 // Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
-export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0,targetJammer=false}){
+export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0,targetJammer=false,selectedShieldId=null}){
  const hull=hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId);
  if(!hull)throw new RangeError('Unverified ship profile');
  if(!Number.isInteger(interceptionPenalty)||interceptionPenalty<0)throw new RangeError('Invalid interception penalty');
@@ -23,7 +23,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
- const shield=shieldForAttack({attacker:flight,target:ship,turn,range});
+ const shield=shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;

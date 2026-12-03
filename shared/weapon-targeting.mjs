@@ -77,7 +77,7 @@ export function targetFireControlIndex(hullClass){
  if(['fighter','shuttle'].includes(hullClass))return 2;
  throw new RangeError('Unverified target hull class');
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterFlightData(target.flightType):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -96,7 +96,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
  const jam=defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
  const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:jam.rangePenalty,total:ordinary.offensiveBonus+ordinary.defensivePenalty+jam.rangePenalty};
- const shield=shieldForAttack({attacker:shooter,target,turn,range:distance});
+ const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId});
  const shieldModifier=-(shield?.strength??0);
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;

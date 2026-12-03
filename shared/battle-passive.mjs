@@ -1,3 +1,4 @@
+import {battleShieldDecisions,automaticShieldDecisions} from './shield-decisions.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
 import {rollDie} from './ship-condition.mjs';
 import {currentMover,activeSmallCraft,hangarOptions} from './vorchan-operations.mjs';
@@ -44,7 +45,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];
    }
    for(const o of [...Object.values(s.fighterOrders||{}).flat(),...Object.values(s.flyerOrders||{}).flat()]){const source=ships.find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);if(!source||!target||target.owner_id!==id)continue;const aspect=facingDirections(source,target);if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];}
-   command={type:'defence',assignments:[],directions};
+   command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id))};
   }else fail('Passive opponent reached an unsupported phase');
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
   s=executeCommand(s,id,command,die);journal.push(...s.journal);

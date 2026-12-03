@@ -123,11 +123,12 @@ function endTurn(s,die){
    const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.source.craftType?1:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
    const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers});
-   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts},die);
+   const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
+   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts,shieldChoices},die);
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    for(const o of flyerOrders){
     const flyer=flyers.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
-    const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts});
+    const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts,selectedShieldId:shieldChoices[JSON.stringify(['combat-flyer',flyer.id,s.turn,o.gun])]});
     Object.assign(flyer,a.flyer);Object.assign(s.shuttles.find(x=>x.id===flyer.id),a.flyer);s.fighterShipTier.attacks.push(a);
    }
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});

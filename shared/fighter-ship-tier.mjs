@@ -2,14 +2,14 @@ import {fighterShipPreview,prepareFighterShipAttack,applyFighterShipGroup} from 
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 
 // Snapshot all surviving attackers before applying any ship damage.
-export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],intercepts={}},die){
+export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],intercepts={},shieldChoices={}},die){
  const attacks=[],skipped=[];
  for(const order of orders){
   const target=ships.find(s=>s.id===order.targetId);
   if(!target)continue;
   const flight=flights.find(f=>f.id===order.attackerId);
   if(!flight||!fighterFlightStatus(flight).activeCount){skipped.push({...order,reason:'No surviving fighters'});continue;}
-  const options={turn,weaponId:order.weaponId??'primary',defenderDirection:aspects.find(a=>a.attackerId===flight.id&&a.targetId===target.id)?.direction??null,intercepts};
+  const options={turn,weaponId:order.weaponId??'primary',defenderDirection:aspects.find(a=>a.attackerId===flight.id&&a.targetId===target.id)?.direction??null,intercepts,selectedShieldId:shieldChoices[JSON.stringify(['fighter-flight',flight.id,turn,order.weaponId??'primary'])]};
   const preview=fighterShipPreview(flight,target,options);
   if(!preview.ready){skipped.push({...order,reason:'Target unavailable or aspect unresolved'});continue;}
   attacks.push({...prepareFighterShipAttack(flight,target,options,die),attackerId:flight.id,defenderId:target.owner_id});

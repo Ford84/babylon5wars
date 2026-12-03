@@ -30,18 +30,20 @@ export function jammerBlocksLink(attacker,target,turn){return jammerState(jammer
 export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,ordinaryLockOn=true}){
  return jammerTargeting({baseRangePenalty,offensiveEW,ordinaryLockOn,jammer:jammerAgainst(attacker,target,turn)});
 }
-// In the staged White Star, arcs meet at the fore/aft boundary. Until 11H
-// exposes choices, choose the strongest covering shield; ties prefer absorption,
-// then stable ID. An explicit defender choice is supported and validated.
-export function shieldForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId}){
+// Shield coverage is authoritative. Preview-only callers may use the strongest
+// shield; committed defence orders require a defender choice at overlaps.
+export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId}){
  const d=defenceState(target,turn,hull);
- if(!d?.shields?.length||!hull)return null;
+ if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
  const coveringIds=hull.scs.systems.filter(s=>s.kind==='shield'&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
- let selection=selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId});
+ return selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId});
+}
+export function shieldForAttack(args){
+ let selection=shieldSelectionForAttack(args);
  if(selection.requiresChoice){
   const best=[...selection.choices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0];
-  selection=selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId:best.id});
+  selection=shieldSelectionForAttack({...args,selectedId:best.id});
  }
  return selection.shield;
 }
