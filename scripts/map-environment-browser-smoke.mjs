@@ -39,6 +39,8 @@ try{
   const staged=await api('/games/'+gameId);assert.equal(staged.data.game.map_environment,environment);
   await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
   await page.locator('.battle-lobby-open').filter({hasText:title}).click();
+  await visible(page.getByRole('button',{name:'Load Selected Battle'}));
+  await page.locator('.battle-lobby-open').filter({hasText:title}).click();
   await visible(fleet);
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),environment);
   await checkImage('.starting-map image',environment);

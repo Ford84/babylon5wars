@@ -164,9 +164,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
       {model.id===WHITE_STAR_SCS.id&&<button className="secondary" onClick={()=>setScsOpen(true)}>Preview Original White Star SCS</button>}
       {scsOpen&&model.id===WHITE_STAR_SCS.id&&<ShipSystems ship={{label:WHITE_STAR_SCS.name,public_state:{libraryId:WHITE_STAR_SCS.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
       {open && <ModelViewport key={model.id} model={model} />}
-      <p className="model-credit">
-        Vorchan model by Tyrel Lohr. Tactical tokens are labelled where dedicated models are unavailable. <a href="https://cults3d.com/en/3d-model/game/centauri-vorchan-attack-cruiser" target="_blank" rel="noopener noreferrer">View the original model listing</a>.
-      </p>
+      {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
   );
 }

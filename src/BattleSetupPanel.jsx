@@ -2,61 +2,18 @@ import {facingSVGDegrees,FACING_NAMES} from '../shared/ship-facing.mjs';
 import React, {useState} from 'react';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {mapEnvironment} from '../shared/map-environment.mjs';
-import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
-
-export default function BattleSetupPanel({
-  game,
-  user,
-  mapPreset,
-  onMapPresetChange,
-  mapMode,
-  onMapModeChange,
-  modelId,
-  onModelChange,
-  busy = false,
-  hasLocalModel = false,
-  onLocalModel,
-  onClearLocalModel,
-  positions = [{q:3,r:10,facing:0},{q:15,r:10,facing:3}],
-  onPositionsChange = () => {},
-}) {
-  const gameSetup = game?.status === 'setup';
-  const hostCanEdit = !gameSetup || game.host_id === user?.id;
-
-  return <section className="panel battle-setup-panel" aria-labelledby="battle-setup-title">
-    <h2 id="battle-setup-title">Battlefield Setup</h2>
-    <p>{gameSetup
-      ? (hostCanEdit ? 'Choose the shared board size and ship model before the host starts the battle.' : 'The host sets the shared board size and ship model. You can choose your own 2D or 3D view.')
-      : 'Set defaults for your next battle. The host can adjust its shared board and model before starting.'}</p>
-    <div className="battle-setup-grid">
-      <label>Map Size
-        <select value={mapPreset} onChange={event => onMapPresetChange(event.target.value)} disabled={busy || !hostCanEdit}>
-          {Object.entries(MAP_PRESETS).map(([id, preset]) => <option key={id} value={id}>{preset.label}</option>)}
-        </select>
-      </label>
-      <label>Ship Model
-        {VORCHAN_MODELS.length === 1
-          ? <span className="setup-fixed-value">{VORCHAN_MODELS[0].label}</span>
-          : <select value={modelId} onChange={event => onModelChange(event.target.value)} disabled={busy || !hostCanEdit}>
-              {VORCHAN_MODELS.map(model => <option key={model.id} value={model.id}>{model.label}</option>)}
-            </select>}
-      </label>
-      <label>Battlefield View
-        <select value={mapMode} onChange={event => onMapModeChange(event.target.value)}>
-          <option value="3d">3D Tactical Board</option>
-          <option value="2d">Classic 2D Board</option>
-        </select>
-      </label>
-    </div>
-
-    <div className="battle-setup-local-model">
-      <label>Optional Local STL Override
-        <input type="file" accept=".stl" onChange={event => onLocalModel(event.target.files?.[0] || null)} />
-      </label>
-      <p className="hint">The selected public model is shared with the battle. A local STL override is visible only in this browser.</p>
-      {hasLocalModel && <button type="button" className="secondary" onClick={onClearLocalModel}>Use selected public model</button>}
-    </div>
-  </section>;
+export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,mapMode,onMapModeChange,busy=false,readOnly=false}){
+ if(!game)return null;
+ const hostCanEdit=!readOnly&&game.status==='setup'&&game.host_id===user?.id;
+ return <section className="panel battle-setup-panel" aria-labelledby="battle-setup-title">
+ <h2 id="battle-setup-title">Battlefield Setup</h2>
+ <p>{hostCanEdit?'Choose the shared board size before starting. Set environment and deployment in Fleet Selection.':'Saved battlefield settings. Only the host can edit an unstarted battle after loading it.'}</p>
+ <div className="battle-setup-grid">
+ <label>Map Size<select value={mapPreset} onChange={e=>onMapPresetChange(e.target.value)} disabled={busy||!hostCanEdit}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
+ <div>Map Environment<p>{mapEnvironment(game.map_environment).label}</p></div>
+ <div>Deployment<p>{game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p></div>
+ <label>Battlefield View<select value={mapMode} onChange={e=>onMapModeChange(e.target.value)}><option value="3d">3D Tactical Board</option><option value="2d">Classic 2D Board</option></select></label>
+ </div></section>;
 }
 
 export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[],environment}) {

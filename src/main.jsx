@@ -6,7 +6,7 @@ import InitiativeDialog from './InitiativeDialog.jsx';
 import HyperspaceCurrent from './HyperspaceCurrent.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import Map3D,{hasLocalVorchanModel} from './Map3D.jsx';
+import Map3D from './Map3D.jsx';
 import Map2D from './Map2D.jsx';
 import {mapEnvironment} from '../shared/map-environment.mjs';
 import ShipSystems from './ShipSystems.jsx';
@@ -17,39 +17,38 @@ import './style.css';
 
 
 function App(){
- const [token,setToken]=useState(()=>sessionStorage.getItem('b5w_token')||''),[user,setUser]=useState(null),[games,setGames]=useState([]),[gameId,setGame]=useState(''),[detail,setDetail]=useState(null),[events,setEvents]=useState([]);
+ const [token,setToken]=useState(()=>sessionStorage.getItem('b5w_token')||''),[user,setUser]=useState(null),[games,setGames]=useState([]),[gameId,setGame]=useState(''),[previewOnly,setPreviewOnly]=useState(false),[detail,setDetail]=useState(null),[events,setEvents]=useState([]);
  const [name,setName]=useState(''),[password,setPassword]=useState(''),[title,setTitle]=useState('New Battle'),[joinCode,setJoin]=useState(''),[invite,setInvite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[localModel,setLocal]=useState(false),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
+ const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
  const {volley,latest,replay}=useWeaponPlayback(events,gameId,detail?.game.id===gameId,detail?.resolution?.stage==='attack_result'&&revealedAttack!==detail.game.turn+':'+detail.resolution.attack.id);
- const requestScope=useRef(''),loadNumber=useRef(0);requestScope.current=token+':'+gameId;
+ const requestScope=useRef(''),loadNumber=useRef(0);requestScope.current=token+':'+gameId+':'+previewOnly;
  const api=useCallback(async(path,method='GET',body)=>{
   const response=await fetch('/api'+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
   const value=await response.json();if(!response.ok){const e=new Error(value.error||'Request Failed');e.status=response.status;throw e;}return value;
  },[token]);
  const load=useCallback(async()=>{
   if(!token)return;
-  const scope=token+':'+gameId,request=++loadNumber.current;
+  const scope=token+':'+gameId+':'+previewOnly,request=++loadNumber.current;
   try{
-   const [me,list,d,log]=await Promise.all([api('/me'),api('/games'),gameId?api('/games/'+gameId):null,gameId?api('/games/'+gameId+'/events'):[]]);
+   const [me,list,d,log]=await Promise.all([api('/me'),api('/games'),gameId?api('/games/'+gameId):null,gameId&&!previewOnly?api('/games/'+gameId+'/events'):[]]);
    if(requestScope.current!==scope||request!==loadNumber.current)return;
    setUser(me);setGames(list);setDetail(d);setEvents(log);
    if(d){setMap(d.game.map_preset||'standard');setModel(d.game.model_id||'attack-cruiser-rc2');}
   }catch(e){if(requestScope.current!==scope||request!==loadNumber.current)return;if(e.status===401){setToken('');sessionStorage.removeItem('b5w_token');}setError(e.message);}
- },[api,gameId,token]);
+ },[api,gameId,token,previewOnly]);
  useEffect(()=>{load();if(!token)return;const timer=setInterval(load,3000);return()=>clearInterval(timer);},[load,token]);
- useEffect(()=>{hasLocalVorchanModel().then(setLocal).catch(()=>{});},[]);
  useEffect(()=>{const close=e=>{if(e.key==='Escape')setSCS(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[]);
  async function action(fn){setBusy(true);setError('');try{await fn();await load();}catch(e){setError(e.message);await load();}finally{setBusy(false);}}
  const send=command=>action(async()=>{await api('/games/'+gameId+'/battle-command','POST',{expectedRevision:detail.game.revision,command});});
  const login=register=>action(async()=>{if(register)await api('/register','POST',{name,password});const result=await api('/login','POST',{name,password});sessionStorage.setItem('b5w_token',result.token);setToken(result.token);setPassword('');});
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
- const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=detail&&detail.game.status!=='setup';
- const openGame=id=>{setGame(id);setDetail(null);setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
+ const openGame=(id,preview=false)=>{setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>
-   <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,localModel,setLocal,invite,setInvite}}/>
+   <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>
    <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><span>{mapEnvironment(detail.game.map_environment).label}{detail.game.map_environment==='hyperspace'?' · Current Effects':''}</span><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>

@@ -7,20 +7,12 @@ import React,{useEffect,useRef,useState} from 'react';
 import {mapEnvironment} from '../shared/map-environment.mjs';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {DEFAULT_VORCHAN_MODEL_ID,vorchanModelById} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme,getVorchanMaterial} from './vorchanMaterial.js';
 const MODEL=vorchanModelById(DEFAULT_VORCHAN_MODEL_ID).url;
 const FALLBACK_MODEL='/models/vorchan.glb';
-const TYREL_CACHE='b5w-tyrel-vorchan-model';
 function cachedPublicGeometry(url=MODEL){return loadModelAsset({url,format:'stl'});}
 function loadLarisi(){return loadModelAsset(SMALL_CRAFT_ASSETS.larisi);}
-function modelStore(){return new Promise((resolve,reject)=>{const request=indexedDB.open(TYREL_CACHE,1);request.onupgradeneeded=()=>request.result.createObjectStore('models');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
-async function storedTyrelModel(value){const db=await modelStore();return new Promise((resolve,reject)=>{const tx=db.transaction('models',value===undefined?'readonly':'readwrite');const request=value===undefined?tx.objectStore('models').get('default'):value===null?tx.objectStore('models').delete('default'):tx.objectStore('models').put(value,'default');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);tx.oncomplete=()=>db.close();});}
-export async function saveLocalVorchanModel(file){if(!file||file.size>30*1024*1024)throw new RangeError('STL must be smaller than 30 MB');const data=await file.arrayBuffer();await storedTyrelModel(data);return file.name;}
-export async function clearLocalVorchanModel(){await storedTyrelModel(null);}
-export async function hasLocalVorchanModel(){return !!(await storedTyrelModel());}
-
 const hexPoint=hexWorld;
 function makeVorchan(){
  const g=new THREE.Group(),purple=getVorchanMaterial(),hull=purple,trim=purple,dark=new THREE.MeshStandardMaterial({color:0x302638,metalness:.12,roughness:.8}),engine=new THREE.MeshBasicMaterial({color:0x69c7ff});
@@ -72,8 +64,7 @@ function makeJumpToken(p){const g=new THREE.Group(),ring=new THREE.Mesh(new THRE
 export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment}){
  const modelUrl=vorchanModelById(modelId).url,theme=mapEnvironment(environment);
  const volleyRef=useRef(volley);volleyRef.current=volley;
- const mount=useRef(null),engine=useRef(null),[localModel,setLocalModel]=useState(null),[modelStatus,setModelStatus]=useState('Loading model');
- useEffect(()=>{let alive=true;storedTyrelModel().then(data=>{if(alive&&data){setLocalModel(data);setModelStatus('Tyrel Lohr Vorchan — saved default model');}}).catch(()=>{});return()=>{alive=false}},[]);
+ const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
  const dims={standard:[20,32],outer:[40,64],inner:[80,128]}[preset]||[20,32];
  const navigation=useMapNavigation(selected,dims[1]),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  useEffect(()=>{
@@ -117,16 +108,14 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   }
   loadLarisi().then(source=>{if(alive){shuttleFactory=()=>source.clone(true);redraw(factory);}}).catch(()=>{if(alive)setModelStatus('Shuttle Model Unavailable · Using Map Token');});
   const useGeometry=(geometry,label)=>{geometry.computeVertexNormals();geometry.computeBoundingBox();const size=geometry.boundingBox.getSize(new THREE.Vector3());const centre=geometry.boundingBox.getCenter(new THREE.Vector3());geometry.translate(-centre.x,-centre.y,-centre.z);applyVorchanColourScheme(geometry);const scale=14/Math.max(size.x,size.y,size.z,1);const material=getVorchanMaterial({detailed:true});factory=()=>{const group=new THREE.Group();const mesh=new THREE.Mesh(geometry,material);mesh.scale.setScalar(scale);mesh.rotation.set(-Math.PI/2,0,Math.PI);group.add(mesh);return group;};setModelStatus(hullFactories.size?'Ship Models Loaded':label);redraw(factory);};
-  if(localModel){try{useGeometry(new STLLoader().parse(localModel),'Tyrel Lohr STL · this browser');}catch(e){setModelStatus('Unable to read STL: '+e.message);}}
-  else {
-  cachedPublicGeometry(modelUrl).then(geometry=>{if(alive)useGeometry(geometry.clone(),'Tyrel Lohr Vorchan · public model');}).catch(()=>{if(!alive)return;new GLTFLoader().load(FALLBACK_MODEL,gltf=>{if(!alive)return;const source=gltf.scene;source.traverse(o=>{if(o.isMesh){applyVorchanColourScheme(o.geometry);o.material=getVorchanMaterial({detailed:true});}});source.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(source),sz=box.getSize(new THREE.Vector3());const factor=14/Math.max(sz.x,sz.y,sz.z,1);factory=()=>{const obj=source.clone(true);obj.scale.setScalar(factor);return obj;};setModelStatus('Coloured Vorchan preview · public model unavailable');redraw(factory);},undefined,()=>{if(alive)setModelStatus('3D Vorchan preview unavailable');});});}
+  cachedPublicGeometry(modelUrl).then(geometry=>{if(alive)useGeometry(geometry.clone(),'Tyrel Lohr Vorchan · public model');}).catch(()=>{if(!alive)return;new GLTFLoader().load(FALLBACK_MODEL,gltf=>{if(!alive)return;const source=gltf.scene;source.traverse(o=>{if(o.isMesh){applyVorchanColourScheme(o.geometry);o.material=getVorchanMaterial({detailed:true});}});source.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(source),sz=box.getSize(new THREE.Vector3());const factor=14/Math.max(sz.x,sz.y,sz.z,1);factory=()=>{const obj=source.clone(true);obj.scale.setScalar(factor);return obj;};setModelStatus('Coloured Vorchan preview · public model unavailable');redraw(factory);},undefined,()=>{if(alive)setModelStatus('3D Vorchan preview unavailable');});});
 
   const onClick=e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick,false);if(hits.length)setSelected(hits[0].object.userData.shipId);};
   const onWheel=e=>{e.preventDefault();navigation.zoomBy(e.deltaY<0?1.15:1/1.15);};
   renderer.domElement.addEventListener('click',onClick);renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,()=>renderer.render(scene,camera),hexPoint);engine.current={updateCamera,playWeapons:weaponAnimator.play};weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(updateCamera);resize.observe(host);updateCamera();
   return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('click',onClick);renderer.domElement.removeEventListener('wheel',onWheel);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
- },[preset,ships,selected,setSelected,localModel,modelUrl,environment]);
+ },[preset,ships,selected,setSelected,modelUrl,environment]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
  return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">{modelStatus}</p></div>;
