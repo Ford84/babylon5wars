@@ -1,6 +1,17 @@
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
+import {facingYawRadians} from './ship-facing.mjs';
+// Only these textured source assets have their nose pointing backwards.
+// Asset-local correction; never alter a unit's stored facing or rules geometry.
+const REVERSED_HULL_ASSETS=new Set([
+ '/models/ships/minbari-white-star-textured.glb.gz',
+ '/models/vorchan/centauri-vorchan-textured.glb.gz',
+ '/models/ships/centauri-primus-painted.glb.gz',
+ '/models/ships/centauri-covran-painted.glb.gz'
+]);
+export function modelYawCorrection(model){return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
+export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze({
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
  minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28}),
