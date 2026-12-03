@@ -1,3 +1,4 @@
+import {sampleSustainedMovement,movementSamples,finishSustainedMovement} from './sustained-movement-history.mjs';
 import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump} from './vorchan-operations.mjs';
 import {commitMovement} from './movement-commit.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
@@ -17,8 +18,13 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   if(e.powerOff&&action.type!=='advance')fail('Reactor shutdown permits only inertial movement');
   const before=s.ships.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
-  const apply=(a)=>{const from={q:ship.q,r:ship.r};result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset});Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
-  if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset});Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
+  const track=(before,r)=>{for(const sample of movementSamples(before,r))sampleSustainedMovement(s,sample);};
+  const preserveHistory=r=>{
+   const records=trial(ship).advancedSystems?.sustainedMovement;
+   if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
+  };
+  const apply=(a)=>{const from={q:ship.q,r:ship.r};result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
+  if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
   else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
 
   if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of s.ships.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
@@ -32,7 +38,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if((['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s))beginFighterOrders(s);}else{lock();if(members(s).every(p=>s.locks[p]))next(s,'fire_commit');}
+  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s))beginFighterOrders(s);}else{lock();if(members(s).every(p=>s.locks[p])){finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }

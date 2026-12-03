@@ -1,3 +1,4 @@
+import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
 import {projectTrial} from './ship-condition.mjs';
 import {hullSystems,hullProfile} from './vorchar.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
@@ -12,6 +13,7 @@ const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function initialiseMovementPhase(s,{next,checkVictory}){
  next(s,'movement');
+ beginSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
@@ -34,5 +36,6 @@ export function initialiseMovementPhase(s,{next,checkVictory}){
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  if(s.operations){for(const x of activeShuttles(s))newShuttleMovement(x);for(const x of activeFighterFlights(s))newFighterMovement(x);}
+ sampleSustainedMovement(s);
  checkVictory(s);
 }

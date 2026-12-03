@@ -1,3 +1,4 @@
+import {finishSustainedMovement} from './sustained-movement-history.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {finishAdvancedPowerTurn} from './advanced-ship-state.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
@@ -144,6 +145,7 @@ function completeTurn(s){
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
+ finishSustainedMovement(s);
  if(activeFighterFlights(s).length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
 }
