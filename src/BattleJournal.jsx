@@ -1,6 +1,7 @@
 import React from 'react';
 import {PLAY_PHASES} from '../shared/automated-battle.mjs';
 import {labelSystem} from '../shared/ship-condition.mjs';
+import {describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 
 export default function BattleJournal({events,ships,members}){
  const names=new Map(ships.map(s=>[s.id,s.label])),players=new Map(members.map(m=>[m.user_id,m.display_name]));
@@ -8,6 +9,7 @@ export default function BattleJournal({events,ships,members}){
  const label=id=>names.get(id)||players.get(id)||'Ship';
  return <details className="panel battle-log" open><summary>Battle Log</summary><ol>{events.filter(e=>!['critical_rolled','ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).slice(0,80).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
   {p.shipId&&<span> · {label(p.shipId)}</span>}
+  {e.event_type==='hyperspace_current'&&<><p>D20 {p.roll} · {p.label}{p.shiftRoll!==null?' · Shift D20 '+p.shiftRoll+' · '+(p.turnSteps<0?'Port':'Starboard'):''}</p><p>{describeHyperspaceCurrent(p)}</p></>}
   {e.event_type==='phase_advanced'&&<p>{PLAY_PHASES.find(x=>x.id===p.to)?.label||p.to}</p>}
   {e.event_type==='initiative_rolled'&&<p>d20 {p.roll} + Modifiers {p.total-p.roll} = <strong>{p.total}</strong></p>}
   {e.event_type==='initiative_rolloff'&&<p>Opposing Tie Resolved: {p.rolls.map(r=>r.join(' / ')).join('; ')}</p>}
@@ -20,6 +22,8 @@ export default function BattleJournal({events,ships,members}){
   {e.event_type==='critical_checks'&&<>{p.results.length?p.results.map((r,i)=><p key={i}>{systemLabel(r.systemId,p.shipId)} · {r.kind==='overthrust'?'Overthrust':'Damage'} · d20 {r.roll} + {r.modifier} = {r.total}: {r.effects.length?r.effects.map(labelSystem).join(', '):'No Additional Effect'}{r.secondaryRoll?' · Secondary d20 '+r.secondaryRoll:''}{r.clarification?' · '+r.clarification:''}</p>):<p>No Critical Checks Due</p>}</>}
   {e.event_type==='containment_check'&&<p>d100 {p.roll} · {p.chance}% Detonation Chance</p>}
   {e.event_type==='jump_engine_check'&&<p>d100 {p.roll} · {p.risk}% Explosion Risk · <strong>{p.exploded?'Ship Destroyed':'Safe'}</strong></p>}
+  {e.event_type==='unit_entered_jump_point'&&<p>Disengaged Through A Jump Point{p.destinationEnvironment?' Into '+(p.destinationEnvironment==='hyperspace'?'Hyperspace':'Normal Space'):''}.</p>}
+  {e.event_type==='extended_turn_forced_cancel'&&<p>{p.reason} · {p.forfeitedThrust} Previously Spent Thrust Lost.</p>}
   {e.event_type==='jump_point_opened'&&<p>Hex ({p.point.q}, {p.point.r}) · Usable From Turn {p.point.activeTurn}</p>}
   {e.event_type==='jump_point_closed'&&<p>Jump Engine Ready Again On Turn {p.readyTurn}</p>}
   {p.shuttleId&&<p>{label(p.shuttleId)}</p>}

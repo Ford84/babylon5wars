@@ -11,7 +11,7 @@ export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context)
  if(command.type==='jump'&&s.phase==='jump_formation'&&s.operations){
   if(typeof command.open!=='boolean')fail('Choose whether to open a jump point');
   if(command.open)openJumpPoint(s,ship,command,die);
-  lock();if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))startMovement(s);
+  lock();if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))startMovement(s,die);
  }else if(command.type==='vortex'&&s.phase==='vortex_closure'&&s.operations){
   vortexClosure(s,ship,command.maintain);lock();if(members(s).every(p=>s.locks[p]))next(s,'hangar');
  }else if(command.type==='hangar'&&s.phase==='hangar'&&s.operations){

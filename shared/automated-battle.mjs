@@ -82,7 +82,7 @@ function checkVictory(s){
  const alive=s.ships.filter(x=>live(x,s.turn));
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s){return initialiseMovementPhase(s,{next,checkVictory});}
+function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory,die});}
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
 
@@ -152,7 +152,7 @@ function resolveFighterShipDamage(s,choices){
  s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;return true;
 }
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
-function beginJump(s){if(!s.operations){startMovement(s);return;}next(s,'jump_formation');}
+function beginJump(s,die=rollDie){if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s){
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s);return;}

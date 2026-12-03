@@ -6,6 +6,9 @@ import {hullProfile,hullSystems} from './vorchar.mjs';
 // Hangars / Launching and Landing; Fighter/Shuttle Movement. Vorchan v3 SCS.
 import {hexDistance} from './phases.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
+import {smallCraftTurnCost} from './hyperspace-currents.mjs';
+import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
+export const jumpDestination=environment=>environment==='hyperspace'?'normal-space':'hyperspace';
 import {effectiveCondition,SYSTEMS} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 export const SHUTTLE=Object.freeze({id:'centauri-unarmed-shuttle',thrust:4,boxes:10,armour:0,defence:{forward:8,aft:8,port:10,starboard:10},initiativeBonus:9,turnFraction:1/3});
@@ -90,21 +93,22 @@ export function openJumpPoint(s,ship,{q,r,facing},die){
  if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||q<0||q>=bounds.columns||r<0||r>=bounds.rows||hexDistance(ship,{q,r})>4)fail('Choose a jump-point hex within four hexes and an entry side');
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
- const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming'};s.jumpPoints.push(p);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
+ const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
 }
 export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>4)p.forcedClose=true;}
 export function noteEntry(s,unit,from){if(unit.q!==from.q||unit.r!==from.r)s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
-export function entryOptions(s,unit){if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=s.lastHexEntry?.[unit.id],edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
+export function entryOptions(s,unit){if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT))&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=s.lastHexEntry?.[unit.id],edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
 export function enterJump(s,unit,id){
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');
  const p=entryOptions(s,unit).find(p=>p.id===id);if(!p)fail('Enter an active jump point through its marked entry side');
  if(unit.kind==='shuttle'||unit.kind==='fighter-flight')unit.status='escaped';else{unit.withdrawn=true;unit.escaped=true;}
+ unit.escapedTo=p.destinationEnvironment??jumpDestination(s.mapEnvironment);
  if(unit.movement)unit.movement.remaining=0;
  if(unit.private_state?.trial.movement)unit.private_state.trial.movement.state.remaining=0;
  const own=s.jumpPoints.find(p=>p.shipId===unit.id&&p.status!=='closed');if(own)own.forcedClose=true;
- log(s,'unit_entered_jump_point',{shipId:unit.id,pointId:p.id});
+ log(s,'unit_entered_jump_point',{shipId:unit.id,pointId:p.id,destinationEnvironment:unit.escapedTo});
 }
-export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId);ship.private_state.trial.jump.readyTurn=s.turn+16;ship.private_state.trial.jump.maintaining=false;log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn:s.turn+16});}
+export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId),t=ship.private_state.trial;const readyTurn=s.turn+hullProfile(t.libraryId).jumpDelay;t.jump.readyTurn=readyTurn;t.jump.maintaining=false;log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn});}
 export function vortexClosure(s,ship,maintain){
  if(typeof maintain!=='boolean')fail('Choose whether to maintain the jump point');
  const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('No active jump point');
@@ -114,7 +118,7 @@ export function vortexClosure(s,ship,maintain){
 }
 export function newShuttleMovement(x,turn=(x.movement?.turn||0)+1){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action){
- const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:Math.max(1,Math.ceil(Math.abs(n.speed)/3))+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
+ const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:smallCraftTurnCost(n)+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');
  if(!m||!Object.hasOwn(costs,action.type))fail('Invalid shuttle manoeuvre');
  if(m.extendedTurn&&!['advance','extended-complete','extended-cancel'].includes(action.type))fail('Complete The Extended Shuttle Turn First');
@@ -136,7 +140,7 @@ export function moveShuttle(x,action){
  }else if(action.type==='pivot'){
   if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid shuttle pivot');n.facing=(n.facing+action.steps+6)%6;if((n.facing-n.motionFacing+6)%6===3){n.motionFacing=n.facing;n.speed=-n.speed;}
  }else if(action.type==='extended-start'){
-  const totalCost=Math.max(1,Math.ceil(Math.abs(n.speed)/3));
+  const totalCost=smallCraftTurnCost(n);
   if(m.started||m.turnDelay||![-1,1].includes(action.direction)||totalCost<2||action.initialThrust<Math.ceil(totalCost/4)||action.initialThrust>=totalCost)fail('Invalid Extended Shuttle Turn');
   m.extendedTurn={totalCost,initialThrust:action.initialThrust,direction:action.direction,startedTurn:m.turn};
  }else if(action.type==='extended-complete'){
@@ -150,7 +154,7 @@ export function moveShuttle(x,action){
 export function shuttleMovementOptions(x){
  const max=x.stats?.thrust??SHUTTLE.thrust;
  const actions=[{type:'advance'},{type:'turn',direction:-1},{type:'turn',direction:1},{type:'slide',direction:-1},{type:'slide',direction:1},{type:'roll'},{type:'extended-complete'},{type:'extended-cancel'},...[-3,-2,-1,1,2,3].map(steps=>({type:'pivot',steps})),...Array.from({length:max*2+1},(_,i)=>i-max).filter(Boolean).map(change=>({type:'speed',change}))];
- for(const direction of [-1,1])for(let initialThrust=Math.ceil(Math.max(1,Math.ceil(Math.abs(x.speed)/3))/4);initialThrust<Math.ceil(Math.abs(x.speed)/3)&&initialThrust<=max;initialThrust++)actions.push({type:'extended-start',direction,initialThrust});
+ for(const direction of [-1,1])for(let initialThrust=Math.ceil(smallCraftTurnCost(x)/4);initialThrust<smallCraftTurnCost(x)&&initialThrust<=max;initialThrust++)actions.push({type:'extended-start',direction,initialThrust});
  for(const direction of [-1,1])for(let shortenBy=1;shortenBy<Math.ceil(Math.abs(x.speed)/3)&&shortenBy<max;shortenBy++)actions.push({type:'turn',direction,shortenBy});
  return actions.flatMap(action=>{try{const next=moveShuttle(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
@@ -163,7 +167,7 @@ export function moveFighter(x,action){
  switch(action.type){
  case 'speed':if(m.started||!Number.isInteger(action.change)||!action.change||![0,3].includes((n.facing-n.motionFacing+6)%6))fail('Change speed before movement while aligned');cost=Math.abs(action.change);n.speed+=action.change;m.remaining=Math.abs(n.speed);break;
  case 'advance':if(m.remaining<1)fail('No movement remains');Object.assign(n,advanceHex(n,heading));m.remaining--;m.normalSinceSlide=true;break;
- case 'turn':{const steps=action.steps??action.direction;if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');cost=Math.max(1,Math.ceil(Math.abs(n.speed)/3))*Math.abs(steps);n.facing=(heading+steps+6)%6;n.motionFacing=n.facing;n.speed=Math.abs(n.speed);break;}
+ case 'turn':{const steps=action.steps??action.direction;if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');cost=smallCraftTurnCost(n)*Math.abs(steps);n.facing=(heading+steps+6)%6;n.motionFacing=n.facing;n.speed=Math.abs(n.speed);break;}
  case 'slide':if(![-1,1].includes(action.direction)||!m.remaining||!m.normalSinceSlide||m.slideDirection!==null&&m.slideDirection!==action.direction)fail('Invalid slide');cost=1;Object.assign(n,advanceHex(n,(heading+action.direction+6)%6));m.remaining--;m.slideDirection=action.direction;m.normalSinceSlide=false;break;
  case 'pivot':if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid pivot');cost=Math.abs(action.steps);n.facing=(n.facing+action.steps+6)%6;break;
  case 'jink':if(!Number.isInteger(action.levels)||action.levels<1||(n.jinking??0)+action.levels>d.jinkingLimit)fail('Invalid jinking level');cost=action.levels;n.jinking=(n.jinking??0)+cost;break;

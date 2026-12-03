@@ -9,6 +9,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {initialVorchanDamage,vorchanPostTurnStructureLoss} from './vorchan-damage.mjs';
 import {weaponCritical} from './vorchan-criticals.mjs';
 import {effectiveThrusterRating} from './thruster-criticals.mjs';
+import {currentThrusterRating} from './hyperspace-currents.mjs';
 export const SYSTEMS=new Map(SCS.systems.map(s=>[s.id,s]));
 export const SYSTEM_POWER=Object.freeze({...Object.fromEntries(LIB.weaponMounts.map(m=>[m.id,LIB.weapons.find(w=>w.id===m.weaponId).powerRequired])),sensors:4,jump_aft_centre:3});
 export function systemPowerForHull(id){
@@ -34,7 +35,7 @@ export function effectiveCondition(trial,turn){
  reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0),
  fireModifier:-e.fireControlLoss+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited,ewLock:e.ewLock?.turn===turn?e.ewLock:null,
- thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:effectiveThrusterRating(r,e.thrusters[id])])),
+ thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),
  hangarCapacity:dead('hangar')?0:Math.max(0,systems.find(system=>system.id==='hangar').boxes-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
 }
 // Compatibility projection is derived exclusively from the canonical condition.

@@ -1,0 +1,44 @@
+// B5W Second Edition (1999), printed p.60, Hyperspace Table.
+// Current is a shared, server-generated pre-movement roll, not a per-unit roll.
+const validRoll=n=>Number.isInteger(n)&&n>=1&&n<=20;
+export function resolveHyperspaceCurrent(roll,shiftRoll=null){
+ if(!validRoll(roll))throw new RangeError('Invalid hyperspace D20');
+ const shifts=roll===16||roll===17||roll===20;
+ if(shifts?!validRoll(shiftRoll):shiftRoll!==null)throw new RangeError('Invalid hyperspace shift D20');
+ return {roll,shiftRoll,thrusterPenalty:roll===14||roll===15?1:0,smallCraftTurnDivisor:roll===14||roll===15?2:3,
+  turnSteps:shifts?(shiftRoll<=10?-1:1):0,speedPercent:roll>=18?80:100,
+  label:roll<=13?'No Change':roll<=15?'Current Strengthens':roll<=17?'Current Shifts Unexpectedly':roll<=19?'Current Thickens':'Current Shifts And Thickens'};
+}
+export function rollHyperspaceCurrent(turn,die){
+ const roll=die(20);
+ return {turn,...resolveHyperspaceCurrent(roll,[16,17,20].includes(roll)?die(20):null)};
+}
+export function beginHyperspaceCurrent(s,die){
+ if(s.mapEnvironment!=='hyperspace')return null;
+ if(s.hyperspaceCurrent?.turn===s.turn)return s.hyperspaceCurrent;
+ const current=rollHyperspaceCurrent(s.turn,die);s.hyperspaceCurrent=current;
+ s.journal.push({turn:s.turn,phase:s.phase,type:'hyperspace_current',...current});
+ return current;
+}
+// Rotate both the hull and inertial heading together, preserving any pivot offset.
+// Round the resulting absolute speed up, preserving reverse travel. Neither effect consumes thrust.
+export function currentMotion(unit,current){
+ if(!current)return {...unit};
+ const rotate=v=>(v+current.turnSteps+6)%6;
+ return {...unit,facing:rotate(unit.facing),motionFacing:rotate(unit.motionFacing??unit.facing),
+  speed:Math.sign(unit.speed)*Math.ceil(Math.abs(unit.speed)*current.speedPercent/100)};
+}
+export function currentThrusterRating(rating,trial,turn){
+ return Math.max(0,rating-(trial.hyperspaceCurrent?.turn===turn?trial.hyperspaceCurrent.thrusterPenalty:0));
+}
+export function smallCraftTurnCost(unit){
+ return Math.max(1,Math.ceil(Math.abs(unit.speed)/(unit.hyperspaceCurrent&&unit.hyperspaceCurrent.turn===unit.movement?.turn?unit.hyperspaceCurrent.smallCraftTurnDivisor:3)));
+}
+
+export function describeHyperspaceCurrent(current){
+ const parts=[];
+ if(current.thrusterPenalty)parts.push('Ship thruster ratings reduced by 1 this turn (minimum 0). Small-craft turn cost is one-half speed, rounded up.');
+ if(current.turnSteps)parts.push('All units turn 60° '+(current.turnSteps<0?'to port.':'to starboard.'));
+ if(current.speedPercent===80)parts.push('All unit speeds reduced to 80%, rounded up.');
+ return parts.join(' ')||'No change to movement this turn.';
+}
