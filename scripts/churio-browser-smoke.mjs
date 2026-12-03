@@ -25,7 +25,8 @@ try{
  await own.getByLabel(/Fleet Preset For/).selectOption('house-churio');
  assert.equal(await own.locator('.fleet-entry').count(),5);assert.equal(stableEntry(await enemy.locator('.fleet-entry').innerText()),before);
  assert.match(await own.innerText(),/4392 Points/);assert.match(await own.innerText(),/13 Sentri/);
- assert.equal(await enemy.locator('option[value="house-churio"]').isDisabled(),true);
+ await enemy.locator('option[value="house-churio"][disabled]').waitFor({state:'attached'});
+ assert.equal(await enemy.locator('option[value="house-churio"]').evaluate(option=>option.disabled),true);
  await page.screenshot({path:'browser-screens/churio-fleet.png'});
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
