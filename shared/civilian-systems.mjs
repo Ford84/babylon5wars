@@ -23,3 +23,6 @@ export function carrierLifeboats(ship,hull){
  const stats=lifeboatStats(hull);if(!stats)return [];
  return Array.from({length:hull.hangar.lifeboats},(_,i)=>({id:ship.id+'-lifeboat-'+(i+1),slot:i+1,kind:'shuttle',craftType:'lifeboat',owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Lifeboat '+(i+1),stats:{...stats,defence:{...stats.defence}},status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
 }
+
+// Marks only the eight original craft, even if a different carrier recovers a foreign boat.
+export function lifeboatTrackMarkers(hull,carrierId,craft=[]){return (hull?.scs?.lifeboatTracks??[]).flatMap((track,i)=>{const x=craft.find(c=>isLifeboat(c)&&c.id===carrierId+'-lifeboat-'+(i+1));const damage=x?.status==='destroyed'?track.boxes:x?.public_state?.damage?.shuttleDamage??x?.damage??0;return track.damageBoxes.slice(0,Math.max(0,Math.min(track.boxes,damage))).map(b=>({...b,slot:i+1}));});}

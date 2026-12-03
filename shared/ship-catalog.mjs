@@ -1,3 +1,4 @@
+import {CIVILIAN_LINER} from './civilian-liner.mjs';
 import {WHITE_STAR} from './white-star.mjs';
 import {IMPORTED_SHIPS} from './imported-ships.mjs';
 import {validateShipRecord} from './ship-validation.mjs';
@@ -17,7 +18,7 @@ export const BUILTIN_SHIP_CATALOG=Object.freeze([Object.freeze({
  selectable:true,
  automaticCombatReady:true,
  supportedScenarios:Object.freeze(['vorchan-clear-space-duel']),
-}),Object.freeze({...VORCHAR,verification:auditVorcharIdentification()}),Object.freeze({...MOGRATH,verification:auditMograthIdentification()}),Object.freeze({...MOGRATTI,verification:auditMograttiIdentification()}),Object.freeze({...PRIMUS,verification:auditPrimusIdentification()}),...IMPORTED_SHIPS,WHITE_STAR]);
+}),Object.freeze({...VORCHAR,verification:auditVorcharIdentification()}),Object.freeze({...MOGRATH,verification:auditMograthIdentification()}),Object.freeze({...MOGRATTI,verification:auditMograttiIdentification()}),Object.freeze({...PRIMUS,verification:auditPrimusIdentification()}),...IMPORTED_SHIPS,CIVILIAN_LINER,WHITE_STAR]);
 export function auditBuiltinShipRecords(){return BUILTIN_SHIP_CATALOG.map(ship=>({id:ship.id,...validateShipRecord(ship)}));}
 export function getBuiltinShip(id){return BUILTIN_SHIP_CATALOG.find(s=>s.id===id)||null;}
 export function listBuiltinShips(){return BUILTIN_SHIP_CATALOG.map(({id,name,faction,source,dataRevision,sensorStrength,elint,combatPoints,hangar,combatFlyers,limitedDeploymentPercent,limitedDeploymentException,fighterComplement,defence,initiativeBonus,weapons,weaponMounts,scs,verification,selectable,automaticCombatReady,supportedScenarios})=>({id,name,faction,source,dataRevision,sensorStrength,elint,combatPoints,hangar,...(combatFlyers?{combatFlyers}:{}),...(limitedDeploymentPercent!=null?{limitedDeploymentPercent,limitedDeploymentException}:{}),fighterComplement,defence,initiativeBonus,weapons,weaponMounts,systems:scs.systems.map(({id,kind,section,armour,boxes,rows,verified})=>({id,kind,section,armour,boxes,rows,verified})),verification,selectable,automaticCombatReady,supportedScenarios}));}
