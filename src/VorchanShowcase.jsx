@@ -1,6 +1,6 @@
 import ShipSystems from './ShipSystems.jsx';
 import {WHITE_STAR_SCS} from '../shared/white-star-scs-view.mjs';
-import {SHOWCASE_MODELS,MODEL_DEFAULTS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -84,7 +84,7 @@ function ModelViewport({ model }) {
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar((model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · placeholder geometry');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{const object=(await loadModelAsset(model)).clone(true);if(!alive)return;const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/Math.max(size.x,size.y,size.z,1);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{const object=(await loadModelAsset(model)).clone(true);if(!alive)return;const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/Math.max(size.x,size.y,size.z,1);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);group.rotation.y=modelYawCorrection(model);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else loadModelAsset(model).then(source=>{
       const loaded=source.clone();
         if (!alive) {
