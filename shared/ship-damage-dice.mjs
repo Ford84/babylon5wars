@@ -1,0 +1,15 @@
+import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
+// Single server-owned damage journal contract for guided and automatic fire.
+export function shipDamageDice(weapon,attack,die){
+ const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns}:{}),pulse=attack.mode==='Pulse';
+ const checked=sides=>{const n=die(sides);if(!Number.isInteger(n)||n<1||n>sides)throw new RangeError('Invalid server damage die');return n;};
+ if(pulse){
+  if(!option?.pulse||option.pulse.baseDice.count!==1)throw new RangeError('Missing reviewed pulse count profile');
+  const volleyRoll=checked(option.pulse.baseDice.sides);
+  return {volleyRoll,damageDice:[volleyRoll]};
+ }
+ const d=option?.damageDice;
+ if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
+ return {damageDice:Array.from({length:d.count},()=>checked(d.sides))};
+}
+export const requiresGuidedShipDamage=shot=>shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained'].includes(shot.mode);

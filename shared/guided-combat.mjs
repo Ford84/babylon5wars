@@ -1,6 +1,6 @@
+import {shipDamageDice} from './ship-damage-dice.mjs';
 import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {buildPulseDamage,sustainedDamage,advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
-import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {defensiveDamage} from './advanced-defences.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {shipModeOrNull} from './weapon-modes.mjs';
@@ -109,8 +109,8 @@ export function advanceGuidedCombat(s,playerId,command,die){
    r.token=hitLocation((hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts??CENTAURI_HIT_CHARTS[LIB.id])[r.chart],roll);r.locationResults.push({chart:r.chart,roll,token:r.token});r.stage=primary?'primary_result':'location_result';
    record(s,'location_rolled',{attackId:a.id,chart:r.chart,roll,token:r.token});
   }else if(r.stage==='damage_roll'){
-   const hull=hullProfile(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===a.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId),option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:a.rateOfFireTurns??a.chargeTurns??1}:{});
-   if(a.mode==='Pulse'){d.volleyRoll=die(option.pulse.baseDice.sides);d.damageDice=[d.volleyRoll];}else d.damageDice=Array.from({length:option.damageDice.count},()=>die(option.damageDice.sides));
+   const hull=hullProfile(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===a.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
+   Object.assign(d,shipDamageDice(weapon,a,die));
    const source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
    const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
    r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,volleyRoll:d.volleyRoll,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':hullProfile(target.public_state.libraryId).class,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0});

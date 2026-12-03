@@ -1,6 +1,6 @@
+import {shipDamageDice,requiresGuidedShipDamage} from './ship-damage-dice.mjs';
 import {shuttleDamageState,applyShuttleDamageState} from './flyer-shuttle.mjs';
 import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
-import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {beginGuidedCombat} from './guided-combat.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
@@ -15,12 +15,14 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(x=>x.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained'].includes(x.mode))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(requiresGuidedShipDamage)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  const ships=attackShips(s);
+ if(!s.combatStarted&&s.declarations.some(d=>d.fire.shots.some(requiresGuidedShipDamage))&&beginGuidedCombat(s,ships))return;
+ if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;
   s.dice=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(shot=>({attackId:attackId(shot),playerId:d.playerId,roll:die(20),damageDice:[]})));
@@ -37,8 +39,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
    if(!attack.hit)continue;
    dice.locationRoll=die(20);dice.primaryRoll=die(20);
    const hull=hullProfile(ships.find(x=>x.id===attack.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===attack.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns??1}:{});
-   dice.damageDice=Array.from({length:option.damageDice.count},()=>die(option.damageDice.sides));
+   Object.assign(dice,shipDamageDice(weapon,attack,die));
   }
   s.damageRolled=true;record(s,'combat_dice',{rolls:s.dice});
   record(s,'weapons_fired',{attacks:fire.results.map(attack=>{
