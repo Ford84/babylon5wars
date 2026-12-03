@@ -29,7 +29,7 @@ export function resolvePulse({profile,option='normal',targetNumber,attackRoll,vo
 export function pulseStackTarget(candidates){
  if(!Array.isArray(candidates)||!candidates.length)throw new RangeError('Empty target stack');
  const {hexKey}=candidates[0];if(typeof hexKey!=='string'||!hexKey)throw new RangeError('hexKey');
- const ids=new Set();for(const c of candidates){if(!['fighter-flight','shuttle'].includes(c.kind)||c.hexKey!==hexKey||!Number.isSafeInteger(c.targetNumber)||!c.id||ids.has(c.id))throw new RangeError('Invalid pulse stack');ids.add(c.id);}
+ const ids=new Set();for(const c of candidates){if(!['fighter-flight','shuttle','combat-flyer'].includes(c.kind)||c.hexKey!==hexKey||!Number.isSafeInteger(c.targetNumber)||!c.id||ids.has(c.id))throw new RangeError('Invalid pulse stack');ids.add(c.id);}
  return {targetNumber:Math.min(...candidates.map(c=>c.targetNumber)),eligibleIds:[...ids]};
 }
 export function validatePulseAssignments({count,eligibleIds,assignments}){
