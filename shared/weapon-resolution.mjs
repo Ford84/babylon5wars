@@ -1,3 +1,4 @@
+import {ballisticProfile} from './ballistic-battle.mjs';
 import {isPulseCraft,validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {rateReadiness} from './weapon-rate-of-fire.mjs';
@@ -15,7 +16,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>[s.shipId,s.mountId,s.gun].join(':');
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.map(m=>[m.id,Object.fromEntries(Array.from({length:Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
