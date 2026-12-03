@@ -1,3 +1,4 @@
+import {reactorDestroysHull} from './reactor-survival.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponType} from './weapon-types.mjs';
@@ -112,7 +113,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   }
  }
  next.destroyedSections=['forward','aft','port','starboard'].filter(section=>systems.has(section+'_structure')&&next.tracks[section+'_structure']?.marked===systems.get(section+'_structure').boxes);
- next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||next.tracks.reactor?.marked===systems.get('reactor').boxes;
+ next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||next.tracks.reactor?.marked===systems.get('reactor').boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {requiresChoice:false,hit:{...hit,systemId:selected},state:next,trace,unallocated:remaining,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
 }
 export function vorchanPostTurnStructureLoss(state){

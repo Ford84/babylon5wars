@@ -70,7 +70,7 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
  if(o.lossOptions.length-loss.length-launch.length-fighterCount+recover.length+tractorRecover.length>o.capacity)fail('Insufficient intact hangar boxes');
  if(tractorRecover.some(id=>!o.tractorRecover.some(x=>x.id===id)))fail('Illegal tractor recovery');
  for(const id of loss){const x=s.shuttles.find(x=>x.id===id);if(x){x.status='destroyed';x.damage=shuttleBoxes(x);log(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:id});}else{const entry=o.fighterSlots.find(x=>x.id===id),f=s.fighterFlights.find(x=>x.id===entry.flightId),craft=f.fighters.find(x=>x.slot===entry.slot);craft.destroyed=true;craft.damage=fighterFlightData(f.flightType).structureBoxes;if(!fighterFlightStatus(f).activeCount)f.status='destroyed';log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:f.id,slot:entry.slot});}}
- for(const id of launch){const x=s.shuttles.find(x=>x.id===id);Object.assign(x,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn});s.lastHexEntry[x.id]=s.lastHexEntry[ship.id];log(s,'shuttle_launched',{shipId:ship.id,shuttleId:id,q:x.q,r:x.r,facing:x.facing,speed:x.speed});}
+ for(const id of launch){const x=s.shuttles.find(x=>x.id===id);Object.assign(x,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn,movement:{turn:s.turn,remaining:0,spent:0,started:true,turnDelay:0,extendedTurn:null}});s.lastHexEntry[x.id]=s.lastHexEntry[ship.id];log(s,'shuttle_launched',{shipId:ship.id,shuttleId:id,q:x.q,r:x.r,facing:x.facing,speed:x.speed});}
  for(const id of recover){Object.assign(s.shuttles.find(x=>x.id===id),{status:'aboard',carrierId:ship.id});log(s,'shuttle_recovered',{shipId:ship.id,shuttleId:id});}
  for(const id of launchFighters){const x=s.fighterFlights.find(x=>x.id===id);if(!fighterFlightStatus(x).activeCount)continue;Object.assign(x,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn});s.lastHexEntry[x.id]=s.lastHexEntry[ship.id];log(s,'fighter_flight_launched',{shipId:ship.id,flightId:id,count:fighterFlightStatus(x).activeCount,q:x.q,r:x.r,facing:x.facing,speed:x.speed});}
  for(const id of tractorRecover)boardTractorCraft(s,ship,id);
@@ -112,7 +112,7 @@ export function vortexClosure(s,ship,maintain){
  if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||hexDistance(ship,p)>4||s.turn>=p.activeTurn+3))fail('This jump point must close');
  if(maintain){t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
 }
-export function newShuttleMovement(x){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn:(x.movement?.turn||0)+1,extendedTurn:x.movement?.extendedTurn||null};}
+export function newShuttleMovement(x,turn=(x.movement?.turn||0)+1){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action){
  const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:Math.max(1,Math.ceil(Math.abs(n.speed)/3))+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');
@@ -155,7 +155,7 @@ export function shuttleMovementOptions(x){
  return actions.flatMap(action=>{try{const next=moveShuttle(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
 
-export function newFighterMovement(x){newShuttleMovement(x);x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
+export function newFighterMovement(x,turn){newShuttleMovement(x,turn);x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action){
  const n=structuredClone(x),m=n.movement,d=fighterFlightData(n.flightType),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');

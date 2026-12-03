@@ -8,7 +8,7 @@ import {Amount,numbers} from './BattleActionInputs.jsx';
 export function Movement({t,ship,turn,detail,send,busy}){
  const [category,setCategory]=useState('movement');
  const held=(detail.tractorLinks??[]).find(x=>x.targetId===ship.id),towing=(detail.tractorLinks??[]).find(x=>x.sourceId===ship.id);
- const allOptions=movementOptions(ship,turn,detail.game.map_preset).filter(o=>!held||o.choices.some(c=>c.cost>0)),options=allOptions.filter(o=>movementOptionGroup(o)===category),[selected,setSelected]=useState(''),[choice,setChoice]=useState(0),[travel,setTravel]=useState(1);
+ const allOptions=movementOptions(ship,turn,detail.game.map_preset).map(o=>({...o,choices:held?o.choices.filter(c=>c.cost>0):o.choices})).filter(o=>o.choices.length),options=allOptions.filter(o=>movementOptionGroup(o)===category),[selected,setSelected]=useState(''),[choice,setChoice]=useState(0),[travel,setTravel]=useState(1);
  const current=options.find(x=>x.name===selected)||options[0],pick=current?.choices[Math.min(choice,current.choices.length-1)],e=effectiveCondition(t,turn),spent=t.movement.engineThrustSpent||0;
  const canTravel=pick&&!['advance','slide','extended-cancel'].includes(pick.action.type),advanceAfter=canTravel?Math.min(travel,pick.remaining):0;
  const state=t.movement.state,turns=allOptions.filter(o=>o.choices[0].action.type==='turn');

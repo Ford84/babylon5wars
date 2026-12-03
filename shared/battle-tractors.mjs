@@ -6,7 +6,7 @@ import {attachTractor,tractorPowerRequired,releaseTractor,followTractorMovement,
 import {newStagedMovement,turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
 import {movementHeading} from './movement-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
-const t=x=>x.private_state?.trial;
+const t=x=>x?.private_state?.trial;
 const hull=x=>hullProfile(t(x)?.libraryId);
 const ship=x=>!!t(x)&&!!hull(x);
 const find=(s,id)=>[...s.ships,...(s.shuttles??[])].find(x=>x.id===id);
@@ -21,22 +21,33 @@ export function tractorVelocityDifference(a,b){
  const v=u=>vec[movementHeading(u)??u.facing].map(n=>n*Math.abs(u.speed));
  const x=v(a),y=v(b),q=x[0]-y[0],r=x[1]-y[1];return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
 }
-function model(u,turn,willing=false){
+// The books say thrust currently generated, not printed thrust rating.
+ // Discrete movement has no instantaneous thrust stream; use actual current
+ // turn engine expenditure, including combat pivots. A just-launched or
+ // already-held craft generates no movement thrust for this turn.
+export function currentCraftTractorThrust(u,turn,willing=false){
+ if(willing||u.disabled||u.launchedTurn===turn)return 0;
+ const m=u.movement;
+ check(m?.turn===turn&&Number.isSafeInteger(m.spent)&&m.spent>=0,'Missing verified current-turn craft thrust');
+ check(m.spent<=(u.stats?.thrust??4),'Invalid craft thrust expenditure');
+ return m.spent;
+}
+function model(u,turn,willing=false,forAttachment=false){
  if(ship(u)){
   const h=hull(u),e=effectiveCondition(t(u),turn),m=t(u).movement?.state;
   return {...u,kind:'ship',class:className(h.class),rammingFactor:h.rammingFactor,motionFacing:m?.motionFacing??u.facing,rolled:!!m?.rolled,
-   destroyed:e.shipDestroyed||u.withdrawn,reactorDestroyed:e.destroyedSystems.includes('reactor'),commandDestroyed:e.destroyedSystems.includes('command'),engineDestroyed:e.destroyedSystems.includes('engine'),allThrustersDestroyed:Object.keys(e.thrusterRatings).every(id=>e.destroyedSystems.includes(id)),reactorShutdown:e.powerOff,willing};
+   destroyed:e.shipDestroyed||u.withdrawn,reactorDestroyed:e.destroyedSystems.includes('reactor'),commandDestroyed:e.destroyedSystems.includes('command'),engineDestroyed:e.destroyedSystems.includes('engine'),allThrustersDestroyed:Object.keys(e.thrusterRatings).length>0&&Object.values(e.thrusterRatings).every(n=>n===0),reactorShutdown:e.powerOff,willing};
  }
- return {...u,kind:'shuttle',destroyed:u.status!=='deployed',disabled:u.disabled===true,currentThrust:willing||u.disabled?0:(u.stats?.thrust??4),willing};
+ return {...u,kind:'shuttle',destroyed:u.status!=='deployed',disabled:u.disabled===true,currentThrust:forAttachment?currentCraftTractorThrust(u,turn,willing):0,willing};
 }
 function beams(u,turn){
  if(!ship(u))return [];
  const h=hull(u),e=effectiveCondition(t(u),turn);
- return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)}));
+ return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)}));
 }
 function reservation(u,id,turn){return t(u)?.powerAllocation?.turn===turn?t(u)?.advancedSystems?.tractorReservations?.[id]??0:0;}
 function participants(s,a,b,consent=false){
- const source=model(a,s.turn),target=model(b,s.turn,consent);
+ const source=model(a,s.turn),target=model(b,s.turn,consent,true);
  return {source,target,velocityDifference:target.kind==='shuttle'?tractorVelocityDifference(source,target):undefined};
 }
 export function tractorOptions(s,playerId){
@@ -105,7 +116,7 @@ export function resolveTractorOrders(s){
     check(![m,n].some(x=>x?.extendedTurn||x?.pivotActive||x?.pivotInProgress||x?.rollInProgress),'Finish active orientation or extended manoeuvres before towing');
     t(source).tractorTowTargetLibraryId=t(target).libraryId;
    }
-   link.willing=consent.has(target.id);if(link.kind==='capture'){target.speed=source.speed;target.motionFacing=p.source.motionFacing;}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
+   link.willing=consent.has(target.id);if(link.kind==='capture'){target.speed=source.speed;target.motionFacing=p.source.motionFacing;target.movement={...target.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
   }catch(e){log(s,'tractor_failed',{...a,reason:e.message});}
  }
  s.tractorOrders={};
@@ -147,9 +158,9 @@ export function moveTractorFollower(s,before,after){
  if(ship(b)){
   const trial=t(b),m=trial.movement?.state??newStagedMovement(b);
   const source=t(after).movement.state;
-  Object.assign(m,{q:n.q,r:n.r,speed:n.speed,facing:n.facing,motionFacing:n.motionFacing,remaining:source.remaining,started:true,rolled:n.rolled??m.rolled,pivotActive:n.motionFacing!==n.facing,pivotInProgress:source.pivotInProgress,rollInProgress:source.rollInProgress,turnDelayRemaining:source.turnDelayRemaining,turnDelayOriginal:source.turnDelayOriginal,hexesSinceTurn:source.hexesSinceTurn,pivotTurn:source.pivotTurn,agileRollTurn:source.agileRollTurn,rollStartedTurn:source.rollStartedTurn});
+  Object.assign(m,{q:n.q,r:n.r,speed:n.speed,facing:n.facing,motionFacing:n.motionFacing,remaining:source.remaining,moved:source.moved,started:true,rolled:n.rolled??m.rolled,pivotActive:n.motionFacing!==n.facing,pivotInProgress:source.pivotInProgress,rollInProgress:source.rollInProgress,turnDelayRemaining:source.turnDelayRemaining,turnDelayOriginal:source.turnDelayOriginal,hexesSinceTurn:source.hexesSinceTurn,pivotTurn:source.pivotTurn,agileRollTurn:source.agileRollTurn,rollStartedTurn:source.rollStartedTurn});
   trial.movement={...trial.movement,turn:s.turn,state:m};
- }else{b.motionFacing=n.motionFacing;b.movement={...b.movement,remaining:0,started:true};}
+ }else{b.motionFacing=n.motionFacing;b.movement={...b.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}
  s.unitLocks??={};s.unitLocks[b.id]=true;
  log(s,'tractor_followed',{sourceId:after.id,targetId:b.id,q:b.q,r:b.r,speed:b.speed});return b;
 }

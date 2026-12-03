@@ -15,8 +15,13 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='move'&&s.phase==='movement'){
   const action=command.action,advanceAfter=command.advanceAfter??0;
   const held=tractorTargetLink(s,ship.id);
-  if(held&&(held.kind!=='tow'||action?.type==='advance'||!Object.values(action?.thrusters??{}).some(n=>n>0)))fail('Tractored target must hold or spend thrust to break the tow');
-  if(held)breakTractorByThrust(s,ship.id);
+  if(held){
+   if(held.kind!=='tow'||action?.type==='advance'||!Object.values(action?.thrusters??{}).some(n=>n>0)||e.commandDisabled||e.powerOff||e.freeThrust+(t.powerAllocation?.purchasedThrust??0)<=0)fail('Tractored target must hold or spend thrust to break the tow');
+   // Validate the actual powered manoeuvre before releasing the link.
+   const preview=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,mapPreset:s.mapPreset});
+   if(preview.engineThrustSpent<=(t.movement?.engineThrustSpent??0))fail('Tractor disruption requires actual generated thrust');
+   breakTractorByThrust(s,ship.id);
+  }
   if(tractorSourceLink(s,ship.id)&&(command.enterPointId||['extended-start','extended-complete','extended-cancel'].includes(action?.type)))fail('Release tractor before jump entry or extended turns');
   if(!int(advanceAfter)||advanceAfter>10000||advanceAfter&&['advance','slide','extended-cancel'].includes(action?.type))fail('Invalid automatic movement segment');
   if(!action||e.commandDisabled&&action.type!=='advance')fail('Command damage permits only inertial movement');

@@ -1,3 +1,4 @@
+import {reactorDestroysHull} from './reactor-survival.mjs';
 import {fixedSystemPower,calculateReactorBudget} from './advanced-ship-state.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -17,13 +18,13 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const engine=hull.scs.systems.find(s=>s.id==='engine');
  const engineDestroyed=destroyed.includes('engine')||trial.engineDestroyed===true;
  const reactorDestroyed=destroyed.includes('reactor')||trial.reactorDestroyed===true;
- if(reactorDestroyed)throw new RangeError('Reactor destroyed: ship is destroyed');
+ if(reactorDestroyed&&reactorDestroysHull(hull))throw new RangeError('Reactor destroyed: ship is destroyed');
  // Critical effects must be derived from verified rules, not guessed from damage boxes.
  const reactorLoss=trial.verifiedReactorPowerLoss??0;
  const engineLoss=trial.verifiedEngineThrustLoss??0;
  if(!nonnegative(reactorLoss)||!nonnegative(engineLoss))throw new RangeError('Unverified reactor/engine critical');
  if(Object.keys(trial.systemDamage??{}).some(id=>id==='engine'||id==='reactor')&&trial.criticalDamageAdjudicated!==true)throw new RangeError('Engine/reactor damage requires critical adjudication');
- const shutdown=!!(trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown);
+ const shutdown=reactorDestroyed||!!(trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown);
  const reserved=trial.powerAllocation?.turn===turn?trial.powerAllocation.advancedPower??{}:{};
  const {freedPower,availablePower,thrustPower,requiredPower}=calculateReactorBudget({hull,deactivated,destroyedSystems:destroyed,reactorLoss,purchasedThrust,ewPower:extraEWPower,sustainedPower:reserved.sustained??0,tractorPower:reserved.tractor??0,shutdown,maintainingJump:!!trial.jump?.maintaining});
  if(engineDestroyed&&purchasedThrust>0)throw new RangeError('Destroyed engine cannot purchase thrust');

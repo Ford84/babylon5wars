@@ -1,3 +1,4 @@
+import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
 import {thrusterCriticalEffects} from './thruster-criticals.mjs';
 import {orientationEffects} from './advanced-movement.mjs';
 import {applyDefensiveCritical} from './advanced-defences.mjs';
@@ -22,9 +23,9 @@ export function effectiveCondition(trial,turn){
  const systems=hullSystems(trial.libraryId);
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
- const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor');
+ const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
  const commandDisabled=dead('command')||e.disabledTurn===turn;
- const powerOff=trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
+ const powerOff=dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,
  freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)-e.engineLoss),
@@ -86,7 +87,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
   }else if(sys.kind==='reactor'){
    const loss=m<11?0:m<15?2:m<19?4:m<27?8:10;e.reactorLoss+=loss;
    if(loss)entry.effects.push('Reactor Power Reduced By '+loss);
-   if(m>=27){e.containmentBreach=true;entry.effects.push('Containment Breach');}
+   if(m>=27&&reactorOverloadAllowed(hullProfile(trial.libraryId))){e.containmentBreach=true;entry.effects.push('Containment Breach');}
   }else if(sys.kind==='command'){
    const sensors=()=>{e.sensorLoss+=2;e.offensiveLimited=true;entry.effects.push('Sensor Controls Damaged');};
    const major=()=>{e.initiativeLoss+=2;e.majorInitiativeTurn=turn+1;entry.effects.push('Major Communications Disruption');};

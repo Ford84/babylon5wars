@@ -58,6 +58,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
  const limits={availableThrust:power.availableThrust,accelCost:hull.accelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
+ if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
  let next;
  if(action.type==='extended-cancel'){
   const ext=old.extendedTurn;

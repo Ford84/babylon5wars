@@ -1,3 +1,4 @@
+import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
 // The hull and damage inputs are server-owned; command inputs are choices only.
 import {createAdaptiveArmour} from './adaptive-armour.mjs';
@@ -50,7 +51,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
- const reactorShutdown=shutdown||base.reactorShutdown;
+ const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');
  const availablePower=reactorShutdown||maintainingJump?0:base.available;
  check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');
  return {freedPower:base.recovered,shortage:base.shortage,reactorShutdown,availablePower,requiredPower,unusedPower:availablePower-requiredPower,thrustPower,ewPower,sustainedPower,tractorPower};
@@ -111,7 +112,7 @@ export function finishAdvancedPowerTurn(trial,turn){
 export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[]){
  if(!trial.advancedSystems)return null;
  const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
- const p=trial.powerAllocation,off=p?.turn===turn&&p.reactorShutdown;
+ const p=trial.powerAllocation,off=dead.has('reactor')||p?.turn===turn&&p.reactorShutdown;
  const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
  return {shields:shieldSnapshot(c.shields.map(s=>({...s,...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!inactive(s.id)}))),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),
@@ -131,5 +132,5 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  let remaining=hull.extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining+=n;}
- return {deactivated:[...deactivated],shutdown:remaining<0||!!trial.condition?.effects?.containmentBreach};
+ return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};
 }

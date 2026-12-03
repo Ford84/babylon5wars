@@ -38,7 +38,7 @@ export function initialiseMovementPhase(s,{next,checkVictory}){
   if(!Object.keys(t.movement.thrusterLedger).length)t.movement.thrusterLedger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- if(s.operations){for(const x of activeShuttles(s))newShuttleMovement(x);for(const x of activeFighterFlights(s))newFighterMovement(x);}
+ if(s.operations){for(const x of activeShuttles(s)){newShuttleMovement(x,s.turn);if(tractorTargetLink(s,x.id)?.kind==='capture'){x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s))newFighterMovement(x,s.turn);}
  sampleSustainedMovement(s);
  checkVictory(s);
 }
