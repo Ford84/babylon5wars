@@ -82,7 +82,7 @@ function ModelViewport({ model }) {
     animate();
 
     if(model.format==='token'){
-      const shape=new THREE.Shape();const points=(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar((model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · placeholder geometry');
+      const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
       (async()=>{const object=(await loadModelAsset(model)).clone(true);if(!alive)return;const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/Math.max(size.x,size.y,size.z,1);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);group.rotation.y=modelYawCorrection(model);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else loadModelAsset(model).then(source=>{
@@ -141,7 +141,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
   const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
   // Browsing presentation models must not change the battle's shared STL choice.
   const setSelected = setLocalSelected;
-  const changeRace=id=>{setRace(id);setSelected(shipsForRace(SHOWCASE_MODELS,id)[0].id);};
+  const changeRace=id=>{setRace(id);setSelected(shipsForRace(SHOWCASE_MODELS,id)[0]?.id??'');};
 
   return (
     <section className="panel vorchan-showcase" aria-labelledby="vorchan-showcase-title">

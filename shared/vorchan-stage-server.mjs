@@ -7,7 +7,7 @@ import {hullProfile,hullThrusters} from './vorchar.mjs';
 // never turn cost, turn delay, or thrust limits.
 import {pivotStart,pivotHalt,rollStart,rollHalt,orientationAtMovementStart} from './orientation-stage.mjs';
 import {adjustTurnDelay} from './speed-integration.mjs';
-import {newStagedMovement,stagedMove,turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
+import {newStagedMovement,stagedMove,turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
 import {assertVorchanMovementDamageConsistent} from './vorchan-movement-damage.mjs';
 import {vorchanPowerBudget} from './vorchan-power-economy.mjs';
 import {effectiveThrusterRating,overthrustChecksForTurn,manoeuvreIncrementalEngineCost} from './thruster-criticals.mjs';
@@ -23,6 +23,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
  if(!action||typeof action!=='object'||Array.isArray(action)||!['speed','advance','turn','slide','pivot-start','pivot-halt','roll-start','roll-halt','extended-start','extended-complete','extended-cancel','agile-pivot','agile-roll'].includes(action.type))throw new RangeError('Invalid staged action');
  if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
+ if(hull.pivotCost===null&&['pivot-start','pivot-halt','agile-pivot'].includes(action.type))throw new RangeError('Hull cannot pivot');
  const previous=trial.movement?.turn===turn-1?trial.movement.state:null;
  const base=newStagedMovement({q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,version:0});
  const carried=previous?orientationAtMovementStart({...previous,turn:turn-1},turn):null;
@@ -46,9 +47,9 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }
  if(action.type==='turn'||action.type==='extended-start'){
   const speed=Math.abs(old.speed);
-  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,hull.turnDelayDivisor||3);
+  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));
   if(action.shortenBy!==undefined&&(!Number.isInteger(action.shortenBy)||action.shortenBy<0||action.shortenBy>Math.max(0,delay-1)))throw new RangeError('Invalid turn shortening');
-  if(action.type==='turn')moveAction={type:'turn',direction:action.direction,cost:turnCostAtSpeed(old.speed,hull.turnCost,hull.turnCostDivisor||2)*(hull.agile&&old.pivotActive?1:action.steps||1),delay,shortenBy:action.shortenBy??0};
+  if(action.type==='turn')moveAction={type:'turn',direction:action.direction,cost:turnCostAtSpeed(old.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2))*(hull.agile&&old.pivotActive?1:action.steps||1),delay,shortenBy:action.shortenBy??0};
  }
  if(hull.agile&&['pivot-start','pivot-halt','roll-start','roll-halt'].includes(action.type))throw new RangeError('Agile ships use immediate pivot and roll manoeuvres');
  if(action.retainPivot!==undefined&&(typeof action.retainPivot!=='boolean'||action.retainPivot&&!hull.graviticDrive))throw new RangeError('Retaining pivot requires gravitic drive');
@@ -76,7 +77,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   next={...old,extendedTurn:null,started:true,version:old.version+1,history:[...old.history,{type:'extended-cancel',reason:'verified physical thrust shortfall',forfeitedThrust:ext.initialThrust}]};
  }else if(action.type==='extended-start'){
   if(old.started||old.extendedTurn||old.turnDelayRemaining>0||old.rollInProgress||old.pivotInProgress||old.pivotActive||![-1,1].includes(action.direction))throw new RangeError('Extended turn prohibited');
-  const cost=turnCostAtSpeed(old.speed,hull.turnCost,hull.turnCostDivisor||2);
+  const cost=turnCostAtSpeed(old.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2));
   if(cost<2)throw new RangeError('Extended turn requires at least two thrust');
   if(!Number.isInteger(action.initialThrust)||action.initialThrust<Math.ceil(cost/4)||action.initialThrust>=cost)throw new RangeError('Extended turn requires at least 25% and less than full turn cost');
   if(old.thrustSpent+action.initialThrust>limits.availableThrust)throw new RangeError('Insufficient thrust');
@@ -84,7 +85,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }else if(action.type==='extended-complete'){
   const ext=old.extendedTurn;
   if(!ext||ext.startedTurn!==turn-1||old.moved!==0||old.thrustSpent!==0)throw new RangeError('Extended turn must complete at start of following movement turn');
-  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,hull.turnDelayDivisor||3);
+  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));
   const shortenBy=action.shortenBy??0;
   if(!Number.isInteger(shortenBy)||shortenBy<0||shortenBy>Math.max(0,delay-1))throw new RangeError('Invalid extended turn shortening');
   const cost=ext.totalCost-ext.initialThrust+shortenBy;
@@ -117,7 +118,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }
  if(action.type==='turn')next={...next,turnDelayOriginal:next.turnDelayRemaining,hexesSinceTurn:0};
  if((action.type==='advance'||action.type==='slide')&&old.turnDelayRemaining>0)next={...next,turnDelayOriginal:old.turnDelayOriginal,hexesSinceTurn:(old.hexesSinceTurn??0)+(action.type==='slide'?1:action.hexes)};
- if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,hull.turnDelayDivisor||3);next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
+ if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
  const newPath=next.history.at(-1)?.path||[];
  for(const point of newPath){
   if(!allowExit&&(point.q<0||point.q>=mapBounds.columns||point.r<0||point.r>=mapBounds.rows))throw new RangeError('Outside trial map bounds');

@@ -19,7 +19,7 @@ export function weaponCritical({systemId,roll,marked,alreadyDestroyed=false,libr
 }
 export function criticalCandidatesForTurn({before,after}){
  if(!before?.tracks||!after?.tracks)throw new RangeError('Damage states required');
- return hullSystems(after.libraryId).filter(s=>s.kind!=='structure'&&s.verified&&integer(s.boxes)&&before.tracks[s.id]&&after.tracks[s.id]&&after.tracks[s.id].marked>before.tracks[s.id].marked&&after.tracks[s.id].marked<s.boxes)
+ return hullSystems(after.libraryId).filter(s=>s.kind!=='structure'&&s.kind!=='passengers'&&s.verified&&integer(s.boxes)&&before.tracks[s.id]&&after.tracks[s.id]&&after.tracks[s.id].marked>before.tracks[s.id].marked&&after.tracks[s.id].marked<s.boxes)
  .map(s=>({systemId:s.id,kind:s.kind,marked:after.tracks[s.id].marked,criticalChart:s.kind==='weapon'?'basic_weapon':'requires_verified_chart'}));
 }
 export function applyWeaponCriticalEffects({rangePenaltyPerHex,damageDice,criticalEffects=[]}){

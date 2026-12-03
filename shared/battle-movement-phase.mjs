@@ -2,7 +2,7 @@ import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorF
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
 import {projectTrial,rollDie} from './ship-condition.mjs';
 import {beginHyperspaceCurrent,currentMotion} from './hyperspace-currents.mjs';
-import {vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
+import {vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
 import {adjustTurnDelay} from './speed-integration.mjs';
 import {hullSystems,hullProfile} from './vorchar.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
@@ -24,7 +24,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(current)t.hyperspaceCurrent=current;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
   if(current){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,current));state.remaining=Math.abs(state.speed);
-   if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,hull.turnDelayDivisor||3);state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
+   if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
   }
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
