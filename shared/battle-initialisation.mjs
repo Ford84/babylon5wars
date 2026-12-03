@@ -1,3 +1,4 @@
+import {initialiseBallisticLaunchers} from './ballistic-battle.mjs';
 import {combatFlyerPurchase} from './flyer-shuttle.mjs';
 import {isMapEnvironment,DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 import {initialiseAdvancedState} from './advanced-ship-state.mjs';
@@ -20,6 +21,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0);
   const n={...structuredClone(t),rulesRevision:RULES_REVISION,condition:newCondition(hull.id),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const launchers=initialiseBallisticLaunchers(hull);if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const guns of Object.values(n.weaponReadiness))for(const h of Object.values(guns)){h.lastFiredTurn=-2;h.lastActivatedTurn=-1;}
