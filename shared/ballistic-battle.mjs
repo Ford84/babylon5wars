@@ -1,0 +1,86 @@
+import {isBallisticCraft} from './ballistic-craft-impact.mjs';
+// Server-owned ballistic launch lifecycle; source: 2E Compendium pp. 9, 35, 102, 107–108.
+// The hull registry owns mount identity and arcs; clients supply target IDs/counts only.
+import {BALLISTIC_TORPEDO,newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticDistance,ballisticLaunchLimit} from './ballistic-weapons.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
+import {jammerBlocksLink} from './advanced-defences.mjs';
+const fail=m=>{throw new RangeError(m);};
+const trial=s=>s.private_state.trial;
+export const ballisticProfile=id=>id===BALLISTIC_TORPEDO.id?BALLISTIC_TORPEDO:null;
+export const ballisticMounts=hull=>(hull?.weaponMounts??[]).filter(m=>ballisticProfile(m.weaponId));
+export function launcherProfile(mount,t){
+ const base=ballisticProfile(mount.weaponId);
+ if(!base)fail('Unknown ballistic weapon');
+ // Compendium basic weapon criticals: reduce maximum range by 20% per range critical, rounding half up.
+ const loss=t.condition?.effects?.weapons?.[mount.id]?.rangeLoss??0;
+ const reduce=n=>{for(let i=0;i<loss;i++)n=Math.round(n*.8);return n;};
+ return {...base,maximumLaunchRange:reduce(base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
+}
+export function initialiseBallisticLaunchers(hull){
+ return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId)})]));
+}
+export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=[]){
+ const mounts=ballisticMounts(hull);if(!mounts.length)return t;
+ if(!t.ballisticLaunchers)fail('Ballistic launcher history missing');
+ const launchers={};
+ for(const m of mounts){
+  if(!t.ballisticLaunchers[m.id])fail('Missing launcher '+m.id);
+  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:ballisticProfile(m.weaponId)});
+ }
+ return {...t,ballisticLaunchers:launchers};
+}
+const launchGeometry=(s,target,m,turn,blockingHexes)=>({
+ arcAllowed:checkMountArc({shooter:s,target,arc:m.arc,sameHexPrevious:s.sameHexPrevious?.[target.id]??null}).allowed,
+ losClear:lineOfSight({shooter:s,target,blockingHexes}).clear,
+ jammed:jammerBlocksLink(s,target,turn)
+});
+function alive(u,turn){
+ if(u.withdrawn||u.destroyed||u.status==='destroyed'||u.status==='escaped')return false;
+ if(isBallisticCraft(u))return u.status==='deployed';
+ if(u.private_state?.trial)return !effectiveCondition(trial(u),turn).shipDestroyed;
+ return true;
+}
+export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[]}={}){
+ ship=units.find(u=>u.id===ship.id)??ship;
+ const t=trial(ship),c=effectiveCondition(t,turn);
+ if(!alive(ship,turn)||c.powerOff||c.commandDisabled)return [];
+ return ballisticMounts(hull).flatMap(m=>{
+  const l=t.ballisticLaunchers?.[m.id];
+  if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
+  const p=launcherProfile(m,t);
+  const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&(u.private_state?.trial||isBallisticCraft(u)&&u.status==='deployed')&&alive(u,turn)).flatMap(target=>{
+   const g=launchGeometry(ship,target,m,turn,blockingHexes),distance=ballisticDistance(ship,target),limit=ballisticLaunchLimit(p,g.jammed);
+   return g.arcAllowed&&g.losClear&&distance<=limit?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit}]:[];
+  });
+  return targets.length?[{mountId:m.id,name:p.name,stored:l.stored,capacity:p.capacity,targets}]:[];
+ });
+}
+// Secret per-ship atomic commitment. Reveal only when every eligible ship has locked.
+export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[]}={}){
+ if(!Array.isArray(orders))fail('Ballistic orders must be an array');
+ ship=units.find(u=>u.id===ship.id)??ship;
+ const available=launchOptions(ship,units,turn,{hull,blockingHexes}),seen=new Set();
+ for(const o of orders)if(!o||!available.some(m=>m.mountId===o.mountId)||seen.has(o.mountId)||!Array.isArray(o.salvos))fail('Invalid or repeated launcher order');else seen.add(o.mountId);
+ const launchers=structuredClone(trial(ship).ballisticLaunchers??{}),salvos=[];
+ for(const o of available){
+  const m=ballisticMounts(hull).find(x=>x.id===o.mountId),profile=launcherProfile(m,trial(ship));
+  const targetIds=new Set(o.targets.map(t=>t.id));
+  const r=commitBallisticLaunch({state:launchers[m.id],profile,turn,source:ship,mountId:m.id,orders:orders.find(x=>x.mountId===m.id)?.salvos??[],targets:units.filter(u=>targetIds.has(u.id)),geometry:(s,t)=>launchGeometry(s,t,m,turn,blockingHexes)});
+  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,maximumTravelRange:profile.maximumTravelRange,damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
+ }
+ return {trial:{...trial(ship),ballisticLaunchers:launchers},salvos};
+}
+export function ballisticLaunchActors(s,units){
+ return [...new Set(s.ships.filter(ship=>!s.unitPhaseLocks?.[ship.id]&&launchOptions(ship,units,s.turn).length).map(ship=>ship.owner_id))];
+}
+export function launchPhaseRequired(s,units){return s.ships.some(ship=>launchOptions(ship,units,s.turn).length);}
+export function revealBallisticLaunches(s){
+ s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
+ s.ballisticOrders=[];return s.ballisticSalvos;
+}
+export function ballisticBattleView(s,playerId,units){
+ return {ballisticOptions:s.phase==='ballistic_launch'?s.ships.filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>launchOptions(x,units,s.turn).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
+ ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
+}

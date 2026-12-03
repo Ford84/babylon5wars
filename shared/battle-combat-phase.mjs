@@ -1,3 +1,4 @@
+import {resolveBallisticShipTier} from './ballistic-ship-tier.mjs';
 import {stampFighterDamage} from './fighter-combat.mjs';
 import {shipDamageDice,requiresGuidedShipDamage} from './ship-damage-dice.mjs';
 import {shuttleDamageState,applyShuttleDamageState} from './flyer-shuttle.mjs';
@@ -16,6 +17,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
+ if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(requiresGuidedShipDamage)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }

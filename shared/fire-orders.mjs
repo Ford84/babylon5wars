@@ -1,3 +1,4 @@
+import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {canProtectShot} from './pulse-target-interface.mjs';
 import {isPulseCraft,validatePulseTargetSelection} from './small-craft-pulse.mjs';
@@ -22,6 +23,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(!shot||!isId(shot.shipId)||!isId(shot.mountId)||!integer(shot.gun)||!['offensive','defensive'].includes(shot.role))throw new RangeError('Invalid gun declaration');
   const ship=byId.get(shot.shipId),mount=hullProfile(ship?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(!ship||ship.owner_id!==playerId||!hullProfile(ship.public_state?.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId)||!mount)throw new RangeError('Weapon is not on your Vorchan');
+  if(ballisticProfile(mount.weaponId))throw new RangeError('Ballistic weapons must be launched before movement');
   const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(weapon);
   if(shot.gun<1||shot.gun>gunCount)throw new RangeError('Gun number outside mount');
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;

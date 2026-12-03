@@ -1,3 +1,6 @@
+import {incomingBallisticShips} from './ballistic-ship-tier.mjs';
+import {ballisticProfile} from './ballistic-battle.mjs';
+import {independentGunCount} from './array-weapons.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -23,7 +26,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape)break;
+  if(s.carrierEscape||s.ballisticPending)break;
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
@@ -56,13 +59,15 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
     const any=hull.weaponMounts.some(m=>{
+     if(ballisticProfile(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
-     const ordinary=[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
+     const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
      if(ordinary)return true;
      if(!a||!w.modes.includes('Sustained')||!weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,mode:'Sustained'}).ready)return false;
      return enemies.some(enemy=>{try{return advancedFireReadiness({weapon:w,trial:trial(ship),mountId:m.id,turn:s.turn,order:{mode:'Sustained'},conditions:verifiedSustainedConditions({source:ship,target:enemy,mount:m,turn:s.turn})}).ready;}catch{return false;}});
     });
-    if(!any){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
+    const ballisticChoice=(s.ballisticSalvos??[]).some(a=>a.sourceId===ship.id&&!a.cancelled&&!a.resolved)||incomingBallisticShips(s,ships,ship.owner_id).some(a=>hull.weaponMounts.some(m=>hull.weapons.find(w=>w.id===m.weaponId)?.intercept<0));
+    if(!any&&!ballisticChoice){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}
   }else if(phase==='fire_resolution'&&!s.combatStarted){
@@ -75,7 +80,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
     const flyerIncoming=Object.values(s.flyerOrders??{}).flat().filter(o=>ships.some(x=>x.id===o.targetId&&x.owner_id===ship.owner_id));
     const fighterOrders=Object.values(s.fighterOrders??{}).flat();
     const fighterDefence=fighterOrders.filter(o=>o.role==='defensive').some(o=>{const flight=ships.find(x=>x.id===o.attackerId&&x.owner_id===ship.owner_id);if(!flight)return false;return incoming.some(shot=>{try{const source=ships.find(x=>x.id===shot.shipId),targets=shotTargets(shot,ships),h=hullProfile(source.public_state.libraryId),w=h.weapons.find(w=>w.id===h.weaponMounts.find(m=>m.id===shot.mountId).weaponId),attack={id:attackId(shot),source,target:targets[0],targets,interceptable:weaponTypeForRecord(w).interceptable===true},g=fighterDefensiveReserve(flight,s.turn,o.weaponId).groups[0];return !!resolveFighterDefensiveFire({flight,turn:s.turn,weaponId:o.weaponId,assignments:[{groupId:g.id,attackId:attack.id}],attacks:[attack]}).modifiers[attack.id];}catch{return false;}});});
-    if(!boundary&&!canIntercept&&!fighterDefence&&!flyerIncoming.length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
+    if(!boundary&&!canIntercept&&!fighterDefence&&!flyerIncoming.length&&!incomingBallisticShips(s,ships,ship.owner_id).length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
   }

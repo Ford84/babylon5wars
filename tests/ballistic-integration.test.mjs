@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {BALLISTIC_TORPEDO} from '../shared/ballistic-weapons.mjs';
+import {ballisticShipPreview} from '../shared/ballistic-ship-impact.mjs';
+const hull=hullProfile('centauri-vorchan-v3-2e-sf');
+const players=[{user_id:'p1'},{user_id:'p2'}];
+const sequence=(values,tail=1)=>{let i=0;return()=>values[i++]??tail;};
+const exec=(s,p,c,die=()=>1)=>executeBattle(s,p,c,die);
+test('integrated ballistic launch, reveal, reserve assignment, dice and early damage suppress a destroyed ship gun',()=>{
+ // Replace one existing mount in an isolated synthetic test fixture. The Demos
+ // is not registered and production hulls are not modified.
+ const oldMounts=hull.weaponMounts,oldWeapons=hull.weapons;
+ hull.weaponMounts=oldMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'ballistic-torpedo'}:m);
+ hull.weapons=oldWeapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
+ try{
+  const rows=[{id:'a',owner_id:'p1',label:'A',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'B',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+  let s=createBattle(rows,players,'standard',{combatFlow:'automatic'});
+  for(const p of ['p1','p2'])s=exec(s,p,{type:'power'});
+  s=exec(s,'p1',{type:'initiative'},()=>2);s=exec(s,'p2',{type:'initiative'},()=>7);
+  assert.equal(s.phase,'ballistic_launch');
+  assert.equal(battleView(s,'p1').ballisticOptions[0].stored,6);
+  s=exec(s,'p1',{type:'ballistic-launch',shipId:'a',orders:[{mountId:'plasma_forward',salvos:[{targetId:'b',count:1,mode:'normal'}]}]});
+  assert.equal(battleView(s,'p2').ballisticSalvos.length,0);
+  assert.equal(s.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,5);
+  assert.throws(()=>exec(s,'p1',{type:'ballistic-launch',shipId:'a',orders:[]}),/Wait/);
+  s=exec(s,'p2',{type:'ballistic-launch',shipId:'b',orders:[]});
+  assert.equal(s.phase,'ew_commit');assert.equal(battleView(s,'p2').ballisticMarkers.length,1);
+  s=exec(s,'p1',{type:'ew',offensive:{b:8}});s=exec(s,'p2',{type:'ew',defensive:0,offensive:{a:8}});
+  for(const p of s.moveOrder)s=exec(s,p,{type:'movement-done'});
+  assert.equal(s.phase,'fire_commit');
+  assert.throws(()=>exec(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',mountId:'plasma_forward',gun:1,role:'offensive',targetId:'b',order:1}]}}),/before movement/);
+  s=exec(s,'p1',{type:'fire',fire:{shots:[]}});
+  s=exec(s,'p2',{type:'fire',fire:{shots:[{shipId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',targetId:'a',order:1},{shipId:'b',mountId:'twin_nose_starboard',gun:1,role:'defensive'}]}});
+  assert.equal(s.phase,'fire_resolution');
+  const v=battleView(s,'p2').ballisticDefence[0];
+  assert.equal(v.count,1);assert.ok(v.allowedGuns.includes('b:twin_nose_starboard:1'));
+  const assignment={shipId:'b',mountId:'twin_nose_starboard',gun:1,attackId:v.id};
+  // Attack roll=1, damage 10+10, location 6 (twin array). No primary roll needed.
+  s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
+  assert.equal(s.ballisticPending.actorId,'p2');assert.equal(s.ballisticPending.choiceType,'system');
+  assert.throws(()=>exec(s,'p1',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'}),/Wait/);
+  s=exec(s,'p2',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'},()=>1);
+  assert.equal(s.ships[1].private_state.trial.condition.damage.tracks.twin_nose_port.marked,6);
+  assert.equal(s.turn,2);
+  assert.equal(s.ships[1].private_state.trial.weaponReadiness.twin_nose_starboard[1].lastFiredTurn,1);
+  assert.equal(s.journal.some(e=>e.type==='ballistic_damage_resolved'),true);
+  assert.equal(s.journal.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks).some(a=>a.mountId==='twin_nose_port'),false);
+ }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
+});

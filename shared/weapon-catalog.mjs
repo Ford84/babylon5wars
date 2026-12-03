@@ -5,7 +5,7 @@ import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 // Migrated from existing ship and fighter SCS records; no statistics changed.
 const weapon=(id,name,cls,count,bonus,perHex,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,turns,mode='Standard',intercept=null)=>({id,name,class:cls,damage:`${count}d10+${bonus}${perHex?' − Range':''}`,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,armingTurns:turns,intercept,modes:[mode],firingOptions:[{turns,shots:1,damageDice:{count,sides:10,bonus,perHex}}]});
-const shipRecords=[...[
+const shipRecords=[{id:'ballistic-torpedo',name:'Ballistic Torpedo',class:'Ballistic',modes:['Standard'],powerRequired:6,maximumRange:25,rangePenaltyPerHex:0,damage:'2d10',damageDice:{count:2,sides:10,bonus:0,perHex:0},fireControl:[4,3,0],intercept:null,rateOfFire:'1 per turn; stores 6',capacity:6,maximumLaunchRange:25,maximumTravelRange:25,firingOptions:[{shots:1,turns:1,damageDice:{count:2,sides:10,bonus:0,perHex:0}}]},...[
   {id:'plasma-accelerator',name:'Plasma Accelerator',class:'Plasma',modes:['Standard'],
    powerRequired:5,maximumRange:null,rangePenaltyPerHex:-1,damageRangePenaltyPerHex:-1,
    damage:'4d10+12 minus 1 per hex',damageDice:{count:4,sides:10,bonus:12,perHex:-1},
