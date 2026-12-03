@@ -18,7 +18,34 @@ async function fitSheet(label){
  await save(label);
 }
 try{
+
+ // Check actual glyph rendering, not merely the declared CSS font family.
+ const fontWarnings=[];
+ page.on('console',m=>{if(/font|OTS parsing/i.test(m.text()))fontWarnings.push(m.text());});
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ const title=page.locator('h1').first();
+ await title.waitFor({state:'visible'});
+ const fontReport=await title.evaluate(async el=>{
+   const info={computed:getComputedStyle(el).fontFamily,faces:[],loads:[]};
+   for(const file of ['babylon5.ttf','B5______.ttf']){
+     const res=await fetch('/fonts/'+file);
+     const data=await res.arrayBuffer();
+     const face=new FontFace('Diagnostic'+info.loads.length,data);
+     try{await face.load(); info.loads.push({file,http:res.status,bytes:data.byteLength,status:face.status});}
+     catch(e){info.loads.push({file,http:res.status,bytes:data.byteLength,status:face.status,error:String(e)});}
+   }
+   await document.fonts.ready;
+   info.faces=[...document.fonts].map(f=>({family:f.family,status:f.status}));
+   return info;
+ });
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+ const {root}=await cdp.send('DOM.getDocument');
+ const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'h1'});
+ const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+ console.log('HEADING FONT DIAGNOSTIC '+JSON.stringify({fontReport,fonts,fontWarnings}));
+ await save('00-heading-font');
+
  await page.locator('#model-race-choice').selectOption('minbari');
  assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-v3-2e-sf']);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
