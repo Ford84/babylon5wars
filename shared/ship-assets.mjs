@@ -8,7 +8,8 @@ const REVERSED_HULL_ASSETS=new Set([
  '/models/ships/minbari-white-star-textured.glb.gz',
  '/models/vorchan/centauri-vorchan-textured.glb.gz',
  '/models/ships/centauri-primus-painted.glb.gz',
- '/models/ships/centauri-covran-painted.glb.gz'
+ '/models/ships/centauri-covran-painted.glb.gz',
+ '/models/ships/centauri-orto-painted.glb.gz'
 ]);
 export function modelYawCorrection(model){return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
