@@ -1,6 +1,7 @@
 import {facingSVGDegrees,FACING_NAMES} from '../shared/ship-facing.mjs';
 import React, {useState} from 'react';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+import {mapEnvironment} from '../shared/map-environment.mjs';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
 
 export default function BattleSetupPanel({
@@ -58,8 +59,8 @@ export default function BattleSetupPanel({
   </section>;
 }
 
-export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[]}) {
-  const [editing,setEditing]=useState(0);
+export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[],environment}) {
+  const [editing,setEditing]=useState(0),theme=mapEnvironment(environment);
   const {columns,rows}=MAP_PRESETS[mapPreset]||MAP_PRESETS.standard;
   const size=7, dx=Math.sqrt(3)*size, dy=1.5*size, margin=12;
   const xy=(q,r)=>({x:margin+dx*(q+r/2),y:margin+dy*r});
@@ -76,8 +77,8 @@ export function StartingPositions({mapPreset, positions, onChange, disabled,labe
         <label>Facing<select value={p.facing} onChange={e=>setFacing(i,Number(e.target.value))}>{FACING_NAMES.map((v,n)=><option key={n} value={n}>{v}</option>)}</select></label>
       </fieldset>)}</div>
       <div className="starting-map-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="starting-map" role="img" aria-label={`Starting position map, ${columns} columns by ${rows} rows`}>
-        <rect width={width} height={height} rx="8" fill="#071328"/>
-        {Array.from({length:columns},(_,q)=>Array.from({length:rows},(_,r)=>{const p=xy(q,r);return <polygon key={`${q}-${r}`} onClick={()=>!disabled&&onChange(positions.map((item,j)=>j===editing?{...item,q,r}:item))} points={Array.from({length:6},(_,k)=>`${p.x+size*Math.cos((60*k-30)*Math.PI/180)},${p.y+size*Math.sin((60*k-30)*Math.PI/180)}`).join(' ')} fill="#0b1b30" stroke="#3d5978" strokeWidth=".7"/>}))}
+        <rect width={width} height={height} rx="8" fill={theme.fallback}/><image href={theme.background} width={width} height={height} preserveAspectRatio="xMidYMid slice" pointerEvents="none"/>
+        {Array.from({length:columns},(_,q)=>Array.from({length:rows},(_,r)=>{const p=xy(q,r);return <polygon key={`${q}-${r}`} onClick={()=>!disabled&&onChange(positions.map((item,j)=>j===editing?{...item,q,r}:item))} points={Array.from({length:6},(_,k)=>`${p.x+size*Math.cos((60*k-30)*Math.PI/180)},${p.y+size*Math.sin((60*k-30)*Math.PI/180)}`).join(' ')} fill="transparent" stroke={theme.grid} strokeOpacity=".72" strokeWidth=".7"/>}))}
         {positions.map((p,i)=>{const c=xy(p.q,p.r);return <g key={i} transform={`translate(${c.x} ${c.y})`}><circle r="6" fill={i?'#d8ad77':'#82d3ed'} stroke="white"/><path d="M0 -12 L4 -4 L0 -6 L-4 -4 Z" fill="#fff" transform={`rotate(${facingSVGDegrees(p.facing)})`}/><text y="17" textAnchor="middle" fill="white" fontSize="8">{labels[i]||('Ship '+(i+1))}</text></g>})}
       </svg></div>
     </div>

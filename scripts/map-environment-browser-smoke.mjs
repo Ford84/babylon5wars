@@ -1,0 +1,61 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('browser-screens',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const page=await browser.newPage({viewport:{width:852,height:700},deviceScaleFactor:1});
+page.setDefaultTimeout(30000);
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const base='http://localhost:5173';
+async function visible(locator){await locator.waitFor({state:'visible'});return locator;}
+async function api(path,method='GET',body){return page.evaluate(async({path,method,body})=>{const r=await fetch('/api'+path,{method,headers:{'content-type':'application/json',authorization:'Bearer '+sessionStorage.getItem('b5w_token')},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json()};},{path,method,body});}
+async function checkImage(selector,environment){
+ const path='/images/maps/'+environment+'.webp';
+ await page.waitForFunction(({selector,path})=>document.querySelector(selector)?.getAttribute('href')===path,{selector,path});
+ const dimensions=await page.evaluate(async path=>{const img=new Image();img.src=path;await img.decode();return [img.naturalWidth,img.naturalHeight];},path);
+ assert.deepEqual(dimensions,[1254,1254]);
+}
+try{
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.getByLabel('Player Name').fill('MapSmoke'+Date.now());
+ await page.getByLabel('Password').fill('Local-test-only-map-2026-Strong');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await visible(page.getByRole('heading',{name:'Battle Lobby'}));
+ for(const environment of ['normal-space','hyperspace']){
+  const title='Map Test '+environment;
+  await page.getByLabel('Battle Name').fill(title);
+  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
+  await page.getByRole('button',{name:'Create Solo Test'}).click();
+  const gameId=(await (await created).json()).id;
+  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
+  assert.equal(await fleet.getByLabel('Map Environment').inputValue(),'normal-space');
+  await checkImage('.starting-map image','normal-space');
+  await fleet.getByLabel('Map Environment').selectOption(environment);
+  await checkImage('.starting-map image',environment);
+  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
+  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
+  assert.equal((await saved).status(),201);
+  const staged=await api('/games/'+gameId);assert.equal(staged.data.game.map_environment,environment);
+  await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
+  await page.locator('.battle-lobby-open').filter({hasText:title}).click();
+  await visible(fleet);
+  assert.equal(await fleet.getByLabel('Map Environment').inputValue(),environment);
+  await checkImage('.starting-map image',environment);
+  await page.getByLabel('Battlefield View').selectOption('2d');
+  await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+  await visible(page.getByRole('heading',{name:'Tactical Battlefield'}));
+  await checkImage('svg.map image',environment);
+  const active=await api('/games/'+gameId);assert.equal(active.data.game.map_environment,environment);assert.equal(active.data.mapEnvironment,environment);
+  await page.locator('.battle .sectionhead select').selectOption('3d');
+  await visible(page.locator('.map3d-viewport canvas'));
+  assert.match(await page.locator('.map3d-viewport').evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp(environment+'\\.webp'));
+  await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
+  await page.locator('.battle .sectionhead select').selectOption('2d');
+  await checkImage('svg.map image',environment);
+  await page.locator('svg.map').screenshot({path:'browser-screens/map-'+environment+'-2d.png'});
+  await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
+  await visible(page.getByRole('heading',{name:'Battle Lobby'}));
+  console.log('PASS '+environment+' deployment, saved setup reopen, active battle state, 2D and 3D backgrounds');
+ }
+ assert.deepEqual(errors,[],'Browser JavaScript errors');
+}finally{await browser.close();}
