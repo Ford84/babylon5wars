@@ -12,8 +12,8 @@ export function stagedMove(state,action,limits){
  if(!integer(limits.availableThrust)||limits.availableThrust<0)throw new RangeError('Invalid thrust limit');
  if(action.type==='speed'){
   if(state.started||state.moved!==0)throw new RangeError('Speed change must precede movement and manoeuvres');
-  if(!integer(action.change)||!integer(limits.accelCost)||limits.accelCost<1)throw new RangeError('Invalid acceleration');
-  const spent=Math.abs(action.change)*limits.accelCost;
+  if(!integer(action.change)||!Number.isFinite(limits.accelCost)||limits.accelCost<=0)throw new RangeError('Invalid acceleration');
+  const spent=Math.ceil(Math.abs(action.change)*limits.accelCost);
   if(state.thrustSpent+spent>limits.availableThrust)throw new RangeError('Insufficient thrust');
   const speed=state.speed+action.change;
   return {...state,speed,remaining:Math.abs(speed),thrustSpent:state.thrustSpent+spent,started:true,version:state.version+1,history:[...state.history,{type:'speed',change:action.change,spent}]};

@@ -1,3 +1,4 @@
+import {crewQuality,crewJumpDelay,crewHangarRate} from './crew-rules.mjs';
 import {carrierLifeboats} from './civilian-systems.mjs';
 import {scopedDice} from './dice.mjs';
 import {tractorTargetLink,tractorCaptureOptions,boardTractorCraft,tractorSourceLink} from './battle-tractors.mjs';
@@ -57,7 +58,9 @@ export function hangarOptions(s,ship){
  if(e.powerOff||t.jump?.maintaining||t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push('Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
- const rate=Math.max(0,(hullProfile(t.libraryId)?.hangarRate??2)-t.condition.effects.hangarCollapse);
+ const hull=hullProfile(t.libraryId),baseRate=Math.max(0,(hull?.hangarRate??2)-t.condition.effects.hangarCollapse),quality=crewQuality(hull);
+ const complement=(hull?.hangar?.fighters??0)+(hull?.hangar?.shuttles??0)+(hull?.hangar?.assaultShuttles??0)+(hull?.hangar?.lifeboats??0);
+ const rate=quality==='standard'?baseRate:crewHangarRate(baseRate,complement,quality);
  if(!rate)reasons.push('Launch / Recovery Rate Reduced To Zero');
  const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
  const recover=activeShuttles(s).filter(x=>!tractorTargetLink(s,x.id)&&x.owner_id===ship.owner_id&&(!isCombatFlyer(x)||x.carrierId===ship.id&&x.craftType===carrierArmedShuttleProfile(hullProfile(t.libraryId)).id)&&(!hullProfile(t.libraryId)?.combatFlyers||isCombatFlyer(x))&&x.q===ship.q&&x.r===ship.r&&heading(x)===heading({...ship,motionFacing:m.motionFacing})&&Math.abs(x.speed)>=Math.abs(ship.speed)&&Math.abs(x.speed)<=Math.abs(ship.speed)+(x.stats?.thrust??SHUTTLE.thrust));
@@ -118,7 +121,7 @@ export function enterJump(s,unit,id){
  const own=s.jumpPoints.find(p=>p.shipId===unit.id&&p.status!=='closed');if(own)own.forcedClose=true;
  log(s,'unit_entered_jump_point',{shipId:unit.id,pointId:p.id,destinationEnvironment:unit.escapedTo});
 }
-export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId),t=ship.private_state.trial;const readyTurn=s.turn+hullProfile(t.libraryId).jumpDelay;t.jump.readyTurn=readyTurn;t.jump.maintaining=false;log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn});}
+export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId),t=ship.private_state.trial;const hull=hullProfile(t.libraryId);const readyTurn=s.turn+crewJumpDelay(hull.jumpDelay,crewQuality(hull));t.jump.readyTurn=readyTurn;t.jump.maintaining=false;log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn});}
 export function vortexClosure(s,ship,maintain){
  if(typeof maintain!=='boolean')fail('Choose whether to maintain the jump point');
  const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('No active jump point');

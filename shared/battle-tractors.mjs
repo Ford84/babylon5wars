@@ -1,3 +1,4 @@
+import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
 import {normaliseHaltedPivot} from './orientation-stage.mjs';
 // Stage 11G: authoritative Link/Unlink, power, movement and boarding.
 // Rule sources: Rules Compendium Tractor Beam, Kitchen Sink 8.8.1/App A.
@@ -149,7 +150,7 @@ export function combinedTowingHull(source,target){
  return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,pivotCost:source.pivotCost===null||target.pivotCost===null?null:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
 }
 export function movementHull(trial){
- const a=hullProfile(trial.libraryId),b=hullProfile(trial.tractorTowTargetLibraryId);
+ const a=enhancementMovementHull(hullProfile(trial.libraryId),trial),b=hullProfile(trial.tractorTowTargetLibraryId);
  return b?combinedTowingHull(a,b):a;
 }
 // Copy inertial movement after each validated source primitive. The target

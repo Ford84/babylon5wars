@@ -1,3 +1,4 @@
+import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
 import {speedThrusterSection,advancedTurnPlan} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
@@ -32,12 +33,12 @@ export function movementOptions(ship,turn,mapPreset='standard'){
  if(!state.started)for(const change of Array.from({length:10},(_,i)=>[i+1,-i-1]).flat()){
   let ids=change>0?aft:forward;
   if(hull.graviticDrive)ids=all[speedThrusterSection(state,change,{graviticDrive:true})];
-  add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.abs(change)*hull.accelerationCost,[ids]);
+  add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.ceil(Math.abs(change)*hull.accelerationCost),[ids]);
  }
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
   add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5)*(hull.tractorTowing?2:1),[[side(d)]]);
-  const delay=vorchanTurnDelayAtSpeed(speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),cost=turnCostAtSpeed(speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2));
+  const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),speed,hull),cost=turnCostAtSpeed(speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2));
   for(const steps of (hull.agile?[1,2,3]:[1]))for(let shorter=0;shorter<=Math.max(0,delay-1);shorter++)for(const retainPivot of hull.graviticDrive&&state.pivotActive?[false,true]:[false]){
    const action={type:'turn',direction:d,shortenBy:shorter,...(hull.agile?{steps}:{}),...(retainPivot?{retainPivot:true}:{})};
    let price=cost*(hull.agile&&state.pivotActive?1:steps)+shorter;

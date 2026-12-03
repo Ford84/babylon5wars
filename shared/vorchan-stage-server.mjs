@@ -1,3 +1,4 @@
+import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
 import {currentThrusterRating} from './hyperspace-currents.mjs';
 import {applyAdvancedTurn,applyAgileOrientation} from './advanced-movement.mjs';
@@ -47,7 +48,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }
  if(action.type==='turn'||action.type==='extended-start'){
   const speed=Math.abs(old.speed);
-  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));
+  const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),old.speed,hull);
   if(action.shortenBy!==undefined&&(!Number.isInteger(action.shortenBy)||action.shortenBy<0||action.shortenBy>Math.max(0,delay-1)))throw new RangeError('Invalid turn shortening');
   if(action.type==='turn')moveAction={type:'turn',direction:action.direction,cost:turnCostAtSpeed(old.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2))*(hull.agile&&old.pivotActive?1:action.steps||1),delay,shortenBy:action.shortenBy??0};
  }
@@ -85,7 +86,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }else if(action.type==='extended-complete'){
   const ext=old.extendedTurn;
   if(!ext||ext.startedTurn!==turn-1||old.moved!==0||old.thrustSpent!==0)throw new RangeError('Extended turn must complete at start of following movement turn');
-  const delay=vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));
+  const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(old.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),old.speed,hull);
   const shortenBy=action.shortenBy??0;
   if(!Number.isInteger(shortenBy)||shortenBy<0||shortenBy>Math.max(0,delay-1))throw new RangeError('Invalid extended turn shortening');
   const cost=ext.totalCost-ext.initialThrust+shortenBy;
@@ -118,7 +119,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }
  if(action.type==='turn')next={...next,turnDelayOriginal:next.turnDelayRemaining,hexesSinceTurn:0};
  if((action.type==='advance'||action.type==='slide')&&old.turnDelayRemaining>0)next={...next,turnDelayOriginal:old.turnDelayOriginal,hexesSinceTurn:(old.hexesSinceTurn??0)+(action.type==='slide'?1:action.hexes)};
- if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
+ if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),next.speed,hull);next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
  const newPath=next.history.at(-1)?.path||[];
  for(const point of newPath){
   if(!allowExit&&(point.q<0||point.q>=mapBounds.columns||point.r<0||point.r>=mapBounds.rows))throw new RangeError('Outside trial map bounds');

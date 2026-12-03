@@ -1,3 +1,4 @@
+import {crewFor,crewTurnDelay} from './crew-rules.mjs';
 import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition,movementHull} from './battle-tractors.mjs';
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
 import {projectTrial,rollDie} from './ship-condition.mjs';
@@ -24,7 +25,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(current)t.hyperspaceCurrent=current;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
   if(current){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,current));state.remaining=Math.abs(state.speed);
-   if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3));state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
+   if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=crewTurnDelay(vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),state.speed,hull);state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
   }
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
@@ -32,8 +33,8 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(e.engineShort==='runaway'&&!e.powerOff){
    if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
    if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);
-   const hull=hullProfile(t.libraryId)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
-   const thrust=Math.max(0,(engine?.iconValue??10)-t.condition.effects.engineLoss),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
+   const hull=movementHull(t)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
+   const thrust=Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-t.condition.effects.engineLoss),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
    if(main.length){
     if(state.extendedTurn||!hull.graviticDrive&&(state.pivotActive||state.pivotInProgress)){const d=t.condition.damage.tracks.primary_structure;d.marked=Math.min(hullSystems(t.libraryId).find(system=>system.id==='primary_structure').boxes,d.marked+thrust);}
     else{ship.speed+=Math.floor(thrust/hull.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);}
