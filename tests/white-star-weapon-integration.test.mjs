@@ -35,7 +35,7 @@ test('isolated registered White Star resolves pulse, normal laser and three-turn
   // nonweapon systems (only source-reviewed fixed power is released).
   const power=prepareShipPower({hull,trial:{...t,powerAllocation:null},turn:1,deactivated:['jammer']});
   Object.assign(t,{powerAllocation:power.allocation,advancedSystems:power.advancedSystems});
-  const setEW=turn=>{t.ewAllocation={turn,offensive:{v:4},defensive:0};enemy.private_state.trial.ewAllocation={turn,offensive:{},defensive:0};};
+  const setEW=turn=>{t.ewAllocation={turn,offensive:turn===3||turn===5?{}:{v:4},defensive:0};enemy.private_state.trial.ewAllocation={turn,offensive:{},defensive:turn===3||turn===5?6:0};};
   const shoot=(turn,mountId,mode,extra={},roll=1)=>{
    setEW(turn);
    const shot={shipId:'ws',mountId,gun:1,role:'offensive',targetId:'v',order:1,mode,...extra};
