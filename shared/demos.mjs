@@ -3323,10 +3323,11 @@ const record={
   },
   "scsImage": "/images/demos-v3-schematic.svg",
   "mapToken": "demos",
-  "selectable": false,
-  "automaticCombatReady": false,
+  "selectable": true,
+  "automaticCombatReady": true,
   "supportedScenarios": [
     "vorchan-clear-space-duel"
   ]
 };
-export const DEMOS=Object.freeze({...record,weapons:[shipWeapon('plasma-accelerator',1),shipWeapon('heavy-array',2),shipWeapon('ballistic-torpedo',1)]});
+// Test-branch activation only; production promotion requires completed regression and a reviewed merge.
+export const DEMOS=Object.freeze({...record,verification:{sourceReviewed:true,manualTestCandidate:true,productionApproved:false},weapons:[shipWeapon('plasma-accelerator',1),shipWeapon('heavy-array',2),shipWeapon('ballistic-torpedo',1)]});
