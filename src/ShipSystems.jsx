@@ -5,7 +5,7 @@ import {isCombatFlyer,shuttleBoxes} from '../shared/flyer-shuttle.mjs';
 import {hullAssets} from '../shared/ship-assets.mjs';
 import React from 'react';
 import ScsArtwork from './ScsArtwork.jsx';
-import {scsDamageMarkers,scsSystems} from '../shared/scs-markers.mjs';
+import {scsDamageMarkers,scsSystems,carrierSmallCraftMarkers} from '../shared/scs-markers.mjs';
 import {hullSystems,hullProfile,VORCHAR_ID} from '../shared/vorchar.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
 import {currentNegativeEffects} from './ship-negative-effects.mjs';
@@ -17,12 +17,13 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const links=tractorLinks.filter(l=>l.sourceId===ship.id||l.targetId===ship.id);
  return <div className="scs-diagram-overlay" role="dialog" aria-modal="true" aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{ship.label} — Ship Systems</h2><button onClick={onClose}>Close</button></div>
-   <p>{preview?'Original Version 3 Vector SCS · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
+   <p>{preview?'Ship Control Sheet · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id,libraryId)} · Current Armour {Math.max(0,(scsSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={ship.label+" Control Sheet"}>
     <ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/>
     {scsDamageMarkers(damage,libraryId).map(box=>{const [x,y,right,bottom]=box.rect;return <g key={box.id}><title>{labelSystem(box.systemId,libraryId)}: Destroyed Box</title><rect x={x} y={y} width={right-x} height={bottom-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${right-.6},${bottom-.6} M${right-.6},${y+.6} L${x+.6},${bottom-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
     {libraryId===WHITE_STAR_SCS.id&&flyerTrackMarkers(flyers).map(b=>{const [x,y,r,d]=b.rect;return <g key={b.id}><title>Combat Flyer {b.slot}: {b.purchased?b.status:'Not Purchased'}{b.marked?' · Destroyed Box':''}</title>{!b.purchased?<rect x={x} y={y} width={r-x} height={d-y} fill="#718096" opacity=".38"/>:b.marked?<><rect x={x} y={y} width={r-x} height={d-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${r-.6},${d-.6} M${r-.6},${y+.6} L${x+.6},${d-.6}`} stroke="#ab0724" strokeWidth="1.3"/></>:null}</g>;})}
+    {carrierSmallCraftMarkers(hullProfile(libraryId),ship.id,shuttles).map(b=>{const [x,y,r,d]=b.rect;return <g key={b.id}><title>{b.id} · {b.status}</title>{!b.purchased?<rect x={x} y={y} width={r-x} height={d-y} fill="#718096" opacity=".38"/>:b.marked?<><rect x={x} y={y} width={r-x} height={d-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${r-.6},${d-.6} M${r-.6},${y+.6} L${x+.6},${d-.6}`} stroke="#ab0724" strokeWidth="1.3"/></>:null}</g>;})}
     {lifeboatTrackMarkers(hullProfile(libraryId),ship.id,shuttles).map(b=>{const [x,y,r,d]=b.rect;return <g key={b.id}><title>Lifeboat {b.slot}: Destroyed Box</title><rect x={x} y={y} width={r-x} height={d-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${r-.6},${d-.6} M${r-.6},${y+.6} L${x+.6},${d-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
    </svg>
    {hullProfile(libraryId)?.assaultShuttleComplement&&<details open><summary>Larisi Assault Shuttles ({flyers.length}/{hullProfile(libraryId).hangar.assaultShuttles} Purchased)</summary>{flyers.map(x=><div key={x.id}><p>{x.label} · {x.status} · Damage {x.public_state?.damage?.shuttleDamage??x.damage??0}/{shuttleBoxes(x)}</p><CraftTrack craft={x}/>{own&&<p>Light Particle Gun · {x.weaponHistory?.[1]===turn?'Fired':'Not Fired'}</p>}</div>)}</details>}
