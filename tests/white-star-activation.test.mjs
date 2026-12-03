@@ -7,7 +7,7 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 import {hullModel,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {WHITE_STAR_SCS,flyerTrackMarkers} from '../shared/white-star-scs-view.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
-import {newCondition} from '../shared/ship-condition.mjs';
+import {newCondition,labelSystem} from '../shared/ship-condition.mjs';
 import {carrierFlyers} from '../shared/flyer-shuttle.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {assetManifest} from '../scripts/audit-assets.mjs';
@@ -29,6 +29,8 @@ test('registered White Star matches immutable original source and exact vector t
  assert.equal(markers.length,32);assert.equal(markers.filter(m=>m.marked).length,7);assert.equal(markers.filter(m=>!m.purchased).length,16);
  assert.equal(SHOWCASE_MODELS.filter(x=>x.id===id).length,1);
  assert.equal(hullModel(id).url,source.modelUrl);
+ assert.equal(labelSystem('laser_1',id),'Improved Neutron Laser · Mount 1');
+ assert.equal(labelSystem('pulsar_2',id),'Molecular Pulsar · Mount 2');
  for(const url of [h.scsImage,h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),h.modelUrl])assert.ok(assetManifest().some(x=>x.url===url&&x.required));
 });
 test('Worker public catalogue and ship detail expose the same registered White Star',async()=>{

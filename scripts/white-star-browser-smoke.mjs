@@ -39,12 +39,12 @@ try{
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
- await fleet.getByLabel('Race',{exact:true}).selectOption('minbari');
- assert.equal(await fleet.getByLabel('Ship List').inputValue(),'minbari-white-star-v3-2e-sf');
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
+ assert.equal(await fleet.getByLabel('Fleet Ship List',{exact:true}).inputValue(),'minbari-white-star-v3-2e-sf');
  const own=fleet.locator('.fleet-columns > fieldset').first();
  await own.getByRole('button',{name:'Add Ship To This Fleet'}).click();
  await own.getByRole('button',{name:'Remove Ship 1',exact:true}).click();
- await own.getByLabel(/Combat Flyers.*70 Points Each/).selectOption('2');
+ await own.getByLabel('Combat Flyer Count',{exact:true}).selectOption('2');
  assert.match(await own.innerText(),/890 Points/);
  await save('05-fleet-purchase');
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
@@ -60,9 +60,10 @@ try{
  await dialog.getByText('Combat Flyers (2/2 Purchased)',{exact:true}).waitFor();
  await dialog.getByText('Advanced Defensive Systems',{exact:true}).waitFor();
  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('checkbox',{name:/Double Arm Improved Neutron Laser/i}).waitFor();
  await page.getByRole('checkbox',{name:/jammer.*7 power/i}).check();
  await page.getByRole('button',{name:'Commit Power'}).click();
- await page.getByRole('button',{name:/initiative/i}).first().waitFor();
+ await page.getByRole('button',{name:'Roll Initiative',exact:true}).waitFor();
  assert.deepEqual(errors,[],'Browser JavaScript errors');
  console.log('PASS create local test account, solo fleet, Minbari race, two Flyers / 890 points, persisted fleet, battle start, live SCS and legal power commitment');
 }catch(e){await save('failure').catch(()=>{});throw e;}finally{await browser.close();}
