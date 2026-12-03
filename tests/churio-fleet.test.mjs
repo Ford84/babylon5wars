@@ -27,3 +27,45 @@ test('13 fixed Sentri are billed individually and instantiated as 6+6+1',()=>{co
 test('preset replaces just chosen side, deploys five ships, retains opponent, rejects duplicate unique hull',()=>{assert.ok(fleetPresetAvailable('house-churio'));const entries=applyFleetPreset([opponent,{...opponent,ownerId:'a'}],members,'a','standard','free','house-churio');assert.equal(entries.length,6);assert.deepEqual(entries[0],opponent);assert.equal(entries.filter(x=>x.catalogId==='centauri-demos-v3-2e-sf').length,2);assert.equal(entries.filter(x=>x.catalogId==='centauri-maximus-v2-2e-sf').length,1);assert.equal(validateFleet(entries,members,'standard').length,6);assert.equal(fleetTotals(entries,members)[0].points,4392);assert.throws(()=>applyFleetPreset(entries,members,'b','standard','free','house-churio'),/unique/);assert.throws(()=>validateFleet([...entries,{...entries[1],ownerId:'b'}],members,'standard'),/unique/i);});
 test('preset starts actual battle with three Sentri flights and five ships on selected side',()=>{const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));const b=initialiseBattle(rows,members,'standard',{operations:true});assert.equal(b.ships.filter(x=>x.owner_id==='a').length,5);assert.deepEqual(b.fighterFlights.map(f=>f.fighters.length),[6,6,1]);const flagship=b.ships.find(x=>x.public_state.libraryId===VARLA_PRIDO.id);assert.equal(flagship.public_state.combatPoints,1891);});
 test('Vorchar display label contains no Shared Hull',()=>{assert.equal(SHOWCASE_MODELS.find(x=>x.id==='vorchar').label,'Vorchar Warscout');});
+
+import {effectiveCondition} from '../shared/ship-condition.mjs';
+import {executeBattle} from '../shared/automated-battle.mjs';
+import {rollVorchanDamage,initialVorchanDamage,applyVorchanStandardVolley,damageSystemCandidates} from '../shared/vorchan-damage.mjs';
+import {interceptModifiers} from '../shared/weapon-interception.mjs';
+import {hangarOptions,applyHangar,jumpAvailability,openJumpPoint,closePoint} from '../shared/vorchan-operations.mjs';
+import {jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
+function churioBattle(){
+ const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');
+ const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:5,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));
+ return initialiseBattle(rows,members,'standard',{operations:true});
+}
+const find=(b,h)=>b.ships.find(s=>s.public_state.libraryId===h.id);
+test('Churio ships buy enhanced thrust in authoritative power phase and roll enhanced initiative',()=>{
+ let b=churioBattle();
+ for(const s of b.ships){const elite=[VARLA_PRIDO.id,CHURIO_MOGRATH.id].includes(s.public_state.libraryId);b=executeBattle(b,s.owner_id,{type:'power',shipId:s.id,purchasedThrust:elite?1:0},()=>10);}
+ assert.equal(b.phase,'initiative');
+ for(const [h,bonus] of [[VARLA_PRIDO,4],[CHURIO_MOGRATH,13]]){let s=find(b,h),t=s.private_state.trial,e=effectiveCondition(t,1);assert.equal(e.freeThrust,11);assert.equal(e.sensorStrength,h.sensorStrength+1);assert.equal(t.powerAllocation.purchasedThrust,1);assert.equal(t.powerAllocation.unusedPower,0);b=executeBattle(b,s.owner_id,{type:'initiative',unitId:s.id},()=>10);assert.equal(find(b,h).private_state.trial.initiative.printedBonus,bonus);}
+});
+test('new mounts resolve damage and receive damage through revised hit tables',()=>{
+ assert.equal(rollVorchanDamage({libraryId:VARLA_PRIDO.id,mountId:'twin_13',dice:[5],range:1}).damage,10);
+ assert.equal(rollVorchanDamage({libraryId:VARLA_PRIDO.id,mountId:'heavy_15',dice:[9,10],range:1}).damage,26);
+ assert.deepEqual(damageSystemCandidates('heavy_array','aft',VARLA_PRIDO.id),['heavy_15']);
+ assert.deepEqual(damageSystemCandidates('guardian_array','primary',CHURIO_MOGRATH.id).sort(),['guardian','guardian_7','guardian_8'].sort());
+ const hit=applyVorchanStandardVolley({state:initialVorchanDamage(VARLA_PRIDO.id),damage:5,incoming:'aft',locationRoll:13});
+ assert.equal(hit.state.tracks.heavy_15.marked,2);
+});
+test('all three Guardian upgrades apply through actual defensive fire resolver',()=>{
+ const b=churioBattle(),source=find(b,PRIMUS),defender=find(b,CHURIO_MOGRATH);
+ const mount=hullProfile(source.public_state.libraryId).weaponMounts.find(m=>m.weaponId==='twin-array').id;
+ const attack={shipId:source.id,mountId:mount,gun:1,targetId:defender.id,role:'offensive'};
+ const reserves=['guardian','guardian_7','guardian_8'].map(mountId=>({shipId:defender.id,mountId,gun:1,role:'defensive'})),attackId=[source.id,mount,1].join(':');
+ const result=interceptModifiers({ships:b.ships,declarations:[{playerId:source.owner_id,fire:{shots:[attack]}},{playerId:defender.owner_id,fire:{shots:reserves}}],defences:[{playerId:defender.owner_id,defence:{assignments:reserves.map(r=>({...r,attackId}))}}]});
+ assert.equal(result[attackId].total,-9);assert.deepEqual(result[attackId].contributions.map(c=>c.base),[-4,-4,-4]);
+});
+test('Elite hangar launches twelve Sentri then the single fighter and Mograth jump recharges',()=>{
+ const b=churioBattle(),flag=find(b,VARLA_PRIDO),escort=find(b,CHURIO_MOGRATH),flights=b.fighterFlights;
+ assert.equal(hangarOptions(b,flag).rate,12);assert.throws(()=>applyHangar(b,flag,{launchFighters:flights.map(f=>f.id)}),/rate exceeded/);
+ applyHangar(b,flag,{launchFighters:flights.slice(0,2).map(f=>f.id)});b.turn++;
+ applyHangar(b,flag,{launchFighters:[flights[2].id]});assert.ok(flights.every(f=>f.status==='deployed'));
+ assert.ok(jumpAvailability(b,escort).ready);openJumpPoint(b,escort,{q:escort.q,r:escort.r,facing:escort.facing},()=>100);closePoint(b,b.jumpPoints[0]);assert.equal(escort.private_state.trial.jump.readyTurn,b.turn+16);assert.equal(jumpRechargeAfterShutdown(CHURIO_MOGRATH,b.turn),b.turn+160);
+});

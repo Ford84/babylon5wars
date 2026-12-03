@@ -1,3 +1,4 @@
+import {crewQuality,crewJumpDelay} from './crew-rules.mjs';
 // Rules Compendium, Jump Delay Times; Kitchen Sink 10.3.5.
 // No voluntary shutdown in the current scenarios unless >50% damaged.
 export function jumpDeactivationStatus(hull,trial){
@@ -8,4 +9,4 @@ export function jumpDeactivationStatus(hull,trial){
  if(trial.jump?.maintaining)return {allowed:false,reason:'Maintaining A Jump Point'};
  return damage>engine.boxes/2?{allowed:true,reason:null}:{allowed:false,reason:'Only Permitted When More Than 50% Damaged'};
 }
-export const jumpRechargeAfterShutdown=(hull,turn)=>turn+10*hull.jumpDelay;
+export const jumpRechargeAfterShutdown=(hull,turn)=>turn+10*crewJumpDelay(hull.jumpDelay,crewQuality(hull));
