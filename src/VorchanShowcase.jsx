@@ -1,3 +1,5 @@
+import ShipSystems from './ShipSystems.jsx';
+import {WHITE_STAR_SCS} from '../shared/white-star-scs-view.mjs';
 import {SHOWCASE_MODELS,MODEL_DEFAULTS} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -134,7 +136,7 @@ export {VORCHAN_MODELS};
 export default function VorchanShowcase({selectedModelId, onSelectedModelChange, showSelector = true} = {}) {
   const [localSelected, setLocalSelected] = useState(SHOWCASE_MODELS.some(m=>m.id===selectedModelId)?selectedModelId:VORCHAN_MODELS[0].id);
   const [race,setRace]=useState(()=>shipRaceId(SHOWCASE_MODELS.find(m=>m.id===selectedModelId))||'centauri');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false),[scsOpen,setScsOpen]=useState(false);
   const raceModels=shipsForRace(SHOWCASE_MODELS,race);
   const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
   // Browsing presentation models must not change the battle's shared STL choice.
@@ -159,6 +161,8 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
           {open ? 'Close 3D viewer' : `Preview ${model.label}`}
         </button>
       </div>
+      {model.id===WHITE_STAR_SCS.id&&<button className="secondary" onClick={()=>setScsOpen(true)}>Preview Original White Star SCS</button>}
+      {scsOpen&&model.id===WHITE_STAR_SCS.id&&<ShipSystems ship={{label:WHITE_STAR_SCS.name,public_state:{libraryId:WHITE_STAR_SCS.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
       {open && <ModelViewport key={model.id} model={model} />}
       <p className="model-credit">
         Vorchan model by Tyrel Lohr. Tactical tokens are labelled where dedicated models are unavailable. <a href="https://cults3d.com/en/3d-model/game/centauri-vorchan-attack-cruiser" target="_blank" rel="noopener noreferrer">View the original model listing</a>.

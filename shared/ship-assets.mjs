@@ -1,3 +1,4 @@
+import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 export const SMALL_CRAFT_ASSETS=Object.freeze({
@@ -8,7 +9,7 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
 });
 export function hullAssets(id){
  const hull=hullProfile(id);
- if(!hull)return null;
+ if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
  return {scsImage:hull.scsImage||(hull.name==='Vorchar Warscout'?'/images/vorchar-v2-schematic.svg':'/images/vorchan-v3-schematic.svg'),modelUrl:hull.modelUrl||null,mapToken:hull.mapToken||null};
 }
 export const SCS_FONT_ROLES=Object.freeze({title:'Badloc ICG',armour:'Engravers Gothic BT',component:'Engravers Gothic BT',section:'Omni Black',weaponNumber:'Omni Black',body:'City Medium',italic:'City Medium Italic',movement:'OCR-A BT'});

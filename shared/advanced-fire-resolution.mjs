@@ -32,7 +32,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const category=weapon.class.toLowerCase();
- return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns,volleyRoll,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
+ return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};
