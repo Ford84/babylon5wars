@@ -1,0 +1,40 @@
+{
+  "sourceFile": "Centauri-Maximus-RC2-textured.glb",
+  "sourceSha256": "6a8eec1d3b244bac59745fde3ec5b2931ff0de677851f081711ec7f1092bcb3e",
+  "binaryChunkSha256": "b33a571a69634b75a98f2c969bd3e978d3bc571b2611ff6d645b47496da9664e",
+  "preparedFile": "centauri-maximus-painted.glb.gz",
+  "gzipSha256": "b31d52632517d9f093032a2217bbd405370afd6502aa2fdbdbe61cb4ee8ea140",
+  "gzipBytes": 3707283,
+  "canonicalNose": "-Z",
+  "rotationYDegrees": 180,
+  "uniformScale": 14.000000834465077,
+  "vertexEntries": 53499,
+  "triangles": 75648,
+  "materials": 5,
+  "embeddedTextures": [
+    {
+      "size": [
+        1536,
+        1536
+      ],
+      "sha256": "2389b590d0dddf0b8279231e550a6db87d8812c727e34f032fa1be2a2bf2240d"
+    }
+  ],
+  "modelUrl": "/models/ships/centauri-maximus-painted.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {
+    "mapSize": 14,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewSize": 28,
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "status": "Validated locally; completed assets in user download bundle; runtime registration and asset upload pending."
+}

@@ -1,0 +1,57 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('browser-screens',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
+page.setDefaultTimeout(30000);
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const id='centauri-maximus-v2-2e-sf';
+try{
+ await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ await page.locator('#model-race-choice').selectOption('centauri');
+ await page.locator('#vorchan-model-choice').selectOption(id);
+ await page.getByRole('button',{name:/^Preview Maximus/}).click();
+ await page.getByText(/Maximus.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});
+ await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
+ await page.screenshot({path:'browser-screens/maximus-model.png'});
+ await page.getByRole('button',{name:'Close 3D viewer'}).click();
+ await page.getByLabel('Player Name').fill('MaximusSmoke'+Date.now());
+ await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
+ await page.getByRole('button',{name:'Create Solo Test'}).click();
+ const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption(id);
+ const own=fleet.locator('.fleet-columns > fieldset').first();
+ await own.getByRole('button',{name:'Add Ship To This Fleet'}).click();
+ await own.getByRole('button',{name:'Remove Ship 1',exact:true}).click();
+ assert.match(await own.innerText(),/475 Points/);
+ const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
+ await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
+ assert.equal((await saved).status(),201);
+ await page.getByLabel('Battlefield View').selectOption('2d');
+ await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+ await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
+ await page.locator('.ship-status-grid button').filter({hasText:/Maximus/}).first().click();
+ const sheet=page.getByRole('dialog').locator('svg.live-scs-page');
+ await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ assert.equal(await sheet.locator('g.scs-font-artwork text').count(),134);
+ assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:844});
+  const b=await sheet.boundingBox(),d=await page.getByRole('dialog').boundingBox();
+  assert.ok(b.width>0&&b.height>0&&b.x>=d.x-2&&b.x+b.width<=d.x+d.width+2);
+  await page.screenshot({path:'browser-screens/maximus-scs-'+width+'.png'});
+ }
+ await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByLabel('Guardian Array · Mount 5 Mode').selectOption('offensive');
+ await page.getByLabel('Guardian Array · Mount 6 Mode').selectOption('defensive');
+ await page.getByLabel('Guardian Array · Mount 7 Mode').selectOption('defensive');
+ await page.getByRole('button',{name:'Commit Power'}).click();
+ await page.getByRole('button',{name:'Roll Initiative',exact:true}).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS Maximus model, 475 point fleet, real editable SCS and three Guardian selectors');
+}finally{await browser.close();}

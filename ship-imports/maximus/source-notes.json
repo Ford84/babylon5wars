@@ -1,0 +1,23 @@
+{
+  "specialNotes": [
+    "Agile Ship"
+  ],
+  "printedForwardStructureLabel": "Structure",
+  "interpretation": "Route forward 12\u201317 to existing primary structure; no separate structure track exists; requires engine acceptance review.",
+  "guardianArray": {
+    "powerRequired": 2,
+    "damage": "1d10+5",
+    "fireControl": [
+      null,
+      null,
+      8
+    ],
+    "rangePenaltyPerHex": -3,
+    "intercept": -3,
+    "rateOfFire": "1 per turn",
+    "modeChangeTurns": 1,
+    "energyWeb": false
+  },
+  "activation": "Stage 4 local static and editable SCS generated and browser harness tested; textured model and final runtime import remain pending.",
+  "movement": "Agile, conventional drive; single-cost roll/pivot represented as [2,0]; port/starboard physical thruster sections; primary is the sole structure."
+}

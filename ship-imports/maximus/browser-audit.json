@@ -1,0 +1,16 @@
+{
+  "liveArtworkMounted": true,
+  "editableTextElements": 134,
+  "fonts": [
+    "City",
+    "Engravers Gothic BT",
+    "Badloc ICG",
+    "Omni Black",
+    "OCR-A BT"
+  ],
+  "fullOverlayMarks": 189,
+  "independentGuardianMarkers": true,
+  "emptyDamageMarkers": 0,
+  "allMarkerGeometryPassed": true,
+  "staticFallbackMounted": true
+}

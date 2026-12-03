@@ -7,7 +7,7 @@ import {IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
 import {shipWeapon,WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
 import {validateAssetBytes} from './audit-assets.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export function prepareShip(input,existing=HULL_PROFILES){
+export function prepareShipData(input,existing=HULL_PROFILES){
  const ship=structuredClone(input);
  if(!ship||typeof ship!=='object'||!/^[-a-z0-9]+$/.test(ship.id||''))throw Error('Invalid ship ID');
  if(existing.some(h=>h.id===ship.id))throw Error('Duplicate ship ID: '+ship.id);
@@ -22,10 +22,14 @@ export function prepareShip(input,existing=HULL_PROFILES){
  if(!audit.valid||audit.warnings.length)throw Error(JSON.stringify(audit));
  for(const s of ship.scs.systems)for(const b of s.damageBoxes)if(b.rect[0]<0||b.rect[1]<0||b.rect[2]>612||b.rect[3]>792)throw Error('Damage rectangle outside SCS: '+s.id);
  if(!/^\/images\/[a-z0-9-]+-v\d+-schematic\.svg$/.test(ship.scsImage||''))throw Error('Invalid schematic path');
+ return {...ship,verification:{...audit,sourceReviewed:false,readyForCombat:false}};
+}
+export function prepareShip(input,existing=HULL_PROFILES){
+ const ship=prepareShipData(input,existing);
  if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
  for(const k of ['mapSize','previewSize'])if(!Number.isFinite(ship.modelConfig?.[k])||ship.modelConfig[k]<=0)throw Error('Invalid '+k);
  for(const k of ['mapRotation','previewRotation'])if(!Array.isArray(ship.modelConfig?.[k])||ship.modelConfig[k].length!==3||!ship.modelConfig[k].every(Number.isFinite))throw Error('Invalid '+k);
- return {...ship,verification:{...audit,sourceReviewed:false,readyForCombat:false}};
+ return ship;
 }
 export async function importShip(directory,{apply=false}={}){
  const ship=prepareShip(JSON.parse(await readFile(resolve(directory,'ship.json'),'utf8')));
