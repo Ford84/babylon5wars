@@ -18,6 +18,7 @@ try{
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const id=(await (await created).json()).id;
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  await fleet.getByLabel('Map Environment').selectOption('hyperspace');
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();

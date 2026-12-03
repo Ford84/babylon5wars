@@ -28,6 +28,7 @@ jobs:
           node scripts/white-star-browser-smoke.mjs
           node scripts/map-environment-browser-smoke.mjs
           node scripts/hyperspace-current-browser-smoke.mjs
+          node scripts/solo-circle-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -28,6 +28,7 @@ try{
   await page.getByRole('button',{name:'Create Solo Test'}).click();
   const gameId=(await (await created).json()).id;
   const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
+  await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),'normal-space');
   await checkImage('.starting-map image','normal-space');
   await fleet.getByLabel('Map Environment').selectOption(environment);
