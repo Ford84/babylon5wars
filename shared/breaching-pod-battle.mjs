@@ -52,15 +52,15 @@ function settleDelivery(s,pending,shift){
  const p=pod(s,pending.podId),b=find(s,pending.targetId),a=p.podAttachment;check(a,'Pod is no longer attached');
  const r=deliveryOutcome(pending.roll,pending.modifier,shift);p.deliveryTurn=s.turn;
  if(r.outcome==='entered'){p.marineLoaded=false;(s.boardingParties??=[]).push({id:p.id+':marine:'+s.turn,podId:p.id,sourceId:p.originalCarrierId,ownerId:p.owner_id,targetId:b.id,section:a.section,sectionAlreadyDestroyed:a.sectionAlreadyDestroyed,status:'aboard',casualties:p.marineCasualties??0,enteredTurn:s.turn});}
- else{if(r.outcome==='killed')p.marineLoaded=false;detachPod(s,p,b,r.outcome);s.unitLocks[p.id]=true;}
+ else{if(r.outcome==='killed')p.marineLoaded=false;detachPod(s,p,b,r.outcome);(s.unitLocks??={})[p.id]=true;}
  s.podPending=null;log(s,'pod_marine_delivery',{...pending,...r});
 }
 export function podMovementOptions(s,mover){if(!attachedPod(mover))return null;const a=mover.podAttachment;return {podId:mover.id,label:mover.label,targetId:a.targetId,canDeliver:mover.marineLoaded&&a.attachedTurn<s.turn&&mover.deliveryTurn!==s.turn,canDetach:true};}
 export function commitPodMovement(s,ownerId,command,die,mover){
  if(s.podPending){const p=s.podPending,b=find(s,p.targetId);check(command.type==='pod-security'&&ownerId===p.actorId&&Number.isInteger(command.shift)&&Math.abs(command.shift)<=security(b),'Invalid Security Officer adjustment');settleDelivery(s,p,command.shift);return;}
  check(mover?.owner_id===ownerId&&attachedPod(mover),'Choose attached pod');const o=podMovementOptions(s,mover),b=find(s,o.targetId);
- if(command.type==='pod-detach'){detachPod(s,mover,b,'voluntary');s.unitLocks[mover.id]=true;return;}
- if(command.type==='movement-done'){check(!o.canDeliver,'Resolve Marine entry or detach');s.unitLocks[mover.id]=true;return;}
+ if(command.type==='pod-detach'){detachPod(s,mover,b,'voluntary');(s.unitLocks??={})[mover.id]=true;return;}
+ if(command.type==='movement-done'){check(!o.canDeliver,'Resolve Marine entry or detach');(s.unitLocks??={})[mover.id]=true;return;}
  check(command.type==='pod-deliver'&&o.canDeliver,'Marine delivery unavailable');
  const source=find(s,mover.originalCarrierId),roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Breaching Pod Marine Entry'})[0],modifier=boardingModifier({delivery:true,destroyedSection:destroyed(b,mover.podAttachment.structureId),attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:source?h(source).marineSoldierQuality??0:0,defenderSoldiers:h(b).marineSoldierQuality??0});
  const pending={podId:mover.id,targetId:b.id,actorId:b.owner_id,roll,modifier};if(security(b))s.podPending=pending;else settleDelivery(s,pending,0);
