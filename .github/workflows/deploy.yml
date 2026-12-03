@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - 'worker/**'
       - 'migrations/**'
+      - 'public/models/**'
       - 'tests/**'
 permissions:
   contents: read
