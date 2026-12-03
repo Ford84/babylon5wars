@@ -1,3 +1,4 @@
+import {independentGunCount} from './array-weapons.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -57,7 +58,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
     const hull=hullProfile(trial(ship).libraryId);
     const any=hull.weaponMounts.some(m=>{
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
-     const ordinary=[1,...(m.weaponId==='twin-array'?[2]:[])].some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
+     const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
      if(ordinary)return true;
      if(!a||!w.modes.includes('Sustained')||!weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,mode:'Sustained'}).ready)return false;
      return enemies.some(enemy=>{try{return advancedFireReadiness({weapon:w,trial:trial(ship),mountId:m.id,turn:s.turn,order:{mode:'Sustained'},conditions:verifiedSustainedConditions({source:ship,target:enemy,mount:m,turn:s.turn})}).ready;}catch{return false;}});
