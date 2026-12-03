@@ -17,7 +17,7 @@ export const attachedPod=x=>isBreachingPod(x)&&x.status==='deployed'&&!!x.podAtt
 export function podOptions(s,ownerId){
  if(!s.operations||s.mapEnvironment==='hyperspace')return [];
  return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.owner_id===ownerId&&p.marineLoaded&&!p.podAttachment&&p.attachAttemptTurn!==s.turn&&p.movement?.turn===s.turn&&p.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===p.id)).flatMap(p=>s.ships.filter(b=>b.owner_id!==ownerId&&live(s,b)).flatMap(b=>{
-  const side=sideFor(p,b),section=podSection(h(b),side),sys=sectionSystem(b,section);if(!section||!sys)return [];
+  const side=sideFor(p,b),relative=mod6(p.facing+3-b.facing),section=podSection(h(b),side,relative),sys=sectionSystem(b,section);if(!section||!sys)return [];
   if((s.grappleLinks??[]).some(l=>l.targetId===b.id&&l.section===section))return [];
   const count=(s.shuttles??[]).filter(x=>attachedPod(x)&&x.podAttachment.targetId===b.id&&x.podAttachment.section===section).length;
   if(count>=podSectionLimit(h(b)))return [];
