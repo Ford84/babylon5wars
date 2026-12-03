@@ -1,4 +1,4 @@
-import {refreshGrapples,sourceGrapple} from './grappling-claw-battle.mjs';
+import {refreshGrapples,sourceGrapple,followGrapples} from './grappling-claw-battle.mjs';
 import {crewFor,crewTurnDelay} from './crew-rules.mjs';
 import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition,movementHull} from './battle-tractors.mjs';
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
@@ -21,6 +21,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  refreshGrapples(s);next(s,'movement');
  const current=beginHyperspaceCurrent(s,die);
  beginSustainedMovement(s);
+ const beforeGrappleMovement=new Map(s.ships.map(x=>[x.id,structuredClone(x)]));
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
   if(current)t.hyperspaceCurrent=current;
@@ -51,6 +52,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newFighterMovement(x,s.turn);}}
+ for(const ship of s.ships)if(ship.private_state?.trial?.grappleMovement)followGrapples(s,beforeGrappleMovement.get(ship.id),ship);
  sampleSustainedMovement(s);
  checkVictory(s);
 }

@@ -8,22 +8,24 @@ import {turnChartDivisor} from './staged-movement.mjs';
 import {physicalMountArc,facingDirections} from './weapon-targeting.mjs';
 import {boardingModifier,deliveryOutcome,inherentMarines} from './boarding-rules.mjs';
 import {rollDice} from './dice.mjs';
-const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);},t=x=>x.private_state.trial,h=x=>hullProfile(t(x).libraryId);
+// Dependency injection is for isolated rules testing; production uses the authoritative registry and condition reducer.
+export function createGrapplingBattle({lookup=hullProfile,condition=effectiveCondition,project=projectTrial}={}){
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);},t=x=>x.private_state.trial,h=x=>lookup(t(x).libraryId);
 const find=(s,id)=>s.ships.find(x=>x.id===id),log=(s,type,data)=>(s.journal??=[]).push({turn:s.turn,phase:s.phase,type,...data});
-const live=(s,x)=>x&&!x.withdrawn&&!effectiveCondition(t(x),s.turn).shipDestroyed;
+const live=(s,x)=>x&&!x.withdrawn&&!condition(t(x),s.turn).shipDestroyed;
 const systems=x=>h(x)?.scs?.systems??[];
 const intact=(x,id)=>{const sys=systems(x).find(y=>y.id===id);return !!sys&&(t(x).condition.damage.tracks[id]?.marked??sys.boxes)<sys.boxes;};
-const online=(s,x,id)=>{const e=effectiveCondition(t(x),s.turn);return live(s,x)&&intact(x,id)&&!e.powerOff&&!t(x).powerAllocation?.deactivated?.includes(id)&&!t(x).jump?.maintaining&&!t(x).condition.effects?.weapons?.[id]?.disabledTurn;};
+const online=(s,x,id)=>{const e=condition(t(x),s.turn);return live(s,x)&&intact(x,id)&&!e.powerOff&&!e.commandDisabled&&!(t(x).powerAllocation?.turn===s.turn&&t(x).powerAllocation.deactivated?.includes(id))&&!t(x).jump?.maintaining&&t(x).condition.effects?.weapons?.[id]?.disabledTurn!==s.turn;};
 const reserve=x=>t(x).marineReserve??inherentMarines(h(x));
-export const sourceGrapple=(s,id)=>(s.grappleLinks??[]).find(l=>l.sourceId===id);
-export const targetGrapples=(s,id)=>(s.grappleLinks??[]).filter(l=>l.targetId===id);
-export const grappleParticipant=(s,id)=>!!sourceGrapple(s,id)||targetGrapples(s,id).length>0;
+const sourceGrapple=(s,id)=>(s.grappleLinks??[]).find(l=>l.sourceId===id);
+const targetGrapples=(s,id)=>(s.grappleLinks??[]).filter(l=>l.targetId===id);
+const grappleParticipant=(s,id)=>!!sourceGrapple(s,id)||targetGrapples(s,id).length>0;
 const tractorHeld=(s,id)=>(s.tractorLinks??[]).some(l=>l.sourceId===id||l.targetId===id);
 function structureFor(target,direction){
  const list=systems(target).filter(x=>x.kind==='structure');
  return list.find(x=>x.section===direction)?.id??(['medium','light_combat'].includes(h(target).class)?list.find(x=>x.section==='primary')?.id:null);
 }
-export function grappleOptions(s,ownerId){
+function grappleOptions(s,ownerId){
  if(!s.operations)return [];
  return s.ships.filter(a=>a.owner_id===ownerId&&live(s,a)&&!targetGrapples(s,a.id).length&&!tractorHeld(s,a.id)).flatMap(a=>{
   const existing=sourceGrapple(s,a.id),order=s.unitMoveOrder??[];
@@ -41,13 +43,13 @@ export function grappleOptions(s,ownerId){
   }));
  });
 }
-export const grappleActors=s=>[...new Set(s.ships.map(x=>x.owner_id))].filter(id=>!s.locks?.[id]&&grappleOptions(s,id).length);
+const grappleActors=s=>[...new Set(s.ships.map(x=>x.owner_id))].filter(id=>!s.locks?.[id]&&grappleOptions(s,id).length);
 function setPose(a,b){
  const am=t(a).movement?.state,bm=t(b).movement?.state;
  Object.assign(a,{q:b.q,r:b.r,speed:b.speed});
  if(am)Object.assign(am,{q:b.q,r:b.r,speed:b.speed,motionFacing:bm?.motionFacing??b.facing,remaining:0,extendedTurn:null});
 }
-export function refreshGrapples(s){
+function refreshGrapples(s){
  if(!s.grappleLinks?.length)return;
  const participants=new Set(s.grappleLinks.flatMap(l=>[l.sourceId,l.targetId]));
  const retained=[];
@@ -55,7 +57,7 @@ export function refreshGrapples(s){
   const a=find(s,l.sourceId),b=find(s,l.targetId),targetLost=!live(s,b)||!intact(b,l.structureId);
   if(targetLost&&live(s,a)){
    for(const c of l.claws){const sys=systems(a).find(x=>x.id===c.id),d=t(a).condition.damage.tracks[c.id];if(sys&&d)d.marked=sys.boxes;}
-   a.private_state.trial=projectTrial(t(a),s.turn);
+   a.private_state.trial=project(t(a),s.turn);
   }
   const claws=live(s,a)&&!targetLost?l.claws.filter(c=>intact(a,c.id)):[];
   if(claws.length)retained.push({...l,claws});
@@ -74,7 +76,7 @@ export function refreshGrapples(s){
   }
  }
 }
-export function commitGrapple(s,ownerId,command,die){
+function commitGrapple(s,ownerId,command,die){
  const option=grappleOptions(s,ownerId).find(o=>['sourceId','clawId','targetId','section'].every(k=>o[k]===command[k]));
  check(command.type==='grapple-attach'&&option,'Illegal grappling claw attachment');
  const a=find(s,option.sourceId),b=find(s,option.targetId),c=systems(a).find(x=>x.id===option.clawId),roll=rollDice(die,20,1,{actorId:ownerId,unitId:a.id,targetId:b.id,label:'Grappling Claw Attachment'})[0];
@@ -87,7 +89,7 @@ export function commitGrapple(s,ownerId,command,die){
  }
  log(s,'grapple_attachment',{...option,...result});
 }
-export function followGrapples(s,before,after){
+function followGrapples(s,before,after){
  const pose=x=>({...x,motionFacing:t(x).movement?.state?.motionFacing??x.facing,rolled:!!t(x).movement?.state?.rolled});
  const moved=[];
  for(const l of targetGrapples(s,after.id)){
@@ -98,14 +100,14 @@ export function followGrapples(s,before,after){
  }
  return moved;
 }
-export function leaveWithGrapples(s,target){
- for(const l of targetGrapples(s,target.id)){const a=find(s,l.sourceId);if(a){a.withdrawn=true;a.escaped=!!target.escaped;a.escapedTo=target.escapedTo;}}
+function leaveWithGrapples(s,target){
+ for(const l of targetGrapples(s,target.id)){const a=find(s,l.sourceId);if(a){a.withdrawn=true;a.escaped=!!target.escaped;a.escapedTo=target.escapedTo;for(const point of s.jumpPoints??[])if(point.shipId===a.id&&point.status!=='closed')point.forcedClose=true;}}
  // Departure together is not destruction; clear without marking claws.
  const ids=targetGrapples(s,target.id).map(l=>l.sourceId);
  s.grappleLinks=(s.grappleLinks??[]).filter(l=>l.targetId!==target.id);
  for(const x of s.ships.filter(x=>x.id===target.id||ids.includes(x.id))){delete t(x).grappleAttached;delete t(x).grappleMovement;delete x.public_state.grappling;}
 }
-export function grappleTransferOptions(s,ownerId){
+function grappleTransferOptions(s,ownerId){
  const a=s.ships.find(x=>x.id===s.grappleMoverId)||s.ships.find(x=>x.owner_id===ownerId&&sourceGrapple(s,x.id)&&!s.unitLocks?.[x.id]&&x.id===(s.unitMoveOrder??[]).find(id=>!s.unitLocks?.[id]));
  if(!a||a.owner_id!==ownerId)return [];
  const l=sourceGrapple(s,a.id);if(!l||!live(s,a))return [];
@@ -118,7 +120,7 @@ function settleDelivery(s,p,shift){
  if(result.outcome!=='repelled'){t(a).marineReserve=reserve(a)-1;if(result.outcome==='entered')(s.boardingParties??=[]).push({id:a.id+':'+c.id+':'+s.turn,ownerId:a.owner_id,sourceId:a.id,targetId:l.targetId,section:l.section,status:'aboard',casualties:0,enteredTurn:s.turn});}
  s.grapplePending=null;log(s,'grapple_marine_delivery',{...p,...result});
 }
-export function commitGrappleTransfer(s,ownerId,command,die,mover){
+function commitGrappleTransfer(s,ownerId,command,die,mover){
  if(s.grapplePending){
   const p=s.grapplePending,b=find(s,p.targetId),limit=officerModifiers(h(b),officerState(t(b),h(b))).boardingShift;
   check(command.type==='grapple-security'&&ownerId===p.actorId&&Number.isInteger(command.shift)&&Math.abs(command.shift)<=limit,'Invalid grapple security choice');settleDelivery(s,p,command.shift);return;
@@ -138,7 +140,11 @@ export function commitGrappleTransfer(s,ownerId,command,die,mover){
  const p={sourceId:mover.id,targetId:b.id,clawId:c.id,actorId:b.owner_id,roll,modifier};
  if(officerModifiers(h(b),officerState(t(b),h(b))).boardingShift)s.grapplePending=p;else settleDelivery(s,p,0);
 }
-export function grappleView(s,ownerId,mover){
+function grappleView(s,ownerId,mover){
  const temp={...s,grappleMoverId:mover?.id};
  return {links:s.grappleLinks??[],options:s.phase==='boarding_approach'?grappleOptions(s,ownerId):[],transfer:s.phase==='movement'&&mover?.owner_id===ownerId&&sourceGrapple(s,mover.id)?grappleTransferOptions(temp,ownerId):[],pending:s.grapplePending??null,attachedMover:s.phase==='movement'&&!!sourceGrapple(s,mover?.id)};
 }
+
+return {sourceGrapple,targetGrapples,grappleParticipant,grappleOptions,grappleActors,refreshGrapples,commitGrapple,followGrapples,leaveWithGrapples,grappleTransferOptions,commitGrappleTransfer,grappleView};
+}
+export const {sourceGrapple,targetGrapples,grappleParticipant,grappleOptions,grappleActors,refreshGrapples,commitGrapple,followGrapples,leaveWithGrapples,grappleTransferOptions,commitGrappleTransfer,grappleView}=createGrapplingBattle();

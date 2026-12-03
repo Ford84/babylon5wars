@@ -1,4 +1,4 @@
-import {sourceGrapple,refreshGrapples} from './grappling-claw-battle.mjs';
+import {sourceGrapple,refreshGrapples,grappleTransferOptions} from './grappling-claw-battle.mjs';
 import {incomingBallisticShips} from './ballistic-ship-tier.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './array-weapons.mjs';
@@ -53,7 +53,8 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
   }else if(phase==='movement'){
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
-   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){s.unitLocks[ship.id]=true;changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
   }else if(phase==='fire_commit'){
    const ships=attackShips(s);

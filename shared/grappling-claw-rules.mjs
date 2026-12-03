@@ -19,7 +19,7 @@ export const verifiedClaw=s=>s?.kind==='grappling-claw'&&s.verified===true&&s.ar
 export function grappleMovementProfile(hull,attachment){
  if(!attachment)return hull;
  const {costFraction,delayFraction,canManoeuvre}=attachment;
- check(Number.isFinite(costFraction)&&costFraction>0&&Number.isFinite(delayFraction)&&delayFraction>0,'Invalid grapple turn fractions');
+ check(Number.isFinite(costFraction)&&costFraction>0&&Number.isFinite(delayFraction)&&delayFraction>=0,'Invalid grapple turn fractions');
  return {...hull,turnCostRatio:undefined,turnDelayRatio:undefined,turnCostDivisor:1/costFraction,turnDelayDivisor:1/delayFraction,turnCost:Array.from({length:12},(_,i)=>Math.ceil((i+1)*costFraction-1e-10)),turnDelay:Array.from({length:12},(_,i)=>Math.ceil((i+1)*delayFraction-1e-10)),grappleCanManoeuvre:canManoeuvre};
 }
 export function grappleFireRestriction(shooter,target,angle,arcs=[]){
