@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_BEHAVIOURS,composeWeaponBehaviours,hasWeaponBehaviour} from '../shared/weapon-behaviours.mjs';
 import {weaponRecord} from '../shared/weapon-catalog.mjs';
-test('seventeen special behaviours registered',()=>{
- assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,17);
+test('eighteen special behaviours registered',()=>{
+ assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,18);
  assert.ok(Object.values(WEAPON_BEHAVIOURS).every(Object.isFrozen));
 });
 test('behaviours compose independently of weapon identity',()=>{
