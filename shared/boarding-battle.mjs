@@ -42,7 +42,7 @@ export function commitCrash(s,ownerId,command,die){
  const damageRoll=rollDice(die,20,1,{...context,label:'Crash Landing Damage'})[0],result=crashLandingResult(craft,t,roll,damageRoll,{frontFirstWithInitiative:(s.unitMoveOrder??[]).indexOf(c.id)>(s.unitMoveOrder??[]).indexOf(target.id)&&c.facing===(c.motionFacing??c.facing)&&c.speed>0,headOn:(c.facing+3)%6===target.facing});
  const damage=directDamage(s,target,'hangar',result.hangarDamage,false);
  c.status='destroyed';c.damage=LARISI.boxes;c.marineLoaded=false;
- (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:'primary',status:'aboard',casualties:0,enteredTurn:s.turn});
+ (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:h.scs.systems.find(x=>x.id==='hangar').section,status:'aboard',casualties:0,enteredTurn:s.turn});
  event(s,'boarding_crash_succeeded',{...option,...result,damage});
 }
 function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId));}
