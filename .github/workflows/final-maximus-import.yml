@@ -40,6 +40,8 @@ jobs:
               f=Path(p)
               s=f.read_text()
               for old,new in pairs:
+                  if s.count(old)==0 and s.count(new)==1:
+                      continue  # Already applied on this branch; preserve the assertion.
                   assert s.count(old)==1, 'Unexpected source in '+p+': '+old
                   s=s.replace(old,new,1)
               f.write_text(s)
