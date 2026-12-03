@@ -24,7 +24,7 @@ export function carrierFlyers(ship,hull,count=0){
  const profile=carrierArmedShuttleProfile(hull),craft=profile===LARISI?createArmedShuttles(ship,count,profile,combatFlyerCapacity(hull)):createCombatFlyers(ship,count);
  return craft.map(x=>({...x,kind:'shuttle',craftType:profile.id,label:ship.label+' · '+armedShuttleName({craftType:profile.id})+' '+x.slot,stats:structuredClone(profile)}));
 }
-export const shuttleBoxes=x=>armedShuttleProfile(x)?.boxes??10;
+export function shuttleBoxes(x){const n=armedShuttleProfile(x)?.boxes??x?.stats?.boxes??10;if(!Number.isInteger(n)||n<1)throw new RangeError('Invalid shuttle damage track');return n;}
 export const shuttleDefence=x=>armedShuttleProfile(x)?.defence??x?.stats?.defence;
 export const shuttleInitiativeBonus=x=>armedShuttleProfile(x)?.initiativeBonus??9;
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}

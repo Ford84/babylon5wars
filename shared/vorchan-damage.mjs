@@ -1,3 +1,4 @@
+import {passengerHitCandidates,isPassengerTrack} from './civilian-systems.mjs';
 import {reactorDestroysHull} from './reactor-survival.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
@@ -18,9 +19,11 @@ export function initialVorchanDamage(libraryId){
 }
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
+ if(['passengers_forward','passengers_aft','passengers'].includes(token))return passengerHitCandidates([...systems.values()],token);
  const candidates={
   retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:['plasma_forward'],
   heavy_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-array').map(s=>s.id),
+  standard_particle_beam:hullSystems(libraryId).filter(s=>s.weaponCardId==='standard-particle-beam').map(s=>s.id),
   twin_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='twin-array').map(s=>s.id),
   battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:['plasma_stream'],matter_cannon:['matter_port','matter_starboard'],guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
   forward_structure:['forward_structure'],aft_structure:['aft_structure'],primary_structure:['primary_structure'],
@@ -71,7 +74,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  const adaptive=armourPaid.includes(id)?0:adaptiveArmour;
  const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
- if(marked&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
+ if(marked&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
  trace.push({systemId:id,armour,...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }

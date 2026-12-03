@@ -4,7 +4,7 @@ import {normaliseHaltedPivot} from './orientation-stage.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {attachTractor,tractorPowerRequired,releaseTractor,followTractorMovement,boardCapturedCraft,tractorLinkAvailable} from './tractor-beams.mjs';
-import {newStagedMovement,turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
+import {newStagedMovement,turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
 import {movementHeading} from './movement-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const t=x=>x?.private_state?.trial;
@@ -143,10 +143,10 @@ export function breakTractorByThrust(s,id){const l=tractorTargetLink(s,id);check
 // once, matching the rulebook example 1/2 + 1 = 3/2. No rounded chart sums.
 export function combinedTowingHull(source,target){
  const combine=(key,fallback,min)=>{
-  const div=1/(1/(source[key+'Divisor']??fallback)+1/(target[key+'Divisor']??fallback));
-  return {[key+'Divisor']:div,[key]:Array.from({length:12},(_,i)=>Math.max(min,Math.ceil((i+1)/div-1e-10)))};
+  const div=1/(1/turnChartDivisor(source,key,fallback)+1/turnChartDivisor(target,key,fallback));
+  return {[key+'Divisor']:div,[key+'Ratio']:undefined,[key]:Array.from({length:12},(_,i)=>Math.max(min,Math.ceil((i+1)/div-1e-10)))};
  };
- return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,pivotCost:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
+ return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,pivotCost:source.pivotCost===null||target.pivotCost===null?null:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
 }
 export function movementHull(trial){
  const a=hullProfile(trial.libraryId),b=hullProfile(trial.tractorTowTargetLibraryId);
@@ -175,7 +175,7 @@ export function tractorCaptureOptions(s,carrier){
  return (s.tractorLinks??[]).filter(l=>l.kind==='capture'&&l.sourceId===carrier.id&&l.attachedTurn<s.turn).flatMap(l=>{
   const x=find(s,l.targetId);if(!x||x.status!=='deployed'||x.q!==carrier.q||x.r!==carrier.r)return [];
   // Armed resisting pilots require a dedicated boarding/fire decision.
-  if(x.craftType&&!x.disabled&&!l.willing)return [];
+  if(['minbari-combat-flyer','centauri-larisi-assault-shuttle'].includes(x.craftType)&&!x.disabled&&!l.willing)return [];
   return [{id:x.id,label:x.label,willing:l.willing}];
  });
 }

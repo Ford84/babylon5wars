@@ -48,6 +48,8 @@ export function stagedMove(state,action,limits){
  }
  throw new RangeError('Unknown movement action');
 }
+// Ratios override the legacy divisor beyond the printed table.
+export function turnChartDivisor(hull,key,fallback){const ratio=hull?.[key+'Ratio'];if(ratio!==undefined){if(!Number.isInteger(ratio.numerator)||ratio.numerator<=0||!Number.isInteger(ratio.denominator)||ratio.denominator<=0)throw new RangeError('Invalid turn ratio');return ratio.denominator/ratio.numerator;}return hull?.[key+'Divisor']??fallback;}
 export function turnCostAtSpeed(speed,chart,divisor=2){
  if(!integer(speed)||!Array.isArray(chart)||chart.length!==12)throw new RangeError('Invalid speed/turn chart');
  if(Math.abs(speed)===0)return 1;

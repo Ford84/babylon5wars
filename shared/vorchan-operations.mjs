@@ -1,3 +1,4 @@
+import {carrierLifeboats} from './civilian-systems.mjs';
 import {scopedDice} from './dice.mjs';
 import {tractorTargetLink,tractorCaptureOptions,boardTractorCraft,tractorSourceLink} from './battle-tractors.mjs';
 import {carrierFlyers,isCombatFlyer,shuttleBoxes,carrierArmedShuttleProfile} from './flyer-shuttle.mjs';
@@ -21,7 +22,9 @@ export const activeSmallCraft=s=>[...activeShuttles(s),...activeFighterFlights(s
 export const currentMover=s=>s.operations?(s.unitMoveOrder||[]).map(id=>[...s.ships,...activeSmallCraft(s)].find(x=>x.id===id)).find(x=>x&&!x.withdrawn&&!s.unitLocks?.[x.id]&&tractorTargetLink(s,x.id)?.kind!=='capture'):null;
 export function enableOperations(s){
  s.operations=true;if(s.scenario)s.scenario={...s.scenario,scope:'Ship weapons, EW, movement, damage, criticals, jump points and unarmed shuttles. Ramming and boarding are not enabled.'};s.jumpPoints??=[];s.lastHexEntry??={};
- s.shuttles??=s.ships.flatMap(ship=>Array.from({length:hullProfile(ship.public_state?.libraryId)?.shuttles??2},(_,i)=>i+1).map(n=>({id:ship.id+'-shuttle-'+n,kind:'shuttle',owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Shuttle '+n,slot:n,stats:{...SHUTTLE,thrust:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleThrust??4,armour:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleArmour??0},status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));
+ s.shuttles??=s.ships.flatMap(ship=>Array.from({length:hullProfile(ship.public_state?.libraryId)?.shuttles??2},(_,i)=>i+1).map(n=>({id:ship.id+'-shuttle-'+n,kind:'shuttle',owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Shuttle '+n,slot:n,stats:{...SHUTTLE,thrust:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleThrust??4,armour:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleArmour??0,boxes:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleDamageBoxes??10},status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));
+ // Fixed civilian complements use the same lifecycle, without creating ordinary shuttle substitutes.
+ if(!s.lifeboatComplementInitialised){for(const ship of s.ships)for(const craft of carrierLifeboats(ship,hullProfile(ship.public_state?.libraryId)))if(!s.shuttles.some(x=>x.id===craft.id))s.shuttles.push(craft);s.lifeboatComplementInitialised=true;}
  // Purchased armed shuttles are individual craft in the same lifecycle.
  if(!s.flyerComplementInitialised){
   for(const ship of s.ships){const hull=hullProfile(ship.public_state?.libraryId);for(const f of carrierFlyers(ship,hull,ship.private_state.trial.combatFlyers??0))if(!s.shuttles.some(x=>x.id===f.id))s.shuttles.push(f);}
@@ -32,8 +35,8 @@ export function enableOperations(s){
  if(s.phase==='movement'&&!s.unitMoveOrder){s.unitMoveOrder=(s.moveOrder||s.ships.map(x=>x.owner_id)).map(id=>s.ships.find(x=>x.owner_id===id)?.id).filter(Boolean);s.unitLocks=Object.fromEntries(s.ships.filter(x=>s.locks[x.owner_id]).map(x=>[x.id,true]));}
  return s;
 }
-export function shuttleCombatUnit(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled},private_state:{trial:{ewAllocation:{defensive:0,offensive:{}}}}};}
-export function shuttleView(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled,travelFacing:x.speed===0?null:movementHeading(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},stats:x.stats||SHUTTLE};}
+export function shuttleCombatUnit(x){return {...x,public_state:{libraryId:x.stats?.id??SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled},private_state:{trial:{ewAllocation:{defensive:0,offensive:{}}}}};}
+export function shuttleView(x){return {...x,public_state:{libraryId:x.stats?.id??SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled,travelFacing:x.speed===0?null:movementHeading(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},stats:x.stats||SHUTTLE};}
 export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};
