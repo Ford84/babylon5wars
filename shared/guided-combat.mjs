@@ -1,3 +1,4 @@
+import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {buildPulseDamage,sustainedDamage,advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {defensiveDamage} from './advanced-defences.mjs';
@@ -26,7 +27,7 @@ export function beginGuidedCombat(s,ships){
  const queue=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')).sort((a,b)=>a.order-b.order||attackId(a).localeCompare(attackId(b)));
  if(!queue.length)return false;
  s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
- s.resolution={queue,index:-1,states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?{shuttleDamage:x.damage,shipDestroyed:x.damage>=10}:x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
+ s.resolution={queue,index:-1,states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
 function prepareLocation(s){
  const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
@@ -120,7 +121,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
    }
    if(target.kind==='fighter-flight'){const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
    if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,...r.damage});return false;}
-   if(target.kind==='shuttle'){const old=r.states[a.targetId].shuttleDamage,marked=Math.min(10,old+Math.max(0,r.damage.damage-(r.damage.matter?0:r.damage.plasma?Math.floor((target.stats?.armour||0)/2):(target.stats?.armour||0))));r.states[a.targetId]={shuttleDamage:marked,shipDestroyed:marked===10};r.trace=[{systemId:'shuttle_hull',armour:target.stats?.armour||0,marked:marked-old,destroyed:marked===10}];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
+   if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
    const result=applyVorchanStandardVolley({state:r.states[a.targetId],damage:r.damage.damage,adaptiveArmour:r.damage.adaptiveArmour??0,plasma:r.damage.plasma,matter:r.damage.matter,incoming:r.incoming,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll??null,sideChoice:r.sideChoice,systemChoice:r.selected,eligibleSystemIds:r.token==='side_thrust'&&['port','starboard'].includes(r.incoming)?[r.incoming==='port'?'port_thrust':'starboard_thrust']:null});
    if(result.requiresChoice)fail('Location selection is incomplete');r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';
    record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);

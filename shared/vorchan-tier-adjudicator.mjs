@@ -1,3 +1,4 @@
+import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {buildPulseDamage,sustainedDamage} from './advanced-fire-resolution.mjs';
 import {defensiveDamage} from './advanced-defences.mjs';
@@ -16,7 +17,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
- const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?{shuttleDamage:s.damage,shipDestroyed:s.damage>=10}:initialVorchanDamage(s.public_state?.libraryId)))]));
+ const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):initialVorchanDamage(s.public_state?.libraryId)))]));
  const outcomes=[],pending=[],exposures=[];
  const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
@@ -48,7 +49,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter,armourErosion:rolledDamage.plasmaStream});
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
-  if(target.kind==='shuttle'){const marked=Math.min(10,states[target.id].shuttleDamage+Math.max(0,rolledDamage.damage-(rolledDamage.matter?0:rolledDamage.plasma?Math.floor((target.stats?.armour||0)/2):(target.stats?.armour||0))));const trace=[{systemId:'shuttle_hull',armour:target.stats?.armour||0,marked:marked-states[target.id].shuttleDamage,destroyed:marked===10}];states[target.id]={shuttleDamage:marked,shipDestroyed:marked===10};outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:marked===10});continue;}
+  if(target.kind==='shuttle'){const r=applyShuttleVolleys(target,states[target.id],rolledDamage);states[target.id]=r.state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.trace,shipDestroyed:r.state.shipDestroyed});continue;}
   if((rolledDamage.raking||rolledDamage.piercing||rolledDamage.pulse)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
    if(rolledDamage.damage===0){outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
