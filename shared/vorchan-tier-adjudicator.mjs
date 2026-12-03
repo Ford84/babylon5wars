@@ -17,7 +17,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
- const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):initialVorchanDamage(s.public_state?.libraryId)))]));
+ const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):s.private_state?.trial?.condition?.damage??initialVorchanDamage(s.public_state?.libraryId)))]));
  const outcomes=[],pending=[],exposures=[];
  const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){

@@ -13,7 +13,7 @@ import {criticalView} from './guided-criticals.mjs';
 import {guidedCombatView} from './guided-combat.mjs';
 const trial=x=>x.private_state.trial;
 export function buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits}){
- const required=requiredActors(s),enemyEWRevealed=['ew_disruption','jump_formation','movement','fire_commit','fire_resolution','critical_resolution','vortex_closure','hangar'].includes(s.phase)||s.status==='finished';
+ const required=requiredActors(s),enemyEWRevealed=['ew_disruption','jump_formation','movement','close_combat_ew','combat_pivot','fighter_orders','fire_commit','fire_resolution','fighter_aspect','fighter_attack_result','fighter_damage','fighter_ship_damage','critical_resolution','vortex_closure','hangar','link_unlink'].includes(s.phase)||s.status==='finished';
  const ships=s.ships.map(ship=>{
   const t=trial(ship),c=effectiveCondition(t,s.turn),own=ship.owner_id===playerId;
   return {...ship,private_state:own?ship.private_state:undefined,public_state:{...ship.public_state,travelFacing:ship.speed===0?null:movementHeading({facing:ship.facing,motionFacing:t.movement?.state?.motionFacing,speed:ship.speed}),rolled:!!t.movement?.state?.rolled,condition:{...c,weapons:undefined},...(t.advancedSystems?{advancedDefence:defenceState(ship,s.turn)}:{}),damage:s.resolution?.states?.[ship.id]||t.condition.damage,ew:enemyEWRevealed?t.ewAllocation:undefined,deactivated:t.powerAllocation?.turn===s.turn?t.powerAllocation.deactivated:[],shipDataRevision:t.shipDataRevision,jumpCheck:t.jump?.lastCheck},sameHexPrevious:s.approaches[ship.id]||{}};

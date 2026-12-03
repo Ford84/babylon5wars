@@ -87,3 +87,13 @@ export function applyDefensiveCritical(state,systemId,kind,total){
  }
  throw new RangeError('Not a defensive system');
 }
+
+// Fighter/shuttle fire is a later tier. A shield selected during the
+// reveal may have been destroyed by ship fire. Use the sole surviving
+// covering shield (or none), never retain a destroyed shield.
+export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unitHull(target)}){
+ const selection=shieldSelectionForAttack({attacker,target,turn,hull});
+ if(selectedId!=null&&selection.choices.some(x=>x.id===selectedId))return selectedId;
+ if(selection.requiresChoice)throw new RangeError('Defender shield selection required for later combat tier');
+ return selection.shield?.id??null;
+}

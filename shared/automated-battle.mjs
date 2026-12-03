@@ -1,3 +1,4 @@
+import {laterTierShieldChoice} from './advanced-defences.mjs';
 import {tractorActors,beginTractorPhase,refreshTractorLinks} from './battle-tractors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
 import {flyerDropout} from './combat-flyers.mjs';
@@ -128,7 +129,7 @@ function endTurn(s,die){
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    for(const o of flyerOrders){
     const flyer=flyers.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
-    const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts,selectedShieldId:shieldChoices[JSON.stringify(['combat-flyer',flyer.id,s.turn,o.gun])]});
+    const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts,selectedShieldId:laterTierShieldChoice({attacker:flyer,target,turn:s.turn,selectedId:shieldChoices[JSON.stringify(['combat-flyer',flyer.id,s.turn,o.gun])]})});
     Object.assign(flyer,a.flyer);Object.assign(s.shuttles.find(x=>x.id===flyer.id),a.flyer);s.fighterShipTier.attacks.push(a);
    }
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});
