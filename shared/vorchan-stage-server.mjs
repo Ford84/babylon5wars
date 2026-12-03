@@ -1,3 +1,4 @@
+import {applyAdvancedTurn,applyAgileOrientation} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {hullProfile,hullThrusters} from './vorchar.mjs';
 // Strict server-side staged Vorchan movement adapter. Player submits intent,
@@ -19,7 +20,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
  const hull=hullProfile(trial.libraryId),ratings=hullThrusters(trial.libraryId);
  if(!action||typeof action!=='object'||Array.isArray(action)||!['speed','advance','turn','slide','pivot-start','pivot-halt','roll-start','roll-halt','extended-start','extended-complete','extended-cancel','agile-pivot','agile-roll'].includes(action.type))throw new RangeError('Invalid staged action');
- if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
+ if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
  const previous=trial.movement?.turn===turn-1?trial.movement.state:null;
  const base=newStagedMovement({q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,version:0});
  const carried=previous?orientationAtMovementStart({...previous,turn:turn-1},turn):null;
@@ -47,6 +48,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   if(action.type==='turn')moveAction={type:'turn',direction:action.direction,cost:turnCostAtSpeed(old.speed,hull.turnCost,hull.turnCostDivisor||2)*(hull.agile&&old.pivotActive?1:action.steps||1),delay,shortenBy:action.shortenBy??0};
  }
  if(hull.agile&&['pivot-start','pivot-halt','roll-start','roll-halt'].includes(action.type))throw new RangeError('Agile ships use immediate pivot and roll manoeuvres');
+ if(action.retainPivot!==undefined&&(typeof action.retainPivot!=='boolean'||action.retainPivot&&!hull.graviticDrive))throw new RangeError('Retaining pivot requires gravitic drive');
  if(!hull.agile&&(action.steps!==undefined||action.type.startsWith('agile-')))throw new RangeError('Agile manoeuvre unavailable');
  const committed=trial.powerAllocation?.turn===turn?trial.powerAllocation:null;
  if(!committed&&nextPurchase>0)throw new RangeError('Uncommitted thrust purchase prohibited');
@@ -84,30 +86,19 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const cost=ext.totalCost-ext.initialThrust+shortenBy;
   if(cost>limits.availableThrust)throw new RangeError('Insufficient thrust to complete extended turn; use forced cancellation if physically impossible');
   next={...old,facing:(old.facing+ext.direction+6)%6,motionFacing:(old.facing+ext.direction+6)%6,turnDelayRemaining:delay-shortenBy,turnDelayOriginal:delay-shortenBy,hexesSinceTurn:0,extendedTurn:null,thrustSpent:cost,started:true,version:old.version+1,history:[...old.history,{type:'extended-complete',direction:ext.direction,spent:cost,shortenBy}]};
- }else if(hull.agile&&action.type==='turn'){
-  const steps=action.steps??1;if(!Number.isInteger(steps)||steps<1||steps>3||![-1,1].includes(action.direction)||old.turnDelayRemaining>0||old.pivotInProgress||old.rollInProgress)throw new RangeError('Illegal agile turn');
-  const travel=old.motionFacing??old.facing,offset=(old.facing-travel+6)%6;
-  if(old.pivotActive&&(travel+action.direction*steps+6)%6!==old.facing)throw new RangeError('Turn must align with the pivoted facing');
-  const cost=moveAction.cost+(moveAction.shortenBy||0);if(old.thrustSpent+cost>limits.availableThrust)throw new RangeError('Insufficient snap-turn thrust');
-  const facing=old.pivotActive?old.facing:(old.facing+action.direction*steps+6)%6;
-  next={...old,facing,motionFacing:facing,pivotActive:false,turnDelayRemaining:moveAction.delay-(moveAction.shortenBy||0),thrustSpent:old.thrustSpent+cost,started:true,version:old.version+1,history:[...old.history,{type:'turn',direction:action.direction,steps,spent:cost}]};
+ }else if((hull.agile||hull.graviticDrive)&&action.type==='turn'){
+  next=applyAdvancedTurn(old,action,hull,limits.availableThrust);
  }else if(['agile-pivot','agile-roll'].includes(action.type)){
-  if(!hull.agile||old.rollInProgress||old.pivotInProgress)throw new RangeError('Immediate manoeuvre requires an agile ship');
-  const pivot=action.type==='agile-pivot',steps=pivot?action.steps:1;
-  if(!Number.isInteger(steps)||steps<1||steps>3||pivot&&(![-1,1].includes(action.direction)||(old.agilePivotTurn===turn?old.agilePivotSteps||0:0)+steps>3))throw new RangeError('Agile pivot limited to 180 degrees per turn');
-  const cost=(pivot?hull.pivotCost[0]:hull.rollCost[0])*steps;
-  if(old.thrustSpent+cost>limits.availableThrust)throw new RangeError('Insufficient agile manoeuvre thrust');
-  if(pivot){const clockwise=action.direction===1;if(!(clockwise?['forward-port','aft-starboard']:['forward-starboard','aft-port']).includes(action.thrusterPair))throw new RangeError('Wrong agile pivot thrusters');}
-  next={...old,thrustSpent:old.thrustSpent+cost,started:true,version:old.version+1,history:[...old.history,{type:action.type,steps,cost}],...(pivot?{facing:(old.facing+action.direction*steps+6)%6,pivotActive:true,pivotTurn:turn,agilePivotTurn:turn,agilePivotSteps:(old.agilePivotTurn===turn?old.agilePivotSteps||0:0)+steps}:{rolled:!old.rolled,agileRollTurn:turn})};
+  next=applyAgileOrientation(old,action,hull,turn,limits.availableThrust);
  }else if(['pivot-start','pivot-halt','roll-start','roll-halt'].includes(action.type)){
-  if(old.rollInProgress&&action.type!=='roll-halt')throw new RangeError('Halt the roll before another orientation manoeuvre');
+  if(old.rollInProgress&&!hull.graviticDrive&&action.type!=='roll-halt')throw new RangeError('Halt the roll before another orientation manoeuvre');
   const cost=action.type.startsWith('pivot')?hull.pivotCost[action.type==='pivot-start'?0:1]:hull.rollCost[action.type==='roll-start'?0:1];
   if(!Number.isInteger(cost)||cost<0)throw new RangeError('Manoeuvre cost not verified');
   if(old.thrustSpent+cost>limits.availableThrust)throw new RangeError('Insufficient thrust for orientation manoeuvre');
   const orient={...old,turn};
   if(action.type==='pivot-start'){
    if(cost%2===1&&!['main','side'].includes(action.oddTo))throw new RangeError('Odd thrust allocation required');
-   next=pivotStart(orient,{direction:action.direction,cost,thrusterPair:action.thrusterPair});
+   next=pivotStart(orient,{direction:action.direction,cost,thrusterPair:action.thrusterPair,graviticDrive:!!hull.graviticDrive});
   }else if(action.type==='pivot-halt'){
    if(cost%2===1&&!['main','side'].includes(action.oddTo))throw new RangeError('Odd thrust allocation required');
    next=pivotHalt(orient,{cost,thrusterPair:action.thrusterPair});
@@ -115,12 +106,12 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   else next=rollHalt(orient,cost);
   next={...next,thrustSpent:old.thrustSpent+cost,started:true,version:old.version+1,history:[...old.history,{type:action.type,cost,direction:action.direction??null,thrusterPair:action.thrusterPair??null,oddTo:action.oddTo??null}]};
  }else{
-  if(old.rollInProgress&&action.type!=='speed'&&action.type!=='advance')throw new RangeError('Only speed changes and normal movement allowed during roll');
-  if(old.pivotInProgress&&action.type!=='advance'&&action.type!=='slide')throw new RangeError('Only normal movement and slides allowed during pivot');
-  if(old.pivotActive&&action.type==='speed')throw new RangeError('Cannot change speed while pivoted');
+  if(!hull.graviticDrive&&old.rollInProgress&&action.type!=='speed'&&action.type!=='advance')throw new RangeError('Only speed changes and normal movement allowed during roll');
+  if(!hull.graviticDrive&&old.pivotInProgress&&action.type!=='advance'&&action.type!=='slide')throw new RangeError('Only normal movement and slides allowed during pivot');
+  if(!hull.graviticDrive&&old.pivotActive&&action.type==='speed')throw new RangeError('Cannot change speed while pivoted');
   next=stagedMove(old,moveAction,limits);
  }
- if(action.type==='turn')next={...next,turnDelayOriginal:moveAction.delay-moveAction.shortenBy,hexesSinceTurn:0};
+ if(action.type==='turn')next={...next,turnDelayOriginal:next.turnDelayRemaining,hexesSinceTurn:0};
  if((action.type==='advance'||action.type==='slide')&&old.turnDelayRemaining>0)next={...next,turnDelayOriginal:old.turnDelayOriginal,hexesSinceTurn:(old.hexesSinceTurn??0)+(action.type==='slide'?1:action.hexes)};
  if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,hull.turnDelayDivisor||3);next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
  const newPath=next.history.at(-1)?.path||[];

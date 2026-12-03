@@ -1,3 +1,4 @@
+import {orientationEffects} from './advanced-movement.mjs';
 import {applyDefensiveCritical} from './advanced-defences.mjs';
 import {fixedSystemPower} from './advanced-ship-state.mjs';
 import {hullProfile,hullSystems,hullThrusters,hullWeapon} from './vorchar.mjs';
@@ -29,7 +30,7 @@ export function effectiveCondition(trial,turn){
  engineShort,
  sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength-e.sensorLoss),
  reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0),
- fireModifier:-e.fireControlLoss-(trial.movement?.state?.rollInProgress||trial.movement?.state?.agileRollTurn===turn?3:0)-(trial.movement?.state?.pivotTurn===turn?3:0),
+ fireModifier:-e.fireControlLoss+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited,ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:effectiveThrusterRating(r,e.thrusters[id])])),
  hangarCapacity:dead('hangar')?0:Math.max(0,systems.find(system=>system.id==='hangar').boxes-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
@@ -60,11 +61,12 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  const entry={systemId:id,roll,modifier:marked,total:m,kind:check.kind,effects:[]};
   if(sys.kind==='thruster'){
    // Ordinary damage checks and overthrust checks are independent.
-   const total=m+(overthrust?.excess||0),outlet=total>=15&&total<=19||total>=25,efficiency=total>=20;
-   const previous=e.thrusters[id]||{};
-   e.thrusters[id]={outletFailures:(previous.outletFailures||0)+(outlet?1:0),efficiencyLosses:(previous.efficiencyLosses||0)+(efficiency?1:0)};
+   const total=m+(overthrust?.excess||0),outlet=total>=15&&total<=19||total>=25,efficiencyRolled=total>=20;
+   const previous=e.thrusters[id]||{},gravitic=hullProfile(trial.libraryId)?.graviticDrive===true;
+   const ignored=gravitic&&efficiencyRolled&&!previous.graviticEfficiencyIgnored&&!(previous.efficiencyLosses>0),efficiency=efficiencyRolled&&!ignored;
+   e.thrusters[id]={...previous,outletFailures:(previous.outletFailures||0)+(outlet?1:0),efficiencyLosses:(previous.efficiencyLosses||0)+(efficiency?1:0),...(ignored?{graviticEfficiencyIgnored:true}:{})};
    if(effectiveThrusterRating(hullThrusters(trial.libraryId)[id],e.thrusters[id])===0)c.damage.tracks[id].marked=sys.boxes;
-   entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[])];
+   entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[]),...(ignored?['First Gravitic Efficiency Critical Ignored']:[])];
   }else if(sys.kind==='weapon'){
    const crit=weaponCritical({systemId:id,roll,marked,libraryId:trial.libraryId});
    const w=e.weapons[id]||{rangeLoss:0,damageLoss:0};

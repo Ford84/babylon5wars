@@ -1,5 +1,7 @@
 import {projectTrial} from './ship-condition.mjs';
-import {hullSystems} from './vorchar.mjs';
+import {hullSystems,hullProfile} from './vorchar.mjs';
+import {thrusterGroups} from './manoeuvre-thrusters.mjs';
+import {speedThrusterSection} from './advanced-movement.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {activeShuttles,activeFighterFlights,newShuttleMovement,newFighterMovement} from './vorchan-operations.mjs';
 import {newStagedMovement} from './staged-movement.mjs';
@@ -17,10 +19,11 @@ export function initialiseMovementPhase(s,{next,checkVictory}){
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
   const e=effectiveCondition(t,s.turn);
   if(e.engineShort==='runaway'&&!e.powerOff){
-   const thrust=Math.max(0,10-t.condition.effects.engineLoss),main=['aft_port_thrust','aft_starboard_thrust'].filter(id=>e.thrusterRatings[id]>0);
+   const hull=hullProfile(t.libraryId)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
+   const thrust=Math.max(0,(engine?.iconValue??10)-t.condition.effects.engineLoss),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
    if(main.length){
-    if(state.pivotActive||state.pivotInProgress){const d=t.condition.damage.tracks.primary_structure;d.marked=Math.min(hullSystems(t.libraryId).find(system=>system.id==='primary_structure').boxes,d.marked+thrust);}
-    else{ship.speed+=Math.floor(thrust/LIB.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);}
+    if(!hull.graviticDrive&&(state.pivotActive||state.pivotInProgress)){const d=t.condition.damage.tracks.primary_structure;d.marked=Math.min(hullSystems(t.libraryId).find(system=>system.id==='primary_structure').boxes,d.marked+thrust);}
+    else{ship.speed+=Math.floor(thrust/hull.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);}
     const ledger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));
     for(let i=0;i<thrust;i++)ledger[main[i%main.length]].used++;
     t.movement.thrusterLedger=ledger;t.movement.engineThrustSpent=thrust;state.thrustSpent=thrust;state.started=true;

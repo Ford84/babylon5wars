@@ -6,14 +6,34 @@ const mod=n=>(n%6+6)%6;
 const heading=n=>{require(int(n)&&n>=0&&n<6,'Invalid hex heading');return n;};
 const count=(n,name)=>{require(int(n)&&n>=0,name);return n;};
 function headings(state){const facing=heading(state.facing),motionFacing=heading(state.motionFacing??facing);return {facing,motionFacing,offset:mod(facing-motionFacing)};}
+// Relative nozzle heading in the motion reference frame, expressed in
+// physical hull sections. A roll swaps port and starboard.
+export function relativeThrustSection(state,nozzleHeading){
+ const {offset}=headings(state);
+ require(int(nozzleHeading),'Invalid nozzle heading');
+ const relative=mod(nozzleHeading-offset);
+ return ['forward','starboard','starboard','aft','port','port'][state.rolled?mod(-relative):relative];
+}
+export function graviticTurnSections(state,direction){
+ require([-1,1].includes(direction),'Invalid turn direction');
+ const reverse=state.speed<0;
+ // Ordinary turn split is unchanged for unpivoted hulls. For a pivoted
+ // gravitic hull, rotate the nominal aft/retro and opposing side nozzles
+ // into the actual facing. If both map to one section, use that section.
+ const main=reverse?0:3,side=(reverse?-direction:direction)===1?5:1;
+ return [...new Set([relativeThrustSection(state,main),relativeThrustSection(state,side)])];
+}
+export function graviticSlideSection(state,direction){
+ require([-1,1].includes(direction),'Invalid slide direction');
+ return relativeThrustSection(state,(state.speed<0?-direction:direction)===1?5:1);
+}
 // Signed speed is relative to motionFacing, not the nose. Positive change
 // requires thrust opposite that reference heading, even while moving in reverse.
 export function speedThrusterSection(state,change,{graviticDrive=false}={}){
  require(int(change),'Invalid speed change');const {offset}=headings(state);
  if(!change)return null;
  require(!offset||graviticDrive,'Conventional pivoted ship cannot change speed');
- const nozzle=mod((change>0?3:0)-offset);
- return ['forward','starboard','starboard','aft','port','port'][nozzle];
+ return relativeThrustSection(state,change>0?3:0);
 }
 export function validateSpeedThrusters({state,change,graviticDrive,accelCost,allocation,groups}){
  count(accelCost,'Invalid acceleration cost');require(accelCost>0,'Invalid acceleration cost');
@@ -49,7 +69,7 @@ function spend(state,cost,available){count(available,'Invalid engine thrust');co
 export function applyAdvancedTurn(state,action,hull,availableThrust){const plan=advancedTurnPlan(state,action,hull);return {...state,facing:plan.facing,motionFacing:plan.motionFacing,pivotActive:plan.pivotActive,thrustSpent:spend(state,plan.cost,availableThrust),turnDelayRemaining:plan.delay,turnDelayOriginal:plan.delay,hexesSinceTurn:0,started:true,version:(state.version??0)+1,history:[...(state.history??[]),{type:'turn',direction:action.direction,steps:plan.steps,retainPivot:action.retainPivot??false,spent:plan.cost,shortenBy:action.shortenBy??0}]};}
 export function applyAgileOrientation(state,action,hull,turn,availableThrust){
  require(hull.agile,'Immediate manoeuvre requires agile hull');require(int(turn)&&turn>=1,'Invalid turn');
- require(!state.extendedTurn&&!state.rollInProgress&&!state.pivotInProgress,'Conflicting orientation manoeuvre');
+ require(!state.extendedTurn&&(!(state.rollInProgress||state.pivotInProgress)||hull.graviticDrive),'Conflicting orientation manoeuvre');
  const {facing,motionFacing}=headings(state),pivot=action.type==='agile-pivot';require(pivot||action.type==='agile-roll','Invalid orientation action');
  const steps=pivot?action.steps:1;require(int(steps)&&steps>=1&&steps<=3,'Invalid pivot steps');
  const used=state.agilePivotTurn===turn?(state.agilePivotSteps??0):0;

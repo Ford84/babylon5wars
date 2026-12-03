@@ -1,3 +1,5 @@
+import {hullProfile} from './vorchar.mjs';
+import {speedThrusterSection,graviticTurnSections,graviticSlideSection} from './advanced-movement.mjs';
 import {hullSystems} from './vorchar.mjs';
 export const thrusterGroups=id=>Object.fromEntries(['aft','forward','port','starboard'].map(section=>[section,hullSystems(id).filter(s=>s.kind==='thruster'&&s.section===section).map(s=>s.id)]));
 // Second Edition Compendium: Movement & Maneuver, acceleration, turns, slides,
@@ -9,20 +11,21 @@ export function validateManoeuvreThrusters({action,oldState,cost,allocation,libr
  if(!action||!oldState||!Number.isInteger(cost)||cost<0||!allocation||typeof allocation!=='object'||Array.isArray(allocation))throw new RangeError('Invalid manoeuvre allocation');
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||total(allocation)!==cost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
  if(cost===0)return true;
- const {aft,forward,port,starboard}=thrusterGroups(libraryId),opposite=dir=>dir===1?port:starboard,same=dir=>dir===1?starboard:port,groupForPair={'forward-port':[forward,port],'forward-starboard':[forward,starboard],'aft-port':[aft,port],'aft-starboard':[aft,starboard]};
+ const all=thrusterGroups(libraryId),gravitic=hullProfile(libraryId)?.graviticDrive===true;
+ const {aft,forward,port,starboard}=all,opposite=dir=>dir===1?port:starboard,same=dir=>dir===1?starboard:port,groupForPair={'forward-port':[forward,port],'forward-starboard':[forward,starboard],'aft-port':[aft,port],'aft-starboard':[aft,starboard]};
  let groups=[];
  if(action.type==='speed'){
   // Acceleration/deceleration refers to signed speed change, including reverse.
-  groups=[action.change>0?aft:forward];
+  groups=gravitic?[all[speedThrusterSection(oldState,action.change,{graviticDrive:true})]]:[action.change>0?aft:forward];
  }else if(action.type==='slide'){
   // Slide to starboard uses port thrust; reverse travel swaps side requirements.
   const side=oldState.speed<0?same(action.direction):opposite(action.direction);
-  groups=[side];
+  groups=gravitic?[all[graviticSlideSection(oldState,action.direction)]]:[side];
  }else if(action.type==='turn'||action.type==='extended-start'||action.type==='extended-complete'){
   const reverse=oldState.speed<0;
   const direction=action.type==='extended-complete'?oldState.extendedTurn?.direction:action.direction;
   if(![-1,1].includes(direction))throw new RangeError('Invalid extended turn direction');
-  groups=[reverse?forward:aft,reverse?same(direction):opposite(direction)];
+  groups=gravitic?graviticTurnSections(oldState,direction).map(section=>all[section]):[reverse?forward:aft,reverse?same(direction):opposite(direction)];
  }else if(action.type==='pivot-start'||action.type==='pivot-halt'||action.type==='agile-pivot'){
   groups=groupForPair[action.thrusterPair];
   if(!groups)throw new RangeError('Invalid pivot thruster pair');
