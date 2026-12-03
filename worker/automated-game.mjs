@@ -39,7 +39,7 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=[stored?db.prepare('UPDATE battle_states SET revision=?,state_json=? WHERE game_id=?').bind(revision,JSON.stringify(s),game.id):db.prepare('INSERT INTO battle_states(game_id,revision,state_json) VALUES(?,?,?)').bind(game.id,revision,JSON.stringify(s))];
   statements.push(db.prepare('UPDATE games SET revision=?,phase_id=?,turn=?,status=? WHERE id=?').bind(revision,s.phase,s.turn,s.status,game.id));
-  for(const ship of s.ships)statements.push(db.prepare('UPDATE ships SET q=?,r=?,facing=?,speed=?,public_state_json=?,private_state_json=? WHERE id=? AND game_id=?').bind(ship.q,ship.r,ship.facing,ship.speed,JSON.stringify(ship.public_state),JSON.stringify(ship.private_state),ship.id,game.id));
+  for(const ship of s.ships)statements.push(db.prepare('UPDATE ships SET owner_id=?,q=?,r=?,facing=?,speed=?,public_state_json=?,private_state_json=? WHERE id=? AND game_id=?').bind(ship.owner_id,ship.q,ship.r,ship.facing,ship.speed,JSON.stringify(ship.public_state),JSON.stringify(ship.private_state),ship.id,game.id));
   for(const e of events)statements.push(db.prepare('INSERT INTO events(id,game_id,turn,phase_id,actor_id,event_type,public_json) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),game.id,e.turn,e.phase,user.id,e.type,JSON.stringify(e)));
   await db.batch(statements);
   return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events});

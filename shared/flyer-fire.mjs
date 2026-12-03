@@ -1,3 +1,4 @@
+import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
 // Individual armed-shuttle attacks. Never apply flight-level hit counts.
@@ -23,7 +24,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  check(def,'Missing verified target defence');
  const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
- const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
+ const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]+havocLockOn(target,turn,!jammer):0,arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:1,linked:false,interceptable:true};
  return {...p,allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,chanceToHit:direction?p.threshold:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
 }

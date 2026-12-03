@@ -1,3 +1,4 @@
+import {havocEffects,satelliteOffline} from './marine-mission-effects.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
@@ -26,18 +27,18 @@ export const labelSystem=(id,libraryId)=> (typeof libraryId==='string'?hullProfi
 export function newCondition(libraryId){return {damage:initialVorchanDamage(libraryId),effects:{weapons:{},thrusters:{},engineLoss:0,sensorLoss:0,reactorLoss:0,initiativeLoss:0,fireControlLoss:0,offensiveLimited:false,hangarSlow:0,hangarCollapse:0},lastCriticalTurn:0};}
 export function effectiveCondition(trial,turn){
  const c=trial.condition||newCondition(trial.libraryId),e=c.effects,d=c.damage;
- const systems=hullSystems(trial.libraryId),crew=crewFor(hullProfile(trial.libraryId)||LIB);
+ const systems=hullSystems(trial.libraryId),crew=crewFor(hullProfile(trial.libraryId)||LIB),havoc=havocEffects(trial,turn);
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
  const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
- const commandDisabled=dead('command')||e.disabledTurn===turn;
+ const commandDisabled=dead('command')||e.disabledTurn===turn||satelliteOffline(trial,turn);
  const powerOff=dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
- return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,
- freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)+crew.freeThrust-e.engineLoss),
+ return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
+ freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,
- sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss),
- reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0),
+ sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-havoc.sensors),
+ reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-havoc.initiative,
  fireModifier:-e.fireControlLoss+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited,ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),

@@ -58,7 +58,7 @@ function participants(s,a,b,consent=false){
 export function tractorOptions(s,playerId){
  const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment)];
  const out=[];
- for(const a of s.ships.filter(x=>x.owner_id===playerId&&!x.public_state?.grappling)){
+ for(const a of s.ships.filter(x=>x.owner_id===playerId&&!x.public_state?.grappling&&!trial(x).capturedWeaponsLocked)){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
    if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){

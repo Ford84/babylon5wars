@@ -1,3 +1,4 @@
+import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 // Impact targeting and standard damage adapter, deliberately independent of the
@@ -42,7 +43,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
- const breakdown={baseDefence,fireControl,offensiveEW:guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
+ const breakdown={baseDefence,...(havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,offensiveEW:guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }

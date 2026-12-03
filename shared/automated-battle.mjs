@@ -1,6 +1,7 @@
 import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
-import {crashActors,marineActors} from './boarding-battle.mjs';
+import {refreshMarineSatellites} from './marine-mission-effects.mjs';
+import {crashActors,marineActors,resolveMarineCaptures} from './boarding-battle.mjs';
 import {ballisticLaunchActors} from './ballistic-battle.mjs';
 import {executeWithDice} from './battle-dice.mjs';
 import {scopedDice} from './dice.mjs';
@@ -153,6 +154,7 @@ function endTurn(s,die){
   if(!resolveFighterShipDamage(s,{},die))return;
  }
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
+ if(s.operations)resolveMarineCaptures(s,die);
  if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
  for(const ship of s.ships){const resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));ship.private_state.trial=resolved.trial;record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
@@ -182,7 +184,7 @@ function completeTurn(s,die=rollDie){
  if(checkVictory(s,die))return;
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- s.turn++;delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

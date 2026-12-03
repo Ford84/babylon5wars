@@ -1,3 +1,4 @@
+import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
 import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage} from './advanced-defences.mjs';
@@ -29,7 +30,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty-(shield?.strength??0):null};
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocLockOn(ship,turn,!targetJammer&&jammer==='none')-interceptionPenalty-(shield?.strength??0):null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);

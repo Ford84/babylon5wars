@@ -46,7 +46,7 @@ function alive(u,turn){
 export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[]}={}){
  ship=units.find(u=>u.id===ship.id)??ship;
  const t=trial(ship),c=effectiveCondition(t,turn);
- if(!alive(ship,turn)||c.powerOff||c.commandDisabled)return [];
+ if(!alive(ship,turn)||c.powerOff||c.commandDisabled||trial(ship).capturedWeaponsLocked)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
   if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];

@@ -5,7 +5,7 @@ export function currentNegativeEffects(ship,turn){
  add(c.shipDestroyed,'Ship Destroyed');add(ship.withdrawn,'Withdrawn From Battle');
  for(const id of new Set([...(d.destroyedSections||[]),...(d.sectionsLost||[])]))out.push('Section Lost: '+labelSystem(id,ship.public_state?.libraryId??t?.libraryId));
  for(const id of c.destroyedSystems||[])out.push(labelSystem(id,ship.public_state?.libraryId??t?.libraryId)+' Destroyed');
- add(c.commandDisabled,'Command Systems Disabled');add(c.powerOff,'Reactor Shut Down');
+ add(c.capturedWeaponsLocked,'Captured Vessel: Weapons Locked');add(c.marineHavoc?.initiative>0,'Marine Havoc: Initiative −'+c.marineHavoc?.initiative);add(c.marineHavoc?.sensors>0,'Marine Havoc: Sensors −'+c.marineHavoc?.sensors);add(c.marineHavoc?.thrust>0,'Marine Havoc: Free Thrust −'+c.marineHavoc?.thrust);add(c.marineHavoc?.lockOn>0,'Marine Havoc: Enemy Lock-On Bonus +'+c.marineHavoc?.lockOn);add(c.commandDisabled,'Command Systems Disabled');add(c.powerOff,'Reactor Shut Down');
  add(c.engineShort==='off','Engine Offline This Turn');add(c.engineShort==='runaway','Forced Acceleration This Turn');
  add(e.engineLoss>0,'Free Thrust Reduced By '+e.engineLoss);
  add(e.sensorLoss>0,'Sensor Output Reduced By '+e.sensorLoss);
