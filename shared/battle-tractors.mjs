@@ -105,7 +105,7 @@ export function resolveTractorOrders(s){
     check(![m,n].some(x=>x?.extendedTurn||x?.pivotActive||x?.pivotInProgress||x?.rollInProgress),'Finish active orientation or extended manoeuvres before towing');
     t(source).tractorTowTargetLibraryId=t(target).libraryId;
    }
-   link.willing=consent.has(target.id);s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
+   link.willing=consent.has(target.id);if(link.kind==='capture'){target.speed=source.speed;target.motionFacing=p.source.motionFacing;}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
   }catch(e){log(s,'tractor_failed',{...a,reason:e.message});}
  }
  s.tractorOrders={};
@@ -122,6 +122,7 @@ export function refreshTractorLinks(s,{checkPower=false,sourceId=null}={}){
   if(reason)clearLink(s,l,reason);
  }
 }
+export function releaseTractorForCondition(s,id){const l=tractorSourceLink(s,id);if(l)clearLink(s,l,'power-lost');}
 export function breakTractorByThrust(s,id){const l=tractorTargetLink(s,id);check(l?.kind==='tow','No ship tow to disrupt');clearLink(s,l,'target-thrust');}
 // Costs use the sum of the unrounded printed speed fractions, then round
 // once, matching the rulebook example 1/2 + 1 = 3/2. No rounded chart sums.
@@ -163,7 +164,7 @@ export function tractorCaptureOptions(s,carrier){
 export function boardTractorCraft(s,carrier,id){
  const l=tractorSourceLink(s,carrier.id),x=find(s,id);
  check(l?.targetId===id&&tractorCaptureOptions(s,carrier).some(o=>o.id===id),'Illegal tractor recovery');
- const h=hull(carrier),e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
+ const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
  boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
  if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id});
  else Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn});

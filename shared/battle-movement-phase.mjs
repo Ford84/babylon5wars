@@ -1,4 +1,4 @@
-import {tractorTargetLink,movementHull,moveTractorFollower} from './battle-tractors.mjs';
+import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition} from './battle-tractors.mjs';
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
 import {projectTrial} from './ship-condition.mjs';
 import {hullSystems,hullProfile} from './vorchar.mjs';
@@ -21,7 +21,9 @@ export function initialiseMovementPhase(s,{next,checkVictory}){
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
   const e=effectiveCondition(t,s.turn);
-  if(e.engineShort==='runaway'&&!e.powerOff&&!tractorTargetLink(s,ship.id)&&!t.tractorTowTargetLibraryId){
+  if(e.engineShort==='runaway'&&!e.powerOff){
+   if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
+   if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);
    const hull=hullProfile(t.libraryId)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
    const thrust=Math.max(0,(engine?.iconValue??10)-t.condition.effects.engineLoss),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
    if(main.length){

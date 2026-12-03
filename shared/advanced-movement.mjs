@@ -31,7 +31,7 @@ export function validateSpeedThrusters({state,change,graviticDrive,accelCost,all
  for(const [id,n] of Object.entries(allocation)){count(n,'Invalid thrust');require(!n||eligible.has(id),'Ineligible speed thruster: '+id);total+=n;}
  require(total===Math.abs(change)*accelCost,'Incorrect speed thrust total');return {section,cost:total};
 }
-function chart(speed,values,divisor,min){require(int(speed)&&Array.isArray(values)&&values.length===12&&int(divisor)&&divisor>0,'Invalid movement chart');const n=Math.abs(speed);const v=n===0?0:n>12?Math.ceil(n/divisor):values[n-1];return Math.max(min,count(v,'Invalid chart entry'));}
+function chart(speed,values,divisor,min){require(int(speed)&&Array.isArray(values)&&values.length===12&&Number.isFinite(divisor)&&divisor>0,'Invalid movement chart');const n=Math.abs(speed);const v=n===0?0:n>12?Math.ceil(n/divisor):values[n-1];return Math.max(min,count(v,'Invalid chart entry'));}
 export function advancedTurnPlan(state,action,hull){
  const {facing,motionFacing,offset}=headings(state);const {direction,steps=1,shortenBy=0,retainPivot=false}=action;
  require([-1,1].includes(direction)&&int(steps)&&steps>=1&&steps<=3,'Invalid turn direction or steps');
