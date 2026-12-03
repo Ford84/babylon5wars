@@ -1,3 +1,4 @@
+import {incomingShipAspects} from './small-craft-pulse.mjs';
 import {battleShieldDecisions,automaticShieldDecisions} from './shield-decisions.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
 import {rollDie} from './ship-condition.mjs';
@@ -40,10 +41,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    const pending=s.pending[0];command={type:'damage-choice',attackId:pending.attackId,value:pending.choices[0]};
   }else if(s.phase==='fire_resolution'){
    const ships=attackShips(s),directions={};
-   for(const shot of s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(u=>u.id===x.targetId&&u.owner_id===id)))){
-    const source=ships.find(x=>x.id===shot.shipId),target=ships.find(x=>x.id===shot.targetId),aspect=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
-    if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];
-   }
+   for(const [key,choices] of incomingShipAspects(s.declarations,ships,id))directions[key]=choices[0];
    for(const o of [...Object.values(s.fighterOrders||{}).flat(),...Object.values(s.flyerOrders||{}).flat()]){const source=ships.find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);if(!source||!target||target.owner_id!==id)continue;const aspect=facingDirections(source,target);if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];}
    command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id))};
   }else fail('Passive opponent reached an unsupported phase');

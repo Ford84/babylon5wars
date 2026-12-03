@@ -1,3 +1,4 @@
+import {validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {rateReadiness} from './weapon-rate-of-fire.mjs';
 import {weaponBehaviour,weaponRecord} from './weapon-catalog.mjs';
@@ -43,24 +44,33 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    const rate=advancedFireReadiness({weapon,trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions});
    firingRate=rate.turns??null;automaticHit=rate.automaticHit===true;if(!rate.ready)blockers.push(rate.reason);
   }catch(err){blockers.push(err.message);}}
-  const attackerEW=trial?.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.kind==='shuttle'?target.carrierId+'-shuttle-flight':target.id]??0:null;
-  const defenderEW=['shuttle','fighter-flight'].includes(target.kind)?0:target.private_state?.trial?.ewAllocation?.turn===turn?target.private_state.trial.ewAllocation.defensive:null;
-  if(attackerEW===null||defenderEW===null)blockers.push('Missing committed EW');
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   const effects=condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
-  const defenderDirection=defenderChoices[source.id+':'+target.id]??null;
-  let preview=null;
-  const targetLibraryId=target.public_state?.libraryId;
-  const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
-  const sourceLibraryId=source.public_state?.libraryId;
-  const sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
+  let preview=null,pulseStack=null;
+  // Shared calculation for single-target and stack attacks. The EW key and
+  // incoming aspect are re-evaluated separately for each candidate.
+  const previewTarget=target=>{
+   const attackerEW=trial?.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.kind==='shuttle'?target.carrierId+'-shuttle-flight':target.id]??0:null;
+   const defenderEW=['shuttle','fighter-flight','combat-flyer'].includes(target.kind)?0:target.private_state?.trial?.ewAllocation?.turn===turn?target.private_state.trial.ewAllocation.defensive:null;
+   const targetLibraryId=target.public_state?.libraryId;
+   const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
+   const sourceLibraryId=source.public_state?.libraryId,sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
+   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,turn,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
+   let p=vorchanTargetingPreview(args);
+   const elint=elintAttackEffects({shooter:source,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:p.breakdown.baseDefence??0});
+   p=vorchanTargetingPreview({...args,attackerOffensiveEW:elint.ownOffensive,elintOffensive:elint.offensive,elintDefensive:elint.defensive,disruptedEW:elint.disrupted});
+   p.breakdown.elintSources=elint;
+   if(attackerEW===null||defenderEW===null){p.blockers.push('Missing committed EW');p.readyForHitRoll=false;}
+   return p;
+  };
   try{
-   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,turn,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
-   preview=vorchanTargetingPreview(args);
-   const elint=elintAttackEffects({shooter:source,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:preview.breakdown.baseDefence??0});
-   preview=vorchanTargetingPreview({...args,attackerOffensiveEW:elint.ownOffensive,elintOffensive:elint.offensive,elintDefensive:elint.defensive,disruptedEW:elint.disrupted});
-   preview.breakdown.elintSources=elint;blockers.push(...preview.blockers);
+   if(shot.targetIds!==undefined){
+    const selected=validatePulseTargetSelection({source,shot,weapon,mount,units:ships,turn,blockingHexes});
+    const p=resolveSmallCraftPulseTargeting(selected,previewTarget);preview=p.preview;pulseStack=p.stack;blockers.push(...p.blockers);
+    // Do not generate a damage-bearing hit until 12AB enables allocation.
+    blockers.push('Small-craft pulse allocation is not yet enabled');
+   }else{preview=previewTarget(target);blockers.push(...preview.blockers);}
   }catch(e){blockers.push('Targeting unavailable: '+e.message)}
   const defensive=defenceMap.get(id)??null;
   const intercept=intercepts[id]??{total:0,contributions:[]};
@@ -69,7 +79,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
+  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
  }
  results.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  return {turn,tier:'ship',simultaneous:true,results,complete:results.every(r=>r.blockers.length===0),damageApplied:false,requiresDamageResolution:true};

@@ -1,3 +1,4 @@
+import {incomingShipAspects} from './small-craft-pulse.mjs';
 import {battleShieldDecisions} from './shield-decisions.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
@@ -66,7 +67,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    for(const ship of ships.filter(x=>x.kind!=='shuttle'&&live(x,s.turn)&&!s.locks[x.owner_id]).filter((x,i,a)=>a.findIndex(y=>y.owner_id===x.owner_id)===i)){
     const incoming=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&ships.some(y=>y.id===x.targetId&&y.owner_id===ship.owner_id)));
     const reserves=s.declarations.filter(d=>d.playerId===ship.owner_id).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive'));
-    const boundary=incoming.some(shot=>{const a=ships.find(x=>x.id===shot.shipId);const target=ships.find(x=>x.id===shot.targetId);return facingDirections(a,target,{sameHexPrevious:a.sameHexPrevious[target.id]}).requiresChoice;});
+    const boundary=incomingShipAspects(s.declarations,ships,ship.owner_id).size>0;
     const canIntercept=reserves.some(reserve=>incoming.some(shot=>{try{return validateDefensiveAssignment({playerId:ship.owner_id,ships,declarations:s.declarations,assignments:[{shipId:reserve.shipId,mountId:reserve.mountId,gun:reserve.gun,attackId:attackId(shot)}]}).assignments.length>0;}catch{return false;}}));
     const flyerIncoming=Object.values(s.flyerOrders??{}).flat().filter(o=>ships.some(x=>x.id===o.targetId&&x.owner_id===ship.owner_id));
     if(!boundary&&!canIntercept&&!flyerIncoming.length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}

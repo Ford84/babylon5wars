@@ -1,3 +1,4 @@
+import {isPulseCraft,validatePulseTargetSelection} from './small-craft-pulse.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {firingInterval,variableRate} from './weapon-rate-of-fire.mjs';
 import {elintAttackEffects} from './elint.mjs';
@@ -24,6 +25,8 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');
   used.add(key);
+  const mode=shot.mode??weapon.modes[0];
+  if(shot.targetIds!==undefined&&(shot.role!=='offensive'||mode!=='Pulse'))throw new RangeError('Only offensive Pulse weapons can select a target stack');
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
@@ -34,7 +37,12 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
    // small-craft paths have been verified. Never accept client geometry.
-   if(shot.mode==='Pulse'&&target.kind==='fighter-flight')throw new RangeError('Small-craft pulse allocation is not yet enabled');
+   if(mode==='Pulse'&&(shot.targetIds!==undefined||isPulseCraft(target))){
+    validatePulseTargetSelection({source:ship,shot,weapon,mount,units:ships,turn});
+    // Activation gate: 12AB must consume and replay every allocated pulse
+    // before accepting stack orders (including a single fighter flight).
+    if(shot.targetIds!==undefined||target.kind==='fighter-flight')throw new RangeError('Small-craft pulse allocation is not yet enabled');
+   }
    if(shot.mode==='Sustained'){
     if(['shuttle','fighter-flight','combat-flyer'].includes(target.kind))throw new RangeError('Small-craft sustained fire is not yet enabled');
     const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn})});
