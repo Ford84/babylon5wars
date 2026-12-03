@@ -83,8 +83,20 @@ test('registered White Star pulse allocation survives a destroyed anchor and rep
    assert.equal(incomplete.complete,false);assert.equal(incomplete.pending[0].type,'pulse');
   }
   exercise(single,false);
-  // Exercise the actual multi-target resolver under test only; public
-  // declarations remain gated until 12AC.
   exercise(selectedStack,true);
+  const {fighterDefensiveReserve,resolveFighterDefensiveFire}=await load('fighter-defensive-fire');
+  const {buildPulseDamage}=await load('advanced-fire-resolution');
+  const declarations=[{playerId:'p1',fire:selectedStack}],id='ws:pulsar_2:1',rolls=[{attackId:id,roll:1}];
+  const args={turn:1,ships:units,declarations,defences:[],rolls,terrainVerified:true};
+  const before=resolveVorchanShipFire(args).results[0];
+  const groups=fighterDefensiveReserve(flight,1).groups.slice(0,2),defence=resolveFighterDefensiveFire({flight,turn:1,assignments:groups.map(g=>({groupId:g.id,attackId:id})),attacks:[{id,source:ws,target:flyer,targets:[flyer,flight],interceptable:true}]});
+  const after=resolveVorchanShipFire({...args,fighterModifiers:defence.modifiers}).results[0];
+  assert.equal(after.blockers.length,0);assert.equal(after.targetNumber,before.targetNumber+defence.modifiers[id].total);
+  assert.equal(after.intercept.total,defence.modifiers[id].total);
+  const weapon=hull.weapons.find(w=>w.id==='molecular-pulsar');
+  const count=a=>buildPulseDamage({weapon,rateOfFireTurns:2,targetNumber:a.targetNumber,attackRoll:a.roll,volleyRoll:1});
+  assert.ok(after.hit);assert.ok(count(after).pulseCount<count(before).pulseCount);
+  const miss=resolveVorchanShipFire({...args,rolls:[{attackId:id,roll:Math.min(20,before.targetNumber)}],fighterModifiers:defence.modifiers}).results[0];
+  assert.equal(miss.hit,false);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
