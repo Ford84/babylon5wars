@@ -10,7 +10,7 @@ import {effectiveCondition,newCondition} from '../shared/ship-condition.mjs';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
-import {hullModel} from '../shared/ship-assets.mjs';
+import {hullModel,modelYawCorrection,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 const id=DEMOS.id;
 test('Demos registry uses exact PDF damage rectangles and complete source data',()=>{
  assert.equal(hullProfile(id),DEMOS);assert.equal(getBuiltinShip(id),DEMOS);
@@ -19,7 +19,7 @@ test('Demos registry uses exact PDF damage rectangles and complete source data',
  const canonical=DEMOS.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.id+':'+b.rect.map(v=>v.toFixed(2)).join(','))).join(';');
  let h=2166136261;for(const c of canonical)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;assert.equal(h,0xd372d922);
  assert.equal(DEMOS.combatPoints,575);assert.equal(DEMOS.initiativeBonus,6);assert.deepEqual(DEMOS.weaponMounts.map(m=>m.arc.coverageDegrees),[90,270,270,90]);
- assert.equal(DEMOS.selectable,true);assert.equal(DEMOS.automaticCombatReady,true);assert.equal(hullModel(id).token,'demos');
+ assert.equal(DEMOS.selectable,true);assert.equal(DEMOS.automaticCombatReady,true);const model=hullModel(id),vorchan=hullModel(VORCHAN_LIBRARY_RECORD.id);assert.equal(model.url,vorchan.url);assert.equal(model.format,'glb-gzip');assert.equal(modelYawCorrection(model),modelYawCorrection(vorchan));assert.equal(model.mapSize,vorchan.mapSize);assert.equal(model.previewSize,vorchan.previewSize);assert.equal(model.id,id);assert.ok(SHOWCASE_MODELS.some(m=>m.id===id));
 });
 test('every Demos printed weapon and jump-engine hit maps to the correct SCS damage track',()=>{
  assert.deepEqual(damageSystemCandidates('plasma_accelerator','forward',id),['plasma_accelerator']);

@@ -3322,7 +3322,9 @@ const record={
     "sourceSha256": "adff4d1974ce53aeb2565bc83eea33c81539e80c349fb84d88d3f8e2af7c4fd2"
   },
   "scsImage": "/images/demos-v3-schematic.svg",
-  "mapToken": "demos",
+  "modelUrl": "/models/vorchan/centauri-vorchan-textured.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":14,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
   "selectable": true,
   "automaticCombatReady": true,
   "supportedScenarios": [
