@@ -1,3 +1,4 @@
+import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './array-weapons.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
@@ -57,6 +58,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
     const any=hull.weaponMounts.some(m=>{
+     if(ballisticProfile(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
      if(ordinary)return true;
