@@ -1,3 +1,4 @@
+import {isBallisticCraft} from './ballistic-craft-impact.mjs';
 // Server-owned ballistic launch lifecycle; source: 2E Compendium pp. 9, 35, 102, 107–108.
 // The hull registry owns mount identity and arcs; clients supply target IDs/counts only.
 import {BALLISTIC_TORPEDO,newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticDistance,ballisticLaunchLimit} from './ballistic-weapons.mjs';
@@ -48,7 +49,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
   const l=t.ballisticLaunchers?.[m.id];
   if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t);
-  const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&u.private_state?.trial&&alive(u,turn)).flatMap(target=>{
+  const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&(u.private_state?.trial||isBallisticCraft(u)&&u.status==='deployed')&&alive(u,turn)).flatMap(target=>{
    const g=launchGeometry(ship,target,m,turn,blockingHexes),distance=ballisticDistance(ship,target),limit=ballisticLaunchLimit(p,g.jammed);
    return g.arcAllowed&&g.losClear&&distance<=limit?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit}]:[];
   });
@@ -80,5 +81,5 @@ export function revealBallisticLaunches(s){
 }
 export function ballisticBattleView(s,playerId,units){
  return {ballisticOptions:s.phase==='ballistic_launch'?s.ships.filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>launchOptions(x,units,s.turn).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
- ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
+ ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
 }
