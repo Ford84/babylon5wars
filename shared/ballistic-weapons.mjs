@@ -86,12 +86,12 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
  require(Number.isSafeInteger(targetNumber),'Invalid target number');
  const impact=ballisticImpact(salvo,target,profile);
  if(!impact.eligible)return {salvoId:salvo.id,impact,roll:null,hits:0};
- const [roll]=rollDice(die,20,1,{ownerId:salvo.ownerId,purpose:'Ballistic Torpedo Attack',attackId:salvo.id});
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
  return {salvoId:salvo.id,impact,roll,hits:saturationHits({count:salvo.count,targetNumber,roll,step:profile.saturationStep})};
 }
 export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
  const d=profile.damageDice;
- const values=rollDice(die,d.sides,d.count,{ownerId:salvo.ownerId,purpose:'Ballistic Torpedo Damage',attackId:salvo.id,hitIndex});
+ const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
  return {hitIndex,values,damage:values.reduce((n,v)=>n+Math.max(1,v-damageLoss),d.bonus),independentLocation:true,independentArmour:true};
 }
