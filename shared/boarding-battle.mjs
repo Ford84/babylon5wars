@@ -48,7 +48,7 @@ export function commitCrash(s,ownerId,command,die){
  (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:h.scs.systems.find(x=>x.id==='hangar').section,status:'aboard',casualties:0,enteredTurn:s.turn});
  event(s,'boarding_crash_succeeded',{...option,...result,damage});
 }
-function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId));}
+function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId))&&ship(s,p.targetId).owner_id!==p.ownerId;}
 function missionModifier(s,p,target){return boardingModifier({casualties:p.casualties??0,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(p.ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(target.owner_id),attackerSoldiers:marineQuality(ship(s,p.sourceId)),defenderSoldiers:marineQuality(target)});}
 function primaryDamage(s,target,p,die){
  const context={actorId:p.ownerId,unitId:p.id,targetId:target.id},h=hull(target);

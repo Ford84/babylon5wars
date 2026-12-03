@@ -111,7 +111,7 @@ function grappleTransferOptions(s,ownerId){
  const a=s.ships.find(x=>x.id===s.grappleMoverId)||s.ships.find(x=>x.owner_id===ownerId&&sourceGrapple(s,x.id)&&!s.unitLocks?.[x.id]&&x.id===(s.unitMoveOrder??[]).find(id=>!s.unitLocks?.[id]));
  if(!a||a.owner_id!==ownerId)return [];
  const l=sourceGrapple(s,a.id);if(!l||!live(s,a))return [];
- return l.claws.filter(c=>online(s,a,c.id)&&c.attachedTurn<s.turn).map(c=>({sourceId:a.id,targetId:l.targetId,clawId:c.id,reserve:reserve(a),canDeliver:c.deliveryTurn!==s.turn&&reserve(a)>0,recover:c.recoveryTurn===s.turn?[]:(s.boardingParties??[]).filter(p=>p.sourceId===a.id&&p.targetId===l.targetId&&p.section===l.section&&p.status==='aboard').map(p=>p.id)}));
+ return l.claws.filter(c=>online(s,a,c.id)&&c.attachedTurn<s.turn).map(c=>({sourceId:a.id,targetId:l.targetId,clawId:c.id,reserve:reserve(a),canDeliver:c.deliveryTurn!==s.turn&&reserve(a)>0,recover:c.recoveryTurn===s.turn?[]:(s.boardingParties??[]).filter(p=>p.sourceId===a.id&&p.targetId===l.targetId&&p.section===l.section&&p.status==='aboard'&&p.mission!=='havoc').map(p=>p.id)}));
 }
 function settleDelivery(s,p,shift){
  const a=find(s,p.sourceId),l=sourceGrapple(s,a.id),c=l?.claws.find(x=>x.id===p.clawId);check(c,'Grapple no longer attached');

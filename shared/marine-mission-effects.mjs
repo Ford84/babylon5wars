@@ -16,7 +16,7 @@ export function applyHavoc(target,kind,turn,die,context){
 export function rescueObjectives(s,p){return (s.scenario?.marineObjectives??[]).filter(o=>o.type==='rescue'&&o.targetId===p.targetId&&o.ownerId===p.ownerId&&!(s.marineObjectiveResults??[]).some(r=>r.id===o.id));}
 export function satelliteEligible(target){return ['osat','orbital_satellite'].includes(h(target)?.class)&&h(target)?.unmanned===true;}
 export function satelliteOffline(trial,turn){const x=trial?.marineSatellite;return !!x&&(x.holdingPartyId!=null||x.permanent===true||turn<=x.untilTurn);}
-export function resetSatelliteWeapons(trial,turn){for(const guns of Object.values(trial.weaponReadiness??{}))for(const w of Object.values(guns))w.lastActivatedTurn=turn;for(const l of Object.values(trial.ballisticLaunchers??{}))if(l&&typeof l==='object')l.armedTurns=0;}
+export function resetSatelliteWeapons(trial,turn){for(const guns of Object.values(trial.weaponReadiness??{}))for(const w of Object.values(guns))w.lastActivatedTurn=turn;for(const l of Object.values(trial.ballisticLaunchers??{}))if(l&&typeof l==='object')Object.assign(l,{stored:0,online:false});}
 export function refreshMarineSatellites(s){
  for(const target of s.ships){const n=t(target),x=n.marineSatellite;if(!x)continue;
   if(x.holdingPartyId&&!(s.boardingParties??[]).some(p=>p.id===x.holdingPartyId&&p.status==='aboard')){delete x.holdingPartyId;x.untilTurn=s.turn;}
@@ -32,8 +32,8 @@ export function transferCapturedShip(s,target,newOwner,parties){
  target.owner_id=newOwner;n.ownerId=newOwner;n.capturedWeaponsLocked=newOwner!==original;target.public_state.capture={originalOwnerId:original,ownerId:newOwner,locked:n.capturedWeaponsLocked,turn:s.turn};
  // The surviving assault force becomes the new security garrison. Other
  // surviving ship crew surrender; neither side gains fresh defending units.
- n.marineCapture={crewRemaining:parties.length};n.marineReserve=0;
- for(const p of parties)p.status='garrison';
+ const allied=(s.boardingParties??[]).filter(p=>p.targetId===target.id&&p.ownerId===newOwner&&p.status==='aboard');n.marineCapture={crewRemaining:allied.length};n.marineReserve=0;
+ for(const p of allied)p.status='garrison';
  for(const c of [...(s.shuttles??[]),...(s.fighterFlights??[])])if(c.carrierId===target.id&&c.status==='aboard'&&c.owner_id!==newOwner)c.status='captured';
  for(const l of s.tractorLinks??[])if(l.sourceId===target.id)l.released=true;
  s.tractorLinks=(s.tractorLinks??[]).filter(l=>l.sourceId!==target.id);
