@@ -1,10 +1,20 @@
-import {weaponBehaviour} from './weapon-catalog.mjs';
+import {hasWeaponBehaviour} from './weapon-behaviours.mjs';
 import {hullWeapon} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
 import {facingDirections,checkMountArc} from './weapon-targeting.mjs';
 // Guardian arrays follow Interceptor mode-switch timing, without an energy web.
+export const isGuardianArray=weapon=>hasWeaponBehaviour(weapon,'guardianInterception');
+export function guardianMounts(hull){
+ return (hull?.weaponMounts??[]).filter(m=>isGuardianArray(hull.weapons?.find(w=>w.id===m.weaponId)));
+}
+export function guardianAllowsRole({weapon,trial,mountId,role,target}){
+ if(!isGuardianArray(weapon))return true;
+ const mode=guardianModeForMount(trial,mountId).mode;
+ if(role==='defensive')return mode==='defensive';
+ return role==='offensive'&&mode==='offensive'&&['shuttle','fighter-flight'].includes(target?.kind);
+}
 export function guardianModeForMount(trial,mountId='guardian'){
- return trial?.guardianModes?.[mountId]??trial?.guardianMode??{mode:'defensive'};
+ return trial?.guardianModes?.[mountId]??(mountId==='guardian'?trial?.guardianMode:undefined)??{mode:'defensive'};
 }
 export function guardianPowerMode(trial,turn,requested,mountId='guardian'){
  const old=guardianModeForMount(trial,mountId);
@@ -19,7 +29,7 @@ export function guardianPowerMode(trial,turn,requested,mountId='guardian'){
  return {mode:'switching',pendingMode:desired,readyTurn:turn+1};
 }
 export function guardianCanProtect({defender,source,target,mount,direction=null}){
- if(!defender||!source||!target||defender.owner_id!==target.owner_id)return false;
+ if(!defender||!source||!target||!mount?.arc||defender.owner_id!==target.owner_id)return false;
  let reconstructed=false;
  // If all three share a hex, reconstruct the latest entry from the recorded
  // pair approaches; rewind that unit once, rather than every pair independently.
@@ -38,7 +48,7 @@ export function guardianCanProtect({defender,source,target,mount,direction=null}
  if(!checkMountArc({shooter:defender,target:source,arc:mount.arc,sameHexPrevious:defender.sameHexPrevious?.[source.id]??null}).allowed)return false;
  if(defender.id===target.id)return true;
  const weapon=hullWeapon(defender.public_state?.libraryId,mount.id);
- if(!weapon||weaponBehaviour(weapon.id).guardianInterception!==true)return false;
+ if(!isGuardianArray(weapon))return false;
  const shot=facingDirections(source,target),guard=facingDirections(defender,target);
  const aspects=x=>x.requiresChoice?x.choices||[]:[x.direction];
  if(!aspects(guard).some(x=>(direction?[direction]:aspects(shot)).includes(x)))return false;
