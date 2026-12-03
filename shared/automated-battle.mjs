@@ -1,3 +1,4 @@
+import {crashActors,marineActors} from './boarding-battle.mjs';
 import {ballisticLaunchActors} from './ballistic-battle.mjs';
 import {executeWithDice} from './battle-dice.mjs';
 import {scopedDice} from './dice.mjs';
@@ -52,6 +53,8 @@ export function requiredActors(s){
  if(s.diceRequest)return [s.diceRequest.actorId];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
  if(s.ballisticPending)return [s.ballisticPending.actorId];
+ if(s.phase==='boarding_approach')return crashActors(s);
+ if(s.phase==='marine_attack')return marineActors(s);
  if(s.phase==='link_unlink')return tractorActors(s);
  if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
@@ -143,6 +146,7 @@ function endTurn(s,die){
   }
   if(!resolveFighterShipDamage(s,{},die))return;
  }
+ if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
  for(const ship of s.ships){const resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));ship.private_state.trial=resolved.trial;record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
@@ -185,6 +189,7 @@ function beginFighterOrders(s){
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
 function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length);}
 function openFighterOrders(s){
+ if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};
  if(ccewEligible(s).length){s.closeCombatEW={};next(s,'close_combat_ew');return;}
  startFighterDeclarations(s);

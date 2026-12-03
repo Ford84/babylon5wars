@@ -1,3 +1,4 @@
+import {marineLoadOptions,validateMarineLoad,loadMarines} from './boarding-battle.mjs';
 import {crewQuality,crewJumpDelay,crewHangarRate} from './crew-rules.mjs';
 import {carrierLifeboats} from './civilian-systems.mjs';
 import {scopedDice} from './dice.mjs';
@@ -22,7 +23,7 @@ export const activeFighterFlights=s=>(s.fighterFlights||[]).filter(x=>x.status==
 export const activeSmallCraft=s=>[...activeShuttles(s),...activeFighterFlights(s)];
 export const currentMover=s=>s.operations?(s.unitMoveOrder||[]).map(id=>[...s.ships,...activeSmallCraft(s)].find(x=>x.id===id)).find(x=>x&&!x.withdrawn&&!s.unitLocks?.[x.id]&&tractorTargetLink(s,x.id)?.kind!=='capture'):null;
 export function enableOperations(s){
- s.operations=true;if(s.scenario)s.scenario={...s.scenario,scope:'Ship weapons, EW, movement, damage, criticals, jump points and armed/unarmed shuttles. Ramming and boarding are not enabled.'};s.jumpPoints??=[];s.lastHexEntry??={};
+ s.operations=true;if(s.scenario)s.scenario={...s.scenario,scope:'Ship weapons, EW, movement, damage, criticals, jump points, armed/unarmed shuttles and Larisi crash-landing sabotage. General ramming and breaching pods are not enabled.'};s.jumpPoints??=[];s.lastHexEntry??={};
  s.shuttles??=s.ships.flatMap(ship=>Array.from({length:hullProfile(ship.public_state?.libraryId)?.shuttles??2},(_,i)=>i+1).map(n=>({id:ship.id+'-shuttle-'+n,kind:'shuttle',owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Shuttle '+n,slot:n,stats:{...SHUTTLE,thrust:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleThrust??4,armour:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleArmour??0,boxes:hullProfile(ship.public_state?.libraryId)?.hangar?.shuttleDamageBoxes??10},status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));
  // Fixed civilian complements use the same lifecycle, without creating ordinary shuttle substitutes.
  if(!s.lifeboatComplementInitialised){for(const ship of s.ships)for(const craft of carrierLifeboats(ship,hullProfile(ship.public_state?.libraryId)))if(!s.shuttles.some(x=>x.id===craft.id))s.shuttles.push(craft);s.lifeboatComplementInitialised=true;}
@@ -66,9 +67,9 @@ export function hangarOptions(s,ship){
  const recover=activeShuttles(s).filter(x=>!tractorTargetLink(s,x.id)&&x.owner_id===ship.owner_id&&(!isCombatFlyer(x)||x.carrierId===ship.id&&x.craftType===carrierArmedShuttleProfile(hullProfile(t.libraryId)).id)&&(!hullProfile(t.libraryId)?.combatFlyers||isCombatFlyer(x))&&x.q===ship.q&&x.r===ship.r&&heading(x)===heading({...ship,motionFacing:m.motionFacing})&&Math.abs(x.speed)>=Math.abs(ship.speed)&&Math.abs(x.speed)<=Math.abs(ship.speed)+(x.stats?.thrust??SHUTTLE.thrust));
  const fighterAboard=(s.fighterFlights||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
  const fighterSlots=fighterAboard.flatMap(f=>fighterFlightStatus(f).activeSlots.map(slot=>({id:f.id+':'+slot,flightId:f.id,slot,label:f.label+' · Fighter '+slot})));const prisoners=(s.shuttles??[]).filter(x=>x.status==='captured'&&x.capturedBy===ship.id);const lossOptions=[...aboard.map(x=>({id:x.id,label:x.label})),...prisoners.map(x=>({id:x.id,label:x.label})),...fighterSlots];
- return {tractorRecover:tractorCaptureOptions(s,ship),fighterSlots,lossOptions,fighterAboard:fighterAboard.map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount})),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
+ return {marineLoad:marineLoadOptions(s,ship),tractorRecover:tractorCaptureOptions(s,ship),fighterSlots,lossOptions,fighterAboard:fighterAboard.map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount})),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
 }
-export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],tractorRecover=[]}){
+export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],tractorRecover=[],marineLoad=[]}){
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');
  if(loss.length!==o.lossRequired||loss.some(id=>!o.lossOptions.some(x=>x.id===id)))fail('Select the craft lost with occupied hangar boxes');
@@ -85,6 +86,7 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
   const special=final.filter(isCombatFlyer),ordinary=final.filter(x=>!isCombatFlyer(x));
   if(special.some(x=>x.craftType!==carrierArmedShuttleProfile(hull).id)||special.length>hull.hangar.assaultShuttles||ordinary.length>hull.hangar.shuttles)fail('Incompatible or full dedicated shuttle bay');
  }
+ validateMarineLoad(s,ship,marineLoad,launch,loss);loadMarines(s,ship,marineLoad);
  for(const id of loss){const x=s.shuttles.find(x=>x.id===id);if(x){x.status='destroyed';x.damage=shuttleBoxes(x);log(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:id});}else{const entry=o.fighterSlots.find(x=>x.id===id),f=s.fighterFlights.find(x=>x.id===entry.flightId),craft=f.fighters.find(x=>x.slot===entry.slot);craft.destroyed=true;craft.damage=fighterFlightData(f.flightType).structureBoxes;if(!fighterFlightStatus(f).activeCount)f.status='destroyed';log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:f.id,slot:entry.slot});}}
  for(const id of launch){const x=s.shuttles.find(x=>x.id===id);Object.assign(x,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn,movement:{turn:s.turn,remaining:0,spent:0,started:true,turnDelay:0,extendedTurn:null}});s.lastHexEntry[x.id]=s.lastHexEntry[ship.id];log(s,'shuttle_launched',{shipId:ship.id,shuttleId:id,q:x.q,r:x.r,facing:x.facing,speed:x.speed});}
  for(const id of recover){Object.assign(s.shuttles.find(x=>x.id===id),{status:'aboard',carrierId:ship.id});log(s,'shuttle_recovered',{shipId:ship.id,shuttleId:id});}

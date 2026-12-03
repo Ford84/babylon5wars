@@ -1,3 +1,4 @@
+import BoardingActions from './BoardingActions.jsx';
 import BallisticActions from './BallisticActions.jsx';
 import DiceRequest from './DiceRequest.jsx';
 import {TractorActions} from './TractorActions.jsx';
@@ -18,6 +19,7 @@ export default function BattleActions(props){
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
  if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
+ if(['boarding_approach','marine_attack'].includes(detail.game.phase_id))return <BoardingActions {...props}/>;
  if(detail.game.phase_id==='combat_pivot')return <CombatPivots {...props}/>;
  if(detail.game.phase_id==='close_combat_ew')return <CloseCombatEW key={detail.closeCombatOptions?.[0]?.shipId} {...props}/>;
  if(detail.game.phase_id==='fighter_orders')return <FighterOrders key={detail.game.turn} {...props}/>;

@@ -1,3 +1,4 @@
+import {commitCrash,commitMarine,crashActors,marineActors} from './boarding-battle.mjs';
 import {enhancementInitiative} from './ship-enhancement-rules.mjs';
 import {launchPhaseRequired,ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,launchOptions} from './ballistic-battle.mjs';
 import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
@@ -37,6 +38,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
+ if(s.phase==='boarding_approach'){commitCrash(s,playerId,command,die);if(!crashActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;}
+ if(s.phase==='marine_attack'){commitMarine(s,playerId,command,die);if(!marineActors(s).length)endTurn(s,die);settleAutomaticActions(s,die);return s;}
  if(s.phase==='ballistic_launch'){
   const units=attackShips(s),ship=s.ships.find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&launchOptions(x,units,s.turn).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
