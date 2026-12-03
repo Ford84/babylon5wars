@@ -21,11 +21,11 @@ export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assi
  for(const a of assignments){
   const group=reserve.groups.find(g=>g.id===a.groupId),attack=attacks.find(x=>x.id===a.attackId);
   if(!group||used.has(group.id)||!attack||attack.interceptable!==true||attack.source?.owner_id===flight.owner_id)throw new RangeError('Invalid defensive assignment');
-  const own=attack.target?.id===flight.id;
+  const own=(attack.targets??[attack.target]).some(x=>x?.id===flight.id&&x.owner_id===flight.owner_id);
   const escort=defensiveInterceptMission&&attack.ballistic===true&&attack.target?.owner_id===flight.owner_id&&attack.target.q===flight.q&&attack.target.r===flight.r;
   if(!own&&!escort)throw new RangeError('Flight cannot protect this target');
   const source=attack.ballistic?attack.launchHex:attack.source;
-  if(!source||!standardFighterArc(flight,source,bearingDegrees(flight,source,{sameHexPrevious:attack.sameHexPrevious??null})))throw new RangeError('Incoming attack outside fighter arc');
+  if(!source||!standardFighterArc(flight,source,bearingDegrees(flight,source,{sameHexPrevious:flight.sameHexPrevious?.[source.id]??attack.sameHexPrevious??null})))throw new RangeError('Incoming attack outside fighter arc');
   used.add(group.id);
   const m=modifiers[attack.id]??={total:0,contributions:[]};
   m.total+=group.rating;m.contributions.push({groupId:group.id,modifier:group.rating});

@@ -48,7 +48,7 @@ test('registered White Star pulse allocation survives a destroyed anchor and rep
   const single=validateFireDeclaration({playerId:'p1',ships:units,turn:1,fire:{shots:[{...base,targetId:'flight'}]}});
   assert.equal(single.shots.length,1);
   const stack={...base,targetId:'flyer',targetIds:['flyer','flight']};
-  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:units,turn:1,fire:{shots:[stack]}}),/awaits interception/);
+  const selectedStack=validateFireDeclaration({playerId:'p1',ships:units,turn:1,fire:{shots:[stack]}});assert.deepEqual(selectedStack.shots[0].targetIds,['flyer','flight']);
   function exercise(fire,mixed){
    const s={turn:1,phase:'fire_resolution',declarations:[{playerId:'p1',fire}],defences:[],journal:[],choices:{},approaches:{}};
    assert.equal(beginGuidedCombat(s,units),true);
@@ -85,6 +85,6 @@ test('registered White Star pulse allocation survives a destroyed anchor and rep
   exercise(single,false);
   // Exercise the actual multi-target resolver under test only; public
   // declarations remain gated until 12AC.
-  exercise({shots:[stack]},true);
+  exercise(selectedStack,true);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
