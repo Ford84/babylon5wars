@@ -6,18 +6,13 @@ import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {prepareShip} from '../scripts/import-ship.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
-// Use a temporary copy of the real engine and register only the reviewed
-// source hull there. No global test mutation, no production registration.
+// Isolated copy of the real registered engine, no global test mutation.
 test('isolated White Star defence snapshot, criticals, adaptive allocation and containment explosion',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'b5-12c-'));
  try{
   await cp(fileURLToPath(new URL('../shared',import.meta.url)),join(dir,'shared'),{recursive:true});
-  const source=JSON.parse(await readFile(new URL('../ship-imports/white-star/ship.json',import.meta.url),'utf8')),hull=prepareShip(source);
-  assert.equal(getBuiltinShip(hull.id),null);
-  const file=join(dir,'shared/imported-ships.mjs'),original=await readFile(file,'utf8');
-  // Preserve existing imported hulls using a separate module.
-  await writeFile(join(dir,'shared/imported-ships-original.mjs'),original);
-  await writeFile(file,"import {IMPORTED_SHIPS as old} from './imported-ships-original.mjs';\nexport const IMPORTED_SHIPS=[...old,"+JSON.stringify(hull)+"];\n");
+  const source=JSON.parse(await readFile(new URL('../ship-imports/white-star/ship.json',import.meta.url),'utf8')),hull=prepareShip(source,[]);
+  assert.equal(getBuiltinShip(hull.id).selectable,true);
   const load=name=>import(pathToFileURL(join(dir,'shared',name+'.mjs')).href);
   const {hullProfile}=await load('hull-registry'),{VORCHAN_LIBRARY_RECORD:LIB}=await load('vorchan-trial-library');
   const {initialWeaponHistory,resolveVorchanShipFire}=await load('weapon-resolution');

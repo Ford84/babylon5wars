@@ -26,11 +26,11 @@ test('real v3 source records map into prepared advanced profiles',()=>{
  assert.deepEqual(pulsar.pulse,{damage:10,dieSides:5,maximum:7,grouping:3,armingTurns:2,rapid:{dieSides:3,maximum:3,armingTurns:1}});
  assert.equal(pulsar.executable,false);
 });
-test('reviewed weapons are registered without activating the White Star hull',()=>{
+test('reviewed source import stays immutable while registered White Star is available for manual play',()=>{
  assert.equal(whiteStar.selectable,false);
  assert.equal(whiteStar.automaticCombatReady,false);
- assert.equal(hullProfile(whiteStar.id),null);
- assert.equal(getBuiltinShip(whiteStar.id),null);
+ assert.equal(hullProfile(whiteStar.id).automaticCombatReady,true);
+ assert.equal(getBuiltinShip(whiteStar.id).selectable,true);
  for(const mode of ['Pulse','Sustained'])assert.ok(executableShipMode(mode));
  assert.equal(weaponType('Molecular').status,'implemented');
 });

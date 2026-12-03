@@ -30,7 +30,7 @@ export function hullModel(id){
  if(h.mapToken)return {id:h.mapToken,label:h.name+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
  return {...DEFAULT_HULL_MODEL,faction:h.faction,format:'stl',...MODEL_DEFAULTS,...h.modelConfig};
 }
-// Presentation-only entries never enter the battle hull or weapon registries.
+// Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
 ]);
@@ -39,5 +39,5 @@ export const SHOWCASE_MODELS=Object.freeze([
  { ...MODEL_DEFAULTS,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',faction:'Centauri Republic',url:VORCHAN_MODELS[0].url,format:'stl'},
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
- ...PREPARED_SHIP_MODELS
+ ...PREPARED_SHIP_MODELS.filter(m=>!hullProfile(m.id))
 ]);

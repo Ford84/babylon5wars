@@ -21,8 +21,8 @@ test('optional complements cost exactly 0, 70, or 140 additional points',()=>{
  assert.equal(combatFlyerPurchase(getBuiltinShip(LIB.id),0).points,0);assert.throws(()=>combatFlyerPurchase(getBuiltinShip(LIB.id),1));
  assert.equal(fleetEntryPoints({catalogId:LIB.id}),LIB.combatPoints);assert.throws(()=>fleetEntryPoints({catalogId:LIB.id,combatFlyers:1}));
 });
-test('purchase does not activate staged hull; no phantom free flyers',()=>{
- assert.equal(getBuiltinShip(hull.id),null);assert.deepEqual(carrierFlyers(carrier,hull,0),[]);
+test('activated hull has no phantom free flyers',()=>{
+ assert.equal(getBuiltinShip(hull.id).selectable,true);assert.deepEqual(carrierFlyers(carrier,hull,0),[]);
  const x=carrierFlyers(carrier,hull,2);assert.equal(x.length,2);assert.notEqual(x[0].id,x[1].id);
  assert.ok(x.every(f=>f.kind==='shuttle'&&f.craftType===COMBAT_FLYER.id&&f.status==='aboard'&&f.stats.boxes===16));
  assert.deepEqual(JSON.parse(JSON.stringify(x)),x);assert.equal(shuttleInitiativeBonus(x[0]),10);

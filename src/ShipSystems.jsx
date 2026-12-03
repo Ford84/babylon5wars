@@ -15,7 +15,7 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const links=tractorLinks.filter(l=>l.sourceId===ship.id||l.targetId===ship.id);
  return <div className="scs-diagram-overlay" role="dialog" aria-modal="true" aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{ship.label} — Ship Systems</h2><button onClick={onClose}>Close</button></div>
-   <p>{preview?'Original Version 3 Vector SCS · Preview Only · Not Yet Selectable':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
+   <p>{preview?'Original Version 3 Vector SCS · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id)} · Current Armour {Math.max(0,(scsSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={ship.label+" Control Sheet"}>
     <ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/>
