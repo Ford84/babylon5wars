@@ -1,3 +1,4 @@
+import {rollDice} from './dice.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
 export function fighterWeaponOptions(data){
  return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[])];
@@ -25,7 +26,7 @@ export function rollFighterWeaponDamage(weapon,die){
  const count=Number(match[1]),sides=Number(match[2]);
  if(count<1||count>100||sides<2||sides>1000)throw new RangeError('Invalid damage dice');
  let total=Number(match[3]||0);
- for(let i=0;i<count;i++){const roll=die(sides);if(!Number.isInteger(roll)||roll<1||roll>sides)throw new RangeError('Invalid damage roll');total+=roll;}
+ for(const roll of rollDice(die,sides,count))total+=roll;
  return Math.max(0,total);
 }
 

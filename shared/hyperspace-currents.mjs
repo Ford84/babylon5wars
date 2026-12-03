@@ -1,3 +1,4 @@
+import {scopedDice} from './dice.mjs';
 // B5W Second Edition (1999), printed p.60, Hyperspace Table.
 // Current is a shared, server-generated pre-movement roll, not a per-unit roll.
 const validRoll=n=>Number.isInteger(n)&&n>=1&&n<=20;
@@ -10,6 +11,7 @@ export function resolveHyperspaceCurrent(roll,shiftRoll=null){
   label:roll<=13?'No Change':roll<=15?'Current Strengthens':roll<=17?'Current Shifts Unexpectedly':roll<=19?'Current Thickens':'Current Shifts And Thickens'};
 }
 export function rollHyperspaceCurrent(turn,die){
+ die=scopedDice(die,{label:'Hyperspace Current'});
  const roll=die(20);
  return {turn,...resolveHyperspaceCurrent(roll,[16,17,20].includes(roll)?die(20):null)};
 }

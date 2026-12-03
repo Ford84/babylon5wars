@@ -1,3 +1,5 @@
+import {rollDie} from './dice.mjs';
+export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
 import {thrusterCriticalEffects} from './thruster-criticals.mjs';
 import {orientationEffects} from './advanced-movement.mjs';
@@ -49,7 +51,6 @@ export function projectTrial(trial,turn){
  n.verifiedEngineThrustLoss=(hullSystems(n.libraryId).find(s=>s.id==='engine')?.iconValue??10)-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;
 }
-export function rollDie(sides){const b=new Uint32Array(1),limit=Math.floor(4294967296/sides)*sides;do crypto.getRandomValues(b);while(b[0]>=limit);return b[0]%sides+1;}
 export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];

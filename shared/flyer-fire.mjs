@@ -1,3 +1,4 @@
+import {scopedDice} from './dice.mjs';
 // Individual armed-shuttle attacks. Never apply flight-level hit counts.
 import {COMBAT_FLYER,FLYER_CANNON_ARCS,flyerAttackPreview,resolveFlyerShot} from './combat-flyers.mjs';
 import {isCombatFlyer,shuttleDefence} from './flyer-shuttle.mjs';
@@ -46,9 +47,10 @@ export function prepareCombatFlyerShipAttack(flyer,target,order,turn,die,{defend
  check(Number.isInteger(intercept.total)&&intercept.total<=0,'Invalid interception');
  const preview=combatFlyerTargeting(flyer,target,{gun:order.gun,turn,defenderDirection,intercept:intercept.total,selectedShieldId});
  check(preview.ready,'Flyer attack not ready');
- const roll=die(20),hit=roll<=preview.threshold;
- const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?die(6):null);
- return {attackId:id,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,preview,roll,targetNumber:preview.threshold,intercept,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},shots:hit?[{hitIndex:1,volleys:[{damage:shot.result.damage,locationRoll:die(20),primaryRoll:die(20)}]}]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
+ const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
+ const roll=scopedDice(die,{...context,label:'Combat Flyer Attack'})(20),hit=roll<=preview.threshold;
+ const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?scopedDice(die,{...context,label:'Combat Flyer Damage',formula:'1D6+4'})(6):null);
+ return {attackId:id,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,preview,roll,targetNumber:preview.threshold,intercept,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},shots:hit?[{hitIndex:1,volleys:[{damage:shot.result.damage,locationRoll:scopedDice(die,{...context,label:'Combat Flyer Hit Location'})(20),primaryRoll:die.interactive?null:scopedDice(die,{...context,label:'Combat Flyer Primary Location'})(20)}]}]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }
 
 export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{defenderDirection=null,intercepts={},selectedShieldId=null}={}){
@@ -56,7 +58,8 @@ export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{
  check(Number.isInteger(intercept.total)&&intercept.total<=0,'Invalid interception');
  const preview=combatFlyerTargeting(flyer,target,{gun:order.gun,turn,defenderDirection,intercept:intercept.total,selectedShieldId});
  check(preview.ready,'Flyer attack not ready');
- const roll=die(20),hit=roll<=preview.threshold;
- const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?die(6):null);
+ const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
+ const roll=scopedDice(die,{...context,label:'Combat Flyer Attack'})(20),hit=roll<=preview.threshold;
+ const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?scopedDice(die,{...context,label:'Combat Flyer Damage',formula:'1D6+4'})(6):null);
  return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,intercept,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},volleys:hit?[[shot.result.damage]]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }

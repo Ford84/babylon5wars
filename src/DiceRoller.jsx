@@ -1,15 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 
-function secureDie(sides) {
-  const limit = Math.floor(0x100000000 / sides) * sides;
-  const buffer = new Uint32Array(1);
-  let value;
-  do {
-    crypto.getRandomValues(buffer);
-    value = buffer[0];
-  } while (value >= limit);
-  return value % sides + 1;
-}
+// Legacy local-only presentation; live battle rolls use DiceRequest.
+import {rollDie as secureDie} from '../shared/dice.mjs';
 
 export default function DiceRoller({dice, onRoll, disabled = false, label = 'Roll dice'}) {
   const [faces, setFaces] = useState(() => dice.map(die => ({...die, value: null})));

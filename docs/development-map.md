@@ -13,6 +13,7 @@ Read only the row relevant to the task, then targeted functions and tests. Paths
 | Hangar/jump | shared/vorchan-operations.mjs; battle-command-operations.mjs | src/OperationsActions.jsx |
 | Ship fire | shared/weapon-catalog.mjs; weapon-targeting.mjs; weapon-resolution.mjs; battle-command-combat.mjs; battle-combat-phase.mjs | src/WeaponActions.jsx |
 | Guided damage | shared/guided-combat.mjs; vorchan-damage.mjs; vorchan-tier-adjudicator.mjs | src/GuidedCombat.jsx |
+| Dice | shared/dice.mjs; battle-dice.mjs | src/DiceRequest.jsx; src/AnimatedDice.jsx |
 | Fighters | shared/fighter-catalog.mjs; fighter-combat.mjs; fighter-orders.mjs; fighter-targeting.mjs; centauri-combat-data.mjs | src/FighterActions.jsx; src/WeaponActions.jsx |
 | Player view / passive opponent | shared/battle-view.mjs; battle-passive.mjs | src/ShipSummaries.jsx |
 | Hull data | shared/hull-registry.mjs (HULL_PROFILES); ship-catalog.mjs; ship-validation.mjs; individual hull records | src/FleetSetup.jsx |
@@ -25,7 +26,7 @@ Unprefixed filenames in the shared column are under shared/. Historical ship/rac
 - UI submits commands and displays authoritative results; do not duplicate rules or reveal private orders.
 - Catalogues own weapon/fighter/hull data; assets are resolved separately. Do not infer missing source statistics.
 - SCS artwork is presentation, not authoritative damage data. Keep original coordinate system and overlay tracks.
-- Full interactive dice and further universal hull schema/mechanics extraction remain future work. hull-registry.mjs owns generic lookups; vorchar-data.mjs owns the Vorchar record; vorchar.mjs re-exports legacy API.
+- Interactive dice use the shared dice port and a saved server-side command checkpoint; further universal hull schema/mechanics extraction remains incremental. hull-registry.mjs owns generic lookups; vorchar-data.mjs owns the Vorchar record; vorchar.mjs re-exports legacy API.
 
 ## Ship import
 scripts/import-ship.mjs validates bundles and writes shared/imported-ships.mjs, consumed by hull-registry and ship-catalog. New records are disabled pending review. See ship-import-guide.md.

@@ -1,3 +1,4 @@
+import {scopedDice} from './dice.mjs';
 import {tractorTargetLink,tractorCaptureOptions,boardTractorCraft,tractorSourceLink} from './battle-tractors.mjs';
 import {carrierFlyers,isCombatFlyer,shuttleBoxes} from './flyer-shuttle.mjs';
 import {fighterFlightStatus,fighterFlightData} from './centauri-combat-data.mjs';
@@ -82,7 +83,7 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
 export function jumpCheck(s,ship,die){
  const marked=ship.private_state.trial.condition.damage.tracks.jump_aft_centre.marked,risk=Math.floor(marked*100/hullSystems(ship.private_state.trial.libraryId).find(x=>x.id==='jump_aft_centre').boxes);
  if(!risk)return null;
- const roll=die(100),exploded=roll<=risk,result={roll,risk,exploded};
+ const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check'})(100),exploded=roll<=risk,result={roll,risk,exploded};
  ship.private_state.trial.jump.lastCheck={turn:s.turn,...result};
  if(exploded){ship.private_state.trial.condition.damage.shipDestroyed=true;for(const p of s.jumpPoints.filter(p=>p.shipId===ship.id&&p.status!=='closed'))p.forcedClose=true;}
  log(s,'jump_engine_check',{shipId:ship.id,...result});return result;

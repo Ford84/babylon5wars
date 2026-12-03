@@ -1,3 +1,5 @@
+import {scopedDice} from './dice.mjs';
+import {vorchanHitToken} from './vorchan-damage.mjs';
 import {laterTierShieldChoice} from './advanced-defences.mjs';
 import {fighterShipPreview,prepareFighterShipAttack,applyFighterShipGroup} from './fighter-ship-combat.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
@@ -17,13 +19,21 @@ export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],int
  }
  return {attacks,skipped,attackIndex:0,groupIndex:0};
 }
-export function advanceFighterShipTier(tier,states,choices={}){
+export function advanceFighterShipTier(tier,states,choices={},die=null){
  const next=structuredClone(tier),damage=structuredClone(states),log=[];
  while(next.attackIndex<next.attacks.length){
   const a=next.attacks[next.attackIndex],state=damage[a.targetId];
   if(!state)throw new RangeError('Missing target damage state');
   if(state.shipDestroyed||next.groupIndex>=a.shots.length){next.attackIndex++;next.groupIndex=0;continue;}
-  const r=applyFighterShipGroup(state,a.preview,a.shots[next.groupIndex],choices);
+  const group=a.shots[next.groupIndex],first=group.volleys[0];
+  if(die?.interactive&&first.primaryRoll==null){
+   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId});
+   if(hit.choiceType==='primaryRoll'||!hit.requiresChoice&&state.sectionsLost?.includes(hit.section)){
+    const primary=scopedDice(die,{actorId:a.flight?.owner_id??a.flyer?.owner_id,unitId:a.attackerId,targetId:a.targetId,label:'Primary Hit Location'})(20);
+    for(const volley of group.volleys)volley.primaryRoll=primary;
+   }
+  }
+  const r=applyFighterShipGroup(state,a.preview,group,choices);
   if(r.requiresChoice)return {tier:next,states:damage,log,pending:{...r,actorId:a.defenderId,targetId:a.targetId}};
   damage[a.targetId]=r.state;log.push({attackId:a.attackId,targetId:a.targetId,trace:r.trace,...(r.exposures?.length?{exposures:r.exposures.map(e=>({...e,attackId:JSON.stringify([a.attackId,next.groupIndex,e.gun])}))}:{})});next.groupIndex++;choices={};
  }

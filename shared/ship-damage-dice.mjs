@@ -1,3 +1,4 @@
+import {rollDice} from './dice.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 // Single server-owned damage journal contract for guided and automatic fire.
 export function shipDamageDice(weapon,attack,die){
@@ -10,6 +11,6 @@ export function shipDamageDice(weapon,attack,die){
  }
  const d=option?.damageDice;
  if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
- return {damageDice:Array.from({length:d.count},()=>checked(d.sides))};
+ return {damageDice:rollDice(die,d.sides,d.count)};
 }
 export const requiresGuidedShipDamage=shot=>shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained'].includes(shot.mode);

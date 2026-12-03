@@ -1,3 +1,4 @@
+import {scopedDice} from './dice.mjs';
 import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
@@ -49,11 +50,12 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  if(!Number.isInteger(intercept.total)||intercept.total>0||(!attack.interceptable&&intercept.total!==0))throw new RangeError('Invalid grouped interception modifier');
  if(options.interceptionPenalty)throw new RangeError('Use grouped interception, not a separate penalty');
  const targetNumber=preview.chanceToHit+intercept.total;
- const roll=die(20);
+ const context={actorId:flight.owner_id,unitId:flight.id,targetId:ship.id};
+ const roll=scopedDice(die,{...context,label:'Fighter Flight Attack'})(20);
  const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
  const shots=Array.from({length:result.hits},(_,i)=>{
-  const locationRoll=die(20),primaryRoll=die(20);
-  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
+  const locationRoll=scopedDice(die,{...context,label:'Fighter Hit Location'})(20),primaryRoll=die.interactive?null:scopedDice(die,{...context,label:'Fighter Primary Location'})(20);
+  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,scopedDice(die,{...context,label:'Fighter Weapon Damage',formula:weapon.damage})),locationRoll,primaryRoll}))};
  });
  return {attackId:attack.id,preview,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }

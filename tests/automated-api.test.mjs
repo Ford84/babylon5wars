@@ -47,6 +47,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
   const d=await get(who),result=await call('/games/'+gameId+'/battle-command',who,'POST',{expectedRevision:expected??d.game.revision,command});
   if(result.status===200)for(let i=0;i<100;i++){
    const now=await get(),r=now.criticalResolution||now.resolution;
+   if(autoReview&&now.diceRequest){const d=now.diceRequest;const response=await call('/games/'+gameId+'/battle-command',d.actorId,'POST',{expectedRevision:now.game.revision,command:{type:d.values?'dice-ok':'dice-roll',requestId:d.id}});assert.equal(response.status,200,JSON.stringify(response));continue;}
    if(autoOperations&&['jump_formation','hangar','vortex_closure'].includes(now.game.phase_id)){const type={jump_formation:'jump',hangar:'hangar',vortex_closure:'vortex'}[now.game.phase_id];for(const actor of now.required){const current=await get(actor);const response=await call('/games/'+gameId+'/battle-command',actor,'POST',{expectedRevision:current.game.revision,command:{type,open:false,maintain:false}});assert.equal(response.status,200,JSON.stringify(response));}continue;}
    if(!r||!autoReview)break;
    const c=now.criticalResolution?{type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id}:{type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
@@ -303,4 +304,29 @@ test('Mogratti fleet API preserves variant points, all nine gun histories and se
   while((d=await get()).game.phase_id==='movement')assert.equal((await send(d.required[0],{type:'movement-done'})).status,200);
   for(const p of ['p1','p2'])await send(p,{type:'fire',fire:{shots:[]}});d=await get();assert.equal(d.game.phase_id,'hangar');for(const p of ['p1','p2'])await send(p,{type:'hangar'});assert.equal((await get()).game.turn,turn+1);
  }
+});
+
+test('interactive dice persist through authenticated API reload and reject stale or foreign rolls',async()=>{
+ const {sqlite,get,send,gameId}=await fixture({autoReview:false,autoOperations:false});
+ try{
+  const row=sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId),state=JSON.parse(row.state_json);
+  state.ships[0].private_state.trial.condition.effects.containmentBreach=true;
+  state.ships[0].private_state.trial.condition.damage.tracks.reactor.marked=1;
+  sqlite.prepare('UPDATE battle_states SET revision=revision+1,state_json=? WHERE game_id=?').run(JSON.stringify(state),gameId);
+  sqlite.prepare('UPDATE games SET revision=revision+1 WHERE id=?').run(gameId);
+  assert.equal((await send('p1',{type:'power'})).status,200);
+  let d=await get();const request=d.diceRequest;assert.ok(request);assert.equal(request.sides,100);assert.equal(request.actorId,'p1');
+  assert.equal(d.diceTransaction,undefined);assert.equal((await get('p2')).ships[0].private_state,undefined);
+  assert.equal((await send('p2',{type:'dice-roll',requestId:request.id})).status,400);
+  assert.equal((await send('p1',{type:'dice-roll',requestId:'old'})).status,400);
+  const revision=d.game.revision;
+  assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,200);
+  d=await get();assert.equal(d.diceRequest.values.length,1);const values=d.diceRequest.values;
+  assert.deepEqual((await get()).diceRequest.values,values);
+  assert.equal((await send('p1',{type:'dice-roll',requestId:request.id},revision)).status,409);
+  assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,400);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='dice_rolled'").get(gameId).n,1);
+  assert.equal((await send('p1',{type:'dice-ok',requestId:request.id})).status,200);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='containment_check'").get(gameId).n,1);
+ }finally{sqlite.close();}
 });

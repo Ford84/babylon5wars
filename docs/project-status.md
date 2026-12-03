@@ -47,3 +47,10 @@ Stage 22 follow-up: GitHub run 46966657197, job 143769390758, commit 1e654df: CL
 Runtime follow-up for 0.8.2: Covran enabled separately for manual testing after source/command review. The source bundle remains disabled; White Star remains preview-only. A fleet-selection test checks Covran purchases at 730 points and rejects White Star battle selection.
 
 Final local activation checks: 446/446 tests passed, zero failures/skips; asset audit 20 assets, zero errors and the existing optional Vorchan-model warning; production build passed. Commit/deployment results are reported in the release conversation; browser acceptance remains pending.
+
+## Interactive dice — 3 December 2026, release 0.9.4
+- Shared dice port and request runner added. Fighter flight / Combat Flyer attack, weapon damage, location and drop-out rolls now wait for their owner. Primary location dice wait until required by the actual ship damage location.
+- Existing initiative, guided ship combat and critical Roll buttons use the same authoritative injected dice port. Previously silent tie-breaks, jump-engine / reactor checks, hyperspace currents and carrier escape use saved requests. Automatic simulation mode retains its noninteractive path.
+- Live API enables interactive dice for new and existing guided battles. Requests and results persist in the battle snapshot; the checkpoint remains server-private. Opposing commands, duplicate rolls and stale revisions cannot reroll or apply partial damage. Passive opponent rolls continue automatically.
+- Browser component check verified owner-only Roll, animated two-die damage result and Continue. Authenticated SQLite API test verifies reload persistence and wrong-owner / stale-revision rejection. Complete multiplayer browser combat remains user acceptance work.
+- Verification results and published commit are reported in the release conversation.
