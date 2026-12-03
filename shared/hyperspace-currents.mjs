@@ -34,3 +34,11 @@ export function currentThrusterRating(rating,trial,turn){
 export function smallCraftTurnCost(unit){
  return Math.max(1,Math.ceil(Math.abs(unit.speed)/(unit.hyperspaceCurrent&&unit.hyperspaceCurrent.turn===unit.movement?.turn?unit.hyperspaceCurrent.smallCraftTurnDivisor:3)));
 }
+
+export function describeHyperspaceCurrent(current){
+ const parts=[];
+ if(current.thrusterPenalty)parts.push('Ship thruster ratings reduced by 1 this turn (minimum 0). Small-craft turn cost is one-half speed, rounded up.');
+ if(current.turnSteps)parts.push('All units turn 60° '+(current.turnSteps<0?'to port.':'to starboard.'));
+ if(current.speedPercent===80)parts.push('All unit speeds reduced to 80%, rounded up.');
+ return parts.join(' ')||'No change to movement this turn.';
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost} from '../shared/hyperspace-currents.mjs';
+import {resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost,describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
@@ -39,4 +39,18 @@ test('strengthened current affects authoritative thruster ledger and legal move 
 });
 test('normal space movement transition does not consume extra dice',()=>{
  let s=preMovement('normal-space');s=executeBattle(s,'p2',{type:'ew'},()=>{throw Error('Unexpected current roll');});assert.equal(s.phase,'movement');assert.equal(s.hyperspaceCurrent,undefined);assert.equal(s.ships[0].speed,10);
+});
+
+test('displayed current effects describe the same persisted result, including combined effects',()=>{
+ assert.match(describeHyperspaceCurrent(resolveHyperspaceCurrent(1)),/No change/);
+ assert.match(describeHyperspaceCurrent(resolveHyperspaceCurrent(14)),/thruster ratings reduced by 1/);
+ assert.match(describeHyperspaceCurrent(resolveHyperspaceCurrent(17,11)),/starboard/);
+ const combined=describeHyperspaceCurrent(resolveHyperspaceCurrent(20,10));assert.match(combined,/port/);assert.match(combined,/80%/);
+});
+test('operations-enabled battle rolls only at end of jump formation, once for both players',()=>{
+ let s=preMovement('hyperspace',true);s=executeBattle(s,'p2',{type:'ew'},()=>{throw Error('Premature roll');});
+ assert.equal(s.phase,'jump_formation');assert.equal(s.hyperspaceCurrent,undefined);
+ s=executeBattle(s,'p1',{type:'jump',open:false},()=>{throw Error('Premature roll');});
+ let calls=0;s=executeBattle(s,'p2',{type:'jump',open:false},sides=>{assert.equal(sides,20);calls++;return 14;});
+ assert.equal(calls,1);assert.equal(s.phase,'movement');assert.equal(battleView(s,'p1').hyperspaceCurrent.roll,14);assert.deepEqual(battleView(s,'p1').hyperspaceCurrent,battleView(s,'p2').hyperspaceCurrent);
 });
