@@ -1,3 +1,4 @@
+import {attachedPod,refreshPods} from './breaching-pod-battle.mjs';
 import {refreshGrapples,sourceGrapple,followGrapples} from './grappling-claw-battle.mjs';
 import {crewFor,crewTurnDelay} from './crew-rules.mjs';
 import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition,movementHull} from './battle-tractors.mjs';
@@ -51,8 +52,8 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(sourceGrapple(s,ship.id)){state.remaining=0;state.extendedTurn=null;}
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newFighterMovement(x,s.turn);}}
+ if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(attachedPod(x)){x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newFighterMovement(x,s.turn);}}
  for(const ship of s.ships)if(ship.private_state?.trial?.grappleMovement)followGrapples(s,beforeGrappleMovement.get(ship.id),ship);
- sampleSustainedMovement(s);
+ refreshPods(s);sampleSustainedMovement(s);
  checkVictory(s);
 }

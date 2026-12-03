@@ -1,3 +1,4 @@
+import {refreshPods} from './breaching-pod-battle.mjs';
 import {sourceGrapple,refreshGrapples,grappleTransferOptions} from './grappling-claw-battle.mjs';
 import {incomingBallisticShips} from './ballistic-ship-tier.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
@@ -27,8 +28,8 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape||s.ballisticPending||s.grapplePending)break;
-  refreshGrapples(s);
+  if(s.carrierEscape||s.ballisticPending||s.grapplePending||s.podPending)break;
+  refreshPods(s);refreshGrapples(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){

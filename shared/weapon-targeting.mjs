@@ -1,3 +1,4 @@
+import {isBreachingPod,podFireBlock} from './breaching-pod-rules.mjs';
 import {grappleFireRestriction} from './grappling-claw-rules.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {isLifeboat} from './civilian-systems.mjs';
@@ -57,7 +58,7 @@ export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  const allowed=start<=end?relative>=start-1e-8&&relative<=end+1e-8:relative>=start-1e-8||relative<=end+1e-8;
  return {allowed,verified:true,relative,reason:allowed?null:'Target outside physical weapon arc'};
 }
-export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
+export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;const blocked=podFireBlock(shooter,target);if(blocked)return {...p,allowed:false,reason:blocked};if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const intersects=(a,b,c,d)=>{const e=1e-9;const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ((ab1>=-e&&ab2<=e||ab1<=e&&ab2>=-e)&&(cd1>=-e&&cd2<=e||cd1<=e&&cd2>=-e));};
 export function lineOfSight({shooter,target,blockingHexes=[]}){
@@ -93,8 +94,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes}):{clear:false,reason:'Terrain and LOS not verified'};
- if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
- const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?((isCombatFlyer(target)||isLifeboat(target))?shuttleDefence(target):SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
+ if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
+ const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?((isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target))?shuttleDefence(target):SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
  const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
  const rangePenalty=weaponRangePenalty({range:distance,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});

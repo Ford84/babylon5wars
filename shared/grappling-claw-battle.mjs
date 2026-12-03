@@ -36,7 +36,7 @@ function grappleOptions(s,ownerId){
    return (aspect.choices??[aspect.direction]).flatMap(direction=>{
     const structureId=structureFor(b,direction);if(!structureId||!intact(b,structureId))return [];
     const section=systems(b).find(x=>x.id===structureId).section,links=targetGrapples(s,b.id);
-    const podSections=(s.boardingPods??[]).filter(p=>p.targetId===b.id&&p.status==='attached').map(p=>p.section);
+    const podSections=(s.shuttles??[]).filter(p=>p.status==='deployed'&&p.podAttachment?.targetId===b.id).map(p=>p.podAttachment.section);
     if(!grappleCapacity({targetClass:h(b).class,section,existing:links,sourceId:a.id,podSections}))return [];
     return [{sourceId:a.id,sourceLabel:a.label,clawId:c.id,targetId:b.id,targetLabel:b.label,section,structureId}];
    });

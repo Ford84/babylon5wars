@@ -1,5 +1,6 @@
 // Registered Secundus Larisi crash-landing assaults, followed by sabotage before criticals.
 // Other mission and pod tables live in boarding-rules; do not expose unsupported actions.
+import {retreatToPod} from './breaching-pod-battle.mjs';
 import {inherentMarines,boardingModifier,missionOutcome,crashLandingGeometry,crashLandingResult} from './boarding-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
@@ -49,7 +50,7 @@ function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId));}
 export function marineOptions(s,ownerId){
  return (s.boardingParties??[]).filter(p=>p.ownerId===ownerId&&partyLive(s,p)&&p.lastMissionTurn!==s.turn).map(p=>{
  const target=ship(s,p.targetId),t=trial(target),systems=hull(target).scs.systems.filter(x=>x.section===p.section&&x.kind!=='structure'&&x.kind!=='passengers'&&t.condition.damage.tracks[x.id]?.marked<x.boxes).map(x=>({id:x.id,label:x.displayName??x.id.replaceAll('_',' ')}));
- return {partyId:p.id,targetId:p.targetId,targetLabel:target.label,casualties:p.casualties,systems};
+ return {partyId:p.id,targetId:p.targetId,targetLabel:target.label,casualties:p.casualties,canRetreat:!!p.podId,systems};
  });
 }
 export function marineActors(s){return s.boardingPending?[s.boardingPending.actorId]:[...new Set((s.boardingParties??[]).map(p=>p.ownerId))].filter(id=>marineOptions(s,id).length);}
@@ -69,6 +70,7 @@ export function commitMarine(s,ownerId,command,die){
  const p=s.boardingParties.find(x=>x.id===o.partyId),target=ship(s,p.targetId);
  if(command.type==='marine-stand-down'){
   // Without a surviving transport the party cannot return to its carrier.
+  if(p.podId&&retreatToPod(s,p)){event(s,'marine_retreated',{partyId:p.id,targetId:p.targetId});return;}
   p.lastMissionTurn=s.turn;p.status='captured';event(s,'marine_surrendered',{partyId:p.id,targetId:p.targetId});return;
  }
  check(command.type==='marine-sabotage'&&o.systems.some(x=>x.id===command.systemId),'Choose an intact system in the boarded section');

@@ -1,3 +1,4 @@
+import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
 import {crashActors,marineActors} from './boarding-battle.mjs';
 import {ballisticLaunchActors} from './ballistic-battle.mjs';
@@ -54,8 +55,9 @@ export function requiredActors(s){
  if(s.diceRequest)return [s.diceRequest.actorId];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
  if(s.ballisticPending)return [s.ballisticPending.actorId];
+ if(s.podPending)return [s.podPending.actorId];
  if(s.grapplePending)return [s.grapplePending.actorId];
- if(s.phase==='boarding_approach')return [...new Set([...crashActors(s),...grappleActors(s)])];
+ if(s.phase==='boarding_approach')return [...new Set([...crashActors(s),...grappleActors(s),...podActors(s)])];
  if(s.phase==='marine_attack')return marineActors(s);
  if(s.phase==='link_unlink')return tractorActors(s);
  if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
@@ -78,7 +80,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
- refreshGrapples(s);refreshTractorLinks(s);
+ refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);
  if(s.operations){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
@@ -96,6 +98,7 @@ function checkVictory(s,die=rollDie){
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
+ refreshPods(s);
  refreshGrapples(s);
 
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
@@ -192,7 +195,7 @@ function beginFighterOrders(s){
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
 function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length);}
 function openFighterOrders(s){
- if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
+ if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};
  if(ccewEligible(s).length){s.closeCombatEW={};next(s,'close_combat_ew');return;}
  startFighterDeclarations(s);
