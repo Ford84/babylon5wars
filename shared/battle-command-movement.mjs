@@ -1,5 +1,5 @@
 import {sampleSustainedMovement,movementSamples,finishSustainedMovement} from './sustained-movement-history.mjs';
-import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump} from './vorchan-operations.mjs';
+import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump,activeSmallCraft} from './vorchan-operations.mjs';
 import {commitMovement} from './movement-commit.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
@@ -16,7 +16,8 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   if(!int(advanceAfter)||advanceAfter>10000||advanceAfter&&['advance','slide','extended-cancel'].includes(action?.type))fail('Invalid automatic movement segment');
   if(!action||e.commandDisabled&&action.type!=='advance')fail('Command damage permits only inertial movement');
   if(e.powerOff&&action.type!=='advance')fail('Reactor shutdown permits only inertial movement');
-  const before=s.ships.map(x=>({id:x.id,q:x.q,r:x.r}));
+  const units=[...s.ships,...activeSmallCraft(s)];
+  const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
   const track=(before,r)=>{for(const sample of movementSamples(before,r))sampleSustainedMovement(s,sample);};
   const preserveHistory=r=>{
@@ -27,7 +28,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
   else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
 
-  if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of s.ships.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
+  if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of units.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
    const a=before.find(x=>x.id===ship.id),b=before.find(x=>x.id===other.id);
    if(a.q!==b.q||a.r!==b.r){s.approaches[ship.id]={...s.approaches[ship.id],[other.id]:{shooter:a,target:b}};s.approaches[other.id]={...s.approaches[other.id],[ship.id]:{shooter:b,target:a}};}
   }

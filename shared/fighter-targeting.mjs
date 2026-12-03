@@ -1,3 +1,4 @@
+import {shuttleDefence} from './flyer-shuttle.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {fighterFlightData,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
@@ -31,6 +32,6 @@ export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,d
  const allowed=attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arcAllows==='function'&&arcAllows(attacker,target,bearing)===true&&los.clear;
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
- const defence=direction?fighterFlightData(target.flightType).defence[direction]:null;
+ const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterFlightData(target.flightType).defence)[direction]:null;
  return {allowed,range,direction,incoming,bearing,los,targetJammer,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
 }

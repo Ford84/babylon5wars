@@ -1,14 +1,16 @@
+import {applyShuttleVolleys,shuttleDamageState,applyShuttleDamageState,isCombatFlyer} from './flyer-shuttle.mjs';
+import {prepareCombatFlyerSmallCraftAttack} from './flyer-fire.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {fighterAttackModifiers} from './fighter-targeting.mjs';
 const fail=m=>{throw new RangeError(m);};
-export function prepareFighterExchange(flights,orders,geometry,die,turn=1,intercepts={}){
- const snapshot=structuredClone(flights),seen=new Set(),attacks=[];
+export function prepareFighterExchange(flights,orders,geometry,die,turn=1,intercepts={},options={}){
+ const snapshot=structuredClone(flights),shuttles=structuredClone(options.shuttles??[]),seen=new Set(),attacks=[];
  for(const order of orders){
-  const a=snapshot.find(f=>f.id===order.attackerId),b=snapshot.find(f=>f.id===order.targetId);
-  if(!a||!b||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
+  const a=snapshot.find(f=>f.id===order.attackerId),b=[...snapshot,...shuttles].find(f=>f.id===order.targetId);
+  if(!a||!b||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
   seen.add(a.id);
-  const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=fighterFlightData(b.flightType);
+  const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
   const {ew,fireControl,chanceToHit:chance}=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
@@ -21,7 +23,13 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
   attacks.push({attackId,intercept,targetNumber,attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
  }
- return normaliseFighterExchange({flights:snapshot,attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
+ for(const o of options.flyerOrders??[]){
+  const a=shuttles.find(x=>x.id===o.attackerId),b=[...snapshot,...shuttles].find(x=>x.id===o.targetId);
+  if(!a||!b||!isCombatFlyer(a)||a.owner_id===b.owner_id)fail('Invalid individual Flyer exchange');
+  const r=prepareCombatFlyerSmallCraftAttack(a,b,o,turn,die,{defenderDirection:options.aspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction??null,intercepts});
+  Object.assign(a,r.flyer);attacks.push(r);
+ }
+ return normaliseFighterExchange({flights:snapshot,...(shuttles.length?{shuttles,turn}:{}),attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
 export function advanceFighterExchange(exchange,playerId,slot){
  const s=structuredClone(exchange);
@@ -36,7 +44,17 @@ export function advanceFighterExchange(exchange,playerId,slot){
  return normaliseFighterExchange(s);
 }
 export function normaliseFighterExchange(s){
- while(s.attackIndex<s.attacks.length){const a=s.attacks[s.attackIndex],f=s.flights.find(f=>f.id===a.targetId);if(s.volleyIndex<a.volleys.length&&fighterFlightStatus(f).activeCount)break;s.attackIndex++;s.volleyIndex=0;}
+ while(s.attackIndex<s.attacks.length){
+  const a=s.attacks[s.attackIndex],shuttle=s.shuttles?.find(x=>x.id===a.targetId);
+  if(shuttle){
+   while(s.volleyIndex<a.volleys.length&&shuttle.status==='deployed'){
+    const group=a.volleys[s.volleyIndex++],traces=[];
+    for(const damage of group){const r=applyShuttleVolleys(shuttle,shuttleDamageState(shuttle),{damage});applyShuttleDamageState(shuttle,r.state,s.turn);traces.push(...r.trace);}
+    s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:traces});
+   }
+  }else{const f=s.flights.find(f=>f.id===a.targetId);if(s.volleyIndex<a.volleys.length&&fighterFlightStatus(f).activeCount)break;}
+  s.attackIndex++;s.volleyIndex=0;
+ }
  return s;
 }
 export function fighterExchangePrompt(s){
@@ -45,4 +63,4 @@ export function fighterExchangePrompt(s){
 }
 
 // Compendium: damaged fighters check dropout after the entire exchange, not between volleys.
-export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||!x.damage||boxes-x.damage>=10)continue;const roll=die(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.droppedOut=roll>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status='destroyed';}return {flights,checks,damageLog:exchange.damageLog};}
+export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||!x.damage||boxes-x.damage>=10)continue;const roll=die(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.droppedOut=roll>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status='destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}

@@ -1,3 +1,4 @@
+import {flyerAttackId} from '../shared/flyer-fire.mjs';
 import {weaponTypeForRecord} from '../shared/weapon-types.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from '../shared/fighter-defensive-fire.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
@@ -47,6 +48,10 @@ export function Defence({ship,detail,send,busy}){
  const units=[...detail.ships,...(detail.fighterFlights||[]),...(detail.shuttles||[])];
  const fighterOrders=detail.revealedFighterOrders||[];
  const fighterAttacks=fighterOrders.filter(o=>o.role!=='defensive').flatMap(o=>{const source=units.find(x=>x.id===o.attackerId),target=units.find(x=>x.id===o.targetId);if(!source||!target)return [];const weapon=fighterWeaponOptions(fighterFlightData(source.flightType)).find(w=>w.id===(o.weaponId??'primary'));return [{id:JSON.stringify(['fighter-flight',source.id,detail.game.turn,weapon.id]),source,target,interceptable:weapon.interceptable===true}];});
+ for(const o of detail.revealedCombatFlyerOrders??[]){
+  const source=units.find(x=>x.id===o.attackerId),target=units.find(x=>x.id===o.targetId);
+  if(source&&target)fighterAttacks.push({id:flyerAttackId(source.id,detail.game.turn,o.gun),source,target,interceptable:true});
+ }
  const shipAttacks=incoming.map(a=>{const source=units.find(x=>x.id===a.shipId),target=units.find(x=>x.id===a.targetId),h=hullProfile(source.public_state.libraryId),w=h.weapons.find(w=>w.id===h.weaponMounts.find(m=>m.id===a.mountId).weaponId);return {id:id(a),source,target,interceptable:weaponTypeForRecord(w).interceptable===true};});
  const ownReserves=fighterOrders.filter(o=>o.role==='defensive'&&units.some(f=>f.id===o.attackerId&&f.owner_id===ship.owner_id)).map(o=>({order:o,flight:units.find(f=>f.id===o.attackerId)}));
  const boundaries=new Map();for(const shot of incoming){const shooter=detail.ships.find(x=>x.id===shot.shipId);const target=[...detail.ships,...(detail.fighterFlights||[]),...(detail.shuttles||[])].find(x=>x.id===shot.targetId),f=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});if(f.requiresChoice)boundaries.set(shooter.id+':'+target.id,{...f,shooter,target});}

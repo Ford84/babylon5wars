@@ -27,8 +27,8 @@ export function enableOperations(s){
  if(s.phase==='movement'&&!s.unitMoveOrder){s.unitMoveOrder=(s.moveOrder||s.ships.map(x=>x.owner_id)).map(id=>s.ships.find(x=>x.owner_id===id)?.id).filter(Boolean);s.unitLocks=Object.fromEntries(s.ships.filter(x=>s.locks[x.owner_id]).map(x=>[x.id,true]));}
  return s;
 }
-export function shuttleCombatUnit(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle'},private_state:{trial:{ewAllocation:{defensive:0,offensive:{}}}}};}
-export function shuttleView(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle',travelFacing:x.speed===0?null:movementHeading(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},stats:x.stats||SHUTTLE};}
+export function shuttleCombatUnit(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled},private_state:{trial:{ewAllocation:{defensive:0,offensive:{}}}}};}
+export function shuttleView(x){return {...x,public_state:{libraryId:isCombatFlyer(x)?x.stats.id:SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled,travelFacing:x.speed===0?null:movementHeading(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},stats:x.stats||SHUTTLE};}
 export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};

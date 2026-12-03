@@ -16,11 +16,11 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const a=unit(flyer),b=unit(target),incoming=facingDirections(a,b);
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const hull=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
- const def=target.kind==='fighter-flight'?fighterFlightData(target.flightType).defence:target.kind==='shuttle'?shuttleDefence(target):hull?.defence;
+ const def=target.kind==='fighter-flight'?fighterFlightData(target.flightType).defence:target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):hull?.defence;
  check(def,'Missing verified target defence');
  const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:FLYER_CANNON_ARCS[gun]}),shield=shieldForAttack({attacker:a,target:b,turn,range});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
- const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'?(target.jinking??0):0});
+ const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...COMBAT_FLYER.weapon,guns:1,linked:false,interceptable:true};
  return {...p,allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,chanceToHit:direction?p.threshold:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:'molecular'}}:{})};
 }
@@ -29,9 +29,7 @@ export function validateCombatFlyerOrders({flyers,targets,playerId,turn,orders})
  return orders.map(o=>{
   const a=flyers.find(x=>x.id===o.attackerId&&x.owner_id===playerId),b=targets.find(x=>x.id===o.targetId&&x.owner_id!==playerId);
   check(a&&b&&[1,2].includes(o.gun),'Invalid Flyer cannon or target');
-  // For now use the existing ship-damage tier only. Small-craft exchange
-  // will need its own individual/linked group and dropout handling.
-  check(!['shuttle','fighter-flight'].includes(b.kind),'Flyer fire against small craft not yet enabled');
+
   const id=flyerAttackId(a.id,turn,o.gun);
   check(!seen.has(id)&&combatFlyerTargeting(a,b,{gun:o.gun,turn}).allowed,'Duplicate or illegal Flyer shot');
   seen.add(id);return {attackerId:a.id,targetId:b.id,gun:o.gun};
@@ -51,4 +49,14 @@ export function prepareCombatFlyerShipAttack(flyer,target,order,turn,die,{defend
  const roll=die(20),hit=roll<=preview.threshold;
  const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?die(6):null);
  return {attackId:id,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,preview,roll,targetNumber:preview.threshold,intercept,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},shots:hit?[{hitIndex:1,volleys:[{damage:shot.result.damage,locationRoll:die(20),primaryRoll:die(20)}]}]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
+}
+
+export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{defenderDirection=null,intercepts={}}={}){
+ const attackId=flyerAttackId(flyer.id,turn,order.gun),intercept=intercepts[attackId]??{total:0,contributions:[]};
+ check(Number.isInteger(intercept.total)&&intercept.total<=0,'Invalid interception');
+ const preview=combatFlyerTargeting(flyer,target,{gun:order.gun,turn,defenderDirection,intercept:intercept.total});
+ check(preview.ready,'Flyer attack not ready');
+ const roll=die(20),hit=roll<=preview.threshold;
+ const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?die(6):null);
+ return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,intercept,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},volleys:hit?[[shot.result.damage]]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }
