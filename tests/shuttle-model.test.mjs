@@ -1,5 +1,31 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {gunzipSync} from 'node:zlib';
-test('first Larisi model has valid embedded GLB buffers, coloured geometry and the correct map axes',()=>{
- const b=gunzipSync(readFileSync(new URL('../public/models/shuttle/centauri-larisi-rc1.glb.gz',import.meta.url)));assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(8),b.length);const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());assert.equal(j.nodes[0].name,'CR-Larisi-RC1');assert.equal(j.images,undefined);assert.equal(j.buffers.length,1);assert.equal(j.buffers[0].uri,undefined);
- const primitive=j.meshes[0].primitives[0],position=j.accessors[primitive.attributes.POSITION],colour=j.accessors[primitive.attributes.COLOR_0];assert.equal(position.count,57243);assert.deepEqual([position.min[2],position.max[2]],[-4,4]);assert.equal(position.min[1],0);assert.equal(colour.count,position.count);assert.equal(colour.normalized,true);assert.ok(j.accessors[primitive.indices].count>300000);
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {SMALL_CRAFT_ASSETS,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {shipsForRace} from '../shared/ship-races.mjs';
+function readModel(asset){
+ const b=gunzipSync(readFileSync(new URL('../public'+asset.url,import.meta.url)));
+ assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(4),2);assert.equal(b.readUInt32LE(8),b.length);
+ const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());
+ assert.equal(j.buffers.length,1);assert.equal(j.buffers[0].uri,undefined);
+ assert.ok(j.images.length>0);
+ for(const image of j.images){assert.equal(image.uri,undefined);assert.ok(Number.isInteger(image.bufferView));}
+ for(const mesh of j.meshes)for(const primitive of mesh.primitives){
+  assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));assert.equal(primitive.attributes.COLOR_0,undefined);
+  assert.ok(j.materials[primitive.material].pbrMetallicRoughness.baseColorTexture);
+ }
+ return j;
+}
+test('retextured Larisi preserves its map bounds and embeds colour, surface and light maps',()=>{
+ const j=readModel(SMALL_CRAFT_ASSETS.larisi);assert.equal(j.nodes[0].name,'CR-Larisi-RC1');
+ const primitive=j.meshes[0].primitives[0],position=j.accessors[primitive.attributes.POSITION];
+ assert.deepEqual([position.min[2],position.max[2]],[-4,4]);assert.equal(position.min[1],0);
+ assert.equal(j.accessors[primitive.indices].count,343785); // Original unique faces; Blender removed 23 duplicate faces.
+ const material=j.materials[primitive.material];assert.ok(material.pbrMetallicRoughness.metallicRoughnessTexture);assert.ok(material.emissiveTexture);
+});
+test('textured Minbari flyer is available in the Minbari viewer with embedded textures',()=>{
+ const asset=SMALL_CRAFT_ASSETS.minbariFlyer;assert.equal(asset.format,'glb-gzip');readModel(asset);
+ assert.ok(shipsForRace(SHOWCASE_MODELS,'minbari').some(m=>m.id===asset.id));
+ assert.ok(!shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id===asset.id));
 });
