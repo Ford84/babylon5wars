@@ -56,7 +56,7 @@ function participants(s,a,b,consent=false){
  return {source,target,velocityDifference:target.kind==='shuttle'?tractorVelocityDifference(source,target):undefined};
 }
 export function tractorOptions(s,playerId){
- const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed')];
+ const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment)];
  const out=[];
  for(const a of s.ships.filter(x=>x.owner_id===playerId&&!x.public_state?.grappling)){
   for(const beam of beams(a,s.turn)){

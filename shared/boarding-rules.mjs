@@ -25,7 +25,7 @@ export function missionOutcome(mission,roll,modifier=0,securityShift=0){
  return {mission,roll,modifier,securityShift,total,outcome,damageDice,damageBonus,temporary,casualtyPenalty};
 }
 export function podAttachment({pod,target,turn,section,attachedCount=0,advancedArmour=false,roll=null}){
- const delta=Math.abs(target.speed)-Math.abs(pod.speed),limit=['lcv','osat'].includes(target.class)?1:2;
+ const delta=Math.abs(target.speed)-Math.abs(pod.speed),limit=['light_combat','lcv','osat'].includes(target.class)?1:2;
  const eligible=pod.status==='deployed'&&pod.q===target.q&&pod.r===target.r&&Math.abs(delta)<=pod.thrust&&!advancedArmour&&(pod.detachedTurn===turn-1||pod.launchedTurn!==turn-1)&&attachedCount<limit;
  if(!eligible)return {eligible:false,attached:false,section};
  if(delta>0&&roll===null)return {eligible:true,needsRoll:true,section};

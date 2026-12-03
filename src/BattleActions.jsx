@@ -1,3 +1,4 @@
+import PodMovement from './PodMovement.jsx';
 import GrappleMovement from './GrappleMovement.jsx';
 import BoardingActions from './BoardingActions.jsx';
 import BallisticActions from './BallisticActions.jsx';
@@ -20,6 +21,7 @@ export default function BattleActions(props){
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
  if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
+ if(detail.pods?.pending||detail.pods?.movement)return <PodMovement {...props}/>;
  if(detail.grappling?.pending||detail.grappling?.attachedMover)return <GrappleMovement {...props}/>;
  if(['boarding_approach','marine_attack'].includes(detail.game.phase_id))return <BoardingActions {...props}/>;
  if(detail.game.phase_id==='combat_pivot')return <CombatPivots {...props}/>;

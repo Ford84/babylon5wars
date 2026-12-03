@@ -1,0 +1,9 @@
+import React from 'react';
+import {boardingPurchase,podProfile,podPurchaseLimit,extraMarinePurchaseLimit} from '../shared/breaching-pod-rules.mjs';
+export default function BoardingPurchases({ship,entry,onChange}){
+ if(!ship)return null;
+ const b={shuttles:0,fighters:0,assault:0,extraMarines:0,...entry.boarding},f=ship.fixedFighterComplement?.count??Object.values(entry.fighterFlights??{}).reduce((n,x)=>n+x*6,0),a=entry.combatFlyers??0,profile=podProfile(ship),limit=podPurchaseLimit(ship),result=boardingPurchase(ship,b,f,a);
+ const change=(key,value)=>onChange({...b,[key]:Number(value)});
+ const legal=(key,n)=>{try{boardingPurchase(ship,{...b,[key]:n},f,a);return true;}catch{return false;}};
+ return <details><summary>Boarding Equipment And Marines</summary>{profile&&limit>0&&<><p>Provisional Centauri Pod · {profile.cost} CP · Maximum {limit} Pods Per Ship. Replaces One Existing Hangar Slot.</p>{[['shuttles','Replace Ordinary Shuttles (+10 CP Each)'],['fighters','Use Fighter Slots'],['assault','Use Assault Shuttle Slots']].map(([key,label])=>{const opts=Array.from({length:limit+1},(_,n)=>n).filter(n=>legal(key,n));return opts.length>1?<label key={key}>{label}<select value={b[key]} onChange={e=>change(key,e.target.value)}>{opts.map(n=><option value={n} key={n}>{n}</option>)}</select></label>:null;})}</>}<label>Additional Marine Contingents · 10 CP Each<select value={b.extraMarines} onChange={e=>change('extraMarines',e.target.value)}>{Array.from({length:extraMarinePurchaseLimit(ship)+1},(_,n)=><option key={n} value={n}>{n}</option>)}</select></label><p>Marine Total: {result.marineTotal} · Loaded In Pods: {result.count} · Reserve: {result.reserve} · Boarding Equipment: +{result.points} CP</p></details>;
+}
