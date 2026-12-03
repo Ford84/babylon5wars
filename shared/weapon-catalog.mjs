@@ -24,6 +24,7 @@ const shipRecords=[...[
  ],{id:'battle-laser',name:'Battle Laser',class:'Laser',powerRequired:6,modes:['Raking','Piercing'],damage:'4d10+12',rangePenaltyPerHex:-1,rangeHexesPerStep:4,fireControl:[4,3,-3],intercept:null,armingTurns:3,firingOptions:[{turns:3,shots:1,damageDice:{count:4,sides:10,bonus:12,perHex:0}}]},
  weapon('plasma-stream','Plasma Stream','Plasma',3,4,-1,-1,1,[2,2,-4],7,2,'Raking (5)'),
  weapon('matter-cannon','Matter Cannon','Matter',2,2,0,-1,2,[3,3,-2],4,2),
+ weapon('standard-particle-beam','Standard Particle Beam','Particle',1,6,0,-1,1,[4,4,4],1,1,'Standard',-2),
  weapon('guardian-array','Guardian Array','Particle',1,5,0,-3,1,[null,null,8],2,1,'Standard',-3)];
 const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',interceptable:true,damage:'1d6+2',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},
 {id:'ultralight-particle-beam',name:'Ultralight Particle Beam',interceptable:true,damage:'1d6+1',rangePenaltyPerHex:-2,fireControl:null,rateOfFire:'once per turn'},

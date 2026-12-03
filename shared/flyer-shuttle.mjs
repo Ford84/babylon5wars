@@ -18,7 +18,7 @@ export function carrierFlyers(ship,hull,count=0){
  if(!count)return [];
  return createCombatFlyers(ship,count).map(x=>({...x,kind:'shuttle',craftType:COMBAT_FLYER.id,label:ship.label+' · Combat Flyer '+x.slot,stats:structuredClone(COMBAT_FLYER)}));
 }
-export const shuttleBoxes=x=>isCombatFlyer(x)?COMBAT_FLYER.boxes:10;
+export function shuttleBoxes(x){const n=isCombatFlyer(x)?COMBAT_FLYER.boxes:x?.stats?.boxes??10;if(!Number.isInteger(n)||n<1)throw new RangeError('Invalid shuttle damage track');return n;}
 export const shuttleDefence=x=>isCombatFlyer(x)?COMBAT_FLYER.defence:x?.stats?.defence;
 export const shuttleInitiativeBonus=x=>isCombatFlyer(x)?COMBAT_FLYER.initiativeBonus:9;
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}

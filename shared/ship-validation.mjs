@@ -27,6 +27,8 @@ export function validateShipRecord(ship){
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
  for(const section of ['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
  for(const [section,chart] of Object.entries(ship.hitCharts||{})){let next=1;for(const row of array(chart)){if(!Array.isArray(row)||row[0]!==next||!integer(row[1],next)||typeof row[2]!=='string'){bad('hitCharts.'+section,'Invalid or discontinuous hit range');break;}next=row[1]+1;}if(next!==21)bad('hitCharts.'+section,'Expected complete d20 coverage');}
+ if(ship.hangar?.lifeboats!==undefined){const h=ship.hangar;if(!integer(h.lifeboats)||h.lifeboats>0&&(!integer(h.lifeboatThrust,1)||!integer(h.lifeboatDamageBoxes,1)||!integer(h.lifeboatArmour)||!Array.isArray(h.lifeboatDefence)||h.lifeboatDefence.length!==2||h.lifeboatDefence.some(v=>!integer(v,1))))bad('hangar.lifeboats','Invalid lifeboat complement');}
+ for(const s of systems.filter(s=>s.kind==='passengers'))if(!integer(s.transferRate,1))bad('scs.systems.'+s.id,'Missing passenger transfer rating');
  for(const k of ['fighters','shuttles'])if(!integer(ship.hangar?.[k]))bad('hangar.'+k,'Invalid capacity');
  return {valid:issues.length===0,issues,warnings,systemCount:systems.length,damageBoxCount:total,mountCount:mounts.length};
 }
