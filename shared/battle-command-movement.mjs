@@ -29,7 +29,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
-  const track=(before,r)=>trackSustainedPrimitive(s,before,r);
+  const track=(before,r)=>{trackSustainedPrimitive(s,before,r);if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
