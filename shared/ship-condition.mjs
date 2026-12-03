@@ -1,3 +1,4 @@
+import {arrayBarrelCritical} from './array-weapons.mjs';
 import {rollDie} from './dice.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
@@ -74,10 +75,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
   }else if(sys.kind==='weapon'){
    const crit=weaponCritical({systemId:id,roll,marked,libraryId:trial.libraryId});
    const w=e.weapons[id]||{rangeLoss:0,damageLoss:0};
-   if(!(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
-   if(!(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20)&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
+    const card=hullWeapon(trial.libraryId,id),barrel=arrayBarrelCritical(card?.id,m,w.destroyedGuns||[]);
+   if(!barrel&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
+   if(!barrel&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
    e.weapons[id]=w;entry.effects=crit.effects;
-   if(hullWeapon(trial.libraryId,id)?.id==='twin-array'&&m>=20){const lost=w.destroyedGuns||[];const gun=lost.includes(2)?1:2;w.destroyedGuns=[...lost,gun];entry.effects=['Gun '+gun+' Destroyed'];if(w.destroyedGuns.length>=2){c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Twin Array Destroyed');}}
+   if(barrel){w.destroyedGuns=barrel.destroyedGuns;entry.effects=barrel.gun===null?[]:['Gun '+barrel.gun+' Destroyed'];if(barrel.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
   }else if(['shield','jammer'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
