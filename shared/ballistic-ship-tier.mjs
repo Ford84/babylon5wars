@@ -40,6 +40,7 @@ function rating(entry,reserve,units,turn){
  const legal=defender.id===entry.target.id?checkMountArc({shooter:defender,target:entry.origin,arc:mount.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed:guardianCanProtect({defender,source:entry.origin,target:entry.target,mount});
  return legal?weapon.intercept:null;
 }
+export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,source:e.source,target:e.target,ballistic:true,launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){
  return incomingBallisticShips(s,units,playerId).map(e=>({
  id:e.salvo.id,mode:e.salvo.mode,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
@@ -64,6 +65,8 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
 function filterAfterBallistics(s){
  const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
  const ships=new Map(s.ships.map(x=>[x.id,x]));
+ const units=new Map([...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
+ const liveUnit=id=>active(units.get(id),s.turn);
  for(const d of s.defences)for(const a of d.ballistic?.assignments??[]){
   const t=trial(ships.get(a.shipId)),history=t.weaponReadiness?.[a.mountId]?.[a.gun];if(history)history.lastFiredTurn=s.turn;
  }
@@ -72,10 +75,11 @@ function filterAfterBallistics(s){
   const c=effectiveCondition(trial(ship),s.turn);
   return !c.powerOff&&!c.commandDisabled&&!c.destroyedSystems.includes(x.mountId)&&!c.weapons[x.mountId]?.destroyedGuns?.includes(x.gun);
  };
- for(const d of s.declarations)d.fire.shots=d.fire.shots.filter(x=>liveGun(x)&&(!ships.has(x.targetId)||active(ships.get(x.targetId),s.turn)));
+ for(const d of s.declarations)d.fire.shots=d.fire.shots.filter(x=>liveGun(x)&&(x.role==='defensive'||liveUnit(x.targetId))&&(!x.targetIds||x.targetIds.every(liveUnit)));
  const keys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(gunKey)));
  const reserveKeys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive').map(gunKey)));
- const fighterIds=new Set(s.defences.flatMap(d=>(d.fighterAttacks??[]).map(a=>a.id)));
+ const fighterIds=new Set(s.defences.flatMap(d=>(d.fighterAttacks??[]).filter(a=>liveUnit(a.source.id)&&liveUnit(a.target.id)).map(a=>a.id)));
+ for(const d of s.defences)d.fighterAttacks=(d.fighterAttacks??[]).filter(a=>fighterIds.has(a.id));
  for(const d of s.defences){
   d.defence.assignments=d.defence.assignments.filter(a=>reserveKeys.has(gunKey(a))&&(keys.has(a.attackId)||fighterIds.has(a.attackId)));
   d.fighterModifiers=Object.fromEntries(Object.entries(d.fighterModifiers??{}).filter(([id])=>keys.has(id)||fighterIds.has(id)));
