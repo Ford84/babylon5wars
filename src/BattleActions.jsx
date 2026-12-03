@@ -14,7 +14,7 @@ import {CloseCombatEW} from './CloseCombatActions.jsx';
 export default function BattleActions(props){
  const {detail,userId,send}=props,[chosen,setChosen]=useState('');
  if(detail.diceRequest)return <DiceRequest key={detail.diceRequest.id} {...props}/>;
- if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose the eligible {p.choiceType==='system'?'system':'hull section'} for torpedo {p.hitIndex+1}.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
+ if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose the eligible {p.choiceType==='system'?'system':'hull section'} for torpedo {p.hitIndex+1}.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{typeof value==='number'?'Fighter '+value:value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
  if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
