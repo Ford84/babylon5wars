@@ -1,18 +1,20 @@
 // B5W 2E Adaptive Armor; Kitchen Sink 5.10. Pure, serializable per-ship state.
-export const CATEGORIES=Object.freeze(['particle','laser','plasma','matter','ionic','molecular','electromagnetic','gravitic','antimatter','ballistic']);
+import {WEAPON_TYPES,weaponType,weaponTypeForRecord} from './weapon-types.mjs';
+export const CATEGORIES=Object.freeze(Object.keys(WEAPON_TYPES));
+export const adaptiveCategoryForWeapon=record=>weaponTypeForRecord(record).id;
 const check=(v,m)=>{if(!v)throw new RangeError(m)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
-const category=c=>{check(CATEGORIES.includes(c),'Unknown adaptive armour category');return c};
+const category=c=>weaponType(c).id;
 const total=o=>Object.values(o).reduce((a,b)=>a+b,0);
 export function createAdaptiveArmour({pool=3,maximumPerCategory=1,priorExposure={}}={}){
  check(int(pool)&&int(maximumPerCategory),'Invalid armour limits');
- const exposure={};for(const [c,n] of Object.entries(priorExposure)){category(c);check(int(n),'Invalid prior exposure');exposure[c]=Math.min(n,maximumPerCategory,pool)}
+ const exposure={};for(const [raw,n] of Object.entries(priorExposure)){const c=category(raw);check(int(n),'Invalid prior exposure');exposure[c]=Math.min(n,maximumPerCategory,pool)}
  return {pool,maximumPerCategory,exposure,allocated:{},seen:{},lastEWTurn:0};
 }
 // One event per individual weapon attack against this ship, AFTER non-armour defences.
 // A stable event ID must be shared by all sub-volleys/pulses of the same attack.
 export function recordAdaptiveExposure(state,{attackId,weaponCategory,hit,damageBeforeArmour,turn}){
- category(weaponCategory);check(typeof attackId==='string'&&attackId.length>0&&int(turn)&&turn>0&&typeof hit==='boolean'&&int(damageBeforeArmour),'Invalid exposure event');
+ weaponCategory=category(weaponCategory);check(typeof attackId==='string'&&attackId.length>0&&int(turn)&&turn>0&&typeof hit==='boolean'&&int(damageBeforeArmour),'Invalid exposure event');
  if(!hit||damageBeforeArmour===0)return state;
  const key=JSON.stringify([turn,attackId]);
  if(Object.hasOwn(state.seen,key)){check(state.seen[key]===weaponCategory,'Conflicting attack category');return state;}
@@ -32,7 +34,7 @@ export function allocateAdaptiveArmour(state,{turn,phase,additions}){
  check(phase==='ew'&&int(turn)&&turn>state.lastEWTurn,'Allocation only once during EW');
  check(additions&&typeof additions==='object'&&!Array.isArray(additions),'Invalid allocation');
  const options=adaptiveOptions(state,turn);const allocated={...state.allocated};
- for(const [c,n] of Object.entries(additions)){category(c);check(int(n)&&n<=options.available[c],'Allocation exceeds released category points');if(n)allocated[c]=(allocated[c]??0)+n;}
+ for(const [raw,n] of Object.entries(additions)){const c=category(raw);check(raw===c,'Use canonical weapon category ID');check(int(n)&&n<=options.available[c],'Allocation exceeds released category points');if(n)allocated[c]=(allocated[c]??0)+n;}
  check(total(allocated)<=state.pool,'Adaptive pool exceeded');
  return {...state,allocated,lastEWTurn:turn};
 }
