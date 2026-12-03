@@ -1,3 +1,4 @@
+import {independentGunCount} from './array-weapons.mjs';
 import {canProtectShot} from './pulse-target-interface.mjs';
 import {isPulseCraft,validatePulseTargetSelection} from './small-craft-pulse.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
@@ -15,13 +16,13 @@ const isId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 const integer=x=>Number.isInteger(x);
 export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,elintDisruptions=[]}){
  if(!Array.isArray(ships)||!isId(playerId)||!integer(turn)||turn<1||!fire||typeof fire!=='object'||Array.isArray(fire))throw new RangeError('Invalid fire declaration');
- if(!Array.isArray(fire.shots)||fire.shots.length>ships.reduce((n,s)=>n+(hullProfile(s.public_state?.libraryId)?.weaponMounts.reduce((a,m)=>a+(m.weaponId==='twin-array'?2:1),0)||0),0)||fire.shots.length>1000)throw new RangeError('Invalid fire shots');
+ if(!Array.isArray(fire.shots)||fire.shots.length>ships.reduce((n,s)=>n+(hullProfile(s.public_state?.libraryId)?.weaponMounts.reduce((a,m)=>a+(independentGunCount(m.weaponId)),0)||0),0)||fire.shots.length>1000)throw new RangeError('Invalid fire shots');
  const byId=new Map(ships.map(s=>[s.id,s])),used=new Set(),out=[];
  for(const shot of fire.shots){
   if(!shot||!isId(shot.shipId)||!isId(shot.mountId)||!integer(shot.gun)||!['offensive','defensive'].includes(shot.role))throw new RangeError('Invalid gun declaration');
   const ship=byId.get(shot.shipId),mount=hullProfile(ship?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(!ship||ship.owner_id!==playerId||!hullProfile(ship.public_state?.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId)||!mount)throw new RangeError('Weapon is not on your Vorchan');
-  const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=mount.weaponId==='twin-array'?2:1;
+  const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(mount.weaponId);
   if(shot.gun<1||shot.gun>gunCount)throw new RangeError('Gun number outside mount');
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');
