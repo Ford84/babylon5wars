@@ -1,3 +1,4 @@
+import {normaliseHaltedPivot} from './orientation-stage.mjs';
 // Stage 11G: authoritative Link/Unlink, power, movement and boarding.
 // Rule sources: Rules Compendium Tractor Beam, Kitchen Sink 8.8.1/App A.
 import {hullProfile} from './hull-registry.mjs';
@@ -158,8 +159,9 @@ export function moveTractorFollower(s,before,after){
  if(ship(b)){
   const trial=t(b),m=trial.movement?.state??newStagedMovement(b);
   const source=t(after).movement.state;
-  Object.assign(m,{q:n.q,r:n.r,speed:n.speed,facing:n.facing,motionFacing:n.motionFacing,remaining:source.remaining,moved:source.moved,started:true,rolled:n.rolled??m.rolled,pivotActive:n.motionFacing!==n.facing,pivotInProgress:source.pivotInProgress,rollInProgress:source.rollInProgress,turnDelayRemaining:source.turnDelayRemaining,turnDelayOriginal:source.turnDelayOriginal,hexesSinceTurn:source.hexesSinceTurn,pivotTurn:source.pivotTurn,agileRollTurn:source.agileRollTurn,rollStartedTurn:source.rollStartedTurn});
-  trial.movement={...trial.movement,turn:s.turn,state:m};
+  Object.assign(m,{q:n.q,r:n.r,speed:n.speed,facing:n.facing,motionFacing:n.motionFacing,remaining:source.remaining,moved:source.moved,started:true,rolled:n.rolled??m.rolled,pivotActive:n.motionFacing!==n.facing,pivotInProgress:source.pivotInProgress,pivotDirection:source.pivotDirection,pivotStartPair:source.pivotStartPair,rollInProgress:source.rollInProgress,turnDelayRemaining:source.turnDelayRemaining,turnDelayOriginal:source.turnDelayOriginal,hexesSinceTurn:source.hexesSinceTurn,pivotTurn:source.pivotTurn,agileRollTurn:source.agileRollTurn,rollStartedTurn:source.rollStartedTurn});
+  const normalised=normaliseHaltedPivot(m);b.speed=normalised.speed;b.facing=normalised.facing;
+  trial.movement={...trial.movement,turn:s.turn,state:normalised};
  }else{b.motionFacing=n.motionFacing;b.movement={...b.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}
  s.unitLocks??={};s.unitLocks[b.id]=true;
  log(s,'tractor_followed',{sourceId:after.id,targetId:b.id,q:b.q,r:b.r,speed:b.speed});return b;

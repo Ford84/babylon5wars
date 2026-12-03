@@ -1,3 +1,5 @@
+import {orientationAtMovementStart} from '../shared/orientation-stage.mjs';
+import {movementHeading} from '../shared/movement-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -62,4 +64,14 @@ test('prepared White Star beam power is variable and willing craft pays at least
  const target={id:'sh',kind:'shuttle',q:1,r:1,speed:2,facing:1,currentThrust:0};
  const l=attachTractor({phase:'link-unlink',turn:2,source,target,beam:{id:sys.id,kind:'tractor',operational:true},allocatedPower:3,availablePower:3,velocityDifference:0});
  assert.equal(l.requiredPower,1);assert.equal(l.wastedPower,2);
+});
+
+test('tow preserves reverse travel direction and continuing pivot state',()=>{
+ const a=unit('a'),b=unit('b','p2'),s={turn:2,ships:[a,b],tractorLinks:[{...link}],journal:[],phase:'movement'};
+ b.facing=4;b.speed=-2;Object.assign(b.private_state.trial.movement.state,{facing:4,motionFacing:4,speed:-2});
+ let before=structuredClone(a);a.q=5;Object.assign(a.private_state.trial.movement.state,{q:5,remaining:1});
+ moveTractorFollower(s,before,a);assert.equal(b.facing,4);assert.equal(b.speed,-2);assert.equal(movementHeading(b.private_state.trial.movement.state),1);assert.equal(b.private_state.trial.movement.state.pivotActive,false);
+ before=structuredClone(a);a.facing=2;Object.assign(a.private_state.trial.movement.state,{facing:2,pivotInProgress:true,pivotActive:true,pivotDirection:1,pivotStartPair:'forward-port',pivotTurn:2,turn:2});
+ moveTractorFollower(s,before,a);const m=b.private_state.trial.movement.state;
+ assert.equal(m.pivotDirection,1);assert.equal(m.pivotStartPair,'forward-port');assert.equal(orientationAtMovementStart({...m,turn:2},3).facing,(b.facing+1)%6);
 });

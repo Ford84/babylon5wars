@@ -51,7 +51,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
    if(!f)fail('Choose your fighter flight');
    Object.assign(f,fighterCombatPivot(f,command.steps));record(s,'fighter_combat_pivot',{flightId:f.id,facing:f.facing,thrustSpent:f.thrustUsed});
   }else if(command.type==='flyer-combat-pivot'){
-   const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f)fail('Choose your Combat Flyer');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});
+   const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f||tractorTargetLink(s,f.id))fail('Choose a Combat Flyer not held by tractor');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});
   }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
   else fail('Choose combat pivot or finish');
   settleAutomaticActions(s,die);return s;

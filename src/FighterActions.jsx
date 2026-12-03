@@ -32,7 +32,7 @@ export function FighterDamage({detail,userId,send,busy}){
 }
 
 export function CombatPivots({detail,userId,send,busy}){
- const flyers=(detail.shuttles||[]).filter(f=>isCombatFlyer(f)&&f.owner_id===userId&&f.status==='deployed');
+ const flyers=(detail.shuttles||[]).filter(f=>isCombatFlyer(f)&&f.owner_id===userId&&f.status==='deployed'&&!(detail.tractorLinks??[]).some(l=>l.targetId===f.id));
  const flights=(detail.fighterFlights||[]).filter(f=>f.owner_id===userId&&f.status==='deployed'&&f.escapedTurn!==detail.game.turn&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut));
  return <section className="panel battle-actions"><h2>Combat Pivots</h2>{!detail.needsAction?<p>Waiting For Opponent</p>:<>{flights.map(f=>{const left=pivotFlightData(f.flightType).freeThrust-(f.movement?.spent||0);return <div key={f.id}><h3>{f.label}</h3><p>Remaining Thrust: {left} · Facing: {f.facing}</p>{f.combatPivoted?<p>Combat Pivot Complete (−1 To Hit)</p>:[-3,-2,-1,1,2,3].filter(n=>2*Math.abs(n)<=left).map(n=><button key={n} disabled={busy} onClick={()=>send({type:'fighter-combat-pivot',unitId:f.id,steps:n})}>{n<0?'Left':'Right'} {Math.abs(n)*60}° ({2*Math.abs(n)} Thrust)</button>)}</div>;})}{flyers.map(f=>{const left=10-(f.movement?.spent??0);return <div key={f.id}><h3>{f.label}</h3><p>Remaining Thrust: {left} · Facing: {f.facing}</p>{f.combatPivoted?<p>Combat Pivot Complete (−1 To Hit)</p>:[-3,-2,-1,1,2,3].filter(n=>3*Math.abs(n)<=left).map(n=><button key={n} disabled={busy} onClick={()=>send({type:'flyer-combat-pivot',unitId:f.id,steps:n})}>{n<0?'Left':'Right'} {Math.abs(n)*60}° ({3*Math.abs(n)} Thrust)</button>)}</div>;})}<button disabled={busy} onClick={()=>send({type:'combat-pivot-done'})}>Finish Combat Pivots</button></>}</section>;
 }
