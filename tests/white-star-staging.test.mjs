@@ -14,8 +14,8 @@ test('White Star staged weapon catalogue preserves the reviewed v3 source cards'
   const {verification,...record}=STAGED_WEAPON_CATALOG[card.id];
   assert.deepEqual(record,card);
   assert.equal(verification.readyForCombat,false);
-  assert.equal(Object.hasOwn(WEAPON_CATALOG,card.id),false);
-  assert.throws(()=>weaponRecord(card.id),/Unknown weapon/);
+  const {behaviour,verification:registered,...active}=weaponRecord(card.id);
+  assert.deepEqual(active,card);assert.equal(registered.registeredForShipFire,true);assert.equal(registered.readyForCombat,false);
  }
 });
 test('real v3 source records map into prepared advanced profiles',()=>{
@@ -26,11 +26,11 @@ test('real v3 source records map into prepared advanced profiles',()=>{
  assert.deepEqual(pulsar.pulse,{damage:10,dieSides:5,maximum:7,grouping:3,armingTurns:2,rapid:{dieSides:3,maximum:3,armingTurns:1}});
  assert.equal(pulsar.executable,false);
 });
-test('staging does not activate unsupported combat mechanics or the White Star hull',()=>{
+test('reviewed weapons are registered without activating the White Star hull',()=>{
  assert.equal(whiteStar.selectable,false);
  assert.equal(whiteStar.automaticCombatReady,false);
  assert.equal(hullProfile(whiteStar.id),null);
  assert.equal(getBuiltinShip(whiteStar.id),null);
- for(const mode of ['Pulse','Sustained'])assert.throws(()=>executableShipMode(mode),/Unsupported/);
- assert.equal(weaponType('Molecular').status,'unsupported');
+ for(const mode of ['Pulse','Sustained'])assert.ok(executableShipMode(mode));
+ assert.equal(weaponType('Molecular').status,'implemented');
 });

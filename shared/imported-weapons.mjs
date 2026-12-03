@@ -1,5 +1,6 @@
-// Staged source records from the reviewed White Star v3 SCS. Not executable.
-// The conventional weapon importer does not yet accept these advanced modes.
+// Immutable reviewed White Star v3 source records. The explicit allowlist in
+// weapon-catalog registers these two cards for ship-fire use. Source readiness
+// flags remain false until end-to-end battle activation is verified.
 export const IMPORTED_WEAPONS=Object.freeze([
   {
     "id": "improved-neutron-laser",

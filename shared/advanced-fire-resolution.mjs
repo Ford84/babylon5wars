@@ -19,6 +19,7 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
   return {ready:shot.allowed,reason:shot.reason??null,automaticHit:shot.automaticHit===true,sustained:true};
  }
  if(state?.active)return {ready:false,reason:'Sustained attack must finish before normal fire'};
+ if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
 export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0}){
@@ -68,8 +69,8 @@ export function verifiedSustainedConditions({source,target,mount,turn,blockingHe
  movementQualified:record?.turn===turn&&record.targetId===target.id&&record.qualified===true});
 }
 export function advancedModeForCard(weapon,mode){
- // These two reviewed modes have a staged combat path, but the public
- // executable registry and hull selection are NOT promoted by this helper.
+ // Card-specific advanced profiles still require the reviewed arming and
+ // damage definitions. Hull selection remains gated independently.
  if(!weapon?.modes?.includes(mode))return null;
  if(mode==='Pulse'&&weapon.firingOptions?.some(o=>o.pulse))return {resolution:'pulse',hitModifier:0};
  if(mode==='Sustained'&&Number.isInteger(weapon.sustainedTurns))return {resolution:'sustained',hitModifier:0};

@@ -5,9 +5,9 @@ export const WEAPON_MODES=Object.freeze({
  raking:mode('raking','Raking','implemented',{hitModifier:0,resolution:'raking',volleySize:10}),
  piercing:mode('piercing','Piercing','implemented',{hitModifier:-4,resolution:'piercing',minimumOEW:4,excludedTargets:Object.freeze(['fighter','shuttle']),smallHullDiceLoss:2}),
  linked:mode('linked','Linked','partial',{hitModifier:0,resolution:'linked'}),
- sustained:mode('sustained','Sustained','unsupported'),
+ sustained:mode('sustained','Sustained','implemented',{hitModifier:0,resolution:'sustained'}),
  flash:mode('flash','Flash','unsupported'),
- pulse:mode('pulse','Pulse','unsupported')
+ pulse:mode('pulse','Pulse','implemented',{hitModifier:0,resolution:'pulse'})
 });
 export function weaponMode(value){
  const key=typeof value==='string'?value.trim().toLowerCase():'';

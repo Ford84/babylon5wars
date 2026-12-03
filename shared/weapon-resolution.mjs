@@ -35,6 +35,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
   if(!trial||!hullProfile(trial.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId))blockers.push('Missing authoritative Vorchan state');
   if(trial?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
+  if(trial?.powerAllocation?.reactorShutdown)blockers.push('Reactor shut down');
   if(trial?.powerAllocation?.deactivated?.includes(shot.mountId))blockers.push('Weapon deactivated');
   const history=trial?.weaponReadiness?.[shot.mountId]?.[shot.gun];
   if(!history||!Number.isInteger(history.lastFiredTurn)||!Number.isInteger(history.lastActivatedTurn))blockers.push('Missing per-gun arming history');
@@ -45,6 +46,9 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    firingRate=rate.turns??null;automaticHit=rate.automaticHit===true;if(!rate.ready)blockers.push(rate.reason);
   }catch(err){blockers.push(err.message);}}
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
+  if(condition?.shipDestroyed)blockers.push('Ship destroyed');
+  if(condition?.commandDisabled)blockers.push('Command systems disabled');
+  if(condition?.powerOff)blockers.push('Reactor shut down');
   const effects=condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
   let preview=null,pulseStack=null;

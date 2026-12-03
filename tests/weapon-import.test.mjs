@@ -13,6 +13,7 @@ test('duplicate and unsupported rules rejected',()=>{
 test('malformed statistics and missing provenance rejected',()=>{
  for(const patch of [{powerRequired:-1},{fireControl:[1,2]},{intercept:1},{source:null},{maximumRange:0},{firingOptions:[]},{modes:['Raking (0)']},{behaviour:{armourMode:'ignore'}}])assert.throws(()=>prepareWeapon({...fixture(),...patch}));
 });
-test('staged weapons are not executable',()=>{
- for(const id of Object.keys(STAGED_WEAPON_CATALOG))assert.equal(Object.hasOwn(WEAPON_CATALOG,id),false);
+test('only individually reviewed source cards are promoted',()=>{
+ for(const id of Object.keys(STAGED_WEAPON_CATALOG))assert.equal(Object.hasOwn(WEAPON_CATALOG,id),['improved-neutron-laser','molecular-pulsar'].includes(id));
+ assert.throws(()=>prepareWeapon({...fixture(),modes:['Sustained']},WEAPON_CATALOG),/Advanced mode imports/);
 });
