@@ -33,7 +33,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const pending=s.elintDisruptions.find(x=>x.removed===null);
   if(!pending||pending.actorId!==playerId||pending.scoutId!==command.scoutId||pending.targetId!==command.targetId)fail('This ELINT prompt has changed');
   pending.removed=selectDisruption(pending,command.removed);record(s,'elint_disruption_selected',{...pending});
-  if(s.elintDisruptions.every(x=>x.removed!==null))beginJump(s);
+  if(s.elintDisruptions.every(x=>x.removed!==null))beginJump(s,die);
  }else return false;
  return true;
 }

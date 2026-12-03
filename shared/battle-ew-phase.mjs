@@ -6,6 +6,6 @@ export function finishEWPhase(s,die,{attackShips,next,beginJump}){
  const units=attackShips(s);s.ewSnapshot=ewPositionSnapshot(units);
  const {queue,journal}=disruptionQueue(units,die);s.elintDisruptions=queue;
  for(const result of journal)record(s,'elint_disruption_tiebreak',result);
- if(queue.length)next(s,'ew_disruption');else beginJump(s);
+ if(queue.length)next(s,'ew_disruption');else beginJump(s,die);
 }
 
