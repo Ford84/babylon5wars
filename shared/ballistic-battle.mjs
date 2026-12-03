@@ -38,6 +38,7 @@ const launchGeometry=(s,target,m,turn,blockingHexes)=>({
 });
 function alive(u,turn){
  if(u.withdrawn||u.destroyed||u.status==='destroyed'||u.status==='escaped')return false;
+ if(isBallisticCraft(u))return u.status==='deployed';
  if(u.private_state?.trial)return !effectiveCondition(trial(u),turn).shipDestroyed;
  return true;
 }
