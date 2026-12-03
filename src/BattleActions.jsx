@@ -1,3 +1,4 @@
+import BallisticActions from './BallisticActions.jsx';
 import DiceRequest from './DiceRequest.jsx';
 import {TractorActions} from './TractorActions.jsx';
 import {EWActions,ElintDisruption} from './ElintActions.jsx';
@@ -14,6 +15,7 @@ export default function BattleActions(props){
  const {detail,userId,send}=props,[chosen,setChosen]=useState('');
  if(detail.diceRequest)return <DiceRequest key={detail.diceRequest.id} {...props}/>;
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
+ if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='combat_pivot')return <CombatPivots {...props}/>;
  if(detail.game.phase_id==='close_combat_ew')return <CloseCombatEW key={detail.closeCombatOptions?.[0]?.shipId} {...props}/>;
