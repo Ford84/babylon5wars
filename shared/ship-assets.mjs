@@ -2,6 +2,7 @@ import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 export const SMALL_CRAFT_ASSETS=Object.freeze({
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
+ minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28}),
  sentri:Object.freeze({id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
  razik:Object.freeze({id:'razik',label:'Razik Light Fighter',url:'/models/fighters/centauri-razik-painted.glb.gz',format:'glb-gzip'}),
  rutarian:Object.freeze({id:'rutarian',label:'Rutarian Strike Fighter',url:'/models/fighters/centauri-rutarian-painted.glb.gz',format:'glb-gzip'})
@@ -38,5 +39,6 @@ export const SHOWCASE_MODELS=Object.freeze([
  { ...MODEL_DEFAULTS,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',faction:'Centauri Republic',url:VORCHAN_MODELS[0].url,format:'stl'},
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
+ SMALL_CRAFT_ASSETS.minbariFlyer,
  ...PREPARED_SHIP_MODELS
 ]);
