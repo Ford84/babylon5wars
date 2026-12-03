@@ -60,3 +60,28 @@ test('Power and Heavy Array readiness use authoritative registered hull',()=>{
  assert.deepEqual(c.trial.condition.effects.weapons.heavy_1.destroyedGuns,[2]);assert.equal(weaponReadiness({trial:c.trial,mountId:'heavy_1',gun:2,turn:1}).ready,false);
  trial.condition.damage.tracks.tractor_9.marked=1;trial.condition.damage.criticalCandidates=['tractor_9'];assert.equal(criticalChecksForShip(trial,1).length,0);
 });
+
+import {SMALL_CRAFT_ASSETS,tacticalShuttleModel} from '../shared/ship-assets.mjs';
+import {shuttleView,shuttleCombatUnit} from '../shared/vorchan-operations.mjs';
+import {combatFlyerTargeting,validateCombatFlyerOrders,prepareCombatFlyerShipAttack} from '../shared/flyer-fire.mjs';
+import {prepareFighterExchange,finishFighterExchange} from '../shared/fighter-combat.mjs';
+test('actual Secundus Larisi use existing Centauri model and execute independent armed-shuttle attacks',()=>{
+ const s=battle(),carrier=s.ships[0],larisi=s.shuttles.filter(x=>x.carrierId===carrier.id&&x.craftType==='centauri-larisi-assault-shuttle'),ordinary=s.shuttles.filter(x=>x.carrierId===carrier.id&&!x.craftType);
+ const a=larisi[0],b=s.shuttles.find(x=>x.carrierId==='enemy');
+ assert.equal(tacticalShuttleModel(shuttleView(a)),SMALL_CRAFT_ASSETS.larisi);assert.equal(tacticalShuttleModel(shuttleView(ordinary[0])),SMALL_CRAFT_ASSETS.larisi);
+ assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),null);assert.equal(tacticalShuttleModel({craftType:'lifeboat'}),null);
+ applyHangar(s,carrier,{launch:[a.id]});s.turn=2;Object.assign(a,{q:4,r:4,facing:1,motionFacing:1,speed:0});newShuttleMovement(a,2);
+ const enemy=s.ships[1];Object.assign(enemy,{q:5,r:4,facing:4});
+ const order={attackerId:a.id,targetId:enemy.id,gun:1};
+ assert.equal(combatFlyerTargeting(a,enemy,{gun:1,turn:2}).allowed,true);
+ assert.equal(validateCombatFlyerOrders({flyers:[a],targets:[enemy],playerId:'p1',turn:2,orders:[order]}).length,1);
+ const result=prepareCombatFlyerShipAttack(a,enemy,order,2,n=>n===6?6:1);
+ assert.equal(result.result.hits,1);assert.equal(result.shots[0].volleys[0].damage,8);assert.equal(result.flyer.weaponHistory[1],2);
+ assert.throws(()=>prepareCombatFlyerShipAttack(result.flyer,enemy,order,2,n=>1));
+ Object.assign(b,{status:'deployed',q:5,r:4,facing:4,motionFacing:4,speed:0});
+ const ex=prepareFighterExchange([],[],()=>null,n=>n===6?6:1,2,{}, {shuttles:[a,b],flyerOrders:[{...order,targetId:b.id}]});
+ const end=finishFighterExchange(ex,n=>1);assert.equal(end.shuttles.find(x=>x.id===b.id).damage,8);assert.equal(end.shuttles.find(x=>x.id===a.id).weaponHistory[1],2);
+ // Return the same craft with existing damage and spent-weapon state to the dedicated bay.
+ a.damage=3;a.weaponHistory[1]=2;Object.assign(a,{q:carrier.q,r:carrier.r,facing:carrier.facing,motionFacing:carrier.facing,speed:carrier.speed});
+ assert.ok(hangarOptions(s,carrier).recover.includes(a.id));applyHangar(s,carrier,{recover:[a.id]});assert.equal(a.status,'aboard');assert.equal(a.damage,3);assert.equal(a.weaponHistory[1],2);
+});
