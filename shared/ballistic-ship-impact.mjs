@@ -1,0 +1,80 @@
+// Impact targeting and standard damage adapter, deliberately independent of the
+// ordinary ship-fire engine. All positions, EW and defensive choices are server-owned.
+import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage} from './ballistic-weapons.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {facingDirections,targetFireControlIndex} from './weapon-targeting.mjs';
+import {elintAttackEffects} from './elint.mjs';
+import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink} from './advanced-defences.mjs';
+import {stealthDefenceModifier} from './stealth-coating.mjs';
+import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
+import {rollDice} from './dice.mjs';
+const fail=m=>{throw new RangeError(m);};
+const profile=s=>({...BALLISTIC_TORPEDO,maximumTravelRange:s.maximumTravelRange??BALLISTIC_TORPEDO.maximumTravelRange});
+export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
+ const origin={...source,...salvo.origin,id:JSON.stringify(['ballistic-origin',salvo.sourceId,salvo.mountId]),sameHexPrevious:{}};
+ if(target.q===origin.q&&target.r===origin.r){
+  const last=lastHexEntry[target.id];
+  if(last&&(last.q!==origin.q||last.r!==origin.r))origin.sameHexPrevious[target.id]={shooter:salvo.origin,target:last};
+  else if(salvo.launchApproach)origin.sameHexPrevious[target.id]=salvo.launchApproach;
+ }
+ return origin;
+}
+export function ballisticShipPreview({salvo,source,target,units,turn,initial=units,disruptions=[],lastHexEntry={},direction,shieldId,intercepts=[]}){
+ if(!source||source.id!==salvo.sourceId||!target||target.id!==salvo.targetId)fail('Invalid ballistic impact identity');
+ if(target.kind==='fighter-flight'||target.kind==='shuttle'||target.kind==='combat-flyer')fail('Small craft require the ballistic flight adapter');
+ const th=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
+ if(!th)fail('Missing target SCS');
+ const impact=ballisticImpact(salvo,{...target,destroyed:effectiveCondition(target.private_state.trial,turn).shipDestroyed},profile(salvo));
+ if(!impact.eligible)return {ready:true,automaticMiss:true,impact,salvoId:salvo.id};
+ const origin=ballisticOriginSource(salvo,source,target,lastHexEntry);
+ const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
+ const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
+ if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
+ const baseDefence=th.defence[selected],fireControl=BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)];
+ const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
+ const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
+ const condition=effectiveCondition(source.private_state.trial,turn);
+ const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
+ const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
+ if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
+ const interception=ballisticInterception(intercepts);
+ const breakdown={baseDefence,fireControl,offensiveEW:ew.ownOffensive,defensiveEW:-defensiveEW,elintOffensive:ew.offensive,elintDefensive:-ew.defensive,condition:condition.fireModifier,stealth,shield:-(shield.shield?.strength??0),interception:interception.total};
+ const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
+ return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception};
+}
+export function prepareBallisticShipAttack(args,die){
+ const preview=ballisticShipPreview(args),salvo=args.salvo;
+ if(!preview.ready)fail(preview.reason);
+ if(preview.automaticMiss)return {salvo,preview,result:{roll:null,hits:0},volleys:[]};
+ const result=rollBallisticShipSalvo({salvo,target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
+ return {salvo,preview,result,volleys:[]};
+}
+// Generate only the dice required for each actual hit. As with the shared
+// guided damage engine, retain dice if the defender must choose a section or system.
+export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null}={}){
+ const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
+ let current=structuredClone(state);
+ const trace=[],exposures=[];
+ const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
+ for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
+  let v=a.volleys[i];if(!v){
+   const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
+   const [locationRoll]=rollDice(die,20,1,{...context,label:'Ballistic Hit Location',hitIndex:i+1});
+   v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
+  }
+  const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
+  const targetHull=hullProfile(current.libraryId),automaticSide=side&&targetHull?.class!=='capital'&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  const sideChoice=automaticSide??c.sideChoice??null;
+  const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId});
+  if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
+   if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
+  }
+  const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
+  const r=applyVorchanStandardVolley({state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.origin.owner_id===s.ownerId?s.targetId:null,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices}};
+  current=r.state;trace.push(...r.trace);
+  if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});
+ }
+ return {attack:a,state:current,trace,exposures,complete:true,pending:null};
+}
