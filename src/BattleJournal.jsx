@@ -4,6 +4,7 @@ import {labelSystem} from '../shared/ship-condition.mjs';
 
 export default function BattleJournal({events,ships,members}){
  const names=new Map(ships.map(s=>[s.id,s.label])),players=new Map(members.map(m=>[m.user_id,m.display_name]));
+ const systemLabel=(id,shipId)=>labelSystem(id,ships.find(x=>x.id===shipId)?.public_state?.libraryId);
  const label=id=>names.get(id)||players.get(id)||'Ship';
  return <details className="panel battle-log" open><summary>Battle Log</summary><ol>{events.filter(e=>!['critical_rolled','ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).slice(0,80).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
   {p.shipId&&<span> · {label(p.shipId)}</span>}
@@ -14,9 +15,9 @@ export default function BattleJournal({events,ships,members}){
   {e.event_type==='elint_disruption_selected'&&<p>{label(p.scoutId)} Disrupts {label(p.targetId)}: {Object.entries(p.removed).map(([id,n])=>n+' OEW Against '+label(id)).join(', ')}</p>}
   {e.event_type==='elint_disruption_tiebreak'&&<p>Equal Scout Allocations · Random Selection {p.roll} Of {p.scoutIds.length} · {label(p.chosenScoutId)} Controls Disruption Against {label(p.targetId)}</p>}
   {e.event_type==='initiative_order'&&<p>{p.shipIds.map(label).join(' Then ')}</p>}
-  {e.event_type==='damage_resolved'&&<>{p.attacks.map(a=><p key={a.id}>{label(a.shipId)} · {labelSystem(a.mountId)} · d20 {a.roll} Against {a.targetNumber}: <strong>{a.hit?'Hit':'Miss'}</strong></p>)}{p.outcomes.map(o=><p key={o.attackId}>{label(o.targetId)}: {o.trace?.map(x=>labelSystem(x.systemId)+' '+x.marked+' Damage').join(', ')||'No Further Damage'}{o.shipDestroyed?' · Destroyed':''}</p>)}</>}
-  {e.event_type==='raking_damage_assigned'&&<p>Plasma Stream · Volley {p.index} Of {p.total} · {p.damage} Points · {p.trace.map(x=>labelSystem(x.systemId)+': '+x.marked+' Boxes'+(x.armourLost?' · Armour Reduced By '+x.armourLost:'')).join(', ')}</p>}
-  {e.event_type==='critical_checks'&&<>{p.results.length?p.results.map((r,i)=><p key={i}>{labelSystem(r.systemId)} · {r.kind==='overthrust'?'Overthrust':'Damage'} · d20 {r.roll} + {r.modifier} = {r.total}: {r.effects.length?r.effects.map(labelSystem).join(', '):'No Additional Effect'}{r.secondaryRoll?' · Secondary d20 '+r.secondaryRoll:''}{r.clarification?' · '+r.clarification:''}</p>):<p>No Critical Checks Due</p>}</>}
+  {e.event_type==='damage_resolved'&&<>{p.attacks.map(a=><p key={a.id}>{label(a.shipId)} · {systemLabel(a.mountId,a.shipId)} · d20 {a.roll} Against {a.targetNumber}: <strong>{a.hit?'Hit':'Miss'}</strong></p>)}{p.outcomes.map(o=><p key={o.attackId}>{label(o.targetId)}: {o.trace?.map(x=>(x.discarded?'Excess Pulse Discarded':(x.targetId?label(x.targetId)+' · ':'')+(x.slot?'Fighter '+x.slot:systemLabel(x.systemId,x.targetId??o.targetId))+' '+x.marked+' Damage')).join(', ')||'No Further Damage'}{o.shipDestroyed?' · Destroyed':''}</p>)}</>}
+  {e.event_type==='raking_damage_assigned'&&<p>Sub-Volley {p.index} Of {p.total} · {p.damage} Points · {p.trace.map(x=>labelSystem(x.systemId)+': '+x.marked+' Boxes'+(x.armourLost?' · Armour Reduced By '+x.armourLost:'')).join(', ')}</p>}
+  {e.event_type==='critical_checks'&&<>{p.results.length?p.results.map((r,i)=><p key={i}>{systemLabel(r.systemId,p.shipId)} · {r.kind==='overthrust'?'Overthrust':'Damage'} · d20 {r.roll} + {r.modifier} = {r.total}: {r.effects.length?r.effects.map(labelSystem).join(', '):'No Additional Effect'}{r.secondaryRoll?' · Secondary d20 '+r.secondaryRoll:''}{r.clarification?' · '+r.clarification:''}</p>):<p>No Critical Checks Due</p>}</>}
   {e.event_type==='containment_check'&&<p>d100 {p.roll} · {p.chance}% Detonation Chance</p>}
   {e.event_type==='jump_engine_check'&&<p>d100 {p.roll} · {p.risk}% Explosion Risk · <strong>{p.exploded?'Ship Destroyed':'Safe'}</strong></p>}
   {e.event_type==='jump_point_opened'&&<p>Hex ({p.point.q}, {p.point.r}) · Usable From Turn {p.point.activeTurn}</p>}

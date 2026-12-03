@@ -1,0 +1,75 @@
+// B5W 2E: White Star v3 SCS; Kitchen Sink §§3.2.4, 3.3.11, 4.13, 6.2, 6.5–6.9, 8.5.3.1, 9.6, 10.1.
+import {jammerTargeting} from './jammers.mjs';
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
+const int=(x,min=0)=>Number.isInteger(x)&&x>=min;
+const mod=x=>(x%6+6)%6;
+const facing=x=>int(x)&&x<6;
+const gunIds=Object.freeze([1,2]);
+// Version 3 SCS numbered diagram #1 is port-forward, #2 starboard-forward.
+export const FLYER_CANNON_ARCS=Object.freeze({1:Object.freeze({verified:true,start:300,end:0,coverageDegrees:60}),2:Object.freeze({verified:true,start:0,end:60,coverageDegrees:60})});
+export const COMBAT_FLYER=Object.freeze({id:'minbari-combat-flyer',kind:'combat-flyer',combatClass:'shuttle',cost:70,thrust:10,boxes:16,armour:1,offensiveBonus:4,initiativeBonus:10,rammingFactor:17,defence:Object.freeze({forward:9,aft:9,port:7,starboard:7}),weapon:Object.freeze({id:'light-fusion-cannon',class:'Molecular',damage:'1d6+4',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds})});
+export function flyerPurchase(count,{capacity=2,hullCost=750}={}){check(int(count)&&int(capacity)&&count<=capacity&&int(hullCost),'Invalid Flyer complement');return {count,craftCost:count*COMBAT_FLYER.cost,totalCost:hullCost+count*COMBAT_FLYER.cost};}
+export function createCombatFlyers(carrier,count){flyerPurchase(count);check(typeof carrier?.id==='string'&&typeof carrier.owner_id==='string','Carrier and owner required');return Array.from({length:count},(_,i)=>({id:`${carrier.id}-flyer-${i+1}`,kind:'combat-flyer',owner_id:carrier.owner_id,carrierId:carrier.id,slot:i+1,status:'aboard',damage:0,lastDamagedTurn:0,lastDropoutTurn:0,weaponHistory:{},q:carrier.q,r:carrier.r,facing:carrier.facing,motionFacing:carrier.motionFacing??carrier.facing,speed:carrier.speed??0,rolled:false}));}
+const deployed=x=>x?.kind==='combat-flyer'&&x.status==='deployed'&&int(x.damage)&&x.damage<16;
+const heading=x=>mod((x.motionFacing??x.facing)+(x.speed<0?3:0));
+const sameHex=(a,b)=>a.q===b.q&&a.r===b.r;
+const position=x=>x&&Number.isInteger(x.q)&&Number.isInteger(x.r)&&Number.isInteger(x.speed)&&facing(x.facing)&&facing(x.motionFacing??x.facing);
+export function flyerInitiative(craft,turn,die){check(int(turn,1)&&int(die,1)&&die<=20,'Invalid initiative roll');const launchPenalty=craft.launchedTurn===turn-1?-10:0;return {roll:die,bonus:10,launchPenalty,total:die+10+launchPenalty};}
+export function flyerCarrierInitiativeModifier(lastHangarTurn,turn){return lastHangarTurn===turn-1?-4:0;}
+// Shared hangar accounting: other occupants/actions are authoritative server counts.
+export function applyFlyerHangar({carrier,flyers,turn,launch=[],recover=[],loss=[],capacity,rate,otherOccupied=0,otherActions=0,available,phase,launchFacings=null,compatibleRecoveryIds=[]}){
+ check(phase==='hangar'&&int(turn,1)&&position(carrier)&&Array.isArray(flyers)&&[capacity,rate,otherOccupied,otherActions].every(x=>int(x))&&typeof available==='boolean','Invalid hangar snapshot');
+ check([launch,recover,loss].every(Array.isArray)&&new Set([...launch,...recover,...loss]).size===launch.length+recover.length+loss.length,'Duplicate hangar selection');
+ const own=flyers.filter(x=>x.carrierId===carrier.id&&x.status==='aboard');const get=id=>flyers.find(x=>x.id===id);
+ check(new Set(flyers.map(x=>x.id)).size===flyers.length,'Duplicate Flyer ID');
+ check(loss.every(id=>own.some(x=>x.id===id))&&launch.every(id=>own.some(x=>x.id===id)),'Invalid aboard Flyer');
+ check(otherOccupied+own.length-loss.length<=capacity,'Resolve damaged hangar losses first');
+ check(!launch.length&&!recover.length||available&&launch.length+recover.length+otherActions<=rate,'Hangar unavailable or rate exceeded');
+ check(Array.isArray(compatibleRecoveryIds),'Verified recovery compatibility required');
+ check(recover.every(id=>{const x=get(id);return deployed(x)&&(x.carrierId===carrier.id||compatibleRecoveryIds.includes(id))&&x.owner_id===carrier.owner_id&&position(x)&&sameHex(x,carrier)&&heading(x)===heading(carrier)&&Math.abs(x.speed)>=Math.abs(carrier.speed)&&Math.abs(x.speed)<=Math.abs(carrier.speed)+10;}),'Invalid recovery geometry');
+ check(otherOccupied+own.length-loss.length-launch.length+recover.length<=capacity,'Insufficient hangar space');
+ const launchHeading=id=>launchFacings?.[id]??carrier.facing;check(launch.every(id=>facing(launchHeading(id))),'Invalid verified launch facing');
+ return {flyers:flyers.map(x=>loss.includes(x.id)?{...x,status:'destroyed',damage:16}:launch.includes(x.id)?{...x,status:'deployed',q:carrier.q,r:carrier.r,facing:launchHeading(x.id),motionFacing:carrier.motionFacing??carrier.facing,speed:carrier.speed,launchedTurn:turn,movement:null}:recover.includes(x.id)?{...x,status:'aboard',carrierId:carrier.id,movement:null}:x),hangarActionTurn:launch.length+recover.length?turn:null};
+}
+const vectors=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
+export function startFlyerMovement(craft,turn){check(deployed(craft)&&position(craft)&&int(turn,1)&&craft.movement?.turn!==turn,'Invalid movement start');return {...craft,movement:{turn,remaining:Math.abs(craft.speed),spent:0,started:false,delay:craft.movement?.delay??0,slideDirection:null,normalSinceSlide:true,combatPivot:false,complete:false,history:[]}};}
+export function moveCombatFlyer(craft,action,{turn,phase='movement',allMovementComplete=false}={}){
+ check(deployed(craft)&&position(craft)&&craft.movement?.turn===turn&&action&&typeof action.type==='string','Invalid Flyer move');
+ const n=structuredClone(craft),m=n.movement;let cost=0,path=[];
+ const requireDirection=()=>check([-1,1].includes(action.direction),'Invalid direction');
+ const travel=()=>heading(n);
+ const normaliseOpposite=()=>{if(mod(n.facing-n.motionFacing)===3){n.motionFacing=n.facing;n.speed=-n.speed;}};
+ const advance=dir=>{const [q,r]=vectors[dir];n.q+=q;n.r+=r;path.push({q:n.q,r:n.r});m.remaining--;m.delay=Math.max(0,m.delay-1);};
+ if(action.type==='combat-pivot'){
+  check(phase==='combat-pivot'&&allMovementComplete&&m.complete&&!m.combatPivot,'Combat pivot not available');
+  check(Number.isInteger(action.steps)&&Math.abs(action.steps)>=1&&Math.abs(action.steps)<=3,'Invalid pivot angle');cost=3*Math.abs(action.steps);n.facing=mod(n.facing+action.steps);normaliseOpposite();m.combatPivot=true;
+ }else{
+  check(phase==='movement'&&!m.complete,'Movement closed');
+  switch(action.type){
+   case 'speed':{check(!m.started&&Number.isInteger(action.change)&&action.change!==0&&[0,3].includes(mod(n.facing-n.motionFacing)),'Speed change requires start and aligned facing');cost=Math.abs(action.change);n.speed+=action.change;m.remaining=Math.abs(n.speed);if(m.delay>0)m.delay=Math.max(0,m.delay+Math.ceil(Math.abs(n.speed)/3)-Math.ceil(Math.abs(craft.speed)/3));break;}
+   case 'advance':{check(int(action.hexes,1)&&action.hexes<=m.remaining,'Invalid advance');for(let i=0;i<action.hexes;i++)advance(travel());m.normalSinceSlide=true;break;}
+   case 'slide':{requireDirection();check(m.remaining>0&&m.normalSinceSlide&&(m.slideDirection===null||m.slideDirection===action.direction),'Invalid slide');cost=1;advance(mod(travel()+action.direction));m.normalSinceSlide=false;m.slideDirection=action.direction;break;}
+   case 'turn':{requireDirection();check((action.steps??1)===1&&m.delay===0,'Shuttles cannot snap turn or ignore delay');const delay=Math.ceil(Math.abs(n.speed)/3),shorten=action.shortenBy??0;check(int(shorten)&&shorten<=Math.max(0,delay-1),'Invalid turn shortening');cost=Math.max(1,delay)+shorten;n.motionFacing=mod(n.motionFacing+action.direction);n.facing=n.motionFacing;m.delay=delay-shorten;break;}
+   case 'pivot':{check(Number.isInteger(action.steps)&&Math.abs(action.steps)>=1&&Math.abs(action.steps)<=3,'Invalid pivot angle');cost=Math.abs(action.steps);n.facing=mod(n.facing+action.steps);normaliseOpposite();break;}
+   case 'roll':cost=1;n.rolled=!n.rolled;break;
+   case 'done':check(m.remaining===0,'Complete movement first');m.complete=true;break;
+   default:throw new RangeError('Unsupported shuttle manoeuvre (no jinking)');
+  }
+ }
+ check(m.spent+cost<=10,'Insufficient Flyer thrust');m.spent+=cost;m.started=true;m.history.push({type:action.type,cost,path,facing:n.facing,motionFacing:n.motionFacing,speed:n.speed});return n;
+}
+// Same-hex and directional defence are supplied by existing authoritative geometry.
+export function flyerDefence(direction){check(Object.hasOwn(COMBAT_FLYER.defence,direction),'Resolve incoming direction first');return COMBAT_FLYER.defence[direction];}
+export function flyerAttackPreview(craft,target,{gun,turn,range,baseDefence,arcVerified,arcAllows,lineOfSight,intercept=0,otherModifier=0,jammer={},shieldModifier=0,targetJinking=0}={}){
+ check(deployed(craft)&&target&&target.owner_id!==craft.owner_id&&gunIds.includes(gun)&&int(turn,1)&&int(range)&&int(baseDefence)&&Number.isInteger(intercept)&&intercept<=0&&Number.isInteger(otherModifier)&&Number.isInteger(shieldModifier)&&shieldModifier<=0&&int(targetJinking),'Invalid Flyer targeting');
+ check(typeof target.id==='string','Target ID required');
+ const j=jammerTargeting({baseRangePenalty:-2*range,offensiveEW:0,ordinaryLockOn:true,jammer});const base=-2*range,extraJammer=j.rangePenalty-base,defensive=Math.min(extraJammer,-targetJinking);const pivotPenalty=craft.movement?.turn===turn&&craft.movement.combatPivot?-1:0;
+ const blockers=[];if(arcVerified!==true||arcAllows!==true)blockers.push('Verified numbered firing arc required');if(lineOfSight!==true)blockers.push('Clear line of sight required');if(craft.weaponHistory?.[gun]===turn)blockers.push('Cannon already used');if(craft.movement?.turn!==turn||!craft.movement.complete)blockers.push('Movement not complete');if(['destroyed','aboard','escaped','dropped-out'].includes(target.status))blockers.push('Target unavailable');
+ return {ready:blockers.length===0,blockers,gun,targetId:target.id,turn,baseDefence,offensiveBonus:4,defensiveEW:0,rangePenalty:base,jammerPenalty:extraJammer,defensivePenalty:defensive,pivotPenalty,intercept,shieldModifier,otherModifier,threshold:baseDefence+4+base+defensive+pivotPenalty+intercept+shieldModifier+otherModifier};
+}
+export function resolveFlyerShot(craft,preview,roll,damageDie){check(deployed(craft)&&preview?.ready===true&&gunIds.includes(preview.gun)&&int(preview.turn,1)&&craft.weaponHistory?.[preview.gun]!==preview.turn&&Number.isInteger(preview.threshold)&&int(roll,1)&&roll<=20,'Invalid or spent Flyer shot');const hit=roll<=preview.threshold;if(hit)check(int(damageDie,1)&&damageDie<=6,'Invalid damage die');return {craft:{...craft,weaponHistory:{...craft.weaponHistory,[preview.gun]:preview.turn}},result:{gun:preview.gun,targetId:preview.targetId,roll,threshold:preview.threshold,hit,damage:hit?damageDie+4:0,class:'Molecular',mode:'standard'}};}
+// Use separately for each incoming volley after shields/special weapon effects; never pool linked hits.
+export function applyFlyerDamage(craft,volleys,turn){check(deployed(craft)&&Array.isArray(volleys)&&int(turn,1),'Invalid damage target');let damage=craft.damage;const results=volleys.map(v=>{check(int(v.damage)&&['normal','half','ignore'].includes(v.armourMode),'Explicit damage/armour mode required');const armour=v.armourMode==='ignore'?0:v.armourMode==='half'?Math.floor(1/2):1;const applied=Math.min(16-damage,Math.max(0,v.damage-armour));damage+=applied;return {applied,armour};});return {craft:{...craft,damage,status:damage===16?'destroyed':craft.status,lastDamagedTurn:damage>craft.damage?turn:craft.lastDamagedTurn},results};}
+export function flyerDropout(craft,{turn,roll=null,voluntary=false,modifier=0,phase,forced=false}={}){check(deployed(craft)&&int(turn,1)&&Number.isInteger(modifier)&&craft.lastDropoutTurn!==turn&&(phase==='dropout'||forced),'Invalid dropout timing');const required=craft.lastDamagedTurn===turn&&16-craft.damage<10;if(required&&!voluntary&&!forced)check(int(roll,1)&&roll<=10,'D10 dropout roll required');const dropped=forced||voluntary||required&&roll+modifier>16-craft.damage;return {...craft,lastDropoutTurn:turn,status:dropped?'dropped-out':craft.status};}
+// Group up to six independent shuttles for enemy EW only; no movement/combat formation.
+export function validateFlyerEWGroup(ids,units){check(Array.isArray(ids)&&ids.length>=1&&ids.length<=6&&new Set(ids).size===ids.length&&ids.every(id=>units.some(x=>x.id===id&&x.status==='deployed'&&['shuttle','combat-flyer'].includes(x.kind))),'Invalid shuttle EW group');const selected=ids.map(id=>units.find(x=>x.id===id));check(selected.every(x=>x.owner_id===selected[0].owner_id),'Mixed-owner EW group');return [...ids];}

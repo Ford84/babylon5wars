@@ -1,3 +1,5 @@
+import {movementHull} from './battle-tractors.mjs';
+import {speedThrusterSection,advancedTurnPlan} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {applyVorchanStage} from './vorchan-stage-server.mjs';
@@ -6,14 +8,14 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
 export function movementOptions(ship,turn,mapPreset='standard'){
- const t=ship.private_state.trial,hull=hullProfile(t.libraryId),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
- const {forward,aft}=thrusterGroups(t.libraryId);
+ const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
+ const all=thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>(reverse?-d:d)===1?'port_thrust':'starboard_thrust';
  const templates=[];
  const add=(name,action,cost,groups)=>{
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0))return;
   const allocations=[];
-  const distribute=(ids,n)=>ids.length===1?[{[ids[0]]:n}]:Array.from({length:n+1},(_,i)=>distribute(ids.slice(1),n-i).map(rest=>({[ids[0]]:i,...rest}))).flat();
+  const distribute=(ids,n)=>!ids.length?(n===0?[{}]:[]):ids.length===1?[{[ids[0]]:n}]:Array.from({length:n+1},(_,i)=>distribute(ids.slice(1),n-i).map(rest=>({[ids[0]]:i,...rest}))).flat();
   if(action.type==='advance'||action.type==='extended-cancel')allocations.push({});
   else if(groups.length===1)allocations.push(...distribute(groups[0],cost));
   else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))allocations.push({...a,...b});
@@ -27,12 +29,22 @@ export function movementOptions(ship,turn,mapPreset='standard'){
  };
  for(const hexes of new Set([1,state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':'Complete Straight Movement',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;
- if(!state.started)for(const change of Array.from({length:10},(_,i)=>[i+1,-i-1]).flat())add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.abs(change)*hull.accelerationCost,[change>0?aft:forward]);
+ if(!state.started)for(const change of Array.from({length:10},(_,i)=>[i+1,-i-1]).flat()){
+  let ids=change>0?aft:forward;
+  if(hull.graviticDrive)ids=all[speedThrusterSection(state,change,{graviticDrive:true})];
+  add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.abs(change)*hull.accelerationCost,[ids]);
+ }
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
-  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5),[[side(d)]]);
+  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5)*(hull.tractorTowing?2:1),[[side(d)]]);
   const delay=vorchanTurnDelayAtSpeed(speed,hull.turnDelay,hull.turnDelayDivisor||3),cost=turnCostAtSpeed(speed,hull.turnCost,hull.turnCostDivisor||2);
-  for(const steps of (hull.agile?[1,2,3]:[1]))for(let shorter=0;shorter<=Math.max(0,delay-1);shorter++)add((state.pivotActive?'Turn Into Pivot · ':steps>1?'Snap Turn '+steps*60+'° · ':'Turn ')+name+(shorter?' · Shorten Delay '+shorter:''),{type:'turn',direction:d,shortenBy:shorter,...(hull.agile?{steps}:{})},cost*(hull.agile&&state.pivotActive?1:steps)+shorter,[reverse?forward:aft,[side(d)]]);
+  for(const steps of (hull.agile?[1,2,3]:[1]))for(let shorter=0;shorter<=Math.max(0,delay-1);shorter++)for(const retainPivot of hull.graviticDrive&&state.pivotActive?[false,true]:[false]){
+   const action={type:'turn',direction:d,shortenBy:shorter,...(hull.agile?{steps}:{}),...(retainPivot?{retainPivot:true}:{})};
+   let price=cost*(hull.agile&&state.pivotActive?1:steps)+shorter;
+   if(hull.agile||hull.graviticDrive){try{price=advancedTurnPlan(state,action,hull).cost;}catch{continue;}}
+   const groups=[reverse?forward:aft,[side(d)]];
+   add((state.pivotActive?'Turn Into Pivot · ':steps>1?'Snap Turn '+steps*60+'° · ':'Turn ')+name+(retainPivot?' · Retain Pivot':'' )+(shorter?' · Shorten Delay '+shorter:''),action,price,groups);
+  }
   if(!state.extendedTurn)for(let initial=Math.ceil(cost/4);initial<cost;initial++)add('Begin Extended Turn '+name+' · Pay '+initial,{type:'extended-start',direction:d,initialThrust:initial},initial,[reverse?forward:aft,[side(d)]]);
  }
  if(state.extendedTurn){const ext=state.extendedTurn;add('Complete Extended Turn',{type:'extended-complete',shortenBy:0},ext.totalCost-ext.initialThrust,[reverse?forward:aft,[side(ext.direction)]]);add('Cancel Impossible Extended Turn',{type:'extended-cancel'},0,[]);}

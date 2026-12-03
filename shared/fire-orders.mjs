@@ -1,3 +1,7 @@
+import {canProtectShot} from './pulse-target-interface.mjs';
+import {isPulseCraft,validatePulseTargetSelection} from './small-craft-pulse.mjs';
+import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
+import {firingInterval,variableRate} from './weapon-rate-of-fire.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {guardianCanProtect,guardianModeForMount} from './guardian-array.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -22,22 +26,36 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');
   used.add(key);
+  const mode=shot.mode??weapon.modes[0];
+  if(shot.targetIds!==undefined&&(shot.role!=='offensive'||mode!=='Pulse'))throw new RangeError('Only offensive Pulse weapons can select a target stack');
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
    if(weapon.id==='guardian-array'&&(!['shuttle','fighter-flight'].includes(target.kind)||guardianModeForMount(ship.private_state?.trial,mount.id).mode!=='offensive'))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');
-   const arc=checkMountArc({shooter:ship,target,arc:mount.arc});
+   const arc=checkMountArc({shooter:ship,target,arc:mount.arc,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
+   // Advanced weapons remain gated until their remaining movement and
+   // small-craft paths have been verified. Never accept client geometry.
+   if(mode==='Pulse'&&(shot.targetIds!==undefined||isPulseCraft(target))){
+    validatePulseTargetSelection({source:ship,shot,weapon,mount,units:ships,turn});
+    // All stack identities are verified before reveal; no damage is assigned here.
+   }
+   if(shot.mode==='Sustained'){
+    if(['shuttle','fighter-flight','combat-flyer'].includes(target.kind))throw new RangeError('Small-craft sustained fire is not yet enabled');
+    const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn})});
+    if(!readiness.ready)throw new RangeError(readiness.reason);
+   }else if(ship.private_state?.trial?.advancedSystems?.sustained?.[mount.id]?.active)throw new RangeError('Sustained attack must finish before normal fire');
    if(shot.calledShot!==undefined&&shot.calledShot!==null)throw new RangeError('Called shots require separate verified rules');
    if(!integer(shot.order)||shot.order<1||shot.order>100)throw new RangeError('Declare firing order before dice');
   }else if(!weapon.intercept||weapon.id==='guardian-array'&&guardianModeForMount(ship.private_state?.trial,mount.id).mode!=='defensive')throw new RangeError(weapon.name+' cannot intercept in its current mode');
   else if(shot.targetId!==undefined||shot.order!==undefined)throw new RangeError('Defensive reserve cannot preselect incoming attacks');
-  if(mount.weaponId==='plasma-accelerator'){
-   if(shot.role==='defensive')throw new RangeError('Plasma accelerator cannot intercept');
-   if(![1,2,3].includes(shot.chargeTurns))throw new RangeError('Plasma charge interval must be 1, 2 or 3 turns');
-  }else if(shot.chargeTurns!==undefined)throw new RangeError('Twin Array has no plasma charge');
+  if(variableRate(weapon)){
+   if(mount.weaponId==='plasma-accelerator'&&shot.role==='defensive')throw new RangeError('Plasma accelerator cannot intercept');
+   if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a charge interval / rate of fire');
+   firingInterval(weapon,shot);
+  }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
   out.push({...shot,mode:shot.mode||weapon.modes[0]});
  }
  const orders=new Map();
@@ -69,7 +87,7 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   const attackingHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId),attackingMount=attackingHull?.weaponMounts.find(m=>m.id===attack.mountId);if(attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class==='Laser')throw new RangeError('Laser weapons cannot be intercepted');
   const mount=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===a.mountId),weapon=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weapons.find(w=>w.id===mount?.weaponId);
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
-  if(!guardianCanProtect({defender:byId.get(a.shipId),source:byId.get(attack.shipId),target:byId.get(attack.targetId),mount,direction:attack.direction??directions[attack.shipId+':'+attack.targetId]}))throw new RangeError('Incoming attacker outside defensive firing arc or Guardian protection geometry');
+  if(!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions}))throw new RangeError('Incoming attacker outside defensive firing arc or Guardian protection geometry');
   used.add(key);out.push({...a});
  }
  return {assignments:out};

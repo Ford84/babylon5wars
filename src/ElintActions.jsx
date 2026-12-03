@@ -1,3 +1,4 @@
+import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import React,{useState} from 'react';
 import {hullProfile} from '../shared/vorchar.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
@@ -13,6 +14,8 @@ export function EWActions({t,ship,turn,detail,send,busy}){
  const fixed=fixedEWForUnits(e.ewLock,units);
  const [defensive,setDefensive]=useState(fixed?.defensive||0),[offensive,setOffensive]=useState(fixed?.offensive||{}),[elint,setElint]=useState(fixed?.elint||{defensive:{},disruption:{},blanket:0});
  const [closeCombatReserve,setCloseCombatReserve]=useState(0);
+ const armour=t.advancedSystems?.adaptiveArmour,[adaptiveArmour,setAdaptiveArmour]=useState({}),adaptive=armour?adaptiveOptions(armour,turn):null;
+ const adaptiveSpent=sum(adaptiveArmour);
  const attack=sum(offensive),spent=defensive+attack+elintBudget(elint)+closeCombatReserve;
  let error='';try{validateElint({ship,units,offensive,elint,fixed:!!e.ewLock});}catch(err){error=err.message;}
  const update=(field,id,n)=>setElint(old=>({...old,[field]:{...old[field],[id]:n}}));
@@ -29,8 +32,9 @@ export function EWActions({t,ship,turn,detail,send,busy}){
  <h3>Disruption</h3><p>Each 3 EW cancels one enemy OEW. After all EW is revealed, you choose which allocations to break before movement. Maximum range 30 hexes. The strongest scout applies to each enemy.</p>
  {enemies.filter(x=>x.kind!=='shuttle'&&(hexDistance(ship,x)<=30||elint.disruption?.[x.id])).map(x=><Amount key={x.id} label={'Disrupt OEW · '+x.label} min={e.ewLock?1:3} value={elint.disruption?.[x.id]||0} max={available} onChange={n=>update('disruption',x.id,n)}/>)}</>}
  </fieldset>}
+ {adaptive&&<fieldset><legend>Adaptive Armour · Permanent Public Allocation</legend><p>{adaptive.remaining-adaptiveSpent} Of {armour.pool} Points Remaining · Separate From Sensor EW</p>{Object.entries(armour.allocated).map(([c,n])=><p key={c}>{c} +{n} Armour</p>)}{Object.entries(adaptive.available).filter(([,n])=>n>0).map(([c,n])=><Amount key={c} label={'Add '+c+' Armour'} value={adaptiveArmour[c]??0} max={Math.min(n,adaptive.remaining-adaptiveSpent+(adaptiveArmour[c]??0))} onChange={v=>setAdaptiveArmour(old=>({...old,[c]:v}))}/>)}{!Object.values(adaptive.available).some(Boolean)&&<p>No New Eligible Exposure This Turn.</p>}</fieldset>}
  {error&&<p className="error">{error}</p>}
- <button disabled={busy||!!error||spent>available||attack>limit} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint})}>Lock EW Allocation</button></>;
+ <button disabled={busy||!!error||spent>available||attack>limit||!!adaptive&&adaptiveSpent>adaptive.remaining} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint,...(adaptive?{adaptiveArmour}:{})})}>Lock EW Allocation</button></>;
 }
 export function ElintDisruption({detail,userId,send,busy}){
  const r=detail.elintDisruption,[removed,setRemoved]=useState({});if(!r)return null;

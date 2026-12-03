@@ -42,7 +42,7 @@ function App(){
  const send=command=>action(async()=>{await api('/games/'+gameId+'/battle-command','POST',{expectedRevision:detail.game.revision,command});});
  const login=register=>action(async()=>{if(register)await api('/register','POST',{name,password});const result=await api('/login','POST',{name,password});sessionStorage.setItem('b5w_token',result.token);setToken(result.token);setPassword('');});
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
- const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=detail&&detail.game.status!=='setup';
+ const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=detail&&detail.game.status!=='setup';
  const openGame=id=>{setGame(id);setDetail(null);setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
@@ -59,7 +59,7 @@ function App(){
     <BattleJournal events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
-   {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} fighterFlights={(detail.fighterFlights||[]).filter(x=>x.carrierId===current.id)} turn={detail.game.turn} onClose={()=>setSCS(false)}/>}
+   {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} fighterFlights={(detail.fighterFlights||[]).filter(x=>x.carrierId===current.id)} turn={detail.game.turn} tractorLinks={detail.tractorLinks??[]} onClose={()=>setSCS(false)}/>}
   </>}
  </main>;
 }

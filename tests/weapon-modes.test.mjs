@@ -17,7 +17,7 @@ test('piercing retains targeting and small hull modifiers',()=>{
  assert.deepEqual(p.excludedTargets,['fighter','shuttle']);assert.equal(p.smallHullDiceLoss,2);
 });
 test('unsupported and unknown ship modes fail closed',()=>{
- for(const m of ['Sustained','Flash','Pulse','Linked','unknown','Raking (0)']){
+ for(const m of ['Flash','Linked','unknown','Raking (0)']){
   assert.throws(()=>executableShipMode(m));assert.equal(shipModeOrNull(m),null);
  }
  assert.equal(weaponMode('Linked').status,'partial');

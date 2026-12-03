@@ -147,3 +147,5 @@ h2,h3,h4,h5,h6{letter-spacing:.015em}
 .live-scs th,.live-scs td:first-child{font-family:"Engravers Gothic BT",City,sans-serif;font-weight:400}
 .live-scs td:not(:first-child){font-family:"OCR-A BT",monospace;font-weight:400}
 .live-scs em{font-family:"City Medium Italic",City,sans-serif;font-style:italic;font-weight:400}
+
+.shuttle-damage-track{flex-wrap:wrap}.live-scs details{margin:.75rem 0}.live-scs summary{cursor:pointer;padding:.35rem 0}.live-scs-page{color-scheme:light}

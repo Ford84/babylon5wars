@@ -1,0 +1,34 @@
+name: White Star browser regression
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: White Star real browser smoke
+        run: |
+          node scripts/dev.mjs --port 5173 > /tmp/b5w-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/b5w-preview.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:5173/api/health && break; sleep 1; done
+          node scripts/white-star-browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: white-star-browser-screens
+          path: browser-screens/
+          if-no-files-found: ignore

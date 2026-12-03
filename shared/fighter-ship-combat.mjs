@@ -1,3 +1,5 @@
+import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage} from './advanced-defences.mjs';
+import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -8,7 +10,7 @@ import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 
 // Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
-export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=null,interceptionPenalty=0,targetJammer=false}){
+export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=flight.sameHexPrevious?.[ship.id]??null,interceptionPenalty=0,targetJammer=false,selectedShieldId=null}){
  const hull=hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId);
  if(!hull)throw new RangeError('Unverified ship profile');
  if(!Number.isInteger(interceptionPenalty)||interceptionPenalty<0)throw new RangeError('Invalid interception penalty');
@@ -16,8 +18,16 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const range=hexDistance(flight,ship),bearing=bearingDegrees(flight,ship,{sameHexPrevious}),incoming=facingDirections(flight,ship,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const allowed=flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&standardFighterArc(flight,ship,bearing)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
- const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?hull.defence[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer});
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty:null};
+ const jammer=jammerState(jammerAgainst(flight,ship,turn));
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?hull.defence[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
+ // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
+ // not grant the ship-OEW exception to fighters.
+ if(jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
+ const shield=shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
+ const advanced=defenceState(ship,turn);
+ const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
+ const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty-(shield?.strength??0):null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
@@ -49,7 +59,8 @@ export function prepareFighterShipAttack(flight,ship,options,die){
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
- return applyVorchanStandardVolley({state,damage:volley.damage,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+ const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
+ return applyVorchanStandardVolley({state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
@@ -59,13 +70,15 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
  const first=group.volleys[0];
  if(group.volleys.some(v=>v.locationRoll!==first.locationRoll||v.primaryRoll!==first.primaryRoll))throw new RangeError('Linked weapons must share hit location');
  let current=state,linkedLocation=null;
- const results=[];
- for(const volley of group.volleys){
+ const results=[],exposures=[];
+ for(const [gun,volley] of group.volleys.entries()){
   if(current.shipDestroyed)break;
-  const result=applyVorchanStandardVolley({state:current,damage:volley.damage,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
+  if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});
+  const result=applyVorchanStandardVolley({state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
   if(result.requiresChoice)return result;
   linkedLocation??=result.hit;
   current=result.state;results.push(result);
  }
- return {requiresChoice:false,state:current,results,trace:results.flatMap(r=>r.trace),linkedLocation};
+ return {requiresChoice:false,state:current,results,trace:results.flatMap(r=>r.trace),linkedLocation,...(exposures.length?{exposures}:{})};
 }

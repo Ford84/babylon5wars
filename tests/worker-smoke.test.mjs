@@ -9,10 +9,10 @@ async function request(path,options={}){
 }
 test('worker serves health, phases and verified catalogue without authentication or database',async()=>{
  const health=await request('/api/health');
- assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,18);
- const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,18);
+ assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,19);
+ const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,19);assert.equal(phases.body.at(-1).id,'link_unlink');
  const catalogue=await request('/api/ships/catalog');assert.equal(catalogue.status,200);
- assert.equal(catalogue.body.length,7);assert.equal(catalogue.body[0].automaticCombatReady,true);
+ assert.equal(catalogue.body.length,8);assert.equal(catalogue.body[0].automaticCombatReady,true);
  const centurion=catalogue.body.find(x=>x.id==='centauri-centurion-v2-2e-sf');
  assert.equal(centurion?.selectable,true);assert.equal(centurion?.automaticCombatReady,true);
 });

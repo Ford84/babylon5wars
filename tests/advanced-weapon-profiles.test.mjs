@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {prepareAdvancedWeapon,advancedPulseAttack} from '../shared/advanced-weapon-profiles.mjs';
+const laser={id:'improved-neutron-laser',modes:['Raking','Piercing','Sustained'],powerRequired:7,armingTurns:3,sustainedTurns:3,firingOptions:[{turns:3,shots:1,damageDice:{count:4,sides:10,bonus:18,perHex:0}}]};
+const pulsar={id:'molecular-pulsar',modes:['Pulse'],armingTurns:2,maximumPulses:7,groupingRange:3,firingOptions:[{turns:2,pulse:{damagePerPulse:10,baseDice:{count:1,sides:5},maximumPulses:7,volleyCountBonus:true}},{turns:1,pulse:{damagePerPulse:10,baseDice:{count:1,sides:3},volleyCountBonus:false}}]};
+test('laser maps to three turns and 14 double power',()=>{let p=prepareAdvancedWeapon(laser);assert.deepEqual(p.sustained,{power:7,armingTurns:3,maxTurns:3,damageMode:'raking'});assert.equal(p.executable,false)});
+test('pulsar normal and rapid profiles',()=>{let p=prepareAdvancedWeapon(pulsar);assert.equal(p.pulse.dieSides,5);assert.equal(p.pulse.rapid.maximum,3);assert.equal(p.pulse.grouping,3)});
+test('normal attack capped at seven',()=>{let r=advancedPulseAttack(prepareAdvancedWeapon(pulsar),{turn:2},{targetNumber:20,attackRoll:2,volleyRoll:5});assert.equal(r.count,7)});
+test('consecutive attack forces rapid mode',()=>{let r=advancedPulseAttack(prepareAdvancedWeapon(pulsar),{turn:3,lastFiredTurn:2},{targetNumber:20,attackRoll:2,volleyRoll:3});assert.equal(r.count,3);assert.equal(r.option,'rapid')});
+test('invalid source rejected',()=>assert.throws(()=>prepareAdvancedWeapon({...pulsar,maximumPulses:6}))); 

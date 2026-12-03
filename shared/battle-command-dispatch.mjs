@@ -1,3 +1,7 @@
+import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
+import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
+import {validateCombatFlyerOrders} from './flyer-fire.mjs';
+import {shuttleInitiativeBonus} from './flyer-shuttle.mjs';
 import {initiativeOrder} from './battle-initiative.mjs';
 import {allocateCloseCombatEW} from './close-combat-ew.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
@@ -31,6 +35,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
+ if(s.phase==='link_unlink'){
+  if(command.type!=='tractor-orders')fail('Commit tractor orders');commitTractorOrders(s,playerId,command);if(!tractorActors(s).length){resolveTractorOrders(s);completeTurn(s);}settleAutomaticActions(s,die);return s;
+ }
  if(s.phase==='close_combat_ew'){
   const ship=ccewEligible(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id));
   if(command.type!=='close-combat-ew'||!ship)fail('Choose eligible ship');
@@ -43,15 +50,18 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
    const f=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);
    if(!f)fail('Choose your fighter flight');
    Object.assign(f,fighterCombatPivot(f,command.steps));record(s,'fighter_combat_pivot',{flightId:f.id,facing:f.facing,thrustSpent:f.thrustUsed});
-  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if(activeFighterFlights(s).every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
+  }else if(command.type==='flyer-combat-pivot'){
+   const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f||tractorTargetLink(s,f.id))fail('Choose a Combat Flyer not held by tractor');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});
+  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
   else fail('Choose combat pivot or finish');
   settleAutomaticActions(s,die);return s;
  }
  if(s.phase==='fighter_orders'){
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
-  const flights=activeFighterFlights(s),geometry=(a,b,o)=>b.kind==='fighter-flight'?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
-  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,s.ships.filter(x=>live(x,s.turn)));
-  if(fighterOrdersReady(flights,s.fighterOrders))next(s,'fire_commit');
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
+  s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
+  const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,orders:command.flyerOrders??[]});
+  if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
  }
  if(s.phase==='fighter_aspect'){
@@ -84,7 +94,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(command.type==='initiative'&&s.phase==='initiative'){
   const unit=s.operations&&command.unitId? [...available,...activeSmallCraft(s)].find(x=>x.id===command.unitId&&x.owner_id===playerId):available.find(x=>trial(x).initiative?.turn!==s.turn)||activeSmallCraft(s).find(x=>x.owner_id===playerId&&x.initiative?.turn!==s.turn);
   if(!unit)fail('Choose your unit');const shuttle=unit.kind==='shuttle'||unit.kind==='fighter-flight',old=shuttle?unit.initiative:trial(unit).initiative;if(old?.turn===s.turn)fail('This unit has already rolled initiative');
-  const result=unitInitiative({roll:die(20),printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?9:hullProfile(trial(unit).libraryId).initiativeBonus,speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const result=unitInitiative({roll:die(20),printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):hullProfile(trial(unit).libraryId).initiativeBonus,speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});
   if(!s.operations||[...available,...activeSmallCraft(s).filter(x=>x.owner_id===playerId)].every(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn===s.turn))s.locks[playerId]=true;
   if(members(s).every(p=>s.locks[p])){initiativeOrder(s,die);next(s,'ew_commit');}
@@ -95,6 +105,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
   const unit=currentMover(s),before={q:unit.q,r:unit.r};Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action):moveShuttle(unit,command.action));noteEntry(s,unit,before);
+  if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   if(command.enterPointId)enterJump(s,unit,command.enterPointId);
   const bounds=MAP_PRESETS[s.mapPreset];if(unit.q<0||unit.r<0||unit.q>=bounds.columns||unit.r>=bounds.rows)unit.status='escaped';
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});

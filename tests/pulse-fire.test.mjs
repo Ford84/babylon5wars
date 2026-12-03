@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {resolvePulse,pulseReadiness,pulseStackTarget,validatePulseAssignments} from '../shared/pulse-fire.mjs';
+const mpc={damage:10,dieSides:5,maximum:6,grouping:4,armingTurns:2};const rapid={...mpc,maximum:7,grouping:3,rapid:{dieSides:3,maximum:3,armingTurns:1}};
+test('official medium pulse example',()=>{let r=resolvePulse({profile:mpc,targetNumber:20,attackRoll:10,volleyRoll:5});assert.equal(r.count,6);assert.equal(r.bonus,2);assert.ok(r.volleys.every(v=>v.independentArmour&&v.independentLocation));});
+test('grouping boundary',()=>{for(const [roll,bonus] of [[12,0],[9,0],[8,1],[4,2]])assert.equal(resolvePulse({profile:mpc,targetNumber:12,attackRoll:roll,volleyRoll:1}).bonus,bonus);});
+test('miss needs no volley die',()=>assert.equal(resolvePulse({profile:mpc,targetNumber:12,attackRoll:13}).count,0));
+test('rapid has no accuracy bonus',()=>assert.equal(resolvePulse({profile:rapid,option:'rapid',targetNumber:30,attackRoll:1,volleyRoll:2}).count,2));
+test('consecutive fire forces rapid',()=>assert.equal(pulseReadiness({profile:rapid,turn:3,lastFiredTurn:2}).option,'rapid'));
+test('ordinary pulse cannot fire consecutively',()=>assert.equal(pulseReadiness({profile:mpc,turn:3,lastFiredTurn:2}).ready,false));
+test('invalid dice rejected',()=>assert.throws(()=>resolvePulse({profile:rapid,option:'rapid',targetNumber:20,attackRoll:1,volleyRoll:4})));
+test('stack uses best defended and restricts allocations',()=>{let s=pulseStackTarget([{id:'a',kind:'fighter-flight',hexKey:'1,2',targetNumber:9},{id:'b',kind:'shuttle',hexKey:'1,2',targetNumber:12}]);assert.equal(s.targetNumber,9);assert.equal(validatePulseAssignments({...s,count:2,assignments:['a','b']}).length,2);assert.throws(()=>validatePulseAssignments({...s,count:1,assignments:['c']}));});

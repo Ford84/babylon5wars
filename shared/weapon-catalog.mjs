@@ -1,3 +1,4 @@
+import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
 import {IMPORTED_WEAPONS} from './imported-weapons.mjs';
 import {composeWeaponBehaviours} from './weapon-behaviours.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
@@ -34,7 +35,15 @@ const behaviourAssignments={
  'plasma-stream':['armour-erosion'],
  'guardian-array':['guardian-interception']
 };
-const modeOverrides={'plasma-stream':{rakingVolleySize:5},'battle-laser':{rakingVolleySize:10}};
+const modeOverrides={'plasma-stream':{rakingVolleySize:5},'battle-laser':{rakingVolleySize:10},'improved-neutron-laser':{rakingVolleySize:10}};
+// Explicitly reviewed source cards, not a blanket activation of imported weapons.
+const promotedIds=new Set(['improved-neutron-laser','molecular-pulsar']);
+const promoted=IMPORTED_WEAPONS.filter(w=>promotedIds.has(w.id)).map(w=>{
+ if(w.verification?.sourceReviewed!==true)throw new RangeError('Advanced weapon source not reviewed: '+w.id);
+ prepareAdvancedWeapon(w);
+ return {...structuredClone(w),verification:{...w.verification,registeredForShipFire:true,readyForCombat:false}};
+});
+shipRecords.push(...promoted);
 for(const w of shipRecords)for(const m of w.modes)executableShipMode(m);
 export const WEAPON_CATALOG=freeze(Object.fromEntries([...shipRecords,...fighterRecords].map(w=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...composeWeaponBehaviours(behaviourAssignments[w.id]),...modeOverrides[w.id]}}])));
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
@@ -42,5 +51,6 @@ export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new 
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}
 
-// Staged records are visible for review but not executable or available to ship imports.
+// Immutable source records remain available for comparison, including the two
+// explicitly promoted cards. All other imported weapons remain non-executable.
 export const STAGED_WEAPON_CATALOG=freeze(Object.fromEntries(IMPORTED_WEAPONS.map(w=>[w.id,structuredClone(w)])));

@@ -35,7 +35,7 @@ export function guardianCanProtect({defender,source,target,mount,direction=null}
   source=reposition(source);defender=reposition(defender);target=reposition(target);reconstructed=true;
  }
 
- if(!checkMountArc({shooter:defender,target:source,arc:mount.arc}).allowed)return false;
+ if(!checkMountArc({shooter:defender,target:source,arc:mount.arc,sameHexPrevious:defender.sameHexPrevious?.[source.id]??null}).allowed)return false;
  if(defender.id===target.id)return true;
  const weapon=hullWeapon(defender.public_state?.libraryId,mount.id);
  if(!weapon||weaponBehaviour(weapon.id).guardianInterception!==true)return false;

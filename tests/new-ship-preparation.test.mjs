@@ -46,7 +46,7 @@ test('Covran engine grants eight thrust and purchases at its printed three-to-on
  assert.throws(()=>vorchanPowerBudget({trial:projected,turn:1,deactivated:['sensors'],purchasedThrust:3}),/Insufficient/);
  trial.condition.effects.engineLoss=2;assert.equal(effectiveCondition(trial,1).freeThrust,6);
 });
-test('White Star source preserves five guns, two shields and separate flyers without enabling unsupported combat',()=>{
+test('White Star source preserves five guns, two shields and separate flyers and registers reviewed combat systems',()=>{
  const ship=JSON.parse(readFileSync(new URL('../ship-imports/white-star/ship.json',import.meta.url)));
  const weapons=JSON.parse(readFileSync(new URL('../ship-imports/white-star/weapons.source.json',import.meta.url)));
  const full={...ship,weapons};
@@ -56,8 +56,8 @@ test('White Star source preserves five guns, two shields and separate flyers wit
  assert.equal(ship.sensorStrength,10);assert.equal(ship.powerShortage,7);assert.equal(ship.adaptiveArmour.maximumPerWeaponType,1);
  assert.equal(ship.scs.systems.find(s=>s.id==='laser_1').boxes,11);
  assert.deepEqual(ship.scs.systems.filter(s=>s.kind==='shield').map(s=>s.mountNumber),[6,7]);
- assert.equal(ship.selectable,false);assert.equal(ship.automaticCombatReady,false);assert.equal(getBuiltinShip(ship.id),null);
- assert.throws(()=>prepareShip(ship),/Unsupported ship weapon/);
+ assert.equal(ship.selectable,false);assert.equal(ship.automaticCombatReady,false);assert.equal(getBuiltinShip(ship.id).selectable,true);
+ const prepared=prepareShip(ship,[]);assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.verification.readyForCombat,false);assert.ok(prepared.weapons.every(w=>w.verification.registeredForShipFire));
 });
 test('both new game models are textured GLBs with embedded textures and no external dependencies',()=>{
  for(const name of ['centauri-covran-painted','minbari-white-star-textured']){
@@ -106,12 +106,12 @@ test('Covran power commands and four Guardian mounts keep independent modes acro
  assert.equal(trial.guardianModes.weapon_6.mode,'offensive');assert.equal(weaponReadiness({trial,mountId:'weapon_6',turn:3}).ready,true);
 });
 
-test('Covran can be selected for a new fleet while White Star remains preview-only',async()=>{
+test('Covran and White Star can be selected for a new fleet',async()=>{
  const {validateFleet,defaultFleetPosition,fleetTotals}=await import('../shared/fleet-setup.mjs');
  const members=[{user_id:'p1'},{user_id:'p2'}];
  const entries=members.map((m,i)=>({ownerId:m.user_id,catalogId:id,fighterFlights:{},...defaultFleetPosition(i,0,'standard','free')}));
  assert.equal(validateFleet(entries,members,'standard','free').length,2);
  assert.deepEqual(fleetTotals(entries,members).map(f=>f.points),[730,730]);
  assert.equal(getBuiltinShip(id).selectable,true);assert.equal(getBuiltinShip(id).automaticCombatReady,true);
- entries[0].catalogId='minbari-white-star-v3-2e-sf';assert.throws(()=>validateFleet(entries,members,'standard','free'),/verified/);
+ entries[0].catalogId='minbari-white-star-v3-2e-sf';entries[0].combatFlyers=2;assert.equal(validateFleet(entries,members,'standard','free').length,2);assert.deepEqual(fleetTotals(entries,members).map(f=>f.points),[890,730]);
 });

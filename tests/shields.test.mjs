@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {shieldSnapshot,selectShield,shieldHitModifier,absorbShieldVolleys} from '../shared/shields.mjs';
+const system=(id='6',extra={})=>({id,strength:2,destroyed:false,deactivated:false,...extra});
+const snapshot=shieldSnapshot([system(),system('7')]);
+const select=(extra={})=>selectShield(snapshot,{range:3,attackerKind:'ship',coveringIds:['6'],...extra});
+test('official laser example: 12 becomes 10, 30 becomes 28 before raking',()=>{assert.equal(12+shieldHitModifier(select()),10);assert.deepEqual(absorbShieldVolleys(select(),[30],{mode:'raking'}).damage,[28]);});
+test('piercing absorbs before splitting',()=>assert.deepEqual(absorbShieldVolleys(select(),[30],{mode:'piercing'}).damage,[28]));
+test('pulse absorbs each separate volley and floors at zero',()=>assert.deepEqual(absorbShieldVolleys(select(),[10,10,1],{mode:'pulse'}).damage,[8,8,0]));
+test('overlap requires defender choice, never stacks',()=>{let s=select({coveringIds:['6','7']});assert.throws(()=>shieldHitModifier(s));assert.equal(shieldHitModifier(select({coveringIds:['6','7'],selectedId:'7'})),-2);});
+test('uncovered arcs and range zero small craft bypass',()=>{assert.equal(shieldHitModifier(select({coveringIds:[]})),0);for(const attackerKind of ['fighter','fighter-flight','shuttle','combat-flyer'])assert.equal(shieldHitModifier(select({range:0,attackerKind})),0);assert.equal(shieldHitModifier(select({range:0})),-2);});
+test('destroyed or disabled shields unavailable; snapshot preserves simultaneous protection',()=>{const s=system();const snap=shieldSnapshot([s]);s.destroyed=true;assert.equal(snap[0].strength,2);assert.equal(shieldSnapshot([s])[0].strength,0);assert.equal(shieldSnapshot([system('7',{deactivated:true})])[0].strength,0);});
+test('critical loss reduces strength',()=>assert.equal(shieldSnapshot([system('6',{criticalLoss:1})])[0].strength,1));
+test('sustained attack cannot reuse same shield but new shield can protect',()=>{const a=absorbShieldVolleys(select(),[30],{mode:'sustained',targetId:'ws'});assert.deepEqual(a.damage,[28]);assert.deepEqual(absorbShieldVolleys(select(),[30],{mode:'sustained',targetId:'ws',usedDefences:a.usedDefences}).damage,[30]);assert.deepEqual(absorbShieldVolleys(select({coveringIds:['7']}),[30],{mode:'sustained',targetId:'ws',usedDefences:a.usedDefences}).damage,[28]);});
+test('reject invalid geometry, split raking and invalid shield selection',()=>{assert.throws(()=>select({coveringIds:['unknown']}));assert.throws(()=>select({selectedId:'7'}));assert.throws(()=>absorbShieldVolleys(select(),[10,10],{mode:'raking'}));});
+test('effectiveness critical retains hit modifier but removes absorption',()=>{const s=selectShield(shieldSnapshot([system('6',{absorptionDisabled:true})]),{range:1,attackerKind:'ship',coveringIds:['6']});assert.equal(shieldHitModifier(s),-2);assert.deepEqual(absorbShieldVolleys(s,[10]).damage,[10]);});
