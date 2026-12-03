@@ -31,6 +31,15 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
   const service=[...services][0],hulls=fleet.map(x=>lookup(x.catalogId));
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
+  // Compendium Special Deployment: rare variants are one per nine of the
+  // named parent hull family. Round up as for existing limited deployment,
+  // so a single rare ship can be selected for a standalone test battle.
+  for(const parent of new Set(hulls.filter(h=>h?.deployment==='Rare'&&h.variantOf).map(h=>h.variantOf))){
+   const family=hulls.filter(h=>h?.id===parent||h?.variantOf===parent);
+   const rare=family.filter(h=>h.deployment==='Rare').length;
+   const uncommon=family.filter(h=>['Rare','Uncommon'].includes(h.deployment)).length;
+   if(rare>Math.ceil(family.length/9)||uncommon>Math.ceil(family.length/3))throw new RangeError('Rare variant deployment limit exceeded for '+(lookup(parent)?.name??parent));
+  }
   for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[x.id,x])).values()){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');

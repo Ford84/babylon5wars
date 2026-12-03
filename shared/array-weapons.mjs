@@ -1,13 +1,7 @@
-// B5W Compendium PDF pp. 71–72: Twin Array and Heavy Array.
-// Independent barrels share a turret, power draw and ordinary critical effects.
-const arrays=Object.freeze({'twin-array':2,'heavy-array':2});
-export function arrayBarrelCount(weaponId){return Object.hasOwn(arrays,weaponId)?arrays[weaponId]:0;}
-export function independentGunCount(weaponId){return arrayBarrelCount(weaponId)||1;}
-export function arrayBarrelCritical(weaponId,modifiedRoll,destroyedGuns=[]){
- const count=arrayBarrelCount(weaponId);
- if(!count||modifiedRoll<20)return null;
- if(!Array.isArray(destroyedGuns)||new Set(destroyedGuns).size!==destroyedGuns.length||destroyedGuns.some(n=>!Number.isInteger(n)||n<1||n>count))throw new RangeError('Invalid array barrel history');
- const gun=Array.from({length:count},(_,i)=>count-i).find(n=>!destroyedGuns.includes(n));
- const lost=gun===undefined?[...destroyedGuns]:[...destroyedGuns,gun];
- return {gun:gun??null,destroyedGuns:lost,mountDestroyed:lost.length===count};
-}
+// Compatibility for the original Demos string-ID API. All active barrel rules
+// now delegate to the shared behaviour-based module used by the Secundus.
+import {WEAPON_CATALOG} from './weapon-catalog.mjs';
+import {independentGunCount as count,arrayBarrelCritical as critical,loseArrayBarrel} from './independent-guns.mjs';
+export function arrayBarrelCount(id){const card=WEAPON_CATALOG[id];return card?.behaviour?.arrayBarrelCritical?count(card):0;}
+export function independentGunCount(id){return count(WEAPON_CATALOG[id]);}
+export function arrayBarrelCritical(id,roll,lost=[]){const card=WEAPON_CATALOG[id];if(!critical(card,roll))return null;if(lost.length===count(card)&&new Set(lost).size===lost.length&&lost.every(n=>Number.isInteger(n)&&n>=1&&n<=count(card)))return {gun:null,destroyedGuns:[...lost],mountDestroyed:true};return loseArrayBarrel(card,lost);}

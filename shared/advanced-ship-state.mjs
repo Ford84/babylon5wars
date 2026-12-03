@@ -25,7 +25,7 @@ export function advancedSystemConfig(hull){
  })),shields:systems.filter(s=>s.kind==='shield').map(s=>({id:s.id,strength:s.shieldFactor})),
  jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
  tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),
- adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.combatFlyers?.capacity??0};
+ adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.assaultShuttleComplement?.capacity??hull.combatFlyers?.capacity??0};
 }
 export function initialiseAdvancedState(hull){
  const c=advancedSystemConfig(hull);

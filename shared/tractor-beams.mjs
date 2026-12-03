@@ -31,15 +31,18 @@ export function tractorPowerRequired({source,target,velocityDifference}){
  require(shipDisabled(target)||target.willing===true,'Target ship must be disabled or willing');
  return {kind:'tow',requiredPower:Math.ceil(positive(target.rammingFactor,'Invalid ramming factor')/4)};
 }
+// A beam may hold one target. Multiple independent small-craft captures are
+// allowed; chained/competing links and simultaneous ship tows remain unsupported.
+export function tractorLinkAvailable(links,sourceId,targetId,beamId,kind){
+ return !links.some(l=>l.targetId===sourceId||l.targetId===targetId||l.sourceId===targetId||l.sourceId===sourceId&&(l.beamId===beamId||l.kind!=='capture'||kind!=='capture'));
+}
 export function attachTractor({phase,turn,source,target,beam,allocatedPower,availablePower,velocityDifference,links=[]}){
  require(phase==='link-unlink','Tractors attach in the Link/Unlink Segment');positive(turn,'Invalid turn');
  require(beam&&validId(beam.id)&&beam.kind==='tractor'&&beam.operational===true,'Operational tractor beam required');
  require(!source.reactorDestroyed&&!source.reactorShutdown,'Tractor source has no power');
  require(Array.isArray(links),'Invalid tractor links');
- // Fail closed for multiple simultaneous tugs, chains and competing tractors;
- // the published basic procedure does not specify how to combine them.
- require(!links.some(l=>[source.id,target.id].includes(l.sourceId)||[source.id,target.id].includes(l.targetId)),'Unit already linked by tractor');
  const p=tractorPowerRequired({source,target,velocityDifference});
+ require(tractorLinkAvailable(links,source.id,target.id,beam.id,p.kind),'Unit or beam already linked by tractor');
  count(allocatedPower,'Invalid allocated power');count(availablePower,'Invalid available power');
  require(allocatedPower<=availablePower,'Insufficient reactor power');
  require(allocatedPower>=p.requiredPower,'Insufficient tractor power');
