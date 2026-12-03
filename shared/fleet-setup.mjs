@@ -1,3 +1,4 @@
+import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
 export {combatFlyerCapacity,combatFlyerPurchase};
 import {getBuiltinShip} from './ship-catalog.mjs';
@@ -21,7 +22,7 @@ export function fighterPurchase(ship,selection={}){
  }
  return {count,points,flights};
 }
-export function fleetEntryPoints(entry){const ship=getBuiltinShip(entry.catalogId);return (ship?.combatPoints||0)+fighterPurchase(ship,entry.fighterFlights??{}).points+combatFlyerPurchase(ship,entry.combatFlyers??0).points;}
+export function fleetEntryPoints(entry){const ship=getBuiltinShip(entry.catalogId);const f=fighterPurchase(ship,entry.fighterFlights??{}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},f.count,c.count);return (ship?.combatPoints||0)+f.points+c.points+b.points;}
 // Source SCS: Limited Deployment (33%), except in IA service.
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
@@ -59,8 +60,7 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>12)throw new RangeError('Each player needs 1–12 ships');}
  const unique=new Set();
  for(const x of entries){const ship=getBuiltinShip(x.catalogId);if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
-  fighterPurchase(ship,x.fighterFlights??{});
-  combatFlyerPurchase(ship,x.combatFlyers??0);
+  const f=fighterPurchase(ship,x.fighterFlights??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);boardingPurchase(ship,x.boarding??{},f.count,c.count);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||x.q<0||x.q>=map.columns||x.r<0||x.r>=map.rows||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
