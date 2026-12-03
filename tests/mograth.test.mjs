@@ -19,8 +19,8 @@ test('Mograth original SCS has197 boxes,450 points, single structure, six mounts
  assert.equal(systemPowerForHull(MOGRATH_ID).plasma_stream,7);assert.equal(systemPowerForHull(MOGRATH_ID).guardian,2);assert.equal(systemPowerForHull(MOGRATH_ID).jump_aft_centre,undefined);
  const s=moved();assert.equal(s.ships[0].private_state.trial.initiative.printedBonus,12);assert.equal(s.shuttles.filter(x=>x.carrierId==='m').length,1);assert.equal(battleView(s,'p1').jumpStatus.m.ready,false);
 });
-test('Mograth coloured GLB preserves the supplied sculpt, has vertex colours, tactical scale and a self-contained SCS',()=>{
- const glb=gunzipSync(readFileSync(new URL('../public/models/mograth/centauri-mograth-rc1.glb.gz',import.meta.url)));assert.equal(glb.readUInt32LE(0),0x46546c67);const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());assert.ok(json.meshes[0].primitives[0].attributes.COLOR_0>=0);assert.ok(json.accessors[0].count>40000);const a=json.accessors[0];assert.ok(Math.max(...a.max.map((v,i)=>v-a.min[i]))<=14.01);
+test('Mograth coloured GLB preserves the supplied sculpt, has embedded textures, tactical scale and a self-contained SCS',()=>{
+ const glb=gunzipSync(readFileSync(new URL('../public/models/mograth/centauri-mograth-rc1.glb.gz',import.meta.url)));assert.equal(glb.readUInt32LE(0),0x46546c67);const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());const primitive=json.meshes[0].primitives[0];assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));assert.ok(json.images.length>=2&&json.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));const a=json.accessors[primitive.attributes.POSITION];assert.ok(a.count>40000);assert.ok(Math.max(...a.max.map((v,i)=>v-a.min[i]))<=14.01);
  const svg=readFileSync(new URL('../public/images/mograth-v2-schematic.svg',import.meta.url),'utf8');assert.doesNotMatch(svg,/<text\b|<script\b/);
 });
 test('matter cannon ignores armour, discards system overkill and retains its two-turn reload',()=>{
