@@ -17,6 +17,7 @@ export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  if(target.q===origin.q&&target.r===origin.r){
   const last=lastHexEntry[target.id];
   if(last&&(last.q!==origin.q||last.r!==origin.r))origin.sameHexPrevious[target.id]={shooter:salvo.origin,target:last};
+  else if(salvo.targetAtLaunch&&(salvo.targetAtLaunch.q!==origin.q||salvo.targetAtLaunch.r!==origin.r))origin.sameHexPrevious[target.id]={shooter:salvo.origin,target:salvo.targetAtLaunch};
   else if(salvo.launchApproach)origin.sameHexPrevious[target.id]=salvo.launchApproach;
  }
  return origin;
