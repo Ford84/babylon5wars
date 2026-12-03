@@ -117,7 +117,7 @@ export function resolveBallisticShipTier(s,units,die){
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
   x.private_state.trial=projectTrial(t,s.turn);
  }
- for(const f of s.fighterFlights??[])if(states[f.id])Object.assign(f,stampFighterDamage(f,states[f.id],s.turn));
+ for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);const reserve=s.defences.flatMap(d=>d.fighterUpdates??[]).find(x=>x.id===f.id);if(reserve){f.lastWeaponTurn=reserve.lastWeaponTurn;f.weaponHistory=reserve.weaponHistory;}}
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
  for(const a of s.ballisticSalvos)a.resolved=true;
  record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
