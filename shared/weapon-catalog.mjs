@@ -16,6 +16,12 @@ const shipRecords=[...[
     {shots:1,turns:2,damageDice:{count:2,sides:10,bonus:8,perHex:-1}}
    ],
    alternates:[{rateOfFire:'1 per turn',damage:'1d10+4 minus 1 per hex'},{rateOfFire:'1 per 2 turns',damage:'2d10+8 minus 1 per hex'}]},
+  {id:'heavy-array',name:'Heavy Array',class:'Particle',modes:['Standard'],
+   powerRequired:4,maximumRange:null,rangePenaltyPerHex:-1,damageRangePenaltyPerHex:0,
+   damage:'2d10+6',damageDice:{count:2,sides:10,bonus:6,perHex:0},
+   rangePenalty:'-1 per hex',fireControl:[4,3,2],intercept:-2,rateOfFire:'2 per turn',armingTurns:1,
+   firingOptions:[{shots:2,turns:1,damageDice:{count:2,sides:10,bonus:6,perHex:0}}],
+   source:{publication:'Centauri Secundus Assault Cruiser — Ships of the Fleet',revision:'Version 2: 2E/SF',page:1,archiveMember:'Ships of the Fleet/centauri secundus war cruiser.pdf',sha256:'50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31',reference:'Weapon Data; 2E Rules Compendium Twin Array and Heavy Array'}},
   {id:'twin-array',name:'Twin Array',class:'Particle',modes:['Standard'],
    powerRequired:2,maximumRange:null,rangePenaltyPerHex:-2,damageRangePenaltyPerHex:0,
    damage:'1d10+4',damageDice:{count:1,sides:10,bonus:4,perHex:0},
@@ -32,6 +38,8 @@ const fighterRecords=[{id:'light-particle-gun',name:'Light Particle Gun',interce
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Behaviour metadata mirrors the existing damage engine; not a new rules audit.
 const behaviourAssignments={
+ 'twin-array':['independent-array'],
+ 'heavy-array':['independent-array'],
  'plasma-accelerator':['variable-charge'],
  'plasma-stream':['armour-erosion'],
  'guardian-array':['guardian-interception']

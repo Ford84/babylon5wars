@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {hullModel,SHOWCASE_MODELS,FIGHTER_MODELS,SMALL_CRAFT_ASSETS,modelYawCorrection,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
-const reversed=['minbari-white-star-v3-2e-sf','centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf','centauri-primus-v3-2e-sf','centauri-covran-v2-2e-sf'];
-test('only the five requested hulls get a half-turn visual correction',()=>{
+const reversed=['minbari-white-star-v3-2e-sf','centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf','centauri-primus-v3-2e-sf','centauri-covran-v2-2e-sf','centauri-secundus-v2-2e-sf'];
+test('only affected model assets, including shared Primus/Secundus, get a half-turn correction',()=>{
  assert.deepEqual(HULL_PROFILES.filter(h=>modelYawCorrection(hullModel(h.id))===Math.PI).map(h=>h.id).sort(),reversed.slice().sort());
  for(const h of HULL_PROFILES)for(let facing=0;facing<6;facing++){
   const expected=reversed.includes(h.id)?Math.PI:0;
