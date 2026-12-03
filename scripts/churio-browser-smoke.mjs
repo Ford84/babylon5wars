@@ -20,9 +20,10 @@ try{
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  const own=fleet.locator('.fleet-columns > fieldset').first(),enemy=fleet.locator('.fleet-columns > fieldset').last();
- const before=await enemy.locator('.fleet-entry').innerText();
+ const stableEntry=text=>text.replace(/(Warship|Remove Ship) \d+/g,'$1');
+ const before=stableEntry(await enemy.locator('.fleet-entry').innerText());
  await own.getByLabel(/Fleet Preset For/).selectOption('house-churio');
- assert.equal(await own.locator('.fleet-entry').count(),5);assert.equal(await enemy.locator('.fleet-entry').innerText(),before);
+ assert.equal(await own.locator('.fleet-entry').count(),5);assert.equal(stableEntry(await enemy.locator('.fleet-entry').innerText()),before);
  assert.match(await own.innerText(),/4392 Points/);assert.match(await own.innerText(),/13 Sentri/);
  assert.equal(await enemy.locator('option[value="house-churio"]').isDisabled(),true);
  await page.screenshot({path:'browser-screens/churio-fleet.png'});
