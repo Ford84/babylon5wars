@@ -50,7 +50,7 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
 ]);
 export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'})),
- { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',faction:'Centauri Republic'},
+ { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,

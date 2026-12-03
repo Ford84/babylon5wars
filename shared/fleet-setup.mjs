@@ -10,6 +10,7 @@ export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 export function fighterPurchase(ship,selection={}){
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
+ if(ship?.fixedFighterComplement){const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return {count,points:count*data.combatPoints,flights};}
  let count=0,points=0;const flights=[];
  for(const [id,n] of Object.entries(selection)){
   const data=fighterOptionsForCarrier(ship).find(x=>x.id===id);
@@ -56,7 +57,8 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>24||members.length!==2)throw new RangeError('Choose a deployment mode and 1–12 ships per fleet');
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>12)throw new RangeError('Each player needs 1–12 ships');}
- for(const x of entries){const ship=getBuiltinShip(x.catalogId);if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+ const unique=new Set();
+ for(const x of entries){const ship=getBuiltinShip(x.catalogId);if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   fighterPurchase(ship,x.fighterFlights??{});
   combatFlyerPurchase(ship,x.combatFlyers??0);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||x.q<0||x.q>=map.columns||x.r<0||x.r>=map.rows||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
