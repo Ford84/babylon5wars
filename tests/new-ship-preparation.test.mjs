@@ -57,7 +57,7 @@ test('White Star source preserves five guns, two shields and separate flyers wit
  assert.equal(ship.scs.systems.find(s=>s.id==='laser_1').boxes,11);
  assert.deepEqual(ship.scs.systems.filter(s=>s.kind==='shield').map(s=>s.mountNumber),[6,7]);
  assert.equal(ship.selectable,false);assert.equal(ship.automaticCombatReady,false);assert.equal(getBuiltinShip(ship.id),null);
- assert.throws(()=>prepareShip(ship),/Unsupported ship weapon/);
+ const prepared=prepareShip(ship);assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.verification.readyForCombat,false);assert.ok(prepared.weapons.every(w=>w.verification.registeredForShipFire));
 });
 test('both new game models are textured GLBs with embedded textures and no external dependencies',()=>{
  for(const name of ['centauri-covran-painted','minbari-white-star-textured']){

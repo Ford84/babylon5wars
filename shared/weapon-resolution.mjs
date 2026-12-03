@@ -49,6 +49,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');
+  if(condition?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
   const effects=condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
   let preview=null,pulseStack=null;
@@ -60,7 +61,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    const targetLibraryId=target.public_state?.libraryId;
    const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
    const sourceLibraryId=source.public_state?.libraryId,sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
-   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,turn,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
+   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,turn,sameHexPrevious:source.sameHexPrevious?.[target.id]??null,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
    let p=vorchanTargetingPreview(args);
    const elint=elintAttackEffects({shooter:source,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:p.breakdown.baseDefence??0});
    p=vorchanTargetingPreview({...args,attackerOffensiveEW:elint.ownOffensive,elintOffensive:elint.offensive,elintDefensive:elint.defensive,disruptedEW:elint.disrupted});

@@ -1,5 +1,5 @@
 import {tractorSourceLink,tractorTargetLink,breakTractorByThrust,moveTractorFollower,refreshTractorLinks} from './battle-tractors.mjs';
-import {sampleSustainedMovement,movementSamples,finishSustainedMovement} from './sustained-movement-history.mjs';
+import {sampleSustainedMovement,trackSustainedPrimitive,finishSustainedMovement} from './sustained-movement-history.mjs';
 import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump,activeSmallCraft} from './vorchan-operations.mjs';
 import {commitMovement} from './movement-commit.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
@@ -24,7 +24,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
-  const track=(before,r)=>{for(const sample of movementSamples(before,r))sampleSustainedMovement(s,sample);};
+  const track=(before,r)=>trackSustainedPrimitive(s,before,r);
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;

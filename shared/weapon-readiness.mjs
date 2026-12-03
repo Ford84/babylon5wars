@@ -48,6 +48,6 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  let interval=null;
  const sustained=trial?.advancedSystems?.sustained?.[mountId];
  if(mode==='Sustained'){if(!sustained||sustained.turn!==turn||!sustained.online||sustained.completed||sustained.armed<(weapon.armingTurns??1))reasons.push('Sustained weapon is not double-armed');}
- else {if(sustained?.active)reasons.push('Sustained attack must finish before normal fire');try{const r=rateReadiness({weapon,history:state,turn,order:{chargeTurns,rateOfFireTurns}});interval=r.turns;if(!r.ready)reasons.push(r.reason);}catch(err){reasons.push(err.message);}}
+ else {if(sustained?.active)reasons.push('Sustained attack must finish before normal fire');if(sustained?.turn===turn&&(!sustained.online||sustained.cooldownTurn===turn))reasons.push('Sustained weapon offline or cooling down');try{const r=rateReadiness({weapon,history:state,turn,order:{chargeTurns,rateOfFireTurns}});interval=r.turns;if(!r.ready)reasons.push(r.reason);}catch(err){reasons.push(err.message);}}
  return {mountId,gun,turn,ready:reasons.length===0,reasons,individualGuns:mount.individualGuns,chargeTurns:mount.weaponId==='plasma-accelerator'?chargeTurns??rateOfFireTurns:null,...(variableRate(weapon)?{rateOfFireTurns:interval}:{})};
 }

@@ -75,7 +75,8 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  }
  check(!doubleArm.some(id=>dead.has(id)||inactive.has(id)),'Inactive or cooling weapon cannot double-arm');
  check(!Object.entries(tractorReserve).some(([id,p])=>p&&(dead.has(id)||inactive.has(id))),'Inactive tractor cannot reserve power');
- const doubleIds=Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
+ const doubleIds=shutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
+ check(!(shutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
  const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
@@ -83,7 +84,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  if(!state)return {allocation,advancedSystems:null,budget:b};
  const next=structuredClone(state);
  for(const [id,sc] of Object.entries(c.sustained)){
-  const prev=state.sustained[id],online=!b.reactorShutdown&&!dead.has(id)&&!actualInactive.includes(id);
+  const prev=state.sustained[id],online=!b.reactorShutdown&&!maintainingJump&&!dead.has(id)&&!actualInactive.includes(id);
   let n=beginSustainedTurn(sc,prev,{turn,power:online?sc.power*(doubleIds.includes(id)?2:1):0,online});
   if(!online&&!n.completed)n=endSustainedWithoutShot(n,{offlineEntireTurn:true});
   next.sustained[id]=n;
