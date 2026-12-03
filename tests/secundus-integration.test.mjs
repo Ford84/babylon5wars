@@ -27,7 +27,8 @@ test('Secundus registered separately, shares exact Primus model configuration an
  assert.equal(listBuiltinShips().find(s=>s.id===id).assaultShuttleComplement.capacity,12);
  const check=validateShipRecord(SECUNDUS);assert.equal(check.valid,true,JSON.stringify(check.issues));assert.equal(check.damageBoxCount,499);assert.equal(check.systemCount,29);assert.equal(check.mountCount,8);
  const all=[...SECUNDUS.scs.systems.flatMap(s=>s.damageBoxes),...Object.values(SECUNDUS.smallCraftDamageTracks).flat(2)];assert.equal(all.length,627);assert.equal(new Set(all.map(b=>b.rect.join(','))).size,627);
- for(const b of all)assert.ok(svg.includes('id="'+b.id+'"'));
+ assert.ok(svg.includes('id="font_1_39"'),'Original outlined typography must be preserved');
+ for(const b of all)assert.ok(svg.includes('<path id="'+b.id+'" transform="matrix(1,0,0,-1,0,793)"'),'Original vector damage path missing: '+b.id);
  assert.equal(hullThrusters(id).forward_port_thrust,3);assert.equal(hullThrusters(id).forward_starboard_thrust,3);
 });
 test('All printed hit locations route to physical Secundus systems',()=>{
