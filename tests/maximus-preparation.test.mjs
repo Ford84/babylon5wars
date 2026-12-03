@@ -8,8 +8,9 @@ import {thrusterGroupsForSystems} from '../shared/manoeuvre-thrusters.mjs';
 import {guardianMounts} from '../shared/guardian-array.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed} from '../shared/staged-movement.mjs';
 const draft=JSON.parse(readFileSync(new URL('../ship-imports/maximus/ship.json',import.meta.url)));
-const hull=prepareShipData(draft);
-const registry=createHullRegistry([...HULL_PROFILES,hull]);
+const existing=HULL_PROFILES.filter(h=>h.id!==draft.id);
+const hull=prepareShipData(draft,existing);
+const registry=createHullRegistry([...existing,hull]);
 const state={facing:0,motionFacing:0,speed:6,thrustSpent:0,moved:0,remaining:6,turnDelayRemaining:0,history:[],started:false};
 test('Maximus stages through the real data importer without bypassing final asset gate',()=>{
  assert.equal(hull.verification.valid,true);
@@ -25,8 +26,8 @@ test('Maximus stages through the real data importer without bypassing final asse
  assert.equal(registry.profile(hull.id),hull);
  assert.equal(registry.weapon(hull.id,'guardian_7').intercept,-3);
  assert.equal(guardianMounts(hull).length,3);
- assert.throws(()=>prepareShip(draft),/Expected textured GLB/);
- assert.throws(()=>prepareShipData({...draft,selectable:true}),/remain disabled/);
+ assert.throws(()=>prepareShip({...draft,modelUrl:null},existing),/Expected textured GLB/);
+ assert.throws(()=>prepareShipData({...draft,selectable:true},existing),/remain disabled/);
 });
 test('Maximus printed turn charts are used for every printed speed and extend correctly',()=>{
  for(let speed=1;speed<=12;speed++){
