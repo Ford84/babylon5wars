@@ -11,8 +11,8 @@ import {buildPulseDamage} from '../shared/advanced-fire-resolution.mjs';
 import {STAGED_WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
 import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
 const h=JSON.parse(readFileSync(new URL('../ship-imports/white-star/ship.json',import.meta.url)));
-test('presentation-only White Star uses exact source systems and coordinates, never activates hull',()=>{
- assert.equal(hullProfile(h.id),null);assert.equal(hullAssets(h.id).scsImage,h.scsImage);
+test('registered White Star uses exact source systems and coordinates',()=>{
+ assert.equal(hullProfile(h.id).selectable,true);assert.equal(hullAssets(h.id).scsImage,h.scsImage);
  assert.equal(WHITE_STAR_SCS.systems.reduce((n,s)=>n+s.boxes,0),275);
  assert.deepEqual(scsDamageMarkers({tracks:{laser_1:{marked:2}}},h.id).map(b=>b.rect),h.scs.systems.find(s=>s.id==='laser_1').damageBoxes.slice(0,2).map(b=>b.rect));
 });
