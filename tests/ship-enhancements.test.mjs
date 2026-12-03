@@ -1,3 +1,6 @@
+import {calculateReactorBudget} from '../shared/advanced-ship-state.mjs';
+import {newStagedMovement,stagedMove} from '../shared/staged-movement.mjs';
+import {createHullRegistry} from '../shared/hull-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crewFor,crewDefence,crewTurnDelay,crewHangarRate,crewJumpDelay,crewPointCost,crewQuality} from '../shared/crew-rules.mjs';
@@ -12,4 +15,7 @@ test('damage bonus after losses, capped, raw dice untouched',()=>{const dice=[1,
 test('crew protection and free shortening',()=>{assert.deepEqual(crewDefence(h),{forward:15,aft:15,port:16,starboard:16});assert.equal(crewTurnDelay(4,6,h),3);assert.equal(crewTurnDelay(1,2,h),1);assert.equal(crewTurnDelay(0,0,h),0);});
 test('crew launch and recharge caps and point surcharge',()=>{assert.equal(crewHangarRate(6,7,'elite'),7);assert.equal(crewHangarRate(0,15,'elite'),0);assert.equal(crewJumpDelay(16,'elite'),13);assert.equal(crewJumpDelay(20,'elite'),16);assert.equal(crewPointCost(830,'elite'),415);});
 test('guardian mount upgrades, unrelated mount untouched',()=>{const g={customRefit:{advancedDefensiveTargetingMounts:['guardian','guardian_7','guardian_8']}};for(const id of g.customRefit.advancedDefensiveTargetingMounts)assert.equal(defensiveInterceptRating(g,id,-3),-4);assert.equal(defensiveInterceptRating(g,'other',-3),-3);assert.equal(defensiveInterceptRating(g,'guardian',-3,{energyWeb:true}),-3);});
+test('reactor budget includes crew power once and destroyed reactor yields none',()=>{const ship={crewQuality:'elite',extraPower:0,engineEfficiency:{power:2,thrust:1},weapons:[],weaponMounts:[],scs:{systems:[]}};assert.equal(calculateReactorBudget({hull:ship}).availablePower,2);assert.equal(calculateReactorBudget({hull:ship,purchasedThrust:1}).unusedPower,0);assert.equal(calculateReactorBudget({hull:ship,destroyedSystems:['reactor']}).availablePower,0);});
+test('navigator acceleration rounds only after multiplication',()=>{const s=newStagedMovement({q:3,r:3,facing:0,speed:3}),m=enhancementMovementHull(h,{});assert.equal(stagedMove(s,{type:'speed',change:2},{availableThrust:11,accelCost:m.accelerationCost}).thrustSpent,5);});
+test('registry exposes enhanced thrust ratings without mutating SCS',()=>{const s={id:'test-elite',crewQuality:'elite',scs:{systems:[{id:'t',kind:'thruster',iconValue:3}]}};const reg=createHullRegistry([s]);assert.equal(reg.thrusters(s.id).t,4);assert.equal(s.scs.systems[0].iconValue,3);});
 test('invalid crew metadata fails closed',()=>{assert.throws(()=>crewQuality({crewQuality:'elite',customRefit:{crew:'standard'}}));assert.throws(()=>crewQuality({crewQuality:'unknown'}));});

@@ -1,3 +1,4 @@
+import {crewQuality} from './crew-rules.mjs';
 import {isBallisticCraft} from './ballistic-craft-impact.mjs';
 // Server-owned ballistic launch lifecycle; source: 2E Compendium pp. 9, 35, 102, 107–108.
 // The hull registry owns mount identity and arcs; clients supply target IDs/counts only.
@@ -68,7 +69,7 @@ export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(tr
   const m=ballisticMounts(hull).find(x=>x.id===o.mountId),profile=launcherProfile(m,trial(ship));
   const targetIds=new Set(o.targets.map(t=>t.id));
   const r=commitBallisticLaunch({state:launchers[m.id],profile,turn,source:ship,mountId:m.id,orders:orders.find(x=>x.mountId===m.id)?.salvos??[],targets:units.filter(u=>targetIds.has(u.id)),geometry:(s,t)=>launchGeometry(s,t,m,turn,blockingHexes)});
-  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,maximumTravelRange:profile.maximumTravelRange,damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
+  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,maximumTravelRange:profile.maximumTravelRange,...(crewQuality(hull)==='standard'?{}:{crewQuality:crewQuality(hull)}),damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
  }
  return {trial:{...trial(ship),ballisticLaunchers:launchers},salvos};
 }

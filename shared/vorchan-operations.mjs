@@ -59,7 +59,7 @@ export function hangarOptions(s,ship){
  if(!capacity)reasons.push('Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
  const hull=hullProfile(t.libraryId),baseRate=Math.max(0,(hull?.hangarRate??2)-t.condition.effects.hangarCollapse),quality=crewQuality(hull);
- const complement=(hull?.hangar?.fighters??0)+(hull?.hangar?.shuttles??0)+(hull?.hangar?.assaultShuttles??0)+(hull?.hangar?.lifeboats??0);
+ const complement=(s.shuttles??[]).filter(x=>x.carrierId===ship.id&&['aboard','deployed'].includes(x.status)).length+(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&['aboard','deployed'].includes(f.status)).reduce((n,f)=>n+fighterFlightStatus(f).activeCount,0);
  const rate=quality==='standard'?baseRate:crewHangarRate(baseRate,complement,quality);
  if(!rate)reasons.push('Launch / Recovery Rate Reduced To Zero');
  const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);

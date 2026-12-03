@@ -1,3 +1,7 @@
+import {crewFor,crewDefence,crewJumpDelay} from '../shared/crew-rules.mjs';
+import {enhancementInitiative,enhancementMovementHull} from '../shared/ship-enhancement-rules.mjs';
+import {activeOfficers,officerState} from '../shared/officer-rules.mjs';
+import {advancedDefensiveTargeting,defensiveInterceptRating} from '../shared/defensive-targeting-rules.mjs';
 import {lifeboatTrackMarkers,passengerCompartmentState} from '../shared/civilian-systems.mjs';
 import {weaponType} from '../shared/weapon-types.mjs';
 import {WHITE_STAR_SCS,flyerTrackMarkers} from '../shared/white-star-scs-view.mjs';
@@ -14,11 +18,13 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const libraryId=ship.public_state?.libraryId;
  const damage=ship.public_state?.damage||ship.private_state?.trial?.condition?.damage;
  const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,flyers=shuttles.filter(isCombatFlyer),ordinary=shuttles.filter(x=>!isCombatFlyer(x));
+ const hull=hullProfile(libraryId),crew=crewFor(hull),officerTrial=own??{condition:{damage}},officers=activeOfficers(hull,officerState(officerTrial,hull)),movement=hull&&enhancementMovementHull(hull,officerTrial),def=crewDefence(hull),upgraded=hull?.weaponMounts.filter(m=>advancedDefensiveTargeting(hull,m.id))??[];
  const links=tractorLinks.filter(l=>l.sourceId===ship.id||l.targetId===ship.id);
  return <div className="scs-diagram-overlay" role="dialog" aria-modal="true" aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{ship.label} — Ship Systems</h2><button onClick={onClose}>Close</button></div>
    <p>{preview?'Ship Control Sheet · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id,libraryId)} · Current Armour {Math.max(0,(scsSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
+   {hull&&(crew.level>0||officers.length>0||upgraded.length>0)&&<details open><summary>Crew, Officers And Enhancements</summary><p>{crew.quality==='ultra-elite'?'Ultra-Elite Crew':crew.quality==='elite'?'Elite Crew':'Standard Crew'}{officers.length?' · '+officers.map(x=>x.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')).join(' · '):''}</p><p>Enhanced Design Ratings (Before System Damage): Initiative +{enhancementInitiative(hull,officerTrial)} · Free Thrust {(hull.scs.systems.find(s=>s.id==='engine')?.iconValue??0)+crew.freeThrust} · Sensors {hull.sensorStrength+crew.sensorStrength} · Extra Power {hull.extraPower+crew.extraPower} · Defence {def.forward}/{def.port} · Acceleration Cost {movement.accelerationCost}</p><p>Free Turn Shortening {crew.freeTurnShortening} · Damage Per Die +{crew.damagePerDie} · Jump Recharge {hull.jumpDelay==null?'N/A':crewJumpDelay(hull.jumpDelay,crew.quality)+' Turns'}</p>{upgraded.map(m=><p key={m.id}>{labelSystem(m.id,libraryId)} · Advanced Defensive Targeting {defensiveInterceptRating(hull,m.id,hull.weapons.find(w=>w.id===m.weaponId).intercept)}</p>)}</details>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={ship.label+" Control Sheet"}>
     <ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/>
     {scsDamageMarkers(damage,libraryId).map(box=>{const [x,y,right,bottom]=box.rect;return <g key={box.id}><title>{labelSystem(box.systemId,libraryId)}: Destroyed Box</title><rect x={x} y={y} width={right-x} height={bottom-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${right-.6},${bottom-.6} M${right-.6},${y+.6} L${x+.6},${bottom-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
