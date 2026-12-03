@@ -2,7 +2,7 @@ name: Final Maximus import
 on:
   push:
     branches: [maximus-guardian-module]
-    paths: ['Maximus-Complete-Import-Bundle.zip']
+    paths: ['.github/workflows/final-maximus-import.yml', 'Maximus-Complete-Import-Bundle.zip']
 permissions:
   contents: write
 concurrency:
@@ -20,6 +20,9 @@ jobs:
           node-version: '22'
       - name: Verify and extract only the audited assets
         run: |
+          if [ ! -f Maximus-Complete-Import-Bundle.zip ]; then
+            curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/0sv341h767q2av7wh9z6t/Maximus-Complete-Import-Bundle.zip?rlkey=z9kz62p1akf6ygn46ra65u41q&dl=1' -o Maximus-Complete-Import-Bundle.zip
+          fi
           echo '9d19150f68f709783b699f87fac58fdea80952d166cea3cd657837091487c944  Maximus-Complete-Import-Bundle.zip' | sha256sum -c -
           python3 - <<'PY'
           import pathlib, zipfile
@@ -51,7 +54,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git rm Maximus-Complete-Import-Bundle.zip
+          if git ls-files --error-unmatch Maximus-Complete-Import-Bundle.zip >/dev/null 2>&1; then git rm Maximus-Complete-Import-Bundle.zip; else rm Maximus-Complete-Import-Bundle.zip; fi
           git add ship-imports/maximus shared/imported-ships.mjs public/images/maximus-live.svg public/images/maximus-v2-schematic.svg public/models/ships/centauri-maximus-painted.glb.gz
           git commit -m 'Register and enable tested Maximus Defense Frigate'
           git push origin HEAD:maximus-guardian-module
