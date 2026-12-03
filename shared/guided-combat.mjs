@@ -156,7 +156,7 @@ function advancePulsePrompt(s){
  const r=s.resolution,d=diceFor(s),a=r.attack;
  const result=replayPulseAllocation({stack:a.pulseStack,units:s.fireSnapshot,states:r.pulseBase,damage:r.damage,assignments:d.pulseAssignments,playerId:a.pulseStack.defenderId});
  r.states=result.states;r.trace=result.trace;r.pulsePending=result.pending;
- if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,assignments:d.pulseAssignments,trace:r.trace});emit(s);return nextAttack(s);}
+ if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
  r.stage='pulse_choice';r.actorId=result.pending.actorId;r.candidates=result.pending.choices.map(x=>x.key);return false;
 }
 export function guidedCombatView(s){

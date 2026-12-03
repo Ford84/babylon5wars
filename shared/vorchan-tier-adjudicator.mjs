@@ -24,7 +24,10 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
-  if(!shot.pulseStack&&states[target.id].shipDestroyed){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
+  // Guided fire still rolls its committed attack after earlier casualties,
+  // but does not generate damage dice against an eliminated target. Check
+  // both ship and flight exhaustion before reading the damage journal.
+  if(!shot.pulseStack&&(states[target.id].shipDestroyed||target.kind==='fighter-flight'&&!fighterFlightStatus(states[target.id]).activeCount)){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
   const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   const choice=defenderChoices[shot.id]||{};
   const incoming=direction.requiresChoice?choice.incoming:direction.direction;

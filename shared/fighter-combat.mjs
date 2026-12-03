@@ -65,6 +65,8 @@ export function fighterExchangePrompt(s){
 // Compendium: damage must be received this turn, and check after the entire exchange.
 export function stampFighterDamage(before,after,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid damage turn');
- return {...after,fighters:after.fighters.map(x=>x.damage>(before.fighters.find(f=>f.slot===x.slot)?.damage??0)?{...x,lastDamagedTurn:turn}:x)};
+ const result={...after,fighters:after.fighters.map(x=>x.damage>(before.fighters.find(f=>f.slot===x.slot)?.damage??0)?{...x,lastDamagedTurn:turn}:x)};
+ if(result.status==='deployed'&&fighterFlightStatus(result).eliminated)result.status='destroyed';
+ return result;
 }
 export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||x.lastDamagedTurn!==(exchange.turn??1)||x.lastDropoutTurn===(exchange.turn??1)||boxes-x.damage>=10)continue;const roll=die(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.lastDropoutTurn=exchange.turn??1;x.droppedOut=roll>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status=f.fighters.some(x=>!x.destroyed&&x.droppedOut)?'dropped-out':'destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}
