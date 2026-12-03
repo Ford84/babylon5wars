@@ -21,6 +21,7 @@ const shipRecords=[...[
    damage:'1d10+4',damageDice:{count:1,sides:10,bonus:4,perHex:0},
    rangePenalty:'-2 per hex',fireControl:[4,5,6],intercept:-2,rateOfFire:'2 per turn',
    firingOptions:[{shots:2,turns:1,damageDice:{count:1,sides:10,bonus:4,perHex:0}}]}
+ ,{id:'heavy-array',name:'Heavy Array',class:'Particle',modes:['Standard'],powerRequired:4,maximumRange:null,rangePenaltyPerHex:-1,damageRangePenaltyPerHex:0,damage:'2d10+6',damageDice:{count:2,sides:10,bonus:6,perHex:0},rangePenalty:'-1 per hex',fireControl:[4,3,2],intercept:-2,rateOfFire:'2 per turn',firingOptions:[{shots:2,turns:1,damageDice:{count:2,sides:10,bonus:6,perHex:0}}]}
  ],{id:'battle-laser',name:'Battle Laser',class:'Laser',powerRequired:6,modes:['Raking','Piercing'],damage:'4d10+12',rangePenaltyPerHex:-1,rangeHexesPerStep:4,fireControl:[4,3,-3],intercept:null,armingTurns:3,firingOptions:[{turns:3,shots:1,damageDice:{count:4,sides:10,bonus:12,perHex:0}}]},
  weapon('plasma-stream','Plasma Stream','Plasma',3,4,-1,-1,1,[2,2,-4],7,2,'Raking (5)'),
  weapon('matter-cannon','Matter Cannon','Matter',2,2,0,-1,2,[3,3,-2],4,2),
