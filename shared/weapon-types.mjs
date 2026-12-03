@@ -11,7 +11,7 @@ export const WEAPON_TYPES=Object.freeze({
  electromagnetic:type('electromagnetic','Electromagnetic','unsupported'),
  gravitic:type('gravitic','Gravitic','unsupported'),
  antimatter:type('antimatter','Antimatter','unsupported'),
- ballistic:type('ballistic','Ballistic','unsupported')
+ ballistic:type('ballistic','Ballistic','partial',{armourMode:'normal',overkill:'normal',interceptable:true,requiresSeparateLaunch:true})
 });
 export function weaponType(value){
  const id=typeof value==='string'?value.trim().toLowerCase():'';
