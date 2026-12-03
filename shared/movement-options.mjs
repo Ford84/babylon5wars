@@ -1,3 +1,4 @@
+import {movementHull} from './battle-tractors.mjs';
 import {speedThrusterSection,advancedTurnPlan} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -7,7 +8,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
 export function movementOptions(ship,turn,mapPreset='standard'){
- const t=ship.private_state.trial,hull=hullProfile(t.libraryId),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
+ const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  const all=thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>(reverse?-d:d)===1?'port_thrust':'starboard_thrust';
  const templates=[];
@@ -35,7 +36,7 @@ export function movementOptions(ship,turn,mapPreset='standard'){
  }
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
-  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5),[[side(d)]]);
+  add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5)*(hull.tractorTowing?2:1),[[side(d)]]);
   const delay=vorchanTurnDelayAtSpeed(speed,hull.turnDelay,hull.turnDelayDivisor||3),cost=turnCostAtSpeed(speed,hull.turnCost,hull.turnCostDivisor||2);
   for(const steps of (hull.agile?[1,2,3]:[1]))for(let shorter=0;shorter<=Math.max(0,delay-1);shorter++)for(const retainPivot of hull.graviticDrive&&state.pivotActive?[false,true]:[false]){
    const action={type:'turn',direction:d,shortenBy:shorter,...(hull.agile?{steps}:{}),...(retainPivot?{retainPivot:true}:{})};

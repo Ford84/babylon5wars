@@ -1,3 +1,4 @@
+import {refreshTractorLinks} from './battle-tractors.mjs';
 import {prepareShipPower,publicPowerJournal} from './advanced-ship-state.mjs';
 import {guardianPowerMode} from './guardian-array.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -38,7 +39,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id])){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
   t.powerAllocation=prepared.allocation;
   if(prepared.advancedSystems)t.advancedSystems=prepared.advancedSystems;
-  t=projectTrial(t,s.turn);ship.private_state.trial=t;record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();
+  t=projectTrial(t,s.turn);ship.private_state.trial=t;refreshTractorLinks(s,{checkPower:true,sourceId:ship.id});record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();
   if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
  }else return false;
  return true;

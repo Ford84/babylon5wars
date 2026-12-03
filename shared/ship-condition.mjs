@@ -52,7 +52,7 @@ export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];
  const systems=new Map(hullSystems(trial.libraryId).map(system=>[system.id,system]));
- for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys&&sys.kind!=='structure'&&sys.kind!=='jump-engine'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
+ for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys&&sys.kind!=='structure'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
  for(const [systemId,l] of Object.entries(trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }

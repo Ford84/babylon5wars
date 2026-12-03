@@ -1,3 +1,4 @@
+import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
 import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
 import {validateCombatFlyerOrders} from './flyer-fire.mjs';
 import {shuttleInitiativeBonus} from './flyer-shuttle.mjs';
@@ -34,6 +35,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
+ if(s.phase==='link_unlink'){
+  if(command.type!=='tractor-orders')fail('Commit tractor orders');commitTractorOrders(s,playerId,command);if(!tractorActors(s).length){resolveTractorOrders(s);completeTurn(s);}settleAutomaticActions(s,die);return s;
+ }
  if(s.phase==='close_combat_ew'){
   const ship=ccewEligible(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id));
   if(command.type!=='close-combat-ew'||!ship)fail('Choose eligible ship');

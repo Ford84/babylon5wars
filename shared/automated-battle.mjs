@@ -1,3 +1,4 @@
+import {tractorActors,beginTractorPhase,refreshTractorLinks} from './battle-tractors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
 import {flyerDropout} from './combat-flyers.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack} from './flyer-fire.mjs';
@@ -45,6 +46,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 export function requiredActors(s){
  if(s.status!=='active')return [];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
+ if(s.phase==='link_unlink')return tractorActors(s);
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
  if(s.phase==='combat_pivot')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!s.locks[id]);
  if(s.phase==='fighter_orders')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!Object.hasOwn(s.fighterOrders||{},id));
@@ -64,6 +66,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s){
+ refreshTractorLinks(s);
  if(s.operations){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
@@ -159,6 +162,7 @@ function postTurn(s){
 }
 function completeTurn(s){
  if(checkVictory(s))return;
+ if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
  s.turn++;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');

@@ -1,3 +1,4 @@
+import {movementHull} from './battle-tractors.mjs';
 import {applyAdvancedTurn,applyAgileOrientation} from './advanced-movement.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {hullProfile,hullThrusters} from './vorchar.mjs';
@@ -18,7 +19,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid battle turn');
  const trial=privateState?.trial;
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
- const hull=hullProfile(trial.libraryId),ratings=hullThrusters(trial.libraryId);
+ const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
  if(!action||typeof action!=='object'||Array.isArray(action)||!['speed','advance','turn','slide','pivot-start','pivot-halt','roll-start','roll-halt','extended-start','extended-complete','extended-cancel','agile-pivot','agile-roll'].includes(action.type))throw new RangeError('Invalid staged action');
  if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
  const previous=trial.movement?.turn===turn-1?trial.movement.state:null;
@@ -37,9 +38,10 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   nextPurchase=action.purchasedThrust;
   moveAction={type:'speed',change:action.change};
  }
+ if(hull.tractorTowing&&action.type.startsWith('extended-'))throw new RangeError('Extended turns while towing require adjudication');
  if(action.type==='slide'){
   if(Math.abs(old.speed)<1)throw new RangeError('Stationary ship cannot slide');
-  moveAction={type:'slide',direction:action.direction,cost:Math.ceil(Math.abs(old.speed)/5)};
+  moveAction={type:'slide',direction:action.direction,cost:Math.ceil(Math.abs(old.speed)/5)*(hull.tractorTowing?2:1)};
  }
  if(action.type==='turn'||action.type==='extended-start'){
   const speed=Math.abs(old.speed);
@@ -124,7 +126,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(manoeuvreCost<0)throw new RangeError('Movement thrust cannot decrease');
  const allocation=action.thrusters??{};
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||Object.values(allocation).reduce((a,b)=>a+b,0)!==manoeuvreCost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
- validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId});
+ validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId,graviticDrive:hull.graviticDrive});
  const previousLedger=(trial.movement?.turn===turn?trial.movement.thrusterLedger:null);
  const criticalEffects=trial.thrusterCriticalEffects??{};
  assertVorchanMovementDamageConsistent(trial);
