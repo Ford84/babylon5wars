@@ -1,6 +1,6 @@
 import {jumpDeactivationStatus} from '../shared/jump-power.mjs';
 import {advancedSystemConfig,prepareShipPower} from '../shared/advanced-ship-state.mjs';
-import {guardianModeForMount,guardianPowerMode} from '../shared/guardian-array.mjs';
+import {guardianModeForMount,guardianPowerMode,guardianMounts} from '../shared/guardian-array.mjs';
 import {hullProfile} from '../shared/vorchar.mjs';
 import React,{useState} from 'react';
 import {SYSTEMS,systemPowerForHull,effectiveCondition,labelSystem} from '../shared/ship-condition.mjs';
@@ -12,7 +12,7 @@ export function Power({t,ship,turn,send,busy,detail}){
  const [deactivated,setDeactivated]=useState(()=>t.jump?.maintaining?hull.weaponMounts.map(x=>x.id).filter(id=>!effectiveCondition(t,turn).destroyedSystems.includes(id)):[]),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0),[shutdown,setShutdown]=useState(false);
  const [tractorReserve,setTractorReserve]=useState({}),[doubleArm,setDoubleArm]=useState([]);
  const specialist=advancedSystemConfig(hull),sustained=t.advancedSystems?.sustained??{};
- const e=effectiveCondition(t,turn),tractors=hull.scs.systems.filter(x=>x.kind==='tractor'&&!e.destroyedSystems.includes(x.id)),guardians=hull.weaponMounts.filter(m=>m.weaponId==='guardian-array'&&!e.destroyedSystems.includes(m.id));
+ const e=effectiveCondition(t,turn),tractors=hull.scs.systems.filter(x=>x.kind==='tractor'&&!e.destroyedSystems.includes(x.id)),guardians=guardianMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
  const [guardianModes,setGuardianModes]=useState(()=>Object.fromEntries(guardians.map(m=>{const mode=guardianModeForMount(t,m.id);return [m.id,mode.pendingMode||mode.mode];})));
  const modes=Object.fromEntries(guardians.map(m=>[m.id,guardianPowerMode(t,turn,guardianModes[m.id],m.id)]));
  const inactive=[...new Set([...deactivated,...Object.keys(specialist.sustained).filter(id=>sustained[id]?.cooldownTurn===turn&&!e.destroyedSystems.includes(id)),...guardians.filter(m=>modes[m.id].mode==='switching').map(m=>m.id)])],powerPerThrust=hull.engineEfficiency.power/hull.engineEfficiency.thrust;
