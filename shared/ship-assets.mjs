@@ -15,6 +15,7 @@ export function hullAssets(id){
 }
 export const SCS_FONT_ROLES=Object.freeze({title:'Badloc ICG',armour:'Engravers Gothic BT',component:'Engravers Gothic BT',section:'Omni Black',weaponNumber:'Omni Black',body:'City Medium',italic:'City Medium Italic',movement:'OCR-A BT'});
 export const DEFAULT_HULL_MODEL=VORCHAN_MODELS[0];
+export const TEXTURED_VORCHAN=Object.freeze({url:"/models/vorchan/centauri-vorchan-textured.glb.gz",format:"glb-gzip",mapSize:14,previewSize:28,mapRotation:[0,0,0],previewRotation:[0,0,0]});
 
 export const MODEL_DEFAULTS=Object.freeze({previewSize:28,previewRotation:[-Math.PI/2,0,0],mapSize:14,mapRotation:[-Math.PI/2,0,Math.PI],palette:'vorchan'});
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
@@ -29,15 +30,15 @@ export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  if(h.modelUrl)return {id:h.id,label:h.name,faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
  if(h.mapToken)return {id:h.mapToken,label:h.name+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
- return {...DEFAULT_HULL_MODEL,faction:h.faction,format:'stl',...MODEL_DEFAULTS,...h.modelConfig};
+ return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:h.name,faction:h.faction};
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
 ]);
 export const SHOWCASE_MODELS=Object.freeze([
- ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,faction:'Centauri Republic',label:'Vorchan Attack Cruiser',format:'stl'})),
- { ...MODEL_DEFAULTS,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',faction:'Centauri Republic',url:VORCHAN_MODELS[0].url,format:'stl'},
+ ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'})),
+ { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout (Shared Hull)',faction:'Centauri Republic'},
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,

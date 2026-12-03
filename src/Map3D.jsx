@@ -95,7 +95,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID)continue;
    loadModelAsset(model).then(source=>{if(!alive)return;
     if(model.format==='stl'){const g=source.clone();g.center();g.computeVertexNormals();applyVorchanColourScheme(g);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const material=getVorchanMaterial({detailed:true});hullFactories.set(id,()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(g,material);mesh.rotation.set(...(model.mapRotation||MODEL_DEFAULTS.mapRotation));mesh.scale.setScalar((model.mapSize||14)/Math.max(size.x,size.y,size.z,1));group.add(mesh);return group;});}
-    else hullFactories.set(id,()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;});
+    else if(model.faction==='Minbari')hullFactories.set(id,()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;});
+    else hullFactories.set(id,()=>{const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);if(model.mapRotation)object.rotation.set(...model.mapRotation);pivot.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid hull model bounds');pivot.position.set(-centre.x,-bounds.min.y,-centre.z);const group=new THREE.Group();group.add(pivot);group.scale.setScalar((model.mapSize||14)/extent);return group;});
     setModelStatus('Ship Models Loaded');redraw(factory);
    }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable');});
   }
