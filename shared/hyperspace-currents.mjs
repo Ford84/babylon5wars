@@ -32,5 +32,5 @@ export function currentThrusterRating(rating,trial,turn){
  return Math.max(0,rating-(trial.hyperspaceCurrent?.turn===turn?trial.hyperspaceCurrent.thrusterPenalty:0));
 }
 export function smallCraftTurnCost(unit){
- return Math.max(1,Math.ceil(Math.abs(unit.speed)/(unit.hyperspaceCurrent?.turn===unit.movement?.turn?unit.hyperspaceCurrent.smallCraftTurnDivisor:3)));
+ return Math.max(1,Math.ceil(Math.abs(unit.speed)/(unit.hyperspaceCurrent&&unit.hyperspaceCurrent.turn===unit.movement?.turn?unit.hyperspaceCurrent.smallCraftTurnDivisor:3)));
 }
