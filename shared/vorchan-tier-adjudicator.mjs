@@ -1,3 +1,4 @@
+import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {buildPulseDamage,sustainedDamage} from './advanced-fire-resolution.mjs';
@@ -23,16 +24,21 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
-  if(states[target.id].shipDestroyed){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
+  if(!shot.pulseStack&&states[target.id].shipDestroyed){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
   const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   const choice=defenderChoices[shot.id]||{};
   const incoming=direction.requiresChoice?choice.incoming:direction.direction;
-  if(!incoming||direction.requiresChoice&&!direction.choices?.includes(incoming)){
+  if(!shot.pulseStack&&(!incoming||direction.requiresChoice&&!direction.choices?.includes(incoming))){
    pending.push({attackId:shot.id,type:'incoming',choices:direction.choices||[]});break;
   }
   const sh=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId||LIB.id),mount=sh.weaponMounts.find(m=>m.id===shot.mountId),weapon=sh.weapons.find(w=>w.id===mount.weaponId);
   const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
   let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
+  if(shot.pulseStack){
+   const r=replayPulseAllocation({stack:shot.pulseStack,units:ships,states,damage:rolledDamage,assignments:rolled.pulseAssignments??[],playerId:shot.pulseStack.defenderId});
+   if(!r.complete){pending.push({attackId:shot.id,type:'pulse',actorId:r.pending.actorId,choices:r.pending.choices.map(x=>x.key),pulse:r.pending.index});break;}
+   Object.assign(states,r.states);outcomes.push({attackId:shot.id,targetId:target.id,targetIds:shot.pulseStack.eligibleIds,damage:rolledDamage.damage,trace:r.trace});continue;
+  }
   const a=target.private_state?.trial?.advancedSystems;
   if(shot.mode==='Sustained')rolledDamage=sustainedDamage({weapon,trial:shooter.private_state.trial,mountId:shot.mountId,targetId:target.id,damage:rolledDamage,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive});
   if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){

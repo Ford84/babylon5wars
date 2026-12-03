@@ -39,9 +39,9 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    // small-craft paths have been verified. Never accept client geometry.
    if(mode==='Pulse'&&(shot.targetIds!==undefined||isPulseCraft(target))){
     validatePulseTargetSelection({source:ship,shot,weapon,mount,units:ships,turn});
-    // Activation gate: 12AB must consume and replay every allocated pulse
-    // before accepting stack orders (including a single fighter flight).
-    if(shot.targetIds!==undefined||target.kind==='fighter-flight')throw new RangeError('Small-craft pulse allocation is not yet enabled');
+    // Multi-target declarations remain gated until interception and the
+    // attacker-facing target selector are connected in 12AC.
+    if(shot.targetIds!==undefined&&shot.targetIds.length>1)throw new RangeError('Multi-unit pulse declaration awaits interception integration');
    }
    if(shot.mode==='Sustained'){
     if(['shuttle','fighter-flight','combat-flyer'].includes(target.kind))throw new RangeError('Small-craft sustained fire is not yet enabled');

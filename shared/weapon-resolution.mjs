@@ -1,4 +1,4 @@
-import {validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
+import {isPulseCraft,validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {rateReadiness} from './weapon-rate-of-fire.mjs';
 import {weaponBehaviour,weaponRecord} from './weapon-catalog.mjs';
@@ -70,11 +70,10 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    return p;
   };
   try{
-   if(shot.targetIds!==undefined){
+   if(shot.mode==='Pulse'&&(shot.targetIds!==undefined||isPulseCraft(target))){
     const selected=validatePulseTargetSelection({source,shot,weapon,mount,units:ships,turn,blockingHexes});
     const p=resolveSmallCraftPulseTargeting(selected,previewTarget);preview=p.preview;pulseStack=p.stack;blockers.push(...p.blockers);
-    // Do not generate a damage-bearing hit until 12AB enables allocation.
-    blockers.push('Small-craft pulse allocation is not yet enabled');
+    // The damage journal consumes the verified stack, not the anchor.
    }else{preview=previewTarget(target);blockers.push(...preview.blockers);}
   }catch(e){blockers.push('Targeting unavailable: '+e.message)}
   const defensive=defenceMap.get(id)??null;
