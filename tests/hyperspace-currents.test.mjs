@@ -7,7 +7,7 @@ import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {movementOptions} from '../shared/movement-options.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}];
 function rows(){return players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:3+i,r:10-i,facing:3*i,speed:10,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,3+i,10-i,3*i)}}));}
-function preMovement(env,operations=false){let s=createBattle(rows(),players,'standard',{mapEnvironment:env,operations});for(const p of players)s=executeBattle(s,p,{type:'power'});for(const p of players)s=executeBattle(s,p,{type:'initiative'},()=>p==='p1'?1:20);s=executeBattle(s,'p1',{type:'ew'});return s;}
+function preMovement(env,operations=false){let s=createBattle(rows(),players,'standard',{mapEnvironment:env,operations});for(const p of players)s=executeBattle(s,p.user_id,{type:'power'});for(const p of players)s=executeBattle(s,p.user_id,{type:'initiative'},()=>p.user_id==='p1'?1:20);s=executeBattle(s,'p1',{type:'ew'});return s;}
 test('complete primary and secondary roll ranges and exact die use',()=>{
  for(let roll=1;roll<=20;roll++){const shifts=[16,17,20].includes(roll);for(const secondary of shifts?[1,10,11,20]:[null]){const c=resolveHyperspaceCurrent(roll,secondary);assert.equal(c.thrusterPenalty,[14,15].includes(roll)?1:0);assert.equal(c.smallCraftTurnDivisor,[14,15].includes(roll)?2:3);assert.equal(c.turnSteps,shifts?(secondary<=10?-1:1):0);assert.equal(c.speedPercent,roll>=18?80:100);}}
  let calls=0;assert.equal(rollHyperspaceCurrent(1,()=>{calls++;return 20;}).turnSteps,1);assert.equal(calls,2);
