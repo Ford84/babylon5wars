@@ -13,7 +13,7 @@ const laser='laser_1';
 function active(){
  let t={advancedSystems:initialiseAdvancedState(hull)};
  for(let turn=1;turn<=3;turn++){
-  const r=prepareShipPower({hull,trial:t,turn,deactivated:['pulsar_2','pulsar_3','pulsar_4','pulsar_5','sensors'],doubleArm:[laser]});
+  const r=prepareShipPower({hull,trial:t,turn,deactivated:['pulsar_2','pulsar_3','pulsar_4','pulsar_5','sensors','jammer'],doubleArm:[laser]});
   t={powerAllocation:r.allocation,advancedSystems:r.advancedSystems};
   if(turn<3)t=finishAdvancedPowerTurn(t,turn);
  }
