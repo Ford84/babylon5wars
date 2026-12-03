@@ -1,4 +1,5 @@
 name: Final Maximus import
+# Start the checksum-verified Dropbox asset import requested on 2026-12-03.
 on:
   push:
     branches: [maximus-guardian-module]
