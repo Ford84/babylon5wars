@@ -3,7 +3,7 @@ import {normaliseHaltedPivot} from './orientation-stage.mjs';
 // Rule sources: Rules Compendium Tractor Beam, Kitchen Sink 8.8.1/App A.
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {attachTractor,tractorPowerRequired,releaseTractor,followTractorMovement,boardCapturedCraft} from './tractor-beams.mjs';
+import {attachTractor,tractorPowerRequired,releaseTractor,followTractorMovement,boardCapturedCraft,tractorLinkAvailable} from './tractor-beams.mjs';
 import {newStagedMovement,turnCostAtSpeed,vorchanTurnDelayAtSpeed} from './staged-movement.mjs';
 import {movementHeading} from './movement-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
@@ -13,7 +13,9 @@ const ship=x=>!!t(x)&&!!hull(x);
 const find=(s,id)=>[...s.ships,...(s.shuttles??[])].find(x=>x.id===id);
 const log=(s,type,data)=>s.journal.push({turn:s.turn,phase:s.phase,type,...data});
 export const tractorTargetLink=(s,id)=>(s.tractorLinks??[]).find(l=>l.targetId===id);
-export const tractorSourceLink=(s,id)=>(s.tractorLinks??[]).find(l=>l.sourceId===id);
+export const tractorSourceLinks=(s,id)=>(s.tractorLinks??[]).filter(l=>l.sourceId===id);
+export const tractorSourceLink=(s,id)=>tractorSourceLinks(s,id)[0];
+export const tractorLinkKey=l=>JSON.stringify([l.sourceId,l.beamId]);
 const className=c=>({heavy_combat:'hcv',light_combat:'lcv',heavy_combat_vessel:'hcv',light_combat_vessel:'lcv'}[c]??c);
 const vec=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
 // Hex-vector distance convention: magnitude of the difference in the
@@ -44,7 +46,7 @@ function model(u,turn,willing=false,forAttachment=false){
 function beams(u,turn){
  if(!ship(u))return [];
  const h=hull(u),e=effectiveCondition(t(u),turn);
- return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)}));
+ return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)&&!t(u).powerAllocation?.deactivated?.includes(b.id)}));
 }
 function reservation(u,id,turn){return t(u)?.powerAllocation?.turn===turn?t(u)?.advancedSystems?.tractorReservations?.[id]??0:0;}
 function participants(s,a,b,consent=false){
@@ -57,17 +59,17 @@ export function tractorOptions(s,playerId){
  for(const a of s.ships.filter(x=>x.owner_id===playerId)){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
-   if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id||l.sourceId===a.id))for(const b of targets){
+   if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){
     if(b.id===a.id||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
     try{
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.
-     const willing=tractorPowerRequired(optimistic);if(willing.requiredPower>power)continue;
+     const willing=tractorPowerRequired(optimistic);if(willing.requiredPower>power||!tractorLinkAvailable(links,a.id,b.id,beam.id,willing.kind))continue;
      let resisting=null;try{resisting=tractorPowerRequired(p).requiredPower}catch{}
      choices.push({targetId:b.id,label:b.label,ownerId:b.owner_id,kind:willing.kind,requiredPower:willing.requiredPower,resistingPower:resisting,needsConsent:resisting===null||resisting>power});
     }catch{}
    }
-   if(link||choices.length)out.push({sourceId:a.id,label:a.label,beamId:beam.id,power,link,choices});
+   if(link||choices.length)out.push({sourceId:a.id,label:a.label,beamId:beam.id,beamLabel:hull(a).scs.systems.find(b=>b.id===beam.id)?.displayName??'Tractor Beam',power,link,choices});
   }
  }
  return out;
@@ -89,13 +91,14 @@ export function commitTractorOrders(s,playerId,{attach=[],release=[],consent=[]}
  const ids=attach.map(o=>o?.sourceId+':'+o?.beamId);
  check(new Set(ids).size===ids.length&&new Set(attach.map(o=>o?.targetId)).size===attach.length,'Duplicate tractor order');
  check(attach.every(o=>opts.some(x=>x.sourceId===o.sourceId&&x.beamId===o.beamId&&x.choices.some(c=>c.targetId===o.targetId))),'Illegal tractor target or beam');
- check(new Set(release).size===release.length&&release.every(id=>opts.some(x=>x.link?.sourceId===id)),'Cannot release another owner’s tractor');
+ const releases=release.map(id=>{const matches=opts.filter(x=>x.link&&(tractorLinkKey(x.link)===id||x.link.sourceId===id));check(matches.length===1,'Select a specific owned tractor beam to release');return tractorLinkKey(matches[0].link);});
+ check(new Set(releases).size===releases.length,'Duplicate tractor release');
  check(new Set(consent).size===consent.length&&consent.every(id=>find(s,id)?.owner_id===playerId),'Cannot consent for another owner');
- s.tractorOrders??={};s.tractorOrders[playerId]={attach:attach.map(({sourceId,beamId,targetId})=>({sourceId,beamId,targetId})),release:[...release],consent:[...consent]};
+ s.tractorOrders??={};s.tractorOrders[playerId]={attach:attach.map(({sourceId,beamId,targetId})=>({sourceId,beamId,targetId})),release:releases,consent:[...consent]};
 }
 function clearLink(s,l,reason){
  const a=find(s,l.sourceId);
- if(t(a))delete t(a).tractorTowTargetLibraryId;
+ if(t(a)&&l.kind==='tow')delete t(a).tractorTowTargetLibraryId;
  s.tractorLinks=(s.tractorLinks??[]).filter(x=>x!==l);
  const r=releaseTractor({phase:'link-unlink',link:l,reason});log(s,'tractor_released',{...r,beamId:l.beamId});
 }
@@ -103,7 +106,7 @@ export function resolveTractorOrders(s){
  check(s.phase==='link_unlink'&&!tractorActors(s).length,'Tractor orders incomplete');
  s.tractorLinks??=[];
  const all=Object.values(s.tractorOrders??{});
- for(const o of all)for(const id of o.release){const l=tractorSourceLink(s,id);if(l)clearLink(s,l,'voluntary');}
+ for(const o of all)for(const id of o.release){const l=s.tractorLinks.find(l=>tractorLinkKey(l)===id)??(tractorSourceLinks(s,id).length===1?tractorSourceLink(s,id):null);if(l)clearLink(s,l,'voluntary');}
  const consent=new Set(all.flatMap(o=>o.consent));
  for(const o of all)for(const a of o.attach){
   const source=find(s,a.sourceId),target=find(s,a.targetId);
@@ -134,7 +137,7 @@ export function refreshTractorLinks(s,{checkPower=false,sourceId=null}={}){
   if(reason)clearLink(s,l,reason);
  }
 }
-export function releaseTractorForCondition(s,id){const l=tractorSourceLink(s,id);if(l)clearLink(s,l,'power-lost');}
+export function releaseTractorForCondition(s,id){for(const l of tractorSourceLinks(s,id))clearLink(s,l,'power-lost');}
 export function breakTractorByThrust(s,id){const l=tractorTargetLink(s,id);check(l?.kind==='tow','No ship tow to disrupt');clearLink(s,l,'target-thrust');}
 // Costs use the sum of the unrounded printed speed fractions, then round
 // once, matching the rulebook example 1/2 + 1 = 3/2. No rounded chart sums.
@@ -151,8 +154,10 @@ export function movementHull(trial){
 }
 // Copy inertial movement after each validated source primitive. The target
 // has no thrust charged and cannot move a second time this turn.
-export function moveTractorFollower(s,before,after){
- const l=tractorSourceLink(s,after.id);if(!l)return null;
+export function moveTractorFollowers(s,before,after){return tractorSourceLinks(s,after.id).map(l=>moveLinkedFollower(s,before,after,l)).filter(Boolean);}
+// Legacy single-follower return value retained for existing callers/tests.
+export function moveTractorFollower(s,before,after){return moveTractorFollowers(s,before,after)[0]??null;}
+function moveLinkedFollower(s,before,after,l){
  const b=find(s,l.targetId);if(!b)return null;
  const n=followTractorMovement({link:l,sourceBefore:model(before,s.turn),sourceAfter:model(after,s.turn),target:model(b,s.turn,l.willing)});
  Object.assign(b,{q:n.q,r:n.r,speed:n.speed,facing:n.facing});
@@ -175,7 +180,7 @@ export function tractorCaptureOptions(s,carrier){
  });
 }
 export function boardTractorCraft(s,carrier,id){
- const l=tractorSourceLink(s,carrier.id),x=find(s,id);
+ const l=tractorSourceLinks(s,carrier.id).find(l=>l.targetId===id),x=find(s,id);
  check(l?.targetId===id&&tractorCaptureOptions(s,carrier).some(o=>o.id===id),'Illegal tractor recovery');
  const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
  boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
