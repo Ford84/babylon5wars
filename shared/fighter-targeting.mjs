@@ -23,7 +23,7 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex);
  return {lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total};
 }
-export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=null,weaponId='primary',targetJammer=false}={}){
+export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',targetJammer=false}={}){
  const data=fighterFlightData(attacker.flightType),range=hexDistance(attacker,target);
  const bearing=bearingDegrees(attacker,target,{sameHexPrevious});
  const incoming=facingDirections(attacker,target,{sameHexPrevious});

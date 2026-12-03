@@ -29,7 +29,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const r=prepareCombatFlyerSmallCraftAttack(a,b,o,turn,die,{defenderDirection:options.aspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction??null,intercepts});
   Object.assign(a,r.flyer);attacks.push(r);
  }
- return normaliseFighterExchange({flights:snapshot,...(shuttles.length?{shuttles,turn}:{}),attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
+ return normaliseFighterExchange({flights:snapshot,turn,...(shuttles.length?{shuttles}:{}),attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
 export function advanceFighterExchange(exchange,playerId,slot){
  const s=structuredClone(exchange);
@@ -38,7 +38,7 @@ export function advanceFighterExchange(exchange,playerId,slot){
   if(s.volleyIndex>=a.volleys.length||!fighterFlightStatus(s.flights[i]).activeCount){s.attackIndex++;s.volleyIndex=0;continue;}
   if(playerId!==a.defenderId)fail('Defender must select fighter');
   const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked});
-  s.flights[i]=r.flight;s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
+  const prior=s.flights[i];s.flights[i]=stampFighterDamage(prior,r.flight,s.turn);s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
   break;
  }
  return normaliseFighterExchange(s);
@@ -62,5 +62,9 @@ export function fighterExchangePrompt(s){
  return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots:fighterFlightStatus(s.flights.find(f=>f.id===a.targetId)).activeSlots};
 }
 
-// Compendium: damaged fighters check dropout after the entire exchange, not between volleys.
-export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||!x.damage||boxes-x.damage>=10)continue;const roll=die(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.droppedOut=roll>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status='destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}
+// Compendium: damage must be received this turn, and check after the entire exchange.
+export function stampFighterDamage(before,after,turn){
+ if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid damage turn');
+ return {...after,fighters:after.fighters.map(x=>x.damage>(before.fighters.find(f=>f.slot===x.slot)?.damage??0)?{...x,lastDamagedTurn:turn}:x)};
+}
+export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||x.lastDamagedTurn!==(exchange.turn??1)||x.lastDropoutTurn===(exchange.turn??1)||boxes-x.damage>=10)continue;const roll=die(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.lastDropoutTurn=exchange.turn??1;x.droppedOut=roll>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status=f.fighters.some(x=>!x.destroyed&&x.droppedOut)?'dropped-out':'destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}
