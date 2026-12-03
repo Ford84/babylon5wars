@@ -1,3 +1,4 @@
+import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
 import {isBallisticCraft,expandBallisticSalvo,prepareBallisticCraftAttack,advanceBallisticCraftAttack} from './ballistic-craft-impact.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {shuttleDamageState,applyShuttleDamageState} from './flyer-shuttle.mjs';
@@ -38,7 +39,7 @@ function rating(entry,reserve,units,turn){
  if(c.powerOff||c.commandDisabled||c.destroyedSystems.includes(mount.id)||trial(defender).powerAllocation?.deactivated?.includes(mount.id)||c.weapons[mount.id]?.destroyedGuns?.includes(reserve.gun))return null;
  const previous=entry.origin.sameHexPrevious[entry.target.id];
  const legal=defender.id===entry.target.id?checkMountArc({shooter:defender,target:entry.origin,arc:mount.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed:guardianCanProtect({defender,source:entry.origin,target:entry.target,mount});
- return legal?weapon.intercept:null;
+ return legal?defensiveInterceptRating(hull,mount.id,weapon.intercept):null;
 }
 export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,source:e.source,target:e.target,ballistic:true,launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){

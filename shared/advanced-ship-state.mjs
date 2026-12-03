@@ -1,3 +1,4 @@
+import {crewFor} from './crew-rules.mjs';
 import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
 // The hull and damage inputs are server-owned; command inputs are choices only.
@@ -47,7 +48,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
  check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower].every(int),'Invalid power demand');
  check(typeof shutdown==='boolean'&&typeof maintainingJump==='boolean','Invalid power state');
- const base=powerBudget({extraPower:hull.extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
+ const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
@@ -80,7 +81,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  const doubleIds=baseBudget.reactorShutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
- const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
  const allocation={turn,purchasedThrust,extraEW,deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
  if(!state)return {allocation,advancedSystems:null,budget:b};
@@ -129,7 +130,7 @@ export function publicPowerJournal(allocation){
 export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0){
  const dead=new Set(destroyedSystems),fixed=fixedSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
- let remaining=hull.extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
+ let remaining=hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining+=n;}
  return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};

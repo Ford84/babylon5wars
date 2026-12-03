@@ -1,0 +1,9 @@
+// 2E Compendium Expert Navigator; Kitchen Sink 11.4.4, 11.6.1.
+const fractions=[2,1.75,5/3,1.5,4/3,1.25,1,5/6,.75,2/3,.5,1/3,.25,1/6,.1],known=new Set(['expert-navigator','expert-security-officer']);
+export function activeOfficers(hull,{commandDestroyed=false,disabledOfficers=[]}={}){const ids=hull?.officers??hull?.customRefit?.officers??[];if(!Array.isArray(ids)||ids.some(x=>!known.has(x))||new Set(ids).size!==ids.length)throw RangeError('Unknown or duplicate officer');return commandDestroyed?[]:ids.filter(x=>!disabledOfficers.includes(x));}
+export function officerModifiers(hull,state){const ids=activeOfficers(hull,state),navigator=ids.includes('expert-navigator'),security=ids.includes('expert-security-officer');return {navigator,security,initiative:security?1:0,commandCritical:security?-2:0,boardingShift:security?2:0};}
+export function navigatorTurnFraction(f,active=true){if(!Number.isFinite(f)||f<0)throw RangeError('Invalid turn fraction');if(!active||!f)return f;const i=fractions.findIndex(x=>Math.abs(x-f)<.011);if(i<0)throw RangeError('Unrecognised turn fraction');return fractions[Math.min(i+1,fractions.length-1)];}
+export function navigatorManoeuvreCost(cost,active=true){return cost==null?cost:cost.map(n=>active&&n>0?Math.max(1,n-1):n);}
+export function officerState(trial,hull){const c=hull?.scs?.systems.find(s=>s.id==='command');return {commandDestroyed:!!(trial?.destroyedSystems?.includes('command')||c&&(trial?.condition?.damage?.tracks?.command?.marked??0)>=c.boxes),disabledOfficers:trial?.disabledOfficers??[]};}
+export function officerCriticalModifier(hull,systemId,state){return systemId==='command'?officerModifiers(hull,state).commandCritical:0;}
+export function securityBoardingResult(hull,modifiedRoll,shift,state){if(!Number.isInteger(modifiedRoll)||!Number.isInteger(shift)||Math.abs(shift)>officerModifiers(hull,state).boardingShift)throw RangeError('Invalid boarding shift');return modifiedRoll+shift;}

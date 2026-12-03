@@ -1,3 +1,4 @@
+import {crewDefence} from './crew-rules.mjs';
 import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 // Impact targeting and standard damage adapter, deliberately independent of the
 // ordinary ship-fire engine. All positions, EW and defensive choices are server-owned.
@@ -33,7 +34,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const guidance=ballisticGuidance(source,target,turn),baseDefence=th.defence[selected],fireControl=guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
+ const guidance=ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=effectiveCondition(source.private_state.trial,turn);

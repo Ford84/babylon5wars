@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crewFor,crewDefence,crewTurnDelay,crewHangarRate,crewJumpDelay,crewPointCost,crewQuality} from '../shared/crew-rules.mjs';
+import {enhancementInitiative,enhancementMovementHull,enhancementDamageDice,enhancementCriticalModifier} from '../shared/ship-enhancement-rules.mjs';
+import {defensiveInterceptRating} from '../shared/defensive-targeting-rules.mjs';
+const h={crewQuality:'elite',officers:['expert-navigator','expert-security-officer'],initiativeBonus:2,defence:{forward:16,aft:16,port:17,starboard:17},turnCostDivisor:1.5,accelerationCost:3,pivotCost:[3,3],rollCost:[2,2],scs:{systems:[{id:'command',boxes:20}]}};
+test('standard crew leaves original hull unchanged',()=>{const base={initiativeBonus:0};assert.equal(enhancementMovementHull(base),base);assert.equal(crewFor(base).freeThrust,0);assert.deepEqual(enhancementDamageDice(base,[1,10],10),[1,10]);});
+test('Churio combines initiative and navigator benefits without mutating base',()=>{assert.equal(enhancementInitiative(h,{}),4);const m=enhancementMovementHull(h,{});assert.equal(m.turnCostDivisor,2);assert.equal(m.turnCost[5],3);assert.equal(m.accelerationCost,2.25);assert.deepEqual(m.pivotCost,[2,2]);assert.deepEqual(m.rollCost,[1,1]);assert.equal(h.accelerationCost,3);});
+test('destroyed C&C removes officers but not crew',()=>{const t={condition:{damage:{tracks:{command:{marked:20}}}}};assert.equal(enhancementInitiative(h,t),3);assert.equal(enhancementMovementHull(h,t),h);assert.equal(enhancementCriticalModifier(h,t,'command'),-1);});
+test('critical modifiers stack only on command',()=>{assert.equal(enhancementCriticalModifier(h,{},'command'),-3);assert.equal(enhancementCriticalModifier(h,{},'engine'),-1);});
+test('damage bonus after losses, capped, raw dice untouched',()=>{const dice=[1,5,10];assert.deepEqual(enhancementDamageDice(h,dice,10),[2,6,10]);assert.deepEqual(enhancementDamageDice(h,dice,10,2),[2,4,9]);assert.deepEqual(dice,[1,5,10]);});
+test('crew protection and free shortening',()=>{assert.deepEqual(crewDefence(h),{forward:15,aft:15,port:16,starboard:16});assert.equal(crewTurnDelay(4,6,h),3);assert.equal(crewTurnDelay(1,2,h),1);assert.equal(crewTurnDelay(0,0,h),0);});
+test('crew launch and recharge caps and point surcharge',()=>{assert.equal(crewHangarRate(6,7,'elite'),7);assert.equal(crewHangarRate(0,15,'elite'),0);assert.equal(crewJumpDelay(16,'elite'),13);assert.equal(crewJumpDelay(20,'elite'),16);assert.equal(crewPointCost(830,'elite'),415);});
+test('guardian mount upgrades, unrelated mount untouched',()=>{const g={customRefit:{advancedDefensiveTargetingMounts:['guardian','guardian_7','guardian_8']}};for(const id of g.customRefit.advancedDefensiveTargetingMounts)assert.equal(defensiveInterceptRating(g,id,-3),-4);assert.equal(defensiveInterceptRating(g,'other',-3),-3);assert.equal(defensiveInterceptRating(g,'guardian',-3,{energyWeb:true}),-3);});
+test('invalid crew metadata fails closed',()=>{assert.throws(()=>crewQuality({crewQuality:'elite',customRefit:{crew:'standard'}}));assert.throws(()=>crewQuality({crewQuality:'unknown'}));});
