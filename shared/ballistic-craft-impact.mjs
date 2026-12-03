@@ -15,7 +15,7 @@ export function expandBallisticSalvo(s){
 }
 export function ballisticGuidance(source,target,turn){
  const c=effectiveCondition(source.private_state.trial,turn);
- return !source.withdrawn&&!c.shipDestroyed&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
+ return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
 }
 export function prepareBallisticCraftAttack({salvo,source,target,units,turn,initial,disruptions,aspect,direction,intercepts=[],fighterModifier=0},die){
  const flight=target.kind==='fighter-flight',data=flight?fighterFlightData(target.flightType):null;
