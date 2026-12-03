@@ -1,3 +1,4 @@
+import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 // Impact targeting and standard damage adapter, deliberately independent of the
 // ordinary ship-fire engine. All positions, EW and defensive choices are server-owned.
 import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage} from './ballistic-weapons.mjs';
@@ -20,7 +21,7 @@ export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  }
  return origin;
 }
-export function ballisticShipPreview({salvo,source,target,units,turn,initial=units,disruptions=[],lastHexEntry={},direction,shieldId,intercepts=[]}){
+export function ballisticShipPreview({salvo,source,target,units,turn,initial=units,disruptions=[],lastHexEntry={},direction,shieldId,intercepts=[],fighterModifier=0}){
  if(!source||source.id!==salvo.sourceId||!target||target.id!==salvo.targetId)fail('Invalid ballistic impact identity');
  if(target.kind==='fighter-flight'||target.kind==='shuttle'||target.kind==='combat-flyer')fail('Small craft require the ballistic flight adapter');
  const th=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
@@ -31,15 +32,15 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const baseDefence=th.defence[selected],fireControl=BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)];
+ const guidance=ballisticGuidance(source,target,turn),baseDefence=th.defence[selected],fireControl=guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=effectiveCondition(source.private_state.trial,turn);
- const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
+ const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
- const breakdown={baseDefence,fireControl,offensiveEW:ew.ownOffensive,defensiveEW:-defensiveEW,elintOffensive:ew.offensive,elintDefensive:-ew.defensive,condition:condition.fireModifier,stealth,shield:-(shield.shield?.strength??0),interception:interception.total};
+ const breakdown={baseDefence,fireControl,offensiveEW:guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }
