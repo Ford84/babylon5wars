@@ -41,13 +41,14 @@ function alive(u,turn){
  return true;
 }
 export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[]}={}){
+ ship=units.find(u=>u.id===ship.id)??ship;
  const t=trial(ship),c=effectiveCondition(t,turn);
  if(!alive(ship,turn)||c.powerOff||c.commandDisabled)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
   if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t);
-  const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&alive(u,turn)).flatMap(target=>{
+  const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&u.private_state?.trial&&alive(u,turn)).flatMap(target=>{
    const g=launchGeometry(ship,target,m,turn,blockingHexes),distance=ballisticDistance(ship,target),limit=ballisticLaunchLimit(p,g.jammed);
    return g.arcAllowed&&g.losClear&&distance<=limit?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit}]:[];
   });
@@ -57,6 +58,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
 // Secret per-ship atomic commitment. Reveal only when every eligible ship has locked.
 export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[]}={}){
  if(!Array.isArray(orders))fail('Ballistic orders must be an array');
+ ship=units.find(u=>u.id===ship.id)??ship;
  const available=launchOptions(ship,units,turn,{hull,blockingHexes}),seen=new Set();
  for(const o of orders)if(!o||!available.some(m=>m.mountId===o.mountId)||seen.has(o.mountId)||!Array.isArray(o.salvos))fail('Invalid or repeated launcher order');else seen.add(o.mountId);
  const launchers=structuredClone(trial(ship).ballisticLaunchers??{}),salvos=[];
