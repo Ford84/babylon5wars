@@ -19,14 +19,14 @@ export function initialVorchanDamage(libraryId){
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
  const candidates={
-  retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:['plasma_forward'],
+  retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:hullSystems(libraryId).filter(s=>s.weaponCardId==='plasma-accelerator').map(s=>s.id),ballistic_torpedo:hullSystems(libraryId).filter(s=>s.weaponCardId==='ballistic-torpedo').map(s=>s.id),
   twin_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='twin-array').map(s=>s.id),heavy_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-array').map(s=>s.id),
   battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:['plasma_stream'],matter_cannon:['matter_port','matter_starboard'],guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
   forward_structure:['forward_structure'],aft_structure:['aft_structure'],primary_structure:['primary_structure'],
   side_thrust:['port_thrust','starboard_thrust'],sensors:['sensors'],engine:['engine'],
   hangar:['hangar'],reactor:['reactor'],command:['command'],
   main_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='aft').map(s=>s.id),
-  jump_drive:['jump_aft_centre'], improved_neutron_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='improved-neutron-laser').map(s=>s.id),molecular_pulsar:hullSystems(libraryId).filter(s=>s.weaponCardId==='molecular-pulsar').map(s=>s.id),em_shield:hullSystems(libraryId).filter(s=>s.kind==='shield').map(s=>s.id),jammer:hullSystems(libraryId).filter(s=>s.kind==='jammer').map(s=>s.id),tractor:hullSystems(libraryId).filter(s=>s.kind==='tractor').map(s=>s.id)
+  jump_drive:['jump_aft_centre'],jump_aft_centre:['jump_aft_centre'], improved_neutron_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='improved-neutron-laser').map(s=>s.id),molecular_pulsar:hullSystems(libraryId).filter(s=>s.weaponCardId==='molecular-pulsar').map(s=>s.id),em_shield:hullSystems(libraryId).filter(s=>s.kind==='shield').map(s=>s.id),jammer:hullSystems(libraryId).filter(s=>s.kind==='jammer').map(s=>s.id),tractor:hullSystems(libraryId).filter(s=>s.kind==='tractor').map(s=>s.id)
  }[token]||[];
  return candidates.filter(id=>{const s=systems.get(id);return s&&(s.section===section||section==='primary'||['jump_drive','em_shield'].includes(token))&&!(section==='primary'&&s.kind==='weapon'&&hullProfile(libraryId)?.hitCharts.primary.some(row=>row[2]===token)&&s.section!=='primary')});
 }
