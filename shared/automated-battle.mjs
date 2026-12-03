@@ -51,6 +51,7 @@ export function requiredActors(s){
  if(s.status!=='active')return [];
  if(s.diceRequest)return [s.diceRequest.actorId];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
+ if(s.ballisticPending)return [s.ballisticPending.actorId];
  if(s.phase==='link_unlink')return tractorActors(s);
  if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
@@ -171,7 +172,7 @@ function completeTurn(s,die=rollDie){
  if(checkVictory(s,die))return;
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- s.turn++;delete s.ballisticOrders;delete s.ballisticSalvos;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
