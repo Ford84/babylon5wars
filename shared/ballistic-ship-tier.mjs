@@ -17,7 +17,7 @@ const gunKey=x=>[x.shipId,x.mountId,x.gun].join(':');
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const active=(s,t)=>s&&!s.withdrawn&&(isBallisticCraft(s)?s.status==='deployed'&&(s.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0):!effectiveCondition(trial(s),t).shipDestroyed);
 export function incomingBallisticShips(s,units,playerId){
- return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled).flatMap(expandBallisticSalvo).flatMap(salvo=>{
+ return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
   const source=units.find(u=>u.id===salvo.sourceId),target=units.find(u=>u.id===salvo.targetId);
   if(!source||!target||(!target.private_state?.trial&&!isBallisticCraft(target))||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
   const impact=ballisticImpact(salvo,target,{...BALLISTIC_TORPEDO,maximumTravelRange:salvo.maximumTravelRange??25});
@@ -43,7 +43,7 @@ function rating(entry,reserve,units,turn){
 export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,source:e.source,target:e.target,ballistic:true,launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){
  return incomingBallisticShips(s,units,playerId).map(e=>({
- id:e.salvo.id,mode:e.salvo.mode,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
+ id:e.salvo.id,mode:e.salvo.mode,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
  aspectChoices:e.aspect.requiresChoice?e.aspect.choices??[]:[],requiresAspect:e.aspect.requiresChoice,
  shieldChoices:e.shield.requiresChoice?e.shield.choices:[],allowedGuns:reserves(s,playerId).filter(r=>rating(e,r,units,s.turn)!==null).map(gunKey)
  }));
@@ -78,6 +78,7 @@ function filterAfterBallistics(s){
  for(const d of s.declarations)d.fire.shots=d.fire.shots.filter(x=>liveGun(x)&&(x.role==='defensive'||liveUnit(x.targetId))&&(!x.targetIds||x.targetIds.every(liveUnit)));
  const keys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(gunKey)));
  const reserveKeys=new Set(s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive').map(gunKey)));
+ for(const d of s.defences){d.fighterUpdates=(d.fighterUpdates??[]).filter(f=>liveUnit(f.id));}
  const fighterIds=new Set(s.defences.flatMap(d=>(d.fighterAttacks??[]).filter(a=>liveUnit(a.source.id)&&liveUnit(a.target.id)).map(a=>a.id)));
  for(const d of s.defences)d.fighterAttacks=(d.fighterAttacks??[]).filter(a=>fighterIds.has(a.id));
  for(const d of s.defences){
