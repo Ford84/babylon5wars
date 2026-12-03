@@ -1,3 +1,4 @@
+import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
 import {launchOptions} from './ballistic-battle.mjs';
 import {passivePowerChoices} from './advanced-ship-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -39,6 +40,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
   else if(s.phase==='movement')command=tractorTargetLink(s,ship.id)?{type:'movement-done'}:trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
   else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}
+  else if(s.ballisticPending){const p=s.ballisticPending;command={type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]};}
   else if(s.phase==='fire_commit')command={type:'fire',fire:{shots:[]}};
   else if(s.phase==='fire_resolution'&&s.resolution){
    const r=s.resolution;command={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
@@ -48,7 +50,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    const ships=attackShips(s),directions={};
    for(const [key,choices] of incomingShipAspects(s.declarations,ships,id))directions[key]=choices[0];
    for(const o of [...Object.values(s.fighterOrders||{}).flat(),...Object.values(s.flyerOrders||{}).flat()]){const source=ships.find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);if(!source||!target||target.owner_id!==id)continue;const aspect=facingDirections(source,target);if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];}
-   command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id))};
+   const ballistic=ballisticDefenceView(s,ships,id);
+   command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id)),ballisticDirections:Object.fromEntries(ballistic.filter(a=>a.requiresAspect).map(a=>[a.id,a.aspectChoices[0]])),ballisticShieldChoices:automaticShieldDecisions(ballistic.filter(a=>a.shieldChoices.length).map(a=>({attackId:a.id,choices:a.shieldChoices})))};
   }else fail('Passive opponent reached an unsupported phase');
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
