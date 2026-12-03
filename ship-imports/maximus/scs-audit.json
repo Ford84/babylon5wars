@@ -1,0 +1,25 @@
+{
+  "sourceSha256": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a",
+  "viewBox": [
+    0,
+    0,
+    612,
+    792
+  ],
+  "systems": 19,
+  "shipDamageBoxes": 189,
+  "shuttleDamageBoxes": 10,
+  "editableTextElements": 134,
+  "correctedWhitespaceGlyphs": 31,
+  "fonts": {
+    "City": 86,
+    "Engravers Gothic BT": 31,
+    "Badloc ICG": 2,
+    "Omni Black": 12,
+    "OCR-A BT": 3
+  },
+  "staticSha256": "051484c8381b789bb3e9df2df3a99603d6d821dac366bcfc66257435080fefa4",
+  "liveSha256": "708c0fec43f1902a12f5584799643be7999282522d103be4c06337475802e268",
+  "viewerWhitelistPassed": true,
+  "coordinateAuditPassed": true
+}

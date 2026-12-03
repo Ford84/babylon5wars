@@ -1,0 +1,50 @@
+// Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
+import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
+import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWModifiers} from './centauri-combat-data.mjs';
+import {shuttleDefence,applyShuttleVolleys} from './flyer-shuttle.mjs';
+import {elintAttackEffects} from './elint.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {lineOfSight} from './weapon-targeting.mjs';
+import {stealthDefenceModifier} from './stealth-coating.mjs';
+import {jammerBlocksLink} from './advanced-defences.mjs';
+import {rollDice} from './dice.mjs';
+export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
+export function expandBallisticSalvo(s){
+ if(s.targetKind!=='fighter-flight'||s.mode!=='normal'||s.count===1)return [s];
+ return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true}));
+}
+export function ballisticGuidance(source,target,turn){
+ const c=effectiveCondition(source.private_state.trial,turn);
+ return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
+}
+export function prepareBallisticCraftAttack({salvo,source,target,units,turn,initial,disruptions,aspect,direction,intercepts=[],fighterModifier=0},die){
+ const flight=target.kind==='fighter-flight',data=flight?fighterFlightData(target.flightType):null;
+ const incoming=aspect.requiresChoice?direction:aspect.direction;
+ if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
+ const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
+ const guidance=ballisticGuidance(source,target,turn),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
+ const c=effectiveCondition(source.private_state.trial,turn);
+ const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
+ const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
+ const targetNumber=defence+(guidance?BALLISTIC_TORPEDO.fireControl[2]+ew.ownOffensive+ew.offensive+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
+ return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
+}
+// Replay against the tier's starting damage, never reroll saved damage dice.
+export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},usedSlots=[]}={}){
+ const a=structuredClone(attack),s=a.salvo,p=a.preview,flight=target.kind==='fighter-flight';
+ let current=structuredClone(state);const trace=[],selected=[...usedSlots];
+ for(let i=0;i<a.result.hits;i++){
+  const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&selected.includes(slot))):[];
+  if(flight&&!slots.length||!flight&&current.shipDestroyed)break;
+  let slot=choices[i]?.fighterSlot;
+  if(flight&&!slots.includes(slot)){
+   if(slots.length===1)slot=slots[0];
+   else return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'fighterSlot',choices:slots}};
+  }
+  const v=a.volleys[i]??=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
+  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage]});current=r.flight;trace.push(...r.results);selected.push(slot);}
+  else {const r=applyShuttleVolleys(target,current,{damage:v.damage});current=r.state;trace.push(...r.trace);}
+ }
+ return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
+}

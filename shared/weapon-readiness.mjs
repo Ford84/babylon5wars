@@ -1,3 +1,4 @@
+import {independentGunCount} from './independent-guns.mjs';
 import {rateReadiness,variableRate} from './weapon-rate-of-fire.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -11,7 +12,7 @@ export function vorchanWeaponInventory(){
  return LIB.weaponMounts.map(m=>{
   const weapon=LIB.weapons.find(w=>w.id===m.weaponId);
   const system=SCS.systems.find(s=>s.id===m.id);
-  return {mountId:m.id,weaponId:weapon.id,name:weapon.name,section:m.section,armour:system?.armour??null,damageBoxes:system?.boxes??null,individualGuns:weapon.id==='twin-array'?2:1,powerRequired:VORCHAN_SWITCHABLE_POWER[m.id],firingArcVerified:!!m.arc?.verified,weapon};
+  return {mountId:m.id,weaponId:weapon.id,name:weapon.name,section:m.section,armour:system?.armour??null,damageBoxes:system?.boxes??null,individualGuns:independentGunCount(weapon),powerRequired:VORCHAN_SWITCHABLE_POWER[m.id],firingArcVerified:!!m.arc?.verified,weapon};
  });
 }
 export function auditVorchanWeapons(){
@@ -29,10 +30,11 @@ export function auditVorchanWeapons(){
  return {inventory:mounts,problems,readyForAutomaticFire:problems.length===0};
 }
 export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateOfFireTurns=null,mode=null}){
- const hull=hullProfile(trial?.libraryId||LIB.id),profile=hull?.weaponMounts.find(m=>m.id===mountId),mount=profile?{...profile,mountId:profile.id,firingArcVerified:profile.arc.verified,individualGuns:profile.weaponId==='twin-array'?2:1}:null;
+ const hull=hullProfile(trial?.libraryId||LIB.id),profile=hull?.weaponMounts.find(m=>m.id===mountId),mount=profile?{...profile,mountId:profile.id,firingArcVerified:profile.arc.verified,individualGuns:independentGunCount(hull.weapons.find(w=>w.id===profile.weaponId))}:null;
  if(!mount)throw new RangeError('Unknown Vorchan weapon mount');
  if(!Number.isInteger(turn)||turn<1||!Number.isInteger(gun)||gun<1||gun>mount.individualGuns)throw new RangeError('Invalid weapon turn or gun');
  const reasons=[];
+ if(mount.weaponId==='ballistic-torpedo')return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
  if(trial?.condition){const condition=effectiveCondition(trial,turn);if(condition.shipDestroyed)reasons.push('Ship destroyed');if(condition.commandDisabled)reasons.push('Command systems disabled');if(condition.powerOff)reasons.push('Reactor shut down');}
 
  if(!trial||!hullProfile(trial.libraryId))reasons.push('Authoritative Vorchan SCS state missing');

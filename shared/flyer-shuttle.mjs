@@ -1,29 +1,35 @@
 // Combat Flyers use the shuttle lifecycle, NOT fighter-flight formations.
 // The subtype and stats are constructed by the server from the reviewed SCS.
-import {COMBAT_FLYER,createCombatFlyers,flyerPurchase,moveCombatFlyer} from './combat-flyers.mjs';
-export const isCombatFlyer=x=>x?.kind==='combat-flyer'||x?.craftType===COMBAT_FLYER.id;
+import {COMBAT_FLYER,LARISI,armedShuttleProfile,armedShuttleName,createCombatFlyers,createArmedShuttles,moveCombatFlyer} from './combat-flyers.mjs';
+// Legacy API name; now means any individually armed shuttle, never a fighter flight.
+export const isCombatFlyer=x=>!!armedShuttleProfile(x);
+export function carrierArmedShuttleProfile(hull){return hull?.assaultShuttleComplement?.id==='larisi'?LARISI:COMBAT_FLYER;}
 export function combatFlyerCapacity(hull){
- const capacity=hull?.combatFlyers?.capacity??hull?.hangar?.flyers??0;
- if(!Number.isInteger(capacity)||capacity<0||capacity>2)throw new RangeError('Invalid reviewed Combat Flyer capacity');
- if(capacity&&hull.combatFlyers?.combatPointsEach!==undefined&&hull.combatFlyers.combatPointsEach!==COMBAT_FLYER.cost)throw new RangeError('Unreviewed Combat Flyer cost');
+ const profile=carrierArmedShuttleProfile(hull),card=profile===LARISI?hull?.assaultShuttleComplement:hull?.combatFlyers;
+ const capacity=card?.capacity??(profile===LARISI?hull?.hangar?.assaultShuttles:hull?.hangar?.flyers)??0;
+ if(!Number.isInteger(capacity)||capacity<0||capacity>(profile===LARISI?12:2))throw new RangeError('Invalid reviewed Combat Flyer capacity');
+ if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost)throw new RangeError('Unreviewed Combat Flyer cost');
+ if(profile===LARISI&&capacity!==hull?.hangar?.assaultShuttles)throw new RangeError('Larisi hangar capacity mismatch');
  return capacity;
 }
 export function combatFlyerPurchase(hull,count=0){
  const capacity=combatFlyerCapacity(hull);
- const p=flyerPurchase(count,{capacity,hullCost:hull?.combatPoints??0});
- return {...p,capacity,points:p.craftCost};
+ const profile=carrierArmedShuttleProfile(hull),hullCost=hull?.combatPoints??0;
+ if(!Number.isInteger(count)||count<0||count>capacity||!Number.isInteger(hullCost)||hullCost<0)throw new RangeError('Invalid Flyer complement');
+ const craftCost=count*profile.cost;return {count,craftCost,totalCost:hullCost+craftCost,capacity,points:craftCost};
 }
 export function carrierFlyers(ship,hull,count=0){
  combatFlyerPurchase(hull,count);
  if(!count)return [];
- return createCombatFlyers(ship,count).map(x=>({...x,kind:'shuttle',craftType:COMBAT_FLYER.id,label:ship.label+' · Combat Flyer '+x.slot,stats:structuredClone(COMBAT_FLYER)}));
+ const profile=carrierArmedShuttleProfile(hull),craft=profile===LARISI?createArmedShuttles(ship,count,profile,combatFlyerCapacity(hull)):createCombatFlyers(ship,count);
+ return craft.map(x=>({...x,kind:'shuttle',craftType:profile.id,label:ship.label+' · '+armedShuttleName({craftType:profile.id})+' '+x.slot,stats:structuredClone(profile)}));
 }
-export const shuttleBoxes=x=>isCombatFlyer(x)?COMBAT_FLYER.boxes:10;
-export const shuttleDefence=x=>isCombatFlyer(x)?COMBAT_FLYER.defence:x?.stats?.defence;
-export const shuttleInitiativeBonus=x=>isCombatFlyer(x)?COMBAT_FLYER.initiativeBonus:9;
+export function shuttleBoxes(x){const n=armedShuttleProfile(x)?.boxes??x?.stats?.boxes??10;if(!Number.isInteger(n)||n<1)throw new RangeError('Invalid shuttle damage track');return n;}
+export const shuttleDefence=x=>armedShuttleProfile(x)?.defence??x?.stats?.defence;
+export const shuttleInitiativeBonus=x=>armedShuttleProfile(x)?.initiativeBonus??9;
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}
 export function applyShuttleVolleys(craft,state,damage){
- const cap=shuttleBoxes(craft),armour=isCombatFlyer(craft)?COMBAT_FLYER.armour:craft.stats?.armour??0;
+ const cap=shuttleBoxes(craft),armour=armedShuttleProfile(craft)?.armour??craft.stats?.armour??0;
  const effective=damage.matter?0:damage.plasma?Math.floor(armour/2):armour;
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  if(!Array.isArray(volleys)||volleys.some(n=>!Number.isInteger(n)||n<0))throw new RangeError('Invalid shuttle damage');
@@ -48,4 +54,4 @@ export function flyerCombatPivotForShuttle(craft,steps,turn){
  return {...n,kind:'shuttle'};
 }
 
-export const activeCombatFlyers=s=>(s.shuttles??[]).filter(x=>isCombatFlyer(x)&&x.status==='deployed'&&x.escapedTurn!==s.turn&&x.damage<16);
+export const activeCombatFlyers=s=>(s.shuttles??[]).filter(x=>isCombatFlyer(x)&&x.status==='deployed'&&x.escapedTurn!==s.turn&&x.damage<shuttleBoxes(x));

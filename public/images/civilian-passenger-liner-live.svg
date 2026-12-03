@@ -1,0 +1,716 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="792" viewBox="0 0 612 792">
+<rect width="612" height="792" fill="white"/>
+<path d="M310.648 716.956 L323.488 716.956 L323.488 729.797 L355.587 729.797 L355.587 704.117 C355.587 704.117 362.007 691.277 374.847 691.277 C387.687 691.277 406.947 710.537 406.947 710.537 L406.947 652.757 L439.046 678.437 L439.046 466.580 L406.947 421.641 L406.947 363.862 C406.947 363.862 406.947 331.762 394.107 306.083 C381.267 280.403 336.328 267.563 336.328 267.563 L336.328 241.883 C336.328 241.883 336.328 216.204 310.648 216.204 C284.969 216.204 284.969 241.883 284.969 241.883 L284.969 267.563 C284.969 267.563 240.029 280.403 227.189 306.083 C214.350 331.762 214.350 363.862 214.350 363.862 L214.350 421.641 L182.250 466.580 L182.250 678.437 L214.350 652.757 L214.350 710.537 C214.350 710.537 233.609 691.277 246.449 691.277 C259.289 691.277 265.708 704.117 265.708 704.117 L265.708 729.797 L297.808 729.797 L297.808 716.956 Z" fill="#ddd" stroke="#222" stroke-width="1.5"/>
+<rect  x="18" y="15" width="576" height="33" fill="#222" stroke="#222" stroke-width="0.65"/>
+<text x="28" y="37" font-family="Arial, sans-serif" font-size="20" text-anchor="start" font-weight="bold" fill="white">CIVILIAN PASSENGER LINER</text>
+<text x="20" y="59" font-family="Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" fill="#222">Version 1: 2E/RPP  •  Heavy Combat Vessel  •  175 CP  •  2198</text>
+<text x="20" y="76" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">MANOEUVRING</text>
+<text x="20" y="88" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Turn cost / delay: ceil(1.5 × speed)</text>
+<text x="20" y="99" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Accel / decel: 4   Roll: 3+3</text>
+<text x="20" y="110" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Pivot: N/A   Jump: N/A</text>
+<text x="20" y="121" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Engine: 8 thrust; efficiency 3:1</text>
+<text x="215" y="76" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">COMBAT STATS</text>
+<text x="215" y="88" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Defence F/A: 13   P/S: 16</text>
+<text x="215" y="99" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Initiative: −2   EW: 3</text>
+<text x="215" y="110" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Extra power: 0   Ram: 160</text>
+<text x="215" y="121" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Hangar: 8 lifeboats; 0 fighters</text>
+<text x="410" y="76" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">STANDARD PARTICLE BEAM</text>
+<text x="410" y="88" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">4 mounts   Standard   1 power</text>
+<text x="410" y="99" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">1d10+6   Range: −1/hex</text>
+<text x="410" y="110" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Fire control: +4/+4/+4</text>
+<text x="410" y="121" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Intercept: −2   1 shot/turn</text>
+<text x="20" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">Speed</text>
+<text x="20" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">Turn / Delay</text>
+<text x="104" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">1</text>
+<text x="104" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">2</text>
+<text x="144" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">2</text>
+<text x="144" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">3</text>
+<text x="184" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">3</text>
+<text x="184" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">5</text>
+<text x="224" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">4</text>
+<text x="224" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">6</text>
+<text x="264" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">5</text>
+<text x="264" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">8</text>
+<text x="304" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">6</text>
+<text x="304" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">9</text>
+<text x="344" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">7</text>
+<text x="344" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">11</text>
+<text x="384" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">8</text>
+<text x="384" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">12</text>
+<text x="424" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">9</text>
+<text x="424" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">14</text>
+<text x="464" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">10</text>
+<text x="464" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">15</text>
+<text x="504" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">11</text>
+<text x="504" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">17</text>
+<text x="544" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">12</text>
+<text x="544" y="152" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#222">18</text>
+<text x="20" y="178" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">FORWARD HITS</text>
+<text x="20" y="190" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">1–4: Retro thrust</text>
+<text x="20" y="201" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">5–6: Std Particle Beam</text>
+<text x="20" y="212" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">7–12: Passengers A or B</text>
+<text x="20" y="223" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">13–18: Forward structure</text>
+<text x="20" y="234" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">19–20: PRIMARY hit</text>
+<text x="20" y="253" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">AFT HITS</text>
+<text x="20" y="265" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">1–4: Main thrust</text>
+<text x="20" y="276" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">5–6: Std Particle Beam</text>
+<text x="20" y="287" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">7–12: Passengers C or D</text>
+<text x="20" y="298" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">13–18: Aft structure</text>
+<text x="20" y="309" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">19–20: PRIMARY hit</text>
+<text x="20" y="328" font-family="Arial, sans-serif" font-size="8" text-anchor="start" font-weight="bold" fill="#222">PRIMARY HITS</text>
+<text x="20" y="340" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">1–6: Primary structure</text>
+<text x="20" y="351" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">7–8: Port/Stb thrust</text>
+<text x="20" y="362" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">9–12: Passengers</text>
+<text x="20" y="373" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">13–14: Sensors</text>
+<text x="20" y="384" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">15–16: Engine</text>
+<text x="20" y="395" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">17: Hangar</text>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">18–19: Reactor</text>
+<text x="20" y="417" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">20: C &amp; C</text>
+<text x="396" y="178" font-family="Arial, sans-serif" font-size="9" text-anchor="start" font-weight="bold" fill="#222">HANGAR • 8 LIFEBOATS</text>
+<text x="396" y="190" font-family="Arial, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#222">Thrust 1 · Armour 0 · Defence 12/12</text>
+<rect  x="282.75" y="212.832" width="53.25" height="19.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="forward_retro_thrust:1" x="285.75" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:2" x="292.5" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:3" x="299.25" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:4" x="306" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:5" x="312.75" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:6" x="319.5" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:7" x="326.25" y="215.832" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:8" x="299.25" y="222.582" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:9" x="306" y="222.582" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_retro_thrust:10" x="312.75" y="222.582" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="309.375" y="209.832" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">forward retro thrust</text>
+<text x="279.75" y="225.582" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="309.375" y="239.332" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">4</text>
+<rect  x="260.25" y="268" width="100.5" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="forward_structure:1" x="283.5" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:2" x="290.25" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:3" x="297" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:4" x="303.75" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:5" x="310.5" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:6" x="317.25" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:7" x="324" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:8" x="330.75" y="271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:9" x="270" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:10" x="276.75" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:11" x="283.5" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:12" x="290.25" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:13" x="297" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:14" x="303.75" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:15" x="310.5" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:16" x="317.25" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:17" x="324" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:18" x="330.75" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:19" x="337.5" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:20" x="344.25" y="277.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:21" x="263.292" y="284.125" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:22" x="270" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:23" x="276.75" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:24" x="283.5" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:25" x="290.25" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:26" x="297" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:27" x="303.75" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:28" x="310.5" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:29" x="317.25" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:30" x="324" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:31" x="330.75" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:32" x="337.5" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:33" x="344.25" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:34" x="351" y="284.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:35" x="263.25" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:36" x="270" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:37" x="276.75" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:38" x="283.5" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:39" x="290.25" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:40" x="297" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:41" x="303.75" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:42" x="310.5" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:43" x="317.25" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:44" x="324" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:45" x="330.75" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:46" x="337.5" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:47" x="344.25" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="forward_structure:48" x="351" y="291.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="310.5" y="265" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">forward structure</text>
+<text x="257.25" y="287.5" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<rect  x="222.007" y="280.708" width="12.75" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="weapon_1:1" x="225.007" y="283.708" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_1:2" x="225.007" y="290.458" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_1:3" x="225.007" y="297.208" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_1:4" x="225.007" y="303.958" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="228.382" y="277.708" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Beam 1</text>
+<text x="219.007" y="300.208" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">2</text>
+<path d="M228.382 322.708 L222.32 326.208 A7 7 0 0 1 234.444 319.208 Z" fill="#666"/><circle cx="228.382" cy="322.708" r="7" fill="none" stroke="#555" stroke-width=".5"/>
+<rect  x="377.372" y="277.75" width="12.75" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="weapon_2:1" x="380.372" y="280.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_2:2" x="380.372" y="287.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_2:3" x="380.372" y="294.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_2:4" x="380.372" y="301" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="383.747" y="274.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Beam 2</text>
+<text x="374.372" y="297.25" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">2</text>
+<path d="M383.747 319.75 L377.685 316.25 A7 7 0 0 1 389.809 323.25 Z" fill="#666"/><circle cx="383.747" cy="319.75" r="7" fill="none" stroke="#555" stroke-width=".5"/>
+<rect  x="294" y="344.5" width="33" height="26.25" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="sensors:1" x="303.75" y="347.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:2" x="310.5" y="347.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:3" x="297" y="354.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:4" x="303.75" y="354.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:5" x="310.5" y="354.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:6" x="317.25" y="354.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:7" x="297" y="361" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:8" x="303.75" y="361" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:9" x="310.5" y="361" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="sensors:10" x="317.25" y="361" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="310.5" y="341.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">sensors</text>
+<text x="291" y="360.625" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="310.5" y="377.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">3</text>
+<rect  x="294" y="389.5" width="33" height="19.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="command:1" x="297" y="392.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:2" x="303.75" y="392.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:3" x="310.5" y="392.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:4" x="317.25" y="392.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:5" x="297" y="399.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:6" x="303.75" y="399.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:7" x="310.5" y="399.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="command:8" x="317.25" y="399.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="310.5" y="386.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Command And Control</text>
+<text x="291" y="402.25" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<rect  x="179.25" y="395" width="26.25" height="39.75" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="port_thrust:1" x="182.25" y="398" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:2" x="189" y="398" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:3" x="182.25" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:4" x="189" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:5" x="195.75" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:6" x="182.25" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:7" x="189" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:8" x="195.75" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:9" x="182.25" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:10" x="189" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:11" x="195.75" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:12" x="182.25" y="425" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="port_thrust:13" x="189" y="425" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="192.375" y="392" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">port thrust</text>
+<text x="176.25" y="417.875" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="192.375" y="441.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">4</text>
+<rect  x="413.25" y="395" width="26.25" height="39.75" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="starboard_thrust:1" x="423" y="398" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:2" x="429.75" y="398" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:3" x="416.25" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:4" x="423" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:5" x="429.75" y="404.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:6" x="416.25" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:7" x="423" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:8" x="429.75" y="411.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:9" x="416.25" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:10" x="423" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:11" x="429.75" y="418.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:12" x="423" y="425" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="starboard_thrust:13" x="429.75" y="425" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="426.375" y="392" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">starboard thrust</text>
+<text x="410.25" y="417.875" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="426.375" y="441.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">4</text>
+<rect  x="287.25" y="416.5" width="46.5" height="73.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="primary_structure:1" x="290.25" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:2" x="297" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:3" x="303.75" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:4" x="310.5" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:5" x="317.25" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:6" x="324" y="419.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:7" x="290.25" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:8" x="297" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:9" x="303.75" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:10" x="310.5" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:11" x="317.25" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:12" x="324" y="426.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:13" x="290.25" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:14" x="297" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:15" x="303.75" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:16" x="310.5" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:17" x="317.25" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:18" x="324" y="433" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:19" x="290.25" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:20" x="297" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:21" x="303.75" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:22" x="310.5" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:23" x="317.25" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:24" x="324" y="439.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:25" x="290.25" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:26" x="297" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:27" x="303.75" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:28" x="310.5" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:29" x="317.25" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:30" x="324" y="446.521" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:31" x="290.25" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:32" x="297" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:33" x="303.75" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:34" x="310.5" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:35" x="317.25" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:36" x="324" y="453.271" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:37" x="290.25" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:38" x="297" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:39" x="303.75" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:40" x="310.5" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:41" x="317.25" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:42" x="324" y="460.021" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:43" x="290.25" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:44" x="297" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:45" x="303.75" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:46" x="310.5" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:47" x="317.25" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:48" x="324" y="466.771" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:49" x="290.25" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:50" x="297" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:51" x="303.75" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:52" x="310.5" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:53" x="317.25" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:54" x="324" y="473.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:55" x="290.25" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:56" x="297" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:57" x="303.75" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:58" x="310.5" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:59" x="317.25" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="primary_structure:60" x="324" y="480.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="310.5" y="413.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">primary structure</text>
+<text x="284.25" y="456.25" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<rect  x="215.25" y="468.25" width="33" height="73.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="passengers_a:1" x="218.25" y="471.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:2" x="225" y="471.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:3" x="231.75" y="471.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:4" x="238.5" y="471.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:5" x="218.25" y="478" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:6" x="225" y="478" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:7" x="231.75" y="478" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:8" x="238.5" y="478" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:9" x="218.25" y="484.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:10" x="225" y="484.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:11" x="231.75" y="484.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:12" x="238.5" y="484.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:13" x="218.25" y="491.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:14" x="225" y="491.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:15" x="231.75" y="491.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:16" x="238.5" y="491.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:17" x="218.25" y="498.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:18" x="225" y="498.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:19" x="231.75" y="498.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:20" x="238.5" y="498.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:21" x="218.25" y="505" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:22" x="225" y="505" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:23" x="231.75" y="505" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:24" x="238.5" y="505" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:25" x="218.25" y="511.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:26" x="225" y="511.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:27" x="231.75" y="511.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:28" x="238.5" y="511.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:29" x="218.25" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:30" x="225" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:31" x="231.75" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:32" x="238.5" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:33" x="218.25" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:34" x="225" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:35" x="231.75" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:36" x="238.5" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:37" x="218.25" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:38" x="225" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:39" x="231.75" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_a:40" x="238.5" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="231.75" y="465.25" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Passengers A</text>
+<text x="212.25" y="508" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="231.75" y="548.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<rect  x="368.25" y="466" width="33" height="73.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="passengers_b:1" x="371.25" y="469" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:2" x="378" y="469" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:3" x="384.75" y="469" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:4" x="391.5" y="469" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:5" x="371.25" y="475.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:6" x="378" y="475.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:7" x="384.75" y="475.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:8" x="391.5" y="475.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:9" x="371.25" y="482.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:10" x="378" y="482.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:11" x="384.75" y="482.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:12" x="391.5" y="482.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:13" x="371.25" y="489.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:14" x="378" y="489.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:15" x="384.75" y="489.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:16" x="391.5" y="489.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:17" x="371.25" y="496" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:18" x="378" y="496" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:19" x="384.75" y="496" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:20" x="391.5" y="496" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:21" x="371.25" y="502.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:22" x="378" y="502.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:23" x="384.75" y="502.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:24" x="391.5" y="502.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:25" x="371.25" y="509.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:26" x="378" y="509.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:27" x="384.75" y="509.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:28" x="391.5" y="509.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:29" x="371.25" y="516.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:30" x="378" y="516.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:31" x="384.75" y="516.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:32" x="391.5" y="516.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:33" x="371.25" y="523" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:34" x="378" y="523" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:35" x="384.75" y="523" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:36" x="391.5" y="523" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:37" x="371.25" y="529.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:38" x="378" y="529.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:39" x="384.75" y="529.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_b:40" x="391.5" y="529.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="384.75" y="463" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Passengers B</text>
+<text x="365.25" y="505.75" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="384.75" y="546.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<rect  x="303" y="515.5" width="19.5" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="hangar:1" x="306" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:2" x="312.75" y="518.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:3" x="306" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:4" x="312.75" y="525.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:5" x="306" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:6" x="312.75" y="532" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:7" x="306" y="538.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="hangar:8" x="312.75" y="538.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="312.75" y="512.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">hangar</text>
+<text x="300" y="535" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="312.75" y="555.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<rect  x="291.75" y="562.75" width="39.75" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="engine:1" x="301.5" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:2" x="308.25" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:3" x="315" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:4" x="294.75" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:5" x="301.5" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:6" x="308.25" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:7" x="315" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:8" x="321.75" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:9" x="294.75" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:10" x="301.5" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:11" x="308.25" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:12" x="315" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:13" x="321.75" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:14" x="301.5" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:15" x="308.25" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="engine:16" x="315" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="311.625" y="559.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">engine</text>
+<text x="288.75" y="582.25" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="311.625" y="602.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">8</text>
+<rect  x="215.25" y="565" width="33" height="73.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="passengers_c:1" x="218.25" y="568" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:2" x="225" y="568" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:3" x="231.75" y="568" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:4" x="238.5" y="568" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:5" x="218.25" y="574.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:6" x="225" y="574.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:7" x="231.75" y="574.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:8" x="238.5" y="574.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:9" x="218.25" y="581.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:10" x="225" y="581.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:11" x="231.75" y="581.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:12" x="238.5" y="581.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:13" x="218.25" y="588.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:14" x="225" y="588.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:15" x="231.75" y="588.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:16" x="238.5" y="588.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:17" x="218.25" y="595" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:18" x="225" y="595" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:19" x="231.75" y="595" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:20" x="238.5" y="595" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:21" x="218.25" y="601.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:22" x="225" y="601.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:23" x="231.75" y="601.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:24" x="238.5" y="601.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:25" x="218.25" y="608.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:26" x="225" y="608.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:27" x="231.75" y="608.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:28" x="238.5" y="608.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:29" x="218.25" y="615.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:30" x="225" y="615.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:31" x="231.75" y="615.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:32" x="238.5" y="615.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:33" x="218.25" y="622" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:34" x="225" y="622" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:35" x="231.75" y="622" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:36" x="238.5" y="622" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:37" x="218.25" y="628.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:38" x="225" y="628.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:39" x="231.75" y="628.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_c:40" x="238.5" y="628.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="231.75" y="562" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Passengers C</text>
+<text x="212.25" y="604.75" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="231.75" y="645.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<rect  x="368.25" y="562.75" width="33" height="73.5" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="passengers_d:1" x="371.25" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:2" x="378" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:3" x="384.75" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:4" x="391.5" y="565.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:5" x="371.25" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:6" x="378" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:7" x="384.75" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:8" x="391.5" y="572.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:9" x="371.25" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:10" x="378" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:11" x="384.75" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:12" x="391.5" y="579.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:13" x="371.25" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:14" x="378" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:15" x="384.75" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:16" x="391.5" y="586" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:17" x="371.25" y="592.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:18" x="378" y="592.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:19" x="384.75" y="592.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:20" x="391.5" y="592.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:21" x="371.25" y="599.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:22" x="378" y="599.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:23" x="384.75" y="599.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:24" x="391.5" y="599.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:25" x="371.25" y="606.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:26" x="378" y="606.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:27" x="384.75" y="606.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:28" x="391.5" y="606.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:29" x="371.25" y="613" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:30" x="378" y="613" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:31" x="384.75" y="613" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:32" x="391.5" y="613" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:33" x="371.25" y="619.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:34" x="378" y="619.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:35" x="384.75" y="619.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:36" x="391.5" y="619.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:37" x="371.25" y="626.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:38" x="378" y="626.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:39" x="384.75" y="626.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="passengers_d:40" x="391.5" y="626.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="384.75" y="559.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Passengers D</text>
+<text x="365.25" y="602.5" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="384.75" y="643.25" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<rect  x="291.75" y="617.875" width="39.792" height="26.25" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="reactor:1" x="294.792" y="620.875" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:2" x="301.542" y="620.875" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:3" x="308.292" y="620.875" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:4" x="315.042" y="620.875" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:5" x="321.792" y="620.875" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:6" x="294.75" y="627.625" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:7" x="301.5" y="627.625" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:8" x="308.25" y="627.625" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:9" x="315" y="627.625" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:10" x="321.75" y="627.625" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:11" x="294.75" y="634.375" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:12" x="301.5" y="634.375" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:13" x="308.25" y="634.375" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:14" x="315" y="634.375" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="reactor:15" x="321.75" y="634.375" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="311.64599999999996" y="614.875" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">reactor</text>
+<text x="288.75" y="634" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<rect  x="267" y="675.25" width="87" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="aft_structure:1" x="270" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:2" x="276.75" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:3" x="283.5" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:4" x="290.25" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:5" x="297" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:6" x="303.75" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:7" x="310.5" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:8" x="317.25" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:9" x="324" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:10" x="330.75" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:11" x="337.5" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:12" x="344.25" y="678.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:13" x="270" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:14" x="276.75" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:15" x="283.5" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:16" x="290.25" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:17" x="297" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:18" x="303.75" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:19" x="310.5" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:20" x="317.25" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:21" x="324" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:22" x="330.75" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:23" x="337.5" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:24" x="344.25" y="685" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:25" x="276.75" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:26" x="283.5" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:27" x="290.25" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:28" x="297" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:29" x="303.75" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:30" x="310.5" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:31" x="317.25" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:32" x="324" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:33" x="330.75" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:34" x="337.5" y="691.75" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:35" x="276.75" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:36" x="283.5" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:37" x="290.25" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:38" x="297" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:39" x="303.75" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:40" x="310.5" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:41" x="317.25" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:42" x="324" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:43" x="330.75" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_structure:44" x="337.5" y="698.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="310.5" y="672.25" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">aft structure</text>
+<text x="264" y="694.75" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<rect  x="226.132" y="672.763" width="12.75" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="weapon_3:1" x="229.132" y="675.763" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_3:2" x="229.132" y="682.513" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_3:3" x="229.132" y="689.263" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_3:4" x="229.132" y="696.013" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="232.507" y="669.763" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Beam 3</text>
+<text x="223.132" y="692.263" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">2</text>
+<path d="M232.507 714.763 L238.569 718.263 A7 7 0 0 1 226.445 711.263 Z" fill="#666"/><circle cx="232.507" cy="714.763" r="7" fill="none" stroke="#555" stroke-width=".5"/>
+<rect  x="381.042" y="673.472" width="12.75" height="33" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="weapon_4:1" x="384.042" y="676.472" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_4:2" x="384.042" y="683.222" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_4:3" x="384.042" y="689.972" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="weapon_4:4" x="384.042" y="696.722" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="387.417" y="670.472" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">Beam 4</text>
+<text x="378.042" y="692.972" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">2</text>
+<path d="M387.417 715.472 L393.479 711.972 A7 7 0 0 1 381.355 718.972 Z" fill="#666"/><circle cx="387.417" cy="715.472" r="7" fill="none" stroke="#555" stroke-width=".5"/>
+<rect  x="265.25" y="731.5" width="33" height="26.25" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="aft_port_thrust:1" x="268.25" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:2" x="275" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:3" x="281.75" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:4" x="288.5" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:5" x="268.25" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:6" x="275" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:7" x="281.75" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:8" x="288.5" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:9" x="268.25" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:10" x="275" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:11" x="281.75" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_port_thrust:12" x="288.5" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="281.75" y="728.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">aft port thrust</text>
+<text x="262.25" y="747.625" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="281.75" y="764.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">4</text>
+<rect  x="324.25" y="731.5" width="33" height="26.25" fill="#fafafa" stroke="#333" stroke-width="0.6"/>
+<rect id="aft_starboard_thrust:1" x="327.25" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:2" x="334" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:3" x="340.75" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:4" x="347.5" y="734.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:5" x="327.25" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:6" x="334" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:7" x="340.75" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:8" x="347.5" y="741.25" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:9" x="327.25" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:10" x="334" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:11" x="340.75" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="aft_starboard_thrust:12" x="347.5" y="748" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="340.75" y="728.5" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">aft starboard thrust</text>
+<text x="321.25" y="747.625" font-family="Arial, sans-serif" font-size="8" text-anchor="end" font-weight="bold" fill="#222">3</text>
+<text x="340.75" y="764.75" font-family="Arial, sans-serif" font-size="7" text-anchor="middle" font-weight="bold" fill="#222">4</text>
+<rect id="lifeboat_1:1" x="396" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:2" x="402.75" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:3" x="409.5" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:4" x="416.25" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:5" x="423" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:6" x="429.75" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:7" x="436.5" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:8" x="443.25" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:9" x="450" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:10" x="456.75" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:11" x="463.5" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:12" x="470.25" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:13" x="477" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_1:14" x="483.75" y="203.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="208.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">1</text>
+<rect id="lifeboat_2:1" x="396" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:2" x="402.75" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:3" x="409.5" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:4" x="416.25" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:5" x="423" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:6" x="429.75" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:7" x="436.5" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:8" x="443.25" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:9" x="450" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:10" x="456.75" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:11" x="463.5" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:12" x="470.25" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:13" x="477" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_2:14" x="483.75" y="212.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="217.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">2</text>
+<rect id="lifeboat_3:1" x="396" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:2" x="402.75" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:3" x="409.5" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:4" x="416.25" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:5" x="423" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:6" x="429.75" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:7" x="436.5" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:8" x="443.25" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:9" x="450" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:10" x="456.75" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:11" x="463.5" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:12" x="470.25" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:13" x="477" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_3:14" x="483.75" y="221.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="226.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">3</text>
+<rect id="lifeboat_4:1" x="396" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:2" x="402.75" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:3" x="409.5" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:4" x="416.25" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:5" x="423" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:6" x="429.75" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:7" x="436.5" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:8" x="443.25" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:9" x="450" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:10" x="456.75" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:11" x="463.5" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:12" x="470.25" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:13" x="477" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_4:14" x="483.75" y="230.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="235.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">4</text>
+<rect id="lifeboat_5:1" x="396" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:2" x="402.75" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:3" x="409.5" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:4" x="416.25" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:5" x="423" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:6" x="429.75" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:7" x="436.5" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:8" x="443.25" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:9" x="450" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:10" x="456.75" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:11" x="463.5" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:12" x="470.25" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:13" x="477" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_5:14" x="483.75" y="239.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="244.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">5</text>
+<rect id="lifeboat_6:1" x="396" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:2" x="402.75" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:3" x="409.5" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:4" x="416.25" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:5" x="423" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:6" x="429.75" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:7" x="436.5" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:8" x="443.25" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:9" x="450" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:10" x="456.75" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:11" x="463.5" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:12" x="470.25" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:13" x="477" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_6:14" x="483.75" y="248.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="253.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">6</text>
+<rect id="lifeboat_7:1" x="396" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:2" x="402.75" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:3" x="409.5" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:4" x="416.25" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:5" x="423" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:6" x="429.75" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:7" x="436.5" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:8" x="443.25" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:9" x="450" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:10" x="456.75" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:11" x="463.5" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:12" x="470.25" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:13" x="477" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_7:14" x="483.75" y="257.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="262.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">7</text>
+<rect id="lifeboat_8:1" x="396" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:2" x="402.75" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:3" x="409.5" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:4" x="416.25" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:5" x="423" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:6" x="429.75" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:7" x="436.5" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:8" x="443.25" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:9" x="450" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:10" x="456.75" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:11" x="463.5" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:12" x="470.25" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:13" x="477" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<rect id="lifeboat_8:14" x="483.75" y="266.5" width="6.75" height="6.75" fill="white" stroke="#222" stroke-width="0.65"/>
+<text x="392" y="271.875" font-family="Arial, sans-serif" font-size="7" text-anchor="end" font-weight="normal" fill="#222">8</text>
+<text x="20" y="775" font-family="Arial, sans-serif" font-size="7" text-anchor="start" font-weight="normal" fill="#222">Private-use schematic redraw · original SCS damage coordinates retained</text>
+</svg>

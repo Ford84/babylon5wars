@@ -1,4 +1,4 @@
-import {tractorSourceLink,tractorTargetLink,breakTractorByThrust,moveTractorFollower,refreshTractorLinks} from './battle-tractors.mjs';
+import {tractorSourceLink,tractorSourceLinks,tractorTargetLink,breakTractorByThrust,moveTractorFollowers,refreshTractorLinks} from './battle-tractors.mjs';
 import {sampleSustainedMovement,trackSustainedPrimitive,finishSustainedMovement} from './sustained-movement-history.mjs';
 import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump,activeSmallCraft} from './vorchan-operations.mjs';
 import {commitMovement} from './movement-commit.mjs';
@@ -29,12 +29,12 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
-  const track=(before,r)=>trackSustainedPrimitive(s,before,r);
+  const track=(before,r)=>{trackSustainedPrimitive(s,before,r);if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
   };
-  const apply=(a)=>{const from={q:ship.q,r:ship.r},previous=structuredClone(ship);result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;const follower=moveTractorFollower(s,previous,ship);if(follower)sampleSustainedMovement(s,follower);if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
+  const apply=(a)=>{const from={q:ship.q,r:ship.r},previous=structuredClone(ship);result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;for(const follower of moveTractorFollowers(s,previous,ship))sampleSustainedMovement(s,follower);if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
   if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
   else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
 
@@ -43,7 +43,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
    if(a.q!==b.q||a.r!==b.r){s.approaches[ship.id]={...s.approaches[ship.id],[other.id]:{shooter:a,target:b}};s.approaches[other.id]={...s.approaches[other.id],[ship.id]:{shooter:b,target:a}};}
   }
   const bounds=MAP_PRESETS[s.mapPreset];
-  if(ship.q<0||ship.q>=bounds.columns||ship.r<0||ship.r>=bounds.rows){ship.withdrawn=true;const link=tractorSourceLink(s,ship.id);if(link){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
+  if(ship.q<0||ship.q>=bounds.columns||ship.r<0||ship.r>=bounds.rows){ship.withdrawn=true;for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
   if(s.operations&&ship.escaped)checkVictory(s);
   record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent});
  }else if(command.type==='movement-done'&&s.phase==='movement'){

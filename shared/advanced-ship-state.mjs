@@ -25,7 +25,7 @@ export function advancedSystemConfig(hull){
  })),shields:systems.filter(s=>s.kind==='shield').map(s=>({id:s.id,strength:s.shieldFactor})),
  jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
  tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),
- adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.combatFlyers?.capacity??0};
+ adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.assaultShuttleComplement?.capacity??hull.combatFlyers?.capacity??0};
 }
 export function initialiseAdvancedState(hull){
  const c=advancedSystemConfig(hull);
@@ -36,7 +36,7 @@ export function initialiseAdvancedState(hull){
  return {revision:1,sustained:Object.fromEntries(Object.keys(c.sustained).map(id=>[id,initialSustainedState()])),
  shields:Object.fromEntries(c.shields.map(s=>[s.id,{criticalLoss:0,absorptionDisabled:false}])),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{critical:'none'}])),
- adaptiveArmour:c.adaptive?createAdaptiveArmour({pool:c.adaptive.pool,maximumPerCategory:c.adaptive.maximumPerWeaponType}):null,
+ adaptiveArmour:c.adaptive?createAdaptiveArmour({pool:c.adaptive.pool,maximumPerCategory:c.adaptive.maximumPerWeaponType,categoryLimits:c.adaptive.categoryLimits??{},preAvailable:c.adaptive.preAvailable??0,priorExposure:c.adaptive.priorExposure??{}}):null,
  tractorReservations:{},combatFlyers:[]};
 }
 // All extra demands compete for the SAME surplus. Base weapon power is already

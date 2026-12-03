@@ -26,7 +26,7 @@ export function prepareShipData(input,existing=HULL_PROFILES){
 }
 export function prepareShip(input,existing=HULL_PROFILES){
  const ship=prepareShipData(input,existing);
- if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
+ if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
  for(const k of ['mapSize','previewSize'])if(!Number.isFinite(ship.modelConfig?.[k])||ship.modelConfig[k]<=0)throw Error('Invalid '+k);
  for(const k of ['mapRotation','previewRotation'])if(!Array.isArray(ship.modelConfig?.[k])||ship.modelConfig[k].length!==3||!ship.modelConfig[k].every(Number.isFinite))throw Error('Invalid '+k);
  return ship;
@@ -34,7 +34,7 @@ export function prepareShip(input,existing=HULL_PROFILES){
 export async function importShip(directory,{apply=false}={}){
  const ship=prepareShip(JSON.parse(await readFile(resolve(directory,'ship.json'),'utf8')));
  const live=ship.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');
- const assets=[[ship.scsImage,'svg'],[live,'svg'],[ship.modelUrl,'glb-gzip']];
+ const assets=[[ship.scsImage,'svg'],[live,'svg'],...(ship.modelUrl?[[ship.modelUrl,'glb-gzip']]:[])];
  for(const [url,format] of assets){
   const bytes=await readFile(resolve(directory,basename(url)));
   validateAssetBytes(bytes,format);

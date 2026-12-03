@@ -1,0 +1,2 @@
+# Civilian Passenger Liner
+Source Version 1: 2E/RPP, source hash in ship.json. Model deferred at user's request. Schematic redraw with exact source damage rectangles in public/images. Runtime module resolves catalogue weapon and permits manual gameplay testing on this branch. Eight lifeboats use standard shuttle lifecycle provisionally; special RPP evacuation rules are not supplied. Replace mapToken with a verified modelUrl/modelFormat when a textured GLB is supplied; preserve the stable hull ID and all rules data.

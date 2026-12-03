@@ -1,5 +1,6 @@
 // Pure server-side helpers for the existing staged movement engine.
 // B5W Kitchen Sink §§4.4.1, 4.5.5, 4.7–4.10, 4.12; Compendium equivalent.
+import {turnChartDivisor} from './staged-movement.mjs';
 const int=Number.isInteger;
 const require=(ok,message)=>{if(!ok)throw new RangeError(message);};
 const mod=n=>(n%6+6)%6;
@@ -44,7 +45,7 @@ export function advancedTurnPlan(state,action,hull){
  else if(offset&&!hull.graviticDrive){require(steps===1&&mod(motionFacing+direction)===facing,'Conventional ship may only turn into one-side pivot');alignment=true;}
  else if(offset&&hull.graviticDrive&&!hull.agile){require(steps===1,'Non-agile ship cannot snap turn');alignment=mod(motionFacing+direction)===facing;require(alignment||retainPivot,'Non-aligning gravitic turn must preserve offset');}
  else require(steps===1||hull.agile,'Snap turns require agile ship');
- const base=chart(state.speed,hull.turnCost,hull.turnCostDivisor??2,1),delay=chart(state.speed,hull.turnDelay,hull.turnDelayDivisor??3,0);
+ const base=chart(state.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2),1),delay=chart(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3),0);
  count(shortenBy,'Invalid shortening');require(shortenBy<=Math.max(0,delay-1),'Turn shortening below minimum');
  // Turning into a halted agile pivot is the ordinary-cost manoeuvre in §4.12,
  // distinct from an unpivoted 120/180-degree snap turn (§4.5.5).
