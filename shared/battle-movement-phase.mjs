@@ -1,3 +1,4 @@
+import {refreshGrapples,sourceGrapple} from './grappling-claw-battle.mjs';
 import {crewFor,crewTurnDelay} from './crew-rules.mjs';
 import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition,movementHull} from './battle-tractors.mjs';
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
@@ -17,7 +18,7 @@ const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
- next(s,'movement');
+ refreshGrapples(s);next(s,'movement');
  const current=beginHyperspaceCurrent(s,die);
  beginSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
@@ -30,7 +31,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
   const e=effectiveCondition(t,s.turn);
-  if(e.engineShort==='runaway'&&!e.powerOff){
+  if(e.engineShort==='runaway'&&!e.powerOff&&!sourceGrapple(s,ship.id)&&t.grappleMovement?.canManoeuvre!==false){
    if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
    if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);
    const hull=movementHull(t)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
@@ -46,6 +47,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
    if(state.extendedTurn){record(s,'extended_turn_forced_cancel',{shipId:ship.id,forfeitedThrust:state.extendedTurn.initialThrust,reason:'Runaway engine prevents completing the extended turn'});state.extendedTurn=null;}
   }
   if(!Object.keys(t.movement.thrusterLedger).length)t.movement.thrusterLedger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));
+  if(sourceGrapple(s,ship.id)){state.remaining=0;state.extendedTurn=null;}
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newFighterMovement(x,s.turn);}}

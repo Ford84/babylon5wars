@@ -1,0 +1,5 @@
+import React from 'react';
+export default function GrappleMovement({detail,send,busy}){
+ const g=detail.grappling,p=g.pending;
+ return <section className="panel"><h2>Grappling Claw Operations</h2>{!detail.needsAction?<p>Waiting For Opponent</p>:p?<><p>Defender's Marine Entry Roll: {p.roll} · Modifier {p.modifier}</p>{[-2,-1,0,1,2].map(shift=><button key={shift} disabled={busy} onClick={()=>send({type:'grapple-security',shift})}>{shift>=0?'+':''}{shift}</button>)}</>:<><p>Attached Vessel: Movement Is Controlled By The Target. Each Claw May Deliver And Recover One Contingent Per Turn.</p>{g.transfer.map(o=><div key={o.clawId}><h3>{o.clawId}</h3><p>Reserve: {o.reserve}</p>{o.canDeliver&&<button disabled={busy} onClick={()=>send({type:'grapple-deliver',clawId:o.clawId})}>Deliver Marine Contingent</button>}{o.recover.map(partyId=><button key={partyId} disabled={busy} onClick={()=>send({type:'grapple-recover',clawId:o.clawId,partyId})}>Recover {partyId}</button>)}</div>)}<button disabled={busy} onClick={()=>send({type:'movement-done'})}>Finish Claw Operations</button></>}</section>;
+}

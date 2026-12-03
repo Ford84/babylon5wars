@@ -1,3 +1,4 @@
+import {grappleFireRestriction} from './grappling-claw-rules.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {isLifeboat} from './civilian-systems.mjs';
 import {isCombatFlyer,shuttleDefence} from './flyer-shuttle.mjs';
@@ -45,7 +46,7 @@ export function facingDirections(shooter,target,options={}){
  if(choices)return {requiresChoice:true,choices,reason:'Defender chooses a boundary direction for all shots from this shooter in this turn',relative};
  return {requiresChoice:false,direction:sector,relative};
 }
-export function checkMountArc({shooter,target,arc,sameHexPrevious=null}){
+export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(!int(shooter?.facing)||shooter.facing<0||shooter.facing>5)throw new RangeError('Invalid shooter facing');
  if(arc?.verified&&arc.coverageDegrees===360)return {allowed:true,verified:true,relative:0,reason:null};
  if(!arc||arc.verified!==true||!finite(arc.start)||!finite(arc.end))return {allowed:false,verified:false,reason:'Original SCS mount firing arc has not been verified'};
@@ -56,6 +57,7 @@ export function checkMountArc({shooter,target,arc,sameHexPrevious=null}){
  const allowed=start<=end?relative>=start-1e-8&&relative<=end+1e-8:relative>=start-1e-8||relative<=end+1e-8;
  return {allowed,verified:true,relative,reason:allowed?null:'Target outside physical weapon arc'};
 }
+export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const intersects=(a,b,c,d)=>{const e=1e-9;const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ((ab1>=-e&&ab2<=e||ab1<=e&&ab2>=-e)&&(cd1>=-e&&cd2<=e||cd1<=e&&cd2>=-e));};
 export function lineOfSight({shooter,target,blockingHexes=[]}){

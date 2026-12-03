@@ -1,3 +1,4 @@
+import {sourceGrapple,refreshGrapples} from './grappling-claw-battle.mjs';
 import {incomingBallisticShips} from './ballistic-ship-tier.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './array-weapons.mjs';
@@ -26,7 +27,8 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape||s.ballisticPending)break;
+  if(s.carrierEscape||s.ballisticPending||s.grapplePending)break;
+  refreshGrapples(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
@@ -51,7 +53,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
   }else if(phase==='movement'){
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
-   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
   }else if(phase==='fire_commit'){
    const ships=attackShips(s);
