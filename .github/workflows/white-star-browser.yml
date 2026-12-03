@@ -27,6 +27,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:5173/api/health && break; sleep 1; done
           node scripts/white-star-browser-smoke.mjs
           node scripts/map-environment-browser-smoke.mjs
+          node scripts/solo-circle-browser-smoke.mjs
           node scripts/hyperspace-current-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()

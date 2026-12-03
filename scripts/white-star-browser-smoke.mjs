@@ -40,6 +40,7 @@ try{
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
+ await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
  assert.equal(await fleet.getByLabel('Fleet Ship List',{exact:true}).inputValue(),'minbari-white-star-v3-2e-sf');
  const own=fleet.locator('.fleet-columns > fieldset').first();

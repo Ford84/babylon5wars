@@ -7,7 +7,7 @@ const page=await browser.newPage({viewport:{width:852,height:700},deviceScaleFac
 page.setDefaultTimeout(30000);
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 async function api(path,method='GET',body){return page.evaluate(async({path,method,body})=>{const r=await fetch('/api'+path,{method,headers:{'content-type':'application/json',authorization:'Bearer '+sessionStorage.getItem('b5w_token')},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json()};},{path,method,body});}
-async function command(id,command){const d=await api('/games/'+id);const r=await api('/games/'+id+'/battle-command','POST',{expectedRevision:d.data.game.revision,command});assert.equal(r.status,200,JSON.stringify(r.data));}
+async function command(id,command){const d=await api('/games/'+id);const r=await api('/games/'+id+'/battle-command','POST',{expectedRevision:d.data.game.revision,command});assert.equal(r.status,200,JSON.stringify(r.data));for(let i=0;i<50;i++){const now=await api('/games/'+id),request=now.data.diceRequest;if(!request)return;const reviewed=await api('/games/'+id+'/battle-command','POST',{expectedRevision:now.data.game.revision,command:{type:request.values?'dice-ok':'dice-roll',requestId:request.id}});assert.equal(reviewed.status,200,JSON.stringify(reviewed.data));}throw Error('Dice review did not settle');}
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.getByLabel('Player Name').fill('CurrentSmoke'+Date.now());
@@ -18,6 +18,7 @@ try{
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const id=(await (await created).json()).id;
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  await fleet.getByLabel('Map Environment').selectOption('hyperspace');
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
