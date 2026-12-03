@@ -5,6 +5,7 @@ import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
 import {hexWorld,mapCameraTarget} from '../shared/map-camera.mjs';
 import {createWeaponAnimator} from './weapon-effects-3d.js';
 import React,{useEffect,useRef,useState} from 'react';
+import {mapEnvironment} from '../shared/map-environment.mjs';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
@@ -69,8 +70,8 @@ function makeFighterFormation(flight,fighterGeometries){
 
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
 function makeJumpToken(p){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(12,1,8,40),new THREE.MeshBasicMaterial({color:p.status==='forming'?0x8863bf:0xd08bff,transparent:true,opacity:p.status==='forming'?.5:1}));ring.rotation.x=Math.PI/2;g.add(ring);const entry=new THREE.Mesh(new THREE.ConeGeometry(2,6,3),new THREE.MeshBasicMaterial({color:0xffd98a}));entry.rotation.x=-Math.PI/2;entry.position.set(0,0,-16);g.add(entry);return g;}
-export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley}){
- const modelUrl=vorchanModelById(modelId).url;
+export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment}){
+ const modelUrl=vorchanModelById(modelId).url,theme=mapEnvironment(environment);
  const volleyRef=useRef(volley);volleyRef.current=volley;
  const mount=useRef(null),engine=useRef(null),[localModel,setLocalModel]=useState(null),[modelStatus,setModelStatus]=useState('Loading model');
  useEffect(()=>{let alive=true;storedTyrelModel().then(data=>{if(alive&&data){setLocalModel(data);setModelStatus('Tyrel Lohr Vorchan — saved default model');}}).catch(()=>{});return()=>{alive=false}},[]);
@@ -78,14 +79,14 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  const navigation=useMapNavigation(selected,dims[1]),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  useEffect(()=>{
   const host=mount.current;if(!host)return;
-  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{setModelStatus('WebGL unavailable');return;}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(host.clientWidth,Math.max(360,host.clientHeight));renderer.setClearColor(0x071328);host.appendChild(renderer.domElement);
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{setModelStatus('WebGL unavailable');return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(host.clientWidth,Math.max(360,host.clientHeight));renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-150,150,90,-90,.1,2000);
   scene.add(new THREE.AmbientLight(0xb2c4ff,2));const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(50,120,40);scene.add(light);
   const [cols,rows]=dims;const base=Math.max(190,rows*19);
   const geometry=new THREE.BufferGeometry(),points=[];
   for(let q=0;q<cols;q++)for(let r=0;r<rows;r++){const p=hexPoint(q,r);for(let k=0;k<6;k++){const a=(60*k-30)*Math.PI/180,b=(60*(k+1)-30)*Math.PI/180;points.push(p.x+12*Math.cos(a),0,p.z+12*Math.sin(a),p.x+12*Math.cos(b),0,p.z+12*Math.sin(b));}}
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0x3b5b7c,transparent:true,opacity:.55})));
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.72})));
   const fighterGeometries=new Map();let shuttleFactory=makeShuttleToken;const hullFactories=new Map();
   const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],models=[];
   const updateCamera=()=>{const aspect=host.clientWidth/Math.max(360,host.clientHeight),view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows),scale=Math.max(base,Math.sqrt(3)*12*(cols+rows/2)/aspect*1.1)/view.zoom;camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;camera.position.set(centre.x+scale*.12,scale*.8,centre.z+scale*.9);camera.lookAt(centre.x,0,centre.z);camera.far=scale*4+1000;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,Math.max(360,host.clientHeight));renderer.render(scene,camera);};
@@ -126,8 +127,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   renderer.domElement.addEventListener('click',onClick);renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,()=>renderer.render(scene,camera),hexPoint);engine.current={updateCamera,playWeapons:weaponAnimator.play};weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(updateCamera);resize.observe(host);updateCamera();
   return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('click',onClick);renderer.domElement.removeEventListener('wheel',onWheel);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
- },[preset,ships,selected,setSelected,localModel,modelUrl]);
+ },[preset,ships,selected,setSelected,localModel,modelUrl,environment]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
- return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">{modelStatus}</p></div>;
+ return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">{modelStatus}</p></div>;
 }

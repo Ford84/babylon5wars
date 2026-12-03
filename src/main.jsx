@@ -7,6 +7,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import Map3D,{hasLocalVorchanModel} from './Map3D.jsx';
 import Map2D from './Map2D.jsx';
+import {mapEnvironment} from '../shared/map-environment.mjs';
 import ShipSystems from './ShipSystems.jsx';
 import BattleActions from './BattleActions.jsx';
 import {useWeaponPlayback,ShotResults} from './WeaponEffects.jsx';
@@ -50,8 +51,8 @@ function App(){
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,localModel,setLocal,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>
-   <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
-    {mapMode==='3d'?<Map3D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} modelId={modelId} volley={volley}/>:<Map2D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} volley={volley}/>}
+   <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><span>{mapEnvironment(detail.game.map_environment).label}{detail.game.map_environment==='hyperspace'?' · Visual Preview Only':''}</span><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
+    {mapMode==='3d'?<Map3D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} modelId={modelId} volley={volley}/>:<Map2D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} volley={volley}/>}
     <ShipSummaries {...{ships,shuttles,fighterFlights,detail,user,setSelected,setSCS}}/>
    </section><aside>
     <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack}/>

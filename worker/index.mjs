@@ -1,4 +1,5 @@
 import {validateFleet,fleetTotals,fighterPurchase,fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {isMapEnvironment,DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {automatedGame} from './automated-game.mjs';
 import {PLAY_PHASES} from '../shared/automated-battle.mjs';
 import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
@@ -130,18 +131,20 @@ export default {async fetch(req,env){try{
   if(game.host_id!==user.id)return fail('Only the battle host can build the fleets',403);
   if(game.status!=='setup')return fail('Fleet setup is locked after battle start',409);
   const b=await readBody(req);if(b.expectedRevision!==game.revision)return fail('Battle changed; reload',409);
+  const environment=Object.hasOwn(b,'mapEnvironment')?b.mapEnvironment:(game.map_environment||DEFAULT_MAP_ENVIRONMENT);
+  if(!isMapEnvironment(environment))return fail('Invalid map environment');
   let fleet;try{fleet=validateFleet(b.entries,members,game.map_preset,b.deploymentMode);}catch(e){return fail(e.message);}
   const nextRevision=game.revision+1,ids=fleet.map(()=>uuid());
   let result;try{result=await db.batch([
    db.prepare('INSERT INTO fleet_setup_guards(game_id,expected_revision) VALUES(?,?)').bind(gameId,game.revision),
-   db.prepare("UPDATE games SET revision=revision+1,deployment_mode=? WHERE id=? AND revision=? AND status='setup'").bind(b.deploymentMode,gameId,game.revision),
+   db.prepare("UPDATE games SET revision=revision+1,deployment_mode=?,map_environment=? WHERE id=? AND revision=? AND status='setup'").bind(b.deploymentMode,environment,gameId,game.revision),
    db.prepare('DELETE FROM ships WHERE game_id=? AND EXISTS(SELECT 1 FROM games WHERE id=? AND revision=?)').bind(gameId,gameId,nextRevision),
    ...fleet.map((x,i)=>{const trial={...newVorchanTrialState(ids[i],x.ownerId,x.q,x.r,x.facing),libraryId:x.catalogId,shipDataRevision:getBuiltinShip(x.catalogId).dataRevision,fighterFlights:x.fighterFlights,...(x.fleetService?{fleetService:x.fleetService}:{}),...(x.combatFlyers!==undefined?{combatFlyers:x.combatFlyers}:{}),fighterComplement:fighterPurchase(getBuiltinShip(x.catalogId),x.fighterFlights).flights};return db.prepare('INSERT INTO ships(id,game_id,owner_id,label,q,r,facing,speed,public_state_json,private_state_json) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM games WHERE id=? AND revision=?)').bind(ids[i],gameId,x.ownerId,getBuiltinShip(x.catalogId).name+' '+(i+1),x.q,x.r,x.facing,x.speed,JSON.stringify({libraryId:x.catalogId,trial:true,combatPoints:fleetEntryPoints(x),fighterFlights:x.fighterFlights,...(x.fleetService?{fleetService:x.fleetService}:{}),...(x.combatFlyers!==undefined?{combatFlyers:x.combatFlyers}:{})}),JSON.stringify({trial}),gameId,nextRevision);}),
-   db.prepare('INSERT INTO events(id,game_id,turn,phase_id,actor_id,event_type,public_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM games WHERE id=? AND revision=?)').bind(uuid(),gameId,1,'power',user.id,'fleets_saved',JSON.stringify({deploymentMode:b.deploymentMode,fleets:fleetTotals(fleet,members)}),gameId,nextRevision),
+   db.prepare('INSERT INTO events(id,game_id,turn,phase_id,actor_id,event_type,public_json) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM games WHERE id=? AND revision=?)').bind(uuid(),gameId,1,'power',user.id,'fleets_saved',JSON.stringify({deploymentMode:b.deploymentMode,mapEnvironment:environment,fleets:fleetTotals(fleet,members)}),gameId,nextRevision),
    db.prepare('DELETE FROM fleet_setup_guards WHERE game_id=?').bind(gameId)
   ]);}catch(e){if(/revision conflict|unique/i.test(String(e)))return fail('Battle changed; reload',409);throw e;}
   if(result[0].meta.changes!==1)return fail('Battle changed; reload',409);
-  return json({saved:true,fleets:fleetTotals(fleet,members),shipIds:ids},201);
+  return json({saved:true,mapEnvironment:environment,fleets:fleetTotals(fleet,members),shipIds:ids},201);
  }
  if(route==='trial-vorchan'&&req.method==='POST'){
   if(user.id!==game.host_id)return fail('Host only',403);
