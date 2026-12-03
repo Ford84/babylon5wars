@@ -108,7 +108,7 @@ export function vortexClosure(s,ship,maintain){
  if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||hexDistance(ship,p)>4||s.turn>=p.activeTurn+3))fail('This jump point must close');
  if(maintain){t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
 }
-export function newShuttleMovement(x){x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn:(x.movement?.turn||0)+1,extendedTurn:x.movement?.extendedTurn||null};}
+export function newShuttleMovement(x){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn:(x.movement?.turn||0)+1,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action){
  const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:Math.max(1,Math.ceil(Math.abs(n.speed)/3))+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');

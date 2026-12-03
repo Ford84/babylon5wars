@@ -1,3 +1,5 @@
+import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
+import {validateCombatFlyerOrders} from './flyer-fire.mjs';
 import {shuttleInitiativeBonus} from './flyer-shuttle.mjs';
 import {initiativeOrder} from './battle-initiative.mjs';
 import {allocateCloseCombatEW} from './close-combat-ew.mjs';
@@ -44,7 +46,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
    const f=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);
    if(!f)fail('Choose your fighter flight');
    Object.assign(f,fighterCombatPivot(f,command.steps));record(s,'fighter_combat_pivot',{flightId:f.id,facing:f.facing,thrustSpent:f.thrustUsed});
-  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if(activeFighterFlights(s).every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
+  }else if(command.type==='flyer-combat-pivot'){
+   const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f)fail('Choose your Combat Flyer');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});
+  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
   else fail('Choose combat pivot or finish');
   settleAutomaticActions(s,die);return s;
  }
@@ -52,7 +56,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
   const flights=activeFighterFlights(s),geometry=(a,b,o)=>b.kind==='fighter-flight'?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,s.ships.filter(x=>live(x,s.turn)));
-  if(fighterOrdersReady(flights,s.fighterOrders))next(s,'fire_commit');
+  const flyers=activeCombatFlyers(s);s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:s.ships.filter(x=>live(x,s.turn)),playerId,turn:s.turn,orders:command.flyerOrders??[]});
+  if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
  }
  if(s.phase==='fighter_aspect'){

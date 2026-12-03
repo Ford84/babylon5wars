@@ -1,3 +1,4 @@
+import {isCombatFlyer} from './flyer-shuttle.mjs';
 // Stage 11C: common server-side defensive integration. Clear-space rules.
 import {hullProfile} from './hull-registry.mjs';
 import {advancedDefenceCondition} from './advanced-ship-state.mjs';
@@ -9,7 +10,7 @@ import {checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
-const faction=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction;
+const faction=u=>isCombatFlyer(u)?'Minbari':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction;
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){

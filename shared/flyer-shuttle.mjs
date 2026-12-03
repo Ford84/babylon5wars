@@ -15,6 +15,7 @@ export function combatFlyerPurchase(hull,count=0){
 }
 export function carrierFlyers(ship,hull,count=0){
  combatFlyerPurchase(hull,count);
+ if(!count)return [];
  return createCombatFlyers(ship,count).map(x=>({...x,kind:'shuttle',craftType:COMBAT_FLYER.id,label:ship.label+' · Combat Flyer '+x.slot,stats:structuredClone(COMBAT_FLYER)}));
 }
 export const shuttleBoxes=x=>isCombatFlyer(x)?COMBAT_FLYER.boxes:10;
@@ -46,3 +47,5 @@ export function flyerCombatPivotForShuttle(craft,steps,turn){
  const n=moveCombatFlyer(x,{type:'combat-pivot',steps},{turn,phase:'combat-pivot',allMovementComplete:true});
  return {...n,kind:'shuttle'};
 }
+
+export const activeCombatFlyers=s=>(s.shuttles??[]).filter(x=>isCombatFlyer(x)&&x.status==='deployed'&&x.escapedTurn!==s.turn&&x.damage<16);

@@ -1,3 +1,5 @@
+import {activeCombatFlyers} from './flyer-shuttle.mjs';
+import {facingDirections as flyerDirections} from './weapon-targeting.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {adaptiveDecisionRequired,commitAdaptiveDecision} from './advanced-defences.mjs';
 import {activeSmallCraft,jumpAvailability,jumpCheck,hangarOptions,currentMover} from './vorchan-operations.mjs';
@@ -64,7 +66,8 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
     const reserves=s.declarations.filter(d=>d.playerId===ship.owner_id).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive'));
     const boundary=incoming.some(shot=>{const a=ships.find(x=>x.id===shot.shipId);const target=ships.find(x=>x.id===shot.targetId);return facingDirections(a,target,{sameHexPrevious:a.sameHexPrevious[target.id]}).requiresChoice;});
     const canIntercept=reserves.some(reserve=>incoming.some(shot=>{try{return validateDefensiveAssignment({playerId:ship.owner_id,ships,declarations:s.declarations,assignments:[{shipId:reserve.shipId,mountId:reserve.mountId,gun:reserve.gun,attackId:attackId(shot)}]}).assignments.length>0;}catch{return false;}}));
-    if(!boundary&&!canIntercept){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
+    const flyerIncoming=Object.values(s.flyerOrders??{}).flat().filter(o=>ships.some(x=>x.id===o.targetId&&x.owner_id===ship.owner_id));
+    if(!boundary&&!canIntercept&&!flyerIncoming.length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
   }

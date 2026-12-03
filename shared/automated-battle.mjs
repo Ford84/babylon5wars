@@ -1,3 +1,6 @@
+import {activeCombatFlyers} from './flyer-shuttle.mjs';
+import {flyerDropout} from './combat-flyers.mjs';
+import {combatFlyerTargeting,prepareCombatFlyerShipAttack} from './flyer-fire.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {finishSustainedMovement} from './sustained-movement-history.mjs';
 import {applyExposure} from './advanced-defences.mjs';
@@ -43,8 +46,8 @@ export function requiredActors(s){
  if(s.status!=='active')return [];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
- if(s.phase==='combat_pivot')return [...new Set(activeFighterFlights(s).map(f=>f.owner_id))].filter(id=>!s.locks[id]);
- if(s.phase==='fighter_orders')return [...new Set(activeFighterFlights(s).map(f=>f.owner_id))].filter(id=>!Object.hasOwn(s.fighterOrders||{},id));
+ if(s.phase==='combat_pivot')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!s.locks[id]);
+ if(s.phase==='fighter_orders')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!Object.hasOwn(s.fighterOrders||{},id));
  if(s.phase==='fighter_attack_result')return [s.fighterResultQueue?.[0]?.actorId].filter(Boolean);
  if(s.phase==='fighter_ship_damage')return [s.fighterShipPending.actorId];
  if(s.phase==='fighter_aspect')return [s.fighterAspects.find(x=>!x.direction)?.actorId].filter(Boolean);
@@ -78,6 +81,7 @@ function checkVictory(s){
 function startMovement(s){return initialiseMovementPhase(s,{next,checkVictory});}
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>shuttleCombatUnit(x)),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
+ if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(f.lastDamagedTurn!==s.turn||16-f.damage>=10)continue;const roll=die(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:16-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s),geometry=(a,b,o)=>{const g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary',defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
   const orders=Object.values(s.fighterOrders).flat().filter(o=>flights.some(f=>f.id===o.attackerId)&&flights.some(f=>f.id===o.targetId));
@@ -88,7 +92,8 @@ function endTurn(s,die){
   s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,intercepts);record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(s.combatFlow==='guided'&&s.fighterExchange.attacks.length){s.fighterResultQueue=s.fighterExchange.attacks.map(a=>({actorId:flights.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='exchange';next(s,'fighter_attack_result');return;}if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
-  const flights=activeFighterFlights(s),ships=s.ships.filter(x=>live(x,s.turn));
+  const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s),ships=s.ships.filter(x=>live(x,s.turn));
+  const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
   const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId));
   const aspects=s.fighterAspects??=[];
   const committedDirections=Object.assign({},...s.defences.map(d=>d.directions||{}));
@@ -98,17 +103,27 @@ function endTurn(s,die){
    const p=fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
    if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:committedDirections[a.id+':'+b.id]??null});
   }
+  for(const o of flyerOrders){
+   if(aspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;
+   const a=flyers.find(x=>x.id===o.attackerId),b=ships.find(x=>x.id===o.targetId),p=combatFlyerTargeting(a,b,{turn:s.turn,gun:o.gun});
+   if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:committedDirections[a.id+':'+b.id]??null});
+  }
   s.fighterAspects=aspects;
   if(aspects.some(a=>!a.direction)){next(s,'fighter_aspect');return;}
   if(!s.fighterShipTier){
    const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
-   const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
+   const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.source.craftType?1:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
    const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers});
    s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts},die);
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
+   for(const o of flyerOrders){
+    const flyer=flyers.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
+    const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts});
+    Object.assign(flyer,a.flyer);s.fighterShipTier.attacks.push(a);
+   }
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});
-   if(s.combatFlow==='guided'&&s.fighterShipTier.attacks.length){s.fighterResultQueue=s.fighterShipTier.attacks.map(a=>({actorId:flights.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='ship';next(s,'fighter_attack_result');return;}
+   if(s.combatFlow==='guided'&&s.fighterShipTier.attacks.length){s.fighterResultQueue=s.fighterShipTier.attacks.map(a=>({actorId:[...flights,...flyers].find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='ship';next(s,'fighter_attack_result');return;}
   }
   if(!resolveFighterShipDamage(s,{}))return;
  }
@@ -147,7 +162,7 @@ function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTur
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
  finishSustainedMovement(s);
- if(activeFighterFlights(s).length){next(s,'combat_pivot');return;}
+ if(activeFighterFlights(s).length||activeCombatFlyers(s).length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
 }
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
@@ -158,8 +173,8 @@ function openFighterOrders(s){
  startFighterDeclarations(s);
 }
 function startFighterDeclarations(s){
- const flights=activeFighterFlights(s);s.fighterOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
- if(!flights.some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
+ const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
+ if(![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
  s.fighterOrders={};s.fighterExchange=null;next(s,'fighter_orders');
 }
 function finishFighterCombat(s,die){
