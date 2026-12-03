@@ -51,7 +51,7 @@ export function refreshPods(s){
 function settleDelivery(s,pending,shift){
  const p=pod(s,pending.podId),b=find(s,pending.targetId),a=p.podAttachment;check(a,'Pod is no longer attached');
  const r=deliveryOutcome(pending.roll,pending.modifier,shift);p.deliveryTurn=s.turn;
- if(r.outcome==='entered'){p.marineLoaded=false;(s.boardingParties??=[]).push({id:p.id+':marine:'+s.turn,podId:p.id,sourceId:p.originalCarrierId,ownerId:p.owner_id,targetId:b.id,section:a.section,sectionAlreadyDestroyed:a.sectionAlreadyDestroyed,status:'aboard',casualties:0,enteredTurn:s.turn});}
+ if(r.outcome==='entered'){p.marineLoaded=false;(s.boardingParties??=[]).push({id:p.id+':marine:'+s.turn,podId:p.id,sourceId:p.originalCarrierId,ownerId:p.owner_id,targetId:b.id,section:a.section,sectionAlreadyDestroyed:a.sectionAlreadyDestroyed,status:'aboard',casualties:p.marineCasualties??0,enteredTurn:s.turn});}
  else{if(r.outcome==='killed')p.marineLoaded=false;detachPod(s,p,b,r.outcome);s.unitLocks[p.id]=true;}
  s.podPending=null;log(s,'pod_marine_delivery',{...pending,...r});
 }
@@ -65,5 +65,5 @@ export function commitPodMovement(s,ownerId,command,die,mover){
  const source=find(s,mover.originalCarrierId),roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Breaching Pod Marine Entry'})[0],modifier=boardingModifier({delivery:true,destroyedSection:destroyed(b,mover.podAttachment.structureId),attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:source?h(source).marineSoldierQuality??0:0,defenderSoldiers:h(b).marineSoldierQuality??0});
  const pending={podId:mover.id,targetId:b.id,actorId:b.owner_id,roll,modifier};if(security(b))s.podPending=pending;else settleDelivery(s,pending,0);
 }
-export function retreatToPod(s,party){const p=pod(s,party.podId);if(!attachedPod(p)||p.podAttachment.targetId!==party.targetId||p.marineLoaded)return false;p.marineLoaded=true;party.status='recovered';party.lastMissionTurn=s.turn;detachPod(s,p,find(s,party.targetId),'Marines returned');return true;}
+export function retreatToPod(s,party){const p=pod(s,party.podId);if(!attachedPod(p)||p.podAttachment.targetId!==party.targetId||p.marineLoaded)return false;p.marineLoaded=true;p.marineCasualties=party.casualties;party.status='recovered';party.lastMissionTurn=s.turn;detachPod(s,p,find(s,party.targetId),'Marines returned');return true;}
 export function podView(s,ownerId,mover){return {options:s.phase==='boarding_approach'?podOptions(s,ownerId):[],movement:s.phase==='movement'?podMovementOptions(s,mover):null,pending:s.podPending??null};}
