@@ -50,7 +50,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
    const source=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId),dice=s.dice.find(r=>r.attackId===attack.id);
    const range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
    const damage=attack.hit?rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,damageLoss:trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0}):null;
-   return {...attack,from:{q:source.q,r:source.r},to:{q:target.q,r:target.r},effect:['plasma_forward','plasma_stream'].includes(attack.mountId)?'plasma':'pulse',damageDice:dice.damageDice,damageResult:damage,damage:damage?.damage??null};
+   return {...attack,from:{q:source.q,r:source.r},to:{q:target.q,r:target.r},effect:['Raking','Piercing','Sustained'].includes(attack.mode)?'beam':hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===hullProfile(source.public_state.libraryId).weaponMounts.find(m=>m.id===attack.mountId)?.weaponId)?.class==='Plasma'?'plasma':'pulse',damageDice:dice.damageDice,damageResult:damage,damage:damage?.damage??null};
   })});
  }
  const choices=structuredClone(s.choices);

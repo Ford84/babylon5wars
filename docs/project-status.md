@@ -145,3 +145,6 @@ Corrected combined Kendari historical-refit 33% limits and Ventrus uncommon fami
 
 ## Kendari/Ventrus exact font and model asset review
 Review workflow applies the four faithful source-vector sheets, draws static glyph outlines from the actual repository fonts, checks the five exact custom font faces in Chromium, verifies all square centres and installs the recovered shared Kendari/Ventrus coloured-material GLB. Four records remain non-selectable pending full battle acceptance. Source scripts, checksums and smoke reports are retained in ship-imports/kendari-ventrus/. See workflow result for observed tests. No font binaries added or changed.
+
+## Kendari/Ventrus activation candidate
+Four previously font/model-reviewed configurations proposed for activation. Added guided fire, mounted Sentinel, ELINT support, fighter launch, rearming, raking laser and source shuttle defence tests. Circular fleet capacity expanded to 15 per side. Candidate release 0.9.10; promote only after branch regression and browser acceptance. Prior 2c24771 deployed successfully. No production data touched.

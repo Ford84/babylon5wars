@@ -73,3 +73,6 @@ Original SCS PDFs: Centauri Kendari Fleet Scout v3 2E/WCR p1 and Ventrus Light C
 
 ## Historical-refit deployment aggregation
 Kendari original/refit share the printed 33% Limited Deployment restriction; aggregate their count using limitedDeploymentFamily. Ventrus and its refit retain Uncommon status in the Kendari variant family; historicalRefitOf includes the original parent refit in the family denominator. Existing count-based rounding convention retained. Source: Kendari v3 2E/WCR and Ventrus v1 2E/V6 SCS p1; Compendium Special Deployment. Capital hull class permits two boarding pods under existing rules. Focused tests in kendari-refit-deployment.test.mjs. All four disabled pending asset integration.
+
+## Ventrus ordinary shuttle defence
+Ventrus v1 2E/V6 p1 HANGAR: two shuttles, thrust 3, armour 0, defence 10/11. Preserve forward/aft vs side defence in ordinary shuttle stats and use those stats in ship targeting (legacy craft without defence retain default). Kendari v3 2E/WCR p1: thrust 4, defence 8/10. No rule alteration.
