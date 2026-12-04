@@ -1,7 +1,7 @@
 import {listBuiltinShips} from './ship-catalog.mjs';
 import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
 import {advanceHex} from './movement-rules.mjs';
-import {defaultFleetPosition,combatFlyerCapacity,validateFleet} from './fleet-setup.mjs';
+import {defaultFleetPosition,combatFlyerCapacity,validateFleet,MAX_BATTLE_SHIPS} from './fleet-setup.mjs';
 
 export const testShips=()=>listBuiltinShips().filter(x=>x.selectable&&x.automaticCombatReady);
 export function testCentre(preset){const m=MAP_PRESETS[preset];if(!m)throw new RangeError('Unknown map');const c=boardCentre(m);return {q:Math.floor(c.q),r:Math.floor(c.r)};}
@@ -17,7 +17,7 @@ export function inwardFacing(point,centre){
 }
 export function circularTestFleet(members,preset){
  const catalog=testShips(),centre=testCentre(preset),map=MAP_PRESETS[preset];
- if(members.length!==2||catalog.length<2||catalog.length>24)throw new RangeError('Circular test requires two players and 2–24 playable ships');
+ if(members.length!==2||catalog.length<2||catalog.length>MAX_BATTLE_SHIPS)throw new RangeError('Circular test requires two players and 2–26 playable ships');
  const host=members.find(m=>m.role==='host')??members[0],opponent=members.find(m=>m.user_id!==host.user_id);
  // Put the White Star under human control by default; other hulls alternate.
  const order=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari'));

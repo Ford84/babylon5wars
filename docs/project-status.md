@@ -114,3 +114,5 @@ Draft PR #56 (`self-repair-stage1`): owner-only repair panel, shared live/detach
 
 ## Self-repair Stage 5 — real White Star variants
 PR #56 development branch: Command White Star (official Ships of the Fleet, 825 points, 287 boxes, six-box repair system, rate 3) and community Scout White Star (Reinforcements-1 v1.5, 775 points, 251 boxes, ELINT, 10% restriction). Both source records remain disabled, runtime catalogue enables development testing. Exact source vector and editable SCS assets committed, existing textured GLB shared. Variant-specific damage and Flyer track handling, rare deployment casing, self-repair critical chart and forward pulsar hit routing. No production release; final acceptance is separate. Source package also preserved in personal Library. Tests and browser checks must be verified on this commit.
+
+Stage 5 compatibility: the all-playable-hulls circular solo test now needs 26 ships. Shared maximum increased from 12 to 13 per player (26 total), preserving all-hull test rather than dropping variants. Server setup and UI use the same limit. Regression suite must verify this enlarged battle size.

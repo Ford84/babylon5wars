@@ -54,12 +54,14 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  }
  return true;
 }
+// The circular test includes all 26 reviewed hulls, 13 per side.
+export const MAX_FLEET_SHIPS=13,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
 export const DEPLOYMENT_MODES=['free','meeting'];
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
 export function validateFleet(entries,members,mapPreset,mode='free'){
- if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>24||members.length!==2)throw new RangeError('Choose a deployment mode and 1–12 ships per fleet');
+ if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–13 ships per fleet');
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
- for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>12)throw new RangeError('Each player needs 1–12 ships');}
+ for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–13 ships');}
  const unique=new Set();
  for(const x of entries){const ship=getBuiltinShip(x.catalogId);if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);boardingPurchase(ship,x.boarding??{},f.count,c.count);

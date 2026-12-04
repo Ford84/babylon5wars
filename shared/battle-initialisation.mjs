@@ -5,7 +5,7 @@ import {isMapEnvironment,DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 import {initialiseAdvancedState} from './advanced-ship-state.mjs';
 import {RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
 import {hullProfile} from './vorchar.mjs';
-import {fighterPurchase,fleetDeploymentLimits} from './fleet-setup.mjs';
+import {fighterPurchase,fleetDeploymentLimits,MAX_BATTLE_SHIPS,MAX_FLEET_SHIPS} from './fleet-setup.mjs';
 import {newCondition,projectTrial} from './ship-condition.mjs';
 import {beginSelfRepairTurn} from './self-repair.mjs';
 import {initialWeaponHistory} from './weapon-resolution.mjs';
@@ -14,7 +14,7 @@ const fail=m=>{throw new RangeError(m)};
 export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES}={}){
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  if(passivePlayerId&&!players.some(p=>p.user_id===passivePlayerId&&p.role==='passive'))fail('Invalid passive opponent');
- if(rows.length<2||rows.length>24||players.length!==2||players.some(p=>!rows.some(x=>x.owner_id===p.user_id))||rows.some(x=>!players.some(p=>p.user_id===x.owner_id)))fail('Assign a supported fleet to each of two players');
+ if(rows.length<2||rows.length>MAX_BATTLE_SHIPS||players.length!==2||players.some(p=>!rows.some(x=>x.owner_id===p.user_id)||rows.filter(x=>x.owner_id===p.user_id).length>MAX_FLEET_SHIPS)||rows.some(x=>!players.some(p=>p.user_id===x.owner_id)))fail('Assign a supported fleet to each of two players');
  fleetDeploymentLimits(rows.map(row=>{const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;return {ownerId:row.owner_id,catalogId:t?.libraryId,fleetService:t?.fleetService};}),players,hullProfile);
  const ships=rows.map(row=>{
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
