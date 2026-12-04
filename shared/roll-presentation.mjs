@@ -127,7 +127,7 @@ export function initiativeCalculation(result){
   steps.push('Base Initiative '+signed(b.base));
   if(b.crew)steps.push('Crew '+signed(b.crew));
   if(b.officers)steps.push('Officers '+signed(b.officers));
- }else steps.push('Ship / Craft Bonus '+signed(result.printedBonus));
+ }else if(Number.isFinite(result.printedBonus))steps.push('Ship / Craft Bonus '+signed(result.printedBonus));else if(Number.isFinite(result.total)&&Number.isFinite(result.roll))return ['Total Recorded Modifier '+signed(result.total-result.roll)];
  const labels={slowness:'Low Speed',hangar:'Hangar Operations',launch:'Recently Launched',voluntary:'Voluntary Penalty',other:'Condition / Other'};
  for(const [k,v] of Object.entries(result.modifiers??{}))if(v)steps.push((labels[k]??k)+' '+signed(v));
  return steps;
