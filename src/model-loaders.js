@@ -1,6 +1,19 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 const cache=new Map();
+// HTTP servers may serve .glb.gz as an opaque gzip file or as a GLB with
+// Content-Encoding: gzip. Fetch automatically decodes the latter.
+// Inspect the actual bytes, never the URL or Content-Encoding alone.
+export async function decodeCompressedGlb(response){
+ let bytes=await response.arrayBuffer();
+ const isGlb=b=>{const v=new Uint8Array(b);return v.length>=12&&v[0]===0x67&&v[1]===0x6c&&v[2]===0x54&&v[3]===0x46;};
+ const v=new Uint8Array(bytes);
+ if(v[0]===0x1f&&v[1]===0x8b){
+  bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ }
+ if(!isGlb(bytes))throw new Error('Invalid GLB model payload');
+ return bytes;
+}
 export function loadModelAsset({url,format}){
  const key=format+':'+url;
  if(!url)return Promise.reject(new Error('Missing model URL'));
@@ -9,7 +22,7 @@ export function loadModelAsset({url,format}){
   if(format==='glb')return (await new GLTFLoader().loadAsync(url)).scene;
   if(format==='glb-gzip'){
    const response=await fetch(url);if(!response.ok)throw new Error('Model unavailable: '+url);
-   const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+   const bytes=await decodeCompressedGlb(response);
    return (await new GLTFLoader().parseAsync(bytes,'')).scene;
   }
   throw new Error('Unsupported model format: '+format);

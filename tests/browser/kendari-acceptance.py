@@ -24,6 +24,9 @@ with sync_playwright() as p:
         go('preview')
         print('WebGL2:',page.evaluate("!!document.createElement('canvas').getContext('webgl2')"),flush=True)
         print('GLB response:',page.evaluate("""async()=>{const r=await fetch('/models/ships/centauri-kendari-ventrus.glb.gz');return {status:r.status,encoding:r.headers.get('content-encoding'),first:Array.from(new Uint8Array(await r.arrayBuffer()).slice(0,4))}}"""),flush=True)
+        if id==ids[0]:
+            decoded=page.evaluate("""async()=>{const {decodeCompressedGlb}=await import('/src/model-loaders.js');const r=await fetch('/models/ships/centauri-kendari-ventrus.glb.gz');const bytes=await r.arrayBuffer();const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const a=await decodeCompressedGlb(new Response(raw));const b=await decodeCompressedGlb(new Response(bytes,{headers:{'Content-Encoding':'gzip'}}));return {a:a.byteLength,b:b.byteLength,expected:bytes.byteLength}}""")
+            assert decoded['a']==decoded['b']==decoded['expected'],decoded
         model=page.evaluate('window.modelAudit()')
         print('GLB parsed',model,flush=True)
         page.get_by_role('button',name='Preview ',exact=False).click()
