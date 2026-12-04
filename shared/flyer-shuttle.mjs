@@ -36,7 +36,7 @@ export function applyShuttleVolleys(craft,state,damage){
  let marked=state.shuttleDamage,trace=[];
  for(const amount of volleys){
   const next=Math.min(cap,marked+Math.max(0,amount-effective));
-  trace.push({systemId:'shuttle_hull',armour:damage.pulse?effective:armour,marked:next-marked,destroyed:next===cap});
+  trace.push({systemId:'shuttle_hull',armour:damage.pulse?effective:armour,currentArmour:armour,effectiveArmour:effective,armourMode:damage.matter?'ignore':damage.plasma?'half':'normal',damageIn:amount,marked:next-marked,destroyed:next===cap});
   marked=next;
  }
  return {state:{shuttleDamage:marked,shipDestroyed:marked===cap},trace};
