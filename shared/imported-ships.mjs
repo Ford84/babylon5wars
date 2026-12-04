@@ -67222,7 +67222,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "scsImage": "/images/kendari-v3-schematic.svg",
     "mapToken": "kendari",
-    "modelDeferred": true,
+    "modelDeferred": false,
     "selectable": false,
     "automaticCombatReady": false,
     "verification": {
@@ -67235,8 +67235,26 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "warnings": [
         "Damage rows transcribed from source vector grids; sub-point rectangle rounding; refit mount tracks repositioned.",
         "Schematic is a review redraw, not original PDF artwork; verify in browser.",
-        "No correct textured model supplied. Remains disabled.",
-        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling."
+        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling.",
+        "Exact Kendari/Ventrus model asset reused from main 2c24771; game scale/facing and full browser acceptance pending."
+      ],
+      "modelDeferred": false,
+      "modelAssetVerified": true
+    },
+    "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 18,
+      "previewSize": 28,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewRotation": [
+        0,
+        0,
+        0
       ]
     }
   },
@@ -72020,7 +72038,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "scsImage": "/images/kendari-refit-v3-schematic.svg",
     "mapToken": "kendari-refit",
-    "modelDeferred": true,
+    "modelDeferred": false,
     "selectable": false,
     "automaticCombatReady": false,
     "verification": {
@@ -72033,8 +72051,26 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "warnings": [
         "Damage rows transcribed from source vector grids; sub-point rectangle rounding; refit mount tracks repositioned.",
         "Schematic is a review redraw, not original PDF artwork; verify in browser.",
-        "No correct textured model supplied. Remains disabled.",
-        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling."
+        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling.",
+        "Exact Kendari/Ventrus model asset reused from main 2c24771; game scale/facing and full browser acceptance pending."
+      ],
+      "modelDeferred": false,
+      "modelAssetVerified": true
+    },
+    "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 18,
+      "previewSize": 28,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewRotation": [
+        0,
+        0,
+        0
       ]
     }
   },
@@ -76916,7 +76952,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "scsImage": "/images/ventrus-v1-schematic.svg",
     "mapToken": "ventrus",
-    "modelDeferred": true,
+    "modelDeferred": false,
     "selectable": false,
     "automaticCombatReady": false,
     "verification": {
@@ -76929,8 +76965,26 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "warnings": [
         "Damage rows transcribed from source vector grids; sub-point rectangle rounding; refit mount tracks repositioned.",
         "Schematic is a review redraw, not original PDF artwork; verify in browser.",
-        "No correct textured model supplied. Remains disabled.",
-        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling."
+        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling.",
+        "Exact Kendari/Ventrus model asset reused from main 2c24771; game scale/facing and full browser acceptance pending."
+      ],
+      "modelDeferred": false,
+      "modelAssetVerified": true
+    },
+    "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 18,
+      "previewSize": 28,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewRotation": [
+        0,
+        0,
+        0
       ]
     }
   },
@@ -81834,7 +81888,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "scsImage": "/images/ventrus-refit-v1-schematic.svg",
     "mapToken": "ventrus-refit",
-    "modelDeferred": true,
+    "modelDeferred": false,
     "selectable": false,
     "automaticCombatReady": false,
     "verification": {
@@ -81847,8 +81901,26 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "warnings": [
         "Damage rows transcribed from source vector grids; sub-point rectangle rounding; refit mount tracks repositioned.",
         "Schematic is a review redraw, not original PDF artwork; verify in browser.",
-        "No correct textured model supplied. Remains disabled.",
-        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling."
+        "Historical refit family deployment aggregation and hull gameplay acceptance must be checked before enabling.",
+        "Exact Kendari/Ventrus model asset reused from main 2c24771; game scale/facing and full browser acceptance pending."
+      ],
+      "modelDeferred": false,
+      "modelAssetVerified": true
+    },
+    "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 18,
+      "previewSize": 28,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewRotation": [
+        0,
+        0,
+        0
       ]
     }
   },
