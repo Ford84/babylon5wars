@@ -115,6 +115,7 @@ export function interceptionDetails(intercept){
   if(c.advancedTargeting)steps.push('ADT −1');
   if(Number.isFinite(c.base))steps.push('Effective Rating '+signed(c.base));
   if(c.flightReduction)steps.push('Flight Penalty +'+c.flightReduction);
+  if(c.suppressedByNonStacking)steps.push('No Additional Sentinel Effect');
   if(c.stackingPenalty)steps.push('Stacking +'+c.stackingPenalty);
   if(Number.isFinite(c.modifier))steps.push('Applied '+signed(c.modifier));
   return {id:c.gunId??c.groupId??'Defensive Fire',description:steps.join(' · ')};

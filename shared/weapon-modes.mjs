@@ -7,7 +7,8 @@ export const WEAPON_MODES=Object.freeze({
  linked:mode('linked','Linked','partial',{hitModifier:0,resolution:'linked'}),
  sustained:mode('sustained','Sustained','implemented',{hitModifier:0,resolution:'sustained'}),
  flash:mode('flash','Flash','unsupported'),
- pulse:mode('pulse','Pulse','implemented',{hitModifier:0,resolution:'pulse'})
+ pulse:mode('pulse','Pulse','implemented',{hitModifier:0,resolution:'pulse'}),
+ defensive:mode('defensive','Defensive','implemented',{resolution:'defensive',offensive:false})
 });
 export function weaponMode(value){
  const key=typeof value==='string'?value.trim().toLowerCase():'';

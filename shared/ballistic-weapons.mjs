@@ -1,3 +1,4 @@
+import {markNonStackingInterceptors} from './interception-policy.mjs';
 import {crewDamageDice} from './crew-rules.mjs';
 // B5W 2E Compendium pp. 101, 106–107 (PDF pages 102, 107–108).
 // Pure ballistic primitives. The authoritative battle controller must supply
@@ -69,9 +70,10 @@ export function ballisticInterception(contributions){
  const seen=new Set();
  const items=contributions.map(c=>{
   require(c&&typeof c.gunId==='string'&&!seen.has(c.gunId)&&Number.isSafeInteger(c.base)&&c.base<0,'Invalid or repeated interception');
-  seen.add(c.gunId);return {...c,modifier:c.base};
+  seen.add(c.gunId);return {...c};
  });
- return {total:items.reduce((n,c)=>n+c.modifier,0),contributions:items};
+ const applied=markNonStackingInterceptors(items).map(c=>({...c,modifier:c.suppressedByNonStacking?0:c.base}));
+ return {total:applied.reduce((n,c)=>n+c.modifier,0),contributions:applied};
 }
 export function saturationHits({count,targetNumber,roll,step=4}){
  require(int(count,1)&&Number.isSafeInteger(targetNumber)&&int(roll,1,20)&&int(step,1),'Invalid saturation resolution');

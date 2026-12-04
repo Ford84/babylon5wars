@@ -1,4 +1,4 @@
-// Source-reviewed weapon definition. Staged only: special mechanics must be implemented before promotion.
+// Source-reviewed definition; mechanics registered, hull acceptance separate.
 export default {
   "id": "sentinel-point-defence",
   "name": "Sentinel Point Defence",
@@ -38,16 +38,13 @@ export default {
     "protectFriendlyUnits": true,
     "requireDefenderBetweenAttackerAndTarget": true,
     "requireArcAndReadiness": true,
-    "combineWithOtherSentinels": false
+    "combineWithOtherSentinels": false,
+    "nonStackingInterceptionGroup": "sentinel"
   },
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "defensive-only declarations",
-      "friendly interception geometry",
-      "non-stacking Sentinel interception"
-    ]
+    "mechanicsImplemented": true
   }
 };
 export const behaviours=[];

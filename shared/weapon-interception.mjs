@@ -3,7 +3,8 @@ import {canProtectShot} from './pulse-target-interface.mjs';
 import {weaponRecord} from './weapon-catalog.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {hullProfile} from './vorchar.mjs';
-import {guardianCanProtect,isGuardianArray} from './guardian-array.mjs';
+import {guardianCanProtect,canProtectFriendly} from './guardian-array.mjs';
+import {nonStackingInterceptionGroup,conventionalInterception} from './interception-policy.mjs';
 import {PRIMUS} from './primus.mjs';
 import {MOGRATTI} from './mogratti.mjs';
 import {MOGRATH} from './mograth.mjs';
@@ -29,11 +30,11 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
  const byId=new Map(ships.map(s=>[s.id,s]));
  for(const d of defences)for(const a of d.defence?.assignments||[]){
   const key=attackId(a),reserve=reserves.get(key),attack=attacks.get(a.attackId),hull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),mount=hull?.weaponMounts.find(m=>m.id===a.mountId)||mounts.get(a.mountId);
-  if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||!isGuardianArray(weaponRecord(mount.weaponId)))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
+  if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||!canProtectFriendly(weaponRecord(mount.weaponId)))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
   const sourceHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId);
   const attackMount=sourceHull?.weaponMounts.find(m=>m.id===attack.mountId)||mounts.get(attack.mountId);
   if(!attack.fighter&&attackMount&&!weaponTypeForRecord(weaponRecord(attackMount.weaponId)).interceptable)throw new RangeError('Laser weapons cannot be intercepted');
-  if(attack.targetIds!==undefined&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
+  if(!attack.fighter&&(attack.targetIds!==undefined||nonStackingInterceptionGroup(weaponRecord(mount.weaponId)))&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
   if(attack.fighter){
    const defender=byId.get(a.shipId);
    if(!defender||defender.owner_id!==d.playerId||attack.interceptable!==true||!guardianCanProtect({defender,source:attack.source,target:attack.target,mount,direction:attack.direction}))throw new RangeError('Invalid fighter interception geometry or weapon');
@@ -43,15 +44,13 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
   const base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
-  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  const nonStackingGroup=nonStackingInterceptionGroup(weapon);
+  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};
  for(const [id,group] of byAttack){
-  group.sort((a,b)=>a.gunId.localeCompare(b.gunId));
-  let total=0;
-  const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i+(g.flightReduction??0));total+=modifier;return {...g,stackingPenalty:i,modifier}});
-  out[id]={total,contributions};
+  out[id]=conventionalInterception(group);
  }
  for(const [id,m] of Object.entries(fighterModifiers)){if(!attacks.has(id)||!Number.isInteger(m.total)||m.total>0)throw new RangeError('Invalid fighter interception modifier');const previous=out[id]??{total:0,contributions:[]};out[id]={total:previous.total+m.total,contributions:[...previous.contributions,...m.contributions]};}
  return out;

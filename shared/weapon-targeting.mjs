@@ -1,3 +1,4 @@
+import {defensiveOnly} from './interception-policy.mjs';
 import {canonicalHexLaneArc} from './hex-lane-arcs.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
@@ -96,6 +97,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');
  const weapon=shooterHull.weapons.find(w=>w.id===mount.weaponId);
+ if(defensiveOnly(weapon))throw new RangeError('Defensive-only weapon has no offensive targeting profile');
  const distance=hexDistance(shooter,target);
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});
  const incoming=facingDirections(shooter,target,{sameHexPrevious});

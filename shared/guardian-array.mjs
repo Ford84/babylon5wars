@@ -1,3 +1,4 @@
+import {defensiveOnly} from './interception-policy.mjs';
 import {hasWeaponBehaviour} from './weapon-behaviours.mjs';
 import {hullWeapon} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
@@ -8,6 +9,7 @@ export function guardianMounts(hull){
  return (hull?.weaponMounts??[]).filter(m=>isGuardianArray(hull.weapons?.find(w=>w.id===m.weaponId)));
 }
 export function guardianAllowsRole({weapon,trial,mountId,role,target}){
+ if(defensiveOnly(weapon))return role==='defensive';
  if(!isGuardianArray(weapon))return true;
  const mode=guardianModeForMount(trial,mountId).mode;
  if(role==='defensive')return mode==='defensive';
@@ -28,7 +30,11 @@ export function guardianPowerMode(trial,turn,requested,mountId='guardian'){
  if(turn===1||current.mode===desired)return {mode:desired};
  return {mode:'switching',pendingMode:desired,readyTurn:turn+1};
 }
+export const canProtectFriendly=weapon=>isGuardianArray(weapon)||weapon?.specialRules?.protectFriendlyUnits===true;
 export function guardianCanProtect({defender,source,target,mount,direction=null}){
+ return defensiveProtectionGeometry({defender,source,target,mount,direction,weapon:defender&&mount?hullWeapon(defender.public_state?.libraryId,mount.id):null});
+}
+export function defensiveProtectionGeometry({defender,source,target,mount,direction=null,weapon}){
  if(!defender||!source||!target||!mount?.arc||defender.owner_id!==target.owner_id)return false;
  let reconstructed=false;
  // If all three share a hex, reconstruct the latest entry from the recorded
@@ -47,8 +53,7 @@ export function guardianCanProtect({defender,source,target,mount,direction=null}
 
  if(!checkMountArc({shooter:defender,target:source,arc:mount.arc,sameHexPrevious:defender.sameHexPrevious?.[source.id]??null}).allowed)return false;
  if(defender.id===target.id)return true;
- const weapon=hullWeapon(defender.public_state?.libraryId,mount.id);
- if(!isGuardianArray(weapon))return false;
+ if(!canProtectFriendly(weapon))return false;
  const shot=facingDirections(source,target),guard=facingDirections(defender,target);
  const aspects=x=>x.requiresChoice?x.choices||[]:[x.direction];
  if(!aspects(guard).some(x=>(direction?[direction]:aspects(shot)).includes(x)))return false;

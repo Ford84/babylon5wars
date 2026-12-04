@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_MODES,weaponMode,executableShipMode,shipModeOrNull} from '../shared/weapon-modes.mjs';
 import {WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
-test('seven general modes are registered and immutable',()=>{
- assert.equal(Object.keys(WEAPON_MODES).length,7);
+test('seven damage modes and one defensive-only mode are registered and immutable',()=>{
+ assert.equal(Object.keys(WEAPON_MODES).length,8);
  assert.ok(Object.values(WEAPON_MODES).every(Object.isFrozen));
 });
 test('raking variants retain their volley sizes',()=>{

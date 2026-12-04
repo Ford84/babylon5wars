@@ -1,3 +1,4 @@
+import {nonStackingInterceptionGroup} from './interception-policy.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
@@ -62,7 +63,8 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
   const r=reserves(s,playerId).find(x=>gunKey(x)===gunKey(a)),e=entries.find(x=>x.salvo.id===a.attackId);
   if(!r||!e||used.has(gunKey(r)))fail('Ballistic interception needs a unique reserved gun');
   const base=rating(e,r,units,s.turn);if(base===null)fail('Gun cannot intercept this launch hex');
-  used.add(gunKey(r));out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,attackId:e.salvo.id,gunId:gunKey(r),base});
+  const defender=units.find(u=>u.id===r.shipId),hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===r.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId),nonStackingGroup=nonStackingInterceptionGroup(weapon);
+  used.add(gunKey(r));out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,attackId:e.salvo.id,gunId:gunKey(r),base,...(nonStackingGroup?{nonStackingGroup}:{})});
  }
  return {assignments:out,directions:{...directions},shieldChoices:{...shieldChoices}};
 }

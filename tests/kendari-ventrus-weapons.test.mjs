@@ -15,9 +15,9 @@ for(const [id,power,turns,count,bonus,penalty,step,fc,intercept,mode] of fixture
  assert.equal(weaponTypeForRecord(w).interceptable,mode!=='Raking');if(mode==='Raking')assert.equal(w.behaviour.rakingVolleySize,10);
  assert.equal(shipWeapon(id,2).mounts,2);assert.equal(w.verification.sourceReviewed,true);assert.equal(w.verification.readyForCombat,false);
 });
-test('Medium Plasma Cannon registered; Sentinel remains gated',()=>{
+test('Medium Plasma Cannon and Sentinel registered',()=>{
  const s=STAGED_WEAPON_CATALOG['sentinel-point-defence'],p=weaponRecord('medium-plasma-cannon');
  assert.equal(s.intercept,-3);assert.equal(s.powerRequired,1);assert.equal(s.specialRules.offensiveFire,false);assert.equal(s.specialRules.combineWithOtherSentinels,false);assert.equal(s.specialRules.protectFriendlyUnits,true);assert.equal(s.damage,null);
- assert.equal(Object.hasOwn(WEAPON_CATALOG,s.id),false);assert.throws(()=>shipWeapon(s.id,1),/Unknown weapon/);
+ assert.equal(Object.hasOwn(WEAPON_CATALOG,s.id),true);assert.equal(shipWeapon(s.id,1).mounts,1);assert.equal(weaponRecord(s.id).verification.mechanicsImplemented,true);assert.throws(()=>shipDamageDice(s,{mode:'Defensive'},()=>5),/Missing conventional damage/);
  assert.equal(p.powerRequired,3);assert.equal(p.armingTurns,3);assert.deepEqual(p.fireControl,[3,1,-5]);assert.deepEqual(p.firingOptions[0].damageDice,{count:3,sides:10,bonus:4,perHex:-1,rangeHexesPerStep:2,rangeRounding:'ceil'});assert.equal(p.verification.mechanicsImplemented,true);assert.equal(shipWeapon(p.id,1).mounts,1);
 });

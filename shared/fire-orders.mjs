@@ -1,3 +1,4 @@
+import {defensiveOnly} from './interception-policy.mjs';
 import {podCollateralHost,conventionalCollateralSupported} from './pod-collateral.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './independent-guns.mjs';
@@ -32,6 +33,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(used.has(key))throw new RangeError('Gun may be declared only once');
   used.add(key);
   const mode=shot.mode??weapon.modes[0];
+  if(defensiveOnly(weapon)&&(shot.role!=='defensive'||mode!=='Defensive'))throw new RangeError(weapon.name+' is defensive only');
   if(shot.targetIds!==undefined&&(shot.role!=='offensive'||mode!=='Pulse'))throw new RangeError('Only offensive Pulse weapons can select a target stack');
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
@@ -93,7 +95,7 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   const attackingHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId),attackingMount=attackingHull?.weaponMounts.find(m=>m.id===attack.mountId);if(attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class==='Laser')throw new RangeError('Laser weapons cannot be intercepted');
   const mount=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===a.mountId),weapon=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weapons.find(w=>w.id===mount?.weaponId);
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
-  if(!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions}))throw new RangeError('Incoming attacker outside defensive firing arc or Guardian protection geometry');
+  if(!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions}))throw new RangeError('Incoming attacker outside defensive firing arc or friendly protection geometry');
   used.add(key);out.push({...a});
  }
  return {assignments:out};
