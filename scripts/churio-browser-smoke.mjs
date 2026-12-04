@@ -61,5 +61,56 @@ try{
   for(const width of [1280,390]){await page.setViewportSize({width,height:844});const b=await sheet.boundingBox(),d=await dialog.boundingBox();assert.ok(b.width>0&&b.height>0&&b.x>=d.x-2&&b.x+b.width<=d.x+d.width+2,'SCS clipped');await page.screenshot({path:'browser-screens/churio-'+initiative+'-'+width+'.png'});}
   await dialog.getByRole('button',{name:'Close',exact:true}).click();await page.setViewportSize({width:1280,height:900});
  }
+ // Both renderers must remain landscape even in a narrow, side-by-side window.
+ for(const width of [1280,760]){
+  await page.setViewportSize({width,height:900});
+  for(const mode of ['2d','3d']){
+   await page.getByLabel('View',{exact:true}).selectOption(mode);
+   const viewport=page.locator(mode==='2d'?'.mapviewport':'.map3d-viewport');
+   await viewport.waitFor({state:'visible'});const b=await viewport.boundingBox();
+   assert.ok(b.width/b.height>1.65,'Battlefield is not landscape: '+mode+' '+width);
+  }
+ }
+ await page.getByLabel('View',{exact:true}).selectOption('2d');
+ await page.locator('.ship-status-grid button').filter({hasText:'Varla Prido'}).first().click();
+ // Popup blockers must leave the normal SCS available.
+ await page.evaluate(()=>{window.__originalOpen=window.open;window.open=()=>null;});
+ await page.getByRole('button',{name:'Open In New Window'}).click();
+ await page.getByRole('alert').filter({hasText:'Allow pop-ups'}).waitFor();
+ await page.evaluate(()=>{window.open=window.__originalOpen;delete window.__originalOpen;});
+ const opened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();
+ const popup=await opened;popup.on('pageerror',e=>errors.push(e.message));
+ await popup.setViewportSize({width:660,height:900});
+ const detached=popup.locator('.scs-window-root .live-scs'),art=detached.locator('svg.live-scs-page');
+ await art.locator('g.scs-font-artwork #churio-refit').waitFor({state:'attached'});
+ await popup.getByRole('status').filter({hasText:'Keep Battle Window Open'}).waitFor();
+ await page.locator('.scs-diagram-overlay').waitFor({state:'detached'});
+ assert.match(await detached.locator('h2').innerText(),/Varla Prido/);
+ const beforeMarks=await art.locator('rect[fill="#df1538"]').count();
+ const pinned=active.ships.find(x=>x.label.includes('Varla Prido')).id;
+ // Exercise a changed authorised API response in this isolated browser test;
+ // no actual production battle state is modified.
+ const routePattern='**/api/games/'+id;
+ const change=async route=>{
+  if(route.request().method()!=='GET')return route.continue();
+  const response=await route.fetch();const data=await response.json();
+  const ship=data.ships.find(x=>x.id===pinned);
+  ship.public_state.damage.tracks.sensors.marked=1;
+  await route.fulfill({response,json:data});
+ };
+ await page.route(routePattern,change);
+ await art.locator('rect[fill="#df1538"]').first().waitFor({state:'visible'});
+ assert.equal(await art.locator('rect[fill="#df1538"]').count(),beforeMarks+1);
+ await page.locator('.ship-status-grid button').filter({hasText:'Mograth (Confederation Refit)'}).first().click();
+ assert.match(await detached.locator('h2').innerText(),/Varla Prido/,'Popup must stay pinned');
+ await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await page.unroute(routePattern,change);
+ await page.screenshot({path:'browser-screens/landscape-battle.png'});
+ await popup.screenshot({path:'browser-screens/detached-live-scs.png'});
+ await Promise.all([popup.waitForEvent('close'),popup.getByRole('button',{name:'Close',exact:true}).click()]);
+ await page.locator('.ship-status-grid button').filter({hasText:'Varla Prido'}).first().click();
+ const reopened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();const again=await reopened;
+ await again.locator('.scs-window-root').waitFor();
+ await Promise.all([again.waitForEvent('close'),page.getByRole('button',{name:'Battle Lobby',exact:true}).click()]);
  assert.deepEqual(errors,[]);console.log('PASS House Churio preset, saved fleet, actual battle, live editable refit sheets, enhanced statistics, mobile/desktop fit and Vorchar label');
 }catch(e){await page.screenshot({path:'browser-screens/churio-failure.png'}).catch(()=>{});throw e;}finally{await browser.close();}
