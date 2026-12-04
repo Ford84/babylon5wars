@@ -9,14 +9,18 @@ with sync_playwright() as p:
     chrome=shutil.which('chromium') or shutil.which('google-chrome')
     browser=p.chromium.launch(executable_path=chrome or None,headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1500,'height':1100})
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR:',str(e),flush=True)))
     for id in ids:
         def go(mode):
             page.goto('http://127.0.0.1:5173/tests/browser/kendari-acceptance.html?'+urlencode(dict(id=id,mode=mode)),wait_until='networkidle')
+        print('Testing',id,flush=True)
         go('scs')
-        page.locator('svg.live-scs-page .scs-font-artwork text').first.wait_for(timeout=45000)
+        page.locator('svg.live-scs-page .scs-font-artwork text').first.wait_for(state='attached',timeout=15000)
+        page.locator('svg.live-scs-page').wait_for(state='visible',timeout=15000)
+        assert page.locator('svg.live-scs-page .scs-font-artwork > use').count()>0,id
         assert page.locator('svg.live-scs-page path[stroke="#ab0724"]').count()==2,id
         page.screenshot(path=str(out/(id+'-scs.png')))
+        print('SCS loaded',id,flush=True)
         go('preview')
         page.get_by_role('button',name='Preview ',exact=False).click()
         page.wait_for_function("document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate')",timeout=45000)
@@ -25,10 +29,12 @@ with sync_playwright() as p:
         assert model['meshes']>0 and model['materials']>=5 and all(math.isfinite(x) and x>0 for x in model['size']),model
         assert abs(model['scaled']-18)<1e-6 and model['previewSize']==28 and all(abs(y)<1e-9 for y in model['yaws']),model
         page.locator('.model-showcase-canvas').screenshot(path=str(out/(id+'-model.png')))
+        print('Preview loaded',id,model,flush=True)
         go('map')
         page.get_by_text('Ship Models Loaded',exact=True).wait_for(timeout=45000)
         assert page.locator('.map3d-viewport canvas').count()==1
         page.locator('.map3d-viewport').screenshot(path=str(out/(id+'-map.png')))
+        print('Tactical map loaded',id,flush=True)
         reports.append(dict(id=id,inlineScs=True,damageCrosses=2,model=model,mapLoaded=True))
     assert not errors,errors
     browser.close()
