@@ -1,8 +1,9 @@
+import {commitFighterBallistics} from './fighter-ballistic.mjs';
 import {podActors,commitPodAttach,commitPodMovement,attachedPod} from './breaching-pod-battle.mjs';
 import {commitGrapple,commitGrappleTransfer,grappleActors,sourceGrapple} from './grappling-claw-battle.mjs';
 import {commitCrash,commitMarine,crashActors,marineActors} from './boarding-battle.mjs';
 import {enhancementInitiative} from './ship-enhancement-rules.mjs';
-import {launchPhaseRequired,ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,launchOptions} from './ballistic-battle.mjs';
+import {launchPhaseRequired,ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,unitLaunchOptions,ballisticLaunchUnits} from './ballistic-battle.mjs';
 import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
 import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
 import {validateCombatFlyerOrders} from './flyer-fire.mjs';
@@ -43,9 +44,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.phase==='boarding_approach'){if(command.type==='pod-attach')commitPodAttach(s,playerId,command,die);else if(command.type==='grapple-attach')commitGrapple(s,playerId,command,die);else commitCrash(s,playerId,command,die);if(!crashActors(s).length&&!grappleActors(s).length&&!podActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;}
  if(s.phase==='marine_attack'){commitMarine(s,playerId,command,die);if(!marineActors(s).length)endTurn(s,die);settleAutomaticActions(s,die);return s;}
  if(s.phase==='ballistic_launch'){
-  const units=attackShips(s),ship=s.ships.find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&launchOptions(x,units,s.turn).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
-  const result=commitShipBallistics(ship,units,s.turn,command.orders);ship.private_state.trial=result.trial;
+  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders);if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});next(s,'ew_commit');}

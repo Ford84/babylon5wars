@@ -1,3 +1,4 @@
+import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {ballisticGuidance} from './ballistic-craft-impact.mjs';
@@ -35,15 +36,15 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const guidance=ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
+ const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
- const condition=effectiveCondition(source.private_state.trial,turn);
- const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
+ const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
+ const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
- const breakdown={baseDefence,...(havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,offensiveEW:guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
+ const breakdown={baseDefence,...(havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,offensiveEW:light?guide:guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:!light&&guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }

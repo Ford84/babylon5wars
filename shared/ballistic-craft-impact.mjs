@@ -1,3 +1,4 @@
+import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
@@ -15,7 +16,7 @@ export function expandBallisticSalvo(s){
  return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true}));
 }
 export function ballisticGuidance(source,target,turn){
- const c=effectiveCondition(source.private_state.trial,turn);
+ const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
  return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
 }
 export function prepareBallisticCraftAttack({salvo,source,target,units,turn,initial,disruptions,aspect,direction,intercepts=[],fighterModifier=0},die){
@@ -23,11 +24,11 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const incoming=aspect.requiresChoice?direction:aspect.direction;
  if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
- const guidance=ballisticGuidance(source,target,turn),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
+ const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
  const c=effectiveCondition(source.private_state.trial,turn);
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
- const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn)});
- const targetNumber=defence+(guidance?BALLISTIC_TORPEDO.fireControl[2]+ew.ownOffensive+ew.offensive+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
+ const targetNumber=defence+(light?guide:guidance?BALLISTIC_TORPEDO.fireControl[2]+ew.ownOffensive+ew.offensive+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
  return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }

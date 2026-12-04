@@ -1,3 +1,4 @@
+import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
 import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
@@ -21,7 +22,7 @@ const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,..
 const active=(s,t)=>s&&!s.withdrawn&&(isBallisticCraft(s)?s.status==='deployed'&&(s.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0):!effectiveCondition(trial(s),t).shipDestroyed);
 export function incomingBallisticShips(s,units,playerId){
  return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
-  const source=units.find(u=>u.id===salvo.sourceId),target=units.find(u=>u.id===salvo.targetId);
+  const current=units.find(u=>u.id===salvo.sourceId),source=lightTorpedoSalvo(salvo)?{...(current??salvo.sourceSnapshot),ballisticOtherFire:Object.values(s.fighterOrders??{}).flat().some(o=>o.attackerId===salvo.sourceId)}:current,target=units.find(u=>u.id===salvo.targetId);
   if(!source||!target||(!target.private_state?.trial&&!isBallisticCraft(target))||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
   const impact=ballisticImpact(salvo,target,{...BALLISTIC_TORPEDO,maximumTravelRange:salvo.maximumTravelRange??25});
   if(!impact.eligible)return [];

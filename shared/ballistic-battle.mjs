@@ -1,3 +1,4 @@
+import {fighterBallisticOptions} from './fighter-ballistic.mjs';
 import {podCollateralHost} from './pod-collateral.mjs';
 import {crewQuality} from './crew-rules.mjs';
 import {isBallisticCraft} from './ballistic-craft-impact.mjs';
@@ -74,15 +75,17 @@ export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(tr
  }
  return {trial:{...trial(ship),ballisticLaunchers:launchers},salvos};
 }
+export const ballisticLaunchUnits=s=>[...s.ships,...(s.fighterFlights??[]).filter(f=>f.status==='deployed')];
+export const unitLaunchOptions=(unit,units,turn)=>unit.kind==='fighter-flight'?fighterBallisticOptions(units.find(x=>x.id===unit.id)??unit,units,turn):launchOptions(unit,units,turn);
 export function ballisticLaunchActors(s,units){
- return [...new Set(s.ships.filter(ship=>!s.unitPhaseLocks?.[ship.id]&&launchOptions(ship,units,s.turn).length).map(ship=>ship.owner_id))];
+ return [...new Set(ballisticLaunchUnits(s).filter(ship=>!s.unitPhaseLocks?.[ship.id]&&unitLaunchOptions(ship,units,s.turn).length).map(ship=>ship.owner_id))];
 }
-export function launchPhaseRequired(s,units){return s.ships.some(ship=>launchOptions(ship,units,s.turn).length);}
+export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn).length);}
 export function revealBallisticLaunches(s){
  s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
  s.ballisticOrders=[];return s.ballisticSalvos;
 }
 export function ballisticBattleView(s,playerId,units){
- return {ballisticOptions:s.phase==='ballistic_launch'?s.ships.filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>launchOptions(x,units,s.turn).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
+ return {ballisticOptions:s.phase==='ballistic_launch'?ballisticLaunchUnits(s).filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>unitLaunchOptions(x,units,s.turn).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
  ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});return host?{...x,collateralHostId:host.id,collateralHostLabel:host.label}:x;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
 }
