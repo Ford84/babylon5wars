@@ -1,10 +1,10 @@
 import {listBuiltinShips} from './ship-catalog.mjs';
-import {MAP_PRESETS} from './battle-setup.mjs';
+import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {defaultFleetPosition,combatFlyerCapacity,validateFleet} from './fleet-setup.mjs';
 
 export const testShips=()=>listBuiltinShips().filter(x=>x.selectable&&x.automaticCombatReady);
-export function testCentre(preset){const m=MAP_PRESETS[preset];if(!m)throw new RangeError('Unknown map');return {q:Math.floor((m.columns-1)/2),r:Math.floor((m.rows-1)/2)};}
+export function testCentre(preset){const m=MAP_PRESETS[preset];if(!m)throw new RangeError('Unknown map');const c=boardCentre(m);return {q:Math.floor(c.q),r:Math.floor(c.r)};}
 // Axial coordinates projected onto a Euclidean hex lattice. One common
 // centre, evenly spaced ideal points, nearest available legal hex, and
 // the closest permitted 60-degree inward heading. Keep test range fixed
@@ -22,8 +22,8 @@ export function circularTestFleet(members,preset){
  // Put the White Star under human control by default; other hulls alternate.
  const order=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari'));
  const c=xy(centre),radius=5,used=new Set();
- const candidates=[];for(let q=0;q<map.columns;q++)for(let r=0;r<map.rows;r++){
-  const p={q,r},v=xy(p);if(Math.abs(Math.hypot(v.x-c.x,v.y-c.y)-radius)<=1.1)candidates.push({...p,...v});
+ const candidates=[];for(const p of boardHexes(map)){
+  const v=xy(p);if(Math.abs(Math.hypot(v.x-c.x,v.y-c.y)-radius)<=1.1)candidates.push({...p,...v});
  }
  const entries=order.map((h,i)=>{
   const angle=-Math.PI/2+i*2*Math.PI/order.length,x=c.x+radius*Math.cos(angle),y=c.y+radius*Math.sin(angle);
