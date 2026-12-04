@@ -59,5 +59,6 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,
+ Object.freeze({id:'centauri-kendari-ventrus',label:'Kendari Fleet Scout / Ventrus Light Cruiser',faction:'Centauri Republic',url:'/models/ships/centauri-kendari-ventrus.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0]}),
  ...PREPARED_SHIP_MODELS.filter(m=>!hullProfile(m.id))
 ]);
