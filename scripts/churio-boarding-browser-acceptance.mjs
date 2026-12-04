@@ -124,6 +124,20 @@ try{
  assert.equal(a.private_state.trial.marineReserve,3);
  assert.equal(s.fighterFlights.filter(f=>f.carrierId===carrierId).reduce((n,f)=>n+f.fighters.length,0),13);
  const observed=new Set(),uiDice=new Set();
+ async function verifyPodModels(page,launched){
+  const current=await detail(page);await fresh(page,current);
+  const view=page.locator('.sectionhead select');await view.selectOption('3d');
+  const canvas=page.locator('.map3d-viewport canvas');
+  await page.waitForFunction(ids=>{const canvas=document.querySelector('.map3d-viewport canvas');const entries=JSON.parse(canvas?.dataset.renderedPods||'[]');return ids.every(id=>entries.some(e=>e.id===id));},launched.map(x=>x.id));
+  const entries=JSON.parse(await canvas.getAttribute('data-rendered-pods')).filter(e=>launched.some(p=>p.id===e.id));
+  assert.equal(entries.length,2);assert.ok(entries.every(e=>Math.abs(e.extent-9)<.001),'Pod models must retain their full normalised footprint');
+  assert.ok(Math.hypot(entries[0].x-entries[1].x,entries[0].z-entries[1].z)>=16-1e-6,'Rendered pods overlap');
+  assert.equal(launched[0].q,launched[1].q);assert.equal(launched[0].r,launched[1].r);
+  await page.getByRole('button',{name:'Find '+launched[0].label,exact:true}).click();
+  await page.waitForFunction(ids=>{const canvas=document.querySelector('.map3d-viewport canvas');const entries=JSON.parse(canvas?.dataset.renderedPods||'[]');return ids.every(id=>entries.some(e=>e.id===id));},launched.map(x=>x.id));
+  await page.screenshot({path:'browser-screens/churio-two-pods-3d.png'});
+  await view.selectOption('2d');observed.add('3d-pods');
+ }
  let step=0;
  while((s=snapshot()).status==='active'&&step++<750){
   const actor=requiredActors(s)[0],page=clients.get(actor),d=await detail(page),phase=s.phase,turn=s.turn,view=battleView(s,actor);
@@ -150,6 +164,7 @@ try{
      for(const x of launch){assert.equal(after.shuttles.find(y=>y.id===x.id).status,'deployed');observed.add(turn===1?'launch':'relaunch');}
      for(const x of recover){assert.equal(after.shuttles.find(y=>y.id===x.id).status,'aboard');observed.add('recovery-'+x.id);}
      for(const x of reload){assert.equal(after.shuttles.find(y=>y.id===x.id).marineLoaded,true);observed.add('reload');}
+     if(turn===1&&launch.length===2)await verifyPodModels(page,after.shuttles.filter(x=>launch.some(p=>p.id===x.id)));
      continue;
     }
    }
@@ -202,7 +217,7 @@ try{
   }catch(e){throw new Error('Turn '+turn+' '+phase+' actor '+actor+' action '+JSON.stringify(action),{cause:e});}
  }
  s=snapshot();assert.equal(s.status,'finished');assert.equal(s.winner,owner);
- for(const item of ['launch','approach-movement','attach-'+survivor,'attach-'+casualty,'delivery','sabotage','damage-scs','retreat','recovery-'+survivor,'recovery-'+casualty,'reload','relaunch'])assert.ok(observed.has(item),'Missing '+item);
+ for(const item of ['launch','3d-pods','approach-movement','attach-'+survivor,'attach-'+casualty,'delivery','sabotage','damage-scs','retreat','recovery-'+survivor,'recovery-'+casualty,'reload','relaunch'])assert.ok(observed.has(item),'Missing '+item);
  for(const label of ['Breaching Pod Marine Entry','Marine sabotage','Marine Sabotage Damage'])assert.ok(uiDice.has(label),'Missing browser dice '+label);
  assert.equal(s.ships.find(x=>x.id===carrierId).private_state.trial.marineReserve,2);
  assert.equal(s.boardingParties.find(x=>x.podId===survivor).status,'recovered');
