@@ -77,7 +77,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
  if(marked&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,destroyed:previous+marked===s.boxes});
+ trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:plasmaStream&&damage>=5&&currentArmour>0?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
 export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0}){
