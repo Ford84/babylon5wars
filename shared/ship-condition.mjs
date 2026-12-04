@@ -5,6 +5,7 @@ import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhance
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
 import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
+import {recordRepairableCritical} from './critical-repair.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
 import {thrusterCriticalEffects} from './thruster-criticals.mjs';
@@ -112,6 +113,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    if(m>=13&&m<=18||m>=25){e.hangarSlow++;entry.effects.push('Docking Links Damaged');}
    if(m>=19){e.hangarCollapse++;entry.effects.push('Partial Bay Collapse');if(e.hangarCollapse>=3)c.damage.tracks[id].marked=sys.boxes;}
   }
+ recordRepairableCritical(trial,n,hullProfile(trial.libraryId),sys,turn,entry);
  return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
 }
 export function finishCriticalUpkeep(trial,turn){

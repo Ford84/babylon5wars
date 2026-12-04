@@ -41,18 +41,33 @@ function eligible(hull,condition,s,repair){
  if(s.kind==='structure'&&marked(d,s)===s.boxes)return 0;
  return Math.min(marked(d,s),condition.selfRepair?.eligible?.[s.id]??0);
 }
+function eligibleCritical(condition,systems,hit,turn){
+ const target=systems.get(hit.systemId);
+ return target&&!unavailable.has(target.kind)&&!(condition.damage.destroyedSections??[]).includes(target.section)&&!(condition.damage.sectionsLost??[]).includes(target.section)&&hit.turn<turn&&hit.completedTurn===undefined&&integer(hit.cost)&&integer(hit.paid)&&hit.paid<hit.cost;
+}
 export function selfRepairOptions(hull,condition,turn){
  if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)return [];
- return repairSystems(hull).map(r=>({...selfRepairBudget(hull,condition,r.id),targets:hull.scs.systems.map(s=>({systemId:s.id,boxes:eligible(hull,condition,s,r)})).filter(t=>t.boxes>0)}));
+ return repairSystems(hull).map(r=>({...selfRepairBudget(hull,condition,r.id),targets:hull.scs.systems.map(s=>({systemId:s.id,boxes:eligible(hull,condition,s,r)})).filter(t=>t.boxes>0),criticals:(condition.repairCriticals??[]).filter(h=>eligibleCritical(condition,byId(hull),h,turn)).map(({id,systemId,label,cost,paid,turn:hitTurn})=>({id,systemId,label,cost,paid,remaining:cost-paid,turn:hitTurn}))}));
 }
 // One atomic allocation per ship per turn, including an explicit empty choice.
 // Never accept caller-supplied damage snapshots, capacities or expenditure.
 export function applySelfRepair(hull,condition,turn,allocations){
  if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)fail('Repair phase unavailable');
  if(!Array.isArray(allocations))fail('Repair allocations must be an array');
- const n=structuredClone(condition),ledger=n.selfRepair,systems=byId(hull),usage={},targetUsage={},restoring=new Set(ledger.restoring);
+ const n=structuredClone(condition),ledger=n.selfRepair,systems=byId(hull),usage={},targetUsage={},criticalUsage={},hits=new Map((n.repairCriticals??[]).map(h=>[h.id,h])),restoring=new Set(ledger.restoring);
  for(const a of allocations){
-  if(!a||!integer(a.boxes)||!a.boxes)fail('Invalid repair quantity');
+  if(!a)fail('Invalid repair allocation');
+  if(a.criticalId!==undefined){
+   if(a.boxes!==undefined||a.systemId!==undefined||!integer(a.points)||!a.points)fail('Invalid critical repair allocation');
+   const repair=systems.get(a.repairSystemId),hit=hits.get(a.criticalId);
+   if(repair?.kind!=='self-repair'||!hit||!eligibleCritical(condition,systems,hit,turn))fail('Ineligible critical repair');
+   const budget=selfRepairBudget(hull,condition,repair.id);
+   usage[repair.id]=(usage[repair.id]??0)+a.points;
+   criticalUsage[hit.id]=(criticalUsage[hit.id]??0)+a.points;
+   if(usage[repair.id]>budget.available||criticalUsage[hit.id]>hit.cost-hit.paid)fail('Critical repair budget exceeded');
+   continue;
+  }
+  if(a.points!==undefined||!integer(a.boxes)||!a.boxes)fail('Invalid repair quantity');
   const repair=systems.get(a.repairSystemId),target=systems.get(a.systemId);
   if(repair?.kind!=='self-repair'||!target)fail('Unknown repair system or target');
   const budget=selfRepairBudget(hull,condition,repair.id);
@@ -67,6 +82,7 @@ export function applySelfRepair(hull,condition,turn,allocations){
   track.marked-=count;ledger.eligible[id]-=count;
   if(track.marked===0)restoring.delete(id);
  }
+ for(const [id,count] of Object.entries(criticalUsage)){const hit=hits.get(id);hit.paid+=count;if(hit.paid===hit.cost)hit.completedTurn=turn;}
  for(const [id,count] of Object.entries(usage))ledger.spent[id]=(ledger.spent[id]??0)+count;
  ledger.restoring=[...restoring];ledger.committed=true;
  return n;

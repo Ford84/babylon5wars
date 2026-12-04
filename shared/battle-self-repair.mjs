@@ -1,3 +1,4 @@
+import {restoreCompletedCriticals} from './critical-repair.mjs';
 // Ordinary self-repair in Appendix A's Adjust Ship Systems segment.
 // The actual hull and damage state always come from the server.
 import {hullProfile} from './hull-registry.mjs';
@@ -18,7 +19,7 @@ function eligibleShips(s,deps){
   const t=trial(ship),h=deps.profile(t.libraryId);
   if(!h)return [];
   // A legacy battle without a current snapshot cannot repair this turn.
-  const options=selfRepairOptions(h,t.condition,s.turn).filter(o=>o.available>0&&o.targets.length);
+  const options=selfRepairOptions(h,t.condition,s.turn).filter(o=>o.available>0&&(o.targets.length||o.criticals.length));
   return options.length?[{ship,options}]:[];
  });
 }
@@ -35,7 +36,7 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  const ship=entry.ship,t=trial(ship),h=deps.profile(t.libraryId);
  const condition=applySelfRepair(h,t.condition,s.turn,command.allocations);
  // No state or journal mutation until validation and projection succeed.
- const n=deps.project({...t,condition},s.turn);
+ const n=deps.project(restoreCompletedCriticals(t,{...structuredClone(t),condition}),s.turn);
  ship.private_state.trial=n;
- s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>({repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0});
+ s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0});
 }
