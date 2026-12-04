@@ -48,6 +48,8 @@ export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',form
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  if(h.modelUrl)return {id:h.id,label:h.name,faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
+ // Explicitly deferred disabled hulls must not masquerade as a textured Vorchan.
+ if(h.modelDeferred===true&&h.selectable===false&&h.automaticCombatReady===false)return {id:h.id,label:h.name+' (Model Pending)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
  if(h.mapToken)return {id:h.id,label:h.name+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
  return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:h.name,faction:h.faction};
 }

@@ -8,42 +8,14 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - name: Validate and stage supplied carrier records
-        id: carriers
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive=ship-imports/carrier-batch-audit/centauri_carrier_preparation.zip
-          if [ ! -f "$archive" ]; then exit 0; fi
-          echo 'e35c287ddd1ddb5b1879770c72564d71c20782b3dd26078355c4182907ec9d19  '"$archive" | sha256sum -c -
-          if [ -f ship-imports/amar/ship.json ]; then exit 0; fi
-          mkdir -p "$RUNNER_TEMP/carriers"
-          unzip -q "$archive" -d "$RUNNER_TEMP/carriers"
-          node scripts/register-centauri-carriers.mjs "$RUNNER_TEMP/carriers"
-          node scripts/register-centauri-carriers.mjs "$RUNNER_TEMP/carriers" --apply | tee "$RUNNER_TEMP/carrier-import-result.json"
-          echo "registered=true" >> "$GITHUB_OUTPUT"
-      - run: node --test tests/hangar-bays.test.mjs tests/fighter-hangar.test.mjs tests/vorchan-operations.test.mjs tests/larisi-assault-shuttle.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/boarding-rules.test.mjs
+      - run: node --test tests/hangar-bays.test.mjs tests/fighter-hangar.test.mjs tests/vorchan-operations.test.mjs tests/larisi-assault-shuttle.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/boarding-rules.test.mjs tests/carrier-registration.test.mjs tests/manoeuvre-thrusters.test.mjs tests/model-orientation.test.mjs tests/ship-catalog.test.mjs tests/worker-smoke.test.mjs
       - run: npm run audit:assets
       - run: npm run build
-      - name: Publish disabled carrier registration to the draft branch
-        if: steps.carriers.outputs.registered == 'true' && github.ref == 'refs/heads/independent-hangar-bays'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp "$RUNNER_TEMP/carrier-import-result.json" ship-imports/carrier-batch-audit/import-result.json
-          git add shared/imported-ships.mjs ship-imports/amar ship-imports/balvarin ship-imports/balvarix ship-imports/decurion ship-imports/carrier-batch-audit/import-result.json public/images/amar-*.svg public/images/balvarin-*.svg public/images/balvarix-*.svg public/images/decurion-*.svg
-          git diff --cached --stat
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Register four disabled Centauri carriers after focused acceptance'
-          git push origin HEAD:refs/heads/independent-hangar-bays
-      - name: Full simulator regression (including existing baseline failures)
+      - name: Full simulator regression
         run: npm test
