@@ -1,3 +1,4 @@
+import {adjustRepairDraft} from './repair-draft.mjs';
 import PlayerAccess from './PlayerAccess.jsx';
 import LobbyScreen from './LobbyScreen.jsx';
 import ShipSummaries from './ShipSummaries.jsx';
@@ -23,6 +24,12 @@ function App(){
  const [name,setName]=useState(''),[password,setPassword]=useState(''),[title,setTitle]=useState('New Battle'),[joinCode,setJoin]=useState(''),[invite,setInvite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
+ const [repairState,setRepairState]=useState({scope:'',drafts:{}});
+ const repairScope=gameId+':'+detail?.game.turn+':'+detail?.game.phase_id;
+ const repairDrafts=repairState.scope===repairScope?repairState.drafts:{};
+ const repairOptions=detail?.game.status==='active'&&detail.game.phase_id==='adjust'&&detail.needsAction?(detail.selfRepairOptions??[]).filter(o=>detail.ships.some(s=>s.id===o.shipId&&s.owner_id===user?.id)):[];
+ const adjustRepair=(id,key,delta)=>{const option=repairOptions.find(o=>o.shipId===id);if(!option||busy)return;setRepairState(old=>{const drafts=old.scope===repairScope?old.drafts:{};return {scope:repairScope,drafts:{...drafts,[id]:adjustRepairDraft(option,drafts[id]??{},key,delta)}};});};
+ const resetRepair=id=>setRepairState(old=>({scope:repairScope,drafts:{...(old.scope===repairScope?old.drafts:{}),[id]:{}}}));
  const scsWindow=useScsWindow(token+':'+gameId+':'+previewOnly),[lastBattleSync,setLastBattleSync]=useState(0);
  const {volley,latest,replay}=useWeaponPlayback(events,gameId,detail?.game.id===gameId,detail?.resolution?.stage==='attack_result'&&revealedAttack!==detail.game.turn+':'+detail.resolution.attack.id);
  const requestScope=useRef(''),loadNumber=useRef(0);requestScope.current=token+':'+gameId+':'+previewOnly;
@@ -48,9 +55,9 @@ function App(){
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
  const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
  const detachedShips=scsWindow.detached.flatMap(entry=>{const ship=ships.find(s=>s.id===entry.shipId);return ship?[{...entry,ship}]:[];});
- const scsProps=s=>({ship:s,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[]});
+ const scsProps=s=>({ship:s,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});
  const closeScs=()=>{setSCS(false);scsWindow.clearError();};
- const openGame=(id,preview=false)=>{scsWindow.closeAll();setLastBattleSync(0);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const openGame=(id,preview=false)=>{scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>
@@ -62,7 +69,7 @@ function App(){
     {mapMode==='3d'?<Map3D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} modelId={modelId} volley={volley}/>:<Map2D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} volley={volley}/>}
     <ShipSummaries {...{ships,shuttles,fighterFlights,detail,user,setSelected,setSCS}}/>{detachedShips.length>0&&<section className="panel scs-window-list" aria-label="Open SCS Windows"><div className="sectionhead"><h3>Open SCS Windows ({detachedShips.length})</h3><button className="secondary" onClick={scsWindow.closeAll}>Close All SCS Windows</button></div>{detachedShips.map(({ship})=><div key={ship.id} className="scs-window-list-row"><button className="secondary" onClick={()=>scsWindow.focus(ship.id)}>Focus {ship.label}</button><button className="secondary" aria-label={'Close SCS For '+ship.label} onClick={()=>scsWindow.close(ship.id)}>Close</button></div>)}</section>}
    </section><aside>
-    <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack}/>
+    <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack} repairDrafts={repairDrafts} adjustRepair={adjustRepair} resetRepair={resetRepair} onOpenRepairSheet={id=>{setSelected(id);if(!scsWindow.focus(id))setSCS(true);}}/>
     {!detail.resolution&&<ShotResults event={latest} replay={replay}/>}
     <BattleJournal key={gameId} loadOlder={before=>api('/games/'+gameId+'/events?before='+encodeURIComponent(before))} events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>

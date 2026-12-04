@@ -1,3 +1,4 @@
+import RepairActions from './RepairActions.jsx';
 import PodMovement from './PodMovement.jsx';
 import GrappleMovement from './GrappleMovement.jsx';
 import BoardingActions from './BoardingActions.jsx';
@@ -20,6 +21,7 @@ export default function BattleActions(props){
  if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose the eligible {p.choiceType==='system'?'system':'hull section'} for torpedo {p.hitIndex+1}.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{typeof value==='number'?'Fighter '+value:value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
  if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
+ if(detail.game.phase_id==='adjust')return <RepairActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
  if(detail.pods?.pending||detail.pods?.movement)return <PodMovement {...props}/>;
  if(detail.grappling?.pending||detail.grappling?.attachedMover)return <GrappleMovement {...props}/>;

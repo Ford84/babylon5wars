@@ -23,6 +23,7 @@ import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {unitInitiative} from './initiative-sequence.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {handlePower} from './battle-command-power.mjs';
+import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
 import {handleEw} from './battle-command-ew.mjs';
 import {handleOperations} from './battle-command-operations.mjs';
 import {handleMovement} from './battle-command-movement.mjs';
@@ -50,6 +51,11 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});next(s,'ew_commit');}
+  settleAutomaticActions(s,die);return s;
+ }
+ if(s.phase==='adjust'){
+  if(command.type!=='self-repair')fail('Commit self-repair orders or decline');
+  commitRepairOrders(s,playerId,command);if(!repairActors(s).length)completeTurn(s);
   settleAutomaticActions(s,die);return s;
  }
  if(s.phase==='link_unlink'){

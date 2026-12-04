@@ -14,7 +14,7 @@ const white=JSON.parse(readFileSync(new URL('../ship-imports/white-star/ship.jso
 const unit=(id,owner='p1',q=4,r=4,speed=2)=>({id,owner_id:owner,q,r,speed,facing:1,label:id,private_state:{trial:{...newVorchanTrialState(id,owner,q,r,1),libraryId:LIB.id,condition:newCondition(LIB.id),movement:{turn:2,state:newStagedMovement({q,r,facing:1,speed})}}}});
 const link={sourceId:'a',targetId:'b',beamId:'tractor',kind:'tow',attachedTurn:1,requiredPower:34,allocatedPower:34};
 test('link unlink follows hangar, absent tractors skip the entire decision',()=>{
- assert.equal(PLAY_PHASES.at(-1).id,'link_unlink');assert.equal(PLAY_PHASES.at(-2).id,'hangar');
+ assert.equal(PLAY_PHASES.at(-1).id,'adjust');assert.equal(PLAY_PHASES.at(-2).id,'link_unlink');assert.equal(PLAY_PHASES.at(-3).id,'hangar');
  const s={turn:2,ships:[unit('a'),unit('b','p2')],journal:[],phase:'hangar'};
  assert.equal(beginTractorPhase(s),false);assert.deepEqual(tractorActors(s),[]);
 });

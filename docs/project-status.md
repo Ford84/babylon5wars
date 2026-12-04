@@ -111,3 +111,11 @@ First PR #55 browser run failed at battle creation because migration 0006 constr
 
 ### Landscape compass labels
 After the -60° landscape rotation, stored facing IDs 0–5 appear as North West, North East, East, South East, South West, West. Correct the shared label mapping and clockwise dropdown order without renumbering movement vectors, world-space model yaw, jump entry sides, firing arcs or saved facing IDs. Deployment and 2D use a common landscape-facing angle helper; 3D headings remain map-fixed as the player orbits. Tests cover all six physical directions, reverse/pivot travel, 3D model heading and the actual deployment arrow for each named choice. CI/deployment pending.
+
+## Self-repair development branch — Stage 4
+Draft PR #56 (`self-repair-stage1`): owner-only repair panel, shared live/detached SCS allocation draft and preview, explicit commit/decline, battle-log detail. Stage 3 implementation passed 969 tests and build; subsequent integration test and stage 4 checks must be verified on their own commits. Command White Star remains unregistered; no production deployment. Next: source-backed Command White Star import/activation and audit of all restoration-lock consumers, then full scenario/browser validation and deployment.
+
+## Self-repair Stage 5 — real White Star variants
+PR #56 development branch: Command White Star (official Ships of the Fleet, 825 points, 287 boxes, six-box repair system, rate 3) and community Scout White Star (Reinforcements-1 v1.5, 775 points, 251 boxes, ELINT, 10% restriction). Both source records remain disabled, runtime catalogue enables development testing. Exact source vector and editable SCS assets committed, existing textured GLB shared. Variant-specific damage and Flyer track handling, rare deployment casing, self-repair critical chart and forward pulsar hit routing. No production release; final acceptance is separate. Source package also preserved in personal Library. Tests and browser checks must be verified on this commit.
+
+Stage 5 compatibility: the all-playable-hulls circular solo test now needs 26 ships. Shared maximum increased from 12 to 13 per player (26 total), preserving all-hull test rather than dropping variants. Server setup and UI use the same limit. Regression suite must verify this enlarged battle size.

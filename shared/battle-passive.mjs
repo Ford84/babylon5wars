@@ -1,3 +1,4 @@
+import {repairOptionsForOwner} from './battle-self-repair.mjs';
 import {attachedPod,podMovementOptions} from './breaching-pod-battle.mjs';
 import {sourceGrapple} from './grappling-claw-battle.mjs';
 import {marineOptions} from './boarding-battle.mjs';
@@ -45,6 +46,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='jump_formation')command={type:'jump',open:false};
   else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
   else if(s.phase==='link_unlink')command={type:'tractor-orders'};
+  else if(s.phase==='adjust')command={type:'self-repair',shipId:repairOptionsForOwner(s,id)[0].shipId,allocations:[]};
   else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
   else if(s.phase==='movement')command=tractorTargetLink(s,ship.id)?{type:'movement-done'}:trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
