@@ -1,3 +1,5 @@
+import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
+import {shieldForAttack} from './advanced-defences.mjs';
 import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
 import {isBallisticCraft,expandBallisticSalvo,prepareBallisticCraftAttack,advanceBallisticCraftAttack} from './ballistic-craft-impact.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
@@ -100,6 +102,7 @@ export function resolveBallisticShipTier(s,units,die){
    const prepare=isBallisticCraft(e.target)?prepareBallisticCraftAttack:prepareBallisticShipAttack;
    const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
    attacks.push(prepare({aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)},die));
+   const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber}))});

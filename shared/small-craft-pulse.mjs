@@ -1,3 +1,4 @@
+import {podCollateralHost} from './pod-collateral.mjs';
 import {checkMountArc,lineOfSight,facingDirections} from './weapon-targeting.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 // Pulse mode §5.6.6: attack the best defended selected small craft,
@@ -40,6 +41,7 @@ export function validatePulseTargetSelection({source,shot,weapon,mount,units,tur
  const first=targets[0];
  if(!Number.isInteger(first.q)||!Number.isInteger(first.r)||targets.some(x=>x.q!==first.q||x.r!==first.r||x.owner_id!==first.owner_id))fail('Pulse targets must share one hex and defending owner');
  for(const target of targets){
+  if(podCollateralHost(source,target,units))fail('Pulse stacks involving attached-pod collateral are not enabled');
   const arc=checkMountArc({shooter:source,target,arc:mount.arc,sameHexPrevious:source.sameHexPrevious?.[target.id]??null});
   if(!arc.allowed)fail(arc.reason??'Pulse target outside firing arc');
   if(!lineOfSight({shooter:source,target,blockingHexes}).clear)fail('Pulse target line of sight blocked');

@@ -28,7 +28,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   // but does not generate damage dice against an eliminated target. Check
   // both ship and flight exhaustion before reading the damage journal.
   if(!shot.pulseStack&&(states[target.id].shipDestroyed||target.kind==='fighter-flight'&&!fighterFlightStatus(states[target.id]).activeCount)){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
-  const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
+  const direction=shot.collateralAspect??facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   const choice=defenderChoices[shot.id]||{};
   const incoming=direction.requiresChoice?choice.incoming:direction.direction;
   if(!shot.pulseStack&&(!incoming||direction.requiresChoice&&!direction.choices?.includes(incoming))){

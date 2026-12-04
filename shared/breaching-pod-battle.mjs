@@ -31,7 +31,7 @@ export function commitPodAttach(s,ownerId,command,die){
  const p=pod(s,o.podId),b=find(s,o.targetId),roll=o.needsRoll?rollDice(die,10,1,{actorId:ownerId,unitId:p.id,targetId:b.id,label:'Breaching Pod Attachment'})[0]:null;
  const result=podAttachment({pod:{...p,thrust:p.stats.thrust},target:{...b,class:h(b).class},turn:s.turn,section:o.section,roll});
  p.attachAttemptTurn=s.turn;
- if(result.attached){p.podAttachment={targetId:b.id,targetOwnerId:b.owner_id,section:o.section,structureId:o.structureId,attachedTurn:s.turn,sectionAlreadyDestroyed:destroyed(b,o.structureId),relativeFacing:mod6(p.facing-b.facing)};syncPod(p,b);p.movement.remaining=0;for(const salvo of s.ballisticSalvos??[])if(!salvo.resolved&&salvo.targetId===p.id&&salvo.ownerId===b.owner_id)salvo.cancelled=true;}
+ if(result.attached){p.podAttachment={targetId:b.id,targetOwnerId:b.owner_id,section:o.section,side:o.side,structureId:o.structureId,attachedTurn:s.turn,sectionAlreadyDestroyed:destroyed(b,o.structureId),relativeFacing:mod6(p.facing-b.facing)};syncPod(p,b);p.movement.remaining=0;}
  log(s,'pod_attachment',{...o,roll,...result});
 }
 function syncPod(p,b){Object.assign(p,{q:b.q,r:b.r,speed:b.speed,facing:mod6(b.facing+p.podAttachment.relativeFacing),motionFacing:t(b).movement?.state?.motionFacing??b.facing});}
