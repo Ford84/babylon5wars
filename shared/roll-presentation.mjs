@@ -70,3 +70,15 @@ export function damageCalculation(result){
   if(t.destroyed)steps.push('Destroyed');
   return steps;
  }
+
+export function damagePreviewLines(profile){
+ if(!profile)return [];
+ if(profile.pulse)return ['Roll 1D'+profile.dieSides+' For Pulse Count',...(profile.damageLoss?['Critical Damage: −'+profile.damageLoss+' Per Pulse (Minimum 1)']:[]),...damageRuleNotes(profile)];
+ const f=profile.formula;if(!f)return [];
+ const lines=[`Roll ${f.count}D${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(profile.range*f.perHex)+' Range ('+profile.range+' Hexes)':''}`];
+ if(f.piercingLoss)lines.push('Piercing Against Small Hull: −'+f.piercingLoss+' Per Die');
+ if(f.damageLoss-f.piercingLoss>0)lines.push('Critical Damage: −'+(f.damageLoss-f.piercingLoss)+' Per Die');
+ if(f.damageLoss)lines.push('Minimum 1 Per Die Before Crew Bonus');
+ if(profile.crewBonus)lines.push('Crew Bonus: +'+profile.crewBonus+' Per Die (Maximum '+f.sides+')');
+ return [...lines,...damageRuleNotes(profile)];
+}
