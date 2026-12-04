@@ -54,3 +54,10 @@ Final local activation checks: 446/446 tests passed, zero failures/skips; asset 
 - Live API enables interactive dice for new and existing guided battles. Requests and results persist in the battle snapshot; the checkpoint remains server-private. Opposing commands, duplicate rolls and stale revisions cannot reroll or apply partial damage. Passive opponent rolls continue automatically.
 - Browser component check verified owner-only Roll, animated two-die damage result and Continue. Authenticated SQLite API test verifies reload persistence and wrong-owner / stale-revision rejection. Complete multiplayer browser combat remains user acceptance work.
 - Verification results and published commit are reported in the release conversation.
+
+## House Churio release verification, 4 December 2026
+
+- Production application 0.9.7 identified itself as build `f18fd2a`. The production health endpoint returned 22 phases. The matching handover source passed 841 local tests, and the built frontend asset names matched those served by the Worker.
+- Candidate 0.9.8 retains dropped-out aircraft that are awaiting recovery when their remaining flight lands and retains repairing aircraft in the hangar when flyable aircraft recombine. Deployment watches release metadata and build configuration and uses the locked installation.
+- Local browser checks covered the 4,392 CP Churio preset, saved solo deployment, live Churio vector SCS at 390 and 1,280 pixels, enhanced statistics, the Vorchar label, individual pod and shuttle tracks, and textured Maximus, Larisi and White Star previews. Razarik lifecycle coverage uses the actual flight purchase, hangar and ballistic modules.
+- Release gaps include restricted advanced-mode shots at attached pods, post-victory Marine missions, scenario objective authoring, and full multiplayer Churio battle acceptance. Scion SCS, standard Centauri armed-shuttle weapon and prices, and remaining unpriced custom refits lack authoritative source confirmation. Preserve provisional values.

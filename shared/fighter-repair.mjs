@@ -4,6 +4,9 @@ import {hullProfile} from './hull-registry.mjs';
 import {hexDistance} from './phases.mjs';
 export const repairDropoutPenalty=x=>Math.ceil((x.repairedBoxes??0)/3);
 const isRepairing=x=>x.repairing===true&&!x.destroyed;
+export function recoverableDropout(f,x){
+ return x.droppedOut&&!x.destroyed&&x.pilot!=='killed'&&(!f.flightType||x.damage<fighterFlightData(f.flightType).structureBoxes);
+}
 export function fighterRepairOccupants(f){return f.fighters.filter(x=>isRepairing(x));}
 export function repairFighterTurn(x,turn,{hangarAvailable=true}={}){
  if(!isRepairing(x)||!hangarAvailable||turn<=(x.repairLandedTurn??turn)||x.lastRepairTurn===turn)return x;
@@ -25,7 +28,7 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
   for(let i=0;i<f.fighters.length;i++){const x=f.fighters[i],n=repairFighterTurn(x,s.turn,{hangarAvailable:available});if(n!==x){f.fighters[i]=n;record(s,'fighter_repair',{flightId:f.id,slot:n.slot,damage:n.damage,ready:!n.repairing});}}
  }
  for(const f of [...(s.fighterFlights??[])])if(['deployed','dropped-out'].includes(f.status)){
-  for(const x of [...f.fighters])if(x.droppedOut&&!x.destroyed&&x.pilot!=='killed'){
+  for(const x of [...f.fighters])if(recoverableDropout(f,x)){
    const choices=carriers(f);
    if(!choices.length){if(x.recovery){x.recovery=null;x.lost=true;x.destroyed=true;record(s,'fighter_recovery_lost',{flightId:f.id,slot:x.slot});}continue;}
    let carrier=choices.find(ship=>ship.id===x.recovery?.carrierId);

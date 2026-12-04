@@ -12,6 +12,11 @@ on:
       - 'public/models/**'
       - 'public/images/**'
       - 'tests/**'
+      - 'release.json'
+      - 'package*.json'
+      - 'vite.config.mjs'
+      - 'wrangler.jsonc'
+      - 'scripts/build-info.mjs'
 permissions:
   contents: read
 jobs:
@@ -22,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - run: npx wrangler d1 migrations apply b5w-private --remote
