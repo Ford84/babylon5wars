@@ -1,3 +1,6 @@
+import {hullProfile} from './hull-registry.mjs';
+import {crewQuality} from './crew-rules.mjs';
+import {hangarOperationTurns,fullHangarTurns,HANGAR_OPERATION_BASE_TURNS} from './hangar-duration.mjs';
 // B5W 2E, Breaching Pods; Kitchen Sink 9.7.1–9.7.5.
 // TEST ONLY: official Scion SCS unavailable. Do not treat this as verified racial data.
 import {extraMarineLimit,inherentMarines,MARINE_COST} from './boarding-rules.mjs';
@@ -23,6 +26,7 @@ export function createBreachingPods(ship,purchase){return ['shuttles','fighters'
 export function podSection(h,side,relative=null){if(['medium','light_combat','lcv','osat'].includes(h.class))return 'primary';if(['heavy_combat','hcv'].includes(h.class))return relative!==null?([0,1,5].includes(relative)?'forward':'aft'):['forward','aft'].includes(side)?side:null;return side;}
 export const podSectionLimit=h=>['light_combat','lcv','osat'].includes(h.class)?1:2;
 export function podFireBlock(shooter,target){if(!isBreachingPod(target)||!target.podAttachment)return null;const a=target.podAttachment;if(shooter.id===a.targetId)return 'Attached pod cannot be fired on by its host';if(shooter.owner_id===a.targetOwnerId)return 'Friendly fire on attached pod requires dual-target damage resolution (not enabled)';return null;}
-export function podReloadOptions(s,ship){const t=ship.private_state.trial;return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.originalCarrierId===ship.id&&p.carrierId===ship.id&&p.status==='aboard'&&!p.marineLoaded&&(p.recoveredTurn??0)<s.turn&&p.reloadTurn!==s.turn&&(t.marineReserve??0)>0).map(p=>p.id);}
+export function podReloadDuration(ship){const t=ship.private_state.trial,h=hullProfile(t.libraryId);return hangarOperationTurns(HANGAR_OPERATION_BASE_TURNS.marineReload,crewQuality(h),t.condition?.effects?.hangarSlow??0);}
+export function podReloadOptions(s,ship){const t=ship.private_state.trial,duration=podReloadDuration(ship);return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.originalCarrierId===ship.id&&p.carrierId===ship.id&&p.status==='aboard'&&!p.marineLoaded&&fullHangarTurns(p,s.turn)>=duration&&p.reloadTurn!==s.turn&&(t.marineReserve??0)>0).map(p=>p.id);}
 export function validatePodReload(s,ship,ids,launch,loss,available){check(Array.isArray(ids)&&new Set(ids).size===ids.length&&(!ids.length||available)&&ids.length<=(ship.private_state.trial.marineReserve??0)&&ids.every(id=>podReloadOptions(s,ship).includes(id)&&!launch.includes(id)&&!loss.includes(id)),'Invalid pod reload: requires full turn aboard and available Marines');}
 export function applyPodReload(s,ship,ids){for(const id of ids){const p=s.shuttles.find(x=>x.id===id);p.marineLoaded=true;p.marineCasualties=0;p.reloadTurn=s.turn;ship.private_state.trial.marineReserve--;s.journal.push({turn:s.turn,phase:s.phase,type:'pod_reloaded',shipId:ship.id,podId:id});}}
