@@ -1,3 +1,4 @@
+import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {SMALL_CRAFT_ASSETS,tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
@@ -81,8 +82,17 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.72})));
   const fighterGeometries=new Map();let shuttleFactory=makeShuttleToken;const hullFactories=new Map();
   const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],models=[];
+  const layout=mapUnitLayout(ships,cols,rows);
+  const connectors=[];
+  for(const {x,z,anchor} of layout){
+   if(x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2,z);
+  }
+  const connectorGeometry=new THREE.BufferGeometry();
+  connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));
+  const connectorMaterial=new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.45});
+  scene.add(new THREE.LineSegments(connectorGeometry,connectorMaterial));
   const updateCamera=()=>{const aspect=host.clientWidth/Math.max(360,host.clientHeight),view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows),scale=Math.max(base,Math.sqrt(3)*12*(cols+rows/2)/aspect*1.1)/view.zoom;camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;camera.position.set(centre.x+scale*.12,scale*.8,centre.z+scale*.9);camera.lookAt(centre.x,0,centre.z);camera.far=scale*4+1000;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,Math.max(360,host.clientHeight));renderer.render(scene,camera);};
-  const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;ships.forEach((s,i)=>{if(!Number.isInteger(s.q)||!Number.isInteger(s.r)||s.q<0||s.r<0||s.q>=cols||s.r>=rows)return;const p=hexPoint(s.q,s.r),model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(tacticalShuttleModel(s)?shuttleFactory():makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(p.x,1,p.z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(8,9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.1,p.z);scene.add(ring);models.push(ring);});updateCamera();};
+  const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;layout.forEach(({unit:s,x,z},i)=>{const model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(tacticalShuttleModel(s)?shuttleFactory():makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(x,1,z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(s.kind==='shuttle'?5:8,s.kind==='shuttle'?6:9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.1,z);scene.add(ring);models.push(ring);});updateCamera();};
   let factory=()=>makeVorchan(),alive=true;redraw(factory);
   for(const id of new Set(ships.map(x=>x.public_state?.libraryId))){
    const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID)continue;
@@ -116,7 +126,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const onWheel=e=>{e.preventDefault();navigation.zoomBy(e.deltaY<0?1.15:1/1.15);};
   renderer.domElement.addEventListener('click',onClick);renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,()=>renderer.render(scene,camera),hexPoint);engine.current={updateCamera,playWeapons:weaponAnimator.play};weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(updateCamera);resize.observe(host);updateCamera();
-  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('click',onClick);renderer.domElement.removeEventListener('wheel',onWheel);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('click',onClick);renderer.domElement.removeEventListener('wheel',onWheel);geometry.dispose();connectorGeometry.dispose();connectorMaterial.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,ships,selected,setSelected,modelUrl,environment]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
