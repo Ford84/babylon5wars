@@ -4,6 +4,7 @@ import {crewFor} from './crew-rules.mjs';
 import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
+import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
 import {thrusterCriticalEffects} from './thruster-criticals.mjs';
@@ -29,7 +30,8 @@ export function newCondition(libraryId){return {damage:initialVorchanDamage(libr
 export function effectiveCondition(trial,turn){
  const c=trial.condition||newCondition(trial.libraryId),e=c.effects,d=c.damage;
  const systems=hullSystems(trial.libraryId),crew=crewFor(hullProfile(trial.libraryId)||LIB),havoc=havocEffects(trial,turn);
- const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes).map(s=>s.id);
+ const locked=new Set(selfRepairLockedSystems(c));
+ const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
  const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
  const commandDisabled=dead('command')||e.disabledTurn===turn||satelliteOffline(trial,turn);
@@ -85,6 +87,8 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    e.weapons[id]=w;entry.effects=crit.effects;
    if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
+  }else if(sys.kind==='self-repair'){
+   if(selfRepairCritical(m)){e.selfRepair??={};const previous=e.selfRepair[id]?.halvings??0;e.selfRepair[id]={halvings:previous+1};entry.effects.push('Self-Repair Rate Halved');}
   }else if(['shield','jammer'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
   }else if(sys.kind==='engine'){
