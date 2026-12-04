@@ -82,3 +82,60 @@ export function damagePreviewLines(profile){
  if(profile.crewBonus)lines.push('Crew Bonus: +'+profile.crewBonus+' Per Die (Maximum '+f.sides+')');
  return [...lines,...damageRuleNotes(profile)];
 }
+
+const fighterEWLabels={offensive:'Offensive Bonus',combatPivot:'Combat Pivot',ownJinking:'Own Jinking',targetJinking:'Target Jinking',defensive:'Defensive EW',elintOffensive:'ELINT Offensive EW',elintDefensive:'ELINT Defensive EW',closeCombat:'Close Combat EW'};
+export function fighterAttackCalculation(p,intercept={total:0}){
+ if(!p||!Number.isFinite(p.baseDefence))return [];
+ let total=p.baseDefence;
+ const steps=['Defence ('+total+')'];
+ const add=(label,v)=>{if(!Number.isFinite(v))return;total+=v;steps.push(label+' '+signed(v)+' ('+total+')');};
+ if(Number.isFinite(p.offensiveBonus)){
+  add('Offensive Bonus',p.offensiveBonus);
+  add('Range',p.rangePenalty);
+  if(p.defensivePenalty)add('Jammer / Target Jinking (Worse Penalty)',p.defensivePenalty);
+  if(p.pivotPenalty)add('Combat Pivot',p.pivotPenalty);
+  if(p.otherModifier)add('Other / Boarding Lock-On',p.otherModifier);
+ }else{
+  add('Range',p.baseRangePenalty??p.rangePenalty);
+  if(Number.isFinite(p.baseRangePenalty)&&p.rangePenalty!==p.baseRangePenalty)add('Jammer',p.rangePenalty-p.baseRangePenalty);
+  for(const [k,label] of Object.entries(fighterEWLabels))if(p.ew?.[k]||k==='offensive')add(label,p.ew?.[k]);
+  add('Fire Control',p.fireControl);
+  if(p.stealthModifier)add('Stealth',p.stealthModifier);
+  if(p.havocBonus)add('Boarding Lock-On',p.havocBonus);
+ }
+ if(p.shieldModifier)add('Shield',p.shieldModifier);
+ if(intercept?.total)add('Interception',intercept.total);
+ return steps;
+}
+export function interceptionDetails(intercept){
+ return (intercept?.contributions??[]).map(c=>{
+  const steps=[];
+  if(Number.isFinite(c.printedBase))steps.push('Printed '+signed(c.printedBase));
+  if(c.advancedTargeting)steps.push('ADT −1');
+  if(Number.isFinite(c.base))steps.push('Effective Rating '+signed(c.base));
+  if(c.flightReduction)steps.push('Flight Penalty +'+c.flightReduction);
+  if(c.stackingPenalty)steps.push('Stacking +'+c.stackingPenalty);
+  if(Number.isFinite(c.modifier))steps.push('Applied '+signed(c.modifier));
+  return {id:c.gunId??c.groupId??'Defensive Fire',description:steps.join(' · ')};
+ });
+}
+export function initiativeCalculation(result){
+ if(!result)return [];
+ const steps=[];
+ if(result.bonusBreakdown){
+  const b=result.bonusBreakdown;
+  steps.push('Base Initiative '+signed(b.base));
+  if(b.crew)steps.push('Crew '+signed(b.crew));
+  if(b.officers)steps.push('Officers '+signed(b.officers));
+ }else steps.push('Ship / Craft Bonus '+signed(result.printedBonus));
+ const labels={slowness:'Low Speed',hangar:'Hangar Operations',launch:'Recently Launched',voluntary:'Voluntary Penalty',other:'Condition / Other'};
+ for(const [k,v] of Object.entries(result.modifiers??{}))if(v)steps.push((labels[k]??k)+' '+signed(v));
+ return steps;
+}
+export function criticalCalculation(parts){
+ if(!parts)return [];
+ return [['Damage',parts.marked],['Overthrust',parts.excess],['Crew',parts.crew],['Officer',parts.officer]].filter(([k,v])=>Number.isFinite(v)&&(v!==0||k==='Damage')).map(([k,v])=>k+' '+signed(v));
+}
+export function dropoutExplanation(remaining,penalty=0){
+ return {kind:'dropout',remaining,penalty,lines:['Remaining Structure: '+remaining,...(penalty?['Repair Penalty: +'+penalty]:[]),'Remain In Combat On Modified D10 ≤ '+remaining]};
+}
