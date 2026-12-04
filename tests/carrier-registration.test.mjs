@@ -229,3 +229,38 @@ for(const slugs of [...expected.map(x=>[x[0]]),expected.map(x=>x[0])])test('comm
  assert.ok(orderedSmall.size>0,'No small craft attack orders');
  assert.ok(events.some(e=>e.type==='fighter_ship_attacks'&&e.attacks.length),'No resolved small craft attacks');
 });
+
+import {carrierSmallCraftMarkers} from '../shared/scs-markers.mjs';
+import {hangarGrappleOptions,recoverHangarGrapple} from '../shared/hangar-grapple.mjs';
+test('Decurion dedicated source tracks show exact pod damage, never ordinary shuttle damage',()=>{
+ const s=makeBattle(['decurion']),ship=s.ships[0],h=getBuiltinShip(id('decurion'));
+ const pods=s.shuttles.filter(c=>c.carrierId===ship.id&&c.podSlot==='dedicated');
+ assert.equal(pods.length,2);pods[0].damage=3;pods[1].status='destroyed';
+ const all=carrierSmallCraftMarkers(h,ship.id,s.shuttles),p=all.filter(b=>b.craftType==='breachingPods');
+ assert.equal(p.length,32);assert.equal(p.filter(b=>b.marked).length,19);
+ assert.equal(p.filter(b=>b.craftId===pods[0].id&&b.marked).length,3);
+ assert.ok(p.every(b=>b.purchased&&!b.replaced));
+ assert.equal(all.filter(b=>b.craftType==='ordinaryShuttles'&&b.marked).length,0);
+ assert.deepEqual(p[0].rect,h.smallCraftDamageTracks.breachingPods[0][0].rect);
+});
+test('internal grapple uses movement timing and compatible vacant physical box, not tractor rate',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],enemy=s.ships[1],h=getBuiltinShip(id('amar'));
+ const target=s.shuttles.find(c=>c.carrierId===enemy.id),bay=h.hangar.bays.find(b=>b.shuttles);
+ s.phase='movement';Object.assign(target,{status:'deployed',q:ship.q,r:ship.r,speed:0,damage:2});
+ assert.deepEqual(hangarGrappleOptions(s,ship),[]);
+ target.disabled=true;
+ assert.deepEqual(hangarGrappleOptions(s,ship),[],'all physical bays are full');
+ const own=s.shuttles.find(c=>c.carrierId===ship.id);own.status='deployed';
+ assert.deepEqual(hangarGrappleOptions(s,ship).map(o=>o.bayId),[bay.systemId]);
+ target.speed=1;assert.equal(hangarGrappleOptions(s,ship).length,0);target.speed=0;
+ assert.throws(()=>recoverHangarGrapple(s,ship,{craftId:target.id,bayId:'wrong'}),/eligible/);
+ ship.private_state.trial.condition.damage.tracks[bay.systemId].marked=1;
+ assert.equal(hangarGrappleOptions(s,ship).length,0);
+ ship.private_state.trial.condition.damage.tracks[bay.systemId].marked=0;
+ recoverHangarGrapple(s,ship,{craftId:target.id,bayId:bay.systemId});
+ assert.equal(target.status,'captured');assert.equal(target.capturedBy,ship.id);assert.equal(target.owner_id,'p2');assert.equal(target.damage,2);
+ assert.equal(carrierBayOccupants(s,ship).length,13);
+ assert.equal(hangarGrappleOptions(s,ship).length,0);
+ assert.equal(s.journal.at(-1).type,'hangar_grapple_recovered');
+ assert.equal(ship.private_state.trial.hangarActionTurn,undefined);
+});

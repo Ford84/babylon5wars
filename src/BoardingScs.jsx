@@ -14,7 +14,7 @@ export default function BoardingScs({ship,pods,reserve}){
   <rect x={x} y={y} width="270" height="118" fill="none" stroke="#231f20" strokeWidth="1"/>
   <rect x={x} y={y} width="270" height="20" fill="#d2d3d4" stroke="#231f20"/>
   <text x={x+8} y={y+14} fontSize="10">{(breachingPodProfileById(c.craftType)?.provisional?'Legacy Breaching Pod':c.stats.name??'Breaching Pod').toUpperCase()} {i+1}</text>
-  <text x={x+8} y={y+34} fontSize="9">Replaces {slotLabel[c.podSlot]??'Hangar'} Slot {c.podSlotNumber??'?'}</text>
+  <text x={x+8} y={y+34} fontSize="9">{c.podSlot==='dedicated'?'Dedicated Breaching Pod Slot':'Replaces '+(slotLabel[c.podSlot]??'Hangar')+' Slot'} {c.podSlotNumber??'?'}</text>
   <text x={x+8} y={y+47} fontSize="9">Thrust {c.stats.thrust} · Armour {c.stats.armour} · Defence {c.stats.defence.forward}/{c.stats.defence.port}</text>
   <text x={x+8} y={y+60} fontSize="9">Initiative +{c.stats.initiativeBonus} · Unarmed · {c.stats.cost} CP{c.stats.provisional===true||breachingPodProfileById(c.craftType)?.provisional===true?' (Provisional)':''}</text>
   <text x={x+8} y={y+73} fontSize="9">{c.podAttachment?'Attached · '+c.podAttachment.section:c.status} · {c.marineLoaded?'Marine Aboard':'Empty'}</text>

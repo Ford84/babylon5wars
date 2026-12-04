@@ -1,3 +1,4 @@
+import {recoverHangarGrapple} from './hangar-grapple.mjs';
 import {followGrapples,leaveWithGrapples,targetGrapples} from './grappling-claw-battle.mjs';
 import {tractorSourceLink,tractorSourceLinks,tractorTargetLink,breakTractorByThrust,moveTractorFollowers,refreshTractorLinks} from './battle-tractors.mjs';
 import {sampleSustainedMovement,trackSustainedPrimitive,finishSustainedMovement} from './sustained-movement-history.mjs';
@@ -13,7 +14,10 @@ const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next,beginFighterOrders}=context;
- if(command.type==='move'&&s.phase==='movement'){
+ if(command.type==='hangar-grapple'&&s.operations&&s.phase==='movement'){
+  if(currentMover(s)?.id!==ship.id||ship.owner_id!==playerId)fail('Wait for your carrier movement');
+  recoverHangarGrapple(s,ship,command);
+ }else if(command.type==='move'&&s.phase==='movement'){
   const action=command.action,advanceAfter=command.advanceAfter??0;
   const held=tractorTargetLink(s,ship.id);
   if(held){

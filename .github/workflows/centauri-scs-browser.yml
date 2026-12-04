@@ -1,7 +1,7 @@
 name: Centauri SCS browser acceptance
 on:
   push:
-    branches: [centauri-batch-engine-audit]
+    branches: [centauri-batch-engine-audit, independent-hangar-bays]
     paths: ['scripts/centauri-scs-browser.mjs','tests/fixtures/centauri-scs-fixture.*','src/ShipSystems.jsx','src/ScsArtwork.jsx','shared/**']
 permissions:
   contents: read

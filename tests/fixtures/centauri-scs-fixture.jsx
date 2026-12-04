@@ -1,3 +1,5 @@
+import {configureCarrierHangar} from '../../shared/hangar-bays.mjs';
+import {CENTAURI_BREACHING_POD} from '../../shared/breaching-pod-catalog.mjs';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ShipSystems from '../../src/ShipSystems.jsx';
@@ -9,6 +11,7 @@ import {SITARA_FLIGHT_DATA as SITARA} from '../../shared/fighter-catalog.mjs';
 import {newFighterFlight} from '../../shared/centauri-combat-data.mjs';
 const slug=new URLSearchParams(location.search).get('ship')||'haven';
 const sitara=slug==='sitara';
+const carrier=['amar','balvarin','balvarix','decurion'].includes(slug);
 const h=hullProfile('centauri-'+(sitara?'altarian':slug)+'-v2-2e-sf');
 const initial=initialVorchanDamage(h.id);
 const hit=vorchanHitToken({incoming:'forward',locationRoll:1,primaryRoll:1,libraryId:h.id});
@@ -17,11 +20,14 @@ const damage=applyVorchanStandardVolley({state:initial,incoming:'forward',locati
 window.expectedDamageRect=system.damageBoxes[0].rect;
 function App(){
  const [marked,setMarked]=useState(false),[open,setOpen]=useState(true);
- const ship={id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage:marked?damage:initial}};
+ const conversions=slug==='amar'?{[h.hangar.bays.find(b=>b.fighters).systemId]:6}:{};
+ const ship={id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage:marked?damage:initial,hangarConversions:conversions}};
+ const pods=slug==='decurion'?[1,2].map(n=>({id:'acceptance-pod-'+n,label:'Dedicated Pod '+n,carrierId:'acceptance',owner_id:'p1',kind:'shuttle',craftType:CENTAURI_BREACHING_POD.id,podSlot:'dedicated',podSlotNumber:n,status:'aboard',damage:0,stats:CENTAURI_BREACHING_POD})):[];
+ if(marked&&pods.length)pods[0].damage=3;
  const flight={...newFighterFlight(SITARA.id),id:'sitara-flight',label:SITARA.name,status:'aboard'};
  if(marked)flight.fighters[0].damage=3;
  return <><button id="damage-toggle" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle damage</button>
  {sitara&&<svg id="sitara-original" viewBox="0 0 612 792" width="612"><ScsArtwork source={SITARA.scsImage}/></svg>}
- {open&&<ShipSystems ship={ship} onClose={()=>setOpen(false)} turn={1} fighterFlights={sitara?[flight]:[]}/>}</>;
+ {open&&<ShipSystems ship={ship} onClose={()=>setOpen(false)} turn={1} shuttles={pods} fighterFlights={sitara?[flight]:[]}/>}</>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

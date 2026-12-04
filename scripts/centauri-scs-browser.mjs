@@ -5,17 +5,19 @@ const browser=await chromium.launch({headless:true});
 await mkdir('browser-screens/centauri',{recursive:true});
 const errors=[],page=await browser.newPage({viewport:{width:1280,height:800}});
 page.on('pageerror',e=>errors.push(e.message));
-const slugs=['altarian','altarian-magnus','darkner','darmoti','elutarian','haven','kutai','octurion','sulust','vasachi','sitara'];
+const slugs=['altarian','altarian-magnus','darkner','darmoti','elutarian','haven','kutai','octurion','sulust','vasachi','sitara','amar','balvarin','balvarix','decurion'];
 try{
  for(const slug of slugs){
   await page.goto('http://127.0.0.1:5173/tests/fixtures/centauri-scs-fixture.html?ship='+slug);
-  const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page');
+  const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page').first();
   await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
   const marks=sheet.locator('g > rect[fill="#df1538"]');
   assert.equal(await marks.count(),0);
   await page.locator('#damage-toggle').click();
-  assert.equal(await marks.count(),1);
+  assert.equal(await marks.count(),slug==='decurion'?4:1);
+  if(slug==='decurion')assert.equal(await sheet.locator('[data-craft-track="breachingPods"][data-marked="true"]').count(),3);
+  if(slug==='amar')await dialog.getByText('Paid Conversions: 30 CP.',{exact:false}).waitFor();
   const [x,y,r,d]=await page.evaluate(()=>window.expectedDamageRect);
   for(const [key,value] of Object.entries({x,y,width:r-x,height:d-y}))assert.equal(Number(await marks.first().getAttribute(key)),value,slug+' '+key);
   await page.locator('#damage-toggle').click();assert.equal(await marks.count(),0);
