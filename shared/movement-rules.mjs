@@ -34,7 +34,7 @@ export function turnIntoPivotDirection(state){
 }
 export function advanceHex({q,r},facing){
  if(!Number.isInteger(q)||!Number.isInteger(r)||!Number.isInteger(facing)||facing<0||facing>5)throw new RangeError('hex or facing');
- // Axial coordinates; 0 points north-east, clockwise.
+ // Axial coordinates; clockwise from (+1,-1). On the landscape map this is North West.
  const vectors=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
  return {q:q+vectors[facing][0],r:r+vectors[facing][1]};
 }
