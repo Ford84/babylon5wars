@@ -1,5 +1,6 @@
-// Generated imported hull records; Centauri batch enabled for manual acceptance after automated tests.
-export const IMPORTED_SHIPS=Object.freeze([
+// Generated imported hull records; weapon statistics resolve from authoritative modules.
+import {shipWeapon} from './weapon-catalog.mjs';
+export const IMPORTED_SHIP_SOURCES=Object.freeze([
   {
     "id": "centauri-centurion-v2-2e-sf",
     "name": "Centurion Attack Cruiser",
@@ -86,117 +87,14 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "battle-laser",
-        "name": "Battle Laser",
-        "class": "Laser",
-        "powerRequired": 6,
-        "modes": [
-          "Raking",
-          "Piercing"
-        ],
-        "damage": "4d10+12",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 4,
-        "fireControl": [
-          4,
-          3,
-          -3
-        ],
-        "intercept": null,
-        "armingTurns": 3,
-        "firingOptions": [
-          {
-            "turns": 3,
-            "shots": 1,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "rakingVolleySize": 10
-        },
         "mounts": 3
       },
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 2
       },
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal"
-        },
         "mounts": 4
       }
     ],
@@ -5470,81 +5368,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal"
-        },
         "mounts": 4
       },
       {
         "id": "guardian-array",
-        "name": "Guardian Array",
-        "class": "Particle",
-        "damage": "1d10+5",
-        "rangePenaltyPerHex": -3,
-        "rangeHexesPerStep": 1,
-        "fireControl": [
-          null,
-          null,
-          8
-        ],
-        "powerRequired": 2,
-        "armingTurns": 1,
-        "intercept": -3,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 1,
-            "shots": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 5,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "guardianInterception": true
-        },
         "mounts": 4
       }
     ],
@@ -9976,83 +9803,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 4
       },
       {
         "id": "guardian-array",
-        "name": "Guardian Array",
-        "class": "Particle",
-        "damage": "1d10+5",
-        "rangePenaltyPerHex": -3,
-        "rangeHexesPerStep": 1,
-        "fireControl": [
-          null,
-          null,
-          8
-        ],
-        "powerRequired": 2,
-        "armingTurns": 1,
-        "intercept": -3,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 1,
-            "shots": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 5,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "guardianInterception": true
-        },
         "mounts": 3
       }
     ],
@@ -12407,82 +12161,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 5
       },
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 3
       }
     ],
@@ -17446,119 +17128,14 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "battle-laser",
-        "name": "Battle Laser",
-        "class": "Laser",
-        "powerRequired": 6,
-        "modes": [
-          "Raking",
-          "Piercing"
-        ],
-        "damage": "4d10+12",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 4,
-        "fireControl": [
-          4,
-          3,
-          -3
-        ],
-        "intercept": null,
-        "armingTurns": 3,
-        "firingOptions": [
-          {
-            "turns": 3,
-            "shots": 1,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "rakingVolleySize": 10
-        },
         "mounts": 1
       },
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 3
       },
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 4
       }
     ],
@@ -22602,74 +22179,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 2
       },
       {
         "id": "battle-laser",
-        "name": "Battle Laser",
-        "class": "Laser",
-        "powerRequired": 6,
-        "modes": [
-          "Raking",
-          "Piercing"
-        ],
-        "damage": "4d10+12",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 4,
-        "fireControl": [
-          4,
-          3,
-          -3
-        ],
-        "intercept": null,
-        "armingTurns": 3,
-        "firingOptions": [
-          {
-            "turns": 3,
-            "shots": 1,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "rakingVolleySize": 10
-        },
         "mounts": 2
       }
     ],
@@ -26489,130 +26002,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "plasma-accelerator",
-        "name": "Plasma Accelerator",
-        "class": "Plasma",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 5,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -1,
-        "damageRangePenaltyPerHex": -1,
-        "damage": "4d10+12 minus 1 per hex",
-        "damageDice": {
-          "count": 4,
-          "sides": 10,
-          "bonus": 12,
-          "perHex": -1
-        },
-        "rangePenalty": "-1 per hex",
-        "fireControl": [
-          3,
-          1,
-          -4
-        ],
-        "intercept": null,
-        "rateOfFire": "1 per 3 turns",
-        "firingOptions": [
-          {
-            "shots": 1,
-            "turns": 3,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": -1
-            }
-          },
-          {
-            "shots": 1,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": -1
-            }
-          },
-          {
-            "shots": 1,
-            "turns": 2,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 8,
-              "perHex": -1
-            }
-          }
-        ],
-        "alternates": [
-          {
-            "rateOfFire": "1 per turn",
-            "damage": "1d10+4 minus 1 per hex"
-          },
-          {
-            "rateOfFire": "1 per 2 turns",
-            "damage": "2d10+8 minus 1 per hex"
-          }
-        ],
-        "behaviour": {
-          "armourMode": "half",
-          "variableCharge": true
-        },
         "mounts": 1
       },
       {
         "id": "heavy-array",
-        "name": "Heavy Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 4,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -1,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "2d10+6",
-        "damageDice": {
-          "count": 2,
-          "sides": 10,
-          "bonus": 6,
-          "perHex": 0
-        },
-        "rangePenalty": "-1 per hex",
-        "fireControl": [
-          4,
-          3,
-          2
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "armingTurns": 1,
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 6,
-              "perHex": 0
-            }
-          }
-        ],
-        "source": {
-          "publication": "Centauri Secundus Assault Cruiser — Ships of the Fleet",
-          "revision": "Version 2: 2E/SF",
-          "page": 1,
-          "archiveMember": "Ships of the Fleet/centauri secundus war cruiser.pdf",
-          "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
-          "reference": "Weapon Data; 2E Rules Compendium Twin Array and Heavy Array"
-        },
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 2
       }
     ],
@@ -30578,91 +29971,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 6
       },
       {
         "id": "ballistic-torpedo",
-        "name": "Ballistic Torpedo",
-        "class": "Ballistic",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 6,
-        "maximumRange": 25,
-        "rangePenaltyPerHex": 0,
-        "damage": "2d10",
-        "damageDice": {
-          "count": 2,
-          "sides": 10,
-          "bonus": 0,
-          "perHex": 0
-        },
-        "fireControl": [
-          4,
-          3,
-          0
-        ],
-        "intercept": null,
-        "rateOfFire": "1 per turn; stores 6",
-        "capacity": 6,
-        "maximumLaunchRange": 25,
-        "maximumTravelRange": 25,
-        "firingOptions": [
-          {
-            "shots": 1,
-            "turns": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 0,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal"
-        },
         "mounts": 2
       }
     ],
@@ -35581,82 +34893,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 1
       },
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 4
       }
     ],
@@ -38328,82 +37568,10 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 2
       },
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 6
       }
     ],
@@ -43085,119 +42253,14 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 12
       },
       {
         "id": "matter-cannon",
-        "name": "Matter Cannon",
-        "class": "Matter",
-        "damage": "2d10+2",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 2,
-        "fireControl": [
-          3,
-          3,
-          -2
-        ],
-        "powerRequired": 4,
-        "armingTurns": 2,
-        "intercept": null,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 2,
-            "shots": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 2,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "ignore"
-        },
         "mounts": 6
       },
       {
         "id": "battle-laser",
-        "name": "Battle Laser",
-        "class": "Laser",
-        "powerRequired": 6,
-        "modes": [
-          "Raking",
-          "Piercing"
-        ],
-        "damage": "4d10+12",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 4,
-        "fireControl": [
-          4,
-          3,
-          -3
-        ],
-        "intercept": null,
-        "armingTurns": 3,
-        "firingOptions": [
-          {
-            "turns": 3,
-            "shots": 1,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "rakingVolleySize": 10
-        },
         "mounts": 6
       }
     ],
@@ -54106,120 +53169,14 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "battle-laser",
-        "name": "Battle Laser",
-        "class": "Laser",
-        "powerRequired": 6,
-        "modes": [
-          "Raking",
-          "Piercing"
-        ],
-        "damage": "4d10+12",
-        "rangePenaltyPerHex": -1,
-        "rangeHexesPerStep": 4,
-        "fireControl": [
-          4,
-          3,
-          -3
-        ],
-        "intercept": null,
-        "armingTurns": 3,
-        "firingOptions": [
-          {
-            "turns": 3,
-            "shots": 1,
-            "damageDice": {
-              "count": 4,
-              "sides": 10,
-              "bonus": 12,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "rakingVolleySize": 10
-        },
         "mounts": 1
       },
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 4
       },
       {
         "id": "guardian-array",
-        "name": "Guardian Array",
-        "class": "Particle",
-        "damage": "1d10+5",
-        "rangePenaltyPerHex": -3,
-        "rangeHexesPerStep": 1,
-        "fireControl": [
-          null,
-          null,
-          8
-        ],
-        "powerRequired": 2,
-        "armingTurns": 1,
-        "intercept": -3,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 1,
-            "shots": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 5,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "guardianInterception": true
-        },
         "mounts": 4
       }
     ],
@@ -58934,137 +57891,14 @@ export const IMPORTED_SHIPS=Object.freeze([
     "weapons": [
       {
         "id": "heavy-array",
-        "name": "Heavy Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 4,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -1,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "2d10+6",
-        "damageDice": {
-          "count": 2,
-          "sides": 10,
-          "bonus": 6,
-          "perHex": 0
-        },
-        "rangePenalty": "-1 per hex",
-        "fireControl": [
-          4,
-          3,
-          2
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "armingTurns": 1,
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 2,
-              "sides": 10,
-              "bonus": 6,
-              "perHex": 0
-            }
-          }
-        ],
-        "source": {
-          "publication": "Centauri Secundus Assault Cruiser — Ships of the Fleet",
-          "revision": "Version 2: 2E/SF",
-          "page": 1,
-          "archiveMember": "Ships of the Fleet/centauri secundus war cruiser.pdf",
-          "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
-          "reference": "Weapon Data; 2E Rules Compendium Twin Array and Heavy Array"
-        },
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 1
       },
       {
         "id": "twin-array",
-        "name": "Twin Array",
-        "class": "Particle",
-        "modes": [
-          "Standard"
-        ],
-        "powerRequired": 2,
-        "maximumRange": null,
-        "rangePenaltyPerHex": -2,
-        "damageRangePenaltyPerHex": 0,
-        "damage": "1d10+4",
-        "damageDice": {
-          "count": 1,
-          "sides": 10,
-          "bonus": 4,
-          "perHex": 0
-        },
-        "rangePenalty": "-2 per hex",
-        "fireControl": [
-          4,
-          5,
-          6
-        ],
-        "intercept": -2,
-        "rateOfFire": "2 per turn",
-        "firingOptions": [
-          {
-            "shots": 2,
-            "turns": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 4,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "independentGuns": 2,
-          "arrayBarrelCritical": true
-        },
         "mounts": 5
       },
       {
         "id": "guardian-array",
-        "name": "Guardian Array",
-        "class": "Particle",
-        "damage": "1d10+5",
-        "rangePenaltyPerHex": -3,
-        "rangeHexesPerStep": 1,
-        "fireControl": [
-          null,
-          null,
-          8
-        ],
-        "powerRequired": 2,
-        "armingTurns": 1,
-        "intercept": -3,
-        "modes": [
-          "Standard"
-        ],
-        "firingOptions": [
-          {
-            "turns": 1,
-            "shots": 1,
-            "damageDice": {
-              "count": 1,
-              "sides": 10,
-              "bonus": 5,
-              "perHex": 0
-            }
-          }
-        ],
-        "behaviour": {
-          "armourMode": "normal",
-          "guardianInterception": true
-        },
         "mounts": 2
       }
     ],
@@ -63579,3 +62413,4 @@ export const IMPORTED_SHIPS=Object.freeze([
     "modelDeferred": false
   }
 ]);
+export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

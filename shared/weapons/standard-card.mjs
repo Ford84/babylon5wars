@@ -1,0 +1,2 @@
+// Shared constructor; only individual weapon modules supply statistics.
+export const weapon=(id,name,cls,count,bonus,perHex,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,turns,mode='Standard',intercept=null)=>({id,name,class:cls,damage:`${count}d10+${bonus}${perHex?' − Range':''}`,rangePenaltyPerHex,rangeHexesPerStep,fireControl,powerRequired,armingTurns:turns,intercept,modes:[mode],firingOptions:[{turns,shots:1,damageDice:{count,sides:10,bonus,perHex}}]});

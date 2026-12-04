@@ -125,3 +125,6 @@ PR #56 merged as `987524340c8078e5984c2c2ab177d29580772e48`. All 982 tests, move
 
 ## Remaining variant model links
 Darmoti shares Demos/Vorchan; Altarian Magnus and Elutarian share Altarian; Razarik shares Razik; Sitara shares Sentri. Asset-only changes preserve SCS, statistics, IDs and battle state. All registered hull and fighter model paths are covered by a registry test. Visual acceptance pending.
+
+## Individual weapon definition modules — 4 December 2026
+Moved twelve built-in and two reviewed imported catalogue definitions, plus light fusion cannon and light ballistic torpedo, to shared/weapons/ (one file per weapon). Preserved catalogue IDs, public card shapes, behaviour assignments, activation restrictions and shared combat rules. Imported hull records now store only weapon IDs and mount counts; runtime materialises existing card shape. Sitara, ballistic and armed-shuttle projections reuse individual definitions. Import tools generate references rather than duplicated statistics. Added architecture regressions. Full CI and live deployment verification pending. No Kendari/Ventrus rules or hulls enabled in this change.

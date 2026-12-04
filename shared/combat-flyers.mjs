@@ -1,5 +1,7 @@
 import {ELITE_SHUTTLE_ID,isEliteArmedShuttle} from './elite-shuttle.mjs';
 // B5W 2E: White Star v3 SCS; Kitchen Sink §§3.2.4, 3.3.11, 4.13, 6.2, 6.5–6.9, 8.5.3.1, 9.6, 10.1.
+import LIGHT_FUSION_CANNON from './weapons/light-fusion-cannon.mjs';
+import {shuttleWeapon} from './weapons/light-particle-gun.mjs';
 import {jammerTargeting} from './jammers.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=(x,min=0)=>Number.isInteger(x)&&x>=min;
@@ -8,9 +10,9 @@ const facing=x=>int(x)&&x<6;
 const gunIds=Object.freeze([1,2]);
 // Version 3 SCS numbered diagram #1 is port-forward, #2 starboard-forward.
 export const FLYER_CANNON_ARCS=Object.freeze({1:Object.freeze({verified:true,start:300,end:0,coverageDegrees:60}),2:Object.freeze({verified:true,start:0,end:60,coverageDegrees:60})});
-export const COMBAT_FLYER=Object.freeze({id:'minbari-combat-flyer',kind:'combat-flyer',combatClass:'shuttle',cost:70,thrust:10,boxes:16,armour:1,offensiveBonus:4,initiativeBonus:10,rammingFactor:17,defence:Object.freeze({forward:9,aft:9,port:7,starboard:7}),weapon:Object.freeze({id:'light-fusion-cannon',class:'Molecular',damage:'1d6+4',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds})});
+export const COMBAT_FLYER=Object.freeze({id:'minbari-combat-flyer',kind:'combat-flyer',combatClass:'shuttle',cost:70,thrust:10,boxes:16,armour:1,offensiveBonus:4,initiativeBonus:10,rammingFactor:17,defence:Object.freeze({forward:9,aft:9,port:7,starboard:7}),weapon:Object.freeze({...LIGHT_FUSION_CANNON,gunIds})});
 // Official Secundus v2 2E/SF card. Standard forward hex wedge (60 degrees).
-export const LARISI=Object.freeze({id:'centauri-larisi-assault-shuttle',kind:'combat-flyer',combatClass:'shuttle',name:'Larisi Assault Shuttle',cost:30,thrust:8,boxes:9,armour:1,offensiveBonus:3,initiativeBonus:9,rammingFactor:10,defence:Object.freeze({forward:8,aft:8,port:8,starboard:8}),weapon:Object.freeze({id:'light-particle-gun',name:'Light Particle Gun',class:'Particle',damage:'1d6+2',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds:Object.freeze([1])}),source:Object.freeze({publication:'Centauri Secundus Assault Cruiser — Ships of the Fleet',revision:'Version 2: 2E/SF',sha256:'50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31'})});
+export const LARISI=Object.freeze({id:'centauri-larisi-assault-shuttle',kind:'combat-flyer',combatClass:'shuttle',name:'Larisi Assault Shuttle',cost:30,thrust:8,boxes:9,armour:1,offensiveBonus:3,initiativeBonus:9,rammingFactor:10,defence:Object.freeze({forward:8,aft:8,port:8,starboard:8}),weapon:Object.freeze(shuttleWeapon(Object.freeze([1]))),source:Object.freeze({publication:'Centauri Secundus Assault Cruiser — Ships of the Fleet',revision:'Version 2: 2E/SF',sha256:'50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31'})});
 export const LARISI_ARCS=Object.freeze({1:Object.freeze({verified:true,start:330,end:30,coverageDegrees:60})});
 export function armedShuttleProfile(craft){const id=craft?.craftType??craft?.stats?.id??craft?.id;if(id===ELITE_SHUTTLE_ID&&isEliteArmedShuttle(craft))return craft.stats;if(id===LARISI.id)return LARISI;if(id===COMBAT_FLYER.id||craft?.kind==='combat-flyer'&&!craft.craftType)return COMBAT_FLYER;return null;}
 export function armedShuttleArcs(craft){const p=armedShuttleProfile(craft);return p===LARISI||isEliteArmedShuttle(craft)?LARISI_ARCS:p===COMBAT_FLYER?FLYER_CANNON_ARCS:{};}

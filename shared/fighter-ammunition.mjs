@@ -1,7 +1,7 @@
 // Kitchen Sink 6.10, 8.11.6.4, 10.1.5.2; Razarik v2 official SCS.
 // Physical ammunition is separate from energy weapon readiness and generated ship torpedoes.
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
-export const LIGHT_BALLISTIC_TORPEDO=Object.freeze({id:'light-ballistic-torpedo',name:'Light Ballistic Torpedo',class:'Ballistic',capacity:4,launchRate:2,reloadRate:2,points:8,range:25,damageDice:{count:2,sides:6,bonus:0,perHex:0},fireControl:[0,0,0],missileAttackBonus:0});
+export {default as LIGHT_BALLISTIC_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 export function purchaseFighterAmmunition(profile,loads,reserve=0){

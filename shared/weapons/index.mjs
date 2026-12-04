@@ -1,0 +1,13 @@
+import weapon0, {behaviours as behaviours0, modeOverrides as overrides0} from './ballistic-torpedo.mjs';
+import weapon1, {behaviours as behaviours1, modeOverrides as overrides1} from './plasma-accelerator.mjs';
+import weapon2, {behaviours as behaviours2, modeOverrides as overrides2} from './heavy-array.mjs';
+import weapon3, {behaviours as behaviours3, modeOverrides as overrides3} from './twin-array.mjs';
+import weapon4, {behaviours as behaviours4, modeOverrides as overrides4} from './battle-laser.mjs';
+import weapon5, {behaviours as behaviours5, modeOverrides as overrides5} from './plasma-stream.mjs';
+import weapon6, {behaviours as behaviours6, modeOverrides as overrides6} from './matter-cannon.mjs';
+import weapon7, {behaviours as behaviours7, modeOverrides as overrides7} from './standard-particle-beam.mjs';
+import weapon8, {behaviours as behaviours8, modeOverrides as overrides8} from './guardian-array.mjs';
+import weapon9, {behaviours as behaviours9, modeOverrides as overrides9} from './light-particle-gun.mjs';
+import weapon10, {behaviours as behaviours10, modeOverrides as overrides10} from './ultralight-particle-beam.mjs';
+import weapon11, {behaviours as behaviours11, modeOverrides as overrides11} from './ion-bolt.mjs';
+export const BUILTIN_WEAPON_DEFINITIONS=[{record:weapon0,behaviours:behaviours0,modeOverrides:overrides0},{record:weapon1,behaviours:behaviours1,modeOverrides:overrides1},{record:weapon2,behaviours:behaviours2,modeOverrides:overrides2},{record:weapon3,behaviours:behaviours3,modeOverrides:overrides3},{record:weapon4,behaviours:behaviours4,modeOverrides:overrides4},{record:weapon5,behaviours:behaviours5,modeOverrides:overrides5},{record:weapon6,behaviours:behaviours6,modeOverrides:overrides6},{record:weapon7,behaviours:behaviours7,modeOverrides:overrides7},{record:weapon8,behaviours:behaviours8,modeOverrides:overrides8},{record:weapon9,behaviours:behaviours9,modeOverrides:overrides9},{record:weapon10,behaviours:behaviours10,modeOverrides:overrides10},{record:weapon11,behaviours:behaviours11,modeOverrides:overrides11}];

@@ -1,4 +1,5 @@
 // Generated from audited Sitara source. Enabled for manual acceptance; shares the Sentri model.
+import {fighterWeapon} from './weapon-catalog.mjs';
 export const SITARA_FLIGHT_DATA=Object.freeze({
   "id": "centauri-sitara-v2-2e-sf",
   "name": "Sitara Strike Fighter",
@@ -33,28 +34,7 @@ export const SITARA_FLIGHT_DATA=Object.freeze({
     "starboard": 3,
     "aft": 2
   },
-  "weapon": {
-    "name": "Ion Bolt",
-    "weaponClass": "ionic",
-    "damageMode": "standard",
-    "interceptable": true,
-    "damage": "3d6",
-    "rangePenaltyPerHex": -1,
-    "fireControl": [
-      0,
-      0,
-      -4
-    ],
-    "rateOfFire": "once per two turns",
-    "rechargeTurns": 2,
-    "interceptRating": null,
-    "behaviour": {
-      "armourMode": "normal"
-    },
-    "guns": 1,
-    "linked": false,
-    "firingArc": "standard-fighter-forward"
-  },
+  "weapon": fighterWeapon('ion-bolt',1,false,{firingArc:'standard-fighter-forward'}),
   "flightLevelCombat": [
     {
       "relative": "5 or more above",

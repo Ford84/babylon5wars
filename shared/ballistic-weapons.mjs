@@ -3,12 +3,9 @@ import {crewDamageDice} from './crew-rules.mjs';
 // Pure ballistic primitives. The authoritative battle controller must supply
 // launch geometry, owner, EW, defensive allocations and phase; never trust a client.
 import {rollDice} from './dice.mjs';
-export const BALLISTIC_TORPEDO=Object.freeze({
- id:'ballistic-torpedo',name:'Ballistic Torpedo',class:'Ballistic',powerRequired:6,
- capacity:6,chargePerPoweredTurn:1,maximumLaunchRange:25,maximumTravelRange:25,
- fireControl:Object.freeze([4,3,0]),rangePenaltyPerHex:0,intercept:null,
- damageDice:Object.freeze({count:2,sides:10,bonus:0,perHex:0}),saturationStep:4
-});
+import {ballisticProfile as BALLISTIC_TORPEDO} from './weapons/ballistic-torpedo.mjs';
+import LIGHT_BALLISTIC_TORPEDO from './weapons/light-ballistic-torpedo.mjs';
+export {BALLISTIC_TORPEDO};
 const require=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const hex=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
@@ -92,7 +89,7 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
 }
 export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
- const d=salvo.weaponId==='light-ballistic-torpedo'?{count:2,sides:6,bonus:0}:profile.damageDice;
+ const d=salvo.weaponId===LIGHT_BALLISTIC_TORPEDO.id?LIGHT_BALLISTIC_TORPEDO.damageDice:profile.damageDice;
  const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
  const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,v-damageLoss)),d.sides,salvo.crewQuality??'standard');
  return {hitIndex,values,...(salvo.crewQuality&&salvo.crewQuality!=='standard'?{effectiveDice}:{}),damage:effectiveDice.reduce((n,v)=>n+v,d.bonus),independentLocation:true,independentArmour:true};

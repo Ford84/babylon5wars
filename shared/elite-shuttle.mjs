@@ -2,9 +2,10 @@
 // missing from the supplied collection. This explicitly provisional
 // review profile retains the carrier's exact existing ordinary shuttle hull.
 import {crewQuality,crewArmedShuttles} from './crew-rules.mjs';
+import {shuttleWeapon} from './weapons/light-particle-gun.mjs';
 export const ELITE_SHUTTLE_ID='centauri-elite-armed-shuttle-test';
 export const isEliteArmedShuttle=x=>x?.craftType===ELITE_SHUTTLE_ID&&x?.eliteArmedShuttle===true;
-const weapon=Object.freeze({id:'light-particle-gun',name:'Light Particle Gun (Provisional)',class:'Particle',damage:'1d6+2',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds:[1]});
+const weapon=Object.freeze(shuttleWeapon([1],{provisional:true}));
 export function upgradeEliteShuttles(ship,hull,shuttles){
  if(!/centauri/i.test(hull?.faction??'')||crewQuality(hull)==='standard')return [];
  const ordinary=shuttles.filter(x=>x.carrierId===ship.id&&x.kind==='shuttle'&&!x.craftType&&x.status==='aboard');
