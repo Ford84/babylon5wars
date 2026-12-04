@@ -1,4 +1,5 @@
-import {hullSystems} from './vorchar.mjs';
+import {criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
+import {hullSystems,hullProfile} from './vorchar.mjs';
 import {criticalChecksForShip,resolveShipCritical} from './ship-condition.mjs';
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const shipFor=(s,r)=>s.ships.find(x=>x.id===r.check.shipId);
@@ -33,4 +34,4 @@ export function advanceCriticals(s,playerId,command,die){
  }else throw new RangeError('Invalid critical action');
  return false;
 }
-export function criticalView(s){const r=s.criticalResolution;if(!r)return null;return {stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}
+export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId)};return {modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}
