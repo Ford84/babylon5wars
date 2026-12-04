@@ -2,7 +2,7 @@ import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunit
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
-import {fighterFlightData} from './fighter-catalog.mjs';
+import {fighterFlightData,fighterAllowedInHangar} from './fighter-catalog.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
 import {crewQuality} from './crew-rules.mjs';
@@ -14,7 +14,7 @@ export function fighterHangarOptions(s,ship,hull,available){
  const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarSlow??0;
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hull.hangar?.fighters??0)/2);
  const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
- const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&String(hull.faction).replace(' Republic','')===fighterFlightData(f.flightType).faction&&(!hull.hangar.allowedFighterIds||hull.hangar.allowedFighterIds.includes(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
+ const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
  const pilots=available&&reserve?aboard.filter(f=>fullHangarTurns(f,s.turn)>=pilotTurns).flatMap(f=>active(f).filter(x=>x.pilot==='injured').map(x=>slot(f,x))):[];
  const eligible=available?aboard.filter(f=>active(f).length&&fullHangarTurns(f,s.turn)>=combineTurns):[];
  const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&active(a).length+active(b).length<=6).map(b=>({id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label})));

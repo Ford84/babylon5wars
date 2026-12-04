@@ -15,7 +15,7 @@ test('visual weapon symbol count: one plasma and two twin arrays',()=>{
  assert.equal(LIB.weaponMounts.length,3);
  assert.equal(LIB.weaponMounts.reduce((n,m)=>n+VORCHAN_SWITCHABLE_POWER[m.id],0),9);
  assert.equal(VORCHAN_SWITCHABLE_POWER.sensors,4);assert.equal(VORCHAN_SWITCHABLE_POWER.jump_aft_centre,3);
- assert.deepEqual(LIB.weaponMounts.map(w=>w.arc.coverageDegrees),[90,270,270]);
+ assert.deepEqual(LIB.weaponMounts.map(w=>w.arc.coverageDegrees),[120,240,240]);
 });
 test('visually transcribed SCS system tracks and icon values',()=>{
  const map=Object.fromEntries(SCS.systems.map(s=>[s.id,s]));

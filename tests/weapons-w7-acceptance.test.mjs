@@ -13,7 +13,7 @@ const reserve={shipId:'b',mountId:'twin_nose_starboard',gun:2,role:'defensive'};
 const declaration=(playerId,shots)=>({playerId,fire:validateFireDeclaration({playerId,ships,fire:{shots},turn:1})});
 test('W7: two forward arrays, no primary/aft guns, five independently declared guns',()=>{
  assert.equal(LIB.weaponMounts.length,3);
- assert.deepEqual(LIB.weaponMounts.map(m=>m.arc.coverageDegrees),[90,270,270]);
+ assert.deepEqual(LIB.weaponMounts.map(m=>m.arc.coverageDegrees),[120,240,240]);
  assert.equal(LIB.weaponMounts.filter(m=>m.weaponId==='twin-array').length,2);
  const all=LIB.weaponMounts.flatMap(m=>Array.from({length:m.weaponId==='twin-array'?2:1},(_,i)=>({shipId:'a',mountId:m.id,gun:i+1,role:'offensive',targetId:'b',order:1+LIB.weaponMounts.indexOf(m)*2+i,...(m.weaponId==='plasma-accelerator'?{chargeTurns:1}:{})})));
  assert.equal(validateFireDeclaration({playerId:'p1',ships,fire:{shots:all},turn:1}).shots.length,5);

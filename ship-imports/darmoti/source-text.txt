@@ -1,0 +1,137 @@
+FORWARD HITS
+	 1-3:	 Retro Thrust
+	
+4:	
+Tractor Beam
+	
+5:	
+Plasma Accelerator
+	 6-9:	 Heavy Array
+	10-18: 	Forward Struct
+	19-20:	PRIMARY Hit
+AFT HITS
+	 1-5:	 Main Thrust
+	 6-9:	 Jump Engine
+	10-18:	Aft Struct
+	19-20:	PRIMARY Hit
+PRIMARY HITS
+	 1-7:	 Primary Struct
+	 8-10:	 Port/Stb Thrust
+	11-12:	Sensors
+	13-15:	Engine
+	16-17:	Hangar
+	18-19:	Reactor
+	 20:	 C & C
+6
+7
+5
+7
+6
+9
+10
+6
+4
+6
+6
+5
+4
+4
+3
+3
+5
+6
+3
+Centauri Darmoti Escort Warship
+MANEUVERING
+Turn Cost:	 1/2 Speed
+Turn Delay: 1/3 Speed
+Accel/Decel Cost: 2 Thrust
+Pivot Cost: 2+2 Thrust
+Roll Cost: 1+1 Thrust
+SPECS
+Class: Hvy Combat Vsl
+In Service: 2248
+Point Value: 575
+Ramming Factor: 140
+Jump Delay: 16 Turns
+Name:  ______________ Counter:   ____________
+WEAPON DATA
+TM &  C  2000 WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
+4
+5
+4
+4
+5
+FORWARD
+2
+1
+1
+3
+COMBAT STATS
+Fwd/Aft Defense: 12
+Stb/Port Defense: 14
+Engine Efficiency: 2/1
+Extra Power: +8
+Initiative Bonus: +6
+3
+5
+5
+5
+5
+AFT
+PRIMARY
+Thruster
+C & C
+Sensors
+Engine
+Jump Engine
+Reactor
+Hangar
+Tractor Beam
+Heavy Array
+Plasma Accelerator
+ICON RECOGNITION
+3
+HANGAR
+6 Fighters
+2 Shuttles:  Thrust: 4
+Armor: 0    Defense: 8/10
+Speed        1   2   3   4   5   6   7   8   9  10  11  12
+Turn Cost    1   1   2   2   3   3   4   4   5   5   6   6
+Turn Delay   1   1   1   2   2   2   3   3   3   4   4   4
+SENSOR DATA
+Defensive EW
+Target #1
+Target #2
+Target #3
+Target #4
+Target #5
+Target #6
+Heavy Array
+Class: Particle
+Mode: Standard
+Damage: 2d10+6
+Range Penalty: -1 per hex
+Fire Control: +4/+3/+2
+Intercept Rating: -2
+Rate of Fire: 2 per turn
+4
+PORT
+STARBOARD
+Version 2: 2E/SF
+Demos Variant (Uncommon)
+5
+Plasma Accelerator
+Class: Plasma
+Mode: Standard
+Damage: 4d10+12 (-1 per hex)
+Range Penalty: -1 per hex
+Fire Control: +3/+1/-4
+Intercept Rating: n/a
+Rate of Fire: 1 per 3 turns
+Special: Can fire at an
+accelerated ROF for less
+damage, as shown below:
+1 per turn: 1d10+4 -1/hex
+1 per 2 turns: 2d10+8 -1/hex

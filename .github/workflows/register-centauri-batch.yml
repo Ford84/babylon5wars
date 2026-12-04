@@ -1,0 +1,63 @@
+name: Register reviewed Centauri batch
+on:
+  push:
+    branches: [centauri-batch-engine-audit]
+    paths: ['.centauri-transfer/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  register:
+    if: github.ref == 'refs/heads/centauri-batch-engine-audit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact prepared archive and extract allowed files
+        run: |
+          cat .centauri-transfer/part-*.bin > /tmp/centauri-engine-records.zip
+          echo '7a8710796d3b491f6e9dc415905165cb72f02f1360670574b8deb64d6f4aa8be  /tmp/centauri-engine-records.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, pathlib, re, xml.etree.ElementTree as E
+          dest=pathlib.Path('/tmp/centauri-engine-records')
+          allowed={'altarian','altarian-magnus','darkner','darmoti','elutarian','haven','kutai','octurion','sulust','vasachi','sitara'}
+          ns='{http://www.w3.org/2000/svg}'
+          tags={'svg','g','path','text','tspan','image','defs','use','clipPath','rect','line','polygon','polyline','circle','ellipse'}
+          with zipfile.ZipFile('/tmp/centauri-engine-records.zip') as z:
+              assert len(z.namelist())==49 and len(set(z.namelist()))==49
+              for name in z.namelist():
+                  p=pathlib.PurePosixPath(name)
+                  assert not p.is_absolute() and '..' not in p.parts
+                  if name.endswith('.svg'):
+                      m=re.fullmatch(r'public/images/([a-z-]+)-(live|v2-schematic)\.svg',name)
+                      assert m and m[1] in allowed
+                      root=E.fromstring(z.read(name))
+                      assert root.tag==ns+'svg' and list(map(float,root.get('viewBox').split()))==[0,0,612,792]
+                      if m[2]=='live':
+                          assert root.findall('.//'+ns+'text')
+                          for el in root.iter():
+                              assert el.tag.startswith(ns) and el.tag[len(ns):] in tags
+                              for k,v in el.attrib.items():
+                                  k=k.split('}')[-1]
+                                  assert not k.lower().startswith('on') and k!='style'
+                                  if k=='href': assert re.fullmatch(r'#[\w.-]+|data:image/(png|jpeg);base64,[A-Za-z0-9+/=\s]+',v)
+                                  if re.search(r'url\s*\(',v,re.I): assert re.fullmatch(r'url\(#[-\w.]+\)',v)
+                  else:
+                      assert name in {'manifest.json','audit-report.json','verification.json','README.md','verify.py'} or (len(p.parts)==3 and p.parts[0] in {'ship-imports','fighter-imports'} and p.parts[1] in allowed and p.parts[2] in {'ship.json','fighter.json','source-text.txt'})
+                  out=dest/name;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(z.read(name))
+          PY
+      - run: node scripts/register-centauri-batch.mjs /tmp/centauri-engine-records
+      - run: npm ci --no-audit --no-fund
+      - run: npm run audit:assets
+      - run: npm test
+      - run: npm run build
+      - name: Commit validated disabled registrations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/imported-ships.mjs shared/fighter-catalog.mjs shared/sitara-fighter.mjs public/images ship-imports fighter-imports
+          git rm -r .centauri-transfer
+          git commit -m "Register ten audited Centauri hulls and Sitara with models deferred"
+          git push origin HEAD:centauri-batch-engine-audit

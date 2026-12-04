@@ -13,6 +13,14 @@ test('Centauri registered hulls retain their source-designated class limits in f
   'centauri-primus-v3-2e-sf':2,'centauri-secundus-v2-2e-sf':4,
   'centauri-primus-varla-prido':2,'centauri-mograth-churio':1
  };
+ const batch={
+  'centauri-altarian-v2-2e-sf':1,'centauri-altarian-magnus-v2-2e-sf':1,
+  'centauri-darkner-v2-2e-sf':1,'centauri-darmoti-v2-2e-sf':1,
+  'centauri-elutarian-v2-2e-sf':1,'centauri-haven-v2-2e-sf':1,
+  'centauri-kutai-v2-2e-sf':1,'centauri-octurion-v2-2e-sf':2,
+  'centauri-sulust-v2-2e-sf':1,'centauri-vasachi-v2-2e-sf':1
+ };
+ if(BUILTIN_SHIP_CATALOG.some(h=>Object.hasOwn(batch,h.id)))Object.assign(expected,batch);
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){
   assert.ok(Object.hasOwn(expected,hull.id),'Review newly registered Centauri hull: '+hull.id);

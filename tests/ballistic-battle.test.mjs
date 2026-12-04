@@ -50,3 +50,14 @@ test('ordinary ships have no launcher state or launch decision',()=>{
  assert.deepEqual(launchOptions(a,[b],1),[]);
  assert.equal(powerBallisticLaunchers(a.private_state.trial,base,1,{deactivated:[],reactorShutdown:false}),a.private_state.trial);
 });
+
+test('two Elutarian-style launchers retain independent stores, geometry and power',()=>{
+ const second={...mount,id:'torpedo_test_2'},dual={...hull,weaponMounts:[...hull.weaponMounts,second]};
+ const {a,b}=fixture();a.private_state.trial.ballisticLaunchers=initialiseBallisticLaunchers(dual);
+ assert.equal(launchOptions(a,[a,b],1,{hull:dual}).length,2);
+ const result=commitShipBallistics(a,[a,b],1,[{mountId:mount.id,salvos:[{targetId:b.id,mode:'normal',count:1}]},{mountId:second.id,salvos:[{targetId:b.id,mode:'saturation',count:2}]}],{hull:dual});
+ assert.equal(result.salvos.length,2);assert.notEqual(result.salvos[0].id,result.salvos[1].id);
+ assert.equal(result.trial.ballisticLaunchers[mount.id].stored,5);assert.equal(result.trial.ballisticLaunchers[second.id].stored,4);
+ const next=powerBallisticLaunchers(result.trial,dual,2,{deactivated:[mount.id],reactorShutdown:false});
+ assert.equal(next.ballisticLaunchers[mount.id].stored,0);assert.equal(next.ballisticLaunchers[second.id].stored,5);
+});
