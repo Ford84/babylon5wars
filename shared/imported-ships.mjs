@@ -22505,12 +22505,16 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 8,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false,
+      "sharedModelFrom": "centauri-altarian-v2-2e-sf",
+      "modelVisualAcceptancePending": true
     },
     "variantOf": "centauri-altarian-v2-2e-sf",
     "deployment": "Rare",
     "mapToken": "altarian-magnus",
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-altarian-textured.glb.gz",
+    "modelFormat": "glb-gzip"
   },
   {
     "id": "centauri-darkner-v2-2e-sf",
@@ -30462,12 +30466,30 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 3,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false,
+      "sharedModelFrom": "centauri-demos-v3-2e-sf",
+      "modelVisualAcceptancePending": true
     },
     "variantOf": "centauri-demos-v3-2e-sf",
     "deployment": "Uncommon",
     "mapToken": "darmoti",
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/vorchan/centauri-vorchan-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 14,
+      "previewSize": 28,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   {
     "id": "centauri-elutarian-v2-2e-sf",
@@ -35462,12 +35484,16 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 8,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false,
+      "sharedModelFrom": "centauri-altarian-v2-2e-sf",
+      "modelVisualAcceptancePending": true
     },
     "variantOf": "centauri-altarian-v2-2e-sf",
     "deployment": "Rare",
     "mapToken": "elutarian",
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-altarian-textured.glb.gz",
+    "modelFormat": "glb-gzip"
   },
   {
     "id": "centauri-haven-v2-2e-sf",

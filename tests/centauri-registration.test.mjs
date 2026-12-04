@@ -13,14 +13,12 @@ test('audited batch is complete and selectable for manual acceptance',()=>{
  assert.equal(hulls.filter(Boolean).length,10);
  for(const h of hulls){
   assert.equal(getBuiltinShip(h.id),h);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.verification.manualAcceptancePending,true);
-  const deferred=['altarian-magnus','darmoti','elutarian'].includes(h.mapToken);
-  assert.equal(h.modelDeferred,deferred);
+  assert.equal(h.modelDeferred,false);
   const model=hullModel(h.id);
-  assert.equal(model.format,deferred?'token':'glb-gzip');
-  if(!deferred){
-   assert.equal(model.url,'/models/ships/centauri-'+h.mapToken+'-textured.glb.gz');
-   assert.equal(SHOWCASE_MODELS.find(entry=>entry.id===h.id)?.url,model.url);
-  }
+  assert.equal(model.format,'glb-gzip');
+  const expected=h.mapToken==='darmoti'?'/models/vorchan/centauri-vorchan-textured.glb.gz':'/models/ships/centauri-'+(['altarian-magnus','elutarian'].includes(h.mapToken)?'altarian':h.mapToken)+'-textured.glb.gz';
+  assert.equal(model.url,expected);
+  assert.equal(SHOWCASE_MODELS.find(entry=>entry.id===h.id)?.url,model.url);
   assert.equal(validateShipRecord(h).valid,true);
  }
  assert.equal(hulls.reduce((n,h)=>n+h.weaponMounts.length,0),85);
