@@ -20,7 +20,7 @@ async function fitSheet(label){
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.locator('#model-race-choice').selectOption('minbari');
- assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-v3-2e-sf']);
+ assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await page.locator('#vorchan-model-choice').inputValue(),'minbari-white-star-v3-2e-sf');
  await page.getByRole('button',{name:'Preview Original White Star SCS'}).click();
@@ -42,6 +42,7 @@ try{
  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
  await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await fleet.getByLabel('Fleet Ship List',{exact:true}).inputValue(),'minbari-white-star-v3-2e-sf');
  const own=fleet.locator('.fleet-columns > fieldset').first();
  await own.getByRole('button',{name:'Add Ship To This Fleet'}).click();
