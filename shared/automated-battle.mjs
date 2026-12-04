@@ -1,5 +1,6 @@
 import {dropoutExplanation} from './roll-presentation.mjs';
 import {processFighterRepairs} from './fighter-repair.mjs';
+import {repairActors,snapshotRepairTurn} from './battle-self-repair.mjs';
 import {finishFighterCriticals} from './fighter-support.mjs';
 import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
@@ -64,6 +65,7 @@ export function requiredActors(s){
  if(s.phase==='boarding_approach')return [...new Set([...crashActors(s),...grappleActors(s),...podActors(s)])];
  if(s.phase==='marine_attack')return marineActors(s);
  if(s.phase==='link_unlink')return tractorActors(s);
+ if(s.phase==='adjust')return repairActors(s);
  if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
  if(s.phase==='combat_pivot')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!s.locks[id]);
@@ -188,8 +190,11 @@ function postTurn(s,die){
 function completeTurn(s,die=rollDie){
  if(checkVictory(s,die))return;
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
+ // All combat, critical checks, hangar and tractor orders have finished.
+ // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
+ if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- s.turn++;refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

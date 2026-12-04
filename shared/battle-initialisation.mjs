@@ -7,6 +7,7 @@ import {RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {fighterPurchase,fleetDeploymentLimits} from './fleet-setup.mjs';
 import {newCondition,projectTrial} from './ship-condition.mjs';
+import {beginSelfRepairTurn} from './self-repair.mjs';
 import {initialWeaponHistory} from './weapon-resolution.mjs';
 import {enableOperations} from './vorchan-operations.mjs';
 const fail=m=>{throw new RangeError(m)};
@@ -21,7 +22,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighters.count,flyers.count);
-  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:newCondition(hull.id),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   const launchers=initialiseBallisticLaunchers(hull);if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.

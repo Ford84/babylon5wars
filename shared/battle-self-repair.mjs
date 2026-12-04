@@ -1,0 +1,41 @@
+// Ordinary self-repair in Appendix A's Adjust Ship Systems segment.
+// The actual hull and damage state always come from the server.
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+import {beginSelfRepairTurn,selfRepairOptions,applySelfRepair} from './self-repair.mjs';
+const trial=ship=>ship.private_state.trial;
+const defaults={profile:hullProfile,live:(ship,turn)=>!ship.withdrawn&&!effectiveCondition(trial(ship),turn).shipDestroyed,project:projectTrial};
+// Dependency injection is for focused tests, not accepted from battle commands.
+export function snapshotRepairTurn(s,deps=defaults){
+ for(const ship of s.ships){
+  if(!deps.live(ship,s.turn))continue;
+  const t=trial(ship),h=deps.profile(t.libraryId);
+  if(h)t.condition=beginSelfRepairTurn(h,t.condition,s.turn);
+ }
+}
+function eligibleShips(s,deps){
+ return s.ships.filter(ship=>deps.live(ship,s.turn)).flatMap(ship=>{
+  const t=trial(ship),h=deps.profile(t.libraryId);
+  if(!h)return [];
+  // A legacy battle without a current snapshot cannot repair this turn.
+  const options=selfRepairOptions(h,t.condition,s.turn).filter(o=>o.available>0&&o.targets.length);
+  return options.length?[{ship,options}]:[];
+ });
+}
+export function repairActors(s,deps=defaults){
+ return [...new Set(eligibleShips(s,deps).map(({ship})=>ship.owner_id))];
+}
+export function repairOptionsForOwner(s,ownerId,deps=defaults){
+ return eligibleShips(s,deps).filter(({ship})=>ship.owner_id===ownerId).map(({ship,options})=>({shipId:ship.id,label:ship.label,systems:options}));
+}
+export function commitRepairOrders(s,ownerId,command,deps=defaults){
+ if(s.phase!=='adjust'||s.status!=='active')throw new RangeError('Self-repair is only available during Adjust Ship Systems');
+ const entry=eligibleShips(s,deps).find(({ship})=>ship.id===command.shipId&&ship.owner_id===ownerId);
+ if(!entry)throw new RangeError('Choose your eligible ship for self-repair');
+ const ship=entry.ship,t=trial(ship),h=deps.profile(t.libraryId);
+ const condition=applySelfRepair(h,t.condition,s.turn,command.allocations);
+ // No state or journal mutation until validation and projection succeed.
+ const n=deps.project({...t,condition},s.turn);
+ ship.private_state.trial=n;
+ s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>({repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0});
+}
