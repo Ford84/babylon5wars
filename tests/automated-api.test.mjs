@@ -213,14 +213,37 @@ test('guided API preserves prompts through reload and rejects repeat rolls and t
  assert.equal((await send('p1',cmd,d.game.revision)).status,200);
  const rolled=(await get()).resolution;assert.equal(rolled.stage,'attack_result');assert.ok(rolled.attack.hit);
  assert.equal((await send('p1',cmd,d.game.revision)).status,409);assert.deepEqual((await get()).resolution,rolled);
- for(let i=0;i<30;i++){
-  d=await get();r=d.resolution;if(!r)break;
-  if(r.stage.endsWith('_roll'))assert.equal(r.actorId,'p1');else if(r.stage.endsWith('_choice'))assert.equal(r.actorId,'p2');
-  const c={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates.length?{value:r.candidates[0]}:{})};
-  assert.equal((await send(r.actorId,c)).status,200);
- }
- for(let i=0;i<50;i++){d=await get();const r=d.criticalResolution;if(!r)break;assert.equal((await send(r.actorId,{type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id})).status,200);}
- d=await get();assert.equal(d.resolution,null);assert.ok(d.game.turn===2||d.game.status==='finished');sqlite.close();
+ // A contextual dice request takes priority over the previous guided prompt
+  // retained in the saved transaction base.
+  async function serviceDice(detail){
+   const request=detail.diceRequest;if(!request)return false;
+   const command={type:request.values?'dice-ok':'dice-roll',requestId:request.id};
+   const wrong=request.actorId==='p1'?'p2':'p1';
+   assert.equal((await send(wrong,command,detail.game.revision)).status,400);
+   assert.deepEqual((await get()).diceRequest,request);
+   assert.equal((await send(request.actorId,command,detail.game.revision)).status,200);
+   if(command.type==='dice-roll'){
+    const saved=(await get()).diceRequest;assert.equal(saved.id,request.id);
+    assert.equal(saved.values.length,request.count);
+    assert.deepEqual((await get()).diceRequest,saved);
+    assert.equal((await send(request.actorId,command,detail.game.revision)).status,409);
+    assert.deepEqual((await get()).diceRequest,saved);
+   }
+   return true;
+  }
+  for(let i=0;i<200;i++){
+   d=await get();if(await serviceDice(d))continue;
+   r=d.resolution;
+   if(r){
+    if(r.stage.endsWith('_roll'))assert.equal(r.actorId,'p1');else if(r.stage.endsWith('_choice'))assert.equal(r.actorId,'p2');
+    const c={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates.length?{value:r.candidates[0]}:{})};
+    assert.equal((await send(r.actorId,c)).status,200);continue;
+   }
+   const critical=d.criticalResolution;
+   if(critical){assert.equal((await send(critical.actorId,{type:critical.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:critical.stage,checkId:critical.check.id})).status,200);continue;}
+   break;
+  }
+  d=await get();assert.equal(d.diceRequest,null);assert.equal(d.resolution,null);assert.equal(d.criticalResolution,null);assert.ok(d.game.turn===2||d.game.status==='finished');sqlite.close();;
 });
 test('critical prompts persist through the Worker API and enforce defender ownership and revision checks',async()=>{
  const {get,send,call,gameId,sqlite}=await fixture({autoReview:false});
