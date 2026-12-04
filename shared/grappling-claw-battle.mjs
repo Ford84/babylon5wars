@@ -1,3 +1,4 @@
+import {thresholdExplanation,boardingExplanation,boardingModifierParts} from './roll-presentation.mjs';
 // Equipment-gated attachment lifecycle. No hull is granted a claw by this module.
 import {grappleRoll,grappleCapacity,grappleClassRank,verifiedClaw,grappleFollowerPose} from './grappling-claw-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -79,7 +80,7 @@ function refreshGrapples(s){
 function commitGrapple(s,ownerId,command,die){
  const option=grappleOptions(s,ownerId).find(o=>['sourceId','clawId','targetId','section'].every(k=>o[k]===command[k]));
  check(command.type==='grapple-attach'&&option,'Illegal grappling claw attachment');
- const a=find(s,option.sourceId),b=find(s,option.targetId),c=systems(a).find(x=>x.id===option.clawId),roll=rollDice(die,20,1,{actorId:ownerId,unitId:a.id,targetId:b.id,label:'Grappling Claw Attachment'})[0];
+ const a=find(s,option.sourceId),b=find(s,option.targetId),c=systems(a).find(x=>x.id===option.clawId),args={sourceSpeed:a.speed,targetSpeed:b.speed,expertHelmsman:activeOfficers(h(a),officerState(t(a),h(a))).includes('expert-helmsman'),targetClass:h(b).class},preview=grappleRoll({...args,roll:1}),roll=rollDice(die,20,1,{actorId:ownerId,unitId:a.id,targetId:b.id,label:'Grappling Claw Attachment',presentation:thresholdExplanation({title:'Grappling Claw Results',threshold:preview.difference+1,comparison:'atLeast',modifier:preview.modifier,lines:['Absolute Speed Difference: '+preview.difference,...(args.expertHelmsman?['Expert Helmsman +1']:[]),...(['enormous','base'].includes(args.targetClass)?['Large Target +2']:[])],success:'Claw Attaches',failure:'Attachment Fails'})})[0];
  const result=grappleRoll({sourceSpeed:a.speed,targetSpeed:b.speed,roll,expertHelmsman:activeOfficers(h(a),officerState(t(a),h(a))).includes('expert-helmsman'),targetClass:h(b).class});
  (t(a).grappleAttempts??={})[c.id]=s.turn;
  if(result.success){let link=sourceGrapple(s,a.id);if(!link){link={sourceId:a.id,targetId:b.id,section:option.section,structureId:option.structureId,attachedTurn:s.turn,claws:[]};(s.grappleLinks??=[]).push(link);}
@@ -135,9 +136,9 @@ function commitGrappleTransfer(s,ownerId,command,die,mover){
   check(o.recover.includes(command.partyId),'Marine contingent is not recoverable');const party=s.boardingParties.find(p=>p.id===command.partyId);party.status='recovered';t(mover).marineReserve=reserve(mover)+1;c.recoveryTurn=s.turn;log(s,'grapple_marine_recovered',{partyId:party.id,sourceId:mover.id,clawId:c.id});return;
  }
  check(command.type==='grapple-deliver'&&o.canDeliver,'No Marine contingent available');
- const roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Marine Entry Defence'})[0];
- const modifier=boardingModifier({delivery:true,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:h(mover).marineSoldierQuality??0,defenderSoldiers:h(b).marineSoldierQuality??0});
- const p={sourceId:mover.id,targetId:b.id,clawId:c.id,actorId:b.owner_id,roll,modifier};
+ const inputs={delivery:true,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:h(mover).marineSoldierQuality??0,defenderSoldiers:h(b).marineSoldierQuality??0};
+ const modifier=boardingModifier(inputs),presentation=boardingExplanation('delivery',modifier,officerModifiers(h(b),officerState(t(b),h(b))).boardingShift,boardingModifierParts(inputs)),roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Marine Entry Defence',presentation})[0];
+ const p={presentation,sourceId:mover.id,targetId:b.id,clawId:c.id,actorId:b.owner_id,roll,modifier};
  if(officerModifiers(h(b),officerState(t(b),h(b))).boardingShift)s.grapplePending=p;else settleDelivery(s,p,0);
 }
 function grappleView(s,ownerId,mover){
