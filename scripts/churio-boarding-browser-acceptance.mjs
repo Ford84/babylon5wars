@@ -100,10 +100,10 @@ try{
  assert.match(await own.innerText(),/4502 Points/);
  // Preset retains the opponent first, then appends the five Churio hulls.
  // Both are stationary, one hex apart, east-facing at the eastern board edge.
- const fields=fleet.locator('.starting-position-controls fieldset'),hexes=fleet.locator('svg.starting-map polygon');
+ const fields=fleet.locator('.starting-position-controls fieldset');
  for(const [i,q] of [[0,19],[1,18]]){
   await fields.nth(i).getByRole('button').click();await fields.nth(i).locator('select').selectOption('1');
-  await hexes.nth(q*32+10).click({force:true});
+  await fleet.locator('svg.starting-map polygon[data-q="'+q+'"][data-r="10"]').click();
   await fields.nth(i).getByText('Starting Hex: ('+q+', 10)',{exact:true}).waitFor();
  }
  const saved=host.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
