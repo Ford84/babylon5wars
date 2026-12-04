@@ -9,7 +9,7 @@ import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {validateSCS} from '../shared/scs.mjs';
 import {powerBudget,ewAllocation,initiative,initiativeOrder} from '../shared/preturn.mjs';
 import {requiredPlayers,safeShip} from '../shared/coordinator.mjs';
-import {isMapPreset,MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
+import {isMapPreset,MAP_PRESETS,boardContains,boardHexAt} from '../shared/battle-setup.mjs';
 import {isVorchanModelId} from '../shared/vorchan-models.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const fail=(msg,status=400)=>json({error:msg},status);
@@ -23,6 +23,16 @@ async function currentUser(req,db){const token=req.headers.get('authorization')?
 async function member(db,g,u){return db.prepare('SELECT role FROM memberships WHERE game_id=? AND user_id=?').bind(g,u).first();}
 async function memberships(db,g){return (await db.prepare("SELECT m.user_id,m.role,m.faction,m.initiative_rank,CASE WHEN m.role='passive' THEN 'Passive Opponent' ELSE u.display_name END AS display_name FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.game_id=? ORDER BY CASE WHEN m.role='host' THEN 0 ELSE 1 END,m.initiative_rank,m.user_id").bind(g).all()).results;}
 async function completedOrders(db,g){return (await db.prepare('SELECT player_id,payload_json,submitted_at FROM orders WHERE game_id=? AND turn=? AND phase_id=? ORDER BY submitted_at,player_id').bind(g.id,g.turn,g.phase_id).all()).results;}
+// The database retains the original size IDs. Expose the combined logical
+// preset to the API and simulator, preserving existing battle snapshots.
+function storedBoard(preset){
+ const rectangular=MAP_PRESETS[preset].shape==='rectangular';
+ return {size:rectangular?preset.slice(0,-5):preset,shape:rectangular?'rectangular':'axial'};
+}
+function gameBoard(row){
+ if(!row)return row;
+ return {...row,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+}
 const readBody=async req=>{const b=await req.text();if(b.length>30000)throw Error('Request too large');return JSON.parse(b||'{}');};
 const originOk=req=>{const origin=req.headers.get('origin');return !origin||origin===new URL(req.url).origin;};
 function event(db,game,actor,type,details){return db.prepare('INSERT INTO events(id,game_id,turn,phase_id,actor_id,event_type,public_json) VALUES(?,?,?,?,?,?,?)').bind(uuid(),game.id,game.turn,game.phase_id,actor,type,JSON.stringify(details));}
@@ -75,11 +85,12 @@ export default {async fetch(req,env){try{
  }
  if(path==='/api/logout'&&req.method==='POST'){const token=req.headers.get('authorization').slice(7);await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(token)).run();return json({ok:true});}
  if(path==='/api/me')return json(user);
- if(path==='/api/games'&&req.method==='GET'){const rows=await db.prepare('SELECT g.* FROM games g JOIN memberships m ON m.game_id=g.id WHERE m.user_id=? ORDER BY g.created_at DESC').bind(user.id).all();return json(rows.results);}
+ if(path==='/api/games'&&req.method==='GET'){const rows=await db.prepare('SELECT g.* FROM games g JOIN memberships m ON m.game_id=g.id WHERE m.user_id=? ORDER BY g.created_at DESC').bind(user.id).all();return json(rows.results.map(gameBoard));}
  if(path==='/api/games'&&req.method==='POST'){
   const b=await readBody(req),id=uuid(),title=String(b.title||'New battle').trim().slice(0,100),mapPreset=b.mapPreset??'standard',modelId=b.modelId??'attack-cruiser-rc2',mode=b.mode??'multiplayer';
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId)||!['multiplayer','solo-test'].includes(mode))return fail('Invalid battlefield setup choice');
-  const statements=[db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,model_id,mode) VALUES(?,?,?,'setup',?,?,?)").bind(id,title,user.id,mapPreset,modelId,mode),db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
+  const board=storedBoard(mapPreset);
+  const statements=[db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode),db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
   if(mode==='solo-test'){
    const passiveId='passive:'+id;
    // No password can authenticate this internal per-battle identity.
@@ -110,7 +121,7 @@ export default {async fetch(req,env){try{
   return json({deleted:true});
  }
  if(!await member(db,gameId,user.id))return fail('Not a game member',403);
- const game=await db.prepare('SELECT * FROM games WHERE id=?').bind(gameId).first();if(!game)return fail('Not found',404);
+ const game=gameBoard(await db.prepare('SELECT * FROM games WHERE id=?').bind(gameId).first());if(!game)return fail('Not found',404);
  const members=await memberships(db,gameId),phase=phaseById(game.phase_id);
  const automatic=await automatedGame({req,db,game,members,user,route});if(automatic)return automatic;
  if(route==='setup'&&req.method==='POST'){
@@ -119,7 +130,8 @@ export default {async fetch(req,env){try{
   const b=await readBody(req),mapPreset=b.mapPreset,modelId=b.modelId;
   if(b.expectedRevision!==game.revision)return fail('Battle changed; refresh and try again',409);
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId))return fail('Invalid battlefield setup choice');
-  const updated=await db.prepare("UPDATE games SET map_preset=?,model_id=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(mapPreset,modelId,gameId,game.revision).run();
+  const board=storedBoard(mapPreset);
+  const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,gameId,game.revision).run();
   if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
   return json({updated:true,mapPreset,modelId});
  }
@@ -156,7 +168,7 @@ export default {async fetch(req,env){try{
   if(b.shipCatalogId!==VORCHAN_LIBRARY_RECORD.id||!getBuiltinShip(b.shipCatalogId)?.selectable)return fail('Select a supported ship from the catalogue',400);
   if(b.expectedRevision!==game.revision)return fail('Game changed; reload',409);
   const map=MAP_PRESETS[game.map_preset]||MAP_PRESETS.standard;
-  const positions=Array.isArray(b.positions)?b.positions:[{q:3,r:10,facing:0},{q:15,r:10,facing:3}];
+  const positions=Array.isArray(b.positions)?b.positions:[{...boardHexAt(map,3,10),facing:0},{...boardHexAt(map,15,10),facing:3}];
   if(positions.length!==2||positions.some(p=>!p||!Number.isInteger(p.q)||!Number.isInteger(p.r)||!Number.isInteger(p.facing)||!boardContains(map,p)||p.facing<0||p.facing>5)||positions[0].q===positions[1].q&&positions[0].r===positions[1].r)return fail('Choose two distinct starting hexes on the selected map and a facing from 0 to 5',400);
   const ids=[uuid(),uuid()];
   const inserts=members.map((m,i)=>{
