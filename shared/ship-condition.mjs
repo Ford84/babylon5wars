@@ -1,7 +1,7 @@
 import {officerRoster} from './officer-rules.mjs';
 import {havocEffects,satelliteOffline} from './marine-mission-effects.mjs';
 import {crewFor} from './crew-rules.mjs';
-import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
+import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
 export {rollDie} from './dice.mjs';
@@ -67,7 +67,7 @@ export function criticalChecksForShip(trial,turn){
 export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id),m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
- const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[]};
+ const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id)}};
   if(sys.kind==='command'&&officerRoster(hullProfile(n.libraryId)).length){const officers=officerRoster(hullProfile(n.libraryId)).filter(id=>!(n.disabledOfficers??[]).includes(id));if(officers.length&&(m>=20||check.kind==='officers')){n.disabledOfficers=[...new Set([...(n.disabledOfficers??[]),...officers])];if(m>=20)n.killedOfficers=[...new Set([...(n.killedOfficers??[]),...officers])];entry.effects.push(...officers.map(id=>id+(m>=20?' Killed':' Disabled')));}if(check.kind==='officers')return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};}
   if(sys.kind==='thruster'){
    // Ordinary damage checks and overthrust checks are independent.

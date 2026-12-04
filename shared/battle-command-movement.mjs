@@ -46,7 +46,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const bounds=MAP_PRESETS[s.mapPreset];
   if(ship.q<0||ship.q>=bounds.columns||ship.r<0||ship.r>=bounds.rows){ship.withdrawn=true;if(targetGrapples(s,ship.id).length)leaveWithGrapples(s,ship);for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
   if(s.operations&&ship.escaped)checkVictory(s);
-  record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent});
+  record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent,actionThrust:result.engineThrustSpent-(t.movement?.engineThrustSpent??0),thrusters:action.thrusters??{},turnDelayRemaining:result.movement.turnDelayRemaining});
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');

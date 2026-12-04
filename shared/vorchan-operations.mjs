@@ -1,3 +1,4 @@
+import {thresholdExplanation} from './roll-presentation.mjs';
 import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {fighterHangarOptions,validateFighterHangar,applyFighterHangar,interruptFighterHangar} from './fighter-hangar.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -108,9 +109,9 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
  if(launch.length||recover.length||fighterCount||tractorRecover.length||recoverFighters.length)ship.private_state.trial.hangarActionTurn=s.turn;
 }
 export function jumpCheck(s,ship,die){
- const marked=ship.private_state.trial.condition.damage.tracks.jump_aft_centre.marked,risk=Math.floor(marked*100/hullSystems(ship.private_state.trial.libraryId).find(x=>x.id==='jump_aft_centre').boxes);
+ const marked=ship.private_state.trial.condition.damage.tracks.jump_aft_centre.marked,boxes=hullSystems(ship.private_state.trial.libraryId).find(x=>x.id==='jump_aft_centre').boxes,risk=Math.floor(marked*100/boxes);
  if(!risk)return null;
- const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check'})(100),exploded=roll<=risk,result={roll,risk,exploded};
+ const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check',presentation:thresholdExplanation({title:'Jump Engine Check Results',threshold:risk,lines:[marked+' Of '+boxes+' Jump Engine Boxes Damaged','Explosion Risk: '+risk+'%'],success:'Engine Explodes; Ship Destroyed',failure:'Engine Survives'})})(100),exploded=roll<=risk,result={roll,risk,exploded};
  ship.private_state.trial.jump.lastCheck={turn:s.turn,...result};
  if(exploded){ship.private_state.trial.condition.damage.shipDestroyed=true;for(const p of s.jumpPoints.filter(p=>p.shipId===ship.id&&p.status!=='closed'))p.forcedClose=true;}
  log(s,'jump_engine_check',{shipId:ship.id,...result});return result;

@@ -77,3 +77,12 @@ test('saved plasma-stream combat resumes when new beam bookkeeping is absent',()
  for(let i=0;s.resolution?.stage!=='damage_result'&&i<10;i++){const r=s.resolution;s=executeBattle(s,r.actorId,{type:r.stage.endsWith('_roll')?'combat-roll':'combat-ok',stage:r.stage,attackId:r.attack.id},n=>n===10?4:1);}
  delete s.resolution.beamPlan;delete s.resolution.armourPaid;delete s.resolution.piercingExtras;const result=finishCombat(s);assert.equal(result.s.resolution,null);assert.ok(result.s.dice[0].subVolleys.length>0);
 });
+
+test('movement diagnostics do not change legal manoeuvres or mutate ship state',()=>{
+ const s=ready(),a=s.ships[0];a.speed=6;Object.assign(a.private_state.trial.movement.state,{speed:6,remaining:6,turnDelayRemaining:2});
+ const original=structuredClone(a),blocked=[],normal=movementOptions(a,1),explained=movementOptions(a,1,'standard',blocked);
+ assert.deepEqual(explained,normal);assert.deepEqual(a,original);
+ assert.ok(blocked.some(x=>x.name.startsWith('Turn ')&&x.reason));
+ assert.ok(!explained.some(x=>x.name==='Turn Port'));
+ assert.ok(explained.some(x=>x.name==='Advance One Hex'));
+});

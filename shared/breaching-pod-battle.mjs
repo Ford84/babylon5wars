@@ -1,3 +1,4 @@
+import {thresholdExplanation,boardingExplanation,boardingModifierParts} from './roll-presentation.mjs';
 import {isBreachingPod,podSection,podSectionLimit} from './breaching-pod-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -28,7 +29,7 @@ export function podOptions(s,ownerId){
 export const podActors=s=>[...new Set((s.shuttles??[]).map(x=>x.owner_id))].filter(id=>!s.locks?.[id]&&podOptions(s,id).length);
 export function commitPodAttach(s,ownerId,command,die){
  const o=podOptions(s,ownerId).find(x=>x.podId===command.podId&&x.targetId===command.targetId);check(command.type==='pod-attach'&&o,'Illegal pod attachment');
- const p=pod(s,o.podId),b=find(s,o.targetId),roll=o.needsRoll?rollDice(die,10,1,{actorId:ownerId,unitId:p.id,targetId:b.id,label:'Breaching Pod Attachment'})[0]:null;
+ const p=pod(s,o.podId),b=find(s,o.targetId),roll=o.needsRoll?rollDice(die,10,1,{actorId:ownerId,unitId:p.id,targetId:b.id,label:'Breaching Pod Attachment',presentation:thresholdExplanation({title:'Pod Attachment Results',threshold:Math.abs(b.speed)-Math.abs(p.speed),comparison:'atLeast',lines:['Pod Speed: '+Math.abs(p.speed),'Target Speed: '+Math.abs(b.speed),'Speed Difference: '+(Math.abs(b.speed)-Math.abs(p.speed))],success:'Pod Attaches',failure:'Attachment Fails'})})[0]:null;
  const result=podAttachment({pod:{...p,thrust:p.stats.thrust},target:{...b,class:h(b).class},turn:s.turn,section:o.section,roll});
  p.attachAttemptTurn=s.turn;
  if(result.attached){p.podAttachment={targetId:b.id,targetOwnerId:b.owner_id,section:o.section,side:o.side,structureId:o.structureId,attachedTurn:s.turn,sectionAlreadyDestroyed:destroyed(b,o.structureId),relativeFacing:mod6(p.facing-b.facing)};syncPod(p,b);p.movement.remaining=0;}
@@ -62,8 +63,9 @@ export function commitPodMovement(s,ownerId,command,die,mover){
  if(command.type==='pod-detach'){detachPod(s,mover,b,'voluntary');(s.unitLocks??={})[mover.id]=true;return;}
  if(command.type==='movement-done'){check(!o.canDeliver,'Resolve Marine entry or detach');(s.unitLocks??={})[mover.id]=true;return;}
  check(command.type==='pod-deliver'&&o.canDeliver,'Marine delivery unavailable');
- const source=find(s,mover.originalCarrierId),roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Breaching Pod Marine Entry'})[0],modifier=boardingModifier({delivery:true,destroyedSection:destroyed(b,mover.podAttachment.structureId),attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:source?h(source).marineSoldierQuality??0:0,defenderSoldiers:h(b).marineSoldierQuality??0});
- const pending={podId:mover.id,targetId:b.id,actorId:b.owner_id,roll,modifier};if(security(b))s.podPending=pending;else settleDelivery(s,pending,0);
+ const source=find(s,mover.originalCarrierId),inputs={delivery:true,destroyedSection:destroyed(b,mover.podAttachment.structureId),attackerCanRam:!!s.scenario?.rammingPlayers?.includes(ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(b.owner_id),attackerSoldiers:source?h(source).marineSoldierQuality??0:0,defenderSoldiers:h(b).marineSoldierQuality??0};
+ const modifier=boardingModifier(inputs),presentation=boardingExplanation('delivery',modifier,security(b),boardingModifierParts(inputs)),roll=rollDice(die,10,1,{actorId:b.owner_id,unitId:mover.id,targetId:b.id,label:'Breaching Pod Marine Entry',presentation})[0];
+ const pending={presentation,podId:mover.id,targetId:b.id,actorId:b.owner_id,roll,modifier};if(security(b))s.podPending=pending;else settleDelivery(s,pending,0);
 }
 export function retreatToPod(s,party){const p=pod(s,party.podId);if(party.mission==='havoc'||!attachedPod(p)||p.podAttachment.targetId!==party.targetId||p.marineLoaded)return false;p.marineLoaded=true;p.marineCasualties=party.casualties;party.status='recovered';party.lastMissionTurn=s.turn;detachPod(s,p,find(s,party.targetId),'Marines returned');return true;}
 export function podView(s,ownerId,mover){return {options:s.phase==='boarding_approach'?podOptions(s,ownerId):[],movement:s.phase==='movement'?podMovementOptions(s,mover):null,pending:s.podPending??null};}

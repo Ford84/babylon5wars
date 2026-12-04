@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost,describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
+import {HYPERSPACE_CURRENT_TABLE,HYPERSPACE_DIRECTION_TABLE,resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost,describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
@@ -53,4 +53,28 @@ test('operations-enabled battle rolls only at end of jump formation, once for bo
  s=executeBattle(s,'p1',{type:'jump',open:false},()=>{throw Error('Premature roll');});
  let calls=0;s=executeBattle(s,'p2',{type:'jump',open:false},sides=>{assert.equal(sides,20);calls++;return 14;});
  assert.equal(calls,1);assert.equal(s.phase,'movement');assert.equal(battleView(s,'p1').hyperspaceCurrent.roll,14);assert.deepEqual(battleView(s,'p1').hyperspaceCurrent,battleView(s,'p2').hyperspaceCurrent);
+});
+
+import {executeWithDice,diceRequestView} from '../shared/battle-dice.mjs';
+test('hazard and direction tables cover every possible die result without overlap',()=>{
+ for(const table of [HYPERSPACE_CURRENT_TABLE,HYPERSPACE_DIRECTION_TABLE]){
+  for(let die=1;die<=20;die++)assert.equal(table.filter(([lo,hi])=>die>=lo&&die<=hi).length,1);
+ }
+ assert.match(HYPERSPACE_CURRENT_TABLE[4][2],/80%/);
+ assert.match(HYPERSPACE_DIRECTION_TABLE[0][2],/port/);
+});
+test('manual hyperspace current and direction show the correct table through replay and reload',()=>{
+ let state={interactiveDice:true,combatFlow:'guided',turn:1,phase:'movement',journal:[]},values=[20,10];
+ const execute=(s,p,c,die)=>({...s,current:rollHyperspaceCurrent(s.turn,die),journal:[]});
+ const step=command=>{state=executeWithDice(JSON.parse(JSON.stringify(state)),'p1',command,()=>values.shift(),execute);return diceRequestView(state);};
+ assert.equal(step({type:'move'}).ruleTable,'hyperspace-current');
+ let r=diceRequestView(state);
+ assert.equal(step({type:'dice-roll',requestId:r.id}).ruleTable,'hyperspace-current');
+ assert.equal(step({type:'dice-ok',requestId:r.id}).ruleTable,'hyperspace-direction');
+ r=diceRequestView(state);
+ assert.equal(step({type:'dice-roll',requestId:r.id}).ruleTable,'hyperspace-direction');
+ assert.equal(step({type:'dice-ok',requestId:r.id}),null);
+ assert.equal(state.current.turnSteps,-1);
+ assert.equal(state.current.speedPercent,80);
+ assert.equal(values.length,0);
 });

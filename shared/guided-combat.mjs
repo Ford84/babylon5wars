@@ -12,7 +12,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {CENTAURI_HIT_CHARTS,hitLocation,fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
-import {damageSystemCandidates,rollVorchanDamage,applyVorchanStandardVolley} from './vorchan-damage.mjs';
+import {damageSystemCandidates,vorchanDamageProfile,rollVorchanDamage,applyVorchanStandardVolley} from './vorchan-damage.mjs';
 import {hullProfile,hullSystems,hullWeapon} from './vorchar.mjs';
 const fail=m=>{throw new RangeError(m);};
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
@@ -74,7 +74,7 @@ function applyRake(s){
  if(result.requiresChoice)fail('Raking location is incomplete');
  Object.assign(location,{incoming:r.incoming,sideChoice:r.sideChoice,systemChoice:r.selected,damage:chunk});d.subVolleys=structuredClone(r.subVolleys);
  r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.rakeTrace.push(...result.trace);r.stage='rake_result';r.actorId=owner(s,a.shipId);
- record(s,'raking_damage_assigned',{attackId:a.id,index:r.rakeIndex+1,total:r.beamPlan.length,damage:chunk,trace:r.trace});
+ record(s,'raking_damage_assigned',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,index:r.rakeIndex+1,total:r.beamPlan.length,damage:chunk,trace:r.trace});
 }
 function prepareChart(s){
  const r=s.resolution;r.chart=r.sideChoice||r.incoming;
@@ -123,13 +123,13 @@ export function advanceGuidedCombat(s,playerId,command,die){
     const defence=defensiveDamage({damage:r.damage.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state.trial.advancedSystems.adaptiveArmour,weaponCategory:weaponTypeForRecord(weapon).id});
     r.damage={...r.damage,...defence};
    }
-   if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage});return false;}
-   if(target.kind==='fighter-flight'){const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
-   if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,...r.damage});return false;}
-   if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
+   if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
+   if(target.kind==='fighter-flight'){const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
+   if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
+   if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
    const result=applyVorchanStandardVolley({state:r.states[a.targetId],damage:r.damage.damage,adaptiveArmour:r.damage.adaptiveArmour??0,plasma:r.damage.plasma,matter:r.damage.matter,incoming:r.incoming,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll??null,sideChoice:r.sideChoice,systemChoice:r.selected,eligibleSystemIds:r.token==='side_thrust'&&['port','starboard'].includes(r.incoming)?[r.incoming==='port'?'port_thrust':'starboard_thrust']:null});
    if(result.requiresChoice)fail('Location selection is incomplete');r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';
-   record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);
+   record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
   record(s,'combat_result_acknowledged',{attackId:a.id,stage:r.stage});
@@ -157,10 +157,21 @@ function advancePulsePrompt(s){
  const r=s.resolution,d=diceFor(s),a=r.attack;
  const result=replayPulseAllocation({stack:a.pulseStack,units:s.fireSnapshot,states:r.pulseBase,damage:r.damage,assignments:d.pulseAssignments,playerId:a.pulseStack.defenderId});
  r.states=result.states;r.trace=result.trace;r.pulsePending=result.pending;
- if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
+ if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
  r.stage='pulse_choice';r.actorId=result.pending.actorId;r.candidates=result.pending.choices.map(x=>x.key);return false;
+}
+// Only show the damage profile of the current revealed attack, not future orders.
+function guidedDamagePreview(s,r){
+ if(r.stage!=='damage_roll')return null;
+ const a=r.attack,source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===a.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
+ const range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damageLoss=source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0;
+ if(a.mode==='Pulse'){
+  const pulse=weapon.firingOptions.find(o=>o.turns===a.rateOfFireTurns)?.pulse;
+  return pulse?{pulse:true,dieSides:pulse.baseDice.sides,damageLoss}:null;
+ }
+ return vorchanDamageProfile({libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,range,mode:a.mode,targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':hullProfile(target.public_state.libraryId).class,damageLoss});
 }
 export function guidedCombatView(s){
  const r=s.resolution;if(!r)return null;
- return {stage:r.stage,actorId:r.actorId,attack:r.attack,dice:diceFor(s),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
+ return {stage:r.stage,actorId:r.actorId,attack:r.attack,dice:diceFor(s),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,damagePreview:guidedDamagePreview(s,r),trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
 }

@@ -28,3 +28,19 @@ export function rateReadiness({weapon,history,turn,order={}}){
 export function selectedFiringOption(weapon,order={}){
  return weapon.firingOptions.find(x=>x.turns===firingInterval(weapon,order));
 }
+
+ // Charge display only: forecast assumes uninterrupted power and no further
+ // fire. The actual current option still comes from rateReadiness.
+ export function weaponChargeOverview(weapon,history,turn,{powered=true}={}){
+  const known=Number.isInteger(history?.lastFiredTurn)&&Number.isInteger(history?.lastActivatedTurn);
+  const charged=known?Math.max(0,Math.min(turn-history.lastFiredTurn,turn-history.lastActivatedTurn+1)):null;
+  const rows=(weapon.firingOptions??[]).map(o=>{
+   const d=o.damageDice,p=o.pulse;
+   const damage=p?'1D'+p.baseDice.sides+' Pulses'+(p.volleyCountBonus?' + Accuracy Bonus':''):d?d.count+'D'+d.sides+(d.bonus>0?' + '+d.bonus:d.bonus<0?' − '+Math.abs(d.bonus):'')+(d.perHex?' '+(d.perHex<0?'− ':'+ ')+Math.abs(d.perHex)+' Per Hex':''):weapon.damage??'See Weapon Card';
+   const readiness=known?rateReadiness({weapon,history,turn,order:variableRate(weapon)?{rateOfFireTurns:o.turns}:{}}):null;
+   const ready=!!(powered&&readiness?.ready&&readiness.turns===o.turns);
+   const earliest=known&&powered?Math.max(turn,history.lastFiredTurn+o.turns,history.lastActivatedTurn+o.turns-1):null;
+   return {turns:o.turns,damage,charged:charged===null?null:Math.min(charged,o.turns),ready,earliest,substituted:!!(readiness?.ready&&readiness.turns!==o.turns)};
+  });
+  return {known,powered,rows};
+ }

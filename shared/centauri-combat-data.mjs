@@ -83,7 +83,7 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
   if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
-  results.push({slot,rawDamage,armourApplied,...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter?'ignore':plasma?'half':'normal',...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }

@@ -8,25 +8,25 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
-export function movementOptions(ship,turn,mapPreset='standard'){
+export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  const all=thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>(reverse?-d:d)===1?'port_thrust':'starboard_thrust';
  const templates=[];
  const add=(name,action,cost,groups)=>{
-  if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0))return;
+  if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   const allocations=[];
   const distribute=(ids,n)=>!ids.length?(n===0?[{}]:[]):ids.length===1?[{[ids[0]]:n}]:Array.from({length:n+1},(_,i)=>distribute(ids.slice(1),n-i).map(rest=>({[ids[0]]:i,...rest}))).flat();
   if(action.type==='advance'||action.type==='extended-cancel')allocations.push({});
   else if(groups.length===1)allocations.push(...distribute(groups[0],cost));
   else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))allocations.push({...a,...b});
-  const choices=[];
+  const choices=[],reasons=new Set();
   for(const allocation of allocations){
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{})};
-   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip});}catch{}
+   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip});}catch(err){if(diagnostics)reasons.add(err.message);}
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
-  if(choices.length)templates.push({name,choices});
+  if(choices.length)templates.push({name,choices});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
  for(const hexes of new Set([1,state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':'Complete Straight Movement',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;

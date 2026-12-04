@@ -34,6 +34,12 @@ try{
  await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
  await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
  const active=await api('/games/'+id);assert.equal(active.game.status,'active');assert.equal(active.ships.length,6);
+ await page.getByText('Power Accounting',{exact:true}).waitFor();
+ assert.match(await page.locator('details').filter({has:page.getByText('Power Accounting',{exact:true})}).innerText(),/Printed Surplus.*Crew Bonus/s);
+ const log=await api('/games/'+id+'/events');assert.ok(log.length>0);
+ const prior=await api('/games/'+id+'/events?before='+encodeURIComponent(log[0].id));
+ assert.deepEqual(prior.slice(0,Math.max(0,log.length-1)).map(e=>e.id),log.slice(1).map(e=>e.id));
+ const none=await api('/games/'+id+'/events?before=unknown-cursor');assert.deepEqual(none,[]);
  for(const [name,initiative,sensors,recharge] of [['Varla Prido',4,11,13],['Mograth (Confederation Refit)',13,9,16]]){
   await page.locator('.ship-status-grid button').filter({hasText:name}).first().click();
   const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page');

@@ -58,7 +58,7 @@ function App(){
    </section><aside>
     <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack}/>
     {!detail.resolution&&<ShotResults event={latest} replay={replay}/>}
-    <BattleJournal events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
+    <BattleJournal key={gameId} loadOlder={before=>api('/games/'+gameId+'/events?before='+encodeURIComponent(before))} events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
    {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} fighterFlights={(detail.fighterFlights||[]).filter(x=>x.carrierId===current.id)} turn={detail.game.turn} tractorLinks={detail.tractorLinks??[]} onClose={()=>setSCS(false)}/>}

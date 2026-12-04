@@ -1,3 +1,4 @@
+import {fighterAttackCalculation} from './roll-presentation.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
@@ -30,7 +31,8 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocLockOn(ship,turn,!targetJammer&&jammer==='none')-interceptionPenalty-(shield?.strength??0):null};
+ const havocBonus=havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0);
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
@@ -53,13 +55,14 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  if(options.interceptionPenalty)throw new RangeError('Use grouped interception, not a separate penalty');
  const targetNumber=preview.chanceToHit+intercept.total;
  const context={actorId:flight.owner_id,unitId:flight.id,targetId:ship.id};
- const roll=scopedDice(die,{...context,label:'Fighter Flight Attack'})(20);
+ const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
+ const roll=scopedDice(die,{...context,label:'Fighter Flight Attack',presentation})(20);
  const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
  const shots=Array.from({length:result.hits},(_,i)=>{
   const locationRoll=scopedDice(die,{...context,label:'Fighter Hit Location'})(20),primaryRoll=die.interactive?null:scopedDice(die,{...context,label:'Fighter Primary Location'})(20);
   return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,scopedDice(die,{...context,label:'Fighter Weapon Damage',formula:weapon.damage})),locationRoll,primaryRoll}))};
  });
- return {attackId:attack.id,preview,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
+ return {attackId:attack.id,preview,presentation,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};

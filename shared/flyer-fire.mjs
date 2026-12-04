@@ -1,3 +1,4 @@
+import {fighterAttackCalculation} from './roll-presentation.mjs';
 import {jammerState} from './jammers.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -52,9 +53,10 @@ export function prepareCombatFlyerShipAttack(flyer,target,order,turn,die,{defend
  const preview=combatFlyerTargeting(flyer,target,{gun:order.gun,turn,defenderDirection,intercept:intercept.total,selectedShieldId});
  check(preview.ready,'Flyer attack not ready');
  const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
- const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack'})(20),hit=roll<=preview.threshold;
+ const presentation={kind:'flyer-attack',threshold:preview.threshold,lines:fighterAttackCalculation(preview,intercept),intercept};
+ const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack',presentation})(20),hit=roll<=preview.threshold;
  const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:armedShuttleProfile(flyer).weapon.damage.toUpperCase()})(6):null);
- return {attackId:id,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,preview,roll,targetNumber:preview.threshold,intercept,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},shots:hit?[{hitIndex:1,volleys:[{damage:shot.result.damage,locationRoll:scopedDice(die,{...context,label:armedShuttleName(flyer)+' Hit Location'})(20),primaryRoll:die.interactive?null:scopedDice(die,{...context,label:armedShuttleName(flyer)+' Primary Location'})(20)}]}]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
+ return {attackId:id,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,preview,presentation,roll,targetNumber:preview.threshold,intercept,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},shots:hit?[{hitIndex:1,volleys:[{damage:shot.result.damage,locationRoll:scopedDice(die,{...context,label:armedShuttleName(flyer)+' Hit Location'})(20),primaryRoll:die.interactive?null:scopedDice(die,{...context,label:armedShuttleName(flyer)+' Primary Location'})(20)}]}]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }
 
 export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{defenderDirection=null,intercepts={},selectedShieldId=null}={}){
@@ -63,7 +65,8 @@ export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{
  const preview=combatFlyerTargeting(flyer,target,{gun:order.gun,turn,defenderDirection,intercept:intercept.total,selectedShieldId});
  check(preview.ready,'Flyer attack not ready');
  const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
- const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack'})(20),hit=roll<=preview.threshold;
+ const presentation={kind:'flyer-attack',threshold:preview.threshold,lines:fighterAttackCalculation(preview,intercept),intercept};
+ const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack',presentation})(20),hit=roll<=preview.threshold;
  const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:armedShuttleProfile(flyer).weapon.damage.toUpperCase()})(6):null);
- return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,intercept,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},volleys:hit?[[shot.result.damage]]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
+ return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,intercept,presentation,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:false},volleys:hit?[[shot.result.damage]]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }

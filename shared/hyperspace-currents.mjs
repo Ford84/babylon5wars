@@ -1,6 +1,15 @@
 import {scopedDice} from './dice.mjs';
 // B5W Second Edition (1999), printed p.60, Hyperspace Table.
 // Current is a shared, server-generated pre-movement roll, not a per-unit roll.
+// Reference rows mirror the existing resolver; no mechanics are changed.
+export const HYPERSPACE_CURRENT_TABLE=Object.freeze([
+ [1,13,'No change'],
+ [14,15,'Current strengthens: ship thrusters −1 (minimum 0); small-craft turn cost ½ speed, rounded up'],
+ [16,17,'Current shifts unexpectedly: roll for a 60° change of direction'],
+ [18,19,'Current thickens: speed reduced to 80%, rounded up'],
+ [20,20,'Current shifts and thickens: roll for direction; speed reduced to 80%, rounded up']
+]);
+export const HYPERSPACE_DIRECTION_TABLE=Object.freeze([[1,10,'Turn 60° to port'],[11,20,'Turn 60° to starboard']]);
 const validRoll=n=>Number.isInteger(n)&&n>=1&&n<=20;
 export function resolveHyperspaceCurrent(roll,shiftRoll=null){
  if(!validRoll(roll))throw new RangeError('Invalid hyperspace D20');
