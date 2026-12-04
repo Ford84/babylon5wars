@@ -1,3 +1,4 @@
+import {carrierSmallCraftMarkers} from '../shared/scs-markers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -178,4 +179,16 @@ test('Octurion destroyed port section routes next-turn port hits through the pri
  const primary=h.scs.systems.find(x=>x.id==='primary_structure');
  const result=applyVorchanStandardVolley({state:next,incoming:'port',locationRoll:4,primaryRoll:1,damage:primary.armour+1});
  assert.equal(result.requiresChoice,false);assert.equal(result.hit.section,'primary');assert.equal(result.state.tracks.primary_structure.marked,1);
+});
+
+for(const slug of slugs)test(slug+': original shuttle tracks mark only actual craft, excluding surplus printed tracks',()=>{
+ const h=hullProfile(id(slug)),s=make(h),craft=s.shuttles.filter(x=>x.carrierId==='a');
+ assert.equal(craft.length,h.hangar.shuttles);
+ assert.ok(craft.length);
+ craft[0].damage=3;
+ const m=carrierSmallCraftMarkers(h,'a',craft);
+ assert.equal(m.filter(b=>b.marked).length,3);
+ assert.equal(m.filter(b=>b.purchased).length,h.hangar.shuttles*h.hangar.shuttleDamageBoxes);
+ assert.equal(m.filter(b=>b.craftType==='sourceOnlySurplusShuttleTracks').length,['darkner','kutai'].includes(slug)?10:0);
+ assert.ok(m.filter(b=>b.craftType==='sourceOnlySurplusShuttleTracks').every(b=>!b.marked&&!b.purchased));
 });
