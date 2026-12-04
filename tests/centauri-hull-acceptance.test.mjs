@@ -158,3 +158,24 @@ test('Sitara actual primary ion bolt fires against fighter and ship, then rearms
  assert.ok(result.shots.length>0);assert.equal(result.shots[0].volleys.length,1);
  assert.throws(()=>validateVariantCounts([{record:SITARA,count:2},{record:SENTRI,count:1}]));
 });
+
+for(const slug of slugs)test(slug+': actual critical checks and end-turn upkeep process damaged components',()=>{
+ const h=hullProfile(id(slug)),s=make(h),t=structuredClone(trial(s.ships[0]));
+ const damaged=h.scs.systems.filter(x=>x.boxes>1&&!['structure','tractor','jump-engine','passengers','grappling-claw'].includes(x.kind));
+ for(const sys of damaged){t.condition.damage.tracks[sys.id].marked=1;t.condition.damage.criticalCandidates.push(sys.id);}
+ assert.deepEqual(criticalChecksForShip(t,1).map(x=>x.systemId).sort(),damaged.map(x=>x.id).sort());
+ const r=finishShipTurn(t,1,()=>15);
+ assert.deepEqual(r.results.map(x=>x.systemId).sort(),damaged.map(x=>x.id).sort());
+ assert.equal(r.trial.condition.lastCriticalTurn,1);assert.deepEqual(r.trial.condition.damage.criticalCandidates,[]);
+ assert.equal(effectiveCondition(r.trial,2).shipDestroyed,false);
+ assert.equal(finishShipTurn(r.trial,1,()=>{throw Error('Duplicate critical roll');}).results.length,0);
+});
+test('Octurion destroyed port section routes next-turn port hits through the primary chart',()=>{
+ const h=hullProfile(id('octurion')),s=make(h),t=trial(s.ships[0]);
+ t.condition.damage.tracks.port_structure.marked=h.scs.systems.find(x=>x.id==='port_structure').boxes;
+ t.condition.damage.destroyedSections=['port'];
+ const next=finishShipTurn(t,1,()=>1).trial.condition.damage;
+ const primary=h.scs.systems.find(x=>x.id==='primary_structure');
+ const result=applyVorchanStandardVolley({state:next,incoming:'port',locationRoll:4,primaryRoll:1,damage:primary.armour+1});
+ assert.equal(result.requiresChoice,false);assert.equal(result.hit.section,'primary');assert.equal(result.state.tracks.primary_structure.marked,1);
+});

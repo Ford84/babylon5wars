@@ -1,0 +1,37 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({headless:true});
+await mkdir('browser-screens/centauri',{recursive:true});
+const errors=[],page=await browser.newPage({viewport:{width:1280,height:800}});
+page.on('pageerror',e=>errors.push(e.message));
+const slugs=['altarian','altarian-magnus','darkner','darmoti','elutarian','haven','kutai','octurion','sulust','vasachi','sitara'];
+try{
+ for(const slug of slugs){
+  await page.goto('http://127.0.0.1:5173/tests/fixtures/centauri-scs-fixture.html?ship='+slug);
+  const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page');
+  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
+  assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+  const marks=sheet.locator('g > rect[fill="#df1538"]');
+  assert.equal(await marks.count(),0);
+  await page.locator('#damage-toggle').click();
+  assert.equal(await marks.count(),1);
+  const [x,y,r,d]=await page.evaluate(()=>window.expectedDamageRect);
+  for(const [key,value] of Object.entries({x,y,width:r-x,height:d-y}))assert.equal(Number(await marks.first().getAttribute(key)),value,slug+' '+key);
+  await page.locator('#damage-toggle').click();assert.equal(await marks.count(),0);
+  for(const [width,height] of [[390,844],[852,393],[1280,800]]){
+   await page.setViewportSize({width,height});
+   const b=await sheet.boundingBox(),p=await dialog.locator('.scs-diagram-dialog').boundingBox();
+   assert.ok(b.width>0&&b.height>0&&b.x>=p.x-2&&b.x+b.width<=p.x+p.width+2,slug+' horizontally clipped at '+width);
+  }
+  if(slug==='sitara'){
+   await page.locator('#sitara-original g.scs-font-artwork').waitFor({state:'attached'});
+   await dialog.getByText('Fighter Flights (1)',{exact:true}).click();
+   await page.locator('#damage-toggle').click();
+   assert.equal(await dialog.locator('[aria-label="Fighter 1 Damage"] .marked').count(),3);
+  }else await page.locator('#damage-toggle').click();
+  await page.screenshot({path:'browser-screens/centauri/'+slug+'.png'});
+  console.log('PASS '+slug+' real ShipSystems component, editable SVG, exact damage overlay and 3 viewport sizes');
+ }
+ assert.deepEqual(errors,[]);
+}finally{await browser.close();}
