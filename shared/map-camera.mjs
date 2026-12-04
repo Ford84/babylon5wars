@@ -13,3 +13,9 @@ export function landscapeCameraScale(columns,rows,aspect,zoom=1){
  const projectedDepth=depth*2/Math.sqrt(5)+24;
  return Math.max(width/Math.max(.01,aspect),projectedDepth)/zoom;
 }
+
+export function landscapeMapBounds(columns,rows,aspect=16/9){
+ const width=Math.sqrt(3)*12*(columns-1+(rows-1)/2)+72,depth=18*(rows-1)+72;
+ const height=Math.max(depth,width/aspect);
+ return {width:height*aspect,height};
+}
