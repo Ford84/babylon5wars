@@ -146,3 +146,34 @@ export function fighterDamageArithmetic(request){
  const bonus=Number(match[3]||0),sum=request.values.reduce((a,b)=>a+b,0);
  return request.values.join(' + ')+(bonus?' '+term(bonus):'')+' = '+Math.max(0,sum+bonus)+(sum+bonus<0?' (Minimum 0)':'')+' Before Armour';
 }
+
+ // Operational dice display is derived from the existing resolver inputs.
+ // Table bounds use null for an open end, including negative modified totals.
+ export const MARINE_TABLES=Object.freeze({
+  delivery:[[null,5,'Marines enter'],[6,8,'Repelled'],[9,null,'Marines killed']],
+  sabotage:[[null,1,'Success: 3D6+2 damage'],[2,3,'Success: 1D6+2 damage'],[4,5,'1D6+2 damage; Marines killed'],[6,8,'Retry; casualty penalty +1'],[9,null,'Marines killed; captured instead on natural 10']],
+  havoc:[[null,1,'D6 damage to a primary system'],[2,2,'Initiative disruption'],[3,3,'Sensor disruption'],[4,4,'Thrust disruption'],[5,5,'Lock-on disruption'],[6,8,'Retry; casualty penalty +1'],[9,null,'Marines killed']],
+  rescue:[[null,2,'Success'],[3,4,'Success; Marines killed'],[5,6,'Retry; casualty penalty +1'],[7,null,'Marines killed']],
+  satellite:[[null,2,'Deactivated'],[3,4,'Temporary deactivation; Marines killed'],[5,6,'Retry; casualty penalty +1'],[7,null,'Marines killed']],
+  capture:[[null,5,'Hit'],[6,null,'Miss']]
+ });
+ export const CARRIER_ESCAPE_TABLE=Object.freeze([[1,5,'None'],[6,10,'One quarter (round down)'],[11,18,'One half (round down)'],[19,20,'All']]);
+ export const CRASH_DAMAGE_TABLE=Object.freeze([[null,6,'25%'],[7,12,'50%'],[13,16,'75%'],[17,null,'100%']]);
+ export function thresholdExplanation({title,threshold,comparison='atMost',modifier=0,lines=[],success='Success',failure='Failure',securityShift=0}){
+  return {kind:'operational',title,threshold,comparison,modifier,lines,success,failure,securityShift,rows:comparison==='atMost'?[[null,threshold,success],[threshold+1,null,failure]]:[[null,threshold-1,failure],[threshold,null,success]]};
+ }
+ export function boardingExplanation(mission,modifier,securityShift=0,lines=[]){
+  return {kind:'operational',title:mission==='delivery'?'Marine Entry Results':'Marine '+mission[0].toUpperCase()+mission.slice(1)+' Results',modifier,securityShift,lines:[...lines,'Combined Modifier '+signed(modifier),...(securityShift?['Defender May Adjust By Up To ±'+securityShift+' After Rolling']:[])],rows:MARINE_TABLES[mission],...(mission==='capture'?{threshold:5,comparison:'atMost',success:'Hit',failure:'Miss'}:{})};
+ }
+ export function boardingModifierParts(o={}){
+  return [['Defender Ramming',Number(!!o.defenderCanRam)],['Attacker Ramming',-Number(!!o.attackerCanRam)],['Defender Soldiers',o.delivery?(o.defenderSoldiers??0):Number((o.defenderSoldiers??0)>0)],['Attacker Soldiers',o.delivery?-(o.attackerSoldiers??0):-Number((o.attackerSoldiers??0)>0)],['Destroyed Section',o.delivery&&o.destroyedSection?-2:0],['Casualties',o.casualties??0]].filter(([,v])=>v).map(([k,v])=>k+' '+signed(v));
+ }
+ export function operationalResult(p,roll){
+  if(!p||!Number.isFinite(roll))return null;
+  const total=roll+(p.modifier??0);
+  if(p.securityShift)return 'Modified Total Before Security Officer Adjustment: '+total;
+  if(p.kind==='carrier-escape')return p.counts?.find(([lo,hi])=>roll>=lo&&roll<=hi)?.[2]+' Of '+p.craftCount+' Craft May Escape';
+  const row=p.rows?.find(([lo,hi])=>(lo===null||total>=lo)&&(hi===null||total<=hi));
+  const outcome=p.mission==='sabotage'&&total>=9?(roll===10?'Marines Captured':'Marines Killed'):row?.[2];
+  return 'Modified Total: '+total+(outcome?' · '+outcome:'');
+ }
