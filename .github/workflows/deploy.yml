@@ -10,6 +10,7 @@ on:
       - 'worker/**'
       - 'migrations/**'
       - 'public/models/**'
+      - 'public/images/**'
       - 'tests/**'
 permissions:
   contents: read
