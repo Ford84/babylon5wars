@@ -17,6 +17,7 @@ try{
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
+ await page.getByLabel('New Battle Map').selectOption('standard');
  await page.getByRole('button',{name:'Create Solo Test'}).click();const id=(await (await created).json()).id;
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByRole('button',{name:'Reset Circular Test'}).waitFor();
