@@ -139,3 +139,10 @@ export function criticalCalculation(parts){
 export function dropoutExplanation(remaining,penalty=0){
  return {kind:'dropout',remaining,penalty,lines:['Remaining Structure: '+remaining,...(penalty?['Repair Penalty: +'+penalty]:[]),'Remain In Combat On Modified D10 ≤ '+remaining]};
 }
+
+export function fighterDamageArithmetic(request){
+ const match=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(request?.formula??'');
+ if(!match||!Array.isArray(request.values)||!Number.isFinite(request.count)||Number(match[1])!==request.values.length||Number(match[2])!==request.sides)return null;
+ const bonus=Number(match[3]||0),sum=request.values.reduce((a,b)=>a+b,0);
+ return request.values.join(' + ')+(bonus?' '+term(bonus):'')+' = '+Math.max(0,sum+bonus)+(sum+bonus<0?' (Minimum 0)':'')+' Before Armour';
+}
