@@ -1,3 +1,4 @@
+import {crewFor} from '../shared/crew-rules.mjs';
 import {weaponType} from '../shared/weapon-types.mjs';
 import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import React,{useState} from 'react';
@@ -8,7 +9,7 @@ import {hexDistance} from '../shared/phases.mjs';
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
 function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
 export function EWActions({t,ship,turn,detail,send,busy}){
- const e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0),limit=e.offensiveLimited?Math.floor(available/2):available;
+ const hull=hullProfile(t.libraryId),crew=crewFor(hull),e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0),limit=e.offensiveLimited?Math.floor(available/2):available;
  const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed')];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
  const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
@@ -21,7 +22,7 @@ export function EWActions({t,ship,turn,detail,send,busy}){
  const attack=sum(offensive),spent=defensive+attack+elintBudget(elint)+closeCombatReserve;
  let error='';try{validateElint({ship,units,offensive,elint,fixed:!!e.ewLock});}catch(err){error=err.message;}
  const update=(field,id,n)=>setElint(old=>({...old,[field]:{...old[field],[id]:n}}));
- return <><p><strong>{available}</strong> EW Available · <strong>{available-spent}</strong> Unallocated</p>{e.ewLock&&<p>Command Damage Fixes Last Turn’s Normal And ELINT Allocations; Reduce Points Only Where Output Has Fallen.</p>}{e.offensiveLimited&&<p>Command Damage Limits Normal Offensive EW To {limit}.</p>}
+ return <><p><strong>{available}</strong> EW Available · <strong>{available-spent}</strong> Unallocated</p><details open><summary>EW Accounting</summary><p>Printed Sensors {hull.sensorStrength} · Crew +{crew.sensorStrength} · Effective Sensors {e.sensorStrength}{hull.sensorStrength+crew.sensorStrength!==e.sensorStrength?' · Damage / Condition Reduction '+(hull.sensorStrength+crew.sensorStrength-e.sensorStrength):''} · Purchased EW +{e.sensorStrength>0?t.powerAllocation.extraEW:0}</p><p>Defensive {defensive} · Offensive / Friendly Links {attack} · ELINT Loans {sum(elint.defensive)} · Disruption {sum(elint.disruption)} · Blanket {elint.blanket||0} · Close Combat Reserve {closeCombatReserve}</p><p>ELINT Expenditure {elintBudget(elint)} · Total Allocated {spent}/{available} · Unallocated {available-spent}</p></details>{e.ewLock&&<p>Command Damage Fixes Last Turn’s Normal And ELINT Allocations; Reduce Points Only Where Output Has Fallen.</p>}{e.offensiveLimited&&<p>Command Damage Limits Normal Offensive EW To {limit}.</p>}
  {!e.ewLock&&<Amount label="Reserve Close Combat EW" value={closeCombatReserve} max={available} onChange={setCloseCombatReserve}/>}
  <Amount label="Defensive EW" value={defensive} max={available} onChange={setDefensive}/>{enemies.map(x=><Amount key={x.id} label={'Offensive EW Against '+x.label} value={offensive[x.id]||0} max={limit} onChange={n=>setOffensive(old=>({...old,[x.id]:n}))}/>)}
  {enemies.some(x=>x.kind==='shuttle')&&<p>Each Shuttle Group Shares Its Offensive EW Lock-On (Up To Six Individual Shuttles).</p>}
@@ -43,6 +44,6 @@ export function ElintDisruption({detail,userId,send,busy}){
  const name=id=>id==='@ccew'?'Reserved Close Combat EW':detail.ships.find(x=>x.id===id)?.label||((detail.ships.find(x=>id===x.id+'-shuttle-flight')?.label||id)+' Shuttle Group');
  const own=r.actorId===userId;
  return <section className="panel battle-actions"><h2>ELINT Disruption</h2><p><strong>{name(r.scoutId)}</strong> can remove <strong>{r.capacity}</strong> OEW from {name(r.targetId)}. The scout’s player chooses now, before movement.</p>{own?<>
- {Object.entries(r.choices).filter(([,n])=>n>0).map(([id,n])=><Amount key={id} label={'Remove EW From '+name(id)+' · '+n+' Committed'} value={removed[id]||0} max={Math.min(n,r.capacity)} onChange={n=>setRemoved(old=>({...old,[id]:n}))}/>)}
+ {Object.entries(r.choices).filter(([,n])=>n>0).map(([id,n])=><Amount key={id} label={'Remove EW From '+name(id)+' · '+n+' Committed · '+(n-(removed[id]||0))+' Remaining'} value={removed[id]||0} max={Math.min(n,r.capacity)} onChange={n=>setRemoved(old=>({...old,[id]:n}))}/>)}
  <p>{sum(removed)} / {r.capacity} Points Selected</p><button disabled={busy||sum(removed)!==r.capacity} onClick={()=>send({type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed})}>Commit Disruption</button></>:<p>Waiting For The Scout’s Player To Select Enemy OEW Points.</p>}</section>;
 }
