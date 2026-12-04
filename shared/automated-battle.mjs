@@ -1,3 +1,4 @@
+import {processFighterRepairs} from './fighter-repair.mjs';
 import {finishFighterCriticals} from './fighter-support.mjs';
 import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
@@ -174,6 +175,7 @@ function resolveFighterShipDamage(s,choices,die=null){
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s,die=rollDie){if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
+ if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
  for(const p of s.jumpPoints){

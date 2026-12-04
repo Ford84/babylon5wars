@@ -1,3 +1,4 @@
+import {fighterRepairOccupants} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
@@ -22,7 +23,7 @@ export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots
  for(const [ids,options] of [[recoverFighters,h.recover],[replacePilots,h.pilots],[recombineFlights,h.combine]])if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!options.some(x=>x.id===id)))fail('Invalid fighter hangar selection');
  const r=recoverFighters.map(id=>h.recover.find(x=>x.id===id)),p=replacePilots.map(id=>h.pilots.find(x=>x.id===id)),c=recombineFlights.map(id=>h.combine.find(x=>x.id===id)),used=c.flatMap(x=>x.flightIds);
  if(p.length>h.reserve||new Set(used).size!==used.length||p.some(x=>loss.includes(x.id)||launchFighters.includes(x.flightId)||used.includes(x.flightId))||used.some(id=>launchFighters.includes(id)||loss.some(x=>x.startsWith(id+':'))))fail('Conflicting fighter servicing orders');
- const remaining=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'&&!launchFighters.includes(f.id)).reduce((n,f)=>n+active(f).filter(x=>!loss.includes(f.id+':'+x.slot)).length,0);
+ const remaining=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'&&!launchFighters.includes(f.id)).reduce((n,f)=>n+[...active(f),...fighterRepairOccupants(f)].filter(x=>!loss.includes(f.id+':'+x.slot)).length,0);
  if(r.length&&remaining+r.length>h.capacity)fail('Fighter hangar capacity exceeded');
  return {recover:r,pilots:p,combine:c};
 }
