@@ -1,10 +1,10 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useState,useRef} from 'react';
 
 // Only trusted, same-origin generated SCS assets are accepted.
 export default function ScsArtwork({source}){
- const [loaded,setLoaded]=useState(null);
+ const [loaded,setLoaded]=useState(null),artworkRef=useRef(null);
  useEffect(()=>{
-  let active=true;
+  let active=true;const ownerDocument=artworkRef.current?.ownerDocument??document;
   const controller=new AbortController();
   if(!/^\/images\/[a-z0-9-]+-schematic\.svg$/.test(source))return;
   const url=source.replace(/-v\d+-schematic\.svg$/,'-live.svg');
@@ -25,11 +25,11 @@ export default function ScsArtwork({source}){
       if(/url\s*\(/i.test(attr.value)&&!/^url\(#[-\w.]+\)$/.test(attr.value))return;
      }
     }
-    if(document.fonts)await Promise.allSettled([...new Set([...root.querySelectorAll('text')].map(t=>t.getAttribute('font-family')).filter(Boolean))].map(f=>document.fonts.load((f==='City Medium Italic'?'italic 400 ':f==='City'?'500 ':'400 ')+'12px "'+f+'"')));
+    if(ownerDocument.fonts)await Promise.allSettled([...new Set([...root.querySelectorAll('text')].map(t=>t.getAttribute('font-family')).filter(Boolean))].map(f=>ownerDocument.fonts.load((f==='City Medium Italic'?'italic 400 ':f==='City'?'500 ':'400 ')+'12px "'+f+'"')));
     if(active)setLoaded({source,markup:root.innerHTML});
    }catch{/* Keep original vector sheet if conversion is unavailable. */}
   })();
   return ()=>{active=false;controller.abort();};
  },[source]);
- return loaded?.source===source?<g className="scs-font-artwork" dangerouslySetInnerHTML={{__html:loaded.markup}}/>:<image href={source} x="0" y="0" width="612" height="792"/>;
+ return loaded?.source===source?<g ref={artworkRef} className="scs-font-artwork" dangerouslySetInnerHTML={{__html:loaded.markup}}/>:<image ref={artworkRef} href={source} x="0" y="0" width="612" height="792"/>;
 }
