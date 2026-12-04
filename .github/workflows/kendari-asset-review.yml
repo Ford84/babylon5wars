@@ -26,6 +26,19 @@ jobs:
           if ! command -v chromium >/dev/null && ! command -v google-chrome >/dev/null; then python -m playwright install --with-deps chromium; fi
       - name: Generate exact font outlines and verify all SCS artwork
         run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/kv-review/verify_scs_fonts.py')
+          s=p.read_text()
+          old="p.textContent='ABC 123';"
+          new="p.textContent='ABC 123';p.getBoundingClientRect();"
+          assert old in s
+          s=s.replace(old,new)
+          anchor="      d=session.send('DOM.getDocument');"
+          assert anchor in s
+          s=s.replace(anchor,"      page.evaluate('''async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector('#font-probe').getBoundingClientRect();}''')\n"+anchor)
+          p.write_text(s)
+          PY
           python /tmp/kv-review/compile_scs_fonts.py --bundle /tmp/kv-review --fonts "$PWD/public/fonts"
           python /tmp/kv-review/verify_scs_fonts.py --bundle /tmp/kv-review --repo "$PWD"
       - name: Install checked SVGs and model, retaining disabled review status
