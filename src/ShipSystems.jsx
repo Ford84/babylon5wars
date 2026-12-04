@@ -18,15 +18,15 @@ import {hullSystems,hullProfile,VORCHAR_ID} from '../shared/vorchar.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
 import {currentNegativeEffects} from './ship-negative-effects.mjs';
 import {labelSystem} from '../shared/ship-condition.mjs';
-export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],turn,tractorLinks=[],preview=false}){
+export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],turn,tractorLinks=[],preview=false,onOpenWindow,windowed=false,windowError='',liveStatus=''}){
  const libraryId=ship.public_state?.libraryId;
  const damage=ship.public_state?.damage||ship.private_state?.trial?.condition?.damage;
  const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,flyers=shuttles.filter(x=>isCombatFlyer(x)&&!isEliteArmedShuttle(x)),ordinary=shuttles.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&!isBreachingPod(x)),pods=shuttles.filter(isBreachingPod);
  const hull=hullProfile(libraryId),crew=crewFor(hull),officerTrial=own??{condition:{damage}},officers=activeOfficers(hull,officerState(officerTrial,hull)),movement=hull&&enhancementMovementHull(hull,officerTrial),def=crewDefence(hull),upgraded=hull?.weaponMounts.filter(m=>advancedDefensiveTargeting(hull,m.id))??[];
  const craftMarkers=carrierSmallCraftMarkers(hull,ship.id,shuttles);
  const links=tractorLinks.filter(l=>l.sourceId===ship.id||l.targetId===ship.id);
- return <div className="scs-diagram-overlay" role="dialog" aria-modal="true" aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
-  <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{ship.label} — Ship Systems</h2><button onClick={onClose}>Close</button></div>
+ return <div className="scs-diagram-overlay" role="dialog" aria-modal={!windowed} aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+  <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{ship.label} — Ship Systems</h2><div className="scs-header-actions">{onOpenWindow&&!windowed&&<button className="secondary" onClick={onOpenWindow}>Open In New Window</button>}<button onClick={onClose}>Close</button></div></div>{windowError&&<p className="error" role="alert">{windowError}</p>}{windowed&&<p className="scs-window-status" role="status">{liveStatus||'Live · Linked To Battle Window'}</p>}
    <p>{preview?'Ship Control Sheet · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
    {ship.public_state?.capture&&<p>Captured Vessel · {ship.public_state.capture.locked?'Weapons Locked':'Recaptured — Weapons Unlocked'} · Turn {ship.public_state.capture.turn}</p>}
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id,libraryId)} · Current Armour {Math.max(0,(scsSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
