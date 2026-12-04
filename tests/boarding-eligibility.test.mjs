@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BUILTIN_SHIP_CATALOG,listBuiltinShips} from '../shared/ship-catalog.mjs';
+import {podLimit} from '../shared/boarding-rules.mjs';
+import {podPurchaseLimit,boardingPurchase} from '../shared/breaching-pod-rules.mjs';
+
+test('Centauri registered hulls retain their source-designated class limits in fleet setup and server rules',()=>{
+ const expected={
+  'centauri-vorchan-v3-2e-sf':1,'centauri-vorchar-v2-2e-sf':1,
+  'centauri-demos-v3-2e-sf':1,'centauri-mograth-v2-2e-sf':1,
+  'centauri-mogratti-v2-2e-sf':1,'centauri-maximus-v2-2e-sf':1,
+  'centauri-centurion-v2-2e-sf':2,'centauri-covran-v2-2e-sf':2,
+  'centauri-primus-v3-2e-sf':2,'centauri-secundus-v2-2e-sf':4,
+  'centauri-primus-varla-prido':2,'centauri-mograth-churio':1
+ };
+ const publicShips=listBuiltinShips();
+ for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){
+  assert.ok(Object.hasOwn(expected,hull.id),'Review newly registered Centauri hull: '+hull.id);
+  const publicHull=publicShips.find(h=>h.id===hull.id),limit=expected[hull.id];
+  assert.equal(podLimit(hull),limit,hull.id);
+  assert.equal(podPurchaseLimit(publicHull),limit,hull.id+' public catalogue');
+  assert.equal(hull.assaultShip===true,hull.id==='centauri-secundus-v2-2e-sf');
+  assert.equal(publicHull.assaultShip===true,hull.assaultShip===true);
+  const selection=hull.assaultShip?{assault:limit}:{shuttles:limit};
+  assert.equal(boardingPurchase(hull,selection).count,limit,hull.id);
+  assert.equal(boardingPurchase(publicHull,selection).count,limit,hull.id+' public catalogue');
+  assert.throws(()=>boardingPurchase(hull,hull.assaultShip?{assault:limit+1}:{shuttles:limit+1}));
+ }
+ assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic').length,Object.keys(expected).length);
+ assert.equal(podPurchaseLimit,podLimit);
+});
