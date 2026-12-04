@@ -19,9 +19,10 @@ async function checkBoardAxis(selector){
  const result=await page.locator(selector).evaluate(svg=>{
   const cells=[...svg.querySelectorAll('polygon[data-q="0"]')];
   const first=cells[0].getBBox(),last=cells.at(-1).getBBox();
-  return {dx:last.x-first.x,dy:last.y-first.y,count:cells.length};
+  const starts=Array.from({length:20},(_,q)=>svg.querySelector('polygon[data-q="'+q+'"]')?.getBBox().x);return {dx:last.x-first.x,dy:last.y-first.y,count:cells.length,edge:Math.max(...starts)-Math.min(...starts),shape:svg.dataset.boardShape,total:svg.querySelectorAll('polygon[data-q]').length};
  });
- assert.ok(result.count>1&&result.dx>0&&Math.abs(result.dy)<0.001,'Long row axis must run left to right, not just fit a wide viewport');
+ assert.ok(result.count===32&&result.dx>0&&Math.abs(result.dy)<0.001,'Long row axis must run left to right, not just fit a wide viewport');
+ assert.equal(result.shape,'rectangular');assert.equal(result.total,640);assert.ok(result.edge<=11,'Rectangular edge must not be slanted across multiple hexes');
 }
 async function checkBackground(selector,environment){
  const path='/images/maps/'+environment+'.webp';
@@ -47,6 +48,7 @@ try{
  for(const environment of ['normal-space','hyperspace']){
   const title='Map Test '+environment;
   await page.getByLabel('Battle Name').fill(title);
+  await page.getByLabel('New Battle Map').selectOption('standard-rect');
   const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
   await page.getByRole('button',{name:'Create Solo Test'}).click();
   const gameId=(await (await created).json()).id;
@@ -60,7 +62,7 @@ try{
   const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
   await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
   assert.equal((await saved).status(),201);
-  const staged=await api('/games/'+gameId);assert.equal(staged.data.game.map_environment,environment);
+  const staged=await api('/games/'+gameId);assert.equal(staged.data.game.map_environment,environment);assert.equal(staged.data.game.map_preset,'standard-rect');
   await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
   await page.locator('.battle-lobby-open').filter({hasText:title}).click();
   await visible(page.getByRole('button',{name:'Load Selected Battle'}));
@@ -92,6 +94,17 @@ try{
   await page.getByRole('button',{name:'Reset Viewpoint',exact:true}).click();
   await page.waitForFunction(e=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.cameraYaw)===0&&Math.abs(Number(d.cameraElevation)-e)<1e-8&&Math.abs(Number(d.longAxisDy))<1e-6;},defaultElevation);
   assert.equal(await map.getAttribute('data-camera-zoom'),zoom,'Reset Viewpoint retains current zoom');
+  await map.scrollIntoViewIfNeeded();const horizon=await map.boundingBox();
+  // Multiple drags work even when the mouse leaves the canvas (pointer capture).
+  for(let i=0;i<3;i++){
+   await page.mouse.move(horizon.x+horizon.width*.5,horizon.y+horizon.height*.75);await page.mouse.down();
+   await page.mouse.move(horizon.x+horizon.width*.5,Math.max(0,horizon.y+horizon.height*.15),{steps:5});await page.mouse.up();
+  }
+  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.cameraElevation)===0&&d.gridVisible==='false';});
+  assert.equal(await map.getAttribute('data-board-shape'),'rectangular');
+  await page.getByRole('button',{name:'Reset Viewpoint',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.gridVisible==='true');
+
   await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
 
   await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});

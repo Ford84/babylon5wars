@@ -19,7 +19,7 @@ import {fighterFlightData} from './centauri-combat-data.mjs';
 import {effectiveCCEWReserve} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {activeSmallCraft,activeFighterFlights,moveFighter,fighterCombatPivot,currentMover,noteEntry,enterJump,moveShuttle} from './vorchan-operations.mjs';
-import {MAP_PRESETS} from './battle-setup.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {unitInitiative} from './initiative-sequence.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {handlePower} from './battle-command-power.mjs';
@@ -127,7 +127,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const unit=currentMover(s),before={q:unit.q,r:unit.r};Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action):moveShuttle(unit,command.action));noteEntry(s,unit,before);
   if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   if(command.enterPointId)enterJump(s,unit,command.enterPointId);
-  const bounds=MAP_PRESETS[s.mapPreset];if(unit.q<0||unit.r<0||unit.q>=bounds.columns||unit.r>=bounds.rows)unit.status='escaped';
+  const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});
  
   }else if(command.type==='movement-done'){

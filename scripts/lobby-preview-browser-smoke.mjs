@@ -15,6 +15,7 @@ try{
  await heading('Battle Lobby').waitFor();
  assert.equal(await heading('Battlefield Setup').count(),0);assert.equal(await rules.count(),0);
  await page.getByLabel('Battle Name').fill('Preview Test');
+ await page.getByLabel('New Battle Map').selectOption('standard');
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  await heading('Battlefield Setup').waitFor();await rules.waitFor();
  assert.equal(await page.getByLabel(/Optional Local STL/i).count(),0);

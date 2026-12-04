@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,orbitWorldOffset,orbitCameraScale,orbitCameraPosition} from '../shared/map-camera.mjs';
+import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,orbitWorldOffset,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,shipFacingOrbit,landscapeBoardFrame} from '../shared/map-camera.mjs';
 const ships=[{id:'a',q:3,r:10},{id:'b',q:18,r:28}];
 const view={zoom:4,focusId:'a',panX:0,panZ:0};
 test('camera focus follows the chosen ship as it moves and supports pan offsets',()=>{
@@ -67,14 +67,14 @@ test('camera orbit drag wraps azimuth, clamps elevation and preserves default re
  const original=DEFAULT_CAMERA_ORBIT,changed=dragCameraOrbit(original,120,-100);
  assert.equal(changed.yaw,-42);assert.ok(changed.elevation<original.elevation);
  assert.equal(dragCameraOrbit(original,0,1000).elevation,88);
- assert.equal(dragCameraOrbit(original,0,-1000).elevation,15);
+ assert.equal(dragCameraOrbit(original,0,-1000).elevation,0);
  assert.ok(Math.abs(dragCameraOrbit(original,360/.35,0).yaw)<1e-9);
  const centre={x:0,z:0},scale=300,p=orbitCameraPosition(centre,scale,original),expected=landscapeWorldOffset(0,scale*.65);
  assert.ok(Math.abs(p.x-expected.x)<1e-9&&Math.abs(p.z-expected.z)<1e-9&&Math.abs(p.y-scale*1.3)<1e-9);
  assert.deepEqual(original,{yaw:0,elevation:Math.atan2(2,1)*180/Math.PI});
 });
 test('orbit framing fits all corners at any permitted viewing angle and zoom',()=>{
- for(const [cols,rows] of [[20,32],[40,64],[80,128]])for(const yaw of [-180,-90,-45,0,37,90,179])for(const elevation of [15,45,88]){
+ for(const [cols,rows] of [[20,32],[40,64],[80,128]])for(const yaw of [-180,-90,-45,0,37,90,179])for(const elevation of [0,15,45,88]){
   const orbit={yaw,elevation},aspect=16/9,scale=orbitCameraScale(cols,rows,aspect,1,orbit),centre=hexWorld((cols-1)/2,(rows-1)/2);
   const right=orbitWorldOffset(1,0,yaw),depth=orbitWorldOffset(0,1,yaw),position=orbitCameraPosition(centre,scale,orbit);
   assert.ok(position.y>0);
@@ -84,5 +84,44 @@ test('orbit framing fits all corners at any permitted viewing angle and zoom',()
    assert.ok((Math.abs(x*depth.x+z*depth.z)+12)*Math.sin(elevation*Math.PI/180)<=scale/2);
   }
   assert.equal(orbitCameraScale(cols,rows,aspect,4,orbit),scale/4);
+ }
+});
+
+import {MAP_PRESETS,boardContains,boardHexAt,boardHexes,boardCentre} from '../shared/battle-setup.mjs';
+import {advanceHex} from '../shared/movement-rules.mjs';
+test('rectangular boards preserve the hex lattice, cell count, near-vertical staggered edges and legacy bounds',()=>{
+ for(const name of ['standard','outer','inner']){
+  const old=MAP_PRESETS[name],map=MAP_PRESETS[name+'-rect'],cells=[...boardHexes(map)],frame=landscapeBoardFrame(map),oldFrame=landscapeBoardFrame(old);
+  assert.equal(cells.length,map.columns*map.rows);
+  assert.equal(new Set(cells.map(p=>p.q+','+p.r)).size,cells.length);
+  assert.ok(cells.every(p=>boardContains(map,p)));
+  assert.ok(frame.width<oldFrame.width);
+  const project=p=>{const h=hexWorld(p.q,p.r);return landscapePoint(h.x,h.z);};
+  const edge=Array.from({length:map.columns},(_,q)=>project(boardHexAt(map,q,0)).x);
+  assert.ok(Math.max(...edge)-Math.min(...edge)<=Math.sqrt(3)*6+1e-8);
+  for(let q=0;q<map.columns;q++){
+   const a=boardHexAt(map,q,0),b=boardHexAt(map,q,map.rows-1);
+   assert.equal(boardContains(map,{q,r:a.r-1}),false);
+   assert.equal(boardContains(map,{q,r:b.r+1}),false);
+   assert.equal(boardContains(old,{q,r:0}),true);
+   const p=project(a);
+   for(let f=0;f<6;f++){const n=project(advanceHex(a,f));assert.ok(Math.abs(Math.hypot(n.x-p.x,n.z-p.z)-Math.sqrt(3)*12)<1e-8);}
+  }
+  const c=boardCentre(map),centre=hexWorld(c.q,c.r),bounds=landscapeMapBounds(map.columns,map.rows,16/9,map.shape);
+  const o=landscapePoint(centre.x,centre.z);
+  for(const p of cells){const v=project(p);assert.ok(Math.abs(v.x-o.x)+12<=bounds.width/2);assert.ok(Math.abs(v.z-o.z)+12<=bounds.height/2);}
+  const edgeShip={...boardHexAt(map,0,map.rows-1),id:'edge'};
+  assert.equal(mapUnitLayout([edgeShip],map.columns,map.rows,map.shape).length,1);
+  assert.deepEqual(mapCameraTarget({...view,focusId:'edge'},[edgeShip],map.columns,map.rows,map.shape),hexWorld(edgeShip.q,edgeShip.r));
+ }
+});
+test('zero elevation is genuinely horizontal and selected ship facing aligns the line of sight',()=>{
+ const centre={x:17,z:29};
+ for(let f=0;f<6;f++){
+  const orbit=shipFacingOrbit(f),p=orbitCameraPosition(centre,100,orbit,1200);
+  assert.equal(orbit.elevation,0);assert.equal(p.y,cameraTargetHeight(orbit));
+  const n=advanceHex({q:0,r:0},f),v=hexWorld(n.q,n.r),dx=centre.x-p.x,dz=centre.z-p.z;
+  assert.ok(Math.abs(dx*v.z-dz*v.x)<1e-7);assert.ok(dx*v.x+dz*v.z>0);
+  assert.ok(Math.hypot(dx,dz)>=1199.99);
  }
 });

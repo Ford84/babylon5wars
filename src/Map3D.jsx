@@ -2,7 +2,8 @@ import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
-import {hexWorld,mapCameraTarget,orbitCameraScale,orbitCameraPosition} from '../shared/map-camera.mjs';
+import {MAP_PRESETS,boardHexes,boardHexAt} from '../shared/battle-setup.mjs';
+import {hexWorld,mapCameraTarget,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,landscapeMapExtents} from '../shared/map-camera.mjs';
 import {createWeaponAnimator} from './weapon-effects-3d.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {mapEnvironment} from '../shared/map-environment.mjs';
@@ -67,7 +68,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  const modelUrl=vorchanModelById(modelId).url,theme=mapEnvironment(environment);
  const volleyRef=useRef(volley);volleyRef.current=volley;
  const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
- const dims={standard:[20,32],outer:[40,64],inner:[80,128]}[preset]||[20,32];
+ const map=MAP_PRESETS[preset]||MAP_PRESETS.standard,dims=[map.columns,map.rows];
  const navigation=useMapNavigation(selected,dims[1],true),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  const drag=useRef(null);
  const pointerDown=e=>{if(e.button!==0||!e.isPrimary)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);};
@@ -81,11 +82,11 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   scene.add(new THREE.AmbientLight(0xb2c4ff,2));const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(50,120,40);scene.add(light);
   const [cols,rows]=dims;
   const geometry=new THREE.BufferGeometry(),points=[];
-  for(let q=0;q<cols;q++)for(let r=0;r<rows;r++){const p=hexPoint(q,r);for(let k=0;k<6;k++){const a=(60*k-30)*Math.PI/180,b=(60*(k+1)-30)*Math.PI/180;points.push(p.x+12*Math.cos(a),0,p.z+12*Math.sin(a),p.x+12*Math.cos(b),0,p.z+12*Math.sin(b));}}
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.72})));
+  for(const {q,r} of boardHexes(map)){const p=hexPoint(q,r);for(let k=0;k<6;k++){const a=(60*k-30)*Math.PI/180,b=(60*(k+1)-30)*Math.PI/180;points.push(p.x+12*Math.cos(a),0,p.z+12*Math.sin(a),p.x+12*Math.cos(b),0,p.z+12*Math.sin(b));}}
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));const grid=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.72}));scene.add(grid);
   const fighterGeometries=new Map();const shuttleFactories=new Map();const hullFactories=new Map();
   const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],models=[];
-  const layout=mapUnitLayout(ships,cols,rows);
+  const layout=mapUnitLayout(ships,cols,rows,map.shape);
   const connectors=[];
   for(const {x,z,anchor} of layout){
    if(x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2,z);
@@ -93,10 +94,10 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const connectorGeometry=new THREE.BufferGeometry();
   connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));
   const connectorMaterial=new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.45});
-  scene.add(new THREE.LineSegments(connectorGeometry,connectorMaterial));
-  const renderSize=new THREE.Vector2();
-  const updateCamera=()=>{const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),aspect=width/height,view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows),scale=orbitCameraScale(cols,rows,aspect,view.zoom,view);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const position=orbitCameraPosition(centre,scale,view);camera.position.set(position.x,position.y,position.z);camera.lookAt(centre.x,0,centre.z);camera.far=scale*4+1000;camera.updateProjectionMatrix();camera.updateMatrixWorld();host.dataset.cameraYaw=String(view.yaw);host.dataset.cameraElevation=String(view.elevation);host.dataset.cameraZoom=String(view.zoom);const end=hexPoint(0,rows-1),a=new THREE.Vector3(0,0,0).project(camera),b=new THREE.Vector3(end.x,0,end.z).project(camera);host.dataset.longAxisDx=String((b.x-a.x)*aspect);host.dataset.longAxisDy=String(b.y-a.y);renderer.getSize(renderSize);if(renderSize.x!==width||renderSize.y!==height)renderer.setSize(width,height);renderer.render(scene,camera);};
-  const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;layout.forEach(({unit:s,x,z},i)=>{const model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(shuttleFactories.get(tacticalShuttleModel(s)?.id)?.()??makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(x,1,z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(s.kind==='shuttle'?5:8,s.kind==='shuttle'?6:9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.1,z);scene.add(ring);models.push(ring);});updateCamera();};
+  const connectorLines=new THREE.LineSegments(connectorGeometry,connectorMaterial);scene.add(connectorLines);
+  const renderSize=new THREE.Vector2(),extents=landscapeMapExtents(cols,rows,72,map.shape),minRadius=Math.hypot(extents.width,extents.depth)+100;
+  const updateCamera=()=>{const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),aspect=width/height,view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows,map.shape),scale=orbitCameraScale(cols,rows,aspect,view.zoom,view,map.shape);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const position=orbitCameraPosition(centre,scale,view,minRadius);camera.position.set(position.x,position.y,position.z);camera.lookAt(centre.x,cameraTargetHeight(view),centre.z);camera.far=Math.max(scale*4+1000,minRadius*3);grid.visible=view.elevation>0;connectorLines.visible=grid.visible;for(const ring of models)if(ring.userData.mapRing)ring.visible=grid.visible;host.dataset.gridVisible=String(grid.visible);camera.updateProjectionMatrix();camera.updateMatrixWorld();host.dataset.cameraYaw=String(view.yaw);host.dataset.cameraElevation=String(view.elevation);host.dataset.cameraZoom=String(view.zoom);const first=boardHexAt(map,0,0),last=boardHexAt(map,0,rows-1),begin=hexPoint(first.q,first.r),end=hexPoint(last.q,last.r),a=new THREE.Vector3(begin.x,0,begin.z).project(camera),b=new THREE.Vector3(end.x,0,end.z).project(camera);host.dataset.longAxisDx=String((b.x-a.x)*aspect);host.dataset.longAxisDy=String(b.y-a.y);renderer.getSize(renderSize);if(renderSize.x!==width||renderSize.y!==height)renderer.setSize(width,height);renderer.render(scene,camera);};
+  const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;layout.forEach(({unit:s,x,z},i)=>{const model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(shuttleFactories.get(tacticalShuttleModel(s)?.id)?.()??makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(x,1,z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(s.kind==='shuttle'?5:8,s.kind==='shuttle'?6:9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.userData.mapRing=true;ring.rotation.x=-Math.PI/2;ring.position.set(x,.1,z);scene.add(ring);models.push(ring);});updateCamera();};
   let factory=()=>makeVorchan(),alive=true;redraw(factory);
   for(const id of new Set(ships.map(x=>x.public_state?.libraryId))){
    const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID)continue;
@@ -149,5 +150,5 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  },[preset,ships,selected,setSelected,modelUrl,environment]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
- return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Scroll To Zoom · Reset Viewpoint Restores The Default Angle</p><p className="hint">{modelStatus}</p></div>;
+ return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Scroll To Zoom · Reset Viewpoint Restores The Default Angle</p><p className="hint">{modelStatus}</p></div>;
 }

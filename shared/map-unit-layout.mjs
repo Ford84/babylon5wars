@@ -1,14 +1,15 @@
+import {boardContains} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
 
 const isMarker = unit => unit.kind === 'ballistic-marker' || unit.kind === 'jump-point';
 const isShuttle = unit => unit.kind === 'shuttle';
 
-export function mapUnitLayout(units, columns, rows) {
+export function mapUnitLayout(units, columns, rows,shape) {
  const entries = [];
  const occupants = new Map();
  for (const unit of units) {
   const {q,r} = unit;
-  if (!Number.isInteger(q) || !Number.isInteger(r) || q < 0 || r < 0 || q >= columns || r >= rows) continue;
+  if (!boardContains({columns,rows,shape},{q,r})) continue;
   const anchor = hexWorld(q,r);
   const entry = {unit,anchor,x:anchor.x,z:anchor.z,shared:false};
   entries.push(entry);

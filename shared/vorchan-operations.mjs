@@ -23,7 +23,7 @@ import {smallCraftTurnCost} from './hyperspace-currents.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 export const jumpDestination=environment=>environment==='hyperspace'?'normal-space':'hyperspace';
 import {effectiveCondition,SYSTEMS} from './ship-condition.mjs';
-import {MAP_PRESETS} from './battle-setup.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 export const SHUTTLE=Object.freeze({id:'centauri-unarmed-shuttle',thrust:4,boxes:10,armour:0,defence:{forward:8,aft:8,port:10,starboard:10},initiativeBonus:9,turnFraction:1/3});
 const fail=m=>{throw new RangeError(m);};
 const log=(s,type,data)=>s.journal.push({turn:s.turn,phase:s.phase,type,...data});
@@ -119,7 +119,7 @@ export function jumpCheck(s,ship,die){
 export function openJumpPoint(s,ship,{q,r,facing},die){
  const a=jumpAvailability(s,ship),bounds=MAP_PRESETS[s.mapPreset];
  if(!a.ready)fail(a.reasons.join('; '));
- if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||q<0||q>=bounds.columns||r<0||r>=bounds.rows||hexDistance(ship,{q,r})>4)fail('Choose a jump-point hex within four hexes and an entry side');
+ if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>4)fail('Choose a jump-point hex within four hexes and an entry side');
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
  const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
