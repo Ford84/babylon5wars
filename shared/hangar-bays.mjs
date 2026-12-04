@@ -1,0 +1,122 @@
+// B5W 2E Compendium PDF pp.135-136; Kitchen Sink p.179 §§10.1.1-2.
+// Explicit SCS bays are independent. Legacy ships use their existing single-bay path.
+import {damagedHangarRate,hangarOperationTurns} from './hangar-duration.mjs';
+import {crewQuality,crewHangarRate} from './crew-rules.mjs';
+const types=['fighters','shuttles','assaultShuttles','breachingPods'];
+const int=n=>Number.isSafeInteger(n)&&n>=0;
+const fail=m=>{throw new RangeError(m);};
+export const hasIndependentBays=h=>Array.isArray(h?.hangar?.bays)&&h.hangar.bays.length>0;
+export function validateHangarBays(h){
+ if(h?.hangar?.bays===undefined)return [];
+ const issues=[],bad=(path,message)=>issues.push({path,message}),bays=h.hangar.bays;
+ if(!Array.isArray(bays)||!bays.length){bad('hangar.bays','Expected nonempty bay list');return issues;}
+ const systems=(h.scs?.systems??[]).filter(s=>s.kind==='hangar'),ids=new Set();
+ for(const [i,b] of bays.entries()){
+  const p='hangar.bays.'+i,s=systems.find(s=>s.id===b?.systemId);
+  if(!b||!s||ids.has(b.systemId)){bad(p,'Missing, duplicate or unknown physical hangar system');continue;}
+  ids.add(b.systemId);
+  if(!int(b.capacity)||b.capacity<1||b.capacity!==s.boxes||b.section!==s.section)bad(p,'Capacity or section differs from physical SCS');
+  if(!int(b.launchRate)||b.launchRate<1||s.iconValue!=null&&s.iconValue!==b.launchRate)bad(p,'Invalid printed launch rate');
+  if(types.some(k=>!int(b[k]??0))||types.reduce((n,k)=>n+(b[k]??0),0)!==b.capacity)bad(p,'Typed complement does not equal physical boxes');
+  if(b.fighterRestriction!=null&&!/^\d+ (?:Medium Fighters|Med\. Fighters|Fighters \(Rutarian-Capable\))$/.test(b.fighterRestriction)&&!Array.isArray(b.allowedFighterClasses)&&!Array.isArray(b.allowedFighterIds))bad(p,'Unmapped printed fighter restriction');
+ }
+ if(ids.size!==systems.length)bad('hangar.bays','Every physical hangar needs one bay descriptor');
+ for(const k of types)if(bays.reduce((n,b)=>n+(b?.[k]??0),0)!==(h.hangar[k]??0))bad('hangar.'+k,'Aggregate does not match independent bays');
+ if(bays.reduce((n,b)=>n+(b?.launchRate??0),0)!==h.hangarRate)bad('hangarRate','Aggregate rate does not match independent bays');
+ return issues;
+}
+export function hangarBayDefinitions(h){
+ if(hasIndependentBays(h))return h.hangar.bays;
+ const s=h?.scs?.systems?.find(s=>s.kind==='hangar');if(!s)return [];
+ return [{systemId:s.id,section:s.section,capacity:s.boxes,launchRate:h.hangarRate??2,...Object.fromEntries(types.map(k=>[k,h.hangar?.[k]??0])),legacy:true}];
+}
+export function hangarBayCriticals(h,e,id){
+ return hasIndependentBays(h)?{slow:e?.hangarBays?.[id]?.slow??0,collapse:e?.hangarBays?.[id]?.collapse??0}:{slow:e?.hangarSlow??0,collapse:e?.hangarCollapse??0};
+}
+export function hangarBayStates(h,trial,{destroyedSystems=[],powerOff=false,blocked=false,complementByBay={}}={}){
+ return hangarBayDefinitions(h).map(b=>{
+  const id=b.systemId,track=trial.condition?.damage?.tracks?.[id],critical=hangarBayCriticals(h,trial.condition?.effects,id);
+  const marked=track?.marked??0,capacity=destroyedSystems.includes(id)||critical.collapse>=3?0:Math.max(0,b.capacity-marked);
+  const rate=damagedHangarRate(b.launchRate,critical.collapse),quality=crewQuality(h);
+  const effectiveRate=quality==='standard'?rate:crewHangarRate(rate,complementByBay[id]??b.capacity,quality);
+  const reasons=[];
+  if(!capacity)reasons.push('Hangar Destroyed');
+  if(powerOff||trial.jump?.maintaining||trial.powerAllocation?.deactivated?.includes(id))reasons.push('Hangar Unpowered');
+  if(blocked)reasons.push('Carrier Unavailable Or Pivoted / Rolled');
+  if(!effectiveRate)reasons.push('Launch / Recovery Rate Reduced To Zero');
+  return {...b,printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
+   pilotTurns:hangarOperationTurns(2,quality,critical.slow),serviceTurns:hangarOperationTurns(1,quality,critical.slow)};
+ });
+}
+// Typed spaces stay typed; empty fighter spaces may accept ordinary shuttles.
+// Conversion of fighter/assault spaces is a paid fleet-setup option, not an implicit conversion.
+export function bayAcceptsFighter(h,b,f){
+ if(!(b.fighters>0)||!f)return false;
+ if(b.allowedFighterIds&&!b.allowedFighterIds.includes(f.id))return false;
+ if(b.allowedFighterClasses&&!b.allowedFighterClasses.includes(f.class))return false;
+ if(/Medium Fighters|Med\. Fighters/.test(b.fighterRestriction??'')&&!['light fighter','medium fighter'].includes(f.class))return false;
+ // The Balvarix marks only its main bay as Rutarian-capable. Preserve that distinction.
+ if(f.id==='centauri-rutarian-v2-2e-sf'&&h.hangar?.bays?.some(x=>/Rutarian-Capable/.test(x.fighterRestriction??''))&&!/Rutarian-Capable/.test(b.fighterRestriction??''))return false;
+ return true;
+}
+function permitted(h,b,c,k){
+ if(c.kind==='fighter')return k==='fighters'&&bayAcceptsFighter(h,b,{id:c.flightType,class:c.fighterClass});
+ if(c.kind==='assaultShuttle')return k==='assaultShuttles';
+ if(c.kind==='pod')return k==='breachingPods'||k===c.podSlot;
+ if(c.kind==='shuttle')return k==='shuttles'||k==='fighters';
+ return false;
+}
+// Match each craft to one printed compatible slot; damage removes free boxes first.
+// A physical loss choice is still required if occupancy exceeds intact capacity.
+export function bayFits(h,b,craft,{ignoreDamage=false}={}){
+ if(craft.length>(ignoreDamage?(b.printedCapacity??b.capacity):b.capacity))return false;
+ const slots=types.flatMap(k=>Array.from({length:b[k]??0},()=>k)),match=new Array(slots.length).fill(-1);
+ function place(i,seen){
+  for(let j=0;j<slots.length;j++)if(!seen.has(j)&&permitted(h,b,craft[i],slots[j])){
+   seen.add(j);if(match[j]<0||place(match[j],seen)){match[j]=i;return true;}
+  }
+  return false;
+ }
+ return craft.every((_,i)=>place(i,new Set()));
+}
+// Assign only unassigned groups. Existing assignments are immutable during allocation.
+// One flight group stays in one bay, including partial flights.
+export function allocateHangarGroups(h,bays,groups){
+ const ids=new Set(),byBay=Object.fromEntries(bays.map(b=>[b.systemId,[]])),assigned={};
+ for(const g of groups){
+  if(!g?.id||ids.has(g.id)||!Array.isArray(g.craft)||!g.craft.length)fail('Invalid hangar group');ids.add(g.id);
+  if(g.bayId){if(!byBay[g.bayId])fail('Unknown assigned hangar bay');byBay[g.bayId].push(...g.craft);assigned[g.id]=g.bayId;}
+ }
+ for(const b of bays)if(!bayFits(h,b,byBay[b.systemId],{ignoreDamage:true}))fail('Existing craft do not fit their assigned bay');
+ const pending=groups.filter(g=>!g.bayId).map(g=>({...g,choices:bays.filter(b=>bayFits(h,b,g.craft))})).sort((a,b)=>a.choices.length-b.choices.length||b.craft.length-a.craft.length||a.id.localeCompare(b.id));
+ function search(i){
+  if(i===pending.length)return true;
+  const g=pending[i];
+  for(const b of g.choices){const id=b.systemId,old=byBay[id];if(!bayFits(h,b,[...old,...g.craft]))continue;
+   byBay[id]=[...old,...g.craft];assigned[g.id]=id;if(search(i+1))return true;byBay[id]=old;delete assigned[g.id];}
+  return false;
+ }
+ if(!search(0))fail('Craft complement cannot be allocated to compatible hangar bays');
+ return assigned;
+}
+export function describeHangarBays(bays,occupants){
+ const valid=new Set(bays.map(b=>b.systemId));
+ if(occupants.some(c=>!valid.has(c.bayId))||new Set(occupants.map(c=>c.id)).size!==occupants.length)fail('Invalid occupant bay assignment');
+ return bays.map(b=>{const craft=occupants.filter(c=>c.bayId===b.systemId);return {...b,occupants:craft,occupied:craft.length,lossRequired:Math.max(0,craft.length-b.capacity)};});
+}
+// No mutation. Every loss, departure and recovery is charged to a physical bay.
+// Incoming craft have an explicit destination; the caller validates map geometry/ownership.
+export function planHangarTransaction(h,bays,occupants,{loss=[],launch=[],recover=[]}={}){
+ const state=describeHangarBays(bays,occupants),byId=new Map(occupants.map(c=>[c.id,c]));
+ for(const list of [loss,launch])if(!Array.isArray(list)||new Set(list).size!==list.length||list.some(id=>!byId.has(id)))fail('Invalid hangar occupant selection');
+ if(launch.some(id=>loss.includes(id)))fail('Lost craft cannot launch');
+ if(!Array.isArray(recover)||new Set(recover.map(c=>c.id)).size!==recover.length||recover.some(c=>byId.has(c.id)||!state.some(b=>b.systemId===c.bayId)))fail('Invalid recovery destination');
+ return state.map(b=>{
+  const id=b.systemId,lost=b.occupants.filter(c=>loss.includes(c.id)),out=b.occupants.filter(c=>launch.includes(c.id)),incoming=recover.filter(c=>c.bayId===id);
+  if(lost.length!==b.lossRequired)fail('Select '+b.lossRequired+' losses in '+id);
+  if(out.length+incoming.length&&(!b.available||out.length+incoming.length>b.rate))fail('Launch / recovery rate exceeded in '+id);
+  const final=[...b.occupants.filter(c=>!loss.includes(c.id)&&!launch.includes(c.id)),...incoming];
+  if(!bayFits(h,b,final))fail('Insufficient compatible intact spaces in '+id);
+  return {systemId:id,used:out.length+incoming.length,lost:lost.map(c=>c.id),launched:out.map(c=>c.id),recovered:incoming.map(c=>c.id),remaining:final};
+ });
+}

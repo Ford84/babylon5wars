@@ -139,3 +139,6 @@ Both special weapons now registered for ship fire, with shared stepped damage, f
 
 ## Kendari and Ventrus source preparation
 Four historical configurations registered as non-selectable review hulls: 1912 Kendari, 1966 Kendari refit, 1966 Ventrus, 2007 Ventrus refit. Source cards and mount-specific hit charts, per-system armour/power, fighter/shuttle capacity, movement, ELINT and deployment metadata captured in shared/kendari-ventrus-sources.mjs. Review SVGs share damage-grid coordinates; model deferred. Full importer with model, original-style editable SCS visual acceptance and browser gameplay still required; no playable hulls enabled. Upgraded 2193 Kendari deferred (post-2195 unreliable traits). Prior weapon commit 12f3305 regression/deployment succeeded. New source/registry regression pending.
+
+## Independent hangar foundation
+Added source-backed hangar-bays module and typed per-bay allocation/transaction tests, plus schema, damage and local critical integration. See docs/independent-hangar-bays.md for remaining runtime connections; no new carriers registered or enabled.

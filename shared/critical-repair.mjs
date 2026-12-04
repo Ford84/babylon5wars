@@ -1,3 +1,4 @@
+import {hasIndependentBays} from './hangar-bays.mjs';
 // 2E Rules Compendium, Self-Repair Systems; Kitchen Sink 10.18.2.
 // Track each repairable constituent of a critical, not an aggregate roll.
 // Only the authoritative critical resolver creates these records.
@@ -13,7 +14,7 @@ const weapon=(id,key)=>[...root,'weapons',id,key];
 const thrust=(id,key)=>[...root,'thrusters',id,key];
 const shield=(id,key)=>['advancedSystems','shields',id,key];
 const jammer=id=>['advancedSystems','jammers',id,'critical'];
-function operations(sys,label){
+function operations(sys,label,hull){
  const id=sys.id;
  switch(label){
   case 'range_penalty_worsened':return [number(weapon(id,'rangeLoss'),1)];
@@ -26,8 +27,8 @@ function operations(sys,label){
   case 'Fire Control Reduced By 1 (Severe Power Loss)':return [number(e('fireControlLoss'),1)];
   case 'Sensor Controls Damaged':return [number(e('sensorLoss'),2),flag(e('offensiveLimited'))];
   case 'Major Communications Disruption':return [number(e('initiativeLoss'),2)];
-  case 'Docking Links Damaged':return [number(e('hangarSlow'),1)];
-  case 'Partial Bay Collapse':return [number(e('hangarCollapse'),1)];
+  case 'Docking Links Damaged':return [number(hasIndependentBays(hull)?[...root,'hangarBays',id,'slow']:e('hangarSlow'),1)];
+  case 'Partial Bay Collapse':return [number(hasIndependentBays(hull)?[...root,'hangarBays',id,'collapse']:e('hangarCollapse'),1)];
   case 'Shield Strength Reduced By 1':return [number(shield(id,'criticalLoss'),1)];
   case 'Shield Damage Absorption Disabled':return [flag(shield(id,'absorptionDisabled'))];
   case 'Complete Jammer Burnout':return [level(jammer(id),'burnout')];
@@ -51,7 +52,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
  const labels=[...result.effects];
  if(sys.kind==='command'&&labels.includes('Systems Disabled Next Turn')&&!labels.includes('Fire Control Reduced By 1'))labels.push('Fire Control Reduced By 1 (Severe Power Loss)');
  for(const label of labels){
-  const ops=operations(sys,label);if(!ops.length)continue;
+  const ops=operations(sys,label,hull);if(!ops.length)continue;
   c.repairCriticals??=[];c.repairCriticalBases??={};
   for(const op of ops.filter(x=>x.type==='flag'||x.type==='level')){
    const k=pathKey(op.path);

@@ -7,7 +7,7 @@ export function carrierArmedShuttleProfile(hull){return hull?.assaultShuttleComp
 export function combatFlyerCapacity(hull){
  const profile=carrierArmedShuttleProfile(hull),card=profile===LARISI?hull?.assaultShuttleComplement:hull?.combatFlyers;
  const capacity=card?.capacity??(profile===LARISI?hull?.hangar?.assaultShuttles:hull?.hangar?.flyers)??0;
- if(!Number.isInteger(capacity)||capacity<0||capacity>(profile===LARISI?12:2))throw new RangeError('Invalid reviewed Combat Flyer capacity');
+ if(!Number.isInteger(capacity)||capacity<0||capacity>(profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):2))throw new RangeError('Invalid reviewed Combat Flyer capacity');
  if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost)throw new RangeError('Unreviewed Combat Flyer cost');
  if(profile===LARISI&&capacity!==hull?.hangar?.assaultShuttles)throw new RangeError('Larisi hangar capacity mismatch');
  return capacity;
