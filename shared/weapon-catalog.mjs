@@ -6,11 +6,11 @@ import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Explicit source-reviewed promotion; do not enable staged weapons automatically.
-const promotedIds=new Set(['improved-neutron-laser','molecular-pulsar']);
+const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser"]);
 const promoted=IMPORTED_WEAPON_DEFINITIONS.filter(({record:w})=>promotedIds.has(w.id)).map(def=>{
  const w=def.record;
- if(w.verification?.sourceReviewed!==true)throw new RangeError('Advanced weapon source not reviewed: '+w.id);
- prepareAdvancedWeapon(w);
+ if(w.verification?.sourceReviewed!==true||w.verification?.blockedBy?.length)throw new RangeError('Weapon source or mechanics not reviewed: '+w.id);
+ if(w.modes.includes('Pulse')||w.modes.includes('Sustained'))prepareAdvancedWeapon(w);
  return {...def,record:{...structuredClone(w),verification:{...w.verification,registeredForShipFire:true,readyForCombat:false}}};
 });
 const definitions=[...BUILTIN_WEAPON_DEFINITIONS.filter(x=>x.record.firingOptions),...promoted,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>!x.record.firingOptions)];
