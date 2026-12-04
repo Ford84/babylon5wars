@@ -1,0 +1,19 @@
+name: Independent hangar acceptance
+on:
+  push:
+    branches: [independent-hangar-bays]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/hangar-bays.test.mjs tests/fighter-hangar.test.mjs tests/vorchan-operations.test.mjs tests/larisi-assault-shuttle.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/boarding-rules.test.mjs
+      - run: npm run audit:assets
+      - run: npm run build

@@ -1,3 +1,6 @@
+import {boardingPurchase,createBreachingPods} from '../shared/breaching-pod-rules.mjs';
+import {combatFlyerCapacity,combatFlyerPurchase,carrierFlyers} from '../shared/flyer-shuttle.mjs';
+import {fighterPurchase,validateFleetHangarAllocation} from '../shared/fleet-setup.mjs';
 import {initialiseCarrierBayAssignments,carrierBayOccupants,carrierBayOptions,validateCarrierBayOrders} from '../shared/carrier-bay-operations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,4 +38,17 @@ test('battle-shaped flights keep assigned bays, and server recovery validates de
  assert.throws(()=>validateCarrierBayOrders(amar,o,{...orders,recoveryBays:{'g:1':'hangar'}}),/compatible available bay/);
  const empty=bays.find(b=>b.systemId.startsWith('hangar_forward_')&&b.systemId!==previous).systemId;
  assert.equal(validateCarrierBayOrders(amar,o,{...orders,recoveryBays:{'g:1':empty}}).destinations['g:1'],empty);
+});
+
+test('Decurion dedicated pod purchases retain ordinary shuttles and support all 24 Larisi',()=>{
+ const h={...decurion,faction:'Centauri Republic',class:'capital',combatPoints:700,assaultShuttleComplement:{id:'larisi',capacity:24,combatPointsEach:30,damageBoxesEach:9}};
+ const b=boardingPurchase(h,{dedicated:2},0,24);assert.equal(b.count,2);assert.equal(b.shuttles,0);assert.equal(b.points,80);assert.throws(()=>boardingPurchase(h,{dedicated:3},0,24));
+ const ship={id:'decurion',owner_id:'p1',label:'Decurion',q:1,r:1,facing:1,speed:0};
+ assert.equal(combatFlyerCapacity(h),24);assert.equal(carrierFlyers(ship,h,24).length,24);assert.equal(createBreachingPods(ship,b).filter(p=>p.podSlot==='dedicated').length,2);
+ assert.equal(Object.keys(validateFleetHangarAllocation(h,{flights:[]},combatFlyerPurchase(h,24),b)).length,28);
+});
+test('fleet purchase validation rejects overfilling Balvarix Rutarian-capable bay despite spare aggregate capacity',()=>{
+ const h={...balvarix,faction:'Centauri Republic',class:'capital',combatPoints:650},r='centauri-rutarian-v2-2e-sf',b=boardingPurchase(h,{},0,0),c={count:0};
+ assert.doesNotThrow(()=>validateFleetHangarAllocation(h,fighterPurchase(h,{[r]:2}),c,b));
+ assert.throws(()=>validateFleetHangarAllocation(h,fighterPurchase(h,{[r]:3}),c,b),/cannot be allocated/);
 });

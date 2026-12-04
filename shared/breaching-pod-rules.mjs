@@ -15,17 +15,18 @@ const int=n=>Number.isInteger(n)&&n>=0;
 export const podPurchaseLimit=podLimit;
 export const extraMarinePurchaseLimit=h=>h&&Number.isFinite(h.combatPoints)?extraMarineLimit(h):0;
 export function boardingPurchase(h,selection={},fighterCount=0,flyerCount=0){
- const {shuttles=0,fighters=0,assault=0,extraMarines=0}=selection??{};
- check([shuttles,fighters,assault,extraMarines,fighterCount,flyerCount].every(int),'Invalid boarding purchase');
- const count=shuttles+fighters+assault,profile=podProfile(h),capacity=podPurchaseLimit(h);
+ const {shuttles=0,fighters=0,assault=0,dedicated=0,extraMarines=0}=selection??{};
+ check([shuttles,fighters,assault,dedicated,extraMarines,fighterCount,flyerCount].every(int),'Invalid boarding purchase');
+ const count=shuttles+fighters+assault+dedicated,profile=podProfile(h),capacity=podPurchaseLimit(h);
  check(count<=capacity&&(!count||profile),'No pod option or pod limit exceeded');
+ check(dedicated<=(h?.hangar?.breachingPods??0),'Dedicated breaching pod slots exceeded');
  check(extraMarines<=extraMarinePurchaseLimit(h),'Extra Marine purchase limit exceeded');
  check(shuttles<=(h?.hangar?.shuttles??h?.shuttles??0),'Ordinary shuttle slots exceeded');
  check(!fighters||fighters+fighterCount<=(h?.hangar?.fighters??0)&&!h?.fixedFighterComplement,'Fighter slots exceeded or fixed complement');
  check(!assault||assault+flyerCount<=(h?.hangar?.assaultShuttles??0),'Assault shuttle slots exceeded');
- return {shuttles,fighters,assault,count,extraMarines,fighterCount,flyerCount,points:count*(profile?.cost??0)+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,capacity};
+ return {shuttles,fighters,assault,...(dedicated?{dedicated}:{}),count,extraMarines,fighterCount,flyerCount,points:count*(profile?.cost??0)+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,capacity};
 }
-export function createBreachingPods(ship,purchase){return ['shuttles','fighters','assault'].flatMap(slot=>Array.from({length:purchase[slot]},(_,i)=>({id:ship.id+'-pod-'+slot+'-'+(i+1),kind:'shuttle',craftType:purchase.profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · Breaching Pod '+slot+' '+(i+1),podSlot:slot,podSlotNumber:i+1+(slot==='assault'?purchase.flyerCount:slot==='fighters'?purchase.fighterCount:0),stats:structuredClone(purchase.profile),marineLoaded:true,status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));}
+export function createBreachingPods(ship,purchase){return ['shuttles','fighters','assault','dedicated'].flatMap(slot=>Array.from({length:purchase[slot]??0},(_,i)=>({id:ship.id+'-pod-'+slot+'-'+(i+1),kind:'shuttle',craftType:purchase.profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · Breaching Pod '+slot+' '+(i+1),podSlot:slot,podSlotNumber:i+1+(slot==='assault'?purchase.flyerCount:slot==='fighters'?purchase.fighterCount:0),stats:structuredClone(purchase.profile),marineLoaded:true,status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));}
 export function podSection(h,side,relative=null){if(['medium','light_combat','lcv','osat'].includes(h.class))return 'primary';if(['heavy_combat','hcv'].includes(h.class))return relative!==null?([0,1,5].includes(relative)?'forward':'aft'):['forward','aft'].includes(side)?side:null;return side;}
 export const podSectionLimit=h=>['light_combat','lcv','osat'].includes(h.class)?1:2;
 export function podFireBlock(shooter,target,{collateralSupported=false}={}){if(!isBreachingPod(target)||!target.podAttachment)return null;const a=target.podAttachment;if(shooter.id===a.targetId)return 'Attached pod cannot be fired on by its host';if(shooter.owner_id===a.targetOwnerId&&!collateralSupported)return 'Friendly fire on attached pod requires dual-target damage resolution (not enabled)';return null;}
