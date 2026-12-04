@@ -59,13 +59,13 @@ async function register(name){
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();return page;
 }
 async function selectCarrier(page,carrierId){
- const acting=page.getByLabel('Acting Ship',{exact:true});
+ const acting=page.locator('aside label').filter({hasText:'Acting Ship'}).locator('select');
  if(await acting.count())await acting.selectOption(carrierId);
  await page.getByRole('heading',{name:'Hangar Operations',exact:true}).waitFor();
 }
 function podRow(page,pod){return page.locator('aside').getByText(pod.label,{exact:true}).locator('xpath=../..');}
 async function smallMove(page,action){
- await page.getByLabel('Legal Movement Action',{exact:true}).selectOption(JSON.stringify(action));
+ await page.locator('aside label').filter({hasText:'Legal Movement Action'}).locator('select').selectOption(JSON.stringify(action));
  await button(page,'Commit Movement Action','move');
 }
 async function queuedDice(page,d,value){
@@ -102,7 +102,7 @@ try{
  // Both are stationary, one hex apart, east-facing at the eastern board edge.
  const fields=fleet.locator('.starting-position-controls fieldset'),hexes=fleet.locator('svg.starting-map polygon');
  for(const [i,q] of [[0,19],[1,18]]){
-  await fields.nth(i).getByRole('button').click();await fields.nth(i).getByLabel('Facing',{exact:true}).selectOption('1');
+  await fields.nth(i).getByRole('button').click();await fields.nth(i).locator('select').selectOption('1');
   await hexes.nth(q*32+10).click({force:true});
   await fields.nth(i).getByText('Starting Hex: ('+q+', 10)',{exact:true}).waitFor();
  }
