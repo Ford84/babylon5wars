@@ -17,7 +17,7 @@ export function inwardFacing(point,centre){
 }
 export function circularTestFleet(members,preset){
  const catalog=testShips(),centre=testCentre(preset),map=MAP_PRESETS[preset];
- if(members.length!==2||catalog.length<2||catalog.length>MAX_BATTLE_SHIPS)throw new RangeError('Circular test requires two players and 2–26 playable ships');
+ if(members.length!==2||catalog.length<2||catalog.length>MAX_BATTLE_SHIPS)throw new RangeError('Circular test requires two players and 2–30 playable ships');
  const host=members.find(m=>m.role==='host')??members[0],opponent=members.find(m=>m.user_id!==host.user_id);
  // Put the White Star under human control by default; other hulls alternate.
  const order=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari'));
