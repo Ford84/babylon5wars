@@ -1,3 +1,4 @@
+import {fighterAttackCalculation,dropoutExplanation} from './roll-presentation.mjs';
 import {repairDropoutPenalty} from './fighter-repair.mjs';
 import {prepareFighterPodCollateral} from './fighter-pod-collateral.mjs';
 import {armedShuttleProfile} from './combat-flyers.mjs';
@@ -18,16 +19,17 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
-  const {ew,fireControl,chanceToHit:chance}=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
+  const preview=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer===true});
   const attackId=JSON.stringify(['fighter-flight',a.id,turn,weapon.id]);
   const intercept=intercepts[attackId]??{total:0,contributions:[]};
   if(!Number.isInteger(intercept.total)||intercept.total>0||(intercept.total!==0&&weapon.interceptable!==true))fail('Invalid fighter interception modifier');
-  const targetNumber=chance+intercept.total;
-  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Flight Attack'})(20),weapon);
+  const {ew,fireControl,chanceToHit:chance}=preview,targetNumber=chance+intercept.total;
+  const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
+  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Flight Attack',presentation})(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Weapon Damage',formula:weapon.damage}))));
   const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon,attackId,count:result.activeCount,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
-  attacks.push({attackId,intercept,targetNumber,attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
+  attacks.push({attackId,intercept,presentation,targetNumber,attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
  }
  for(const o of options.flyerOrders??[]){
   const a=shuttles.find(x=>x.id===o.attackerId),b=[...snapshot,...shuttles].find(x=>x.id===o.targetId);
@@ -76,4 +78,4 @@ export function stampFighterDamage(before,after,turn){
  if(result.status==='deployed'&&fighterFlightStatus(result).eliminated)result.status='destroyed';
  return result;
 }
-export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||x.lastDamagedTurn!==(exchange.turn??1)||x.lastDropoutTurn===(exchange.turn??1)||boxes-x.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter '+x.slot+' Drop-Out'})(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.lastDropoutTurn=exchange.turn??1;x.droppedOut=roll+repairDropoutPenalty(x)>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status=f.fighters.some(x=>!x.destroyed&&x.droppedOut)?'dropped-out':'destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}
+export function finishFighterExchange(exchange,die){if(fighterExchangePrompt(exchange))fail('Resolve all damage first');const flights=structuredClone(exchange.flights),checks=[];for(const f of flights){if(f.status!=='deployed')continue;const boxes=fighterFlightData(f.flightType).structureBoxes;for(const x of f.fighters){if(x.destroyed||x.droppedOut||x.lastDamagedTurn!==(exchange.turn??1)||x.lastDropoutTurn===(exchange.turn??1)||boxes-x.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter '+x.slot+' Drop-Out',presentation:dropoutExplanation(boxes-x.damage,repairDropoutPenalty(x))})(10);if(!Number.isInteger(roll)||roll<1||roll>10)fail('Invalid dropout roll');x.lastDropoutTurn=exchange.turn??1;x.droppedOut=roll+repairDropoutPenalty(x)>boxes-x.damage;checks.push({flightId:f.id,slot:x.slot,roll,remaining:boxes-x.damage,droppedOut:x.droppedOut});}if(fighterFlightStatus(f).eliminated)f.status=f.fighters.some(x=>!x.destroyed&&x.droppedOut)?'dropped-out':'destroyed';}return {flights,checks,damageLog:exchange.damageLog,...(exchange.shuttles?{shuttles:exchange.shuttles}:{})};}
