@@ -1,0 +1,24 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import * as THREE from 'three';
+import '../../src/style.css';
+import ShipSystems from '../../src/ShipSystems.jsx';
+import VorchanShowcase from '../../src/VorchanShowcase.jsx';
+import Map3D from '../../src/Map3D.jsx';
+import {hullProfile} from '../../shared/hull-registry.mjs';
+import {hullModel,tacticalModelYaw} from '../../shared/ship-assets.mjs';
+import {facingYawRadians} from '../../shared/ship-facing.mjs';
+import {loadModelAsset} from '../../src/model-loaders.js';
+const params=new URLSearchParams(location.search),h=hullProfile(params.get('id')),model=hullModel(h.id);
+const ship={id:'acceptance-ship',label:h.name,owner_id:'p1',q:8,r:12,facing:0,speed:0,public_state:{libraryId:h.id,damage:{tracks:{[h.weaponMounts[0].id]:{marked:2}}}}};
+const root=createRoot(document.getElementById('root')),mode=params.get('mode');
+if(mode==='scs')root.render(<ShipSystems ship={ship} turn={1} preview onClose={()=>{}}/>);
+else if(mode==='map')root.render(<Map3D ships={[ship]} selected={ship.id} setSelected={()=>{}} preset="standard"/>);
+else root.render(<VorchanShowcase selectedModelId={h.id} showSelector={false}/>);
+window.modelAudit=async()=>{
+ const scene=await loadModelAsset(model);scene.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(scene),size=bounds.getSize(new THREE.Vector3());
+ const extent=Math.max(size.x,size.y,size.z),scaled=extent*(model.mapSize/extent);
+ let meshes=0,materials=new Set();scene.traverse(o=>{if(o.isMesh){meshes++;for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m.name);}});
+ return {meshes,materials:materials.size,size:size.toArray(),scaled,previewSize:model.previewSize,yaws:Array.from({length:6},(_,f)=>tacticalModelYaw(f,model)-facingYawRadians(f))};
+};
