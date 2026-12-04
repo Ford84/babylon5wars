@@ -60,9 +60,9 @@ test('same-hex and defender direction choices must be resolved explicitly',()=>{
  assert.throws(()=>resolveToHit(same,1),/not validated/);
 });
 
-test('player-confirmed Vorchan forward 90 and 270 arcs use exact inclusive boundaries',()=>{
+test('reviewed Vorchan forward 120 and 240 arcs use exact inclusive boundaries',()=>{
  const mounts=LIB.weaponMounts;
- assert.deepEqual(mounts.map(m=>m.arc.coverageDegrees),[90,270,270]);
+ assert.deepEqual(mounts.map(m=>m.arc.coverageDegrees),[120,240,240]);
  for(const m of mounts)assert.equal(m.arc.verified,true);
  const mk=(angle)=>({id:'b',q:Math.round(Math.cos(angle*Math.PI/180)*1000),r:Math.round(Math.sin(angle*Math.PI/180)*1000/1.5),facing:4});
  const front={...shooter,q:0,r:0,facing:1};

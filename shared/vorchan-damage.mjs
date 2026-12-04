@@ -26,7 +26,7 @@ export function damageSystemCandidates(token,section,libraryId){
   retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:hullSystems(libraryId).filter(s=>s.weaponCardId==='plasma-accelerator').map(s=>s.id),ballistic_torpedo:hullSystems(libraryId).filter(s=>s.weaponCardId==='ballistic-torpedo').map(s=>s.id),
   standard_particle_beam:hullSystems(libraryId).filter(s=>s.weaponCardId==='standard-particle-beam').map(s=>s.id),
   twin_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='twin-array').map(s=>s.id),heavy_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-array').map(s=>s.id),
-  battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:['plasma_stream'],matter_cannon:['matter_port','matter_starboard'],guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
+  battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:hullSystems(libraryId).filter(s=>s.weaponCardId==='plasma-stream').map(s=>s.id),matter_cannon:hullSystems(libraryId).filter(s=>s.weaponCardId==='matter-cannon').map(s=>s.id),guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
   forward_structure:['forward_structure'],aft_structure:['aft_structure'],primary_structure:['primary_structure'],
   side_thrust:['port_thrust','starboard_thrust'],sensors:['sensors'],engine:['engine'],
   hangar:['hangar'],reactor:['reactor'],command:['command'],
