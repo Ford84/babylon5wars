@@ -38,5 +38,5 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  // No state or journal mutation until validation and projection succeed.
  const n=deps.project(restoreCompletedCriticals(t,{...structuredClone(t),condition}),s.turn);
  ship.private_state.trial=n;
- s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0});
+ s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points,...(()=>{const h=condition.repairCriticals.find(x=>x.id===a.criticalId);return {systemId:h.systemId,label:h.label,paid:h.paid,cost:h.cost,completed:h.completedTurn===s.turn};})()}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0});
 }
