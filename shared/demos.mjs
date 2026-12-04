@@ -94,11 +94,11 @@ const record={
       "damageBoxes": 10,
       "arc": {
         "verified": true,
-        "start": 315,
-        "end": 45,
-        "coverageDegrees": 90,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
         "orientation": "forward",
-        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; existing simulator convention"
+        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; reviewed canonical hex-lane sector"
       }
     },
     {
@@ -110,11 +110,11 @@ const record={
       "damageBoxes": 8,
       "arc": {
         "verified": true,
-        "start": 225,
-        "end": 135,
-        "coverageDegrees": 270,
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240,
         "orientation": "forward",
-        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; existing simulator convention"
+        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; reviewed canonical hex-lane sector"
       }
     },
     {
@@ -126,11 +126,11 @@ const record={
       "damageBoxes": 8,
       "arc": {
         "verified": true,
-        "start": 225,
-        "end": 135,
-        "coverageDegrees": 270,
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240,
         "orientation": "forward",
-        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; existing simulator convention"
+        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; reviewed canonical hex-lane sector"
       }
     },
     {
@@ -142,11 +142,11 @@ const record={
       "damageBoxes": 5,
       "arc": {
         "verified": true,
-        "start": 315,
-        "end": 45,
-        "coverageDegrees": 90,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
         "orientation": "forward",
-        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; existing simulator convention"
+        "source": "Demos shaded firing-arc vector is identical to player-confirmed Vorchan v3 symbol; reviewed canonical hex-lane sector"
       },
       "mountNumberInferred": true
     }

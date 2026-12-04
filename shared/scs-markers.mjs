@@ -12,6 +12,9 @@ export function carrierSmallCraftMarkers(hull,carrierId,craft=[]){
  const tracks=hull?.smallCraftDamageTracks;if(!tracks)return [];
  return Object.entries(tracks).flatMap(([type,slots])=>slots.flatMap((track,i)=>{
   const n=i+1,armed=type==='assaultShuttles';
+  // Some source sheets print surplus shuttle tracks beyond the stated complement.
+  // Preserve the original artwork, but never bind those tracks to real craft.
+  if(type==='sourceOnlySurplusShuttleTracks')return track.map((b,j)=>({...b,slot:n,craftType:type,purchased:false,marked:false,replaced:false,first:j===0,status:'source-only'}));
   const c=craft.find(x=>x.carrierId===carrierId&&(x.slot===n||x.id===carrierId+'-shuttle-'+n)&&(armed?x.craftType==='centauri-larisi-assault-shuttle':(!x.craftType||isEliteArmedShuttle(x))));
   const replacement=craft.find(x=>isBreachingPod(x)&&x.carrierId===carrierId&&x.podSlot===(armed?'assault':'shuttles')&&x.podSlotNumber===n);
   const marked=Math.max(0,Math.min(track.length,c?.status==='destroyed'?track.length:Math.floor(c?.public_state?.damage?.shuttleDamage??c?.damage??0)));

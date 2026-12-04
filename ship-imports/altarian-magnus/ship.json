@@ -1,0 +1,5043 @@
+{
+  "id": "centauri-altarian-magnus-v2-2e-sf",
+  "name": "Altarian Magnus Destroyer Leader",
+  "faction": "Centauri Republic",
+  "class": "heavy_combat",
+  "dataRevision": 1,
+  "source": {
+    "publication": "Centauri Altarian Magnus Destroyer Leader SCS \u2014 Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+    "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+  },
+  "serviceYear": 2208,
+  "combatPoints": 600,
+  "rammingFactor": 200,
+  "jumpDelay": 20,
+  "initiativeBonus": 6,
+  "extraPower": -2,
+  "sensorStrength": 8,
+  "engineEfficiency": {
+    "power": 2,
+    "thrust": 1
+  },
+  "accelerationCost": 3,
+  "pivotCost": [
+    3,
+    3
+  ],
+  "rollCost": [
+    2,
+    2
+  ],
+  "turnCost": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "turnDelay": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6
+  ],
+  "turnCostDivisor": 1.5,
+  "turnDelayDivisor": 2.0,
+  "defence": {
+    "forward": 14,
+    "aft": 14,
+    "port": 15,
+    "starboard": 15
+  },
+  "shuttles": 1,
+  "hangarRate": 6,
+  "hangar": {
+    "fighters": 6,
+    "shuttles": 1,
+    "shuttleThrust": 4,
+    "shuttleArmour": 0,
+    "shuttleDamageBoxes": 10,
+    "shuttleDefence": [
+      8,
+      10
+    ],
+    "allowedFighterClass": "medium fighter"
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": "battle-laser",
+      "mounts": 1
+    },
+    {
+      "id": "matter-cannon",
+      "mounts": 3
+    },
+    {
+      "id": "twin-array",
+      "mounts": 4
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": "laser_1",
+      "mountNumber": 1,
+      "weaponId": "battle-laser",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            304.7817,
+            160.75,
+            318.2817,
+            169.1875
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                311.5317077636719,
+                169.1875
+              ],
+              [
+                304.7817077636719,
+                164.125
+              ]
+            ],
+            [
+              "c",
+              [
+                304.7817077636719,
+                164.125
+              ],
+              [
+                304.7817077636719,
+                164.125
+              ],
+              [
+                307.31298828125,
+                160.75
+              ],
+              [
+                311.5317077636719,
+                160.75
+              ]
+            ],
+            [
+              "c",
+              [
+                311.5317077636719,
+                160.75
+              ],
+              [
+                315.75048828125,
+                160.75
+              ],
+              [
+                318.2817077636719,
+                164.125
+              ],
+              [
+                318.2817077636719,
+                164.125
+              ]
+            ],
+            [
+              "l",
+              [
+                318.2817077636719,
+                164.125
+              ],
+              [
+                311.5317077636719,
+                169.1875
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 306.87,
+          "end": 53.13,
+          "coverageDegrees": 106.26
+        },
+        "assignmentDistancePoints": 41.91,
+        "candidateGameArc": {
+          "start": 315,
+          "end": 45,
+          "coverageDegrees": 90,
+          "note": "Centred glyph: 106.3-degree drawn shape matches Vorchan plasma 90-degree convention; verify this interpretation against official firing-arc diagram."
+        },
+        "alternateGameArc": {
+          "start": 300,
+          "end": 60,
+          "coverageDegrees": 120
+        },
+        "priorSourceNote": "Centreline grey sector matches Compendium p33 example. Current Vorchan 90-degree and Centurion 120-degree implementations conflict; retain raw vector and both candidate conventions."
+      }
+    },
+    {
+      "id": "matter_2",
+      "mountNumber": 2,
+      "weaponId": "matter-cannon",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 7,
+      "arc": {
+        "verified": true,
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            259.8706,
+            312.3346,
+            268.8854,
+            324.0512
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                268.8854064941406,
+                320.11529541015625
+              ],
+              [
+                262.1199035644531,
+                324.05120849609375
+              ]
+            ],
+            [
+              "c",
+              [
+                262.1199035644531,
+                324.05120849609375
+              ],
+              [
+                262.1199035644531,
+                324.05120849609375
+              ],
+              [
+                259.87060546875,
+                319.73089599609375
+              ],
+              [
+                261.71490478515625,
+                316.1455993652344
+              ]
+            ],
+            [
+              "c",
+              [
+                261.71490478515625,
+                316.1455993652344
+              ],
+              [
+                263.64459228515625,
+                312.3941955566406
+              ],
+              [
+                268.8088073730469,
+                312.3345947265625
+              ],
+              [
+                268.8088073730469,
+                312.3345947265625
+              ]
+            ],
+            [
+              "l",
+              [
+                268.8088073730469,
+                312.3345947265625
+              ],
+              [
+                268.8854064941406,
+                320.11529541015625
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 239.81,
+          "end": 359.44,
+          "coverageDegrees": 119.63
+        },
+        "assignmentDistancePoints": 48.64,
+        "candidateGameArc": {
+          "start": 240,
+          "end": 0,
+          "coverageDegrees": 120,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    },
+    {
+      "id": "matter_3",
+      "mountNumber": 3,
+      "weaponId": "matter-cannon",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 7,
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            354.5901,
+            312.3346,
+            363.6049,
+            324.0512
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                354.590087890625,
+                320.11529541015625
+              ],
+              [
+                361.3558044433594,
+                324.05120849609375
+              ]
+            ],
+            [
+              "c",
+              [
+                361.3558044433594,
+                324.05120849609375
+              ],
+              [
+                361.3558044433594,
+                324.05120849609375
+              ],
+              [
+                363.6048889160156,
+                319.73089599609375
+              ],
+              [
+                361.76080322265625,
+                316.1455993652344
+              ]
+            ],
+            [
+              "c",
+              [
+                361.76080322265625,
+                316.1455993652344
+              ],
+              [
+                359.8309020996094,
+                312.3941955566406
+              ],
+              [
+                354.66668701171875,
+                312.3345947265625
+              ],
+              [
+                354.66668701171875,
+                312.3345947265625
+              ]
+            ],
+            [
+              "l",
+              [
+                354.66668701171875,
+                312.3345947265625
+              ],
+              [
+                354.590087890625,
+                320.11529541015625
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 0.56,
+          "end": 120.19,
+          "coverageDegrees": 119.62
+        },
+        "assignmentDistancePoints": 48.66,
+        "candidateGameArc": {
+          "start": 0,
+          "end": 120,
+          "coverageDegrees": 120,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    },
+    {
+      "id": "matter_4",
+      "mountNumber": 4,
+      "weaponId": "matter-cannon",
+      "section": "aft",
+      "armour": 4,
+      "damageBoxes": 7,
+      "arc": {
+        "verified": true,
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            283.5,
+            764.3125,
+            297.0,
+            772.75
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                290.25,
+                764.3125
+              ],
+              [
+                283.5,
+                769.375
+              ]
+            ],
+            [
+              "c",
+              [
+                283.5,
+                769.375
+              ],
+              [
+                283.5,
+                769.375
+              ],
+              [
+                286.03118896484375,
+                772.75
+              ],
+              [
+                290.25,
+                772.75
+              ]
+            ],
+            [
+              "c",
+              [
+                290.25,
+                772.75
+              ],
+              [
+                294.46868896484375,
+                772.75
+              ],
+              [
+                297.0,
+                769.375
+              ],
+              [
+                297.0,
+                769.375
+              ]
+            ],
+            [
+              "l",
+              [
+                297.0,
+                769.375
+              ],
+              [
+                290.25,
+                764.3125
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 126.87,
+          "end": 233.13,
+          "coverageDegrees": 106.26
+        },
+        "assignmentDistancePoints": 35.55,
+        "candidateGameArc": {
+          "start": 135,
+          "end": 225,
+          "coverageDegrees": 90,
+          "note": "Centred glyph: 106.3-degree drawn shape matches Vorchan plasma 90-degree convention; verify this interpretation against official firing-arc diagram."
+        },
+        "alternateGameArc": {
+          "start": 120,
+          "end": 240,
+          "coverageDegrees": 120
+        },
+        "priorSourceNote": "Centreline grey sector matches Compendium p33 example. Current Vorchan 90-degree and Centurion 120-degree implementations conflict; retain raw vector and both candidate conventions."
+      }
+    },
+    {
+      "id": "twin_5",
+      "mountNumber": 5,
+      "weaponId": "twin-array",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            244.2693,
+            405.8507,
+            258.2375,
+            423.0571
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                252.41990661621094,
+                415.2763977050781
+              ],
+              [
+                258.23748779296875,
+                411.59039306640625
+              ]
+            ],
+            [
+              "c",
+              [
+                258.23748779296875,
+                411.59039306640625
+              ],
+              [
+                258.23748779296875,
+                411.59039306640625
+              ],
+              [
+                252.87730407714844,
+                405.8507080078125
+              ],
+              [
+                247.83250427246094,
+                409.4128112792969
+              ]
+            ],
+            [
+              "c",
+              [
+                247.83250427246094,
+                409.4128112792969
+              ],
+              [
+                245.10650634765625,
+                411.3374938964844
+              ],
+              [
+                244.26930236816406,
+                416.0657958984375
+              ],
+              [
+                246.0404052734375,
+                419.3033142089844
+              ]
+            ],
+            [
+              "c",
+              [
+                246.0404052734375,
+                419.3033142089844
+              ],
+              [
+                247.9355926513672,
+                422.7680969238281
+              ],
+              [
+                252.3433074951172,
+                423.0570983886719
+              ],
+              [
+                252.3433074951172,
+                423.0570983886719
+              ]
+            ],
+            [
+              "l",
+              [
+                252.3433074951172,
+                423.0570983886719
+              ],
+              [
+                252.41990661621094,
+                415.2763977050781
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 180.56,
+          "end": 57.64,
+          "coverageDegrees": 237.08
+        },
+        "assignmentDistancePoints": 38.84,
+        "candidateGameArc": {
+          "start": 180,
+          "end": 60,
+          "coverageDegrees": 240,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    },
+    {
+      "id": "twin_6",
+      "mountNumber": 6,
+      "weaponId": "twin-array",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            362.7624,
+            405.8507,
+            376.7306,
+            423.0571
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                368.5799865722656,
+                415.2763977050781
+              ],
+              [
+                362.76239013671875,
+                411.59039306640625
+              ]
+            ],
+            [
+              "c",
+              [
+                362.76239013671875,
+                411.59039306640625
+              ],
+              [
+                362.76239013671875,
+                411.59039306640625
+              ],
+              [
+                368.1225891113281,
+                405.8507080078125
+              ],
+              [
+                373.1673889160156,
+                409.41259765625
+              ]
+            ],
+            [
+              "c",
+              [
+                373.1673889160156,
+                409.41259765625
+              ],
+              [
+                375.8934020996094,
+                411.3374938964844
+              ],
+              [
+                376.7305908203125,
+                416.0657958984375
+              ],
+              [
+                374.9595031738281,
+                419.3033142089844
+              ]
+            ],
+            [
+              "c",
+              [
+                374.9595031738281,
+                419.3033142089844
+              ],
+              [
+                373.0643005371094,
+                422.7680969238281
+              ],
+              [
+                368.6565856933594,
+                423.0570983886719
+              ],
+              [
+                368.6565856933594,
+                423.0570983886719
+              ]
+            ],
+            [
+              "l",
+              [
+                368.6565856933594,
+                423.0570983886719
+              ],
+              [
+                368.5799865722656,
+                415.2763977050781
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 302.36,
+          "end": 179.44,
+          "coverageDegrees": 237.08
+        },
+        "assignmentDistancePoints": 38.8,
+        "candidateGameArc": {
+          "start": 300,
+          "end": 180,
+          "coverageDegrees": 240,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    },
+    {
+      "id": "twin_7",
+      "mountNumber": 7,
+      "weaponId": "twin-array",
+      "section": "aft",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "verified": true,
+        "start": 120,
+        "end": 0,
+        "coverageDegrees": 240,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            163.8294,
+            675.943,
+            177.7976,
+            693.1494
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                171.9799041748047,
+                683.7236938476562
+              ],
+              [
+                177.797607421875,
+                687.40966796875
+              ]
+            ],
+            [
+              "c",
+              [
+                177.797607421875,
+                687.40966796875
+              ],
+              [
+                177.797607421875,
+                687.40966796875
+              ],
+              [
+                172.4375,
+                693.1494140625
+              ],
+              [
+                167.3927001953125,
+                689.5872802734375
+              ]
+            ],
+            [
+              "c",
+              [
+                167.3927001953125,
+                689.5872802734375
+              ],
+              [
+                164.66650390625,
+                687.66259765625
+              ],
+              [
+                163.82940673828125,
+                682.934326171875
+              ],
+              [
+                165.60040283203125,
+                679.69677734375
+              ]
+            ],
+            [
+              "c",
+              [
+                165.60040283203125,
+                679.69677734375
+              ],
+              [
+                167.49560546875,
+                676.2319946289062
+              ],
+              [
+                171.90330505371094,
+                675.9429931640625
+              ],
+              [
+                171.90330505371094,
+                675.9429931640625
+              ]
+            ],
+            [
+              "l",
+              [
+                171.90330505371094,
+                675.9429931640625
+              ],
+              [
+                171.9799041748047,
+                683.7236938476562
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 122.36,
+          "end": 359.44,
+          "coverageDegrees": 237.08
+        },
+        "assignmentDistancePoints": 35.57,
+        "candidateGameArc": {
+          "start": 120,
+          "end": 0,
+          "coverageDegrees": 240,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    },
+    {
+      "id": "twin_8",
+      "mountNumber": 8,
+      "weaponId": "twin-array",
+      "section": "aft",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 240,
+        "coverageDegrees": 240,
+        "orientation": "forward",
+        "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+        "candidateVector": {
+          "rect": [
+            450.0001,
+            673.75,
+            463.9683,
+            690.9565
+          ],
+          "vectorPath": [
+            [
+              "l",
+              [
+                455.8179016113281,
+                681.5308837890625
+              ],
+              [
+                450.0000915527344,
+                685.216796875
+              ]
+            ],
+            [
+              "c",
+              [
+                450.0000915527344,
+                685.216796875
+              ],
+              [
+                450.0000915527344,
+                685.216796875
+              ],
+              [
+                455.36029052734375,
+                690.9564819335938
+              ],
+              [
+                460.40509033203125,
+                687.3944091796875
+              ]
+            ],
+            [
+              "c",
+              [
+                460.40509033203125,
+                687.3944091796875
+              ],
+              [
+                463.131103515625,
+                685.4697265625
+              ],
+              [
+                463.9682922363281,
+                680.7413940429688
+              ],
+              [
+                462.1973876953125,
+                677.5040283203125
+              ]
+            ],
+            [
+              "c",
+              [
+                462.1973876953125,
+                677.5040283203125
+              ],
+              [
+                460.302001953125,
+                674.0391235351562
+              ],
+              [
+                455.8945007324219,
+                673.75
+              ],
+              [
+                455.8945007324219,
+                673.75
+              ]
+            ],
+            [
+              "l",
+              [
+                455.8945007324219,
+                673.75
+              ],
+              [
+                455.8179016113281,
+                681.5308837890625
+              ]
+            ]
+          ]
+        },
+        "measuredSourceAngles": {
+          "start": 0.56,
+          "end": 237.64,
+          "coverageDegrees": 237.08
+        },
+        "assignmentDistancePoints": 33.38,
+        "candidateGameArc": {
+          "start": 0,
+          "end": 240,
+          "coverageDegrees": 240,
+          "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+        },
+        "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+      }
+    }
+  ],
+  "scs": {
+    "systems": [
+      {
+        "id": "laser_1",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          1,
+          2,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "laser_1:1",
+            "rect": [
+              308.157,
+              196.75,
+              314.907,
+              203.5
+            ]
+          },
+          {
+            "id": "laser_1:2",
+            "rect": [
+              304.907,
+              203.5,
+              311.657,
+              210.25
+            ]
+          },
+          {
+            "id": "laser_1:3",
+            "rect": [
+              311.657,
+              203.5,
+              318.407,
+              210.25
+            ]
+          },
+          {
+            "id": "laser_1:4",
+            "rect": [
+              301.407,
+              210.25,
+              308.157,
+              217.0
+            ]
+          },
+          {
+            "id": "laser_1:5",
+            "rect": [
+              308.157,
+              210.25,
+              314.907,
+              217.0
+            ]
+          },
+          {
+            "id": "laser_1:6",
+            "rect": [
+              314.907,
+              210.25,
+              321.657,
+              217.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          1,
+          2,
+          4
+        ],
+        "weaponCardId": "battle-laser",
+        "mountNumber": 1,
+        "displayName": "Battle Laser \u00b7 Mount 1",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "forward_port_thrust",
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "forward_port_thrust:1",
+            "rect": [
+              261.0,
+              248.5,
+              267.75,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_port_thrust:2",
+            "rect": [
+              267.75,
+              248.5,
+              274.5,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_port_thrust:3",
+            "rect": [
+              274.5,
+              248.5,
+              281.25,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_port_thrust:4",
+            "rect": [
+              281.25,
+              248.5,
+              288.0,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_port_thrust:5",
+            "rect": [
+              288.0,
+              248.5,
+              294.75,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_port_thrust:6",
+            "rect": [
+              261.0,
+              255.25,
+              267.75,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_port_thrust:7",
+            "rect": [
+              267.75,
+              255.25,
+              274.5,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_port_thrust:8",
+            "rect": [
+              274.5,
+              255.25,
+              281.25,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_port_thrust:9",
+            "rect": [
+              281.25,
+              255.25,
+              288.0,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_port_thrust:10",
+            "rect": [
+              288.0,
+              255.25,
+              294.75,
+              262.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          5
+        ],
+        "iconValue": 3,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "forward_starboard_thrust",
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "forward_starboard_thrust:1",
+            "rect": [
+              330.75,
+              248.5,
+              337.5,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:2",
+            "rect": [
+              337.5,
+              248.5,
+              344.25,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:3",
+            "rect": [
+              344.25,
+              248.5,
+              351.0,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:4",
+            "rect": [
+              351.0,
+              248.5,
+              357.75,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:5",
+            "rect": [
+              357.75,
+              248.5,
+              364.5,
+              255.25
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:6",
+            "rect": [
+              330.75,
+              255.25,
+              337.5,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:7",
+            "rect": [
+              337.5,
+              255.25,
+              344.25,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:8",
+            "rect": [
+              344.25,
+              255.25,
+              351.0,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:9",
+            "rect": [
+              351.0,
+              255.25,
+              357.75,
+              262.0
+            ]
+          },
+          {
+            "id": "forward_starboard_thrust:10",
+            "rect": [
+              357.75,
+              255.25,
+              364.5,
+              262.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          6
+        ],
+        "iconValue": 3,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "matter_2",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          1,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "matter_2:1",
+            "rect": [
+              265.5,
+              356.5,
+              272.25,
+              363.25
+            ]
+          },
+          {
+            "id": "matter_2:2",
+            "rect": [
+              258.75,
+              363.25,
+              265.5,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_2:3",
+            "rect": [
+              265.5,
+              363.25,
+              272.25,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_2:4",
+            "rect": [
+              272.25,
+              363.25,
+              279.0,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_2:5",
+            "rect": [
+              258.75,
+              370.0,
+              265.5,
+              376.75
+            ]
+          },
+          {
+            "id": "matter_2:6",
+            "rect": [
+              265.5,
+              370.0,
+              272.25,
+              376.75
+            ]
+          },
+          {
+            "id": "matter_2:7",
+            "rect": [
+              272.25,
+              370.0,
+              279.0,
+              376.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          7
+        ],
+        "weaponCardId": "matter-cannon",
+        "mountNumber": 2,
+        "displayName": "Matter Cannon \u00b7 Mount 2",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "matter_3",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          1,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "matter_3:1",
+            "rect": [
+              351.0,
+              356.5,
+              357.75,
+              363.25
+            ]
+          },
+          {
+            "id": "matter_3:2",
+            "rect": [
+              344.25,
+              363.25,
+              351.0,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_3:3",
+            "rect": [
+              351.0,
+              363.25,
+              357.75,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_3:4",
+            "rect": [
+              357.75,
+              363.25,
+              364.5,
+              370.0
+            ]
+          },
+          {
+            "id": "matter_3:5",
+            "rect": [
+              344.25,
+              370.0,
+              351.0,
+              376.75
+            ]
+          },
+          {
+            "id": "matter_3:6",
+            "rect": [
+              351.0,
+              370.0,
+              357.75,
+              376.75
+            ]
+          },
+          {
+            "id": "matter_3:7",
+            "rect": [
+              357.75,
+              370.0,
+              364.5,
+              376.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          8
+        ],
+        "weaponCardId": "matter-cannon",
+        "mountNumber": 3,
+        "displayName": "Matter Cannon \u00b7 Mount 3",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "forward_structure",
+        "kind": "structure",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "boxes": 60,
+        "rows": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "damageBoxes": [
+          {
+            "id": "forward_structure:1",
+            "rect": [
+              290.25,
+              385.75,
+              297.0,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:2",
+            "rect": [
+              297.0,
+              385.75,
+              303.75,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:3",
+            "rect": [
+              303.75,
+              385.75,
+              310.5,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:4",
+            "rect": [
+              310.5,
+              385.75,
+              317.25,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:5",
+            "rect": [
+              317.25,
+              385.75,
+              324.0,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:6",
+            "rect": [
+              324.0,
+              385.75,
+              330.75,
+              392.5
+            ]
+          },
+          {
+            "id": "forward_structure:7",
+            "rect": [
+              290.25,
+              392.5,
+              297.0,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:8",
+            "rect": [
+              297.0,
+              392.5,
+              303.75,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:9",
+            "rect": [
+              303.75,
+              392.5,
+              310.5,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:10",
+            "rect": [
+              310.5,
+              392.5,
+              317.25,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:11",
+            "rect": [
+              317.25,
+              392.5,
+              324.0,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:12",
+            "rect": [
+              324.0,
+              392.5,
+              330.75,
+              399.25
+            ]
+          },
+          {
+            "id": "forward_structure:13",
+            "rect": [
+              290.25,
+              399.25,
+              297.0,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:14",
+            "rect": [
+              297.0,
+              399.25,
+              303.75,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:15",
+            "rect": [
+              303.75,
+              399.25,
+              310.5,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:16",
+            "rect": [
+              310.5,
+              399.25,
+              317.25,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:17",
+            "rect": [
+              317.25,
+              399.25,
+              324.0,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:18",
+            "rect": [
+              324.0,
+              399.25,
+              330.75,
+              406.0
+            ]
+          },
+          {
+            "id": "forward_structure:19",
+            "rect": [
+              290.25,
+              406.0,
+              297.0,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:20",
+            "rect": [
+              297.0,
+              406.0,
+              303.75,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:21",
+            "rect": [
+              303.75,
+              406.0,
+              310.5,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:22",
+            "rect": [
+              310.5,
+              406.0,
+              317.25,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:23",
+            "rect": [
+              317.25,
+              406.0,
+              324.0,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:24",
+            "rect": [
+              324.0,
+              406.0,
+              330.75,
+              412.75
+            ]
+          },
+          {
+            "id": "forward_structure:25",
+            "rect": [
+              290.25,
+              412.75,
+              297.0,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:26",
+            "rect": [
+              297.0,
+              412.75,
+              303.75,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:27",
+            "rect": [
+              303.75,
+              412.75,
+              310.5,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:28",
+            "rect": [
+              310.5,
+              412.75,
+              317.25,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:29",
+            "rect": [
+              317.25,
+              412.75,
+              324.0,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:30",
+            "rect": [
+              324.0,
+              412.75,
+              330.75,
+              419.5
+            ]
+          },
+          {
+            "id": "forward_structure:31",
+            "rect": [
+              290.25,
+              419.5,
+              297.0,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:32",
+            "rect": [
+              297.0,
+              419.5,
+              303.75,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:33",
+            "rect": [
+              303.75,
+              419.5,
+              310.5,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:34",
+            "rect": [
+              310.5,
+              419.5,
+              317.25,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:35",
+            "rect": [
+              317.25,
+              419.5,
+              324.0,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:36",
+            "rect": [
+              324.0,
+              419.5,
+              330.75,
+              426.25
+            ]
+          },
+          {
+            "id": "forward_structure:37",
+            "rect": [
+              290.25,
+              426.25,
+              297.0,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:38",
+            "rect": [
+              297.0,
+              426.25,
+              303.75,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:39",
+            "rect": [
+              303.75,
+              426.25,
+              310.5,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:40",
+            "rect": [
+              310.5,
+              426.25,
+              317.25,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:41",
+            "rect": [
+              317.25,
+              426.25,
+              324.0,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:42",
+            "rect": [
+              324.0,
+              426.25,
+              330.75,
+              433.0
+            ]
+          },
+          {
+            "id": "forward_structure:43",
+            "rect": [
+              290.25,
+              433.0,
+              297.0,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:44",
+            "rect": [
+              297.0,
+              433.0,
+              303.75,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:45",
+            "rect": [
+              303.75,
+              433.0,
+              310.5,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:46",
+            "rect": [
+              310.5,
+              433.0,
+              317.25,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:47",
+            "rect": [
+              317.25,
+              433.0,
+              324.0,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:48",
+            "rect": [
+              324.0,
+              433.0,
+              330.75,
+              439.75
+            ]
+          },
+          {
+            "id": "forward_structure:49",
+            "rect": [
+              290.25,
+              439.75,
+              297.0,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:50",
+            "rect": [
+              297.0,
+              439.75,
+              303.75,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:51",
+            "rect": [
+              303.75,
+              439.75,
+              310.5,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:52",
+            "rect": [
+              310.5,
+              439.75,
+              317.25,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:53",
+            "rect": [
+              317.25,
+              439.75,
+              324.0,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:54",
+            "rect": [
+              324.0,
+              439.75,
+              330.75,
+              446.5
+            ]
+          },
+          {
+            "id": "forward_structure:55",
+            "rect": [
+              290.25,
+              446.5,
+              297.0,
+              453.25
+            ]
+          },
+          {
+            "id": "forward_structure:56",
+            "rect": [
+              297.0,
+              446.5,
+              303.75,
+              453.25
+            ]
+          },
+          {
+            "id": "forward_structure:57",
+            "rect": [
+              303.75,
+              446.5,
+              310.5,
+              453.25
+            ]
+          },
+          {
+            "id": "forward_structure:58",
+            "rect": [
+              310.5,
+              446.5,
+              317.25,
+              453.25
+            ]
+          },
+          {
+            "id": "forward_structure:59",
+            "rect": [
+              317.25,
+              446.5,
+              324.0,
+              453.25
+            ]
+          },
+          {
+            "id": "forward_structure:60",
+            "rect": [
+              324.0,
+              446.5,
+              330.75,
+              453.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          9
+        ],
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "twin_5",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "twin_5:1",
+            "rect": [
+              243.0,
+              446.5,
+              249.75,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_5:2",
+            "rect": [
+              249.75,
+              446.5,
+              256.5,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_5:3",
+            "rect": [
+              256.5,
+              446.5,
+              263.25,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_5:4",
+            "rect": [
+              243.0,
+              453.25,
+              249.75,
+              460.0
+            ]
+          },
+          {
+            "id": "twin_5:5",
+            "rect": [
+              249.75,
+              453.25,
+              256.5,
+              460.0
+            ]
+          },
+          {
+            "id": "twin_5:6",
+            "rect": [
+              256.5,
+              453.25,
+              263.25,
+              460.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          10
+        ],
+        "weaponCardId": "twin-array",
+        "mountNumber": 5,
+        "displayName": "Twin Array \u00b7 Mount 5",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "twin_6",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "twin_6:1",
+            "rect": [
+              360.0,
+              446.5,
+              366.75,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_6:2",
+            "rect": [
+              366.75,
+              446.5,
+              373.5,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_6:3",
+            "rect": [
+              373.5,
+              446.5,
+              380.25,
+              453.25
+            ]
+          },
+          {
+            "id": "twin_6:4",
+            "rect": [
+              360.0,
+              453.25,
+              366.75,
+              460.0
+            ]
+          },
+          {
+            "id": "twin_6:5",
+            "rect": [
+              366.75,
+              453.25,
+              373.5,
+              460.0
+            ]
+          },
+          {
+            "id": "twin_6:6",
+            "rect": [
+              373.5,
+              453.25,
+              380.25,
+              460.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          11
+        ],
+        "weaponCardId": "twin-array",
+        "mountNumber": 6,
+        "displayName": "Twin Array \u00b7 Mount 6",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "primary_structure",
+        "kind": "structure",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 46,
+        "rows": [
+          8,
+          10,
+          10,
+          10,
+          8
+        ],
+        "damageBoxes": [
+          {
+            "id": "primary_structure:1",
+            "rect": [
+              283.5,
+              518.5,
+              290.25,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:2",
+            "rect": [
+              290.25,
+              518.5,
+              297.0,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:3",
+            "rect": [
+              297.0,
+              518.5,
+              303.75,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:4",
+            "rect": [
+              303.75,
+              518.5,
+              310.5,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:5",
+            "rect": [
+              310.5,
+              518.5,
+              317.25,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:6",
+            "rect": [
+              317.25,
+              518.5,
+              324.0,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:7",
+            "rect": [
+              324.0,
+              518.5,
+              330.75,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:8",
+            "rect": [
+              330.75,
+              518.5,
+              337.5,
+              525.25
+            ]
+          },
+          {
+            "id": "primary_structure:9",
+            "rect": [
+              276.75,
+              525.25,
+              283.5,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:10",
+            "rect": [
+              283.5,
+              525.25,
+              290.25,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:11",
+            "rect": [
+              290.25,
+              525.25,
+              297.0,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:12",
+            "rect": [
+              297.0,
+              525.25,
+              303.75,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:13",
+            "rect": [
+              303.75,
+              525.25,
+              310.5,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:14",
+            "rect": [
+              310.5,
+              525.25,
+              317.25,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:15",
+            "rect": [
+              317.25,
+              525.25,
+              324.0,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:16",
+            "rect": [
+              324.0,
+              525.25,
+              330.75,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:17",
+            "rect": [
+              330.75,
+              525.25,
+              337.5,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:18",
+            "rect": [
+              337.5,
+              525.25,
+              344.25,
+              532.0
+            ]
+          },
+          {
+            "id": "primary_structure:19",
+            "rect": [
+              276.75,
+              532.0,
+              283.5,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:20",
+            "rect": [
+              283.5,
+              532.0,
+              290.25,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:21",
+            "rect": [
+              290.25,
+              532.0,
+              297.0,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:22",
+            "rect": [
+              297.0,
+              532.0,
+              303.75,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:23",
+            "rect": [
+              303.75,
+              532.0,
+              310.5,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:24",
+            "rect": [
+              310.5,
+              532.0,
+              317.25,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:25",
+            "rect": [
+              317.25,
+              532.0,
+              324.0,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:26",
+            "rect": [
+              324.0,
+              532.0,
+              330.75,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:27",
+            "rect": [
+              330.75,
+              532.0,
+              337.5,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:28",
+            "rect": [
+              337.5,
+              532.0,
+              344.25,
+              538.75
+            ]
+          },
+          {
+            "id": "primary_structure:29",
+            "rect": [
+              276.75,
+              538.75,
+              283.5,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:30",
+            "rect": [
+              283.5,
+              538.75,
+              290.25,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:31",
+            "rect": [
+              290.25,
+              538.75,
+              297.0,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:32",
+            "rect": [
+              297.0,
+              538.75,
+              303.75,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:33",
+            "rect": [
+              303.75,
+              538.75,
+              310.5,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:34",
+            "rect": [
+              310.5,
+              538.75,
+              317.25,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:35",
+            "rect": [
+              317.25,
+              538.75,
+              324.0,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:36",
+            "rect": [
+              324.0,
+              538.75,
+              330.75,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:37",
+            "rect": [
+              330.75,
+              538.75,
+              337.5,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:38",
+            "rect": [
+              337.5,
+              538.75,
+              344.25,
+              545.5
+            ]
+          },
+          {
+            "id": "primary_structure:39",
+            "rect": [
+              283.5,
+              545.5,
+              290.25,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:40",
+            "rect": [
+              290.25,
+              545.5,
+              297.0,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:41",
+            "rect": [
+              297.0,
+              545.5,
+              303.75,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:42",
+            "rect": [
+              303.75,
+              545.5,
+              310.5,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:43",
+            "rect": [
+              310.5,
+              545.5,
+              317.25,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:44",
+            "rect": [
+              317.25,
+              545.5,
+              324.0,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:45",
+            "rect": [
+              324.0,
+              545.5,
+              330.75,
+              552.25
+            ]
+          },
+          {
+            "id": "primary_structure:46",
+            "rect": [
+              330.75,
+              545.5,
+              337.5,
+              552.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          12
+        ],
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "port_thrust",
+        "kind": "thruster",
+        "section": "port",
+        "armour": 3,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "port_thrust:1",
+            "rect": [
+              81.0,
+              559.5,
+              87.75,
+              566.25
+            ]
+          },
+          {
+            "id": "port_thrust:2",
+            "rect": [
+              87.75,
+              559.5,
+              94.5,
+              566.25
+            ]
+          },
+          {
+            "id": "port_thrust:3",
+            "rect": [
+              81.0,
+              566.25,
+              87.75,
+              573.0
+            ]
+          },
+          {
+            "id": "port_thrust:4",
+            "rect": [
+              87.75,
+              566.25,
+              94.5,
+              573.0
+            ]
+          },
+          {
+            "id": "port_thrust:5",
+            "rect": [
+              81.0,
+              573.0,
+              87.75,
+              579.75
+            ]
+          },
+          {
+            "id": "port_thrust:6",
+            "rect": [
+              87.75,
+              573.0,
+              94.5,
+              579.75
+            ]
+          },
+          {
+            "id": "port_thrust:7",
+            "rect": [
+              81.0,
+              579.75,
+              87.75,
+              586.5
+            ]
+          },
+          {
+            "id": "port_thrust:8",
+            "rect": [
+              87.75,
+              579.75,
+              94.5,
+              586.5
+            ]
+          },
+          {
+            "id": "port_thrust:9",
+            "rect": [
+              81.0,
+              586.5,
+              87.75,
+              593.25
+            ]
+          },
+          {
+            "id": "port_thrust:10",
+            "rect": [
+              87.75,
+              586.5,
+              94.5,
+              593.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          13
+        ],
+        "iconValue": 4,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "starboard_thrust",
+        "kind": "thruster",
+        "section": "starboard",
+        "armour": 3,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard_thrust:1",
+            "rect": [
+              524.25,
+              562.75,
+              531.0,
+              569.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:2",
+            "rect": [
+              531.0,
+              562.75,
+              537.75,
+              569.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:3",
+            "rect": [
+              524.25,
+              569.5,
+              531.0,
+              576.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:4",
+            "rect": [
+              531.0,
+              569.5,
+              537.75,
+              576.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:5",
+            "rect": [
+              524.25,
+              576.25,
+              531.0,
+              583.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:6",
+            "rect": [
+              531.0,
+              576.25,
+              537.75,
+              583.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:7",
+            "rect": [
+              524.25,
+              583.0,
+              531.0,
+              589.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:8",
+            "rect": [
+              531.0,
+              583.0,
+              537.75,
+              589.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:9",
+            "rect": [
+              524.25,
+              589.75,
+              531.0,
+              596.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:10",
+            "rect": [
+              531.0,
+              589.75,
+              537.75,
+              596.5
+            ]
+          }
+        ],
+        "sourceGroups": [
+          14
+        ],
+        "iconValue": 4,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "command",
+        "kind": "command",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 12,
+        "rows": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "command:1",
+            "rect": [
+              300.5,
+              578.25,
+              307.25,
+              585.0
+            ]
+          },
+          {
+            "id": "command:2",
+            "rect": [
+              307.25,
+              578.25,
+              314.0,
+              585.0
+            ]
+          },
+          {
+            "id": "command:3",
+            "rect": [
+              314.0,
+              578.25,
+              320.75,
+              585.0
+            ]
+          },
+          {
+            "id": "command:4",
+            "rect": [
+              300.5,
+              585.0,
+              307.25,
+              591.75
+            ]
+          },
+          {
+            "id": "command:5",
+            "rect": [
+              307.25,
+              585.0,
+              314.0,
+              591.75
+            ]
+          },
+          {
+            "id": "command:6",
+            "rect": [
+              314.0,
+              585.0,
+              320.75,
+              591.75
+            ]
+          },
+          {
+            "id": "command:7",
+            "rect": [
+              300.5,
+              591.75,
+              307.25,
+              598.5
+            ]
+          },
+          {
+            "id": "command:8",
+            "rect": [
+              307.25,
+              591.75,
+              314.0,
+              598.5
+            ]
+          },
+          {
+            "id": "command:9",
+            "rect": [
+              314.0,
+              591.75,
+              320.75,
+              598.5
+            ]
+          },
+          {
+            "id": "command:10",
+            "rect": [
+              300.5,
+              598.5,
+              307.25,
+              605.25
+            ]
+          },
+          {
+            "id": "command:11",
+            "rect": [
+              307.25,
+              598.5,
+              314.0,
+              605.25
+            ]
+          },
+          {
+            "id": "command:12",
+            "rect": [
+              314.0,
+              598.5,
+              320.75,
+              605.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          16
+        ],
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "engine",
+        "kind": "engine",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "boxes": 20,
+        "rows": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "engine:1",
+            "rect": [
+              429.75,
+              572.5,
+              436.5,
+              579.25
+            ]
+          },
+          {
+            "id": "engine:2",
+            "rect": [
+              436.5,
+              572.5,
+              443.25,
+              579.25
+            ]
+          },
+          {
+            "id": "engine:3",
+            "rect": [
+              443.25,
+              572.5,
+              450.0,
+              579.25
+            ]
+          },
+          {
+            "id": "engine:4",
+            "rect": [
+              450.0,
+              572.5,
+              456.75,
+              579.25
+            ]
+          },
+          {
+            "id": "engine:5",
+            "rect": [
+              456.75,
+              572.5,
+              463.5,
+              579.25
+            ]
+          },
+          {
+            "id": "engine:6",
+            "rect": [
+              429.75,
+              578.25,
+              436.5,
+              585.0
+            ]
+          },
+          {
+            "id": "engine:7",
+            "rect": [
+              436.5,
+              578.25,
+              443.25,
+              585.0
+            ]
+          },
+          {
+            "id": "engine:8",
+            "rect": [
+              443.25,
+              578.25,
+              450.0,
+              585.0
+            ]
+          },
+          {
+            "id": "engine:9",
+            "rect": [
+              450.0,
+              578.25,
+              456.75,
+              585.0
+            ]
+          },
+          {
+            "id": "engine:10",
+            "rect": [
+              456.75,
+              578.25,
+              463.5,
+              585.0
+            ]
+          },
+          {
+            "id": "engine:11",
+            "rect": [
+              429.75,
+              585.0,
+              436.5,
+              591.75
+            ]
+          },
+          {
+            "id": "engine:12",
+            "rect": [
+              436.5,
+              585.0,
+              443.25,
+              591.75
+            ]
+          },
+          {
+            "id": "engine:13",
+            "rect": [
+              443.25,
+              585.0,
+              450.0,
+              591.75
+            ]
+          },
+          {
+            "id": "engine:14",
+            "rect": [
+              450.0,
+              585.0,
+              456.75,
+              591.75
+            ]
+          },
+          {
+            "id": "engine:15",
+            "rect": [
+              456.75,
+              585.0,
+              463.5,
+              591.75
+            ]
+          },
+          {
+            "id": "engine:16",
+            "rect": [
+              429.75,
+              591.75,
+              436.5,
+              598.5
+            ]
+          },
+          {
+            "id": "engine:17",
+            "rect": [
+              436.5,
+              591.75,
+              443.25,
+              598.5
+            ]
+          },
+          {
+            "id": "engine:18",
+            "rect": [
+              443.25,
+              591.75,
+              450.0,
+              598.5
+            ]
+          },
+          {
+            "id": "engine:19",
+            "rect": [
+              450.0,
+              591.75,
+              456.75,
+              598.5
+            ]
+          },
+          {
+            "id": "engine:20",
+            "rect": [
+              456.75,
+              591.75,
+              463.5,
+              598.5
+            ]
+          }
+        ],
+        "sourceGroups": [
+          15,
+          17
+        ],
+        "iconValue": 12,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "sensors",
+        "kind": "sensor",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "boxes": 16,
+        "rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "sensors:1",
+            "rect": [
+              157.5,
+              579.25,
+              164.25,
+              586.0
+            ]
+          },
+          {
+            "id": "sensors:2",
+            "rect": [
+              164.25,
+              579.25,
+              171.0,
+              586.0
+            ]
+          },
+          {
+            "id": "sensors:3",
+            "rect": [
+              171.0,
+              579.25,
+              177.75,
+              586.0
+            ]
+          },
+          {
+            "id": "sensors:4",
+            "rect": [
+              177.75,
+              579.25,
+              184.5,
+              586.0
+            ]
+          },
+          {
+            "id": "sensors:5",
+            "rect": [
+              157.5,
+              586.0,
+              164.25,
+              592.75
+            ]
+          },
+          {
+            "id": "sensors:6",
+            "rect": [
+              164.25,
+              586.0,
+              171.0,
+              592.75
+            ]
+          },
+          {
+            "id": "sensors:7",
+            "rect": [
+              171.0,
+              586.0,
+              177.75,
+              592.75
+            ]
+          },
+          {
+            "id": "sensors:8",
+            "rect": [
+              177.75,
+              586.0,
+              184.5,
+              592.75
+            ]
+          },
+          {
+            "id": "sensors:9",
+            "rect": [
+              157.5,
+              592.75,
+              164.25,
+              599.5
+            ]
+          },
+          {
+            "id": "sensors:10",
+            "rect": [
+              164.25,
+              592.75,
+              171.0,
+              599.5
+            ]
+          },
+          {
+            "id": "sensors:11",
+            "rect": [
+              171.0,
+              592.75,
+              177.75,
+              599.5
+            ]
+          },
+          {
+            "id": "sensors:12",
+            "rect": [
+              177.75,
+              592.75,
+              184.5,
+              599.5
+            ]
+          },
+          {
+            "id": "sensors:13",
+            "rect": [
+              157.5,
+              599.5,
+              164.25,
+              606.25
+            ]
+          },
+          {
+            "id": "sensors:14",
+            "rect": [
+              164.25,
+              599.5,
+              171.0,
+              606.25
+            ]
+          },
+          {
+            "id": "sensors:15",
+            "rect": [
+              171.0,
+              599.5,
+              177.75,
+              606.25
+            ]
+          },
+          {
+            "id": "sensors:16",
+            "rect": [
+              177.75,
+              599.5,
+              184.5,
+              606.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          18
+        ],
+        "iconValue": 8,
+        "sensorStrength": 8,
+        "powerRequired": 5,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "reactor",
+        "kind": "reactor",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 17,
+        "rows": [
+          2,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "reactor:1",
+            "rect": [
+              231.75,
+              580.5,
+              238.5,
+              587.25
+            ]
+          },
+          {
+            "id": "reactor:2",
+            "rect": [
+              245.25,
+              580.5,
+              252.0,
+              587.25
+            ]
+          },
+          {
+            "id": "reactor:3",
+            "rect": [
+              225.0,
+              587.25,
+              231.75,
+              594.0
+            ]
+          },
+          {
+            "id": "reactor:4",
+            "rect": [
+              231.75,
+              587.25,
+              238.5,
+              594.0
+            ]
+          },
+          {
+            "id": "reactor:5",
+            "rect": [
+              238.5,
+              587.25,
+              245.25,
+              594.0
+            ]
+          },
+          {
+            "id": "reactor:6",
+            "rect": [
+              245.25,
+              587.25,
+              252.0,
+              594.0
+            ]
+          },
+          {
+            "id": "reactor:7",
+            "rect": [
+              252.0,
+              587.25,
+              258.75,
+              594.0
+            ]
+          },
+          {
+            "id": "reactor:8",
+            "rect": [
+              225.0,
+              594.0,
+              231.75,
+              600.75
+            ]
+          },
+          {
+            "id": "reactor:9",
+            "rect": [
+              231.75,
+              594.0,
+              238.5,
+              600.75
+            ]
+          },
+          {
+            "id": "reactor:10",
+            "rect": [
+              238.5,
+              594.0,
+              245.25,
+              600.75
+            ]
+          },
+          {
+            "id": "reactor:11",
+            "rect": [
+              245.25,
+              594.0,
+              252.0,
+              600.75
+            ]
+          },
+          {
+            "id": "reactor:12",
+            "rect": [
+              252.0,
+              594.0,
+              258.75,
+              600.75
+            ]
+          },
+          {
+            "id": "reactor:13",
+            "rect": [
+              225.0,
+              600.75,
+              231.75,
+              607.5
+            ]
+          },
+          {
+            "id": "reactor:14",
+            "rect": [
+              231.75,
+              600.75,
+              238.5,
+              607.5
+            ]
+          },
+          {
+            "id": "reactor:15",
+            "rect": [
+              238.5,
+              600.75,
+              245.25,
+              607.5
+            ]
+          },
+          {
+            "id": "reactor:16",
+            "rect": [
+              245.25,
+              600.75,
+              252.0,
+              607.5
+            ]
+          },
+          {
+            "id": "reactor:17",
+            "rect": [
+              252.0,
+              600.75,
+              258.75,
+              607.5
+            ]
+          }
+        ],
+        "sourceGroups": [
+          19
+        ],
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "hangar",
+        "kind": "hangar",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          3,
+          3,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "hangar:1",
+            "rect": [
+              368.0,
+              581.5,
+              374.75,
+              588.25
+            ]
+          },
+          {
+            "id": "hangar:2",
+            "rect": [
+              374.75,
+              581.5,
+              381.5,
+              588.25
+            ]
+          },
+          {
+            "id": "hangar:3",
+            "rect": [
+              381.5,
+              581.5,
+              388.25,
+              588.25
+            ]
+          },
+          {
+            "id": "hangar:4",
+            "rect": [
+              368.0,
+              588.25,
+              374.75,
+              595.0
+            ]
+          },
+          {
+            "id": "hangar:5",
+            "rect": [
+              374.75,
+              588.25,
+              381.5,
+              595.0
+            ]
+          },
+          {
+            "id": "hangar:6",
+            "rect": [
+              381.5,
+              588.25,
+              388.25,
+              595.0
+            ]
+          },
+          {
+            "id": "hangar:7",
+            "rect": [
+              374.75,
+              595.0,
+              381.5,
+              601.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          20
+        ],
+        "iconValue": 6,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "aft_structure",
+        "kind": "structure",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 60,
+        "rows": [
+          20,
+          20,
+          20
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft_structure:1",
+            "rect": [
+              244.25,
+              640.0,
+              251.0,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:2",
+            "rect": [
+              251.0,
+              640.0,
+              257.75,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:3",
+            "rect": [
+              257.75,
+              640.0,
+              264.5,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:4",
+            "rect": [
+              264.5,
+              640.0,
+              271.25,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:5",
+            "rect": [
+              271.25,
+              640.0,
+              278.0,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:6",
+            "rect": [
+              278.0,
+              640.0,
+              284.75,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:7",
+            "rect": [
+              284.75,
+              640.0,
+              291.5,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:8",
+            "rect": [
+              291.5,
+              640.0,
+              298.25,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:9",
+            "rect": [
+              298.25,
+              640.0,
+              305.0,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:10",
+            "rect": [
+              305.0,
+              640.0,
+              311.75,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:11",
+            "rect": [
+              311.75,
+              640.0,
+              318.5,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:12",
+            "rect": [
+              318.5,
+              640.0,
+              325.25,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:13",
+            "rect": [
+              325.25,
+              640.0,
+              332.0,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:14",
+            "rect": [
+              332.0,
+              640.0,
+              338.75,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:15",
+            "rect": [
+              338.75,
+              640.0,
+              345.5,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:16",
+            "rect": [
+              345.5,
+              640.0,
+              352.25,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:17",
+            "rect": [
+              352.25,
+              640.0,
+              359.0,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:18",
+            "rect": [
+              359.0,
+              640.0,
+              365.75,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:19",
+            "rect": [
+              365.75,
+              640.0,
+              372.5,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:20",
+            "rect": [
+              372.5,
+              640.0,
+              379.25,
+              646.75
+            ]
+          },
+          {
+            "id": "aft_structure:21",
+            "rect": [
+              244.25,
+              646.75,
+              251.0,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:22",
+            "rect": [
+              251.0,
+              646.75,
+              257.75,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:23",
+            "rect": [
+              257.75,
+              646.75,
+              264.5,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:24",
+            "rect": [
+              264.5,
+              646.75,
+              271.25,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:25",
+            "rect": [
+              271.25,
+              646.75,
+              278.0,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:26",
+            "rect": [
+              278.0,
+              646.75,
+              284.75,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:27",
+            "rect": [
+              284.75,
+              646.75,
+              291.5,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:28",
+            "rect": [
+              291.5,
+              646.75,
+              298.25,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:29",
+            "rect": [
+              298.25,
+              646.75,
+              305.0,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:30",
+            "rect": [
+              305.0,
+              646.75,
+              311.75,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:31",
+            "rect": [
+              311.75,
+              646.75,
+              318.5,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:32",
+            "rect": [
+              318.5,
+              646.75,
+              325.25,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:33",
+            "rect": [
+              325.25,
+              646.75,
+              332.0,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:34",
+            "rect": [
+              332.0,
+              646.75,
+              338.75,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:35",
+            "rect": [
+              338.75,
+              646.75,
+              345.5,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:36",
+            "rect": [
+              345.5,
+              646.75,
+              352.25,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:37",
+            "rect": [
+              352.25,
+              646.75,
+              359.0,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:38",
+            "rect": [
+              359.0,
+              646.75,
+              365.75,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:39",
+            "rect": [
+              365.75,
+              646.75,
+              372.5,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:40",
+            "rect": [
+              372.5,
+              646.75,
+              379.25,
+              653.5
+            ]
+          },
+          {
+            "id": "aft_structure:41",
+            "rect": [
+              244.25,
+              653.5,
+              251.0,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:42",
+            "rect": [
+              251.0,
+              653.5,
+              257.75,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:43",
+            "rect": [
+              257.75,
+              653.5,
+              264.5,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:44",
+            "rect": [
+              264.5,
+              653.5,
+              271.25,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:45",
+            "rect": [
+              271.25,
+              653.5,
+              278.0,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:46",
+            "rect": [
+              278.0,
+              653.5,
+              284.75,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:47",
+            "rect": [
+              284.75,
+              653.5,
+              291.5,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:48",
+            "rect": [
+              291.5,
+              653.5,
+              298.25,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:49",
+            "rect": [
+              298.25,
+              653.5,
+              305.0,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:50",
+            "rect": [
+              305.0,
+              653.5,
+              311.75,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:51",
+            "rect": [
+              311.75,
+              653.5,
+              318.5,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:52",
+            "rect": [
+              318.5,
+              653.5,
+              325.25,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:53",
+            "rect": [
+              325.25,
+              653.5,
+              332.0,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:54",
+            "rect": [
+              332.0,
+              653.5,
+              338.75,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:55",
+            "rect": [
+              338.75,
+              653.5,
+              345.5,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:56",
+            "rect": [
+              345.5,
+              653.5,
+              352.25,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:57",
+            "rect": [
+              352.25,
+              653.5,
+              359.0,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:58",
+            "rect": [
+              359.0,
+              653.5,
+              365.75,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:59",
+            "rect": [
+              365.75,
+              653.5,
+              372.5,
+              660.25
+            ]
+          },
+          {
+            "id": "aft_structure:60",
+            "rect": [
+              372.5,
+              653.5,
+              379.25,
+              660.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          21
+        ],
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "twin_7",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "twin_7:1",
+            "rect": [
+              162.0,
+              642.25,
+              168.75,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_7:2",
+            "rect": [
+              168.75,
+              642.25,
+              175.5,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_7:3",
+            "rect": [
+              175.5,
+              642.25,
+              182.25,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_7:4",
+            "rect": [
+              162.0,
+              649.0,
+              168.75,
+              655.75
+            ]
+          },
+          {
+            "id": "twin_7:5",
+            "rect": [
+              168.75,
+              649.0,
+              175.5,
+              655.75
+            ]
+          },
+          {
+            "id": "twin_7:6",
+            "rect": [
+              175.5,
+              649.0,
+              182.25,
+              655.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          22
+        ],
+        "weaponCardId": "twin-array",
+        "mountNumber": 7,
+        "displayName": "Twin Array \u00b7 Mount 7",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "twin_8",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "twin_8:1",
+            "rect": [
+              445.5,
+              642.25,
+              452.25,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_8:2",
+            "rect": [
+              452.25,
+              642.25,
+              459.0,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_8:3",
+            "rect": [
+              459.0,
+              642.25,
+              465.75,
+              649.0
+            ]
+          },
+          {
+            "id": "twin_8:4",
+            "rect": [
+              445.5,
+              649.0,
+              452.25,
+              655.75
+            ]
+          },
+          {
+            "id": "twin_8:5",
+            "rect": [
+              452.25,
+              649.0,
+              459.0,
+              655.75
+            ]
+          },
+          {
+            "id": "twin_8:6",
+            "rect": [
+              459.0,
+              649.0,
+              465.75,
+              655.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          23
+        ],
+        "weaponCardId": "twin-array",
+        "mountNumber": 8,
+        "displayName": "Twin Array \u00b7 Mount 8",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "jump_aft_centre",
+        "kind": "jump-engine",
+        "section": "aft",
+        "armour": 3,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "jump_aft_centre:1",
+            "rect": [
+              294.25,
+              682.75,
+              301.0,
+              689.5
+            ]
+          },
+          {
+            "id": "jump_aft_centre:2",
+            "rect": [
+              301.0,
+              682.75,
+              307.75,
+              689.5
+            ]
+          },
+          {
+            "id": "jump_aft_centre:3",
+            "rect": [
+              307.75,
+              682.75,
+              314.5,
+              689.5
+            ]
+          },
+          {
+            "id": "jump_aft_centre:4",
+            "rect": [
+              314.5,
+              682.75,
+              321.25,
+              689.5
+            ]
+          },
+          {
+            "id": "jump_aft_centre:5",
+            "rect": [
+              321.25,
+              682.75,
+              328.0,
+              689.5
+            ]
+          },
+          {
+            "id": "jump_aft_centre:6",
+            "rect": [
+              294.25,
+              689.5,
+              301.0,
+              696.25
+            ]
+          },
+          {
+            "id": "jump_aft_centre:7",
+            "rect": [
+              301.0,
+              689.5,
+              307.75,
+              696.25
+            ]
+          },
+          {
+            "id": "jump_aft_centre:8",
+            "rect": [
+              307.75,
+              689.5,
+              314.5,
+              696.25
+            ]
+          },
+          {
+            "id": "jump_aft_centre:9",
+            "rect": [
+              314.5,
+              689.5,
+              321.25,
+              696.25
+            ]
+          },
+          {
+            "id": "jump_aft_centre:10",
+            "rect": [
+              321.25,
+              689.5,
+              328.0,
+              696.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          24
+        ],
+        "powerRequired": 3,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "aft_port_thrust",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft_port_thrust:1",
+            "rect": [
+              229.5,
+              721.0,
+              236.25,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_port_thrust:2",
+            "rect": [
+              236.25,
+              721.0,
+              243.0,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_port_thrust:3",
+            "rect": [
+              243.0,
+              721.0,
+              249.75,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_port_thrust:4",
+            "rect": [
+              249.75,
+              721.0,
+              256.5,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_port_thrust:5",
+            "rect": [
+              256.5,
+              721.0,
+              263.25,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_port_thrust:6",
+            "rect": [
+              229.5,
+              727.75,
+              236.25,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_port_thrust:7",
+            "rect": [
+              236.25,
+              727.75,
+              243.0,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_port_thrust:8",
+            "rect": [
+              243.0,
+              727.75,
+              249.75,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_port_thrust:9",
+            "rect": [
+              249.75,
+              727.75,
+              256.5,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_port_thrust:10",
+            "rect": [
+              256.5,
+              727.75,
+              263.25,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_port_thrust:11",
+            "rect": [
+              229.5,
+              734.5,
+              236.25,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_port_thrust:12",
+            "rect": [
+              236.25,
+              734.5,
+              243.0,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_port_thrust:13",
+            "rect": [
+              243.0,
+              734.5,
+              249.75,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_port_thrust:14",
+            "rect": [
+              249.75,
+              734.5,
+              256.5,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_port_thrust:15",
+            "rect": [
+              256.5,
+              734.5,
+              263.25,
+              741.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          25
+        ],
+        "iconValue": 6,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "aft_starboard_thrust",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft_starboard_thrust:1",
+            "rect": [
+              361.188,
+              721.0,
+              367.938,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:2",
+            "rect": [
+              367.938,
+              721.0,
+              374.688,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:3",
+            "rect": [
+              374.688,
+              721.0,
+              381.438,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:4",
+            "rect": [
+              381.438,
+              721.0,
+              388.188,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:5",
+            "rect": [
+              388.188,
+              721.0,
+              394.938,
+              727.75
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:6",
+            "rect": [
+              361.188,
+              727.75,
+              367.938,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:7",
+            "rect": [
+              367.938,
+              727.75,
+              374.688,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:8",
+            "rect": [
+              374.688,
+              727.75,
+              381.438,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:9",
+            "rect": [
+              381.438,
+              727.75,
+              388.188,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:10",
+            "rect": [
+              388.188,
+              727.75,
+              394.938,
+              734.5
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:11",
+            "rect": [
+              361.188,
+              734.5,
+              367.938,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:12",
+            "rect": [
+              367.938,
+              734.5,
+              374.688,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:13",
+            "rect": [
+              374.688,
+              734.5,
+              381.438,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:14",
+            "rect": [
+              381.438,
+              734.5,
+              388.188,
+              741.25
+            ]
+          },
+          {
+            "id": "aft_starboard_thrust:15",
+            "rect": [
+              388.188,
+              734.5,
+              394.938,
+              741.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          26
+        ],
+        "iconValue": 6,
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      },
+      {
+        "id": "matter_4",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          3,
+          3,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "matter_4:1",
+            "rect": [
+              301.5,
+              730.0,
+              308.25,
+              736.75
+            ]
+          },
+          {
+            "id": "matter_4:2",
+            "rect": [
+              308.25,
+              730.0,
+              315.0,
+              736.75
+            ]
+          },
+          {
+            "id": "matter_4:3",
+            "rect": [
+              315.0,
+              730.0,
+              321.75,
+              736.75
+            ]
+          },
+          {
+            "id": "matter_4:4",
+            "rect": [
+              301.5,
+              736.75,
+              308.25,
+              743.5
+            ]
+          },
+          {
+            "id": "matter_4:5",
+            "rect": [
+              308.25,
+              736.75,
+              315.0,
+              743.5
+            ]
+          },
+          {
+            "id": "matter_4:6",
+            "rect": [
+              315.0,
+              736.75,
+              321.75,
+              743.5
+            ]
+          },
+          {
+            "id": "matter_4:7",
+            "rect": [
+              308.25,
+              743.5,
+              315.0,
+              750.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          27
+        ],
+        "weaponCardId": "matter-cannon",
+        "mountNumber": 4,
+        "displayName": "Matter Cannon \u00b7 Mount 4",
+        "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition."
+      }
+    ],
+    "sections": [
+      "forward",
+      "aft",
+      "primary"
+    ],
+    "source": {
+      "publication": "Centauri Altarian Magnus Destroyer Leader SCS \u2014 Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+      "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+    }
+  },
+  "scsImage": "/images/altarian-magnus-v2-schematic.svg",
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        3,
+        "retro_thrust"
+      ],
+      [
+        4,
+        5,
+        "matter_cannon"
+      ],
+      [
+        6,
+        7,
+        "battle_laser"
+      ],
+      [
+        8,
+        9,
+        "twin_array"
+      ],
+      [
+        10,
+        18,
+        "forward_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        4,
+        "main_thrust"
+      ],
+      [
+        5,
+        6,
+        "matter_cannon"
+      ],
+      [
+        7,
+        8,
+        "twin_array"
+      ],
+      [
+        9,
+        9,
+        "jump_drive"
+      ],
+      [
+        10,
+        18,
+        "aft_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        6,
+        "primary_structure"
+      ],
+      [
+        7,
+        9,
+        "side_thrust"
+      ],
+      [
+        10,
+        12,
+        "sensors"
+      ],
+      [
+        13,
+        15,
+        "engine"
+      ],
+      [
+        16,
+        17,
+        "hangar"
+      ],
+      [
+        18,
+        19,
+        "reactor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ]
+  },
+  "damageDiagram": {
+    "status": "source-geometry-and-armour-reviewed",
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": true,
+    "totalBoxes": 369,
+    "sourceSha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+  },
+  "selectable": false,
+  "automaticCombatReady": false,
+  "agile": false,
+  "graviticDrive": false,
+  "smallCraftDamageTracks": {
+    "ordinaryShuttles": [
+      [
+        {
+          "id": "shuttle-1:1",
+          "rect": [
+            405.0,
+            203.5,
+            411.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:2",
+          "rect": [
+            411.75,
+            203.5,
+            418.5,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:3",
+          "rect": [
+            418.5,
+            203.5,
+            425.25,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:4",
+          "rect": [
+            425.25,
+            203.5,
+            432.0,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:5",
+          "rect": [
+            432.0,
+            203.5,
+            438.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:6",
+          "rect": [
+            438.75,
+            203.5,
+            445.5,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:7",
+          "rect": [
+            445.5,
+            203.5,
+            452.25,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:8",
+          "rect": [
+            452.25,
+            203.5,
+            459.0,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:9",
+          "rect": [
+            459.0,
+            203.5,
+            465.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1:10",
+          "rect": [
+            465.75,
+            203.5,
+            472.5,
+            210.25
+          ]
+        }
+      ]
+    ]
+  },
+  "verification": {
+    "sourceReviewed": true,
+    "readyForCombat": false,
+    "numericArcsVerified": true,
+    "requiresIndependentArmourReview": false,
+    "warnings": [
+      "Medium fighter restriction needs carrier eligibility enforcement.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ],
+    "systemReview": "visual second pass against original diagram",
+    "unresolvedArcMounts": [],
+    "importerExecuted": false,
+    "preEngineAuditWarnings": [
+      "Medium fighter restriction needs carrier eligibility enforcement.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "Centreline arc convention unresolved for mount(s): 1, 4",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled."
+    ],
+    "priorUnresolvedArcMounts": [
+      1,
+      4
+    ],
+    "arcConvention": "canonical 60-degree hex lanes; normalised from source artwork, not literal PDF ray extrapolation",
+    "engineReviewBranch": "centauri-batch-engine-audit",
+    "engineReviewCommit": "814753ac3501bc308d984d40c7eaa98bca077e0b"
+  },
+  "variantOf": "centauri-altarian-v2-2e-sf",
+  "deployment": "Rare"
+}

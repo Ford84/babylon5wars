@@ -70,9 +70,9 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const needed=ext.totalCost-ext.initialThrust;
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
-  const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideId=(old.speed<0?-ext.direction:ext.direction)===1?'port_thrust':'starboard_thrust';
+  const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
   const rating=id=>dead.has(id)?0:currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn);
-  const side=rating(sideId)*2;
+  const side=sideIds.reduce((n,id)=>n+rating(id)*2,0);
   const main=mainIds.reduce((n,id)=>n+rating(id)*2,0);
   const physicalMaximum=Math.min(side,Math.ceil(needed/2)) + Math.min(main,Math.ceil(needed/2));
   if(!power.engineDestroyed&&needed<=limits.availableThrust&&physicalMaximum>=needed)throw new RangeError('Voluntary extended-turn cancellation prohibited');

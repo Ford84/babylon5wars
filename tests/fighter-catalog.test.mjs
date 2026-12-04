@@ -4,13 +4,14 @@ import {fighterOptionsForCarrier,FIGHTER_CATALOG} from '../shared/fighter-catalo
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {PRIMUS} from '../shared/primus.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
-const [sentri,razik,rutarian,razarik]=FIGHTER_CATALOG;
-test('Primus offers four fighters and retains original prices',()=>{
- assert.deepEqual(fighterOptionsForCarrier(PRIMUS).map(f=>f.id),[sentri.id,razik.id,rutarian.id,razarik.id]);
+const [sentri,razik,rutarian,razarik,sitara]=FIGHTER_CATALOG;
+test('Primus offers five fighters and retains original prices',()=>{
+ assert.deepEqual(fighterOptionsForCarrier(PRIMUS).map(f=>f.id),[sentri.id,razik.id,rutarian.id,razarik.id,sitara.id]);
  const p=fighterPurchase(PRIMUS,{[sentri.id]:1,[razik.id]:1});
  assert.equal(p.count,12);assert.equal(p.points,432);
  assert.equal(p.flights.length,2);assert.ok(p.flights.every(f=>f.fighters.length===6));
  assert.equal(fighterFlightData(sentri.id),sentri);
+ assert.equal(fighterPurchase(PRIMUS,{[sitara.id]:1}).points,270);
  const q=fighterPurchase(PRIMUS,{[rutarian.id]:1});assert.equal(q.count,6);assert.equal(q.points,450);
 });
 test('foreign faction and carrier restrictions enforced',()=>{

@@ -1,3 +1,5 @@
+import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';
+export {SITARA_FLIGHT_DATA};
 import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {fighterWeapon} from './weapon-catalog.mjs';
 export const SENTRI_FLIGHT_DATA={
@@ -42,8 +44,8 @@ export const RUTARIAN_FLIGHT_DATA={
 };
 
 // Verified Razarik SCS (Version 2: 2E/SF); independent ballistic launches.
-export const RAZARIK_FLIGHT_DATA={...RAZIK_FLIGHT_DATA,id:'centauri-razarik-v2-2e-sf',name:'Razarik Torpedo Fighter',combatPoints:35,fullFlightCombatPoints:210,freeThrust:12,offensiveBonus:4,deployment:'Rare',selectable:true,ammunitionWeapon:LIGHT_BALLISTIC_TORPEDO};
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA]);
+export const RAZARIK_FLIGHT_DATA={...RAZIK_FLIGHT_DATA,id:'centauri-razarik-v2-2e-sf',name:'Razarik Torpedo Fighter',combatPoints:35,fullFlightCombatPoints:210,freeThrust:12,offensiveBonus:4,deployment:'Rare',variantOf:RAZIK_FLIGHT_DATA.id,selectable:true,ammunitionWeapon:LIGHT_BALLISTIC_TORPEDO};
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
@@ -51,7 +53,11 @@ export function fighterFlightData(id){
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
+export function fighterAllowedInHangar(ship,f){
+ const h=ship?.hangar;
+ return !!(h?.fighters&&f&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class));
+}
 export function fighterOptionsForCarrier(ship){
- if(!ship?.faction||!(ship.hangar?.fighters>=6))return [];
- return FIGHTER_CATALOG.filter(f=>factionKey(f.faction)===factionKey(ship.faction)&&f.fighterCount===6&&(!Array.isArray(ship.hangar.allowedFighterIds)||ship.hangar.allowedFighterIds.includes(f.id)));
+ if(!(ship?.hangar?.fighters>=6))return [];
+ return FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.fighterCount===6&&fighterAllowedInHangar(ship,f));
 }

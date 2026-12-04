@@ -1,4 +1,5 @@
-import {RAZARIK_FLIGHT_DATA,RAZIK_FLIGHT_DATA} from './fighter-catalog.mjs';
+import {RAZARIK_FLIGHT_DATA} from './fighter-catalog.mjs';
+import {validateVariantCounts} from './variant-deployment.mjs';
 import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
@@ -42,12 +43,7 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,
   // so a single rare ship can be selected for a standalone test battle.
-  for(const parent of new Set(hulls.filter(h=>h?.deployment==='Rare'&&h.variantOf).map(h=>h.variantOf))){
-   const family=hulls.filter(h=>h?.id===parent||h?.variantOf===parent);
-   const rare=family.filter(h=>h.deployment==='Rare').length;
-   const uncommon=family.filter(h=>['Rare','Uncommon'].includes(h.deployment)).length;
-   if(rare>Math.ceil(family.length/9)||uncommon>Math.ceil(family.length/3))throw new RangeError('Rare variant deployment limit exceeded for '+(lookup(parent)?.name??parent));
-  }
+  validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??parent);
   for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[x.id,x])).values()){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');
@@ -71,8 +67,8 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
  fleetDeploymentLimits(entries,members);
- // Rare fighter variants: use the deployed family flight count as the scenario denominator.
- for(const m of members){const selection=entries.filter(x=>x.ownerId===m.user_id).map(x=>x.fighterFlights??{}),rare=selection.reduce((n,x)=>n+(x[RAZARIK_FLIGHT_DATA.id]??0),0),family=rare+selection.reduce((n,x)=>n+(x[RAZIK_FLIGHT_DATA.id]??0),0);if(rare>Math.ceil(family/9))throw new RangeError('Rare Razarik deployment limit exceeded');}
+ // Count each purchased flight; shared family cap applies to rare and uncommon variants.
+ for(const m of members){const counts=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>Object.entries(x.fighterFlights??{}).filter(([,n])=>n>0).map(([id,count])=>({record:FIGHTER_CATALOG.find(f=>f.id===id),count})));validateVariantCounts(counts,id=>FIGHTER_CATALOG.find(f=>f.id===id)?.name??id);}
  if(mode==='meeting')for(const a of entries.filter(x=>x.ownerId===members[0].user_id))for(const b of entries.filter(x=>x.ownerId===members[1].user_id))if(hexDistance(a,b)<30)throw new RangeError('Meeting Engagement fleets must start at least 30 hexes apart');
  return entries.map(x=>({...x,...(x.fleetService==='interstellar-alliance'?{fleetService:x.fleetService}:{}),speed:x.speed??0,fighterFlights:{...x.fighterFlights},...(combatFlyerCapacity(getBuiltinShip(x.catalogId))?{combatFlyers:x.combatFlyers??0}:{})}));
 }

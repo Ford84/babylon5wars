@@ -16,9 +16,9 @@ export const VORCHAN_LIBRARY_RECORD=Object.freeze({
  hangar:{fighters:0,shuttles:2,shuttleThrust:4,shuttleDamageBoxes:10,shuttleArmour:0,shuttleDefence:[8,10]},
  weapons:[shipWeapon('plasma-accelerator',1),shipWeapon('twin-array',2)],
  weaponMounts:[
-  {id:'plasma_forward',weaponId:'plasma-accelerator',mountNumber:1,section:'forward',armour:4,damageBoxes:SCS.systems.find(s=>s.id==='plasma_forward').boxes,arc:{verified:true,start:315,end:45,coverageDegrees:90,orientation:'forward',source:'player-confirmed Vorchan v3 SCS firing arc'}},
-  {id:'twin_nose_port',weaponId:'twin-array',mountNumber:2,section:'forward',armour:3,damageBoxes:6,arc:{verified:true,start:225,end:135,coverageDegrees:270,orientation:'forward',source:'player-confirmed Vorchan v3 SCS firing arc'}},
-  {id:'twin_nose_starboard',weaponId:'twin-array',mountNumber:3,section:'forward',armour:3,damageBoxes:6,arc:{verified:true,start:225,end:135,coverageDegrees:270,orientation:'forward',source:'player-confirmed Vorchan v3 SCS firing arc'}}
+  {id:'plasma_forward',weaponId:'plasma-accelerator',mountNumber:1,section:'forward',armour:4,damageBoxes:SCS.systems.find(s=>s.id==='plasma_forward').boxes,arc:{verified:true,start:300,end:60,coverageDegrees:120,orientation:'forward',source:'Vorchan v3 SCS: reviewed canonical hex-lane sector'}},
+  {id:'twin_nose_port',weaponId:'twin-array',mountNumber:2,section:'forward',armour:3,damageBoxes:6,arc:{verified:true,start:240,end:120,coverageDegrees:240,orientation:'forward',source:'Vorchan v3 SCS: reviewed canonical hex-lane sector'}},
+  {id:'twin_nose_starboard',weaponId:'twin-array',mountNumber:3,section:'forward',armour:3,damageBoxes:6,arc:{verified:true,start:240,end:120,coverageDegrees:240,orientation:'forward',source:'Vorchan v3 SCS: reviewed canonical hex-lane sector'}}
  ],
  hitCharts:CENTAURI_HIT_CHARTS['centauri-vorchan-v3-2e-sf'],
  // Ship data is verified; full combat automation still has separate integration gaps.
