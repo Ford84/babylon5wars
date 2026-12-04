@@ -1,0 +1,69 @@
+                                                                  Version 2: 2E/SF                 Name: ______________ Counter: ____________
+                     Centauri Balvarin Carrier
+                             SPECS       MANEUVERING   COMBAT STATS   WEAPON DATA
+                                                         Class: Capital Ship     Turn Cost: 1 x Speed        Fwd/Aft Def: 16          Guardian Array
+                                                        In Service: 2192      Turn Delay: 1 x Speed       Stb/Port Defense: 16           InterceptRate of Fire:Rating:1 per-3turn   2
+                                                       Point Value: 560       Accel/Decel Cost: 4 Thrust   Engine Efficiency: 3/1       OFFENSIVE MODE:
+                                        Ramming Factor: 240  Pivot Cost: 3+3 Thrust      Extra Power: 0                   Class:Mode: ParticleStandard
+                                          Jump Delay: 16 Turns  Roll Cost: 3+3 Thrust         Initiative Bonus: +0          Damage: 1d10+5
+                                          Speed        1   2   3   4   5   6   7   8   9  10  11  12      Fire Control: --/--/+8
+                                          Turn Cost    1   2   3   4   5   6   7   8   9  10  11  12     Range Penalty: -3 per hex
+FORWARD                                                                                                                  Array         HITS    SENSOR DATA       Turn Delay   1   2   3   4   5   6   7   8   9  10  11  12    Twin                                                                                                                            2  1-2:  Retro Thrust                                                                                                                                                                                               Class: Particle  3-8:  Twin Array         Defensive EW                                  MAIN HANGAR        Mode: Standard
+ 9-18: Forward                  Struct
+ 19-20:      PRIMARY                    Hit        Target #1                                                     12 Medium Fighters         Damage:Range Penalty:1d10+4-2 per hex
+                      Target #2                                                     2 Shuttles: Thrust: 4          Fire Control: +4/+5/+6SIDE     HITS
+  1-2:        Port/Stb Thrust      Target #3                                                               Armor: 0   Defense: 8/10    Intercept Rating: -2                                                                                                                                                                     Rate of Fire: 2 per turn  3-4:  Port/Stb Retro Thrust  Target #4
+  5-6:       Twin            Array
+  7-8:       Guardian                Array      Target #5
+ 9-11: Port/Stb Hangar      Target #6 12-18: Port/Stb Struct                                                     SIDE HANGARS
+ 19-20: PRIMARY Hit                                                                   12 Med. Fighters Each
+AFT HITS                                                                       0 Shuttles
+  1-7:  Main Thrust
+  8-9:  Twin Array
+ 10-18: Aft Struct
+ 19-20: PRIMARY Hit
+PRIMARY HITS
+  1-8:  Primary Struct
+ 9-10: Sensors
+ 11-13: Engine
+ 14-15: Jump Engine
+ 16-17: Primary Hangar
+ 18-19: Reactor
+  20:  C & C
+
+                                          3                                                            3
+                      5                                5
+
+                            1                 2
+
+                            3                 2         3
+                                           5              6                           5
+
+
+                     5                                 5
+                                      6
+                           FORWARD
+
+                 3                                         3
+                                  7
+             6                                               7
+
+
+                                     10
+                 3                            7            3                                                   PORT    6
+                                  7          3             3                                                                                                                                                                             STARBOARD         4
+                                                            8
+
+                      5                                5
+ICON RECOGNITION
+       Thruster                            6                             PRIMARY 7
+      C & C                        7                     5  7
+       Sensors                            AFT
+
+       Engine
+                           6                5                   6      Jump Engine
+                                                        5                               5       5       Reactor                5
+      Hangar                             3     5
+      Twin Array
+
+                                                                                                                                                                                                      TM &  C 2000 WARNER BROS.       Guardian Array                    5                5                                                                                                                                           PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE

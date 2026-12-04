@@ -1,0 +1,71 @@
+                                            Balvarin Variant (Rare)
+                                                                   Version 2: 2E/SF                 Name: ______________ Counter: ____________
+                     Centauri Balvarix Strike Carrier
+                             SPECS       MANEUVERING   COMBAT STATS   WEAPON DATA
+                                                         Class: Capital Ship     Turn Cost: 1 x Speed        Fwd/Aft Def: 16           Matter Cannon
+                                                        In Service: 2262      Turn Delay: 1 x Speed       Stb/Port Defense: 16           Class:Modes:MatterStandard
+                                                       Point Value: 650       Accel/Decel Cost: 3 Thrust   Engine Efficiency: 3/1       Damage: 2d10+2
+                                        Ramming Factor: 240  Pivot Cost: 3+3 Thrust      Extra Power: 0               RangeFire Control:Penalty:+3/+3/-2-1 per 2 hexes
+                                          Jump Delay: 16 Turns  Roll Cost: 3+3 Thrust         Initiative Bonus: +0            Intercept Rating: n/a    4
+                                          Speed        1   2   3   4   5   6   7   8   9  10  11  12      Rate of Fire: 1 per 2 turns
+                                          Turn Cost    1   2   3   4   5   6   7   8   9  10  11  12    Twin Array
+FORWARD         HITS    SENSOR DATA       Turn Delay   1   2   3   4   5   6   7   8   9  10  11  12       Class:Mode: ParticleStandard      2  1-2:  Retro Thrust
+  3-8:  Twin Array         Defensive EW                                  MAIN HANGAR        Damage: 1d10+4
+ 9-18: Forward                  Struct
+ 19-20:      PRIMARY                    Hit        Target #1                                                     12 Fighters                   RangeFire Control:Penalty:+4/+5/+6-2 per hex
+                      Target #2                                                                        (Rutarian-Capable)               Intercept Rating: -2SIDE HITS                                                                                                                                                        Rate of Fire: 2 per turn  1-2:  Port/Stb Thrust      Target #3                                                     2 Shuttles: Thrust: 4
+  3-4:  Port/Stb Retro Thrust  Target #4                                                               Armor: 0   Defense: 8/10
+  5-6:       Twin            Array
+  7-8:        Matter             Cannon       Target #5
+ 9-11: Port/Stb Hangar      Target #6
+ 12-18: Port/Stb Struct
+ 19-20: PRIMARY Hit                                                               SIDE HANGARS
+AFT HITS                                                                       12 Med. Fighters Each
+  1-7:       Main             Thrust                                                                    0 Shuttles  8-9:       Twin Array
+ 10-18: Aft Struct
+ 19-20: PRIMARY Hit
+PRIMARY HITS
+  1-8:  Primary Struct
+ 9-10: Sensors
+ 11-13: Engine
+ 14-15: Jump Engine
+ 16-17: Primary Hangar
+ 18-19: Reactor
+  20:  C & C
+
+                                          3                                                            3
+                      5                                5
+
+                            3                 4
+
+                            3                 2         3
+                                           5              6                           5
+
+
+                     5                                 5
+                                      6
+                           FORWARD
+
+                 4                                         4
+                                  7
+             1                                               2
+
+
+                                     10
+                 3                            7            3                                                   PORT    6
+                                  7          3             5                                                                                                                                                                             STARBOARD         6
+                                                            8
+
+                      5                                5
+ICON RECOGNITION
+       Thruster                            6                             PRIMARY 7
+      C & C                        7                     5  7
+       Sensors                            AFT
+
+       Engine
+                           6                5                   6      Jump Engine
+                                                        5                               5       5       Reactor                5
+      Hangar                             3     7
+      Twin Array
+
+                                                                                                                                                                                                      TM &  C 2000 WARNER BROS.       Matter Cannon                     5                5                                                                                                                                           PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE

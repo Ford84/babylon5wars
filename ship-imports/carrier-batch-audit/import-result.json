@@ -1,0 +1,36 @@
+{
+  "applied": true,
+  "registered": 4,
+  "enabled": 0,
+  "svgCount": 8,
+  "checks": [
+    {
+      "id": "centauri-amar-v2-2e-sf",
+      "bays": 3,
+      "mounts": 4,
+      "occupants": 13,
+      "simultaneousLaunch": 13
+    },
+    {
+      "id": "centauri-balvarin-v2-2e-sf",
+      "bays": 3,
+      "mounts": 7,
+      "occupants": 38,
+      "simultaneousLaunch": 18
+    },
+    {
+      "id": "centauri-balvarix-v2-2e-sf",
+      "bays": 3,
+      "mounts": 7,
+      "occupants": 38,
+      "simultaneousLaunch": 18
+    },
+    {
+      "id": "centauri-decurion-v2-2e-sf",
+      "bays": 3,
+      "mounts": 7,
+      "occupants": 28,
+      "simultaneousLaunch": 13
+    }
+  ]
+}

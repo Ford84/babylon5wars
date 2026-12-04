@@ -1,0 +1,70 @@
+                                           Centurion Variant (Common)
+                                                                   Version 2: 2E/SF                 Name: ______________ Counter: ____________
+                       Centauri Decurion Assault Cruiser
+                             SPECS       MANEUVERING   COMBAT STATS   WEAPON DATA
+                                                         Class: Capital Ship     Turn Cost: 2/3 Speed       Fwd/Aft Def: 15            Battle Laser                                                                                                                                                                                              Class: Laser
+                                                        In Service: 2213      Turn Delay: 1/2 Speed      Stb/Port Defense: 17         Modes: R, P          6
+                                                       Point Value: 700       Accel/Decel Cost: 3 Thrust   Engine Efficiency: 3/1       Damage: 4d10+12
+                                                                                                                                                  Range Penalty: -1 per 4 hexes
+                                        Ramming Factor: 250  Pivot Cost: 3+3 Thrust      Extra Power: 0                   Fire Control: +4/+3/-3
+                                          Jump Delay: 16 Turns  Roll Cost: 2+2 Thrust         Initiative Bonus: +2            Intercept Rating: n/a
+                                                                                                                                                                    Rate of Fire: 1 per 3 turns                                          Speed        1   2   3   4   5   6   7   8   9  10  11  12
+                                          Turn Cost    1   2   2   3   4   4   5   6   6   7   8   8    Twin Array
+FORWARD HITS                            Turn Delay   1   1   2   2   3   3   4   4   5   5   6   6       Class: Particle       2  1-3:  Retro Thrust     SENSOR DATA                                                                                                      Mode: Standard
+                                                                                                                                                      Damage:                                                                                                                                         1d10+4  4-5:         Battle              Laser         Defensive EW                                  MAIN HANGAR                                                                                                                                                   Range Penalty:                                                                                                                                                                                   -2 per hex  6-9:       Twin Array
+10-18: Forward Struct      Target #1                                                     0 Fighters                          Fire Control: +4/+5/+6
+ 19-20: PRIMARY Hit        Target #2                                                     2 Breaching Pods               Intercept Rating: -2
+SIDE HITS            Target #3                                                     2 Shuttles: Thrust: 4         Rate of Fire: 2 per turn                                                                                                             Guardian                                                                                                                      Array  1-3:        Port/Stb                Thrust                      Target #4                                                               Armor: 0   Defense: 8/10                                                                                                                                                                                           Intercept Rating:                                                                                                                                                                                    -3     2  4-6:       Guardian                Array
+  7-9:  Side Hangar        Target #5                  4     1                                                          Rate of Fire: 1 per turn
+ 10-18: Port/Stb Struct       Target #6                                                                                                            OFFENSIVE MODE:
+ 19-20: PRIMARY Hit                                                                                                                                                                        Class: Particle
+                                                                                                                                                         Mode: Standard
+                                                                                                                                                     Damage:                                                                                                                                         1d10+5AFT    HITS                                                               SIDE HANGARS                                                                                                                                                                                             Fire Control:                                                                                                                                                                                              --/--/+8  1-7:       Main Thrust
+ 8-12: Jump Engine                                                                   0 Fighters                    Range Penalty: -3 per hex
+ 13-18: Aft Struct                                                                     12 Assault Shuttles Each
+ 19-20: PRIMARY Hit                                                  3               3                               CENTAURI
+PRIMARY         HITS
+  1-9:  Primary                 Struct                          6        6                              BREACHING POD
+ 10-12: Sensors                                                                                                                                                   Cost: 40     Defense: 9/8
+ 13-15: Engine                                                                                                                                          Thrust: 9   Offense: 0
+ 16-17: Primary Hangar
+ 18-19: Reactor                                                                                                                         Armor: 2     Initiative: +9
+  20:  C & C        2          3                          4         5   No Weapons
+
+              3          3                          3
+                                      6
+                                                            3
+                           FORWARD
+                                                               7
+
+                                                             2
+
+                                           5                                                        5
+
+           6
+                     5           12                       5
+              2
+                               6              7                                      7
+                                                                                6                                               10
+                                                                5
+
+                                       1                                                   PORT                                                                                                  LARISI ASSAULT                               7                                                                                   SHUTTLES                                              7                    STARBOARD                                              4  7                                                           Cost: 30     Defense: 8/8
+                                                                                                                                                      Thrust:                                                                                                                     8   Offense:                                                                                                                  +3                6                              PRIMARY                                                                                                                                    Armor: 1                                                                                                                                                                                                       Initiative:                                                                                                                   +9                      5                                                       5             5
+                                  AFT                                          1RateLightof Fire:Particle1 perGunturn
+ICON RECOGNITION                                        6                       6                                     Range Penalty: -2 per hex
+                                                                                                                             Damage: 1d6+2
+       Thruster                                                                                                                                             Firing Arc:
+      C & C
+       Sensors                          5            5
+       Engine
+
+      Jump Engine                              5
+       Reactor
+      Hangar
+
+        Battle Laser                          6          3
+
+       Guardian Array
+
+      Twin Array                                                                                                                                                                                TM &  C 2000 WARNER BROS.
+                                                                                                                                           PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
