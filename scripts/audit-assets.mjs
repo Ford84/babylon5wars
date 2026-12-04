@@ -14,7 +14,7 @@ export function assetManifest(){
  }
  for(const h of HULL_PROFILES){
   add(hullAssets(h.id)?.scsImage,'svg');
-  if(h.customRefit||h.scs?.combatFlyerTracks)add(hullAssets(h.id)?.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');
+  if(h.customRefit||h.scs?.combatFlyerTracks||h.verification?.exactProjectFontsVerified)add(hullAssets(h.id)?.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');
   const m=hullModel(h.id);if(m?.format!=='token')add(m?.url,m?.format);
  }
  for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);

@@ -1,0 +1,54 @@
+name: Kendari exact-font and model review
+on:
+  push:
+    branches: [kendari-font-model-review]
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and unpack reviewed assets
+        run: |
+          echo '8b591ff975d9ed5fb4d17d427118270b843aeea563cfd8dfc6188f5941df7744  ship-imports/kendari-ventrus/transfer.zip' | sha256sum -c -
+          mkdir -p /tmp/kv-review
+          unzip -q ship-imports/kendari-ventrus/transfer.zip -d /tmp/kv-review
+      - name: Install local review dependencies
+        run: |
+          python -m pip install fonttools lxml pillow playwright
+          if ! command -v chromium >/dev/null && ! command -v google-chrome >/dev/null; then python -m playwright install --with-deps chromium; fi
+      - name: Generate exact font outlines and verify all SCS artwork
+        run: |
+          python /tmp/kv-review/compile_scs_fonts.py --bundle /tmp/kv-review --fonts "$PWD/public/fonts"
+          python /tmp/kv-review/verify_scs_fonts.py --bundle /tmp/kv-review --repo "$PWD"
+      - name: Install checked SVGs and model, retaining disabled review status
+        run: |
+          node /tmp/kv-review/apply-to-repository.mjs "$PWD"
+          node /tmp/kv-review/apply-to-repository.mjs "$PWD" --apply
+          cp /tmp/kv-review/{compile_scs_fonts.py,verify_scs_fonts.py,reproduce_scs.py,apply-to-repository.mjs,audit.json,damage-tracks.json,model-audit.json,font-audit.json,asset-sha256.json,browser-audit.json} ship-imports/kendari-ventrus/
+      - run: npm ci --no-audit --no-fund
+      - run: npm run audit:assets
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kendari-ventrus-verified-artwork
+          path: |
+            /tmp/kv-review/previews/
+            /tmp/kv-review/font-audit.json
+            /tmp/kv-review/browser-audit.json
+      - name: Commit verified assets to review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm ship-imports/kendari-ventrus/transfer.zip
+          git add public/images/kendari* public/images/ventrus* public/models/ships/centauri-kendari-ventrus.glb.gz shared/kendari-ventrus-sources.mjs ship-imports/kendari-ventrus/
+          git commit -m 'Install exact-font Kendari/Ventrus artwork, model and verified damage tracks'
+          git push origin HEAD:refs/heads/kendari-font-model-review
