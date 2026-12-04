@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import AnimatedD20 from './AnimatedD20.jsx';
-import {describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
+import RuleTable from './RuleTable.jsx';
+import {describeHyperspaceCurrent,HYPERSPACE_CURRENT_TABLE,HYPERSPACE_DIRECTION_TABLE} from '../shared/hyperspace-currents.mjs';
 
 // The saved server roll is displayed automatically. Polling cannot re-roll it.
 // The key (game ID + turn) is set by the caller; ordinary refreshes retain state.
@@ -14,6 +15,8 @@ export default function HyperspaceCurrent({current}){
    <AnimatedD20 key={'primary-'+replay} value={current.roll} label="Current D20" onSettled={()=>setPrimaryDone(true)}/>
    {primaryDone&&current.shiftRoll!==null&&<AnimatedD20 key={'shift-'+replay} value={current.shiftRoll} label="Direction D20" onSettled={()=>setShiftDone(true)}/>}
   </div>
+  <RuleTable title="Hyperspace Hazard Table" rows={HYPERSPACE_CURRENT_TABLE} unmodified selected={primaryDone?current.roll:null}/>
+  {primaryDone&&current.shiftRoll!==null&&<RuleTable title="Possible Shift Directions" rows={HYPERSPACE_DIRECTION_TABLE} unmodified selected={shiftDone?current.shiftRoll:null}/>}
   {settled?<div role="status" aria-live="polite"><strong>{current.label}</strong><p>{describeHyperspaceCurrent(current)}</p><p className="hint">Applied Automatically Before Movement. Both Players Use The Same Saved Result.</p><button type="button" className="secondary" onClick={playAgain}>Replay Current Dice</button></div>:<p>Revealing Saved Current Result…</p>}
  </section>;
 }
