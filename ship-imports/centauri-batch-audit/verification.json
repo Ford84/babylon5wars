@@ -1,0 +1,131 @@
+[
+  {
+    "ship": "Altarian Destroyer",
+    "systems": 23,
+    "shipBoxes": 362,
+    "shuttleBoxes": 10,
+    "mounts": 8,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Altarian Magnus Destroyer Leader",
+    "systems": 23,
+    "shipBoxes": 369,
+    "shuttleBoxes": 10,
+    "mounts": 8,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Darkner Fast Attack Frigate",
+    "systems": 19,
+    "shipBoxes": 285,
+    "shuttleBoxes": 20,
+    "mounts": 4,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Darmoti Escort Warship",
+    "systems": 19,
+    "shipBoxes": 313,
+    "shuttleBoxes": 20,
+    "mounts": 3,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Elutarian Bombardment Destroyer",
+    "systems": 23,
+    "shipBoxes": 358,
+    "shuttleBoxes": 10,
+    "mounts": 8,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Haven Patrol Boat",
+    "systems": 17,
+    "shipBoxes": 158,
+    "shuttleBoxes": 10,
+    "mounts": 5,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Kutai Gunship",
+    "systems": 24,
+    "shipBoxes": 326,
+    "shuttleBoxes": 20,
+    "mounts": 8,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Octurion Battleship",
+    "systems": 44,
+    "shipBoxes": 783,
+    "shuttleBoxes": 20,
+    "mounts": 24,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Sulust Escort Destroyer",
+    "systems": 23,
+    "shipBoxes": 332,
+    "shuttleBoxes": 10,
+    "mounts": 9,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Vasachi Escort Destroyer",
+    "systems": 22,
+    "shipBoxes": 332,
+    "shuttleBoxes": 10,
+    "mounts": 8,
+    "sourceHashMatches": true,
+    "exactDamageRectanglePartition": true,
+    "uniqueArcVectors": true,
+    "completeD20Charts": true,
+    "disabled": true
+  },
+  {
+    "ship": "Sitara Strike Fighter",
+    "flights": 8,
+    "fighters": 48,
+    "damageBoxes": 480,
+    "statusBoxes": 96,
+    "exactDamageRectanglePartition": true,
+    "disabled": true
+  }
+]

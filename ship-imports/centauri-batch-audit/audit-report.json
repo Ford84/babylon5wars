@@ -1,0 +1,1677 @@
+{
+  "baseline": "Ford84/babylon5wars main c71ccb3d724caf19872cc9b98775c0846a0b1f56, 0.9.8; read-only audit",
+  "ships": [
+    {
+      "slug": "altarian",
+      "name": "Altarian Destroyer",
+      "systems": 23,
+      "shipBoxes": 362,
+      "sourceShuttleBoxes": 10,
+      "mounts": 8,
+      "verifiedArcs": 7,
+      "unresolvedArcs": [
+        3
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "altarian-magnus",
+      "name": "Altarian Magnus Destroyer Leader",
+      "systems": 23,
+      "shipBoxes": 369,
+      "sourceShuttleBoxes": 10,
+      "mounts": 8,
+      "verifiedArcs": 6,
+      "unresolvedArcs": [
+        1,
+        4
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "darkner",
+      "name": "Darkner Fast Attack Frigate",
+      "systems": 19,
+      "shipBoxes": 285,
+      "sourceShuttleBoxes": 20,
+      "mounts": 4,
+      "verifiedArcs": 4,
+      "unresolvedArcs": [],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "darmoti",
+      "name": "Darmoti Escort Warship",
+      "systems": 19,
+      "shipBoxes": 313,
+      "sourceShuttleBoxes": 20,
+      "mounts": 3,
+      "verifiedArcs": 2,
+      "unresolvedArcs": [
+        1
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "elutarian",
+      "name": "Elutarian Bombardment Destroyer",
+      "systems": 23,
+      "shipBoxes": 358,
+      "sourceShuttleBoxes": 10,
+      "mounts": 8,
+      "verifiedArcs": 8,
+      "unresolvedArcs": [],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "haven",
+      "name": "Haven Patrol Boat",
+      "systems": 17,
+      "shipBoxes": 158,
+      "sourceShuttleBoxes": 10,
+      "mounts": 5,
+      "verifiedArcs": 4,
+      "unresolvedArcs": [
+        1
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "kutai",
+      "name": "Kutai Gunship",
+      "systems": 24,
+      "shipBoxes": 326,
+      "sourceShuttleBoxes": 20,
+      "mounts": 8,
+      "verifiedArcs": 8,
+      "unresolvedArcs": [],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "octurion",
+      "name": "Octurion Battleship",
+      "systems": 44,
+      "shipBoxes": 783,
+      "sourceShuttleBoxes": 20,
+      "mounts": 24,
+      "verifiedArcs": 24,
+      "unresolvedArcs": [],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "sulust",
+      "name": "Sulust Escort Destroyer",
+      "systems": 23,
+      "shipBoxes": 332,
+      "sourceShuttleBoxes": 10,
+      "mounts": 9,
+      "verifiedArcs": 8,
+      "unresolvedArcs": [
+        1
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    },
+    {
+      "slug": "vasachi",
+      "name": "Vasachi Escort Destroyer",
+      "systems": 22,
+      "shipBoxes": 332,
+      "sourceShuttleBoxes": 10,
+      "mounts": 8,
+      "verifiedArcs": 6,
+      "unresolvedArcs": [
+        1,
+        2
+      ],
+      "sourceHashMatches": true,
+      "exactRectanglePartition": true,
+      "completeD20Charts": true,
+      "disabled": true
+    }
+  ],
+  "fighter": {
+    "name": "Sitara Strike Fighter",
+    "flights": 8,
+    "fighters": 48,
+    "damageBoxes": 480,
+    "statusMarkers": 96,
+    "sourceHashMatches": true,
+    "exactRectanglePartition": true,
+    "disabled": true
+  },
+  "arcs": [
+    {
+      "ship": "altarian",
+      "mount": 1,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 2,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 3,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 126.87,
+        "end": 233.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "altarian",
+      "mount": 4,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 120.74,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 57.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 6,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 302.36,
+        "end": 179.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 7,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 122.36,
+        "end": 359.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 0,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian",
+      "mount": 8,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 237.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 240,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 1,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 2,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 3,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 4,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 126.87,
+        "end": 233.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 57.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 6,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 302.36,
+        "end": 179.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 7,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 122.36,
+        "end": 359.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 0,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "altarian-magnus",
+      "mount": 8,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 237.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 240,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "darkner",
+      "mount": 1,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "darkner",
+      "mount": 2,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "darkner",
+      "mount": 3,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "darkner",
+      "mount": 4,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "darmoti",
+      "mount": 1,
+      "weapon": "plasma-accelerator",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "darmoti",
+      "mount": 2,
+      "weapon": "heavy-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 120.74,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "darmoti",
+      "mount": 3,
+      "weapon": "heavy-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 120.74,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 1,
+      "weapon": "ballistic-torpedo",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 2,
+      "weapon": "ballistic-torpedo",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 3,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 120.74,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 4,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 57.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 302.36,
+        "end": 179.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 6,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 122.36,
+        "end": 359.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 0,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 7,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 237.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 240,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "elutarian",
+      "mount": 8,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 59.26,
+        "end": 300.19,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 300,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "haven",
+      "mount": 1,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "haven",
+      "mount": 2,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 57.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "haven",
+      "mount": 3,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 302.36,
+        "end": 179.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "haven",
+      "mount": 4,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 122.36,
+        "end": 359.44,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 0,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "haven",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 237.64,
+        "coverageDegrees": 237.08
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 240,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 1,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 2,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 3,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 4,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 5,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 300.19,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 6,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 179.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 7,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 120.74,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 120,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "kutai",
+      "mount": 8,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 59.26,
+        "end": 300.19,
+        "coverageDegrees": 240.93
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 300,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 1,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 2,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 3,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 4,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 5,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 300.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 6,
+      "weapon": "matter-cannon",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 179.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 7,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 8,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 359.44,
+        "coverageDegrees": 119.62
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 9,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 10,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 120.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 11,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 180.56,
+        "end": 300.19,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 12,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 179.44,
+        "coverageDegrees": 119.63
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 13,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 58.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 14,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 58.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 15,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 58.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 16,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 120.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 17,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 120.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 18,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 120.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 19,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.12,
+        "end": 359.44,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 20,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.12,
+        "end": 359.44,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 21,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 179.88,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 22,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 0.56,
+        "end": 179.88,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 23,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 121.34,
+        "end": 300.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 300,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "octurion",
+      "mount": 24,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 238.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 240,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 1,
+      "weapon": "battle-laser",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "sulust",
+      "mount": 2,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.97,
+        "end": 58.66,
+        "coverageDegrees": 237.69
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 3,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 180.97,
+        "end": 58.66,
+        "coverageDegrees": 237.69
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 60,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 4,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 179.03,
+        "coverageDegrees": 237.69
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 179.03,
+        "coverageDegrees": 237.69
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 180,
+        "coverageDegrees": 240
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 6,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 58.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 7,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 120.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 8,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 121.34,
+        "end": 300.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 300,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "sulust",
+      "mount": 9,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 238.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 240,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 1,
+      "weapon": "heavy-array",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "vasachi",
+      "mount": 2,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 306.87,
+        "end": 53.13,
+        "coverageDegrees": 106.26
+      },
+      "gameArc": {
+        "start": null,
+        "end": null,
+        "coverageDegrees": null
+      },
+      "verified": false
+    },
+    {
+      "ship": "vasachi",
+      "mount": 3,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 239.81,
+        "end": 58.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 4,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 301.34,
+        "end": 120.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 5,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 121.34,
+        "end": 300.19,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 120,
+        "end": 300,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 6,
+      "weapon": "twin-array",
+      "sourceAngles": {
+        "start": 59.81,
+        "end": 238.66,
+        "coverageDegrees": 178.85
+      },
+      "gameArc": {
+        "start": 60,
+        "end": 240,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 7,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 180.12,
+        "end": 359.43,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    },
+    {
+      "ship": "vasachi",
+      "mount": 8,
+      "weapon": "guardian-array",
+      "sourceAngles": {
+        "start": 0.57,
+        "end": 179.88,
+        "coverageDegrees": 179.31
+      },
+      "gameArc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180
+      },
+      "verified": true
+    }
+  ],
+  "svg": [
+    {
+      "file": "altarian-live.svg",
+      "live": true,
+      "textElements": 141,
+      "sha256": "3c6e0c9c9be2603b2b3953e11d462c59fe7fa2dc2774ab327228f600b7852e42"
+    },
+    {
+      "file": "altarian-magnus-live.svg",
+      "live": true,
+      "textElements": 153,
+      "sha256": "8a5ffe5a133aca1bbcf122dd19341ad636c4a6489557dbc8e2fa0d8c15012042"
+    },
+    {
+      "file": "altarian-magnus-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "7d002a493292d69d97c5edd051548d36f98e2648079c8889a26ad231b9cce276"
+    },
+    {
+      "file": "altarian-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "6043a0903090aff00585bc9907ea7d7632b45a4b08b9edc0dde8ae0c47e81878"
+    },
+    {
+      "file": "darkner-live.svg",
+      "live": true,
+      "textElements": 131,
+      "sha256": "494fd58c59b6320f499bd2330ef61ec3b43d3f8162c6fae2ff1f34cffaf40ce2"
+    },
+    {
+      "file": "darkner-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "7f823ba1c299490ca3502414cf5ffd6f1a39c0df58caa50e7d184454d447a6bb"
+    },
+    {
+      "file": "darmoti-live.svg",
+      "live": true,
+      "textElements": 139,
+      "sha256": "d6f8cd841dc9bccce2e5c4ded68642bd0f551f43b3c730e32e9ab9768d0b6121"
+    },
+    {
+      "file": "darmoti-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "640cbb8574c3ff3a45e5d8dc673aae132b0c18c3327ec46a22d120c8ace5055b"
+    },
+    {
+      "file": "elutarian-live.svg",
+      "live": true,
+      "textElements": 145,
+      "sha256": "c2710c7a93d5939d33a691e748d9711dbfe2490ecbd48ed83636c2dcdd83d885"
+    },
+    {
+      "file": "elutarian-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "78b586549baf481967f63e992372a7cf36df09bc173b7c69634c094be72d0d16"
+    },
+    {
+      "file": "haven-live.svg",
+      "live": true,
+      "textElements": 129,
+      "sha256": "4041a5a6878b9e1972aff62103057f404590a4ec48ed3590c0f398f769aa9d6e"
+    },
+    {
+      "file": "haven-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "39bb0d8d6feaae474378e54e57b9f3fff5972727006c96c80bd5b2856116315f"
+    },
+    {
+      "file": "kutai-live.svg",
+      "live": true,
+      "textElements": 141,
+      "sha256": "5c74674a19d4796b8426eff13b406a4242a6f46f56e72609d5ba362b0e0b892b"
+    },
+    {
+      "file": "kutai-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "acc14ffe2042d2754d091ea7ee80f1e0a138067c1a444150cc015217b26ae272"
+    },
+    {
+      "file": "octurion-live.svg",
+      "live": true,
+      "textElements": 201,
+      "sha256": "4d5c814ac9d93ab9754dc73a68ee8420e014735d7a82cfd22c2868eae146041c"
+    },
+    {
+      "file": "octurion-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "ef28e0ddd75b7a84104f54ad4267d3afa5e1417205fb45f52c7c6fcc3f219ebb"
+    },
+    {
+      "file": "sitara-live.svg",
+      "live": true,
+      "textElements": 162,
+      "sha256": "aacc30f51ac0ca2693fcb727a4ef04b8224856e9465a61e3da31ba3788e35675"
+    },
+    {
+      "file": "sitara-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "4d52f6f00f00e9ccdbad7a1e986b8ae0a21c8379db119fd098dd20a27eb645a3"
+    },
+    {
+      "file": "sulust-live.svg",
+      "live": true,
+      "textElements": 150,
+      "sha256": "3a6079c4f2c6f5b10f998dab2f7485547549988f4fb02e9aaba9a1c411a83aad"
+    },
+    {
+      "file": "sulust-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "d833d69a00fe6ad3d1f7da7746d9b88e7c49c7583b562c73a8909a0adc4304de"
+    },
+    {
+      "file": "vasachi-live.svg",
+      "live": true,
+      "textElements": 149,
+      "sha256": "73d0f3426e91f14c9496c653e1bd84ccc450b860779571bfd7e04e7a92e63fee"
+    },
+    {
+      "file": "vasachi-v2-schematic.svg",
+      "live": false,
+      "textElements": 0,
+      "sha256": "6cc71af894fb798209389c97fe12ff813fe80f2db3087485e694646cd38e1535"
+    }
+  ],
+  "totalSystems": 237,
+  "totalMounts": 85,
+  "verifiedArcs": 77,
+  "unresolvedArcs": 8,
+  "totalSourceRectangles": 4334,
+  "actualImporterExecuted": false,
+  "fullRuntimeTestsExecuted": false,
+  "notes": [
+    "Vector and text source checks are reproducible; visual armour check is a review, not independent human signoff.",
+    "Normalised sectors are compatible with the existing bearing engine; the Compendium partial-hex rule is a distinct targeting implementation gap.",
+    "Existing GitHub source was retrieved via connector; repository checkout failed because container has no DNS/network. No model files are supplied."
+  ]
+}

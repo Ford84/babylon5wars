@@ -1,0 +1,149 @@
+[
+  {
+    "name": "Altarian Destroyer",
+    "shipId": "centauri-altarian-v2-2e-sf",
+    "slug": "altarian",
+    "systems": 23,
+    "mounts": 8,
+    "canonicalArcs": 8,
+    "disabled": true,
+    "warnings": [
+      "Medium fighter restriction needs carrier eligibility enforcement.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Altarian Magnus Destroyer Leader",
+    "shipId": "centauri-altarian-magnus-v2-2e-sf",
+    "slug": "altarian-magnus",
+    "systems": 23,
+    "mounts": 8,
+    "canonicalArcs": 8,
+    "disabled": true,
+    "warnings": [
+      "Medium fighter restriction needs carrier eligibility enforcement.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Darkner Fast Attack Frigate",
+    "shipId": "centauri-darkner-v2-2e-sf",
+    "slug": "darkner",
+    "systems": 19,
+    "mounts": 4,
+    "canonicalArcs": 4,
+    "disabled": true,
+    "warnings": [
+      "Printed complement 1 but 2 ten-box inset tracks; original inconsistency preserved, not assumed additional craft.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Darmoti Escort Warship",
+    "shipId": "centauri-darmoti-v2-2e-sf",
+    "slug": "darmoti",
+    "systems": 19,
+    "mounts": 3,
+    "canonicalArcs": 3,
+    "disabled": true,
+    "warnings": [
+      "Tractor beam geometry, power and rating require rules review.",
+      "Tractor power/rating left unassigned because SCS icon has no printed value; rules review necessary.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Elutarian Bombardment Destroyer",
+    "shipId": "centauri-elutarian-v2-2e-sf",
+    "slug": "elutarian",
+    "systems": 23,
+    "mounts": 8,
+    "canonicalArcs": 8,
+    "disabled": true,
+    "warnings": [
+      "Medium fighter restriction needs carrier eligibility enforcement.",
+      "Verify independent ballistic launchers and power shortage.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Haven Patrol Boat",
+    "shipId": "centauri-haven-v2-2e-sf",
+    "slug": "haven",
+    "systems": 17,
+    "mounts": 5,
+    "canonicalArcs": 5,
+    "disabled": true,
+    "warnings": [
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Kutai Gunship",
+    "shipId": "centauri-kutai-v2-2e-sf",
+    "slug": "kutai",
+    "systems": 24,
+    "mounts": 8,
+    "canonicalArcs": 8,
+    "disabled": true,
+    "warnings": [
+      "Printed complement 1 but 2 ten-box inset tracks; original inconsistency preserved, not assumed additional craft.",
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "Verify all additional thrusters are included in movement and hit allocation; current side-thrust resolver has fixed IDs.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Octurion Battleship",
+    "shipId": "centauri-octurion-v2-2e-sf",
+    "slug": "octurion",
+    "systems": 44,
+    "mounts": 24,
+    "canonicalArcs": 24,
+    "disabled": true,
+    "warnings": [
+      "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+      "Verify all additional thrusters are included in movement and hit allocation; current side-thrust resolver has fixed IDs.",
+      "Limited deployment 33%; confirm original printed sensor and jump-engine power with second reviewer.",
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Sulust Escort Destroyer",
+    "shipId": "centauri-sulust-v2-2e-sf",
+    "slug": "sulust",
+    "systems": 23,
+    "mounts": 9,
+    "canonicalArcs": 9,
+    "disabled": true,
+    "warnings": [
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  },
+  {
+    "name": "Vasachi Escort Destroyer",
+    "shipId": "centauri-vasachi-v2-2e-sf",
+    "slug": "vasachi",
+    "systems": 22,
+    "mounts": 8,
+    "canonicalArcs": 8,
+    "disabled": true,
+    "warnings": [
+      "No model selected; full importer requires a real GLB and model configuration. Remains disabled.",
+      "All numerical arcs set to audited canonical sector convention; actual importer and full per-hull gameplay acceptance pending."
+    ]
+  }
+]
