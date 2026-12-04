@@ -1,5 +1,5 @@
 import {AttackRollResult,DamageRollResult} from './RollResults.jsx';
-import {damageCalculation,traceCalculation} from '../shared/roll-presentation.mjs';
+import {damageCalculation,traceCalculation,damagePreviewLines} from '../shared/roll-presentation.mjs';
 import RuleTable from './RuleTable.jsx';
 import {locationTable} from '../shared/rule-tables.mjs';
 import React,{useState} from 'react';
@@ -24,6 +24,7 @@ export default function GuidedCombat({detail,userId,send,busy,onAttackRevealed})
   {r.stage==='system_choice'&&<p>The defender selects which eligible {labelSystem(r.token)} receives this hit.</p>}
   {r.raking&&r.damage&&r.rakeCount>0&&!animating&&<p>{r.damage.pulse?'Pulse':a.mode==='Sustained'?'Sustained':r.piercing?'Piercing':r.damage.plasmaStream?'Plasma Stream':'Raking'} · Sub-Volley {r.rakeIndex} Of {r.rakeCount}{r.part?.chart?' · '+labelSystem(r.part.chart):''}{r.damage.pulse?' · Separate Armour Per Pulse':r.damage.plasmaStream?' · Each Full 5-Point Volley Reduces Armour By 1':r.piercing?' · Excess Damage Is Lost':' · 10-Point Groups; Armour Applied Only Once Per System Per Shot'}</p>}
   {r.selected&&<p>Selected Target: <strong>{typeof r.selected==='number'?'Fighter '+r.selected:labelSystem(r.selected,target?.public_state?.libraryId)}</strong></p>}
+  {r.stage==='damage_roll'&&r.damagePreview&&<div className="roll-calculation">{damagePreviewLines(r.damagePreview).map(line=><p key={line}>{line}</p>)}</div>}
   {r.damage&&!animating&&<><DamageRollResult result={r.damage}/>{r.trace.map((t,i)=><p key={i}>{t.discarded?'Pulse '+t.pulse+' · No Surviving Selected Target':(t.pulse?'Pulse '+t.pulse+' · ':'')+(t.targetId?([...detail.ships,...(detail.shuttles||[]),...(detail.fighterFlights||[])].find(x=>x.id===t.targetId)?.label??t.targetId)+' · ':'')+(t.slot?'Fighter '+t.slot:labelSystem(t.systemId,target?.public_state?.libraryId))}{traceCalculation(t).length?' · '+traceCalculation(t).join(' · '):''}</p>)}</>}
   {['location_roll','location_result','primary_roll','primary_result'].includes(r.stage)&&<RuleTable title={'Possible '+labelSystem(r.chart)+' Hit Locations'} rows={locationTable(r.chart,target?.public_state.libraryId)} locations selected={!animating&&locationResult?r.locationResults.at(-1)?.roll:null} note="The firing player rolls; the defender chooses among eligible systems when required. Primary means a second roll on the Primary Hits table."/>}
   {!mine&&<p>Waiting For {actor?.display_name||'The Other Player'}</p>}
