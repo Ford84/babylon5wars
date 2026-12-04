@@ -163,7 +163,7 @@ export function fighterDamageArithmetic(request){
   return {kind:'operational',title,threshold,comparison,modifier,lines,success,failure,securityShift,rows:comparison==='atMost'?[[null,threshold,success],[threshold+1,null,failure]]:[[null,threshold-1,failure],[threshold,null,success]]};
  }
  export function boardingExplanation(mission,modifier,securityShift=0,lines=[]){
-  return {kind:'operational',title:mission==='delivery'?'Marine Entry Results':'Marine '+mission[0].toUpperCase()+mission.slice(1)+' Results',modifier,securityShift,lines:[...lines,'Combined Modifier '+signed(modifier),...(securityShift?['Defender May Adjust By Up To ±'+securityShift+' After Rolling']:[])],rows:MARINE_TABLES[mission],...(mission==='capture'?{threshold:5,comparison:'atMost',success:'Hit',failure:'Miss'}:{})};
+  return {kind:'operational',mission,title:mission==='delivery'?'Marine Entry Results':'Marine '+mission[0].toUpperCase()+mission.slice(1)+' Results',modifier,securityShift,lines:[...lines,'Combined Modifier '+signed(modifier),...(securityShift?['Defender May Adjust By Up To ±'+securityShift+' After Rolling']:[])],rows:MARINE_TABLES[mission],...(mission==='capture'?{threshold:5,comparison:'atMost',success:'Hit',failure:'Miss'}:{})};
  }
  export function boardingModifierParts(o={}){
   return [['Defender Ramming',Number(!!o.defenderCanRam)],['Attacker Ramming',-Number(!!o.attackerCanRam)],['Defender Soldiers',o.delivery?(o.defenderSoldiers??0):Number((o.defenderSoldiers??0)>0)],['Attacker Soldiers',o.delivery?-(o.attackerSoldiers??0):-Number((o.attackerSoldiers??0)>0)],['Destroyed Section',o.delivery&&o.destroyedSection?-2:0],['Casualties',o.casualties??0]].filter(([,v])=>v).map(([k,v])=>k+' '+signed(v));
