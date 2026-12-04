@@ -42,3 +42,32 @@ test('repairing destroyed device critical does not undo physical damage, lost se
  t=allocate(t,2,[points('critical-1',1)]);assert.equal(t.condition.damage.tracks.gun.marked,8);assert.deepEqual(t.condition.selfRepair.restoring,['gun']);
  t=critical(t,'gun',2,['range_penalty_worsened'],n=>n.condition.effects.weapons.gun.rangeLoss=1);t.condition.damage.destroyedSections=['forward'];t=start(t,3);assert.throws(()=>allocate(t,3,[points('critical-2',1)]));
 });
+
+import {WHITE_STAR} from '../shared/white-star.mjs';
+import {newCondition,resolveShipCritical} from '../shared/ship-condition.mjs';
+import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {snapshotRepairTurn,repairActors,repairOptionsForOwner,commitRepairOrders} from '../shared/battle-self-repair.mjs';
+test('actual critical resolver and repair command restore only paid C&C constituents; secondary preview records nothing',()=>{
+ const h=WHITE_STAR,systems=h.scs.systems;
+ systems.push({id:'test_repair',kind:'self-repair',section:'primary',boxes:6,armour:5,verified:true,repairRate:3});
+ try{
+  let t={libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h)};
+  t.condition.damage.tracks.command.marked=5;
+  let r=resolveShipCritical(t,1,{systemId:'command',kind:'damage',excess:0},19);
+  t=r.trial;assert.equal(t.condition.repairCriticals.length,3);assert.equal(t.condition.effects.fireControlLoss,1);assert.equal(t.condition.effects.sensorLoss,2);
+  assert.deepEqual(t.condition.repairCriticals.map(x=>x.cost),[4,4,4]);
+  const sensor=t.condition.repairCriticals.find(x=>x.label==='Sensor Controls Damaged');
+  t.condition.damage.tracks.engine.marked=8;
+  const check={systemId:'engine',kind:'damage',excess:0},preview=resolveShipCritical(t,1,check,20);
+  assert.equal(preview.requiresSecondary,true);assert.equal(preview.trial.condition.repairCriticals.length,3);assert.equal(t.condition.effects.engineLoss,0);
+  r=resolveShipCritical(t,1,check,20,10);t=r.trial;assert.equal(t.condition.repairCriticals.length,4);assert.equal(t.condition.effects.engineLoss,2);
+  let s={status:'active',phase:'power',turn:2,journal:[],ships:[{id:'ws',owner_id:'p1',label:'test',private_state:{trial:t}}]};
+  snapshotRepairTurn(s);s.phase='adjust';assert.deepEqual(repairActors(s),['p1']);assert.equal(repairOptionsForOwner(s,'p2').length,0);
+  commitRepairOrders(s,'p1',{shipId:'ws',allocations:[{repairSystemId:'test_repair',criticalId:sensor.id,points:3}]});
+  assert.equal(s.ships[0].private_state.trial.condition.effects.sensorLoss,2);
+  s=JSON.parse(JSON.stringify(s));s.turn=3;s.phase='power';snapshotRepairTurn(s);s.phase='adjust';
+  commitRepairOrders(s,'p1',{shipId:'ws',allocations:[{repairSystemId:'test_repair',criticalId:sensor.id,points:1}]});
+  t=s.ships[0].private_state.trial;assert.equal(t.condition.effects.sensorLoss,0);assert.equal(t.condition.effects.offensiveLimited,false);
+  assert.equal(t.condition.effects.fireControlLoss,1);assert.equal(t.condition.effects.engineLoss,2);assert.equal(t.condition.damage.tracks.command.marked,5);assert.equal(t.condition.selfRepair.spent.test_repair,4);
+ }finally{systems.pop();}
+});
