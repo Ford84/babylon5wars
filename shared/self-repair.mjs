@@ -1,0 +1,73 @@
+// B5W Second Edition Rules Compendium, Self-Repair Systems;
+// Kitchen Sink 10.18.2 and 7.4.14. Ordinary ship self-repair, not fighter
+// recovery or special structure regeneration. Call with server-owned state.
+const integer=n=>Number.isInteger(n)&&n>=0;
+const fail=message=>{throw new RangeError(message);};
+const byId=hull=>new Map(hull.scs.systems.map(s=>[s.id,s]));
+const marked=(damage,s)=>{const n=damage.tracks[s.id]?.marked;if(!integer(n)||n>s.boxes)fail('Invalid damage track '+s.id);return n;};
+const repairSystems=hull=>hull.scs.systems.filter(s=>s.kind==='self-repair');
+const unavailable=new Set(['self-repair','structure-self-repair','fighter','shuttle','lifeboat']);
+export function selfRepairCritical(total){return total>=19;}
+export function criticalRepairCost(system){return system.kind==='command'?4:1;}
+// Start-of-turn snapshot must precede every damage source, including ballistic fire.
+export function beginSelfRepairTurn(hull,condition,turn){
+ if(!integer(turn)||!turn)fail('Invalid repair turn');
+ if(!repairSystems(hull).length)return condition;
+ const n=structuredClone(condition),old=n.selfRepair;
+ if(old?.turn===turn)return n;
+ if(old?.turn>turn)fail('Cannot rewind repair ledger');
+ const d=n.damage,systems=hull.scs.systems;
+ n.selfRepair={turn,committed:false,spent:{...old?.spent},restoring:[...new Set([...(old?.restoring??[]),...systems.filter(s=>!unavailable.has(s.kind)&&s.kind!=='structure'&&marked(d,s)===s.boxes).map(s=>s.id)])],eligible:Object.fromEntries(systems.map(s=>[s.id,marked(d,s)]))};
+ return n;
+}
+export function selfRepairBudget(hull,condition,systemId){
+ const s=byId(hull).get(systemId);if(s?.kind!=='self-repair')fail('Not a self-repair system');
+ const intact=s.boxes-marked(condition.damage,s),rate=s.repairRate??s.iconValue;
+ if(!integer(rate)||rate===0)fail('Invalid repair rating');
+ const halvings=condition.effects?.selfRepair?.[systemId]?.halvings??0;
+ const spent=condition.selfRepair?.spent?.[systemId]??0;
+ if(!integer(halvings)||!integer(spent))fail('Invalid repair ledger');
+ const lifetime=intact*10;
+ // Fractional repair points cannot restore a damage box. Multiple halvings
+ // compound here; source does not specify rounding or repeated criticals.
+ const perTurn=intact?Math.floor(rate/2**halvings):0;
+ return {systemId,intact,lifetime,spent,remaining:Math.max(0,lifetime-spent),perTurn,available:Math.min(perTurn,Math.max(0,lifetime-spent))};
+}
+export function selfRepairLockedSystems(condition){return condition.selfRepair?.restoring??[];}
+function eligible(hull,condition,s,repair){
+ const d=condition.damage;
+ if(unavailable.has(s.kind)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
+ if((d.destroyedSections??[]).includes(s.section)||(d.sectionsLost??[]).includes(s.section))return 0;
+ if(s.kind==='structure'&&marked(d,s)===s.boxes)return 0;
+ return Math.min(marked(d,s),condition.selfRepair?.eligible?.[s.id]??0);
+}
+export function selfRepairOptions(hull,condition,turn){
+ if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)return [];
+ return repairSystems(hull).map(r=>({...selfRepairBudget(hull,condition,r.id),targets:hull.scs.systems.map(s=>({systemId:s.id,boxes:eligible(hull,condition,s,r)})).filter(t=>t.boxes>0)}));
+}
+// One atomic allocation per ship per turn, including an explicit empty choice.
+// Never accept caller-supplied damage snapshots, capacities or expenditure.
+export function applySelfRepair(hull,condition,turn,allocations){
+ if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)fail('Repair phase unavailable');
+ if(!Array.isArray(allocations))fail('Repair allocations must be an array');
+ const n=structuredClone(condition),ledger=n.selfRepair,systems=byId(hull),usage={},targetUsage={},restoring=new Set(ledger.restoring);
+ for(const a of allocations){
+  if(!a||!integer(a.boxes)||!a.boxes)fail('Invalid repair quantity');
+  const repair=systems.get(a.repairSystemId),target=systems.get(a.systemId);
+  if(repair?.kind!=='self-repair'||!target)fail('Unknown repair system or target');
+  const budget=selfRepairBudget(hull,condition,repair.id);
+  usage[repair.id]=(usage[repair.id]??0)+a.boxes;
+  targetUsage[target.id]=(targetUsage[target.id]??0)+a.boxes;
+  if(usage[repair.id]>budget.available)fail('Repair budget exceeded');
+  if(targetUsage[target.id]>eligible(hull,condition,target,repair))fail('Ineligible damage or duplicate allocation');
+ }
+ for(const [id,count] of Object.entries(targetUsage)){
+  const s=systems.get(id),track=n.damage.tracks[id];
+  if(track.marked===s.boxes&&s.kind!=='structure')restoring.add(id);
+  track.marked-=count;ledger.eligible[id]-=count;
+  if(track.marked===0)restoring.delete(id);
+ }
+ for(const [id,count] of Object.entries(usage))ledger.spent[id]=(ledger.spent[id]??0)+count;
+ ledger.restoring=[...restoring];ledger.committed=true;
+ return n;
+}
