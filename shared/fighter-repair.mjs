@@ -1,5 +1,6 @@
 // Kitchen Sink 6.11 (optional). Dropped-out airframes are recovered, never regenerated.
 import {fighterFlightData} from './fighter-catalog.mjs';
+import {hullProfile} from './hull-registry.mjs';
 import {hexDistance} from './phases.mjs';
 export const repairDropoutPenalty=x=>Math.ceil((x.repairedBoxes??0)/3);
 const isRepairing=x=>x.repairing===true&&!x.destroyed;
@@ -15,7 +16,7 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
  if(!s.scenario?.fighterRepair||s.fighterRepairTurn===s.turn)return;
  s.fighterRepairTurn=s.turn;
  const options=ship=>hangarOptions(s,ship);
- const candidate=(ship,f)=>live(ship,s.turn)&&ship.owner_id===f.owner_id&&(()=>{const o=options(ship);return o.available&&o.fighterSupport.capacity>0&&o.fighterSlots.length<o.fighterSupport.capacity&&o.lossOptions.length<o.capacity;})();
+ const candidate=(ship,f)=>live(ship,s.turn)&&ship.owner_id===f.owner_id&&(()=>{const h=ship.private_state?.trial?.libraryId?hullProfile(ship.private_state.trial.libraryId):null,o=options(ship);if(h&&f.flightType&&(String(h.faction).replace(' Republic','')!==fighterFlightData(f.flightType).faction||h.hangar?.allowedFighterIds&&!h.hangar.allowedFighterIds.includes(f.flightType)))return false;return o.available&&o.fighterSupport.capacity>0&&o.fighterSlots.length<o.fighterSupport.capacity&&o.lossOptions.length<o.capacity;})();
  const carriers=f=>s.ships.filter(ship=>candidate(ship,f)).sort((a,b)=>hexDistance(a,f)-hexDistance(b,f));
  for(const f of s.fighterFlights??[])if(f.status==='aboard'){
   const ship=s.ships.find(x=>x.id===f.carrierId);

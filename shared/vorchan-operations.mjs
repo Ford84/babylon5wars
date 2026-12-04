@@ -79,10 +79,10 @@ export function hangarOptions(s,ship){
  const fighterSlots=fighterAboard.flatMap(f=>[...fighterFlightStatus(f).activeSlots,...fighterRepairOccupants(f).map(x=>x.slot)].map(slot=>({id:f.id+':'+slot,flightId:f.id,slot,label:f.label+' · Fighter '+slot})));const prisoners=(s.shuttles??[]).filter(x=>x.status==='captured'&&x.capturedBy===ship.id);const lossOptions=[...aboard.map(x=>({id:x.id,label:x.label})),...prisoners.map(x=>({id:x.id,label:x.label})),...fighterSlots];
  return {fighterSupport:fighterHangarOptions(s,ship,hull,!reasons.length),podReload:podReloadOptions(s,ship),podReloadTurns:podReloadDuration(ship),marineLoad:marineLoadOptions(s,ship),tractorRecover:tractorCaptureOptions(s,ship),fighterSlots,lossOptions,fighterAboard:fighterAboard.filter(x=>fighterFlightStatus(x).activeCount).map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount})),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
 }
-export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[]}){
+export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[]}){
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');
- const fighterService=validateFighterHangar(s,ship,o,{recoverFighters,replacePilots,recombineFlights,launchFighters,loss});
+ const fighterService=validateFighterHangar(s,ship,o,{recoverFighters,replacePilots,recombineFlights,reloadAmmo,launchFighters,loss});
  if(loss.length!==o.lossRequired||loss.some(id=>!o.lossOptions.some(x=>x.id===id)))fail('Select the craft lost with occupied hangar boxes');
  const selected=launchFighters.map(id=>o.fighterAboard.find(x=>x.id===id));
  if(selected.some(x=>!x||!x.count))fail('Fighter flight is not eligible for launch');

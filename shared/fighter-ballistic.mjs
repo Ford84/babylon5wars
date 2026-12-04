@@ -27,6 +27,7 @@ export function commitFighterBallistics(f,units,turn,orders){
  for(const o of orders[0]?.salvos??[]){
   check(option.targets.some(t=>t.id===o.targetId)&&!seen.has(o.targetId)&&Number.isInteger(o.count)&&o.count>0,'Invalid fighter ballistic target or count');
   seen.add(o.targetId);
+  check(o.count<=option.stored-salvos.length,'Insufficient ammunition');
   for(let i=0;i<o.count;i++){
    const x=n.fighters.find(x=>survivingFighter(x,fighterFlightData(n.flightType))&&(x.ammunition?.[p.id]??0)>0&&(x.ammoLaunchTurn!==turn||(x.ammoLaunched?.[p.id]??0)<p.launchRate));
    check(x,'Insufficient fighter ammunition or launch rate');Object.assign(x,spendFighterAmmunition(x,p,1,turn));
