@@ -15,6 +15,14 @@ async function checkImage(selector,environment){
  const dimensions=await page.evaluate(async path=>{const img=new Image();img.src=path;await img.decode();return [img.naturalWidth,img.naturalHeight];},path);
  assert.deepEqual(dimensions,[1254,1254]);
 }
+async function checkBoardAxis(selector){
+ const result=await page.locator(selector).evaluate(svg=>{
+  const cells=[...svg.querySelectorAll('polygon[data-q="0"]')];
+  const first=cells[0].getBBox(),last=cells.at(-1).getBBox();
+  return {dx:last.x-first.x,dy:last.y-first.y,count:cells.length};
+ });
+ assert.ok(result.count>1&&result.dx>0&&Math.abs(result.dy)<0.001,'Long row axis must run left to right, not just fit a wide viewport');
+}
 async function checkBackground(selector,environment){
  const path='/images/maps/'+environment+'.webp';
  await visible(page.locator(selector));
@@ -48,6 +56,7 @@ try{
   await checkImage('.starting-map image','normal-space');
   await fleet.getByLabel('Map Environment').selectOption(environment);
   await checkImage('.starting-map image',environment);
+  await checkBoardAxis('.starting-map');
   const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
   await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
   assert.equal((await saved).status(),201);
@@ -59,17 +68,36 @@ try{
   await visible(fleet);
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),environment);
   await checkImage('.starting-map image',environment);
+  await checkBoardAxis('.starting-map');
   await page.getByLabel('Battlefield View').selectOption('2d');
   await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
   await visible(page.getByRole('heading',{name:'Tactical Battlefield'}));
   await checkBackground('.mapviewport',environment);
+  await checkBoardAxis('svg.map');
   const active=await api('/games/'+gameId);assert.equal(active.data.game.map_environment,environment);assert.equal(active.data.mapEnvironment,environment);
   await page.locator('.battle .sectionhead select').selectOption('3d');
   await visible(page.locator('.map3d-viewport canvas'));
   await checkBackground('.map3d-viewport',environment);
+  const map=page.locator('.map3d-viewport');
+  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.longAxisDx)>0&&Math.abs(Number(d.longAxisDy))<1e-6;});
+  const defaultElevation=Number(await map.getAttribute('data-camera-elevation'));
+  await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+  await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
+  const zoom=await map.getAttribute('data-camera-zoom');
+  await map.scrollIntoViewIfNeeded();const box=await map.boundingBox();assert.ok(box);
+  await page.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.5+60,box.y+box.height*.5-30,{steps:6});await page.mouse.up();
+  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Math.abs(Number(d.cameraYaw))>10&&Math.abs(Number(d.longAxisDy))>.01;});
+  assert.ok(Number(await map.getAttribute('data-camera-elevation'))<defaultElevation);
+  assert.equal(await map.getAttribute('data-camera-zoom'),zoom);
+  await page.getByRole('button',{name:'Reset Viewpoint',exact:true}).click();
+  await page.waitForFunction(e=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.cameraYaw)===0&&Math.abs(Number(d.cameraElevation)-e)<1e-8&&Math.abs(Number(d.longAxisDy))<1e-6;},defaultElevation);
+  assert.equal(await map.getAttribute('data-camera-zoom'),zoom,'Reset Viewpoint retains current zoom');
+  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
+
   await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
   await page.locator('.battle .sectionhead select').selectOption('2d');
   await checkBackground('.mapviewport',environment);
+  await checkBoardAxis('svg.map');
   await page.locator('.mapviewport').screenshot({path:'browser-screens/map-'+environment+'-2d.png'});
   await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
   await visible(page.getByRole('heading',{name:'Battle Lobby'}));

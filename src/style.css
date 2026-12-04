@@ -164,3 +164,5 @@ h2,h3,h4,h5,h6{letter-spacing:.015em}
 .scs-window-status{font-size:12px;color:#a3bcd4;margin:.3rem 0}
 
 .scs-window-list{margin-top:12px}.scs-window-list .sectionhead{flex-wrap:wrap}.scs-window-list-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.scs-window-list-row button:first-child{flex:1;text-align:left;min-width:0}.scs-window-list-row button{margin:2px 0}
+
+.map3d-viewport{cursor:grab;touch-action:none;user-select:none}.map3d-viewport.is-orbiting{cursor:grabbing}
