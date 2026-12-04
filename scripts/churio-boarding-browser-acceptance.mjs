@@ -84,6 +84,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const stamp=Date.now();host=await register('ChurioBoarding'+stamp);opponent=await register('BoardingDefender'+stamp);
  const created=host.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
+ await host.getByLabel('New Battle Map').selectOption('standard');
  await host.getByRole('button',{name:'Create Battle',exact:true}).click();id=(await (await created).json()).id;
  await host.getByRole('button',{name:'Create Invitation',exact:true}).click();
  const code=await host.getByLabel('Single-Use Invitation Code').inputValue();
