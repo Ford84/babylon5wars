@@ -1,3 +1,4 @@
+import {configureCarrierHangar} from './hangar-bays.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {initialiseBallisticLaunchers} from './ballistic-battle.mjs';
 import {combatFlyerPurchase} from './flyer-shuttle.mjs';
@@ -18,7 +19,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  fleetDeploymentLimits(rows.map(row=>{const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;return {ownerId:row.owner_id,catalogId:t?.libraryId,fleetService:t?.fleetService};}),players,hullProfile);
  const ships=rows.map(row=>{
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
-  const hull=hullProfile(t?.libraryId);
+  const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighters.count,flyers.count);
@@ -28,7 +29,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const guns of Object.values(n.weaponReadiness))for(const h of Object.values(guns)){h.lastFiredTurn=-2;h.lastActivatedTurn=-1;}
-  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+fighters.points+flyers.points+boarding.points,...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
+  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
  });
  const battle={interactiveDice,passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal:[],scenario:structuredClone(scenario)};if(operations)enableOperations(battle);return battle;
 }

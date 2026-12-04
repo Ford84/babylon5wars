@@ -120,3 +120,30 @@ export function planHangarTransaction(h,bays,occupants,{loss=[],launch=[],recove
   return {systemId:id,used:out.length+incoming.length,lost:lost.map(c=>c.id),launched:out.map(c=>c.id),recovered:incoming.map(c=>c.id),remaining:final};
  });
 }
+
+// Fleet-setup conversion only (Compendium, Hangars; Kitchen Sink 9.6.2 / 10.1.1).
+// Positive counts trade fighter boxes for assault shuttle boxes; negative counts reverse that trade.
+// Physical capacity, system IDs and launch rates never change. The source hull is immutable.
+export function configureCarrierHangar(h,selection={}){
+ if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.values(selection).some(n=>!Number.isSafeInteger(n)))fail('Invalid hangar conversions');
+ const entries=Object.entries(selection).filter(([,n])=>n!==0);
+ if(!entries.length)return {hull:h,points:0};
+ if(!hasIndependentBays(h)||h.faction!=='Centauri Republic'||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
+ const source=h.hangar.bays;
+ if(Object.keys(selection).some(id=>!source.some(b=>b.systemId===id)))fail('Unknown hangar conversion bay');
+ const configured=source.map(b=>{
+  const n=selection[b.systemId]??0;
+  if(n>(b.fighters??0)||-n>(b.assaultShuttles??0))fail('Hangar conversion exceeds printed slots');
+  if(n>0&&(b.allowedFighterIds?.length||b.allowedFighterClasses&&!b.allowedFighterClasses.includes('medium fighter')))fail('Assault shuttles require medium-capable fighter boxes');
+  if(!n)return {...b};
+  const result={...b,fighters:(b.fighters??0)-n,assaultShuttles:(b.assaultShuttles??0)+n};
+  // Converted assault boxes admit medium or smaller fighters. Mixed/named restrictions are preserved.
+  if(n<0&&!b.fighters&&!b.fighterRestriction&&!b.allowedFighterIds&&!b.allowedFighterClasses)result.allowedFighterClasses=['light fighter','medium fighter'];
+  return result;
+ });
+ const hangar={...h.hangar,bays:configured,fighters:configured.reduce((n,b)=>n+(b.fighters??0),0),assaultShuttles:configured.reduce((n,b)=>n+(b.assaultShuttles??0),0)};
+ // Larisi statistics come from the existing reviewed Centauri armed-shuttle profile.
+ const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:9}:undefined;
+ return {hull:{...h,hangar,...(assaultShuttleComplement?{assaultShuttleComplement}:{})},points:5*entries.reduce((n,[,v])=>n+Math.abs(v),0)};
+}
+export const configuredCarrierHull=(h,selection)=>configureCarrierHangar(h,selection??{}).hull;

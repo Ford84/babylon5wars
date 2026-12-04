@@ -1,4 +1,4 @@
-import {bayFits} from './hangar-bays.mjs';
+import {bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {fighterAllowedInHangar} from './fighter-catalog.mjs';
 // Kitchen Sink 6.11 (optional). Dropped-out airframes are recovered, never regenerated.
 import {fighterFlightData} from './fighter-catalog.mjs';
@@ -21,8 +21,8 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
  if(!s.scenario?.fighterRepair||s.fighterRepairTurn===s.turn)return;
  s.fighterRepairTurn=s.turn;
  const options=ship=>hangarOptions(s,ship);
- const repairBay=(ship,f,o)=>{const h=hullProfile(ship.private_state?.trial?.libraryId);return o.bays?.find(b=>b.available&&bayFits(h,b,[...b.occupants,{id:'incoming-repair',kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}]));};
- const candidate=(ship,f)=>live(ship,s.turn)&&ship.owner_id===f.owner_id&&(()=>{const h=ship.private_state?.trial?.libraryId?hullProfile(ship.private_state.trial.libraryId):null,o=options(ship);if(h&&f.flightType&&!fighterAllowedInHangar(h,fighterFlightData(f.flightType)))return false;if(o.bays)return !!repairBay(ship,f,o);return o.available&&o.fighterSupport.capacity>0&&o.fighterSlots.length<o.fighterSupport.capacity&&o.lossOptions.length<o.capacity;})();
+ const repairBay=(ship,f,o)=>{const h=configuredCarrierHull(hullProfile(ship.private_state?.trial?.libraryId),ship.private_state?.trial?.hangarConversions);return o.bays?.find(b=>b.available&&b.rate>0&&!b.lossRequired&&bayFits(h,b,[...b.occupants,{id:'incoming-repair',kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}]));};
+ const candidate=(ship,f)=>live(ship,s.turn)&&ship.owner_id===f.owner_id&&(()=>{const h=ship.private_state?.trial?.libraryId?configuredCarrierHull(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial.hangarConversions):null,o=options(ship);if(h&&f.flightType&&!fighterAllowedInHangar(h,fighterFlightData(f.flightType)))return false;if(o.bays)return !!repairBay(ship,f,o);return o.available&&o.fighterSupport.capacity>0&&o.fighterSlots.length<o.fighterSupport.capacity&&o.lossOptions.length<o.capacity;})();
  const carriers=f=>s.ships.filter(ship=>candidate(ship,f)).sort((a,b)=>hexDistance(a,f)-hexDistance(b,f));
  for(const f of s.fighterFlights??[])if(f.status==='aboard'){
   const ship=s.ships.find(x=>x.id===f.carrierId);
@@ -42,6 +42,7 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
    const fighter={...x,slot:1,repairing:true,repairLandedTurn:s.turn,repairTurns:0};delete fighter.recovery;
    f.fighters=f.fighters.filter(y=>y.slot!==x.slot);
    s.fighterFlights.push({...f,id,label:f.label+' · Recovered Fighter',carrierId:carrier.id,status:'aboard',q:carrier.q,r:carrier.r,speed:carrier.speed,facing:carrier.facing,motionFacing:carrier.facing,fighters:[fighter],recoveredTurn:s.turn,hangarInterruptedTurns:0,movement:null,...(bay?{hangarBayId:bay.systemId}:{})});
+   if(bay){const t=carrier.private_state.trial;if(t.automaticRecovery?.turn!==s.turn)t.automaticRecovery={turn:s.turn,bays:{}};t.automaticRecovery.bays[bay.systemId]=(t.automaticRecovery.bays[bay.systemId]??0)+1;t.hangarActionTurn=s.turn;}
    record(s,'fighter_recovered_for_repair',{flightId:id,carrierId:carrier.id,damage:fighter.damage});
   }
  }

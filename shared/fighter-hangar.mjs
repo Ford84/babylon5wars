@@ -1,4 +1,4 @@
-import {hangarBayCriticals} from './hangar-bays.mjs';
+import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
@@ -19,7 +19,13 @@ export function fighterHangarOptions(s,ship,hull,available,bays=null){
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
  const pilots=available&&reserve?aboard.filter(f=>availableFor(f)&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(2,quality,slowFor(f))).flatMap(f=>active(f).filter(x=>x.pilot==='injured').map(x=>slot(f,x))):[];
  const eligible=available?aboard.filter(f=>availableFor(f)&&active(f).length&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(1,quality,slowFor(f))):[];
- const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&(!bays||a.hangarBayId===b.hangarBayId)&&active(a).length+active(b).length<=6).map(b=>({id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label})));
+ const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&active(a).length+active(b).length<=6).flatMap(b=>{
+  if(!bays||a.hangarBayId===b.hangarBayId)return [{id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label,...(bays?{bayId:a.hangarBayId}:{})}];
+  // Shift the ready fighters into a single compatible operational bay; repairs stay in place.
+  const ready=new Set([a,b].flatMap(f=>active(f).map(x=>f.id+':'+x.slot)));
+  const craft=[a,b].flatMap(f=>active(f).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class})));
+  return bays.filter(dest=>dest.available&&bayFits(hull,dest,[...aboard.filter(f=>f.hangarBayId===dest.systemId).flatMap(f=>[...active(f),...fighterRepairOccupants(f)].filter(x=>!ready.has(f.id+':'+x.slot)).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))),...craft])).map(dest=>({id:JSON.stringify([a.id,b.id,dest.systemId]),flightIds:[a.id,b.id],bayId:dest.systemId,label:a.label+' + '+b.label+' → '+dest.systemId}));
+ }));
  const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
  return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammo};
 }
@@ -42,7 +48,7 @@ export function applyFighterHangar(s,ship,o,orders,log){
  for(const x of orders.pilots){const f=s.fighterFlights.find(f=>f.id===x.flightId);delete f.fighters.find(y=>y.slot===x.slot).pilot;log(s,'fighter_pilot_replaced',{shipId:ship.id,flightId:f.id,slot:x.slot});}
  for(const x of orders.combine){const [a,b]=x.flightIds.map(id=>s.fighterFlights.find(f=>f.id===id)),fighters=[...active(a),...active(b)].map((x,i)=>({...x,slot:i+1})),ca=a.flightCriticals??{},cb=b.flightCriticals??{};
  const weaponHistory={};for(const k of new Set([...Object.keys(a.weaponHistory??{}),...Object.keys(b.weaponHistory??{})]))weaponHistory[k]=Math.max(a.weaponHistory?.[k]??0,b.weaponHistory?.[k]??0);
- const merged={...a,id:freshId(s,ship),fighters,weaponHistory,lastWeaponTurn:Math.max(a.lastWeaponTurn??0,b.lastWeaponTurn??0),flightCriticals:{thrustLoss:Math.max(ca.thrustLoss??0,cb.thrustLoss??0),offensiveLoss:Math.max(ca.offensiveLoss??0,cb.offensiveLoss??0),rechargeLoss:Math.max(ca.rechargeLoss??0,cb.rechargeLoss??0),specialLost:!!(ca.specialLost||cb.specialLost)},recoveredTurn:s.turn,hangarInterruptedTurns:0};
+ const merged={...a,id:freshId(s,ship),fighters,...(x.bayId?{hangarBayId:x.bayId}:{}),weaponHistory,lastWeaponTurn:Math.max(a.lastWeaponTurn??0,b.lastWeaponTurn??0),flightCriticals:{thrustLoss:Math.max(ca.thrustLoss??0,cb.thrustLoss??0),offensiveLoss:Math.max(ca.offensiveLoss??0,cb.offensiveLoss??0),rechargeLoss:Math.max(ca.rechargeLoss??0,cb.rechargeLoss??0),specialLost:!!(ca.specialLost||cb.specialLost)},recoveredTurn:s.turn,hangarInterruptedTurns:0};
  for(const f of [a,b]){f.fighters=f.fighters.filter(x=>!active(f).includes(x));if(!fighterRepairOccupants(f).length)f.status='disbanded';}
  s.fighterFlights.push(merged);log(s,'fighter_flights_recombined',{shipId:ship.id,flightId:merged.id,from:x.flightIds,count:fighters.length});}
  const recoveryGroups=new Map();

@@ -112,3 +112,41 @@ test('four carrier fleet runtime assigns and launches independently without exce
  const launched=s.shuttles.filter(x=>x.owner_id==='p1'&&x.status==='deployed').length+s.fighterFlights.filter(x=>x.owner_id==='p1'&&x.status==='deployed').reduce((n,x)=>n+x.fighters.length,0);
  assert.equal(launched,62);assert.equal(s.ships.slice(0,4).reduce((n,x)=>n+carrierBayOccupants(s,x).length,0),55);
 });
+
+import {configureCarrierHangar} from '../shared/hangar-bays.mjs';
+import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
+test('paid conversion preserves physical bays and purchases Larisi or fighters at five points per box',()=>{
+ const amar=getBuiltinShip(id('amar')),bay=amar.hangar.bays.find(b=>b.fighters),selection={[bay.systemId]:6};
+ const {hull,points}=configureCarrierHangar(amar,selection);
+ assert.equal(points,30);assert.equal(hull.hangar.fighters,6);assert.equal(hull.hangar.assaultShuttles,6);
+ assert.equal(hull.hangarRate,amar.hangarRate);assert.deepEqual(hull.scs,amar.scs);assert.equal(amar.hangar.fighters,12);
+ assert.equal(combatFlyerPurchase(hull,6).points,180);
+ assert.equal(fleetEntryPoints({catalogId:amar.id,hangarConversions:selection,combatFlyers:6}),660);
+ assert.throws(()=>configureCarrierHangar(amar,{[bay.systemId]:7}),/exceeds/);
+ assert.throws(()=>configureCarrierHangar(amar,{unknown:1}),/Unknown/);
+ const d=getBuiltinShip(id('decurion')),db=d.hangar.bays.find(b=>b.assaultShuttles),converted=configureCarrierHangar(d,{[db.systemId]:-6});
+ assert.equal(converted.points,30);assert.equal(converted.hull.hangar.fighters,6);assert.equal(converted.hull.hangar.assaultShuttles,18);
+ assert.equal(fighterPurchase(converted.hull,{[SENTRI]:1}).count,6);
+ assert.throws(()=>combatFlyerPurchase(converted.hull,19),/Invalid/);
+});
+test('converted actual carrier purchases persist through battle initialisation and launch',()=>{
+ const a=row('amar','p1'),h=getBuiltinShip(id('amar')),bay=h.hangar.bays.find(b=>b.fighters);
+ Object.assign(a.private_state.trial,{hangarConversions:{[bay.systemId]:6},fighterFlights:{[SENTRI]:1},combatFlyers:6});
+ let s=initialiseBattle([a,row('vorchan','p2',5)],players,'standard',{operations:true}),ship=s.ships[0];
+ assert.equal(ship.public_state.hangarConversions[bay.systemId],6);
+ assert.equal(ship.public_state.combatPoints,fleetEntryPoints({catalogId:h.id,hangarConversions:{[bay.systemId]:6},fighterFlights:{[SENTRI]:1},combatFlyers:6}));
+ assert.equal(hangarOptions(s,ship).bays.find(b=>b.systemId===bay.systemId).assaultShuttles,6);
+ s=roundTrip(s);ship=s.ships[0];const o=launchOrders(s,ship);applyHangar(s,ship,o);
+ assert.equal(carrierBayOccupants(s,ship).length,0);
+ assert.equal(s.shuttles.filter(c=>c.carrierId===ship.id&&c.craftType==='centauri-larisi-assault-shuttle'&&c.status==='deployed').length,6);
+});
+test('split flight can recombine across bays after a full turn and preserve damage',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],o=hangarOptions(s,ship);
+ applyHangar(s,ship,{launchFighters:o.fighterAboard.map(f=>f.id)});
+ s.turn=2;const f=s.fighterFlights.find(x=>x.carrierId===ship.id),ids=f.fighters.map(x=>f.id+':'+x.slot),bs=getBuiltinShip(id('amar')).hangar.bays.filter(b=>b.fighters).map(b=>b.systemId);
+ f.fighters[0].damage=1;applyHangar(s,ship,{recoverFighters:ids,recoveryBays:Object.fromEntries(ids.map((id,i)=>[id,bs[i<3?0:1]]))});
+ assert.equal(hangarOptions(s,ship).fighterSupport.combine.length,0);
+ s.turn=3;const c=hangarOptions(s,ship).fighterSupport.combine.find(x=>x.bayId===bs[0]);assert.ok(c);
+ applyHangar(s,ship,{recombineFlights:[c.id]});
+ const landed=s.fighterFlights.filter(x=>x.carrierId===ship.id&&x.status==='aboard');assert.equal(landed.length,1);assert.equal(landed[0].fighters.length,6);assert.equal(landed[0].hangarBayId,bs[0]);assert.equal(landed[0].fighters[0].damage,1);
+});
