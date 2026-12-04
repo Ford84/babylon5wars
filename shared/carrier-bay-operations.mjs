@@ -56,10 +56,5 @@ export function validateCarrierBayOrders(hull,o,orders){
  }
  const occupants=o.bays.flatMap(b=>b.occupants);
  const plan=planHangarTransaction(hull,o.bays,occupants,{loss,launch:departures,recover:incoming});
- // The existing flight recombination/recovery path creates one landed flight;
- // restrict one source flight to one destination per order until it is split.
- for(const id of new Set(incoming.filter(c=>c.kind==='fighter').map(c=>c.flightId))){
-  if(new Set(incoming.filter(c=>c.flightId===id).map(c=>c.bayId)).size>1)fail('Recover a partial flight into one bay per order');
- }
  return {plan,destinations:Object.fromEntries(incoming.map(c=>[c.id,c.bayId]))};
 }
