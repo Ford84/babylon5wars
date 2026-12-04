@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {SMALL_CRAFT_ASSETS,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,tacticalShuttleModel} from '../shared/ship-assets.mjs';
 import {shipsForRace} from '../shared/ship-races.mjs';
 function readModel(asset){
  const b=gunzipSync(readFileSync(new URL('../public'+asset.url,import.meta.url)));
@@ -28,4 +28,11 @@ test('textured Minbari flyer is available in the Minbari viewer with embedded te
  const asset=SMALL_CRAFT_ASSETS.minbariFlyer;assert.equal(asset.format,'glb-gzip');readModel(asset);
  assert.ok(shipsForRace(SHOWCASE_MODELS,'minbari').some(m=>m.id===asset.id));
  assert.ok(!shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id===asset.id));
+});
+
+test('new and legacy Centauri boarding pods use the Scion tactical model',()=>{
+ for(const craftType of ['centauri-breaching-pod','centauri-breaching-pod-test']){
+  assert.equal(tacticalShuttleModel({craftType}),SMALL_CRAFT_ASSETS.scion);
+ }
+ assert.equal(tacticalShuttleModel({craftType:'larisi'}),SMALL_CRAFT_ASSETS.larisi);
 });
