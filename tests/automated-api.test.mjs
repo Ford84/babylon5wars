@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
+import {MAP_PRESETS,boardHexAt,boardContains} from '../shared/battle-setup.mjs';
+import {twoShipTestFleet} from '../shared/solo-test-deployment.mjs';
 async function fixture({solo=false,start=true,autoReview=true,autoOperations=true}={}){
  const sqlite=new DatabaseSync(':memory:');
  for(const file of readdirSync(new URL('../migrations/',import.meta.url)).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
@@ -355,4 +357,68 @@ test('interactive dice persist through authenticated API reload and reject stale
   assert.equal((await send('p1',{type:'dice-ok',requestId:request.id})).status,200);
   assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='containment_check'").get(gameId).n,1);
  }finally{sqlite.close();}
+});
+
+test('all six map presets persist, switch in setup, validate fleet bounds and start with the logical preset',async()=>{
+ const {sqlite,call,gameId:legacyId}=await fixture({start:false});
+ try{
+  const legacyBefore=sqlite.prepare('SELECT * FROM games WHERE id=?').get(legacyId);
+  const legacyShips=sqlite.prepare('SELECT * FROM ships WHERE game_id=? ORDER BY id').all(legacyId);
+  for(const preset of Object.keys(MAP_PRESETS)){
+   const map=MAP_PRESETS[preset],rect=map.shape==='rectangular';
+   const created=await call('/games','p1','POST',{title:'Map '+preset,mapPreset:preset,modelId:'attack-cruiser-rc2',mode:'solo-test'});
+   assert.equal(created.status,201,JSON.stringify(created));
+   const id=created.body.id,path='/games/'+id;
+   let d=(await call(path)).body;
+   assert.equal(d.game.map_preset,preset);
+   const stored=sqlite.prepare('SELECT map_preset,map_shape FROM games WHERE id=?').get(id);
+   assert.equal(stored.map_preset,rect?preset.slice(0,-5):preset);
+   assert.equal(stored.map_shape,rect?'rectangular':'axial');
+   const opposite=rect?preset.slice(0,-5):preset+'-rect';
+   for(const next of [opposite,preset]){
+    const changed=await call(path+'/setup','p1','POST',{expectedRevision:d.game.revision,mapPreset:next,modelId:'attack-cruiser-rc2'});
+    assert.equal(changed.status,200,JSON.stringify(changed));
+    d=(await call(path)).body;assert.equal(d.game.map_preset,next);
+   }
+   const entries=twoShipTestFleet(d.members,preset);
+   const edge=boardHexAt(map,0,map.rows-1);
+   entries[0]={...entries[0],...edge};
+   assert.ok(boardContains(map,entries[0]));
+   const outside=entries.map((e,i)=>i===0?{...e,r:e.r+1}:e);
+   const invalid=await call(path+'/fleet-setup','p1','POST',{expectedRevision:d.game.revision,deploymentMode:'free',entries:outside});
+   assert.equal(invalid.status,400,JSON.stringify(invalid));
+   const saved=await call(path+'/fleet-setup','p1','POST',{expectedRevision:d.game.revision,deploymentMode:'free',entries});
+   assert.equal(saved.status,201,JSON.stringify(saved));
+   d=(await call(path)).body;
+   assert.equal(d.game.map_preset,preset);
+   assert.ok(d.ships.some(ship=>ship.q===edge.q&&ship.r===edge.r));
+   const start=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision});
+   assert.equal(start.status,200,JSON.stringify(start));
+   d=(await call(path)).body;
+   assert.equal(d.game.map_preset,preset);
+   const snapshot=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(id).state_json);
+   assert.equal(snapshot.mapPreset,preset);
+   assert.equal((await call('/games')).body.find(g=>g.id===id).map_preset,preset);
+  }
+  assert.deepEqual(sqlite.prepare('SELECT * FROM games WHERE id=?').get(legacyId),legacyBefore);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM ships WHERE game_id=? ORDER BY id').all(legacyId),legacyShips);
+ }finally{sqlite.close();}
+});
+test('additive map-shape migration preserves old games, related rows and size constraints',()=>{
+ const db=new DatabaseSync(':memory:');
+ try{
+  const root=new URL('../migrations/',import.meta.url);
+  const files=readdirSync(root).filter(f=>f.endsWith('.sql')).sort();
+  const migration='0011_map_shape.sql';
+  for(const f of files.filter(f=>f<migration))db.exec(readFileSync(new URL(f,root),'utf8'));
+  db.exec("INSERT INTO users(id,display_name,password_hash) VALUES('owner','Owner','fixture'); INSERT INTO games(id,title,host_id,map_preset) VALUES('old','Original','owner','outer'); INSERT INTO memberships(game_id,user_id,role) VALUES('old','owner','host'); INSERT INTO ships(id,game_id,owner_id,label,q,r,facing) VALUES('ship','old','owner','Test Ship',3,10,0); INSERT INTO events(id,game_id,turn,phase_id,event_type) VALUES('event','old',1,'power','test'); INSERT INTO battle_states(game_id,revision,state_json) VALUES('old',1,'{}');");
+  const prior=Object.fromEntries(['memberships','ships','events','battle_states'].map(table=>[table,db.prepare('SELECT * FROM '+table).all()]));
+  db.exec(readFileSync(new URL(migration,root),'utf8'));
+  const row=db.prepare("SELECT map_preset,map_shape FROM games WHERE id='old'").get();
+  assert.equal(row.map_preset,'outer');assert.equal(row.map_shape,'axial');
+  for(const [table,records] of Object.entries(prior))assert.deepEqual(db.prepare('SELECT * FROM '+table).all(),records);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert.throws(()=>db.exec("UPDATE games SET map_preset='invalid' WHERE id='old'"),/CHECK/);
+  assert.throws(()=>db.exec("UPDATE games SET map_shape='invalid' WHERE id='old'"),/CHECK/);
+ }finally{db.close();}
 });
