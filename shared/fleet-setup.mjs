@@ -4,7 +4,7 @@ import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
 export {combatFlyerCapacity,combatFlyerPurchase};
 import {getBuiltinShip} from './ship-catalog.mjs';
-import {MAP_PRESETS} from './battle-setup.mjs';
+import {MAP_PRESETS,boardContains,boardHexAt,boardRowStart} from './battle-setup.mjs';
 import {hexDistance} from './phases.mjs';
 import {newFighterFlight} from './centauri-combat-data.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier} from './fighter-catalog.mjs';
@@ -67,8 +67,8 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  const unique=new Set();
  for(const x of entries){const ship=getBuiltinShip(x.catalogId);if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);boardingPurchase(ship,x.boarding??{},f.count,c.count);
-  if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||x.q<0||x.q>=map.columns||x.r<0||x.r>=map.rows||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
-  if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
+  if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
+  if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
  fleetDeploymentLimits(entries,members);
  // Rare fighter variants: use the deployed family flight count as the scenario denominator.
@@ -76,4 +76,4 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  if(mode==='meeting')for(const a of entries.filter(x=>x.ownerId===members[0].user_id))for(const b of entries.filter(x=>x.ownerId===members[1].user_id))if(hexDistance(a,b)<30)throw new RangeError('Meeting Engagement fleets must start at least 30 hexes apart');
  return entries.map(x=>({...x,...(x.fleetService==='interstellar-alliance'?{fleetService:x.fleetService}:{}),speed:x.speed??0,fighterFlights:{...x.fighterFlights},...(combatFlyerCapacity(getBuiltinShip(x.catalogId))?{combatFlyers:x.combatFlyers??0}:{})}));
 }
-export function defaultFleetPosition(side,index,mapPreset,mode){const m=MAP_PRESETS[mapPreset];return mode==='meeting'?{q:Math.min(m.columns-1,side===0?index:m.columns-1-index),r:side===0?0:m.rows-1,facing:side===0?2:5,speed:0}:{q:Math.min(m.columns-1,side===0?3:15),r:Math.min(m.rows-1,10+index*2),facing:side===0?0:3,speed:0};}
+export function defaultFleetPosition(side,index,mapPreset,mode){const m=MAP_PRESETS[mapPreset];return mode==='meeting'?{...boardHexAt(m,Math.max(0,Math.min(m.columns-1,side===0?index:m.columns-1-index)),side===0?0:m.rows-1),facing:side===0?2:5,speed:0}:{...boardHexAt(m,Math.min(m.columns-1,side===0?3:15),Math.min(m.rows-1,10+index*2)),facing:side===0?0:3,speed:0};}
