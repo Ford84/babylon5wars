@@ -42,14 +42,15 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
-  group.push({gunId:key,base:defensiveInterceptRating(hull,mount.id,weapon.intercept),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  const base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
+  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};
  for(const [id,group] of byAttack){
   group.sort((a,b)=>a.gunId.localeCompare(b.gunId));
   let total=0;
-  const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i+(g.flightReduction??0));total+=modifier;return {...g,modifier}});
+  const contributions=group.map((g,i)=>{const modifier=Math.min(0,g.base+i+(g.flightReduction??0));total+=modifier;return {...g,stackingPenalty:i,modifier}});
   out[id]={total,contributions};
  }
  for(const [id,m] of Object.entries(fighterModifiers)){if(!attacks.has(id)||!Number.isInteger(m.total)||m.total>0)throw new RangeError('Invalid fighter interception modifier');const previous=out[id]??{total:0,contributions:[]};out[id]={total:previous.total+m.total,contributions:[...previous.contributions,...m.contributions]};}
