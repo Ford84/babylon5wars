@@ -8,7 +8,7 @@ test('valid weapon derives type and mode metadata without modifying input',()=>{
  assert.deepEqual(w,before);assert.deepEqual(r.behaviour,{armourMode:'half',rakingVolleySize:5});assert.equal(r.verification.readyForCombat,false);
 });
 test('duplicate and unsupported rules rejected',()=>{
- for(const patch of [{id:'twin-array'},{class:'Antimatter'},{modes:['Pulse']},{behaviours:['overheat']},{behaviours:['variable-charge']}])assert.throws(()=>prepareWeapon({...fixture(),...patch},WEAPON_CATALOG));
+ for(const patch of [{id:'twin-array'},{class:'Antimatter'},{modes:['Pulse']},{modes:['Defensive']},{behaviours:['overheat']},{behaviours:['variable-charge']}])assert.throws(()=>prepareWeapon({...fixture(),...patch},WEAPON_CATALOG));
 });
 test('malformed statistics and missing provenance rejected',()=>{
  for(const patch of [{powerRequired:-1},{fireControl:[1,2]},{intercept:1},{source:null},{maximumRange:0},{firingOptions:[]},{modes:['Raking (0)']},{behaviour:{armourMode:'ignore'}}])assert.throws(()=>prepareWeapon({...fixture(),...patch}));

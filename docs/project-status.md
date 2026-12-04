@@ -133,3 +133,6 @@ Migration comparison: all non-weapon fields and mount counts in 13 imported hull
 
 ## Kendari / Ventrus weapon preparation — 4 December 2026
 Six source-reviewed individual weapon modules added. Four conventional cards (Particle Projector, Light Particle Beam, Tactical Laser, Assault Laser) explicitly registered for ship-fire use with existing mechanics; combat readiness remains unverified. Sentinel Point Defence and Medium Plasma Cannon are staged and rejected by executable ship imports pending special rules. No hulls added, no database changes. Five focused tests added; CI and production deployment pending.
+
+## Medium Plasma Cannon and Sentinel Point Defence execution
+Both special weapons now registered for ship fire, with shared stepped damage, friendly interception, defensive-only declarations and non-stacking interception across conventional and ballistic fire. All six Kendari/Ventrus weapons registered; hull acceptance remains separate. CI initially reported negative zero at range zero and a geometry fixture using a defender that was still closer to the attacker than the target; corrected the calculation and expanded the fixture with an actually farther defender, wrong incoming arc and out-of-arc mount. Source interpretation and test scope in rules-index.md. Full latest CI/deployment pending.
