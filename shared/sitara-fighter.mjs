@@ -1,4 +1,4 @@
-// Generated from audited Sitara source. Enabled for manual acceptance; tactical counter until model linked.
+// Generated from audited Sitara source. Enabled for manual acceptance; shares the Sentri model.
 export const SITARA_FLIGHT_DATA=Object.freeze({
   "id": "centauri-sitara-v2-2e-sf",
   "name": "Sitara Strike Fighter",
@@ -3845,5 +3845,5 @@ export const SITARA_FLIGHT_DATA=Object.freeze({
       ]
     }
   ],
-  "modelDeferred": true
+  "modelDeferred": false
 });

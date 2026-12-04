@@ -122,3 +122,6 @@ Stage 5 compatibility: the all-playable-hulls circular solo test now needs 26 sh
 
 ## Release verification and legacy asset cleanup
 PR #56 merged as `987524340c8078e5984c2c2ab177d29580772e48`. All 982 tests, movement and browser regression passed; production deployment run 47380039847 succeeded on 4 December 2026, with 26 playable hulls verified via the live catalogue. Removed the retired optional `/models/vorchan.glb` entry from the asset audit. The required textured Vorchan GLB remains unchanged and is explicitly checked by the regression test. No gameplay or runtime asset changes. Cleanup CI pending.
+
+## Remaining variant model links
+Darmoti shares Demos/Vorchan; Altarian Magnus and Elutarian share Altarian; Razarik shares Razik; Sitara shares Sentri. Asset-only changes preserve SCS, statistics, IDs and battle state. All registered hull and fighter model paths are covered by a registry test. Visual acceptance pending.
