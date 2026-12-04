@@ -6,7 +6,7 @@ export function validateVariantCounts(entries,label=id=>id){
   const total=family.reduce((n,e)=>n+e.count,0);
   const rare=family.filter(e=>e.record.deployment==='Rare').reduce((n,e)=>n+e.count,0);
   const restricted=family.filter(e=>limited(e.record)).reduce((n,e)=>n+e.count,0);
-  if(rare>Math.ceil(total/9))throw new RangeError('Rare '+(family.find(e=>e.record.deployment==='Rare')?.record.name??label(parent))+' deployment limit exceeded');
+  if(rare>Math.ceil(total/9))throw new RangeError('Rare variant deployment limit exceeded for '+(family.find(e=>e.record.deployment==='Rare')?.record.name??label(parent)));
   if(restricted>Math.ceil(total/3))throw new RangeError('Uncommon or rare variant deployment limit exceeded for '+label(parent));
  }
  return true;

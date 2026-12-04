@@ -1,3 +1,4 @@
+import {canonicalHexLaneArc} from './hex-lane-arcs.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {isBreachingPod,podFireBlock} from './breaching-pod-rules.mjs';
@@ -57,7 +58,11 @@ export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(bearing.requiresChoice)return {allowed:false,verified:true,...bearing};
  const raw=norm(bearing.angle-(-60+shooter.facing*60)),relative=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;
  const start=norm(arc.start),end=norm(arc.end);
- const allowed=start<=end?relative>=start-1e-8&&relative<=end+1e-8:relative>=start-1e-8||relative<=end+1e-8;
+ const previous=shooter.q===target.q&&shooter.r===target.r?(sameHexPrevious||shooter.sameHexPrevious?.[target.id]):null;
+ const a=previous?.shooter??shooter,b=previous?.target??target;
+ const rolled=!!(shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled);
+ const lanes=canonicalHexLaneArc({q:b.q-a.q,r:b.r-a.r,facing:shooter.facing,rolled,arc});
+ const allowed=lanes??(start<=end?relative>=start-1e-8&&relative<=end+1e-8:relative>=start-1e-8||relative<=end+1e-8);
  return {allowed,verified:true,relative,reason:allowed?null:'Target outside physical weapon arc'};
 }
 export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;const blocked=podFireBlock(shooter,target,{collateralSupported:args.collateralSupported===true||!!hullProfile(shooter.libraryId??shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId)&&!['shuttle','fighter-flight','combat-flyer'].includes(shooter.kind)});if(blocked)return {...p,allowed:false,reason:blocked};if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}

@@ -33,3 +33,14 @@ test('normalised arcs include 60 degree lanes and reject aft for all six facings
   }
  }
 });
+
+test('hex-lane boundaries, rolling and previous same-hex approach',()=>{
+ const arc={verified:true,start:0,end:120,coverageDegrees:120};
+ const shooter={id:'a',q:0,r:0,facing:1},front={id:'b',q:4,r:0},starboard={id:'b',q:0,r:4},port={id:'b',q:4,r:-4};
+ assert.equal(checkMountArc({shooter,target:front,arc}).allowed,true);
+ assert.equal(checkMountArc({shooter,target:starboard,arc}).allowed,true);
+ assert.equal(checkMountArc({shooter,target:port,arc}).allowed,false);
+ assert.equal(checkMountArc({shooter:{...shooter,public_state:{rolled:true}},target:port,arc}).allowed,true);
+ assert.equal(checkMountArc({shooter,target:{id:'b',q:0,r:0},arc}).allowed,false);
+ assert.equal(checkMountArc({shooter,target:{id:'b',q:0,r:0},arc,sameHexPrevious:{shooter:{q:0,r:0},target:starboard}}).allowed,true);
+});
