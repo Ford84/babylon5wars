@@ -66,3 +66,37 @@ test('plasma armour and overkill explain both tracks, including prior erosion',(
  assert.match(traceCalculation(s.trace[0]).join(' '),/Current 3 → 1/);
  assert.deepEqual(traceCalculation({armour:3,marked:2}),['Armour 3','2 Boxes Marked']);
 });
+
+import {fighterAttackCalculation,interceptionDetails,initiativeCalculation,criticalCalculation,dropoutExplanation,fighterDamageArithmetic} from '../shared/roll-presentation.mjs';
+import {initiativeBonusBreakdown,criticalBonusBreakdown} from '../shared/ship-enhancement-rules.mjs';
+import {unitInitiative} from '../shared/initiative-sequence.mjs';
+import {newSentriFlight,resolveFlightAttack} from '../shared/centauri-combat-data.mjs';
+import {FLIGHT_MARGIN_TABLE} from '../shared/rule-tables.mjs';
+test('fighter and individual flyer modifier explanations agree with the authoritative threshold',()=>{
+ const p={baseDefence:7,baseRangePenalty:-4,rangePenalty:-6,ew:{offensive:7,combatPivot:-1,ownJinking:-2,targetJinking:0},fireControl:1,stealthModifier:-1,havocBonus:1,shieldModifier:-1};
+ assert.equal(fighterAttackCalculation(p,{total:-2}).at(-1),'Interception −2 (3)');
+ const flyer={baseDefence:8,offensiveBonus:3,rangePenalty:-2,defensivePenalty:-2,pivotPenalty:-1,shieldModifier:-1,otherModifier:1};
+ assert.equal(fighterAttackCalculation(flyer,{total:-1}).at(-1),'Interception −1 (5)');
+});
+test('flight margin table mirrors all seven existing resolution bands',()=>{
+ const f=newSentriFlight(6);
+ for(let margin=-12;margin<=12;margin++){
+  const r=resolveFlightAttack(f,10+margin,10),index=FLIGHT_MARGIN_TABLE.findIndex(([lo,hi])=>(lo===null||margin>=lo)&&(hi===null||margin<=hi));
+  assert.equal(r.hits,index);
+ }
+});
+test('initiative and critical explanations separate elite crew and active security officer effects',()=>{
+ const b=initiativeBonusBreakdown(VARLA_PRIDO,{});
+ assert.deepEqual(b,{base:2,crew:1,officers:1});
+ const result={...unitInitiative({roll:10,printedBonus:4,speed:3,launchedOrLanded:true,otherModifiers:-2}),bonusBreakdown:b};
+ assert.equal(result.total,4);
+ assert.deepEqual(initiativeCalculation(result),['Base Initiative +2','Crew +1','Officers +1','Low Speed −4','Hangar Operations −4','Condition / Other −2']);
+ const c=criticalBonusBreakdown(VARLA_PRIDO,{},'command');
+ assert.deepEqual(criticalCalculation({marked:5,excess:0,...c}),['Damage +5','Crew −1','Officer −2']);
+});
+test('interception explains ADT, flight reduction and cumulative stacking separately',()=>{
+ const rows=interceptionDetails({total:-2,contributions:[{gunId:'a:guardian:1',printedBase:-4,base:-5,advancedTargeting:true,flightReduction:1,stackingPenalty:2,modifier:-2}]});
+ assert.match(rows[0].description,/Printed −4 · ADT −1 · Effective Rating −5 · Flight Penalty \+1 · Stacking \+2 · Applied −2/);
+ assert.deepEqual(dropoutExplanation(3,2).lines,['Remaining Structure: 3','Repair Penalty: +2','Remain In Combat On Modified D10 ≤ 3']);
+ assert.equal(fighterDamageArithmetic({formula:'2d6+2',count:2,sides:6,values:[3,5]}),'3 + 5 + 2 = 10 Before Armour');
+});
