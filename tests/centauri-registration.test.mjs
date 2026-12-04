@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
-import {hullModel} from '../shared/ship-assets.mjs';
+import {hullModel,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {validateFleet,defaultFleetPosition,fighterPurchase} from '../shared/fleet-setup.mjs';
 import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
@@ -13,7 +13,14 @@ test('audited batch is complete and selectable for manual acceptance',()=>{
  assert.equal(hulls.filter(Boolean).length,10);
  for(const h of hulls){
   assert.equal(getBuiltinShip(h.id),h);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.verification.manualAcceptancePending,true);
-  assert.equal(h.modelDeferred,true);assert.equal(hullModel(h.id).format,'token');
+  const deferred=['altarian-magnus','darmoti','elutarian'].includes(h.mapToken);
+  assert.equal(h.modelDeferred,deferred);
+  const model=hullModel(h.id);
+  assert.equal(model.format,deferred?'token':'glb-gzip');
+  if(!deferred){
+   assert.equal(model.url,'/models/ships/centauri-'+h.mapToken+'-textured.glb.gz');
+   assert.equal(SHOWCASE_MODELS.find(entry=>entry.id===h.id)?.url,model.url);
+  }
   assert.equal(validateShipRecord(h).valid,true);
  }
  assert.equal(hulls.reduce((n,h)=>n+h.weaponMounts.length,0),85);

@@ -17352,10 +17352,12 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 8,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "mapToken": "altarian",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-altarian-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-altarian-magnus-v2-2e-sf",
@@ -26390,10 +26392,12 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 4,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "mapToken": "darkner",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-darkner-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-darmoti-v2-2e-sf",
@@ -38205,10 +38209,12 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 5,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "mapToken": "haven",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-haven-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-kutai-v2-2e-sf",
@@ -42960,10 +42966,12 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 8,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "mapToken": "kutai",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-kutai-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-octurion-v2-2e-sf",
@@ -53978,11 +53986,13 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 24,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "limitedDeploymentPercent": 33,
     "mapToken": "octurion",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-octurion-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-sulust-v2-2e-sf",
@@ -58805,10 +58815,12 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 9,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "mapToken": "sulust",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-sulust-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   },
   {
     "id": "centauri-vasachi-v2-2e-sf",
@@ -63531,11 +63543,13 @@ export const IMPORTED_SHIPS=Object.freeze([
       "mountCount": 8,
       "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
       "manualAcceptancePending": true,
-      "modelDeferred": true
+      "modelDeferred": false
     },
     "variantOf": "centauri-sulust-v2-2e-sf",
     "deployment": "Rare",
     "mapToken": "vasachi",
-    "modelDeferred": true
+    "modelUrl": "/models/ships/centauri-vasachi-textured.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelDeferred": false
   }
 ]);
