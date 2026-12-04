@@ -54,6 +54,16 @@ try{
   const gameId=(await (await created).json()).id;
   const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
   await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+  const facingSelect=fleet.locator('.starting-position-controls fieldset').first().getByLabel('Facing',{exact:true});
+  const originalFacing=await facingSelect.inputValue();
+  const expected=[['1','North East',30],['2','East',90],['3','South East',150],['4','South West',210],['5','West',270],['0','North West',-30]];
+  assert.deepEqual(await facingSelect.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.textContent])),expected.map(([value,label])=>[value,label]));
+  for(const [value,label,angle] of expected){
+   await facingSelect.selectOption({label});
+   assert.equal(await facingSelect.inputValue(),value);
+   await page.waitForFunction(angle=>document.querySelector('.starting-map > g > path')?.getAttribute('transform')==='rotate('+angle+')',angle);
+  }
+  await facingSelect.selectOption(originalFacing);
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),'normal-space');
   await checkImage('.starting-map image','normal-space');
   await fleet.getByLabel('Map Environment').selectOption(environment);
