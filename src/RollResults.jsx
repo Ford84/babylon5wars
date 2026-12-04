@@ -1,5 +1,5 @@
 import React from 'react';
-import {attackCalculation,damageCalculation,damageRuleNotes,interceptionDetails} from '../shared/roll-presentation.mjs';
+import {attackCalculation,damageCalculation,damageRuleNotes,interceptionDetails,elintExplanation} from '../shared/roll-presentation.mjs';
 export function InterceptionDetails({intercept,units=[]}){
  const rows=interceptionDetails(intercept);if(!rows.length)return null;
  const name=id=>{const u=[...units].sort((a,b)=>b.id.length-a.id.length).find(x=>id.startsWith(x.id+':'));return u?u.label+' · '+id.slice(u.id.length+1).replaceAll('_',' '):id.replaceAll('_',' ');};
@@ -7,7 +7,7 @@ export function InterceptionDetails({intercept,units=[]}){
 }
 export function AttackRollResult({attack:a,units=[]}){
  const steps=attackCalculation(a);
- return <div className="server-dice"><p><strong>{a.automaticHit?'Automatic Sustained Hit':`d20 ${a.roll} · Needs ${a.targetNumber} Or Less · ${a.hit?'Hit':'Miss'}`}</strong></p>{steps.length>0&&<p className="roll-calculation" aria-label="To-Hit Calculation">{steps.join(' · ')}</p>}<InterceptionDetails intercept={a.intercept} units={units}/></div>;
+ return <div className="server-dice"><p><strong>{a.automaticHit?'Automatic Sustained Hit':`d20 ${a.roll} · Needs ${a.targetNumber} Or Less · ${a.hit?'Hit':'Miss'}`}</strong></p>{steps.length>0&&<p className="roll-calculation" aria-label="To-Hit Calculation">{steps.join(' · ')}</p>}{a.breakdown?.elintSources&&<details><summary>Effective EW And ELINT Sources</summary>{elintExplanation(a.breakdown.elintSources,id=>units.find(x=>x.id===id)?.label??id).map(line=><p key={line}>{line}</p>)}</details>}<InterceptionDetails intercept={a.intercept} units={units}/></div>;
 }
 export function DamageRollResult({result}){
  const d=damageCalculation(result);if(!d)return null;
