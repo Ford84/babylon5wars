@@ -33,7 +33,7 @@ export function StartingPositions({mapPreset, positions, onChange, disabled,labe
       <div className="starting-position-controls">{positions.map((p,i)=><fieldset key={i} disabled={disabled}>
         <legend><button type="button" className={editing===i?'':'secondary'} onClick={()=>setEditing(i)} aria-pressed={editing===i}>Edit {labels[i]||('Ship '+(i+1))}</button></legend>
         <p>Starting Hex: ({p.q}, {p.r})</p>
-        <label>Facing<select value={p.facing} onChange={e=>setFacing(i,Number(e.target.value))}>{FACING_OPTIONS.map(({value,label})=><option key={value} value={value}>{label}</option>)}</select></label>
+        <label>Facing<select aria-label="Facing" value={p.facing} onChange={e=>setFacing(i,Number(e.target.value))}>{FACING_OPTIONS.map(({value,label})=><option key={value} value={value}>{label}</option>)}</select></label>
       </fieldset>)}</div>
       <div className="starting-map-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="starting-map" data-board-shape={shape||"axial"} role="img" aria-label={`Starting position map, ${columns} columns by ${rows} rows`}>
         <rect width={width} height={height} rx="8" fill={theme.fallback}/><image href={theme.background} width={width} height={height} preserveAspectRatio="xMidYMid slice" pointerEvents="none"/>
