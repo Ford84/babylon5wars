@@ -19,7 +19,6 @@ export function assetManifest(){
  }
  for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);
  for(const m of PREPARED_SHIP_MODELS){add(m.scsImage,'svg');add(m.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}
- add('/models/vorchan.glb','glb',false);
  return [...entries.values()];
 }
 export function validateAssetBytes(bytes,format){
