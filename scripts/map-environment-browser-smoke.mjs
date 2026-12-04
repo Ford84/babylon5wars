@@ -15,6 +15,21 @@ async function checkImage(selector,environment){
  const dimensions=await page.evaluate(async path=>{const img=new Image();img.src=path;await img.decode();return [img.naturalWidth,img.naturalHeight];},path);
  assert.deepEqual(dimensions,[1254,1254]);
 }
+async function checkBackground(selector,environment){
+ const path='/images/maps/'+environment+'.webp';
+ await visible(page.locator(selector));
+ await page.waitForFunction(({selector,path})=>{
+  const el=document.querySelector(selector);
+  if(!el)return false;
+  const actual=getComputedStyle(el).backgroundImage;
+  const match=/^url\(["']?([^"')]+)["']?\)$/.exec(actual);
+  return !!match&&new URL(match[1],document.baseURI).href===new URL(path,document.baseURI).href;
+ },{selector,path});
+ const dimensions=await page.evaluate(async path=>{const img=new Image();img.src=path;await img.decode();return [img.naturalWidth,img.naturalHeight];},path);
+ assert.deepEqual(dimensions,[1254,1254]);
+ const viewport=await page.locator(selector).boundingBox();
+ assert.ok(viewport&&viewport.width/viewport.height>1.65,'Active battlefield must remain landscape');
+}
 try{
  await page.goto(base,{waitUntil:'domcontentloaded'});
  await page.getByLabel('Player Name').fill('MapSmoke'+Date.now());
@@ -47,15 +62,15 @@ try{
   await page.getByLabel('Battlefield View').selectOption('2d');
   await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
   await visible(page.getByRole('heading',{name:'Tactical Battlefield'}));
-  await checkImage('svg.map image',environment);
+  await checkBackground('.mapviewport',environment);
   const active=await api('/games/'+gameId);assert.equal(active.data.game.map_environment,environment);assert.equal(active.data.mapEnvironment,environment);
   await page.locator('.battle .sectionhead select').selectOption('3d');
   await visible(page.locator('.map3d-viewport canvas'));
-  assert.match(await page.locator('.map3d-viewport').evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp(environment+'\\.webp'));
+  await checkBackground('.map3d-viewport',environment);
   await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
   await page.locator('.battle .sectionhead select').selectOption('2d');
-  await checkImage('svg.map image',environment);
-  await page.locator('svg.map').screenshot({path:'browser-screens/map-'+environment+'-2d.png'});
+  await checkBackground('.mapviewport',environment);
+  await page.locator('.mapviewport').screenshot({path:'browser-screens/map-'+environment+'-2d.png'});
   await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
   await visible(page.getByRole('heading',{name:'Battle Lobby'}));
   console.log('PASS '+environment+' deployment, saved setup reopen, active battle state, 2D and 3D backgrounds');

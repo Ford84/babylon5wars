@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapCameraTarget,hexWorld} from '../shared/map-camera.mjs';
+import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale} from '../shared/map-camera.mjs';
 const ships=[{id:'a',q:3,r:10},{id:'b',q:18,r:28}];
 const view={zoom:4,focusId:'a',panX:0,panZ:0};
 test('camera focus follows the chosen ship as it moves and supports pan offsets',()=>{
@@ -35,4 +35,19 @@ test('a ship stays at the hex centre while its pods spread around it; markers st
  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=21);
  assert.deepEqual({x:c.x,z:c.z},c.anchor);
  assert.equal(c.shared,false);
+});
+
+test('landscape framing contains every original map preset without stretching coordinates',()=>{
+ for(const [columns,rows] of [[20,32],[40,64],[80,128]]){
+  const bounds=landscapeMapBounds(columns,rows),far=hexWorld(columns-1,rows-1),centre=hexWorld((columns-1)/2,(rows-1)/2);
+  assert.ok(Math.abs(bounds.width/bounds.height-16/9)<1e-10);
+  assert.ok(bounds.width/2>=far.x-centre.x+12);
+  assert.ok(bounds.height/2>=far.z-centre.z+12);
+  for(const aspect of [1,16/9,2]){
+   const scale=landscapeCameraScale(columns,rows,aspect);
+   assert.ok(scale*aspect/2>=far.x-centre.x+12);
+   assert.ok(scale/2>=(far.z-centre.z+12)*2/Math.sqrt(5));
+   assert.equal(landscapeCameraScale(columns,rows,aspect,4),scale/4);
+  }
+ }
 });

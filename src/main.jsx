@@ -6,6 +6,8 @@ import InitiativeDialog from './InitiativeDialog.jsx';
 import HyperspaceCurrent from './HyperspaceCurrent.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import {createPortal} from 'react-dom';
+import {useScsWindow} from './useScsWindow.jsx';
 import Map3D from './Map3D.jsx';
 import Map2D from './Map2D.jsx';
 import {mapEnvironment} from '../shared/map-environment.mjs';
@@ -21,6 +23,7 @@ function App(){
  const [name,setName]=useState(''),[password,setPassword]=useState(''),[title,setTitle]=useState('New Battle'),[joinCode,setJoin]=useState(''),[invite,setInvite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
+ const scsWindow=useScsWindow(token+':'+gameId+':'+previewOnly),[lastBattleSync,setLastBattleSync]=useState(0);
  const {volley,latest,replay}=useWeaponPlayback(events,gameId,detail?.game.id===gameId,detail?.resolution?.stage==='attack_result'&&revealedAttack!==detail.game.turn+':'+detail.resolution.attack.id);
  const requestScope=useRef(''),loadNumber=useRef(0);requestScope.current=token+':'+gameId+':'+previewOnly;
  const api=useCallback(async(path,method='GET',body)=>{
@@ -34,7 +37,7 @@ function App(){
    const [me,list,d,log]=await Promise.all([api('/me'),api('/games'),gameId?api('/games/'+gameId):null,gameId&&!previewOnly?api('/games/'+gameId+'/events'):[]]);
    if(requestScope.current!==scope||request!==loadNumber.current)return;
    setUser(me);setGames(list);setDetail(d);setEvents(log);
-   if(d){setMap(d.game.map_preset||'standard');setModel(d.game.model_id||'attack-cruiser-rc2');}
+   if(d){setLastBattleSync(Date.now());setMap(d.game.map_preset||'standard');setModel(d.game.model_id||'attack-cruiser-rc2');}
   }catch(e){if(requestScope.current!==scope||request!==loadNumber.current)return;if(e.status===401){setToken('');sessionStorage.removeItem('b5w_token');}setError(e.message);}
  },[api,gameId,token,previewOnly]);
  useEffect(()=>{load();if(!token)return;const timer=setInterval(load,3000);return()=>clearInterval(timer);},[load,token]);
@@ -44,24 +47,28 @@ function App(){
  const login=register=>action(async()=>{if(register)await api('/register','POST',{name,password});const result=await api('/login','POST',{name,password});sessionStorage.setItem('b5w_token',result.token);setToken(result.token);setPassword('');});
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
  const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
- const openGame=(id,preview=false)=>{setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const detachedShips=scsWindow.detached.flatMap(entry=>{const ship=ships.find(s=>s.id===entry.shipId);return ship?[{...entry,ship}]:[];});
+ const scsProps=s=>({ship:s,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[]});
+ const closeScs=()=>{setSCS(false);scsWindow.clearError();};
+ const openGame=(id,preview=false)=>{scsWindow.closeAll();setLastBattleSync(0);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>
-   <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><span>{mapEnvironment(detail.game.map_environment).label}{detail.game.map_environment==='hyperspace'?' · Current Effects':''}</span><label>View<select value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
+   <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><span>{mapEnvironment(detail.game.map_environment).label}{detail.game.map_environment==='hyperspace'?' · Current Effects':''}</span><label>View<select aria-label="View" value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
     {detail.game.map_environment==='hyperspace'&&detail.hyperspaceCurrent&&<HyperspaceCurrent key={gameId+':'+detail.hyperspaceCurrent.turn} current={detail.hyperspaceCurrent}/>}
     {mapMode==='3d'?<Map3D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} modelId={modelId} volley={volley}/>:<Map2D ships={mapUnits} selected={selectedUnit?.id||current?.id} setSelected={setSelected} preset={mapPreset} environment={detail.game.map_environment} volley={volley}/>}
-    <ShipSummaries {...{ships,shuttles,fighterFlights,detail,user,setSelected,setSCS}}/>
+    <ShipSummaries {...{ships,shuttles,fighterFlights,detail,user,setSelected,setSCS}}/>{detachedShips.length>0&&<section className="panel scs-window-list" aria-label="Open SCS Windows"><div className="sectionhead"><h3>Open SCS Windows ({detachedShips.length})</h3><button className="secondary" onClick={scsWindow.closeAll}>Close All SCS Windows</button></div>{detachedShips.map(({ship})=><div key={ship.id} className="scs-window-list-row"><button className="secondary" onClick={()=>scsWindow.focus(ship.id)}>Focus {ship.label}</button><button className="secondary" aria-label={'Close SCS For '+ship.label} onClick={()=>scsWindow.close(ship.id)}>Close</button></div>)}</section>}
    </section><aside>
     <BattleActions key={gameId+':'+detail.game.turn+':'+detail.game.phase_id} detail={detail} userId={user?.id} send={send} busy={busy} onInitiative={()=>setInitiativeOpen(true)} onAttackRevealed={setRevealedAttack}/>
     {!detail.resolution&&<ShotResults event={latest} replay={replay}/>}
     <BattleJournal key={gameId} loadOlder={before=>api('/games/'+gameId+'/events?before='+encodeURIComponent(before))} events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
-   {scs&&current&&<ShipSystems ship={current} shuttles={shuttles.filter(x=>x.carrierId===current.id)} fighterFlights={(detail.fighterFlights||[]).filter(x=>x.carrierId===current.id)} turn={detail.game.turn} tractorLinks={detail.tractorLinks??[]} onClose={()=>setSCS(false)}/>}
+   {scs&&current&&<ShipSystems {...scsProps(current)} onClose={closeScs} windowError={scsWindow.windowError} onOpenWindow={()=>{if(scsWindow.open(current.id,current.label))closeScs();}}/>}
+   {detachedShips.map(({ship,root})=>createPortal(<ShipSystems {...scsProps(ship)} windowed onClose={()=>scsWindow.close(ship.id)} liveStatus={'Live · Turn '+detail.game.turn+' · '+(detail.phase?.label??detail.game.phase_id)+(lastBattleSync?' · Last Synced '+new Date(lastBattleSync).toLocaleTimeString():'')+' · Keep Battle Window Open'}/>,root,ship.id))}
   </>}
  </main>;
 }
