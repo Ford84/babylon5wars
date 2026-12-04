@@ -1,13 +1,15 @@
 import {rollDice} from './dice.mjs';
 const explicitRolls=new Set(['initiative','combat-roll','critical-roll']);
 class AwaitDice extends Error{constructor(request){super('Dice required');this.request=request;}}
+// Presentation is public, display-only metadata; older saved checkpoints remain replayable.
+const diceIdentity=({presentation,...context}={})=>context;
 const event=(s,type,details)=>({turn:s.turn,phase:s.phase,type,...details});
 export function diceRequestView(s){
  const r=s.diceRequest;if(!r)return null;
  // Derive display-only table identity without altering the saved dice context.
  const earlier=(s.diceTransaction?.rolls??[]).slice(0,r.values?-1:undefined);
  const ruleTable=r.label==='Hyperspace Current'?(earlier.some(x=>x.context?.label==='Hyperspace Current')?'hyperspace-direction':'hyperspace-current'):null;
- return {...(ruleTable?{ruleTable}:{}),id:r.id,actorId:r.actorId,label:r.label,sides:r.sides,count:r.count,unitId:r.unitId,targetId:r.targetId,formula:r.formula,values:r.values??null};
+ return {...(ruleTable?{ruleTable}:{}),...(r.presentation?{presentation:r.presentation}:{}),id:r.id,actorId:r.actorId,label:r.label,sides:r.sides,count:r.count,unitId:r.unitId,targetId:r.targetId,formula:r.formula,values:r.values??null};
 }
 // Commands run against an isolated snapshot. A missing die pauses the command;
 // replay consumes saved results, never fresh randomness or partial mutations.
@@ -38,11 +40,11 @@ export function executeWithDice(state,playerId,command,random,execute){
    // Context identity prevents an altered replay from consuming unrelated dice.
    const saved=tx.rolls[cursor++];
    if(saved){
-    if(saved.sides!==sides||saved.count!==count||JSON.stringify(saved.context)!==JSON.stringify(context))throw new RangeError('Dice replay mismatch');
+    if(saved.sides!==sides||saved.count!==count||JSON.stringify(diceIdentity(saved.context))!==JSON.stringify(diceIdentity(context)))throw new RangeError('Dice replay mismatch');
     return [...saved.values];
    }
    const actorId=context.actorId??tx.playerId;
-   const request={id:String(serial+1),actorId,label:context.label??tx.command.type.replaceAll('-',' ')+' roll',sides,count,unitId:context.unitId??tx.command.unitId??tx.command.shipId,targetId:context.targetId,formula:context.formula??count+'D'+sides};
+   const request={...(context.presentation?{presentation:context.presentation}:{}),id:String(serial+1),actorId,label:context.label??tx.command.type.replaceAll('-',' ')+' roll',sides,count,unitId:context.unitId??tx.command.unitId??tx.command.shipId,targetId:context.targetId,formula:context.formula??count+'D'+sides};
    if(actorId===tx.base.passivePlayerId||explicitRolls.has(tx.command.type)&&!context.label){
     serial++;const values=rollDice(random,sides,count);tx.rolls.push({sides,count,context,values});
     journal.push(event(tx.base,'dice_rolled',{...request,values}));return values;
