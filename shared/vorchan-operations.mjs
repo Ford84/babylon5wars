@@ -1,3 +1,4 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
 import {upgradeEliteShuttles,isEliteArmedShuttle} from './elite-shuttle.mjs';
 import {damagedHangarRate,interruptHangarOperations} from './hangar-duration.mjs';
 import {boardingPurchase,createBreachingPods,isBreachingPod,podReloadOptions,podReloadDuration,validatePodReload,applyPodReload} from './breaching-pod-rules.mjs';
@@ -184,7 +185,7 @@ export function shuttleMovementOptions(x){
 
 export function newFighterMovement(x,turn){newShuttleMovement(x,turn);x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action){
- const n=structuredClone(x),m=n.movement,d=fighterFlightData(n.flightType),heading=movementHeading(n);
+ const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');
  let cost=0;
  switch(action.type){
@@ -200,8 +201,8 @@ export function moveFighter(x,action){
  if(m.spent+cost>d.freeThrust)fail('Insufficient fighter thrust');m.spent+=cost;n.thrustUsed=m.spent;if(action.type!=='jink')m.started=true;return n;
 }
 export function fighterMovementOptions(x){
- const d=fighterFlightData(x.flightType),actions=[{type:'advance'},{type:'roll'},...Array.from({length:d.jinkingLimit},(_,i)=>({type:'jink',levels:i+1})),...[-3,-2,-1,1,2,3].flatMap(steps=>[{type:'turn',steps},{type:'pivot',steps}]),...[-1,1].map(direction=>({type:'slide',direction})),...Array.from({length:d.freeThrust*2+1},(_,i)=>i-d.freeThrust).filter(Boolean).map(change=>({type:'speed',change}))];
+ const d=fighterOperationalStats(x),actions=[{type:'advance'},{type:'roll'},...Array.from({length:d.jinkingLimit},(_,i)=>({type:'jink',levels:i+1})),...[-3,-2,-1,1,2,3].flatMap(steps=>[{type:'turn',steps},{type:'pivot',steps}]),...[-1,1].map(direction=>({type:'slide',direction})),...Array.from({length:d.freeThrust*2+1},(_,i)=>i-d.freeThrust).filter(Boolean).map(change=>({type:'speed',change}))];
  return actions.flatMap(action=>{try{const next=moveFighter(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
 
-export function fighterCombatPivot(x,steps){if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3||!x.movement||x.movement.remaining!==0||x.combatPivoted)fail('Invalid combat pivot');const cost=2*Math.abs(steps);if(x.movement.spent+cost>fighterFlightData(x.flightType).freeThrust)fail('Insufficient fighter thrust');const n=structuredClone(x);n.facing=(n.facing+steps+6)%6;n.movement.spent+=cost;n.thrustUsed=n.movement.spent;n.combatPivoted=true;return n;}
+export function fighterCombatPivot(x,steps){if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3||!x.movement||x.movement.remaining!==0||x.combatPivoted)fail('Invalid combat pivot');const cost=2*Math.abs(steps);if(x.movement.spent+cost>fighterOperationalStats(x).freeThrust)fail('Insufficient fighter thrust');const n=structuredClone(x);n.facing=(n.facing+steps+6)%6;n.movement.spent+=cost;n.thrustUsed=n.movement.spent;n.combatPivoted=true;return n;}

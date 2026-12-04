@@ -1,0 +1,26 @@
+// Kitchen Sink 7.5: optional flight criticals; damage and pilot status persist.
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {scopedDice} from './dice.mjs';
+export const survivingFighter=(x,d)=>!x.destroyed&&!x.droppedOut&&x.damage<d.structureBoxes;
+export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
+ const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
+ return {...d,freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false}:{})}};
+}
+export function resolveFighterCritical(f,turn,die){
+ const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);
+ if(n.lastCriticalTurn===turn||!damaged.length||!n.fighters.some(x=>survivingFighter(x,d)))return {flight:n,result:null};
+ const c=n.flightCriticals??={},roll=die(20),total=roll+damaged.length-1;
+ n.lastCriticalTurn=turn;let effect='none',slot=null;
+ if(total>=22||total>=20){
+  const eligible=damaged.filter(x=>survivingFighter(x,d));
+  if(eligible.length){const x=eligible[eligible.length===1?0:die(eligible.length)-1];slot=x.slot;if(total>=22){x.pilot='killed';x.droppedOut=true;effect='pilot-killed';}else{x.pilot='injured';effect='pilot-injured';}}
+ }else if(total===19){c.rechargeLoss=(c.rechargeLoss??0)+1;effect='recharge';}
+ else if(total>=17){c.thrustLoss=(c.thrustLoss??0)+2;effect='thrust';}
+ else if(total>=15){c.offensiveLoss=(c.offensiveLoss??0)+1;effect='offensive';}
+ else if(total>=12&&d.specialRules?.stealth&&!c.specialLost){c.specialLost=true;effect='special';}
+ return {flight:n,result:{flightId:f.id,roll,total,effect,slot}};
+}
+export function finishFighterCriticals(s,die,record){
+ if(!s.scenario?.fighterCriticals)return;
+ for(const f of s.fighterFlights??[]){if(f.status!=='deployed')continue;const r=resolveFighterCritical(f,s.turn,scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter Flight Critical'}));Object.assign(f,r.flight);if(r.result)record(s,'fighter_critical',r.result);}
+}

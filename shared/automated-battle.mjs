@@ -1,3 +1,4 @@
+import {finishFighterCriticals} from './fighter-support.mjs';
 import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
 import {refreshMarineSatellites} from './marine-mission-effects.mjs';
@@ -155,7 +156,7 @@ function endTurn(s,die){
   if(!resolveFighterShipDamage(s,{},die))return;
  }
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
- if(s.operations)resolveMarineCaptures(s,die);
+ if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
  for(const ship of s.ships){const resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));ship.private_state.trial=resolved.trial;record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
