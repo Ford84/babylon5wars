@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {VARLA_PRIDO,CHURIO_MOGRATH} from '../shared/churio-ships.mjs';
+import {PRIMUS} from '../shared/primus.mjs';
+import {hullSystems,hullThrusters} from '../shared/hull-registry.mjs';
 
 const read=name=>readFileSync(new URL('../public/images/'+name+'.svg',import.meta.url),'utf8');
 const overlay=svg=>svg.slice(svg.lastIndexOf('<g id="churio-refit">'));
@@ -71,10 +73,36 @@ for(const [slug,hull,engineX,sensorX,thrusters] of [
    hasLabel(svg,301.5,'Accel/Decel: '+movement.accelerationCost+' Thrust');
    hasLabel(svg,301.5,'Pivot Cost: '+movement.pivotCost.join('+')+' Thrust');
    hasLabel(svg,301.5,'Roll Cost: '+movement.rollCost.join('+')+' Thrust');
-   assert.match(svg,/source conflict/);
+   assert.match(svg,/Forward thrusters: armour 6; elite rating 4\./);
+   assert.doesNotMatch(svg,/source conflict/);
   }else{
    const w=hull.weapons.find(w=>w.id==='guardian-array');
    for(const id of ['guardian','guardian_7','guardian_8'])assert.ok(svg.includes('Intercept Rating: '+defensiveInterceptRating(hull,id,w.intercept)+' (ADT)'));
   }
  });
 }
+
+test('confirmed Primus forward thruster armour and thrust propagate to Varla Prido, including live artwork',()=>{
+ const ids=['forward_port_thrust','forward_starboard_thrust'];
+ const positions=[[252.7481,254.499],[362.9981,364.749]];
+ for(const [hull,slug,rating] of [[PRIMUS,'primus',3],[VARLA_PRIDO,'varla-prido',4]]){
+  const svg=read(slug+'-live');
+  for(const [i,id] of ids.entries()){
+   const system=hullSystems(hull.id).find(s=>s.id===id);
+   assert.equal(system.armour,6);
+   assert.equal(system.iconValue,3);
+   assert.equal(hullThrusters(hull.id)[id],rating);
+   hasLabel(svg,positions[i][0],6);
+   hasLabel(svg,positions[i][1],rating);
+   assert.deepEqual(system.damageBoxes,PRIMUS.scs.systems.find(s=>s.id===id).damageBoxes);
+  }
+ }
+ // Keep the original font-independent schematic intact: these are the
+ // source glyphs for armour 6 and thrust 3 at their original positions.
+ const fallback=read('primus-v3-schematic');
+ for(const [armourX,thrustX] of positions){
+  assert.ok(fallback.includes('href="#scs-letter-59" transform="matrix(0.01125 0 0 -0.01125 '+armourX+' -572.6681)"'));
+  assert.ok(fallback.includes('href="#scs-letter-60" transform="matrix(0.006 0 0 -0.006 '+thrustX+' -589.5001)"'));
+ }
+ assert.equal(read('varla-prido-live'),read('varla-prido-v2-schematic'));
+});
