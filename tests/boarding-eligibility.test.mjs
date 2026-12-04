@@ -11,7 +11,9 @@ test('Centauri registered hulls retain their source-designated class limits in f
   'centauri-mogratti-v2-2e-sf':1,'centauri-maximus-v2-2e-sf':1,
   'centauri-centurion-v2-2e-sf':2,'centauri-covran-v2-2e-sf':2,
   'centauri-primus-v3-2e-sf':2,'centauri-secundus-v2-2e-sf':4,
-  'centauri-primus-varla-prido':2,'centauri-mograth-churio':1
+  'centauri-primus-varla-prido':2,'centauri-mograth-churio':1,
+  'centauri-kendari-v3-2e-wcr':2,'centauri-kendari-v3-2e-wcr-1966':2,
+  'centauri-ventrus-v1-2e-v6':2,'centauri-ventrus-v1-2e-v6-2007':2
  };
  const batch={
   'centauri-altarian-v2-2e-sf':1,'centauri-altarian-magnus-v2-2e-sf':1,

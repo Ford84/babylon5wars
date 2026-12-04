@@ -30,7 +30,7 @@ export function hullAssets(id){
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
  return {scsImage:hull.scsImage||(hull.name==='Vorchar Warscout'?'/images/vorchar-v2-schematic.svg':'/images/vorchan-v3-schematic.svg'),modelUrl:hull.modelUrl||null,mapToken:hull.mapToken||null};
 }
-export const SCS_FONT_ROLES=Object.freeze({title:'Badloc ICG',armour:'Engravers Gothic BT',component:'Engravers Gothic BT',section:'Omni Black',weaponNumber:'Omni Black',body:'City Medium',italic:'City Medium Italic',movement:'OCR-A BT'});
+export const SCS_FONT_ROLES=Object.freeze({title:'Badloc ICG',armour:'Engravers Gothic BT',component:'Engravers Gothic BT',section:'Omni Black',weaponNumber:'Omni Black',body:'City',italic:'City Medium Italic',movement:'OCR-A BT'});
 export const DEFAULT_HULL_MODEL=VORCHAN_MODELS[0];
 export const TEXTURED_VORCHAN=Object.freeze({url:"/models/vorchan/centauri-vorchan-textured.glb.gz",format:"glb-gzip",mapSize:14,previewSize:28,mapRotation:[0,0,0],previewRotation:[0,0,0]});
 

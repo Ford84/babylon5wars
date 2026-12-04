@@ -44,11 +44,12 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   // named parent hull family. Round up as for existing limited deployment,
   // so a single rare ship can be selected for a standalone test battle.
   validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??parent);
-  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[x.id,x])).values()){
+  const group=h=>h.limitedDeploymentFamily??h.id;
+  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[group(x),x])).values()){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');
    if(service==='interstellar-alliance'&&h.limitedDeploymentException==='Interstellar Alliance service')continue;
-   const count=hulls.filter(x=>x?.id===h.id).length,maximum=Math.ceil(fleet.length*limit/100);
+   const count=hulls.filter(x=>x&&x.limitedDeploymentPercent!=null&&group(x)===group(h)).length,maximum=Math.ceil(fleet.length*limit/100);
    if(count>maximum)throw new RangeError(h.name+' Limited Deployment ('+limit+'%): '+count+' selected, maximum '+maximum+' in this fleet');
   }
  }
