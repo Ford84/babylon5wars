@@ -1,3 +1,4 @@
+import {CARRIER_ESCAPE_TABLE} from '../shared/roll-presentation.mjs';
 import RuleTable from './RuleTable.jsx';
 import {FLIGHT_MARGIN_TABLE} from '../shared/rule-tables.mjs';
 import {InterceptionDetails} from './RollResults.jsx';
@@ -11,7 +12,7 @@ import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
 import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
 import {fighterDefensiveReserve} from '../shared/fighter-defensive-fire.mjs';
 import React,{useState} from 'react';
-export function CarrierEscape({options:o,userId,send,busy}){const [selected,setSelected]=useState([]);return <section className="panel battle-actions"><h2>Carrier Escape</h2><p>D20: {o.roll} · {o.count} Of {o.craft.length} Craft May Escape</p>{o.actorId!==userId?<p>Waiting For The Carrier Owner To Select Survivors.</p>:<><p>Select exactly {o.count} surviving craft.</p>{o.craft.map(x=><label className="check-row" key={x.id}><input type="checkbox" checked={selected.includes(x.id)} disabled={busy||(!selected.includes(x.id)&&selected.length>=o.count)} onChange={e=>setSelected(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>{x.label||x.id}</label>)}<button disabled={busy||selected.length!==o.count} onClick={()=>send({type:'carrier-escape',selected})}>Confirm Survivors ({selected.length}/{o.count})</button></>}</section>;}
+export function CarrierEscape({options:o,userId,send,busy}){const [selected,setSelected]=useState([]);return <section className="panel battle-actions"><h2>Carrier Escape</h2><p>D20: {o.roll} · {o.count} Of {o.craft.length} Craft May Escape</p><RuleTable title="Carrier Escape Results" rows={CARRIER_ESCAPE_TABLE} unmodified selected={o.roll}/>{o.actorId!==userId?<p>Waiting For The Carrier Owner To Select Survivors.</p>:<><p>Select exactly {o.count} surviving craft.</p>{o.craft.map(x=><label className="check-row" key={x.id}><input type="checkbox" checked={selected.includes(x.id)} disabled={busy||(!selected.includes(x.id)&&selected.length>=o.count)} onChange={e=>setSelected(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>{x.label||x.id}</label>)}<button disabled={busy||selected.length!==o.count} onClick={()=>send({type:'carrier-escape',selected})}>Confirm Survivors ({selected.length}/{o.count})</button></>}</section>;}
 
 export function FighterOrders({detail,userId,send,busy}){
  const [targets,setTargets]=useState({}),[weapons,setWeapons]=useState({}),[flyerTargets,setFlyerTargets]=useState({});
