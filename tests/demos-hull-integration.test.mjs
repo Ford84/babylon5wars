@@ -32,10 +32,22 @@ test('every Demos printed weapon and jump-engine hit maps to the correct SCS dam
  const c=effectiveCondition({libraryId:id,condition:newCondition(id)},1);
  assert.equal(c.freeThrust,10);assert.equal(c.sensorStrength,9);
 });
-test('Demos live schematic preserves every exact box and safe editable text',()=>{
+test('Demos source-vector artwork preserves every damage box and safe editable text',()=>{
  const live=readFileSync(new URL('../public/images/demos-live.svg',import.meta.url),'utf8'),fallback=readFileSync(new URL('../public/images/demos-v3-schematic.svg',import.meta.url),'utf8');
- for(const svg of [live,fallback]){assert.match(svg,/viewBox="0 0 612 792"/);for(const s of DEMOS.scs.systems)for(const b of s.damageBoxes){const [x,y,x2,y2]=b.rect;assert.ok(svg.includes(`<rect x="${x}" y="${y}" width="${x2-x}" height="${y2-y}"`),b.id);}}
- assert.match(live,/<text /);assert.doesNotMatch(live,/<title>|<script|\son\w+=|\sstyle=/);
+ for(const svg of [live,fallback]){
+  assert.match(svg,/viewBox="0 0 612 792"/);
+  const rectangles=[];
+  for(const match of svg.matchAll(/<path\b[^>]*>/g)){
+   const tag=match[0];if(!tag.includes('transform="matrix(1,0,0,-1,0,793)"'))continue;
+   const d=tag.match(/\sd="([^"]+)"/)?.[1];if(!d)continue;
+   const n=d.match(/[+-]?(?:\d*\.\d+|\d+)/g)?.map(Number);
+   if(/^M[-.\d]+ [-.\d]+V[-.\d]+H[-.\d]+V[-.\d]+H[-.\d]+Z$/.test(d)){const [x,y,y2,x2]=n;rectangles.push([Math.min(x,x2),793-Math.max(y,y2),Math.max(x,x2),793-Math.min(y,y2)]);}
+   else if(/^M[-.\d]+ [-.\d]+H[-.\d]+V[-.\d]+H[-.\d]+V[-.\d]+Z$/.test(d)){const [x,y,x2,y2]=n;rectangles.push([Math.min(x,x2),793-Math.max(y,y2),Math.max(x,x2),793-Math.min(y,y2)]);}
+  }
+  for(const system of DEMOS.scs.systems)for(const box of system.damageBoxes)assert.ok(rectangles.some(rect=>rect.every((v,i)=>Math.abs(v-box.rect[i])<0.02)),box.id);
+ }
+ assert.match(live,/<text /);assert.match(live,/font-family="Badloc ICG"/);assert.match(live,/font-family="City"/);assert.doesNotMatch(live,/<title>|<script|\son\w+=|\sstyle=/);
+ assert.doesNotMatch(fallback,/<text\b/);assert.match(fallback,/<use\b/);
 });
 const row=(shipId,ownerId,libraryId,q,r,facing)=>({id:shipId,owner_id:ownerId,label:shipId,q,r,facing,private_state:{trial:{...newVorchanTrialState(shipId,ownerId,q,r,facing),libraryId,shipDataRevision:hullProfile(libraryId).dataRevision}}});
 test('actual Demos hull creates a charged launcher and fires both Heavy Array guns through existing readiness',()=>{
