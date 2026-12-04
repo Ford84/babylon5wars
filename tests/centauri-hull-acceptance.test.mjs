@@ -25,7 +25,7 @@ const slugs=['altarian','altarian-magnus','darkner','darmoti','elutarian','haven
 const id=s=>'centauri-'+s+'-v2-2e-sf',directions=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
 const mod=(n,m)=>(n%m+m)%m,trial=s=>s.private_state.trial;
 const row=(sid,owner,h,q,r,facing,speed=0)=>({id:sid,owner_id:owner,label:h.name,q,r,facing,speed,private_state:{trial:{...newVorchanTrialState(sid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision}}});
-const die=n=>n===20?1:Math.min(n,5);
+const die=(n,ctx={})=>n===20?(String(ctx.label).includes('Initiative')&&ctx.actorId==='p2'?20:1):Math.min(n,5);
 const make=(h,passive=false,speed=0)=>createBattle([row('a','p1',h,5,10,1,speed),row('b','p2',LIB,8,10,4)],[{user_id:'p1'},{user_id:'p2',...(passive?{role:'passive'}:{})}],'standard',{operations:true,combatFlow:'automatic',...(passive?{passivePlayerId:'p2'}:{})});
 const rate=w=>variableRate(w)?{rateOfFireTurns:w.firingOptions[0].turns}:{};
 const power=(s,owner)=>{const a=s.ships.find(x=>x.owner_id===owner),t=trial(a),e=effectiveCondition(t,s.turn);return {type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};};
@@ -97,13 +97,18 @@ for(const slug of slugs){
      const shots=m&&!fired?[{shipId:'a',mountId:m.id,gun:1,role:'offensive',targetId:'b',order:1,...rate(h.weapons.find(w=>w.id===m.weaponId))}]:[];
      fired+=shots.length;command={type:'fire',fire:{shots}};break;
     }
-    case 'fire_resolution':command={type:'defence',assignments:[]};break;
+    case 'fire_resolution':{
+     if(s.resolution){const r=s.resolution;command={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};}
+     else if(s.combatStarted){const p=s.pending[0];command={type:'damage-choice',attackId:p.attackId,value:p.choices[0]};}
+     else command={type:'defence',assignments:[]};
+     break;
+    }
     case 'hangar':command={type:'hangar'};break;
     case 'link_unlink':command={type:'tractor-orders'};break;
     case 'critical_resolution':{const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};break;}
     default:assert.fail('Unexpected phase '+s.phase);
    }
-   s=executeBattle(s,'p1',command,die);
+   try{s=executeBattle(s,'p1',command,die);}catch(e){throw new Error(slug+' turn '+s.turn+' phase '+s.phase+' command '+JSON.stringify(command)+': '+e.message,{cause:e});}
    damageSeen ||= Object.values(trial(s.ships[1]).condition.damage.tracks).some(x=>x.marked>0);
    assert.doesNotThrow(()=>battleView(s,'p1'));
   }
@@ -127,14 +132,16 @@ test('Elutarian actual launchers fire independently against the same forward tar
  const result=commitShipBallistics(a,[a,b],1,[{mountId:'torpedo_1',salvos:[{targetId:'b',mode:'normal',count:1}]},{mountId:'torpedo_2',salvos:[{targetId:'b',mode:'saturation',count:2}]}],{hull:h});
  assert.equal(result.salvos.length,2);assert.equal(result.trial.ballisticLaunchers.torpedo_1.stored,5);assert.equal(result.trial.ballisticLaunchers.torpedo_2.stored,4);
 });
-test('Darmoti real tractor system reserves power, attaches and releases a willing same-hex ship',()=>{
- const h=hullProfile(id('darmoti')),s=make(h),[a,b]=s.ships,t=trial(a);
- b.q=a.q;b.r=a.r;b.facing=a.facing;
- t.powerAllocation={turn:1,deactivated:[],reactorShutdown:false};t.advancedSystems.tractorReservations={tractor:8};
+test('Darmoti real tractor system reserves power, captures and releases a same-hex shuttle',()=>{
+ const h=hullProfile(id('darmoti'));let s=make(h);
+ s=executeBattle(s,'p1',{type:'power',tractorReserve:{tractor:8}},die);
+ const [a,b]=s.ships,t=trial(a);assert.equal(t.advancedSystems.tractorReservations.tractor,8);
+ const craft=s.shuttles.find(c=>c.owner_id==='p2');assert.ok(craft);
+ Object.assign(craft,{status:'deployed',q:a.q,r:a.r,facing:a.facing,motionFacing:a.facing,speed:a.speed,movement:{turn:1,spent:0}});
  s.phase='link_unlink';s.tractorOrders={};
- const option=tractorOptions(s,'p1').find(o=>o.beamId==='tractor');assert.ok(option);assert.ok(option.choices.some(c=>c.targetId==='b'));
- commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:'b'}]});commitTractorOrders(s,'p2',{consent:['b']});
- resolveTractorOrders(s);assert.equal(s.tractorLinks.length,1);
+ const option=tractorOptions(s,'p1').find(o=>o.beamId==='tractor');assert.ok(option);assert.ok(option.choices.some(c=>c.targetId===craft.id));
+ commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:craft.id}]});commitTractorOrders(s,'p2',{});
+ resolveTractorOrders(s);assert.equal(s.tractorLinks.length,1);assert.equal(s.tractorLinks[0].kind,'capture');
  s.tractorOrders={};commitTractorOrders(s,'p1',{release:['a']});resolveTractorOrders(s);assert.equal(s.tractorLinks.length,0);
 });
 test('Sitara actual primary ion bolt fires against fighter and ship, then rearms on turn three',()=>{
