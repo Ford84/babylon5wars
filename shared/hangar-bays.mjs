@@ -62,7 +62,7 @@ export function bayAcceptsFighter(h,b,f){
 function permitted(h,b,c,k){
  if(c.kind==='fighter')return k==='fighters'&&bayAcceptsFighter(h,b,{id:c.flightType,class:c.fighterClass});
  if(c.kind==='assaultShuttle')return k==='assaultShuttles';
- if(c.kind==='pod')return k==='breachingPods'||k===c.podSlot;
+ if(c.kind==='pod')return k==='breachingPods'||k===(c.podSlot==='assault'?'assaultShuttles':c.podSlot);
  if(c.kind==='shuttle')return k==='shuttles'||k==='fighters';
  return false;
 }

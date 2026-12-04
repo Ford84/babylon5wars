@@ -1,3 +1,4 @@
+import {initialiseCarrierBayAssignments,carrierBayOccupants,carrierBayOptions,validateCarrierBayOrders} from '../shared/carrier-bay-operations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateHangarBays,hangarBayStates,hangarBayCriticals,allocateHangarGroups,describeHangarBays,planHangarTransaction,bayAcceptsFighter,bayFits} from '../shared/hangar-bays.mjs';
@@ -20,3 +21,18 @@ test('losses must be selected in damaged bay; intact neighbour unaffected',()=>{
 test('rates cannot be pooled; mixed launch and recovery charge one per fighter',()=>{const t=trial(balvarin),b=hangarBayStates(balvarin,t),p='hangar_port',craft=Array.from({length:12},(_,i)=>fighter('p'+i,p));assert.throws(()=>planHangarTransaction(balvarin,b,craft,{launch:craft.slice(0,7).map(x=>x.id)}),/rate exceeded/);const plan=planHangarTransaction(balvarin,b,craft,{launch:['p0','p1','p2'],recover:[fighter('r0',p),fighter('r1',p),fighter('r2',p)]});assert.equal(plan[1].used,6);assert.equal(plan[1].remaining.length,12);assert.throws(()=>planHangarTransaction(balvarin,b,craft,{recover:[fighter('r0',p)]}),/intact spaces/);});
 test('ordinary shuttles may occupy fighter spaces but fighters cannot use shuttle spaces',()=>{const [main,side]=hangarBayStates(amar,trial(amar));assert.equal(bayFits(amar,main,[fighter('f','hangar')]),false);assert.ok(bayFits(amar,side,[{id:'s',kind:'shuttle'}]));});
 test('carrier-wide restrictions do not prevent compulsory loss allocation',()=>{const t=trial(amar);t.condition.damage.tracks.hangar_forward_port.marked=6;const b=hangarBayStates(amar,t,{blocked:true}),c=[fighter('x','hangar_forward_port')];assert.deepEqual(planHangarTransaction(amar,b,c,{loss:['x']})[1].lost,['x']);});
+
+test('battle-shaped flights keep assigned bays, and server recovery validates destination',()=>{
+ const ship={id:'carrier'},f={id:'f',carrierId:'carrier',status:'aboard',flightType:'centauri-sentri-v3-2e-sf',label:'Sentri',fighters:Array.from({length:6},(_,i)=>({slot:i+1,damage:0}))};
+ const other={...structuredClone(f),id:'g',status:'deployed',carrierId:'other'};
+ const s={shuttles:[{id:'s',carrierId:'carrier',status:'aboard',label:'Shuttle'}],fighterFlights:[f,other]};
+ initialiseCarrierBayAssignments(s,ship,amar);assert.ok(f.hangarBayId.startsWith('hangar_forward_'));
+ const previous=f.hangarBayId;initialiseCarrierBayAssignments(s,ship,amar);assert.equal(f.hangarBayId,previous);
+ const bays=hangarBayStates(amar,trial(amar)),slots=carrierBayOccupants(s,ship).filter(x=>x.kind==='fighter');
+ const o={recover:[],tractorRecover:[],fighterSupport:{recover:[{id:'g:1',flightId:'g',slot:1}]},fighterSlots:slots,fighterAboard:[{id:'f',count:6}]};
+ Object.assign(o,carrierBayOptions(s,ship,amar,bays,o));
+ const orders={loss:[],launch:[],launchFighters:[],recover:[],tractorRecover:[],recoverFighters:['g:1']};
+ assert.throws(()=>validateCarrierBayOrders(amar,o,{...orders,recoveryBays:{'g:1':'hangar'}}),/compatible available bay/);
+ const empty=bays.find(b=>b.systemId.startsWith('hangar_forward_')&&b.systemId!==previous).systemId;
+ assert.equal(validateCarrierBayOrders(amar,o,{...orders,recoveryBays:{'g:1':empty}}).destinations['g:1'],empty);
+});

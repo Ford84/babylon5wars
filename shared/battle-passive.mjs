@@ -47,7 +47,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
   else if(s.phase==='link_unlink')command={type:'tractor-orders'};
   else if(s.phase==='adjust')command={type:'self-repair',shipId:repairOptionsForOwner(s,id)[0].shipId,allocations:[]};
-  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
+  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.bays?o.bays.flatMap(b=>b.occupants.slice(0,b.lossRequired).map(x=>x.id)):o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
   else if(s.phase==='movement')command=tractorTargetLink(s,ship.id)?{type:'movement-done'}:trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
   else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}

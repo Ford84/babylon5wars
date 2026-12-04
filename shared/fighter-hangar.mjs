@@ -1,3 +1,4 @@
+import {hangarBayCriticals} from './hangar-bays.mjs';
 import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
@@ -10,15 +11,16 @@ import {movementHeading} from './movement-rules.mjs';
 const active=f=>f.fighters.filter(x=>survivingFighter(x,fighterFlightData(f.flightType)));
 const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
 const fail=m=>{throw new RangeError(m);};
-export function fighterHangarOptions(s,ship,hull,available){
+export function fighterHangarOptions(s,ship,hull,available,bays=null){
  const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarSlow??0;
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hull.hangar?.fighters??0)/2);
+ const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow:slow;
  const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
- const pilots=available&&reserve?aboard.filter(f=>fullHangarTurns(f,s.turn)>=pilotTurns).flatMap(f=>active(f).filter(x=>x.pilot==='injured').map(x=>slot(f,x))):[];
- const eligible=available?aboard.filter(f=>active(f).length&&fullHangarTurns(f,s.turn)>=combineTurns):[];
- const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&active(a).length+active(b).length<=6).map(b=>({id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label})));
- const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slow).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
+ const pilots=available&&reserve?aboard.filter(f=>availableFor(f)&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(2,quality,slowFor(f))).flatMap(f=>active(f).filter(x=>x.pilot==='injured').map(x=>slot(f,x))):[];
+ const eligible=available?aboard.filter(f=>availableFor(f)&&active(f).length&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(1,quality,slowFor(f))):[];
+ const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&(!bays||a.hangarBayId===b.hangarBayId)&&active(a).length+active(b).length<=6).map(b=>({id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label})));
+ const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
  return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammo};
 }
 export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],launchFighters=[],loss=[]}){
@@ -35,7 +37,7 @@ export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots
 function freshId(s,ship){let i=1,id;do{id=ship.id+'-flight-serviced-'+s.turn+'-'+i++;}while(s.fighterFlights.some(f=>f.id===id));return id;}
 export function applyFighterHangar(s,ship,o,orders,log){
  const t=ship.private_state.trial;
- for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),r=reloadFighterAmmunition(f,p,t.ammunitionReserve??0,items,s.turn,crewQuality(hullProfile(t.libraryId)),t.condition.effects.hangarSlow??0);Object.assign(f,r.flight);t.ammunitionReserve=r.stock;log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
+ for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),r=reloadFighterAmmunition(f,p,t.ammunitionReserve??0,items,s.turn,crewQuality(hullProfile(t.libraryId)),hangarBayCriticals(hullProfile(t.libraryId),t.condition.effects,f.hangarBayId).slow);Object.assign(f,r.flight);t.ammunitionReserve=r.stock;log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
  if(orders.pilots.length)t.replacementPilots=o.fighterSupport.reserve-orders.pilots.length;
  for(const x of orders.pilots){const f=s.fighterFlights.find(f=>f.id===x.flightId);delete f.fighters.find(y=>y.slot===x.slot).pilot;log(s,'fighter_pilot_replaced',{shipId:ship.id,flightId:f.id,slot:x.slot});}
  for(const x of orders.combine){const [a,b]=x.flightIds.map(id=>s.fighterFlights.find(f=>f.id===id)),fighters=[...active(a),...active(b)].map((x,i)=>({...x,slot:i+1})),ca=a.flightCriticals??{},cb=b.flightCriticals??{};
@@ -44,7 +46,7 @@ export function applyFighterHangar(s,ship,o,orders,log){
  for(const f of [a,b]){f.fighters=f.fighters.filter(x=>!active(f).includes(x));if(!fighterRepairOccupants(f).length)f.status='disbanded';}
  s.fighterFlights.push(merged);log(s,'fighter_flights_recombined',{shipId:ship.id,flightId:merged.id,from:x.flightIds,count:fighters.length});}
  for(const id of new Set(orders.recover.map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),slots=orders.recover.filter(x=>x.flightId===id).map(x=>x.slot),landing=f.fighters.filter(x=>slots.includes(x.slot));
- const landed={...f,id:freshId(s,ship),fighters:landing.map(x=>({...x})),carrierId:ship.id,status:'aboard',q:ship.q,r:ship.r,speed:ship.speed,facing:ship.facing,motionFacing:t.movement?.state?.motionFacing??ship.facing,movement:null,recoveredTurn:s.turn,hangarInterruptedTurns:0};
+ const landed={...f,id:freshId(s,ship),fighters:landing.map(x=>({...x})),carrierId:ship.id,status:'aboard',q:ship.q,r:ship.r,speed:ship.speed,facing:ship.facing,motionFacing:t.movement?.state?.motionFacing??ship.facing,movement:null,recoveredTurn:s.turn,hangarInterruptedTurns:0,...(orders.recover.find(x=>x.flightId===id)?.bayId?{hangarBayId:orders.recover.find(x=>x.flightId===id).bayId}:{})};
  f.fighters=f.fighters.filter(x=>!slots.includes(x.slot));if(!active(f).length)f.status=f.fighters.some(x=>recoverableDropout(f,x))?'dropped-out':'disbanded';s.fighterFlights.push(landed);log(s,'fighters_recovered',{shipId:ship.id,flightId:landed.id,from:id,count:landing.length});}
 }
-export function interruptFighterHangar(s,ship){for(const f of s.fighterFlights??[])if(f.carrierId===ship.id&&f.status==='aboard'&&(f.recoveredTurn??0)<s.turn&&f.hangarInterruptedTurn!==s.turn){f.hangarInterruptedTurns=(f.hangarInterruptedTurns??0)+1;f.hangarInterruptedTurn=s.turn;}}
+export function interruptFighterHangar(s,ship,bayId=null){for(const f of s.fighterFlights??[])if(f.carrierId===ship.id&&f.status==='aboard'&&(!bayId||f.hangarBayId===bayId)&&(f.recoveredTurn??0)<s.turn&&f.hangarInterruptedTurn!==s.turn){f.hangarInterruptedTurns=(f.hangarInterruptedTurns??0)+1;f.hangarInterruptedTurn=s.turn;}}
