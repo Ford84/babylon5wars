@@ -12,7 +12,7 @@ test('worker serves health, phases and verified catalogue without authentication
  assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,22);
  const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,22);assert.ok(phases.body.some(p=>p.id==='marine_attack'));assert.equal(phases.body[2].id,'ballistic_launch');assert.equal(phases.body.at(-1).id,'link_unlink');
  const catalogue=await request('/api/ships/catalog');assert.equal(catalogue.status,200);
- assert.equal(catalogue.body.length,13+Number(catalogue.body.some(x=>x.id==='centauri-maximus-v2-2e-sf'))+10*Number(catalogue.body.some(x=>x.id==='centauri-altarian-v2-2e-sf')));assert.equal(catalogue.body[0].automaticCombatReady,true);assert.equal(catalogue.body.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,14);
+ assert.equal(catalogue.body.length,13+Number(catalogue.body.some(x=>x.id==='centauri-maximus-v2-2e-sf'))+10*Number(catalogue.body.some(x=>x.id==='centauri-altarian-v2-2e-sf')));assert.equal(catalogue.body[0].automaticCombatReady,true);assert.equal(catalogue.body.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,24);
  const flagship=catalogue.body.find(x=>x.id==='centauri-primus-varla-prido');assert.equal(flagship?.fixedFighterComplement?.count,13);assert.equal(flagship?.uniqueVessel,true);assert.equal(catalogue.body.find(x=>x.id==='centauri-mograth-churio')?.weaponMounts.length,8);
  const centurion=catalogue.body.find(x=>x.id==='centauri-centurion-v2-2e-sf');
  assert.equal(centurion?.selectable,true);assert.equal(centurion?.automaticCombatReady,true);

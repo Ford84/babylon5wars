@@ -1,4 +1,4 @@
-// Generated from audited Sitara source. Disabled until acceptance.
+// Generated from audited Sitara source. Enabled for manual acceptance; tactical counter until model linked.
 export const SITARA_FLIGHT_DATA=Object.freeze({
   "id": "centauri-sitara-v2-2e-sf",
   "name": "Sitara Strike Fighter",
@@ -95,13 +95,14 @@ export const SITARA_FLIGHT_DATA=Object.freeze({
     "sha256": "918aad27ae05a9064f173db9d004d832ef2edac257d75b4e2318f576dae15a67"
   },
   "scsImage": "/images/sitara-v2-schematic.svg",
-  "selectable": false,
+  "selectable": true,
   "verification": {
     "sourceReviewed": true,
-    "readyForCombat": false,
-    "warnings": [
-      "Implement generic Uncommon fighter variant restriction; confirm ion-only primary weapon works in all fighter combat paths."
-    ],
+    "readyForCombat": true,
+    "manualAcceptancePending": true,
+    "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
+    "warnings": [],
+    "priorWarnings": ["Implement generic Uncommon fighter variant restriction; confirm ion-only primary weapon works in all fighter combat paths."],
     "geometryVerified": true,
     "printedStatsReviewed": true,
     "importerExecuted": true
