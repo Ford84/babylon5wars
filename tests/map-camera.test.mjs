@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset} from '../shared/map-camera.mjs';
+import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,orbitWorldOffset,orbitCameraScale,orbitCameraPosition} from '../shared/map-camera.mjs';
 const ships=[{id:'a',q:3,r:10},{id:'b',q:18,r:28}];
 const view={zoom:4,focusId:'a',panX:0,panZ:0};
 test('camera focus follows the chosen ship as it moves and supports pan offsets',()=>{
@@ -60,5 +60,29 @@ test('landscape rotation preserves distance and screen pan converts back into wo
   const p=landscapePoint(x,z),world=landscapeWorldOffset(p.x,p.z);
   assert.ok(Math.abs(Math.hypot(p.x,p.z)-Math.hypot(x,z))<1e-9);
   assert.ok(Math.abs(world.x-x)<1e-9&&Math.abs(world.z-z)<1e-9);
+ }
+});
+
+test('camera orbit drag wraps azimuth, clamps elevation and preserves default reset geometry',()=>{
+ const original=DEFAULT_CAMERA_ORBIT,changed=dragCameraOrbit(original,120,-100);
+ assert.equal(changed.yaw,-42);assert.ok(changed.elevation<original.elevation);
+ assert.equal(dragCameraOrbit(original,0,1000).elevation,88);
+ assert.equal(dragCameraOrbit(original,0,-1000).elevation,15);
+ assert.ok(Math.abs(dragCameraOrbit(original,360/.35,0).yaw)<1e-9);
+ const centre={x:0,z:0},scale=300,p=orbitCameraPosition(centre,scale,original),expected=landscapeWorldOffset(0,scale*.65);
+ assert.ok(Math.abs(p.x-expected.x)<1e-9&&Math.abs(p.z-expected.z)<1e-9&&Math.abs(p.y-scale*1.3)<1e-9);
+ assert.deepEqual(original,{yaw:0,elevation:Math.atan2(2,1)*180/Math.PI});
+});
+test('orbit framing fits all corners at any permitted viewing angle and zoom',()=>{
+ for(const [cols,rows] of [[20,32],[40,64],[80,128]])for(const yaw of [-180,-90,-45,0,37,90,179])for(const elevation of [15,45,88]){
+  const orbit={yaw,elevation},aspect=16/9,scale=orbitCameraScale(cols,rows,aspect,1,orbit),centre=hexWorld((cols-1)/2,(rows-1)/2);
+  const right=orbitWorldOffset(1,0,yaw),depth=orbitWorldOffset(0,1,yaw),position=orbitCameraPosition(centre,scale,orbit);
+  assert.ok(position.y>0);
+  for(const q of [0,cols-1])for(const r of [0,rows-1]){
+   const p=hexWorld(q,r),x=p.x-centre.x,z=p.z-centre.z;
+   assert.ok(Math.abs(x*right.x+z*right.z)+12<=scale*aspect/2);
+   assert.ok((Math.abs(x*depth.x+z*depth.z)+12)*Math.sin(elevation*Math.PI/180)<=scale/2);
+  }
+  assert.equal(orbitCameraScale(cols,rows,aspect,4,orbit),scale/4);
  }
 });
