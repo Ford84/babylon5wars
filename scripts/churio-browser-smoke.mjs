@@ -88,29 +88,58 @@ try{
  assert.match(await detached.locator('h2').innerText(),/Varla Prido/);
  const beforeMarks=await art.locator('rect[fill="#df1538"]').count();
  const pinned=active.ships.find(x=>x.label.includes('Varla Prido')).id;
- // Exercise a changed authorised API response in this isolated browser test;
- // no actual production battle state is modified.
+ const secondId=active.ships.find(x=>x.label.includes('Mograth (Confederation Refit)')).id;
+ await page.locator('.ship-status-grid button').filter({hasText:'Mograth (Confederation Refit)'}).first().click();
+ const secondOpened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();
+ const second=await secondOpened;second.on('pageerror',e=>errors.push(e.message));
+ await second.setViewportSize({width:580,height:900});
+ const secondArt=second.locator('svg.live-scs-page');
+ await secondArt.locator('g.scs-font-artwork #churio-refit').waitFor({state:'attached'});
+ assert.match(await second.locator('.live-scs h2').innerText(),/Mograth/);
+ assert.match(await detached.locator('h2').innerText(),/Varla Prido/);
+ await page.getByRole('heading',{name:'Open SCS Windows (2)',exact:true}).waitFor();
+ const secondBefore=await secondArt.locator('rect[fill="#df1538"]').count();
+ // Simulate a changed authorised response for two different ships in the
+ // isolated browser test. Both sheets must update independently.
  const routePattern='**/api/games/'+id;
  const change=async route=>{
   if(route.request().method()!=='GET')return route.continue();
   const response=await route.fetch();const data=await response.json();
-  const ship=data.ships.find(x=>x.id===pinned);
-  ship.public_state.damage.tracks.sensors.marked=1;
+  data.ships.find(x=>x.id===pinned).public_state.damage.tracks.sensors.marked=1;
+  data.ships.find(x=>x.id===secondId).public_state.damage.tracks.sensors.marked=2;
   await route.fulfill({response,json:data});
  };
  await page.route(routePattern,change);
- await art.locator('rect[fill="#df1538"]').first().waitFor({state:'visible'});
+ await art.locator('rect[fill="#df1538"]').nth(beforeMarks).waitFor({state:'visible'});
+ await secondArt.locator('rect[fill="#df1538"]').nth(secondBefore+1).waitFor({state:'visible'});
  assert.equal(await art.locator('rect[fill="#df1538"]').count(),beforeMarks+1);
- await page.locator('.ship-status-grid button').filter({hasText:'Mograth (Confederation Refit)'}).first().click();
- assert.match(await detached.locator('h2').innerText(),/Varla Prido/,'Popup must stay pinned');
- await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
- await page.unroute(routePattern,change);
+ assert.equal(await secondArt.locator('rect[fill="#df1538"]').count(),secondBefore+2);
+ // Duplicate requests focus the existing window rather than duplicating it.
+ const count=page.context().pages().length;
+ await page.locator('.ship-status-grid button').filter({hasText:'Varla Prido'}).first().click();
+ await page.getByRole('button',{name:'Open In New Window'}).click();
+ await page.locator('.scs-diagram-overlay').waitFor({state:'detached'});
+ assert.equal(page.context().pages().length,count);
+ await page.getByRole('button',{name:/^Focus Varla Prido/}).click();
  await page.screenshot({path:'browser-screens/landscape-battle.png'});
  await popup.screenshot({path:'browser-screens/detached-live-scs.png'});
+ await second.screenshot({path:'browser-screens/detached-second-scs.png'});
+ // Closing either window must leave the other untouched.
  await Promise.all([popup.waitForEvent('close'),popup.getByRole('button',{name:'Close',exact:true}).click()]);
+ await page.getByRole('heading',{name:'Open SCS Windows (1)',exact:true}).waitFor();
+ assert.equal(second.isClosed(),false);
+ assert.equal(await secondArt.locator('rect[fill="#df1538"]').count(),secondBefore+2);
  await page.locator('.ship-status-grid button').filter({hasText:'Varla Prido'}).first().click();
  const reopened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();const again=await reopened;
  await again.locator('.scs-window-root').waitFor();
- await Promise.all([again.waitForEvent('close'),page.getByRole('button',{name:'Battle Lobby',exact:true}).click()]);
+ await page.getByRole('heading',{name:'Open SCS Windows (2)',exact:true}).waitFor();
+ await Promise.all([again.waitForEvent('close'),second.waitForEvent('close'),page.getByRole('button',{name:'Close All SCS Windows',exact:true}).click()]);
+ await page.getByRole('heading',{name:/Open SCS Windows/}).waitFor({state:'detached'});
+ await page.unroute(routePattern,change);
+ // Lobby navigation still closes all open windows.
+ await page.locator('.ship-status-grid button').filter({hasText:'Varla Prido'}).first().click();
+ const lastOpened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();const last=await lastOpened;
+ await last.locator('.scs-window-root').waitFor();
+ await Promise.all([last.waitForEvent('close'),page.getByRole('button',{name:'Battle Lobby',exact:true}).click()]);
  assert.deepEqual(errors,[]);console.log('PASS House Churio preset, saved fleet, actual battle, live editable refit sheets, enhanced statistics, mobile/desktop fit and Vorchar label');
 }catch(e){await page.screenshot({path:'browser-screens/churio-failure.png'}).catch(()=>{});throw e;}finally{await browser.close();}
