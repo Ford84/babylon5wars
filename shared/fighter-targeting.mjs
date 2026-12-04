@@ -30,7 +30,7 @@ export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,d
  const incoming=facingDirections(attacker,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=lineOfSight({shooter:attacker,target,blockingHexes});
- const allowed=!podFireBlock(attacker,target)&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arcAllows==='function'&&arcAllows(attacker,target,bearing)===true&&los.clear;
+ const allowed=!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arcAllows==='function'&&arcAllows(attacker,target,bearing)===true&&los.clear;
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
  const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterFlightData(target.flightType).defence)[direction]:null;

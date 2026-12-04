@@ -1,3 +1,5 @@
+import {prepareFighterPodCollateral} from './fighter-pod-collateral.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 import {scopedDice} from './dice.mjs';
 import {applyShuttleVolleys,shuttleDamageState,applyShuttleDamageState,isCombatFlyer} from './flyer-shuttle.mjs';
@@ -7,10 +9,10 @@ import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,figh
 import {fighterAttackModifiers} from './fighter-targeting.mjs';
 const fail=m=>{throw new RangeError(m);};
 export function prepareFighterExchange(flights,orders,geometry,die,turn=1,intercepts={},options={}){
- const snapshot=structuredClone(flights),shuttles=structuredClone(options.shuttles??[]),seen=new Set(),attacks=[];
+ const snapshot=structuredClone(flights),shuttles=structuredClone(options.shuttles??[]),seen=new Set(),attacks=[],collateralAttacks=[];
  for(const order of orders){
   const a=snapshot.find(f=>f.id===order.attackerId),b=[...snapshot,...shuttles].find(f=>f.id===order.targetId);
-  if(!a||!b||podFireBlock(a,b)||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
+  if(!a||!b||podFireBlock(a,b,{collateralSupported:true})||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
   seen.add(a.id);
   const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
@@ -22,6 +24,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const targetNumber=chance+intercept.total;
   const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Flight Attack'})(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Weapon Damage',formula:weapon.damage}))));
+  const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon,attackId,count:result.activeCount,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
   attacks.push({attackId,intercept,targetNumber,attackerId:a.id,targetId:b.id,defenderId:b.owner_id,direction:g.direction,range:g.range,ew,fireControl,weaponId:weapon.id,result,volleys});
  }
@@ -29,9 +32,10 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const a=shuttles.find(x=>x.id===o.attackerId),b=[...snapshot,...shuttles].find(x=>x.id===o.targetId);
   if(!a||!b||!isCombatFlyer(a)||a.owner_id===b.owner_id)fail('Invalid individual Flyer exchange');
   const r=prepareCombatFlyerSmallCraftAttack(a,b,o,turn,die,{defenderDirection:options.aspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction??null,intercepts});
+  const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon:{...armedShuttleProfile(a).weapon,guns:1,linked:false},attackId:r.attackId,count:1,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,r.flyer);attacks.push(r);
  }
- return normaliseFighterExchange({flights:snapshot,turn,...(shuttles.length?{shuttles}:{}),attacks,attackIndex:0,volleyIndex:0,damageLog:[]});
+ return normaliseFighterExchange({flights:snapshot,turn,...(shuttles.length?{shuttles}:{}),attacks,collateralAttacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
 export function advanceFighterExchange(exchange,playerId,slot){
  const s=structuredClone(exchange);

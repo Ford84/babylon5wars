@@ -23,7 +23,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const hull=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
  const def=target.kind==='fighter-flight'?fighterFlightData(target.flightType).defence:target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):crewDefence(hull);
  check(def,'Missing verified target defence');
- const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
+ const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious,collateralSupported:true}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
  const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none'),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:1,linked:false,interceptable:true};
