@@ -69,7 +69,11 @@ test('both real variants can start a battle from approved fleet selections with 
  assert.equal(s.shuttles.filter(x=>x.carrierId==='command').length,1);assert.equal(s.shuttles.filter(x=>x.carrierId==='scout').length,2);
  // Simulate already-resolved prior-turn damage; run real controller's adjust command.
  const c=s.ships[0].private_state.trial.condition;c.damage.tracks.primary_structure.marked=4;
- s.turn=2;s.phase='power';snapshotRepairTurn(s);s.phase='adjust';
+ s.turn=2;s.phase='power';snapshotRepairTurn(s);
+ // This isolated end-turn fixture must initialize the actual power/arming state.
+ for(const ship of s.ships){const t=ship.private_state.trial;for(const w of Object.values(t.advancedSystems?.sustained??{}))w.turn=1;}
+ s=executeBattle(s,'p1',{type:'power',shipId:'command',deactivated:['jammer']},()=>1);
+ s=executeBattle(s,'p2',{type:'power',shipId:'scout'},()=>1);s.phase='adjust';
  assert.deepEqual(requiredActors(s),['p1']);assert.equal(battleView(s,'p2').selfRepairOptions.length,0);
  s=executeBattle(s,'p1',{type:'self-repair',shipId:'command',allocations:[{repairSystemId:'self_repair',systemId:'primary_structure',boxes:3}]},()=>1);
  assert.equal(s.turn,3);assert.equal(s.phase,'power');assert.equal(s.ships[0].private_state.trial.condition.damage.tracks.primary_structure.marked,1);
