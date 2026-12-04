@@ -161,8 +161,8 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
           {open ? 'Close 3D viewer' : `Preview ${model.label}`}
         </button>
       </div>
-      {model.id===WHITE_STAR_SCS.id&&<button className="secondary" onClick={()=>setScsOpen(true)}>Preview Original White Star SCS</button>}
-      {scsOpen&&model.id===WHITE_STAR_SCS.id&&<ShipSystems ship={{label:WHITE_STAR_SCS.name,public_state:{libraryId:WHITE_STAR_SCS.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
+      {[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)&&<button className="secondary" onClick={()=>setScsOpen(true)}>{model.id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview Original '+model.label+' SCS'}</button>}
+      {scsOpen&&[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)&&<ShipSystems ship={{label:model.id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.name:model.label,public_state:{libraryId:model.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
       {open && <ModelViewport key={model.id} model={model} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>

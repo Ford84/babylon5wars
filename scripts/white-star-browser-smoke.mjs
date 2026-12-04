@@ -32,6 +32,15 @@ try{
  await page.getByText(/White Star.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});
  await visible(page.locator('.model-showcase-canvas canvas'));await save('04-textured-model');
  await page.getByRole('button',{name:'Close 3D viewer'}).click();
+ for(const [id,label] of [['minbari-white-star-command-v2-2e-sf','Command White Star'],['minbari-white-star-scout-v15-r1','White Star (Scout Model)']]){
+  await page.locator('#vorchan-model-choice').selectOption(id);
+  await page.getByRole('button',{name:'Preview Original '+label+' SCS',exact:true}).click();
+  const variantSheet=page.getByRole('dialog').locator('svg.live-scs-page');await variantSheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
+  assert.equal(await variantSheet.getAttribute('viewBox'),'0 0 612 792');
+  await save('variant-'+(id.includes('command')?'command':'scout')+'-editable-scs');
+  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ }
+ await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
  console.log('PASS original SCS at mobile, landscape and desktop sizes; textured GLB loaded by actual WebGL viewer');
  await page.setViewportSize({width:390,height:844});
  await page.getByLabel('Player Name').fill('WhiteStarSmoke'+Date.now());

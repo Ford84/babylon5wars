@@ -19,6 +19,7 @@ try{
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('minbari-white-star-v3-2e-sf');
  await fleet.locator('.fleet-columns > fieldset').first().getByRole('button',{name:'Add Ship To This Fleet'}).click();
  await fleet.locator('.fleet-columns > fieldset').first().getByRole('button',{name:'Remove Ship 1',exact:true}).click();
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
