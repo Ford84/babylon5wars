@@ -100,3 +100,26 @@ test('interception explains ADT, flight reduction and cumulative stacking separa
  assert.deepEqual(dropoutExplanation(3,2).lines,['Remaining Structure: 3','Repair Penalty: +2','Remain In Combat On Modified D10 ≤ 3']);
  assert.equal(fighterDamageArithmetic({formula:'2d6+2',count:2,sides:6,values:[3,5]}),'3 + 5 + 2 = 10 Before Armour');
 });
+
+import {weaponChargeOverview,rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
+import {weaponRecord} from '../shared/weapon-catalog.mjs';
+import {elintExplanation} from '../shared/roll-presentation.mjs';
+test('charge overview matches existing arming rules for every plasma charge level',()=>{
+ const w=weaponRecord('plasma-accelerator');
+ for(let turn=1;turn<=8;turn++)for(const history of [{lastFiredTurn:0,lastActivatedTurn:1},{lastFiredTurn:3,lastActivatedTurn:1},{lastFiredTurn:3,lastActivatedTurn:5}]){
+  const c=weaponChargeOverview(w,history,turn);
+  for(const o of c.rows){assert.equal(o.ready,rateReadiness({weapon:w,history,turn,order:{rateOfFireTurns:o.turns}}).ready);assert.equal(rateReadiness({weapon:w,history,turn:o.earliest,order:{rateOfFireTurns:o.turns}}).ready,true);}
+ }
+ const c=weaponChargeOverview(w,{lastFiredTurn:3,lastActivatedTurn:1},4);
+ assert.deepEqual(c.rows.map(x=>[x.turns,x.damage,x.charged,x.earliest]).sort((a,b)=>a[0]-b[0]),[[1,'1D10 + 4 − 1 Per Hex',1,4],[2,'2D10 + 8 − 1 Per Hex',1,5],[3,'4D10 + 12 − 1 Per Hex',1,6]]);
+ assert.ok(weaponChargeOverview(w,{lastFiredTurn:3,lastActivatedTurn:1},4,{powered:false}).rows.every(o=>!o.ready&&o.earliest===null));
+ assert.equal(weaponChargeOverview(w,null,4).known,false);
+});
+test('ELINT breakdown retains contributing scouts and the capped final value',()=>{
+ const lines=elintExplanation({ownOffensive:4,closeCombat:1,disrupted:2,disruptorIds:['disruptor'],offensive:3,offensiveScoutId:'scout',defensive:2,loanedDefence:3,blanket:1,defensiveSources:[{scoutId:'loan',bonus:3}]},id=>id.toUpperCase());
+ assert.ok(lines.includes('Effective Own OEW: 4 (Includes 1 Close Combat EW)'));
+ assert.ok(lines.includes('OEW Disrupted: −2 · DISRUPTOR'));
+ assert.ok(lines.includes('Best Offensive Scout: SCOUT · +3 OEW'));
+ assert.ok(lines.includes('Defensive Loan: LOAN · +3 DEW'));
+ assert.ok(lines.includes('Effective ELINT DEW: 2 (Capped By Target Defence)'));
+});
