@@ -1,0 +1,82 @@
+[
+  {
+    "file": "kendari-v3-schematic.svg",
+    "families": {
+      "City": 161,
+      "Badloc ICG": 3,
+      "Engravers Gothic BT": 43,
+      "Omni Black": 17,
+      "OCR-A BT": 3
+    },
+    "glyphDefinitions": 144,
+    "fontSHA256": {
+      "Badloc ICG": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07",
+      "City": "03631cc9ee4f5bf6892a3aad5f5f39881faa4213da7d81e44753667abe016f27",
+      "Engravers Gothic BT": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed",
+      "OCR-A BT": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35",
+      "Omni Black": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+    },
+    "editableTextElements": 227,
+    "staticTextElements": 0
+  },
+  {
+    "file": "kendari-refit-v3-schematic.svg",
+    "families": {
+      "City": 164,
+      "Badloc ICG": 3,
+      "Engravers Gothic BT": 43,
+      "Omni Black": 17,
+      "OCR-A BT": 3
+    },
+    "glyphDefinitions": 144,
+    "fontSHA256": {
+      "Badloc ICG": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07",
+      "City": "03631cc9ee4f5bf6892a3aad5f5f39881faa4213da7d81e44753667abe016f27",
+      "Engravers Gothic BT": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed",
+      "OCR-A BT": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35",
+      "Omni Black": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+    },
+    "editableTextElements": 230,
+    "staticTextElements": 0
+  },
+  {
+    "file": "ventrus-v1-schematic.svg",
+    "families": {
+      "Engravers Gothic BT": 40,
+      "City": 54,
+      "Badloc ICG": 3,
+      "Omni Black": 5,
+      "OCR-A BT": 4
+    },
+    "glyphDefinitions": 141,
+    "fontSHA256": {
+      "Badloc ICG": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07",
+      "City": "03631cc9ee4f5bf6892a3aad5f5f39881faa4213da7d81e44753667abe016f27",
+      "Engravers Gothic BT": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed",
+      "OCR-A BT": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35",
+      "Omni Black": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+    },
+    "editableTextElements": 106,
+    "staticTextElements": 0
+  },
+  {
+    "file": "ventrus-refit-v1-schematic.svg",
+    "families": {
+      "Engravers Gothic BT": 40,
+      "City": 57,
+      "Badloc ICG": 3,
+      "Omni Black": 5,
+      "OCR-A BT": 4
+    },
+    "glyphDefinitions": 141,
+    "fontSHA256": {
+      "Badloc ICG": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07",
+      "City": "03631cc9ee4f5bf6892a3aad5f5f39881faa4213da7d81e44753667abe016f27",
+      "Engravers Gothic BT": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed",
+      "OCR-A BT": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35",
+      "Omni Black": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+    },
+    "editableTextElements": 109,
+    "staticTextElements": 0
+  }
+]

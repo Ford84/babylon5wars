@@ -1,0 +1,382 @@
+[
+  {
+    "ship": "kendari",
+    "artwork": "live",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 441,
+    "svgWhitelistPassed": true,
+    "loadedFonts": {
+      "City": [
+        {
+          "family": "City",
+          "status": "loaded",
+          "weight": "500"
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "family": "Badloc ICG",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Engravers Gothic BT": [
+        {
+          "family": "Engravers Gothic BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Omni Black": [
+        {
+          "family": "Omni Black",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "family": "OCR-A BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ]
+    },
+    "actualCustomFonts": {
+      "City": [
+        {
+          "familyName": "City",
+          "postScriptName": "CityMedium",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "familyName": "Badloc ICG",
+          "postScriptName": "BadlocICG",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Engravers Gothic BT": [
+        {
+          "familyName": "EngraversGothic BT",
+          "postScriptName": "EngraversGothicBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Omni Black": [
+        {
+          "familyName": "Omni Black",
+          "postScriptName": "OmniBlack",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "familyName": "OCR-A BT",
+          "postScriptName": "OCRAbyBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ]
+    }
+  },
+  {
+    "ship": "kendari",
+    "artwork": "static",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 441,
+    "svgWhitelistPassed": false,
+    "loadedFonts": {},
+    "actualCustomFonts": {}
+  },
+  {
+    "ship": "kendari-refit",
+    "artwork": "live",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 429,
+    "svgWhitelistPassed": true,
+    "loadedFonts": {
+      "City": [
+        {
+          "family": "City",
+          "status": "loaded",
+          "weight": "500"
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "family": "Badloc ICG",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Engravers Gothic BT": [
+        {
+          "family": "Engravers Gothic BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Omni Black": [
+        {
+          "family": "Omni Black",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "family": "OCR-A BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ]
+    },
+    "actualCustomFonts": {
+      "City": [
+        {
+          "familyName": "City",
+          "postScriptName": "CityMedium",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "familyName": "Badloc ICG",
+          "postScriptName": "BadlocICG",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Engravers Gothic BT": [
+        {
+          "familyName": "EngraversGothic BT",
+          "postScriptName": "EngraversGothicBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Omni Black": [
+        {
+          "familyName": "Omni Black",
+          "postScriptName": "OmniBlack",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "familyName": "OCR-A BT",
+          "postScriptName": "OCRAbyBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ]
+    }
+  },
+  {
+    "ship": "kendari-refit",
+    "artwork": "static",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 429,
+    "svgWhitelistPassed": false,
+    "loadedFonts": {},
+    "actualCustomFonts": {}
+  },
+  {
+    "ship": "ventrus",
+    "artwork": "live",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 438,
+    "svgWhitelistPassed": true,
+    "loadedFonts": {
+      "Engravers Gothic BT": [
+        {
+          "family": "Engravers Gothic BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "City": [
+        {
+          "family": "City",
+          "status": "loaded",
+          "weight": "500"
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "family": "Badloc ICG",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Omni Black": [
+        {
+          "family": "Omni Black",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "family": "OCR-A BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ]
+    },
+    "actualCustomFonts": {
+      "Engravers Gothic BT": [
+        {
+          "familyName": "EngraversGothic BT",
+          "postScriptName": "EngraversGothicBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "City": [
+        {
+          "familyName": "City",
+          "postScriptName": "CityMedium",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "familyName": "Badloc ICG",
+          "postScriptName": "BadlocICG",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Omni Black": [
+        {
+          "familyName": "Omni Black",
+          "postScriptName": "OmniBlack",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "familyName": "OCR-A BT",
+          "postScriptName": "OCRAbyBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ]
+    }
+  },
+  {
+    "ship": "ventrus",
+    "artwork": "static",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 438,
+    "svgWhitelistPassed": false,
+    "loadedFonts": {},
+    "actualCustomFonts": {}
+  },
+  {
+    "ship": "ventrus-refit",
+    "artwork": "live",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 440,
+    "svgWhitelistPassed": true,
+    "loadedFonts": {
+      "Engravers Gothic BT": [
+        {
+          "family": "Engravers Gothic BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "City": [
+        {
+          "family": "City",
+          "status": "loaded",
+          "weight": "500"
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "family": "Badloc ICG",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "Omni Black": [
+        {
+          "family": "Omni Black",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "family": "OCR-A BT",
+          "status": "loaded",
+          "weight": "400"
+        }
+      ]
+    },
+    "actualCustomFonts": {
+      "Engravers Gothic BT": [
+        {
+          "familyName": "EngraversGothic BT",
+          "postScriptName": "EngraversGothicBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "City": [
+        {
+          "familyName": "City",
+          "postScriptName": "CityMedium",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Badloc ICG": [
+        {
+          "familyName": "Badloc ICG",
+          "postScriptName": "BadlocICG",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "Omni Black": [
+        {
+          "familyName": "Omni Black",
+          "postScriptName": "OmniBlack",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ],
+      "OCR-A BT": [
+        {
+          "familyName": "OCR-A BT",
+          "postScriptName": "OCRAbyBT-Regular",
+          "isCustomFont": true,
+          "glyphCount": 7
+        }
+      ]
+    }
+  },
+  {
+    "ship": "ventrus-refit",
+    "artwork": "static",
+    "allCentresAligned": true,
+    "visibleWhiteDamageSquareCentres": 440,
+    "svgWhitelistPassed": false,
+    "loadedFonts": {},
+    "actualCustomFonts": {}
+  }
+]
