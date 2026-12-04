@@ -84,7 +84,7 @@ try{
   await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
   await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
   const zoom=await map.getAttribute('data-camera-zoom');
-  const box=await map.boundingBox();assert.ok(box);
+  await map.scrollIntoViewIfNeeded();const box=await map.boundingBox();assert.ok(box);
   await page.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.5+60,box.y+box.height*.5-30,{steps:6});await page.mouse.up();
   await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Math.abs(Number(d.cameraYaw))>10&&Math.abs(Number(d.longAxisDy))>.01;});
   assert.ok(Number(await map.getAttribute('data-camera-elevation'))<defaultElevation);
