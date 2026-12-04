@@ -1,3 +1,4 @@
+import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {fighterWeapon} from './weapon-catalog.mjs';
 export const SENTRI_FLIGHT_DATA={
  // Source: centauri sentri medium fighters.pdf, Ships of the Fleet, Version 3: 2E/SF.
@@ -40,11 +41,14 @@ export const RUTARIAN_FLIGHT_DATA={
  selectable:true
 };
 
+// Verified Razarik SCS (Version 2: 2E/SF). Staged until fighter-launched
+// ballistic interception and guidance are connected; not offered in fleet setup.
+export const RAZARIK_FLIGHT_DATA={...RAZIK_FLIGHT_DATA,id:'centauri-razarik-v2-2e-sf',name:'Razarik Torpedo Fighter',combatPoints:35,fullFlightCombatPoints:210,freeThrust:12,offensiveBonus:4,deployment:'Rare',selectable:false,ammunitionWeapon:LIGHT_BALLISTIC_TORPEDO};
 export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id);
+ const data=[...FIGHTER_CATALOG,RAZARIK_FLIGHT_DATA].find(x=>x.id===id);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
