@@ -68,7 +68,8 @@ export function normaliseFighterExchange(s){
 }
 export function fighterExchangePrompt(s){
  const a=s.attacks[s.attackIndex];if(!a)return null;
- return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots:fighterFlightStatus(s.flights.find(f=>f.id===a.targetId)).activeSlots};
+ const f=s.flights.find(f=>f.id===a.targetId),data=fighterFlightData(f.flightType),slots=fighterFlightStatus(f).activeSlots;
+ return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots,direction:a.direction,linked:a.result.linked,slotDetails:slots.map(slot=>{const x=f.fighters.find(y=>y.slot===slot);return {slot,remaining:data.structureBoxes-x.damage,armour:Math.max(0,data.armour[a.direction]-(x.armourLoss?.[a.direction]??0))};})};
 }
 
 // Compendium: damage must be received this turn, and check after the entire exchange.
