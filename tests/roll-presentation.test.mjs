@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {attackCalculation,damageCalculation} from '../shared/roll-presentation.mjs';
+import {attackCalculation,damageCalculation,damageRuleNotes,traceCalculation,damagePreviewLines} from '../shared/roll-presentation.mjs';
 import {vorchanTargetingPreview} from '../shared/weapon-targeting.mjs';
-import {rollVorchanDamage} from '../shared/vorchan-damage.mjs';
+import {applyVorchanStandardVolley,initialVorchanDamage,vorchanDamageProfile,rollVorchanDamage} from '../shared/vorchan-damage.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
 const shooter={id:'a',q:0,r:0,facing:1,libraryId:LIB.id,hullClass:LIB.class};
 const target={...shooter,id:'b',q:3,facing:4};
@@ -28,4 +28,41 @@ test('critical damage presentation uses adjusted dice with minimum one and retai
  const d=damageCalculation(r);assert.equal(r.raw,15);assert.equal(r.damage,0);assert.equal(d.arithmetic,'1 + 6 + 8 − 30 = 0 (Minimum 0)');assert.match(d.penalty,/Minimum 1/);
  // Existing saved volleys lacking metadata remain readable without inventing modifiers.
  assert.equal(damageCalculation({dice:[7],damage:11}).arithmetic,'7 · Total 11');
+});
+
+import {VARLA_PRIDO} from '../shared/churio-ships.mjs';
+import {applyShuttleVolleys} from '../shared/flyer-shuttle.mjs';
+test('every applicable hit term reaches the saved server threshold',()=>{
+ const attack={mode:'Piercing',targetNumber:9,breakdown:{baseDefence:16,distance:3,rangePerHex:-1,rangePenalty:-3,offensiveEW:4,defensiveEW:-1,fireControl:3,elintOffensive:2,elintDefensive:1,fighterJinking:-2,stealthModifier:-1,havocBonus:1,shieldModifier:-2,modeModifier:-4,extra:-1,jammer:'partial'},intercept:{total:-2}};
+ const steps=attackCalculation(attack);
+ for(const label of ['Target Jinking','Stealth','Boarding Lock-On','Jammer','Piercing','Interception'])assert.ok(steps.some(x=>x.includes(label)),label);
+ assert.equal(steps.at(-1),'Interception −2 (9)');
+});
+test('elite adjusted dice are displayed exactly as used by the damage resolver',()=>{
+ const args={libraryId:VARLA_PRIDO.id,mountId:'heavy_15',range:3,damageLoss:2};
+ const profile=vorchanDamageProfile(args),result=rollVorchanDamage({...args,dice:[1,10]});
+ assert.deepEqual(result.effectiveDice,[2,9]);
+ assert.equal(result.damage,17);
+ const shown=damageCalculation(result);
+ assert.equal(shown.arithmetic,'2 + 9 + 6 = 17');
+ assert.match(shown.penalty,/Elite Crew/);
+ assert.match(shown.penalty,/Rolled: 1, 10/);
+ assert.ok(damagePreviewLines(profile).some(x=>x.includes('Crew Bonus: +1')));
+ assert.deepEqual(profile.formula,result.formula);
+});
+test('plasma armour and overkill explain both tracks, including prior erosion',()=>{
+ const state=initialVorchanDamage();
+ state.armourLoss={twin_nose_port:1};
+ const r=applyVorchanStandardVolley({state,damage:15,plasma:true,incoming:'forward',locationRoll:6,systemChoice:'twin_nose_port'});
+ assert.equal(r.trace[0].currentArmour,2);
+ assert.equal(r.trace[0].effectiveArmour,1);
+ assert.match(traceCalculation(r.trace[0]).join(' '),/Current 2 → 1/);
+ assert.match(traceCalculation(r.trace[0]).join(' '),/8 Damage Passed On/);
+ assert.ok(damageRuleNotes({plasma:true,plasmaStream:true}).some(x=>x.includes('Permanently')));
+ assert.ok(damageRuleNotes({matter:true}).some(x=>x.includes('Ignores Armour')));
+ const s=applyShuttleVolleys({stats:{boxes:10,armour:3}},{shuttleDamage:0,shipDestroyed:false},{damage:5,plasma:true});
+ assert.equal(s.trace[0].effectiveArmour,1);
+ assert.equal(s.trace[0].marked,4);
+ assert.match(traceCalculation(s.trace[0]).join(' '),/Current 3 → 1/);
+ assert.deepEqual(traceCalculation({armour:3,marked:2}),['Armour 3','2 Boxes Marked']);
 });
