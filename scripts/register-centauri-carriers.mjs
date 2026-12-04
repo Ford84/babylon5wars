@@ -66,6 +66,7 @@ export async function registerCarriers(directory,{apply=false}={}){
   }
   if(ship.modelUrl){if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl)||ship.modelFormat!=='glb-gzip')fail('Unsupported model path: '+slug);await access(resolve(root,'public'+ship.modelUrl));}
   copies.push([p,resolve(root,'ship-imports',slug,'ship.json')]);
+  for(const name of ['source-groups.json','source-text.txt']){const from=resolve(dirname(p),name);await access(from);copies.push([from,resolve(root,'ship-imports',slug,name)]);}
   checks.push({id:ship.id,bays:ship.hangar.bays.length,mounts:ship.weaponMounts.length,...checkOperations(ship)});
   pending.push(ship);
  }
