@@ -150,3 +150,82 @@ test('split flight can recombine across bays after a full turn and preserve dama
  applyHangar(s,ship,{recombineFlights:[c.id]});
  const landed=s.fighterFlights.filter(x=>x.carrierId===ship.id&&x.status==='aboard');assert.equal(landed.length,1);assert.equal(landed[0].fighters.length,6);assert.equal(landed[0].hangarBayId,bs[0]);assert.equal(landed[0].fighters[0].damage,1);
 });
+
+import {processFighterRepairs} from '../shared/fighter-repair.mjs';
+import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
+import {runPassiveActions} from '../shared/battle-passive.mjs';
+import {activeFighterFlights,activeShuttles,shuttleCombatUnit} from '../shared/vorchan-operations.mjs';
+import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
+import {combatFlyerTargeting} from '../shared/flyer-fire.mjs';
+import {physicalMountArc} from '../shared/weapon-targeting.mjs';
+import {PRIMUS} from '../shared/primus.mjs';
+test('optional dropout landing consumes one bay rate; temporary congestion does not destroy waiting fighters',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],h=getBuiltinShip(id('amar')),o=hangarOptions(s,ship);
+ applyHangar(s,ship,{launchFighters:o.fighterAboard.map(f=>f.id)});
+ const flights=s.fighterFlights.filter(f=>f.carrierId===ship.id),fighters=flights.flatMap(f=>f.fighters);
+ for(const x of fighters.slice(0,7)){x.damage=2;x.droppedOut=true;x.recovery={carrierId:ship.id,arrival:2};}
+ s.turn=2;s.scenario.fighterRepair=true;
+ const bs=h.hangar.bays.filter(b=>b.fighters).map(b=>b.systemId);
+ ship.private_state.trial.powerAllocation={deactivated:[bs[1]]};
+ const deps={hangarOptions,live:()=>true,record:()=>{}};
+ processFighterRepairs(s,deps);
+ assert.equal(carrierBayOccupants(s,ship).filter(c=>c.kind==='fighter').length,6);
+ assert.equal(hangarOptions(s,ship).bays.find(b=>b.systemId===bs[0]).rate,0);
+ assert.equal(ship.private_state.trial.hangarActionTurn,2);
+ const waiting=flights.flatMap(f=>f.fighters).filter(x=>x.droppedOut);assert.equal(waiting.length,1);assert.ok(!waiting[0].destroyed);
+ s.turn=3;ship.private_state.trial.powerAllocation={deactivated:[]};processFighterRepairs(s,deps);
+ assert.equal(carrierBayOccupants(s,ship).filter(c=>c.kind==='fighter').length,7);
+ assert.equal(flights.flatMap(f=>f.fighters).filter(x=>x.droppedOut).length,0);
+});
+const battleUnits=s=>[...s.ships,...activeShuttles(s).map(shuttleCombatUnit),...activeFighterFlights(s)].map(u=>({...u,sameHexPrevious:s.approaches?.[u.id]??{}}));
+function legalDefault(s,actor,view){
+ let command;
+ runPassiveActions({...s,passivePlayerId:actor},undefined,{
+  requiredActors:x=>command?[]:requiredActors(x),
+  attackShips:battleUnits,
+  ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),
+  executeCommand:(state,who,action)=>{command=action;return {...state,journal:[]};}
+ });
+ return command;
+}
+for(const slugs of [...expected.map(x=>[x[0]]),expected.map(x=>x[0])])test('command-level combat: '+slugs.join(', '),()=>{
+ const positions=[[14,13],[15,12],[16,11],[16,12]];
+ const rows=slugs.map((slug,i)=>{const r=row(slug,'p1',i);[r.q,r.r]=positions[i];Object.assign(r.private_state.trial,{q:r.q,r:r.r});return r;});
+ const enemy={id:'enemy',owner_id:'p2',label:PRIMUS.name,q:17,r:10,facing:0,speed:1,private_state:{trial:{libraryId:PRIMUS.id,shipDataRevision:PRIMUS.dataRevision,fighterFlights:{}}}};
+ let s=createBattle([...rows,enemy],players,'standard',{operations:true});
+ const events=[],launches=new Map(),fired=new Set(),orderedSmall=new Set();
+ let steps=0;
+ const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,4);
+ while(s.status==='active'&&steps++<1500){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No required actor '+s.turn+' '+s.phase);
+  const view=battleView(s,actor);let action=legalDefault(s,actor,view);assert.ok(action);
+  const target=s.ships.find(x=>x.id==='enemy');
+  if(actor==='p1'&&!s.diceRequest){
+   if(action.type==='hangar'&&s.turn===1){
+    const ship=s.ships.find(x=>x.id===action.shipId),orders=launchOrders(s,ship);Object.assign(action,orders);
+    launches.set(ship.id,orders.launch.length+orders.launchFighters.length*6);
+   }
+   if(action.type==='fire'&&s.turn===1){
+    const ship=s.ships.find(x=>x.id===action.shipId),h=getBuiltinShip(ship.public_state.libraryId);
+    const mount=h.weaponMounts.find(m=>m.weaponId==='twin-array'&&physicalMountArc({shooter:ship,target,arc:m.arc}).allowed);
+    assert.ok(mount,'No forward twin array '+ship.id);
+    action.fire.shots=[{shipId:ship.id,mountId:mount.id,gun:1,targetId:target.id,role:'offensive',order:1}];fired.add(ship.id);
+   }
+   if(action.type==='fighter-orders'&&s.turn===2){
+    const eligible=activeFighterFlights(s).filter(f=>f.owner_id===actor&&fighterShipPreview(f,target,{turn:s.turn}).allowed);
+    const byCarrier=new Map();for(const f of eligible)if(!byCarrier.has(f.carrierId))byCarrier.set(f.carrierId,f);
+    action.orders=[...byCarrier.values()].map(f=>{orderedSmall.add(f.carrierId);return {attackerId:f.id,targetId:target.id};});
+    const flyers=activeShuttles(s).filter(f=>f.owner_id===actor&&f.craftType==='centauri-larisi-assault-shuttle'&&combatFlyerTargeting(f,target,{gun:1,turn:s.turn}).allowed);
+    if(flyers.length){orderedSmall.add(flyers[0].carrierId);action.flyerOrders=[{attackerId:flyers[0].id,targetId:target.id,gun:1}];}
+   }
+  }
+  try{s=executeBattle(roundTrip(s),actor,action,die);}catch(error){throw Error('Turn '+s.turn+' '+s.phase+' '+actor+': '+JSON.stringify(action),{cause:error});}
+  events.push(...s.journal);
+ }
+ assert.equal(s.status,'finished');assert.equal(s.winner,'p1');assert.equal(s.turn,3);
+ assert.equal(launches.size,slugs.length);assert.equal(fired.size,slugs.length);
+ for(const [i,slug] of slugs.entries())assert.equal(launches.get(slug+'-'+i),expected.find(x=>x[0]===slug)[3]);
+ assert.ok(events.some(e=>e.type==='weapons_fired'&&e.attacks.length));
+ assert.ok(orderedSmall.size>0,'No small craft attack orders');
+ assert.ok(events.some(e=>e.type==='fighter_ship_attacks'&&e.attacks.length),'No resolved small craft attacks');
+});

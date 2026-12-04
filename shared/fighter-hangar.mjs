@@ -1,3 +1,4 @@
+import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -24,7 +25,7 @@ export function fighterHangarOptions(s,ship,hull,available,bays=null){
   // Shift the ready fighters into a single compatible operational bay; repairs stay in place.
   const ready=new Set([a,b].flatMap(f=>active(f).map(x=>f.id+':'+x.slot)));
   const craft=[a,b].flatMap(f=>active(f).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class})));
-  return bays.filter(dest=>dest.available&&bayFits(hull,dest,[...aboard.filter(f=>f.hangarBayId===dest.systemId).flatMap(f=>[...active(f),...fighterRepairOccupants(f)].filter(x=>!ready.has(f.id+':'+x.slot)).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))),...craft])).map(dest=>({id:JSON.stringify([a.id,b.id,dest.systemId]),flightIds:[a.id,b.id],bayId:dest.systemId,label:a.label+' + '+b.label+' → '+dest.systemId}));
+  return bays.filter(dest=>dest.available&&bayFits(hull,dest,[...carrierBayOccupants(s,ship).filter(c=>c.bayId===dest.systemId&&!ready.has(c.id)),...craft])).map(dest=>({id:JSON.stringify([a.id,b.id,dest.systemId]),flightIds:[a.id,b.id],bayId:dest.systemId,label:a.label+' + '+b.label+' → '+dest.systemId}));
  }));
  const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
  return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammo};

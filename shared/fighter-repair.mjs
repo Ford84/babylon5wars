@@ -23,7 +23,14 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
  const options=ship=>hangarOptions(s,ship);
  const repairBay=(ship,f,o)=>{const h=configuredCarrierHull(hullProfile(ship.private_state?.trial?.libraryId),ship.private_state?.trial?.hangarConversions);return o.bays?.find(b=>b.available&&b.rate>0&&!b.lossRequired&&bayFits(h,b,[...b.occupants,{id:'incoming-repair',kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}]));};
  const candidate=(ship,f)=>live(ship,s.turn)&&ship.owner_id===f.owner_id&&(()=>{const h=ship.private_state?.trial?.libraryId?configuredCarrierHull(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial.hangarConversions):null,o=options(ship);if(h&&f.flightType&&!fighterAllowedInHangar(h,fighterFlightData(f.flightType)))return false;if(o.bays)return !!repairBay(ship,f,o);return o.available&&o.fighterSupport.capacity>0&&o.fighterSlots.length<o.fighterSupport.capacity&&o.lossOptions.length<o.capacity;})();
- const carriers=f=>s.ships.filter(ship=>candidate(ship,f)).sort((a,b)=>hexDistance(a,f)-hexDistance(b,f));
+ const possible=(ship,f)=>{
+  if(!live(ship,s.turn)||ship.owner_id!==f.owner_id)return false;
+  const h=ship.private_state?.trial?.libraryId?configuredCarrierHull(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial.hangarConversions):null,o=options(ship);
+  if(h&&f.flightType&&!fighterAllowedInHangar(h,fighterFlightData(f.flightType)))return false;
+  if(o.bays)return o.bays.some(b=>b.capacity>0&&bayFits(h,b,[{id:'incoming-repair',kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}]));
+  return o.fighterSupport.capacity>0&&o.capacity>0;
+ };
+ const carriers=f=>s.ships.filter(ship=>possible(ship,f)).sort((a,b)=>hexDistance(a,f)-hexDistance(b,f));
  for(const f of s.fighterFlights??[])if(f.status==='aboard'){
   const ship=s.ships.find(x=>x.id===f.carrierId);
   if(!ship)continue;
@@ -35,8 +42,8 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
    const choices=carriers(f);
    if(!choices.length){if(x.recovery){x.recovery=null;x.lost=true;x.destroyed=true;record(s,'fighter_recovery_lost',{flightId:f.id,slot:x.slot});}continue;}
    let carrier=choices.find(ship=>ship.id===x.recovery?.carrierId);
-   if(!carrier){carrier=choices[0];x.recovery={carrierId:carrier.id,arrival:s.turn+Math.max(1,Math.ceil(hexDistance(carrier,f)/10))};record(s,'fighter_recovery_scheduled',{flightId:f.id,slot:x.slot,...x.recovery});continue;}
-   if(x.recovery.arrival>s.turn)continue;
+   if(!carrier){carrier=choices.find(ship=>candidate(ship,f));if(!carrier)continue;x.recovery={carrierId:carrier.id,arrival:s.turn+Math.max(1,Math.ceil(hexDistance(carrier,f)/10))};record(s,'fighter_recovery_scheduled',{flightId:f.id,slot:x.slot,...x.recovery});continue;}
+   if(x.recovery.arrival>s.turn||!candidate(carrier,f))continue;
    const o=options(carrier),bay=repairBay(carrier,f,o);if(o.bays&&!bay)continue;
    let i=1,id;do{id=carrier.id+'-repair-'+s.turn+'-'+i++;}while(s.fighterFlights.some(y=>y.id===id));
    const fighter={...x,slot:1,repairing:true,repairLandedTurn:s.turn,repairTurns:0};delete fighter.recovery;
