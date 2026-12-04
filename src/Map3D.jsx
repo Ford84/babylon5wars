@@ -2,7 +2,7 @@ import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
-import {hexWorld,mapCameraTarget,landscapeCameraScale} from '../shared/map-camera.mjs';
+import {hexWorld,mapCameraTarget,landscapeCameraScale,landscapeWorldOffset} from '../shared/map-camera.mjs';
 import {createWeaponAnimator} from './weapon-effects-3d.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {mapEnvironment} from '../shared/map-environment.mjs';
@@ -90,7 +90,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));
   const connectorMaterial=new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.45});
   scene.add(new THREE.LineSegments(connectorGeometry,connectorMaterial));
-  const updateCamera=()=>{const aspect=host.clientWidth/Math.max(1,host.clientHeight),view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows),scale=landscapeCameraScale(cols,rows,aspect,view.zoom);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;camera.position.set(centre.x,scale*1.3,centre.z+scale*.65);camera.lookAt(centre.x,0,centre.z);camera.far=scale*4+1000;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.render(scene,camera);};
+  const updateCamera=()=>{const aspect=host.clientWidth/Math.max(1,host.clientHeight),view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows),scale=landscapeCameraScale(cols,rows,aspect,view.zoom);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const offset=landscapeWorldOffset(0,scale*.65);camera.position.set(centre.x+offset.x,scale*1.3,centre.z+offset.z);camera.lookAt(centre.x,0,centre.z);camera.far=scale*4+1000;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.render(scene,camera);};
   const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;layout.forEach(({unit:s,x,z},i)=>{const model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(shuttleFactories.get(tacticalShuttleModel(s)?.id)?.()??makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(x,1,z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(s.kind==='shuttle'?5:8,s.kind==='shuttle'?6:9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.1,z);scene.add(ring);models.push(ring);});updateCamera();};
   let factory=()=>makeVorchan(),alive=true;redraw(factory);
   for(const id of new Set(ships.map(x=>x.public_state?.libraryId))){
@@ -144,5 +144,5 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  },[preset,ships,selected,setSelected,modelUrl,environment]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
- return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">{modelStatus}</p></div>;
+ return <div><MapNavigation navigation={navigation} ships={ships} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" data-board-orientation="landscape" style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">{modelStatus}</p></div>;
 }
