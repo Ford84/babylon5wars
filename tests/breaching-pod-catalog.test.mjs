@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,BREACHING_POD_PROFILES,breachingPodProfileById,breachingPodProfileForFaction} from '../shared/breaching-pod-catalog.mjs';
 import {boardingPurchase,createBreachingPods,isBreachingPod,podProfile} from '../shared/breaching-pod-rules.mjs';
 import {shuttleBoxes,shuttleDefence,shuttleInitiativeBonus,applyShuttleVolleys} from '../shared/flyer-shuttle.mjs';
+import {interruptHangarOperations,fullHangarTurns} from '../shared/hangar-duration.mjs';
 import {boardingScsCards} from '../shared/boarding-scs.mjs';
 import {SECUNDUS} from '../shared/secundus.mjs';
 import {WHITE_STAR} from '../shared/white-star.mjs';
@@ -44,4 +45,11 @@ test('new pods use verified stats, cost and damage track; old saved pods remain 
  assert.equal(legacy.marineLoaded,false);
  assert.equal(podProfile(SECUNDUS),CENTAURI_BREACHING_POD);
  assert.equal(isBreachingPod({craftType:'minbari-combat-flyer'}),false);
+});
+
+test('docking-link interruptions recognise both verified and legacy pods, but not ordinary shuttles',()=>{
+ const craft=[CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,{id:'ordinary-shuttle'}].map(p=>({carrierId:'s',status:'aboard',marineLoaded:false,craftType:p.id,recoveredTurn:1}));
+ const state={shuttles:craft,turn:2};interruptHangarOperations(state,ship);interruptHangarOperations(state,ship);
+ assert.deepEqual(craft.map(c=>c.hangarInterruptedTurns??0),[1,1,0]);
+ assert.deepEqual(craft.map(c=>fullHangarTurns(c,3)),[1,1,2]);
 });
