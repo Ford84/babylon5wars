@@ -39,6 +39,15 @@ try{
   const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page');
   await sheet.locator('g.scs-font-artwork #churio-refit').waitFor({state:'attached'});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+  const artwork=sheet.locator('g.scs-font-artwork');
+  const heading=artwork.locator('text[font-family="Badloc ICG"]').filter({hasText:name}).first();
+  assert.equal(await heading.count(),1,'Refit title should use original Badloc artwork font');
+  assert.ok(await heading.evaluate(e=>{const b=e.getBBox();return b.x>=213&&b.x+b.width<=498;}),'Refit title overflows source header');
+  assert.ok(await artwork.locator('#churio-refit text[font-family="Engravers Gothic BT"]').count()>0);
+  assert.ok(await artwork.locator('#churio-refit text[font-family="Omni Black"]').count()>0);
+  assert.equal(await artwork.locator('#churio-refit text[font-family="City Medium"]').count(),0);
+  assert.equal(await artwork.locator('#churio-refit rect[width="6.75"][height="6.75"]').count(),initiative===4?23:18);
+
   assert.match(await dialog.innerText(),new RegExp('Initiative \\+'+initiative+' · Free Thrust 11 · Sensors '+sensors+' · Extra Power 2'));
   assert.match(await dialog.innerText(),new RegExp('Jump Recharge '+recharge+' Turns'));
   if(initiative===4){assert.match(await dialog.innerText(),/Expert Navigator/);assert.match(await dialog.innerText(),/Expert Security Officer/);}
