@@ -17,3 +17,5 @@ Attachment, next-turn delivery, withdrawal, reload and Marine missions use share
 
 ## Verification
 `breaching-pod-catalog.test.mjs`, `boarding-eligibility.test.mjs`, `breaching-pod-lifecycle.test.mjs`, `boarding-scs.test.mjs`, `pod-collateral.test.mjs` and `scripts/breaching-pod-browser-smoke.mjs` cover the equipment, legacy saves, limits, battle paths and damage tracks. The browser smoke test checks 32 boxes for two verified pods. Full browser boarding battle acceptance remains stage 5; no unverified race profile is enabled.
+
+Stage 5 candidate: `scripts/churio-boarding-browser-acceptance.mjs` drives the real local Worker with two authenticated browser clients, full House Churio preset and verified pods. The boarding path uses rendered controls and contextual manual dice; routine orders use the real authenticated API. Selected outcomes are reproducible using a local-only entropy queue. Browser CI is required before marking acceptance complete. Dedicated pod 3D artwork is a separate asset integration; this test uses the 2D board.

@@ -7,7 +7,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +28,7 @@ jobs:
           node scripts/secundus-shuttle-browser-smoke.mjs
           node scripts/breaching-pod-browser-smoke.mjs
           node scripts/churio-browser-smoke.mjs
+          node scripts/churio-boarding-browser-acceptance.mjs
           node scripts/white-star-browser-smoke.mjs
           node scripts/map-environment-browser-smoke.mjs
           node scripts/solo-circle-browser-smoke.mjs

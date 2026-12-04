@@ -48,6 +48,9 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
   if(result.status===200)for(let i=0;i<100;i++){
    const now=await get(),r=now.criticalResolution||now.resolution;
    if(now.diceRequest&&(autoReview||now.diceRequest.label==='Initiative Tie-Break')){const d=now.diceRequest;const response=await call('/games/'+gameId+'/battle-command',d.actorId,'POST',{expectedRevision:now.game.revision,command:{type:d.values?'dice-ok':'dice-roll',requestId:d.id}});assert.equal(response.status,200,JSON.stringify(response));continue;}
+   // Manual review owns every outstanding contextual request, even when the
+   // saved transaction base still reports a routine operation phase.
+   if(now.diceRequest)break;
    if(autoOperations&&['jump_formation','hangar','vortex_closure'].includes(now.game.phase_id)){const type={jump_formation:'jump',hangar:'hangar',vortex_closure:'vortex'}[now.game.phase_id];for(const actor of now.required){const current=await get(actor);const response=await call('/games/'+gameId+'/battle-command',actor,'POST',{expectedRevision:current.game.revision,command:{type,open:false,maintain:false}});assert.equal(response.status,200,JSON.stringify(response));}continue;}
    if(!r||!autoReview)break;
    const c=now.criticalResolution?{type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id}:{type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
@@ -243,7 +246,7 @@ test('guided API preserves prompts through reload and rejects repeat rolls and t
    if(critical){assert.equal((await send(critical.actorId,{type:critical.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:critical.stage,checkId:critical.check.id})).status,200);continue;}
    break;
   }
-  d=await get();assert.equal(d.diceRequest,null);assert.equal(d.resolution,null);assert.equal(d.criticalResolution,null);assert.ok(d.game.turn===2||d.game.status==='finished');sqlite.close();;
+  d=await get();assert.equal(d.diceRequest,null);assert.equal(d.resolution,null);assert.equal(d.criticalResolution,null);assert.ok(d.game.turn===2||d.game.status==='finished');sqlite.close();
 });
 test('critical prompts persist through the Worker API and enforce defender ownership and revision checks',async()=>{
  const {get,send,call,gameId,sqlite}=await fixture({autoReview:false});
