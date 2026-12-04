@@ -4,7 +4,10 @@ class AwaitDice extends Error{constructor(request){super('Dice required');this.r
 const event=(s,type,details)=>({turn:s.turn,phase:s.phase,type,...details});
 export function diceRequestView(s){
  const r=s.diceRequest;if(!r)return null;
- return {id:r.id,actorId:r.actorId,label:r.label,sides:r.sides,count:r.count,unitId:r.unitId,targetId:r.targetId,formula:r.formula,values:r.values??null};
+ // Derive display-only table identity without altering the saved dice context.
+ const earlier=(s.diceTransaction?.rolls??[]).slice(0,r.values?-1:undefined);
+ const ruleTable=r.label==='Hyperspace Current'?(earlier.some(x=>x.context?.label==='Hyperspace Current')?'hyperspace-direction':'hyperspace-current'):null;
+ return {...(ruleTable?{ruleTable}:{}),id:r.id,actorId:r.actorId,label:r.label,sides:r.sides,count:r.count,unitId:r.unitId,targetId:r.targetId,formula:r.formula,values:r.values??null};
 }
 // Commands run against an isolated snapshot. A missing die pauses the command;
 // replay consumes saved results, never fresh randomness or partial mutations.
