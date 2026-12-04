@@ -1,4 +1,4 @@
-// Source-reviewed weapon definition. Staged only: special mechanics must be implemented before promotion.
+// Source-reviewed definition; mechanics registered, hull acceptance separate.
 export default {
   "id": "medium-plasma-cannon",
   "name": "Medium Plasma Cannon",
@@ -28,7 +28,8 @@ export default {
         "sides": 10,
         "bonus": 4,
         "perHex": -1,
-        "rangeHexesPerStep": 2
+        "rangeHexesPerStep": 2,
+        "rangeRounding": "ceil"
       }
     }
   ],
@@ -43,9 +44,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "damage loss per two hexes, including range rounding and display"
-    ]
+    "mechanicsImplemented": true
   }
 };
 export const behaviours=[];

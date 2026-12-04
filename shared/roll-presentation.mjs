@@ -1,3 +1,4 @@
+import {weaponDamageRangeModifier} from './weapon-damage-range.mjs';
 // Present saved server results without recalculating hit or damage outcomes.
 const signed=n=>n<0?'−'+Math.abs(n):'+'+n;
 const term=n=>(n<0?'− ':'+ ')+Math.abs(n);
@@ -27,7 +28,7 @@ export function damageCalculation(result){
  const {dice,formula:f,range,damage}=result;
  if(result.pulse)return {formula:'1d'+result.dieSides+' Pulses',arithmetic:`Roll ${result.volleyRoll} + ${result.bonus} Accuracy Bonus · ${result.pulseCount} Pulses · ${result.raw} Raw − ${result.shieldAbsorbed} Shield = ${damage}`};
  if(!f)return {formula:'Damage Dice',arithmetic:`${(dice??[]).join(' + ')} · Total ${damage}`};
- const rangeLoss=range*f.perHex;
+ const rangeLoss=weaponDamageRangeModifier(range,f);
  const formula=`${f.count}d${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(rangeLoss)+' Range':''}`;
  const adjusted=result.effectiveDice??(dice??[]).map(n=>Math.max(1,n-(f.damageLoss??0)));
  const arithmetic=`${adjusted.join(' + ')}${f.bonus?' '+term(f.bonus):''}${rangeLoss?' '+term(rangeLoss):''} = ${damage+(result.shieldAbsorbed??0)}${result.shieldAbsorbed?' − '+result.shieldAbsorbed+' Shield = '+damage:''}${result.raw+rangeLoss<0?' (Minimum 0)':''}`;
@@ -75,7 +76,7 @@ export function damagePreviewLines(profile){
  if(!profile)return [];
  if(profile.pulse)return ['Roll 1D'+profile.dieSides+' For Pulse Count',...(profile.damageLoss?['Critical Damage: −'+profile.damageLoss+' Per Pulse (Minimum 1)']:[]),...damageRuleNotes(profile)];
  const f=profile.formula;if(!f)return [];
- const lines=[`Roll ${f.count}D${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(profile.range*f.perHex)+' Range ('+profile.range+' Hexes)':''}`];
+ const lines=[`Roll ${f.count}D${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(weaponDamageRangeModifier(profile.range,f))+' Range ('+profile.range+' Hexes'+(f.rangeHexesPerStep>1?', '+Math.abs(f.perHex)+' Per '+f.rangeHexesPerStep+' Hexes':'')+')':''}`];
  if(f.piercingLoss)lines.push('Piercing Against Small Hull: −'+f.piercingLoss+' Per Die');
  if(f.damageLoss-f.piercingLoss>0)lines.push('Critical Damage: −'+(f.damageLoss-f.piercingLoss)+' Per Die');
  if(f.damageLoss)lines.push('Minimum 1 Per Die Before Crew Bonus');

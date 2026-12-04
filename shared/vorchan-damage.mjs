@@ -1,3 +1,4 @@
+import {weaponDamageAfterRange} from './weapon-damage-range.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {enhancementDamageDice} from './ship-enhancement-rules.mjs';
 import {passengerHitCandidates,isPassengerTrack} from './civilian-systems.mjs';
@@ -60,17 +61,18 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const behaviour=weaponBehaviour(weapon.id);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
- const {count,sides,bonus,perHex}=option.damageDice;
+ if(!option.damageDice)throw new RangeError('Weapon has no offensive damage profile');
+ const {count,sides,bonus,perHex,rangeHexesPerStep,rangeRounding}=option.damageDice;
  const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
- return {weaponId:weapon.id,mode,range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss},crewBonus:crewFor(hull).damagePerDie,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
+ return {weaponId:weapon.id,mode,range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 export function rollVorchanDamage({dice,...args}){
  const {crewBonus,...profile}=vorchanDamageProfile(args),{count,sides,bonus,perHex,damageLoss}=profile.formula;
  const hull=hullProfile(args.libraryId??LIB.id);
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
  const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=effectiveDice.reduce((a,b)=>a+b,bonus);
- return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:Math.max(0,raw+profile.range*perHex)};
+ return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0}={}){
  const s=systems.get(id);
