@@ -8,7 +8,7 @@ const active=f=>f.fighters.filter(x=>survivingFighter(x,fighterFlightData(f.flig
 const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
 const fail=m=>{throw new RangeError(m);};
 export function fighterHangarOptions(s,ship,hull,available){
- const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarCollapse??0;
+ const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarSlow??0;
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hull.hangar?.fighters??0)/2);
  const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&String(hull.faction).replace(' Republic','')===fighterFlightData(f.flightType).faction&&(!hull.hangar.allowedFighterIds||hull.hangar.allowedFighterIds.includes(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];

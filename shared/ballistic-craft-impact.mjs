@@ -1,3 +1,4 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWModifiers} from './centauri-combat-data.mjs';
@@ -18,7 +19,7 @@ export function ballisticGuidance(source,target,turn){
  return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
 }
 export function prepareBallisticCraftAttack({salvo,source,target,units,turn,initial,disruptions,aspect,direction,intercepts=[],fighterModifier=0},die){
- const flight=target.kind==='fighter-flight',data=flight?fighterFlightData(target.flightType):null;
+ const flight=target.kind==='fighter-flight',data=flight?fighterOperationalStats(target):null;
  const incoming=aspect.requiresChoice?direction:aspect.direction;
  if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];

@@ -1,3 +1,4 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {isBreachingPod,podFireBlock} from './breaching-pod-rules.mjs';
 import {grappleFireRestriction} from './grappling-claw-rules.mjs';
@@ -85,7 +86,7 @@ export function targetFireControlIndex(hullClass){
 }
 export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
- const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterFlightData(target.flightType):null;
+ const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');

@@ -1,3 +1,4 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 import {shuttleDefence} from './flyer-shuttle.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
@@ -19,7 +20,7 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty);
  const rangePenalty=baseRangePenalty+(jammerPenalty<ew.targetJinking?jammerPenalty:0);
  const adjustedEW={...ew,targetJinking:jammerPenalty<ew.targetJinking?0:ew.targetJinking,total:ew.total-ew.targetJinking+(jammerPenalty<ew.targetJinking?0:ew.targetJinking)};
- const stealth=target.kind==='fighter-flight'?fighterFlightData(target.flightType).specialRules?.stealth===true:target.specialRules?.stealth===true;
+ const stealth=target.kind==='fighter-flight'?fighterOperationalStats(target).specialRules?.stealth===true:target.specialRules?.stealth===true;
  const stealthModifier=stealthDefenceModifier({stealth,lockedOn});
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex);
  return {lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total};
@@ -33,6 +34,6 @@ export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,d
  const allowed=!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arcAllows==='function'&&arcAllows(attacker,target,bearing)===true&&los.clear;
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
- const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterFlightData(target.flightType).defence)[direction]:null;
+ const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterOperationalStats(target).defence)[direction]:null;
  return {allowed,range,direction,incoming,bearing,los,targetJammer,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
 }

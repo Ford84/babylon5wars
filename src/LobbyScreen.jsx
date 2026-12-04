@@ -51,7 +51,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
  {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
  </section>}
- {editing&&selected.members.length===2&&<FleetSetup key={gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} onStart={()=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
+ {editing&&selected.members.length===2&&<FleetSetup key={gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} onStart={options=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  </>}
  </>;
 }
