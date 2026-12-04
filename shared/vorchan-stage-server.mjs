@@ -1,3 +1,4 @@
+import {boardContains} from './battle-setup.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
 import {currentThrusterRating} from './hyperspace-currents.mjs';
@@ -123,7 +124,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),next.speed,hull);next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}
  const newPath=next.history.at(-1)?.path||[];
  for(const point of newPath){
-  if(!allowExit&&(point.q<0||point.q>=mapBounds.columns||point.r<0||point.r>=mapBounds.rows))throw new RangeError('Outside trial map bounds');
+  if(!allowExit&&(!boardContains(mapBounds,point)))throw new RangeError('Outside trial map bounds');
   // Ordinary ships may share a hex. Ramming is a separate declared action.
  }
  // The player chooses a physical thruster allocation; the server calculates cost and validates it.
