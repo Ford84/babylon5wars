@@ -28,6 +28,9 @@ test('Secundus registered separately, shares exact Primus model configuration an
  const check=validateShipRecord(SECUNDUS);assert.equal(check.valid,true,JSON.stringify(check.issues));assert.equal(check.damageBoxCount,499);assert.equal(check.systemCount,29);assert.equal(check.mountCount,8);
  const all=[...SECUNDUS.scs.systems.flatMap(s=>s.damageBoxes),...Object.values(SECUNDUS.smallCraftDamageTracks).flat(2)];assert.equal(all.length,627);assert.equal(new Set(all.map(b=>b.rect.join(','))).size,627);
  assert.ok(svg.includes('id="font_1_39"'),'Original outlined typography must be preserved');
+ for(const name of ['City Medium','Engravers Gothic BT','Badloc ICG','Omni Black','OCR-A BT'])assert.ok(svg.includes('data-scs-font="'+name+'"'),'Missing correct SCS typeface: '+name);
+ assert.equal((svg.match(/data-scs-font="/g)||[]).length,145);
+ assert.equal((svg.match(/<use data-text=/g)||[]).length,1903);
  for(const b of all)assert.ok(svg.includes('<path id="'+b.id+'" transform="matrix(1,0,0,-1,0,793)"'),'Original vector damage path missing: '+b.id);
  assert.equal(hullThrusters(id).forward_port_thrust,3);assert.equal(hullThrusters(id).forward_starboard_thrust,3);
 });
