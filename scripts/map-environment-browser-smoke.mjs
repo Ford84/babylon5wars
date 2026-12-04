@@ -78,6 +78,22 @@ try{
   await page.locator('.battle .sectionhead select').selectOption('3d');
   await visible(page.locator('.map3d-viewport canvas'));
   await checkBackground('.map3d-viewport',environment);
+  const map=page.locator('.map3d-viewport');
+  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.longAxisDx)>0&&Math.abs(Number(d.longAxisDy))<1e-6;});
+  const defaultElevation=Number(await map.getAttribute('data-camera-elevation'));
+  await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+  await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
+  const zoom=await map.getAttribute('data-camera-zoom');
+  const box=await map.boundingBox();assert.ok(box);
+  await page.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.5+60,box.y+box.height*.5-30,{steps:6});await page.mouse.up();
+  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Math.abs(Number(d.cameraYaw))>10&&Math.abs(Number(d.longAxisDy))>.01;});
+  assert.ok(Number(await map.getAttribute('data-camera-elevation'))<defaultElevation);
+  assert.equal(await map.getAttribute('data-camera-zoom'),zoom);
+  await page.getByRole('button',{name:'Reset Viewpoint',exact:true}).click();
+  await page.waitForFunction(e=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.cameraYaw)===0&&Math.abs(Number(d.cameraElevation)-e)<1e-8&&Math.abs(Number(d.longAxisDy))<1e-6;},defaultElevation);
+  assert.equal(await map.getAttribute('data-camera-zoom'),zoom,'Reset Viewpoint retains current zoom');
+  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
+
   await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
   await page.locator('.battle .sectionhead select').selectOption('2d');
   await checkBackground('.mapviewport',environment);
