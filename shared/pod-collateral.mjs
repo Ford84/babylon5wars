@@ -11,15 +11,17 @@ export function podCollateralAspect(pod){
  return {direction:side,relative:{forward:0,starboard:90,aft:180,port:270}[side],requiresChoice:false};
 }
 export const collateralAttackId=id=>id+':pod-collateral';
-export function conventionalCollateralSupported(mode){return !['Pulse','Piercing','Sustained'].includes(mode);}
-export function collateralShot(shot,units){
- if(shot.role!=='offensive'||!conventionalCollateralSupported(shot.mode))return null;
- const source=units.find(x=>x.id===shot.shipId),pod=units.find(x=>x.id===shot.targetId),host=podCollateralHost(source,pod,units);
- if(!host)return null;
- return {...shot,targetId:host.id,collateralFor:pod.id,collateralAspect:podCollateralAspect(pod)};
+export function conventionalCollateralSupported(mode){return !['Piercing','Sustained'].includes(mode);}
+export function collateralShots(shot,units){
+ if(shot.role!=='offensive'||!conventionalCollateralSupported(shot.mode))return [];
+ const source=units.find(x=>x.id===shot.shipId),hosts=new Set(),out=[];
+ for(const id of shot.targetIds??[shot.targetId]){const pod=units.find(x=>x.id===id),host=podCollateralHost(source,pod,units);if(!host||hosts.has(host.id))continue;hosts.add(host.id);const {targetIds,...single}=shot;out.push({...single,targetId:host.id,collateralFor:pod.id,collateralAspect:podCollateralAspect(pod),...(out.length?{collateralIndex:out.length}:{})});}
+ return out;
 }
+export const collateralShot=(shot,units)=>collateralShots(shot,units)[0]??null;
+export const collateralKey=shot=>collateralAttackId([shot.shipId,shot.mountId,shot.gun].join(':'))+(shot.collateralIndex?':'+shot.collateralIndex:'');
 export function shipFireQueue(declarations,units){
- return declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').flatMap(x=>{const a={...x,playerId:d.playerId},b=collateralShot(a,units);return b?[a,b]:[a];}));
+ return declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').flatMap(x=>{const a={...x,playerId:d.playerId};return [a,...collateralShots(a,units)];}));
 }
 export function ballisticCollateralAttack(entry,units,shield){
  const {salvo,source,target}=entry,host=podCollateralHost(source,target,units,{alreadyLaunched:true});

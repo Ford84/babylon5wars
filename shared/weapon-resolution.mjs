@@ -1,4 +1,4 @@
-import {collateralAttackId,collateralShot} from './pod-collateral.mjs';
+import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {isPulseCraft,validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
@@ -15,7 +15,7 @@ import {vorchanTargetingPreview,resolveToHit} from './weapon-targeting.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
-export const attackId=s=>s.collateralFor?collateralAttackId([s.shipId,s.mountId,s.gun].join(':')):[s.shipId,s.mountId,s.gun].join(':');
+export const attackId=s=>s.collateralFor?collateralKey(s):[s.shipId,s.mountId,s.gun].join(':');
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
@@ -89,7 +89,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
  }
  // A collateral attack is a second damage event, never a second shot or weapon expenditure.
- for(const shot of shots){const c=collateralShot(shot,ships);if(!c)continue;const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id]});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');results.push({...original,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:true,blockers,breakdown:shield?{shield}:null});}
+ for(const shot of shots)for(const c of collateralShots(shot,ships)){const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id]});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');const {pulseStack,targetIds,...single}=original;results.push({...single,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:true,blockers,breakdown:shield?{shield}:null});}
  results.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  return {turn,tier:'ship',simultaneous:true,results,complete:results.every(r=>r.blockers.length===0),damageApplied:false,requiresDamageResolution:true};
 }
