@@ -2,11 +2,13 @@ import {hullProfile} from './hull-registry.mjs';
 import {crewQuality} from './crew-rules.mjs';
 import {hangarOperationTurns,fullHangarTurns,HANGAR_OPERATION_BASE_TURNS} from './hangar-duration.mjs';
 // B5W 2E, Breaching Pods; Kitchen Sink 9.7.1–9.7.5.
-// TEST ONLY: official Scion SCS unavailable. Do not treat this as verified racial data.
+import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,breachingPodProfileById,breachingPodProfileForFaction} from './breaching-pod-catalog.mjs';
 import {extraMarineLimit,inherentMarines,MARINE_COST,podLimit} from './boarding-rules.mjs';
-export const TEST_POD=Object.freeze({id:'centauri-breaching-pod-test',name:'Centauri Breaching Pod (Provisional)',cost:40,thrust:6,boxes:10,armour:3,defence:{forward:10,aft:10,port:10,starboard:10},initiativeBonus:9,turnFraction:1/3,provisional:true});
-export const isBreachingPod=x=>x?.craftType===TEST_POD.id;
-export const podProfile=h=>String(h?.faction??'').toLowerCase().includes('centauri')&&!h?.hangar?.lifeboats?TEST_POD:null;
+export {CENTAURI_BREACHING_POD};
+// Retained API for old snapshots and fixtures; not used for new purchases.
+export const TEST_POD=LEGACY_CENTAURI_POD;
+export const isBreachingPod=x=>!!breachingPodProfileById(x?.craftType);
+export const podProfile=h=>!h?.hangar?.lifeboats?breachingPodProfileForFaction(h?.faction):null;
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=n=>Number.isInteger(n)&&n>=0;
 export const podPurchaseLimit=podLimit;
