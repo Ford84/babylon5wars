@@ -9,7 +9,7 @@ import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {validateSCS} from '../shared/scs.mjs';
 import {powerBudget,ewAllocation,initiative,initiativeOrder} from '../shared/preturn.mjs';
 import {requiredPlayers,safeShip} from '../shared/coordinator.mjs';
-import {isMapPreset,MAP_PRESETS} from '../shared/battle-setup.mjs';
+import {isMapPreset,MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 import {isVorchanModelId} from '../shared/vorchan-models.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const fail=(msg,status=400)=>json({error:msg},status);
@@ -157,7 +157,7 @@ export default {async fetch(req,env){try{
   if(b.expectedRevision!==game.revision)return fail('Game changed; reload',409);
   const map=MAP_PRESETS[game.map_preset]||MAP_PRESETS.standard;
   const positions=Array.isArray(b.positions)?b.positions:[{q:3,r:10,facing:0},{q:15,r:10,facing:3}];
-  if(positions.length!==2||positions.some(p=>!p||!Number.isInteger(p.q)||!Number.isInteger(p.r)||!Number.isInteger(p.facing)||p.q<0||p.q>=map.columns||p.r<0||p.r>=map.rows||p.facing<0||p.facing>5)||positions[0].q===positions[1].q&&positions[0].r===positions[1].r)return fail('Choose two distinct starting hexes on the selected map and a facing from 0 to 5',400);
+  if(positions.length!==2||positions.some(p=>!p||!Number.isInteger(p.q)||!Number.isInteger(p.r)||!Number.isInteger(p.facing)||!boardContains(map,p)||p.facing<0||p.facing>5)||positions[0].q===positions[1].q&&positions[0].r===positions[1].r)return fail('Choose two distinct starting hexes on the selected map and a facing from 0 to 5',400);
   const ids=[uuid(),uuid()];
   const inserts=members.map((m,i)=>{
    const p=positions[i],trial=newVorchanTrialState(ids[i],m.user_id,p.q,p.r,p.facing);
