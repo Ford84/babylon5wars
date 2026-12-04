@@ -1,6 +1,6 @@
 import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
-import {fighterRepairOccupants} from './fighter-repair.mjs';
+import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
@@ -41,10 +41,10 @@ export function applyFighterHangar(s,ship,o,orders,log){
  for(const x of orders.combine){const [a,b]=x.flightIds.map(id=>s.fighterFlights.find(f=>f.id===id)),fighters=[...active(a),...active(b)].map((x,i)=>({...x,slot:i+1})),ca=a.flightCriticals??{},cb=b.flightCriticals??{};
  const weaponHistory={};for(const k of new Set([...Object.keys(a.weaponHistory??{}),...Object.keys(b.weaponHistory??{})]))weaponHistory[k]=Math.max(a.weaponHistory?.[k]??0,b.weaponHistory?.[k]??0);
  const merged={...a,id:freshId(s,ship),fighters,weaponHistory,lastWeaponTurn:Math.max(a.lastWeaponTurn??0,b.lastWeaponTurn??0),flightCriticals:{thrustLoss:Math.max(ca.thrustLoss??0,cb.thrustLoss??0),offensiveLoss:Math.max(ca.offensiveLoss??0,cb.offensiveLoss??0),rechargeLoss:Math.max(ca.rechargeLoss??0,cb.rechargeLoss??0),specialLost:!!(ca.specialLost||cb.specialLost)},recoveredTurn:s.turn,hangarInterruptedTurns:0};
- for(const f of [a,b]){f.fighters=f.fighters.filter(x=>!active(f).includes(x));f.status='disbanded';}
+ for(const f of [a,b]){f.fighters=f.fighters.filter(x=>!active(f).includes(x));if(!fighterRepairOccupants(f).length)f.status='disbanded';}
  s.fighterFlights.push(merged);log(s,'fighter_flights_recombined',{shipId:ship.id,flightId:merged.id,from:x.flightIds,count:fighters.length});}
  for(const id of new Set(orders.recover.map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),slots=orders.recover.filter(x=>x.flightId===id).map(x=>x.slot),landing=f.fighters.filter(x=>slots.includes(x.slot));
  const landed={...f,id:freshId(s,ship),fighters:landing.map(x=>({...x})),carrierId:ship.id,status:'aboard',q:ship.q,r:ship.r,speed:ship.speed,facing:ship.facing,motionFacing:t.movement?.state?.motionFacing??ship.facing,movement:null,recoveredTurn:s.turn,hangarInterruptedTurns:0};
- f.fighters=f.fighters.filter(x=>!slots.includes(x.slot));if(!active(f).length)f.status='disbanded';s.fighterFlights.push(landed);log(s,'fighters_recovered',{shipId:ship.id,flightId:landed.id,from:id,count:landing.length});}
+ f.fighters=f.fighters.filter(x=>!slots.includes(x.slot));if(!active(f).length)f.status=f.fighters.some(x=>recoverableDropout(f,x))?'dropped-out':'disbanded';s.fighterFlights.push(landed);log(s,'fighters_recovered',{shipId:ship.id,flightId:landed.id,from:id,count:landing.length});}
 }
 export function interruptFighterHangar(s,ship){for(const f of s.fighterFlights??[])if(f.carrierId===ship.id&&f.status==='aboard'&&(f.recoveredTurn??0)<s.turn&&f.hangarInterruptedTurn!==s.turn){f.hangarInterruptedTurns=(f.hangarInterruptedTurns??0)+1;f.hangarInterruptedTurn=s.turn;}}
