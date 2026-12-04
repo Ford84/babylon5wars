@@ -1,3 +1,4 @@
+import {KENDARI_VENTRUS_SOURCES} from './kendari-ventrus-sources.mjs';
 // Generated imported hull records; weapon statistics resolve from authoritative modules.
 import {shipWeapon} from './weapon-catalog.mjs';
 export const IMPORTED_SHIP_SOURCES=Object.freeze([
@@ -62412,5 +62413,5 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     "modelFormat": "glb-gzip",
     "modelDeferred": false
   }
-]);
+,...KENDARI_VENTRUS_SOURCES]);
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
