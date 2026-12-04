@@ -33,7 +33,7 @@ import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 
 import {prepareFighterExchange,fighterExchangePrompt,finishFighterExchange} from './fighter-combat.mjs';
-import {carrierEscapeOptions,applyCarrierEscape} from './carrier-escape.mjs';
+import {carrierEscapeOptions,carrierEscapePresentation,applyCarrierEscape} from './carrier-escape.mjs';
 
 import {effectiveCCEWReserve} from './elint.mjs';
 
@@ -89,7 +89,7 @@ function checkVictory(s,die=rollDie){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
    if(!effectiveCondition(trial(ship),s.turn).shipDestroyed||ship.escapeResolved)continue;
-   const o=carrierEscapeOptions(s,ship,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Carrier Escape'})(20));
+   const o=carrierEscapeOptions(s,ship,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Carrier Escape',presentation:carrierEscapePresentation(s,ship)})(20));
    if(!o.craft.length){ship.escapeResolved=true;continue;}
    record(s,'carrier_escape_roll',{shipId:ship.id,roll:o.roll,count:o.count});
    if(o.count>0&&o.count<o.craft.length){s.carrierEscape=o;return false;}
