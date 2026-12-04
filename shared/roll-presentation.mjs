@@ -17,7 +17,7 @@ export function attackCalculation(attack){
  if(b.stealthModifier)add('Stealth '+signed(b.stealthModifier),b.stealthModifier);
  if(b.havocBonus)add('Boarding Lock-On '+signed(b.havocBonus),b.havocBonus);
  if(b.shieldModifier)add('Shield '+signed(b.shieldModifier),b.shieldModifier);
- if(b.modeModifier)add(`${attack.mode||'Firing Mode'} ${signed(b.modeModifier)}`,b.modeModifier);
+ if(b.modeModifier)add(`${attack.mode||'Piercing'} ${signed(b.modeModifier)}`,b.modeModifier);
  if(b.extra)add(`Condition / Other ${signed(b.extra)}`,b.extra);
  if(attack.intercept?.total)add(`Interception ${signed(attack.intercept.total)}`,attack.intercept.total);
  return steps;
