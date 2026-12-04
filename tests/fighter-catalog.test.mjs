@@ -4,9 +4,9 @@ import {fighterOptionsForCarrier,FIGHTER_CATALOG} from '../shared/fighter-catalo
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {PRIMUS} from '../shared/primus.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
-const [sentri,razik,rutarian]=FIGHTER_CATALOG;
-test('Primus offers three fighters and retains original prices',()=>{
- assert.deepEqual(fighterOptionsForCarrier(PRIMUS).map(f=>f.id),[sentri.id,razik.id,rutarian.id]);
+const [sentri,razik,rutarian,razarik]=FIGHTER_CATALOG;
+test('Primus offers four fighters and retains original prices',()=>{
+ assert.deepEqual(fighterOptionsForCarrier(PRIMUS).map(f=>f.id),[sentri.id,razik.id,rutarian.id,razarik.id]);
  const p=fighterPurchase(PRIMUS,{[sentri.id]:1,[razik.id]:1});
  assert.equal(p.count,12);assert.equal(p.points,432);
  assert.equal(p.flights.length,2);assert.ok(p.flights.every(f=>f.fighters.length===6));
