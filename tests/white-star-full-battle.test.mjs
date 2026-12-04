@@ -19,10 +19,12 @@ function fixture(enemyId,flyers=1,fighters=0,speed=1){
  const rows=entries.map((x,i)=>{const h=getBuiltinShip(x.catalogId);return {id:i?'enemy':'ws',label:h.name,owner_id:x.ownerId,q:x.q,r:x.r,facing:x.facing,speed:x.speed,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:x.combatFlyers??0,fighterFlights:x.fighterFlights,fighterComplement:fighterPurchase(h,x.fighterFlights).flights}}};});
  return {rows,entries};
 }
-function run(enemyId,{flow='guided',flyers=1,fighters=0,speed=1,passive=false}={}){
+function run(enemyId,{flow='guided',flyers=1,fighters=0,speed=1,passive=false,repairFixture=false}={}){
  const {rows,entries}=fixture(enemyId,flyers,fighters,speed);
  const members=players.map(p=>({...p,...(passive&&p.user_id==='p2'?{role:'passive'}:{})}));
  let s=createBattle(rows,members,'standard',{operations:true,combatFlow:flow,...(passive?{passivePlayerId:'p2'}:{})}),journal=[],steps=0;
+ // Test-only damage incurred after turn one's authoritative snapshot.
+ if(repairFixture)s.ships.find(x=>x.id==='ws').private_state.trial.condition.damage.tracks.primary_structure.marked=2;
  assert.equal(fleetTotals(entries,players)[0].points,750+70*flyers);
  assert.equal(s.shuttles.filter(x=>x.carrierId==='ws').length,flyers);
  const dieFor=(actor,phase)=>n=>phase==='initiative'&&n===20?(actor==='p1'?2:19):n===20?1:1;
@@ -63,6 +65,7 @@ function run(enemyId,{flow='guided',flyers=1,fighters=0,speed=1,passive=false}={
   else if(s.phase==='vortex_closure')command={type:'vortex',shipId:ship.id,maintain:false};
   else if(s.phase==='hangar'){const o=view.hangars[ship.id];command={type:'hangar',shipId:ship.id,loss:o.lossOptions.slice(0,o.lossRequired).map(x=>x.id),...(s.turn===1&&actor==='p1'&&flyers?{launch:o.aboard.slice(0,1)}:{}),...(s.turn===1&&actor==='p2'&&fighters?{launchFighters:o.fighterAboard.slice(0,1).map(x=>x.id)}:{})};}
   else if(s.phase==='link_unlink')command={type:'tractor-orders'};
+  else if(s.phase==='adjust'&&repairFixture){assert.equal(s.turn,2,'turn-one damage is not repairable on turn one');assert.equal(actor,'p1');assert.deepEqual(battleView(s,'p2').selfRepairOptions,[]);const o=view.selfRepairOptions.find(x=>x.shipId==='ws');assert.equal(o.systems[0].targets.find(x=>x.systemId==='primary_structure').boxes,2);command={type:'self-repair',shipId:'ws',allocations:[{repairSystemId:'test_repair',systemId:'primary_structure',boxes:2}]};}
   else assert.fail('Unexpected phase '+s.phase);
   try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,command,dieFor(actor,s.phase));journal.push(...s.journal);}catch(e){throw Error('Turn '+s.turn+' '+s.phase+' '+actor+' '+JSON.stringify(command)+': '+e.message,{cause:e});}
  }
@@ -78,3 +81,19 @@ function run(enemyId,{flow='guided',flyers=1,fighters=0,speed=1,passive=false}={
 }
 test('White Star vs Primus from actual fleet setup: two full guided turns with launch, movement, Pulsars and small craft attacks',()=>run('centauri-primus-v3-2e-sf',{fighters:1}));
 test('White Star vs Vorchan from actual fleet setup: two automatic turns, no free Flyers',()=>run('centauri-vorchan-v3-2e-sf',{flyers:0,flow:'automatic'}));
+
+// Synthetic capability injected into the existing hull only for this regression;
+// no new production record is registered or enabled.
+test('repair timing in the actual two-turn battle controller, including persisted damage and owner-only choices',()=>{
+ const systems=getBuiltinShip(wsId).scs.systems;
+ const repair={id:'test_repair',kind:'self-repair',section:'primary',boxes:6,armour:5,verified:true,repairRate:3};
+ systems.push(repair);
+ try{
+  const {s,journal}=run('centauri-vorchan-v3-2e-sf',{flyers:0,flow:'automatic',repairFixture:true});
+  const entries=journal.filter(x=>x.type==='self_repair_committed');
+  assert.equal(entries.length,1);assert.equal(entries[0].turn,2);assert.equal(entries[0].phase,'adjust');
+  const turn2=journal.filter(x=>x.turn===2);assert.ok(turn2.findIndex(x=>x.type==='critical_checks')<turn2.findIndex(x=>x.type==='self_repair_committed'));
+  const condition=s.ships.find(x=>x.id==='ws').private_state.trial.condition;
+  assert.equal(condition.damage.tracks.primary_structure.marked,0);assert.equal(condition.selfRepair.spent.test_repair,2);assert.equal(condition.selfRepair.turn,3);
+ }finally{systems.pop();}
+});
