@@ -177,3 +177,16 @@ export function fighterDamageArithmetic(request){
   const outcome=p.mission==='sabotage'&&total>=9?(roll===10?'Marines Captured':'Marines Killed'):row?.[2];
   return 'Modified Total: '+total+(outcome?' · '+outcome:'');
  }
+
+export function elintExplanation(e,label=id=>id){
+ if(!e)return [];
+ const lines=[];
+ if(Number.isFinite(e.ownOffensive))lines.push('Effective Own OEW: '+e.ownOffensive+(e.closeCombat?' (Includes '+e.closeCombat+' Close Combat EW)':''));
+ if(e.disrupted)lines.push('OEW Disrupted: −'+e.disrupted+(e.disruptorIds?.length?' · '+e.disruptorIds.map(label).join(', '):''));
+ if(e.offensive)lines.push('Best Offensive Scout: '+label(e.offensiveScoutId)+' · +'+e.offensive+' OEW');
+ for(const x of e.defensiveSources??[])lines.push('Defensive Loan: '+label(x.scoutId)+' · +'+x.bonus+' DEW');
+ if(e.blanket)lines.push('Blanket Protection: +'+e.blanket+' DEW');
+ if(e.defensive)lines.push('Effective ELINT DEW: '+e.defensive+(e.loanedDefence+e.blanket>e.defensive?' (Capped By Target Defence)':''));
+ else if(e.loanedDefence+e.blanket>0)lines.push('Effective ELINT DEW: 0 (Capped By Target Defence)');
+ return lines;
+}
