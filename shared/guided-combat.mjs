@@ -74,7 +74,7 @@ function applyRake(s){
  if(result.requiresChoice)fail('Raking location is incomplete');
  Object.assign(location,{incoming:r.incoming,sideChoice:r.sideChoice,systemChoice:r.selected,damage:chunk});d.subVolleys=structuredClone(r.subVolleys);
  r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.rakeTrace.push(...result.trace);r.stage='rake_result';r.actorId=owner(s,a.shipId);
- record(s,'raking_damage_assigned',{attackId:a.id,index:r.rakeIndex+1,total:r.beamPlan.length,damage:chunk,trace:r.trace});
+ record(s,'raking_damage_assigned',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,index:r.rakeIndex+1,total:r.beamPlan.length,damage:chunk,trace:r.trace});
 }
 function prepareChart(s){
  const r=s.resolution;r.chart=r.sideChoice||r.incoming;
@@ -123,13 +123,13 @@ export function advanceGuidedCombat(s,playerId,command,die){
     const defence=defensiveDamage({damage:r.damage.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state.trial.advancedSystems.adaptiveArmour,weaponCategory:weaponTypeForRecord(weapon).id});
     r.damage={...r.damage,...defence};
    }
-   if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage});return false;}
-   if(target.kind==='fighter-flight'){const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
-   if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,...r.damage});return false;}
-   if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);return false;}
+   if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
+   if(target.kind==='fighter-flight'){const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
+   if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
+   if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
    const result=applyVorchanStandardVolley({state:r.states[a.targetId],damage:r.damage.damage,adaptiveArmour:r.damage.adaptiveArmour??0,plasma:r.damage.plasma,matter:r.damage.matter,incoming:r.incoming,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll??null,sideChoice:r.sideChoice,systemChoice:r.selected,eligibleSystemIds:r.token==='side_thrust'&&['port','starboard'].includes(r.incoming)?[r.incoming==='port'?'port_thrust':'starboard_thrust']:null});
    if(result.requiresChoice)fail('Location selection is incomplete');r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';
-   record(s,'damage_rolled',{attackId:a.id,...r.damage,trace:r.trace});emit(s);
+   record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
   record(s,'combat_result_acknowledged',{attackId:a.id,stage:r.stage});
@@ -157,7 +157,7 @@ function advancePulsePrompt(s){
  const r=s.resolution,d=diceFor(s),a=r.attack;
  const result=replayPulseAllocation({stack:a.pulseStack,units:s.fireSnapshot,states:r.pulseBase,damage:r.damage,assignments:d.pulseAssignments,playerId:a.pulseStack.defenderId});
  r.states=result.states;r.trace=result.trace;r.pulsePending=result.pending;
- if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
+ if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
  r.stage='pulse_choice';r.actorId=result.pending.actorId;r.candidates=result.pending.choices.map(x=>x.key);return false;
 }
 // Only show the damage profile of the current revealed attack, not future orders.
