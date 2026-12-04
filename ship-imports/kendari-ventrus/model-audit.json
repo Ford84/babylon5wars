@@ -1,0 +1,24 @@
+{
+  "source": "Library Kendari-Ventrus.glb, v2",
+  "sourceSha256": "683082a30dae5d4e36f4343508c263dcd5ee935eeec52110ef3802458bf70a30",
+  "gzipSha256": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2",
+  "glbBytes": 1229832,
+  "materialCount": 10,
+  "textureCount": 0,
+  "noseAxis": "negative Z",
+  "modelConfig": {
+    "mapSize": 18,
+    "previewSize": 28,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "note": "Shared coloured material GLB; not a UV texture image. Actual in-game facing and scale still require browser acceptance."
+}

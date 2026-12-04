@@ -1,0 +1,90 @@
+[
+  {
+    "ship": "kendari",
+    "hullDamageBoxes": 421,
+    "shuttleDamageBoxes": 20,
+    "weaponMounts": 7,
+    "sourceSHA256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+    "exactSourceGridExtraction": true,
+    "refitReplacementTranslation": []
+  },
+  {
+    "ship": "kendari-refit",
+    "hullDamageBoxes": 409,
+    "shuttleDamageBoxes": 20,
+    "weaponMounts": 9,
+    "sourceSHA256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+    "exactSourceGridExtraction": true,
+    "refitReplacementTranslation": [
+      [
+        [
+          512,
+          634.5,
+          581,
+          692.8
+        ],
+        -225.75,
+        -417.5
+      ],
+      [
+        [
+          496.5,
+          692.5,
+          542,
+          758
+        ],
+        -405,
+        -339
+      ],
+      [
+        [
+          545.8,
+          692.5,
+          595,
+          758
+        ],
+        -50,
+        -339
+      ]
+    ]
+  },
+  {
+    "ship": "ventrus",
+    "hullDamageBoxes": 420,
+    "shuttleDamageBoxes": 18,
+    "weaponMounts": 9,
+    "sourceSHA256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+    "exactSourceGridExtraction": true,
+    "refitReplacementTranslation": []
+  },
+  {
+    "ship": "ventrus-refit",
+    "hullDamageBoxes": 422,
+    "shuttleDamageBoxes": 18,
+    "weaponMounts": 9,
+    "sourceSHA256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+    "exactSourceGridExtraction": true,
+    "refitReplacementTranslation": [
+      [
+        [
+          510,
+          665,
+          542,
+          751
+        ],
+        -414.1,
+        -316.7
+      ],
+      [
+        [
+          548,
+          665,
+          579,
+          751
+        ],
+        -35.78,
+        -316.7
+      ]
+    ]
+  }
+]
