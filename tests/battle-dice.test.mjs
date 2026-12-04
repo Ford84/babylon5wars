@@ -109,3 +109,17 @@ for(const location of [8,19])test('fighter ship damage requests primary only whe
  else assert.equal(h.state.diceRequest,null);
  assert.ok(h.state.result);assert.equal(rngCalls.filter(n=>n===20).length,2);
 });
+
+test('adding public presentation metadata preserves old saved dice checkpoints',()=>{
+ const base={interactiveDice:true,combatFlow:'guided',turn:1,phase:'test',journal:[]};
+ const old=(s,p,c,die)=>({...s,first:scopedDice(die,{label:'First'})(20),second:scopedDice(die,{label:'Second'})(10),journal:[]});
+ const upgraded=(s,p,c,die)=>({...s,first:scopedDice(die,{label:'First',presentation:{lines:['First']}})(20),second:scopedDice(die,{label:'Second',presentation:{lines:['Second']}})(10),journal:[]});
+ let s=executeWithDice(base,'p1',{type:'test'},()=>7,old);
+ s=executeWithDice(s,'p1',{type:'dice-roll',requestId:s.diceRequest.id},()=>7,old);
+ s=executeWithDice(restored(s),'p1',{type:'dice-ok',requestId:s.diceRequest.id},()=>{throw Error('Must not reroll');},upgraded);
+ assert.equal(diceRequestView(s).presentation.lines[0],'Second');
+ assert.equal(s.diceTransaction.rolls.length,1);
+ s=executeWithDice(s,'p1',{type:'dice-roll',requestId:s.diceRequest.id},()=>4,upgraded);
+ s=executeWithDice(s,'p1',{type:'dice-ok',requestId:s.diceRequest.id},()=>{throw Error('Must not reroll');},upgraded);
+ assert.equal(s.first,7);assert.equal(s.second,4);
+});
