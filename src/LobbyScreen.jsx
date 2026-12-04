@@ -14,7 +14,7 @@ function BattleInformation({detail}){
  return <section className="panel" aria-label="Battle Information">
  <h2>{game.title}</h2>
  <p>{game.mode==='solo-test'?'Solo Test · Passive Opponent':'Multiplayer'} · {game.status==='setup'?'Preparing':game.status==='active'?'Active':'Status: '+game.status}</p>
- <p>{env.label} · {map.columns} × {map.rows} Hexes · {game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p>
+ <p>{env.label} · {map.columns} × {map.rows} Hexes · {map.shape==='rectangular'?'Rectangular':'Original Board'} · {game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p>
  {game.status!=='setup'&&<p>Turn {game.turn} · {phase}{detail.needsAction?' · Your Action Required':''}</p>}
  {members.map(m=>{const fleet=ships.filter(s=>s.owner_id===m.user_id);return <div key={m.user_id}><h3>{m.display_name} · {fleet.length} Ships{fleet.every(s=>Number.isFinite(s.public_state?.combatPoints))?' · '+fleet.reduce((n,s)=>n+s.public_state.combatPoints,0)+' Points':''}</h3>{fleet.map(s=><p key={s.id}>{s.label} · Hex ({s.q}, {s.r}) · {facingLabel(s.facing)} · Speed {s.speed??0}{s.withdrawn?' · Withdrawn':s.public_state?.condition?.shipDestroyed?' · Destroyed':''}</p>)}</div>})}
  {game.status==='setup'&&!ships.length&&<p>Fleets have not yet been saved.</p>}
@@ -29,12 +29,14 @@ function ScenarioRules({detail}){
 export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,previewOnly,invite,setInvite}){
  const selected=detail?.game.id===gameId?detail:null;
  const editing=selected?.game.status==='setup'&&!previewOnly;
+ const [newMap,setNewMap]=React.useState('standard-rect');
  const selectBattle=g=>openGame(g.id,!(g.id===gameId&&previewOnly&&selected));
  return <>
  <section className="panel"><h2>Battle Lobby</h2><p>Signed In As {user?.display_name||user?.name}</p>
  <label>Battle Name<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}/></label>
- <button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset,modelId});openGame(g.id);})}>Create Battle</button>
- <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset,modelId,mode:'solo-test'});openGame(g.id);})}>Create Solo Test</button>
+ <label>New Battle Map<select value={newMap} onChange={e=>setNewMap(e.target.value)}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
+ <button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId});openGame(g.id);})}>Create Battle</button>
+ <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,mode:'solo-test'});openGame(g.id);})}>Create Solo Test</button>
  <p>Solo Test preloads one of every playable ship in an inward-facing circle. A passive opponent controls alternating ships; no second login is needed.</p>
  <label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label>
  <button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId,true);setJoin('');})}>Join Battle</button>
