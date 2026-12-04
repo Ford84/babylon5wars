@@ -1,0 +1,67 @@
+// UI acceptance against a test-only server response; no production hull or
+// debug endpoint. The real repair command is covered by server regression tests.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('browser-screens',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const context=await browser.newContext({viewport:{width:1000,height:850}});
+const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+page.setDefaultTimeout(30000);
+let fixture,posted;
+try{
+ await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ await page.getByLabel('Player Name').fill('RepairSmoke'+Date.now());
+ await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
+ await page.getByRole('button',{name:'Create Solo Test'}).click();
+ const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
+ await fleet.locator('.fleet-columns > fieldset').first().getByRole('button',{name:'Add Ship To This Fleet'}).click();
+ await fleet.locator('.fleet-columns > fieldset').first().getByRole('button',{name:'Remove Ship 1',exact:true}).click();
+ await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
+ await page.getByLabel('Battlefield View').selectOption('2d');
+ const response=page.waitForResponse(async r=>{if(r.request().method()!=='GET'||!/\/api\/games\/[^/?]+$/.test(r.url()))return false;try{return (await r.json()).game?.status==='active';}catch{return false;}});
+ await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+ fixture=await (await response).json();
+ const ship=fixture.ships.find(x=>x.private_state?.trial&&x.public_state.libraryId==='minbari-white-star-v3-2e-sf');
+ assert.ok(ship,'Expected owned Standard White Star test hull');
+ fixture.game.turn=2;fixture.game.phase_id='adjust';fixture.phase={id:'adjust',label:'Adjust Ship Systems',group:'end'};fixture.needsAction=true;fixture.required=[ship.owner_id];fixture.locked=false;
+ ship.private_state.trial.condition.damage.tracks.primary_structure.marked=2;
+ ship.public_state.damage.tracks.primary_structure.marked=2;
+ fixture.selfRepairOptions=[{shipId:ship.id,label:ship.label,systems:[{systemId:'test_repair',available:3,perTurn:3,intact:6,lifetime:60,spent:0,remaining:60,targets:[{systemId:'primary_structure',boxes:2}],criticals:[{id:'critical-1',systemId:'command',label:'Sensor Controls Damaged',cost:4,paid:0,remaining:4,turn:1}]}]}];
+ await context.route('**/api/games/'+fixture.game.id,route=>route.fulfill({json:fixture}));
+ await context.route('**/api/games/'+fixture.game.id+'/battle-command',async route=>{
+  posted=route.request().postDataJSON().command;
+  fixture.game.revision++;
+  ship.private_state.trial.condition.damage.tracks.primary_structure.marked=1;ship.public_state.damage.tracks.primary_structure.marked=1;
+  fixture.selfRepairOptions=[];fixture.needsAction=false;fixture.required=[];fixture.locked=true;
+  await route.fulfill({json:{ok:true}});
+ });
+ await page.getByRole('heading',{name:'Adjust Ship Systems · Self-Repair'}).waitFor();
+ const panel=page.locator('#battle-actions');
+ await panel.getByRole('button',{name:'Open Interactive SCS'}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByRole('button',{name:'Allocate Repair Point To Primary Structure',exact:true}).click();
+ await dialog.getByText('1 Repair Points Allocated',{exact:true}).waitFor();
+ const popupEvent=page.waitForEvent('popup');
+ await dialog.getByRole('button',{name:'Open In New Window'}).click();
+ const popup=await popupEvent;popup.on('pageerror',e=>errors.push(e.message));
+ await popup.getByText('1 Repair Points Allocated',{exact:true}).waitFor();
+ await panel.getByText('1 Repair Points Allocated',{exact:true}).waitFor();
+ await panel.getByRole('button',{name:/Add Repair Point To Command.*Sensor Controls Damaged/}).click();
+ await popup.getByText('2 Repair Points Allocated',{exact:true}).waitFor();
+ await panel.getByRole('button',{name:/Add Repair Point To Command.*Sensor Controls Damaged/}).click();
+ await popup.getByText('3 Repair Points Allocated',{exact:true}).waitFor();
+ assert.equal(await panel.getByRole('button',{name:'Add Repair Point To Primary Structure',exact:true}).isDisabled(),true);
+ await page.screenshot({path:'browser-screens/self-repair-main.png'});
+ await popup.screenshot({path:'browser-screens/self-repair-detached.png'});
+ await popup.getByRole('button',{name:'Commit Repairs',exact:true}).click();
+ await panel.getByText('Waiting For Opponent To Complete Repairs.').waitFor();
+ assert.deepEqual(posted,{type:'self-repair',shipId:ship.id,allocations:[{repairSystemId:'test_repair',systemId:'primary_structure',boxes:1},{repairSystemId:'test_repair',criticalId:'critical-1',points:2}]});
+ await popup.getByRole('heading',{name:'Interactive Self-Repair'}).waitFor({state:'detached'});
+ assert.deepEqual(errors,[]);
+ console.log('PASS shared SCS draft, detached window, critical cost, capacity limit, exact command payload and server-confirmed damage');
+}catch(e){await page.screenshot({path:'browser-screens/self-repair-failure.png'}).catch(()=>{});throw e;}finally{await browser.close();}
