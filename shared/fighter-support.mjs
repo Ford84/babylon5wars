@@ -1,3 +1,4 @@
+import {detachDerelictFighter} from './recovery-objects.mjs';
 // Kitchen Sink 7.5: optional flight criticals; damage and pilot status persist.
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {scopedDice} from './dice.mjs';
@@ -22,5 +23,5 @@ export function resolveFighterCritical(f,turn,die){
 }
 export function finishFighterCriticals(s,die,record){
  if(!s.scenario?.fighterCriticals)return;
- for(const f of s.fighterFlights??[]){if(f.status!=='deployed')continue;const r=resolveFighterCritical(f,s.turn,scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter Flight Critical'}));Object.assign(f,r.flight);if(r.result)record(s,'fighter_critical',r.result);}
+ for(const f of s.fighterFlights??[]){if(f.status!=='deployed')continue;const r=resolveFighterCritical(f,s.turn,scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter Flight Critical'}));Object.assign(f,r.flight);if(r.result){record(s,'fighter_critical',r.result);if(r.result.effect==='pilot-killed'){const d=detachDerelictFighter(s,f,r.result.slot);if(d)record(s,'derelict_fighter_created',{craftId:d.id,flightId:f.id,slot:r.result.slot});}}}
 }

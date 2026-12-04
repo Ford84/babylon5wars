@@ -1,3 +1,4 @@
+import {initialiseRecoveryObjects} from './recovery-objects.mjs';
 import {configureCarrierHangar} from './hangar-bays.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {initialiseBallisticLaunchers} from './ballistic-battle.mjs';
@@ -31,5 +32,5 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   for(const guns of Object.values(n.weaponReadiness))for(const h of Object.values(guns)){h.lastFiredTurn=-2;h.lastActivatedTurn=-1;}
   return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
  });
- const battle={interactiveDice,passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal:[],scenario:structuredClone(scenario)};if(operations)enableOperations(battle);return battle;
+ const battle={interactiveDice,passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal:[],scenario:structuredClone(scenario)};if(operations){enableOperations(battle);initialiseRecoveryObjects(battle,scenario.recoveryObjects??[]);}return battle;
 }

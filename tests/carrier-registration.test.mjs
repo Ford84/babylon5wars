@@ -264,3 +264,56 @@ test('internal grapple uses movement timing and compatible vacant physical box, 
  assert.equal(s.journal.at(-1).type,'hangar_grapple_recovered');
  assert.equal(ship.private_state.trial.hangarActionTurn,undefined);
 });
+
+import {initialiseRecoveryObjects,detachDerelictFighter,driftRecoveryObjects,loseRecoveredObjects} from '../shared/recovery-objects.mjs';
+test('scenario escape pod recovery succeeds with full bays but not destroyed bays; drift precedes movement',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],h=getBuiltinShip(id('amar'));
+ s.phase='movement';
+ initialiseRecoveryObjects(s,[{id:'escape-1',kind:'escape-pod',owner_id:'p2',q:ship.q-1,r:ship.r+1,facing:0,speed:1}]);
+ driftRecoveryObjects(s);const pod=s.recoveryObjects[0];assert.equal(pod.q,ship.q);assert.equal(pod.r,ship.r);
+ driftRecoveryObjects(s);assert.equal(pod.q,ship.q);
+ assert.equal(hangarGrappleOptions(s,ship).length,0);ship.speed=1;ship.facing=0;
+ assert.equal(carrierBayOccupants(s,ship).length,13);
+ const options=hangarGrappleOptions(s,ship);assert.equal(options.length,3);
+ recoverHangarGrapple(s,ship,options[0]);assert.equal(pod.status,'recovered');assert.equal(carrierBayOccupants(s,ship).length,13);
+ assert.equal(hangarGrappleOptions(s,ship).length,0);
+ initialiseRecoveryObjects(s,[{id:'escape-2',kind:'escape-pod',owner_id:'p1',q:ship.q,r:ship.r,facing:0,speed:1}]);
+ for(const b of h.hangar.bays)ship.private_state.trial.condition.damage.tracks[b.systemId].marked=b.capacity;
+ assert.equal(hangarGrappleOptions(s,ship).length,0);
+});
+test('pilot-killed fighter detaches, recovers into a real box, and needs two full turns plus a replacement pilot',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],h=getBuiltinShip(id('amar'));
+ applyHangar(s,ship,{launchFighters:hangarOptions(s,ship).fighterAboard.map(f=>f.id)});
+ const f=s.fighterFlights.find(x=>x.carrierId===ship.id);
+ f.fighters[0].damage=2;f.fighters[0].pilot='killed';f.fighters[0].droppedOut=true;
+ const d=detachDerelictFighter(s,f,f.fighters[0].slot);assert.ok(d);assert.equal(f.fighters.length,5);
+ s.turn=2;s.phase='movement';
+ const o=hangarGrappleOptions(s,ship).find(x=>x.craftId===d.id);assert.ok(o);
+ recoverHangarGrapple(s,ship,o);
+ const salvage=s.fighterFlights.find(x=>x.id===d.id+':salvage');
+ assert.equal(carrierBayOccupants(s,ship).filter(c=>c.kind==='fighter').length,1);
+ assert.equal(salvage.fighters[0].damage,2);
+ assert.ok(!hangarOptions(s,ship).fighterAboard.some(x=>x.id===salvage.id));
+ assert.equal(hangarOptions(s,ship).fighterSupport.pilots.length,0);
+ s.phase='hangar';s.turn=3;assert.equal(hangarOptions(s,ship).fighterSupport.pilots.length,0);
+ s.turn=4;const p=hangarOptions(s,ship).fighterSupport.pilots.find(x=>x.flightId===salvage.id);assert.ok(p);
+ const reserve=hangarOptions(s,ship).fighterSupport.reserve;
+ applyHangar(s,ship,{replacePilots:[p.id]});assert.equal(hangarOptions(s,ship).fighterSupport.reserve,reserve-1);
+ assert.equal(salvage.fighters[0].damage,2);assert.equal(salvage.fighters[0].droppedOut,false);
+ assert.ok(hangarOptions(s,ship).fighterAboard.some(x=>x.id===salvage.id));
+});
+test('foreign derelict remains non-combat salvage and occupies a damageable box',()=>{
+ const s=makeBattle(['amar']),ship=s.ships[0],h=getBuiltinShip(id('amar'));
+ applyHangar(s,ship,{launchFighters:hangarOptions(s,ship).fighterAboard.map(f=>f.id)});
+ s.turn=2;s.phase='movement';
+ initialiseRecoveryObjects(s,[{id:'enemy-derelict',kind:'derelict-fighter',flightType:SENTRI,owner_id:'p2',q:ship.q,r:ship.r,facing:0,speed:0,damage:3}]);
+ const o=hangarGrappleOptions(s,ship).find(x=>x.craftId==='enemy-derelict');assert.ok(o);
+ recoverHangarGrapple(s,ship,o);s.turn=5;s.phase='hangar';
+ assert.equal(hangarOptions(s,ship).fighterSupport.pilots.length,0);
+ assert.equal(hangarOptions(s,ship).fighterAboard.length,0);
+ const salvage=s.fighterFlights.find(x=>x.id==='enemy-derelict:salvage');assert.equal(salvage.owner_id,'p2');
+ ship.private_state.trial.condition.damage.tracks[o.bayId].marked=h.hangar.bays.find(b=>b.systemId===o.bayId).capacity;
+ assert.equal(hangarOptions(s,ship).lossRequired,1);
+ applyHangar(s,ship,{loss:[salvage.id+':1']});assert.equal(salvage.status,'destroyed');
+ assert.equal(carrierBayOccupants(s,ship).filter(c=>c.kind==='fighter').length,0);
+});

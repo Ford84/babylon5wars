@@ -9,7 +9,7 @@ const isRepairing=x=>x.repairing===true&&!x.destroyed;
 export function recoverableDropout(f,x){
  return x.droppedOut&&!x.destroyed&&x.pilot!=='killed'&&(!f.flightType||x.damage<fighterFlightData(f.flightType).structureBoxes);
 }
-export function fighterRepairOccupants(f){return f.fighters.filter(x=>isRepairing(x));}
+export function fighterRepairOccupants(f){return f.fighters.filter(x=>isRepairing(x)||x.derelictRecovered===true&&!x.destroyed);}
 export function repairFighterTurn(x,turn,{hangarAvailable=true}={}){
  if(!isRepairing(x)||!hangarAvailable||turn<=(x.repairLandedTurn??turn)||x.lastRepairTurn===turn)return x;
  const n={...x,lastRepairTurn:turn,repairTurns:(x.repairTurns??0)+1},repair=n.damage>0?1:0;

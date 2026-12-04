@@ -1,3 +1,4 @@
+import {driftRecoveryObjects} from './recovery-objects.mjs';
 import {attachedPod,refreshPods} from './breaching-pod-battle.mjs';
 import {refreshGrapples,sourceGrapple,followGrapples} from './grappling-claw-battle.mjs';
 import {crewFor,crewTurnDelay} from './crew-rules.mjs';
@@ -21,6 +22,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  refreshGrapples(s);next(s,'movement');
  const current=beginHyperspaceCurrent(s,die);
+ if(s.operations)driftRecoveryObjects(s,current);
  beginSustainedMovement(s);
  const beforeGrappleMovement=new Map(s.ships.map(x=>[x.id,structuredClone(x)]));
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
