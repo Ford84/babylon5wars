@@ -95,8 +95,8 @@ test('initiative and critical explanations separate elite crew and active securi
  assert.deepEqual(criticalCalculation({marked:5,excess:0,...c}),['Damage +5','Crew −1','Officer −2']);
 });
 test('interception explains ADT, flight reduction and cumulative stacking separately',()=>{
- const rows=interceptionDetails({total:-2,contributions:[{gunId:'a:guardian:1',printedBase:-4,base:-5,advancedTargeting:true,flightReduction:1,stackingPenalty:2,modifier:-2}]});
- assert.match(rows[0].description,/Printed −4 · ADT −1 · Effective Rating −5 · Flight Penalty \+1 · Stacking \+2 · Applied −2/);
+ const rows=interceptionDetails({total:-2,contributions:[{gunId:'a:guardian:1',printedBase:-3,base:-4,advancedTargeting:true,flightReduction:1,stackingPenalty:1,modifier:-2}]});
+ assert.match(rows[0].description,/Printed −3 · ADT −1 · Effective Rating −4 · Flight Penalty \+1 · Stacking \+1 · Applied −2/);
  assert.deepEqual(dropoutExplanation(3,2).lines,['Remaining Structure: 3','Repair Penalty: +2','Remain In Combat On Modified D10 ≤ 3']);
  assert.equal(fighterDamageArithmetic({formula:'2d6+2',count:2,sides:6,values:[3,5]}),'3 + 5 + 2 = 10 Before Armour');
 });
