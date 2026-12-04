@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {attackCalculation,damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult,elintExplanation} from '../shared/roll-presentation.mjs';
 import {InterceptionDetails} from './RollResults.jsx';
 import {PLAY_PHASES} from '../shared/automated-battle.mjs';
@@ -7,6 +7,7 @@ import {describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 
 export default function BattleJournal({events,ships,members,loadOlder}){
  const [older,setOlder]=useState([]),[loading,setLoading]=useState(false),[exhausted,setExhausted]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(events.length)setOlder(previous=>[...new Map([...events,...previous].map(e=>[e.id,e])).values()]);},[events]);
  const all=[...new Map([...events,...older].map(e=>[e.id,e])).values()];
  async function more(){if(loading||!all.length||!loadOlder)return;setLoading(true);setError('');try{const rows=await loadOlder(all.at(-1).id);setOlder(previous=>[...previous,...rows]);setExhausted(rows.length<100);}catch(err){setError(err.message);}finally{setLoading(false);}}
  const names=new Map(ships.map(s=>[s.id,s.label])),players=new Map(members.map(m=>[m.user_id,m.display_name]));
