@@ -1,9 +1,10 @@
+import {thresholdExplanation,boardingExplanation,boardingModifierParts,CRASH_DAMAGE_TABLE} from './roll-presentation.mjs';
 // Registered Secundus Larisi crash-landing assaults, followed by sabotage before criticals.
 // Other mission and pod tables live in boarding-rules; do not expose unsupported actions.
 import {canWreakHavoc,marineQuality,applyHavoc,rescueObjectives,satelliteEligible,captureGarrison,captureDefenderLoss,captureMorale,captureHit,transferCapturedShip} from './marine-mission-effects.mjs';
 import {vorchanHitToken} from './vorchan-damage.mjs';
 import {retreatToPod} from './breaching-pod-battle.mjs';
-import {inherentMarines,boardingModifier,missionOutcome,crashLandingGeometry,crashLandingResult} from './boarding-rules.mjs';
+import {inherentMarines,boardingModifier,missionOutcome,crashLandingGeometry,crashLandingResult,crashLandingModifier} from './boarding-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
@@ -38,18 +39,21 @@ export function commitCrash(s,ownerId,command,die){
  const option=crashOptions(s,ownerId).find(o=>o.craftId===command.craftId&&o.targetId===command.targetId);
  check(command.type==='boarding-crash'&&option,'Illegal crash landing');
  const c=s.shuttles.find(x=>x.id===option.craftId),target=ship(s,option.targetId),h=hull(target),context={actorId:ownerId,unitId:c.id,targetId:target.id};
- const roll=rollDice(die,20,1,{...context,label:'Crash Landing Attempt'})[0],craft={boxes:LARISI.boxes,armour:LARISI.armour,damage:c.damage},t={class:h.class,speed:target.speed};
+ const craft={boxes:LARISI.boxes,armour:LARISI.armour,damage:c.damage},t={class:h.class,speed:target.speed},modifier=crashLandingModifier(t);
+ const roll=rollDice(die,20,1,{...context,label:'Crash Landing Attempt',presentation:thresholdExplanation({title:'Crash Landing Results',threshold:13,comparison:'atLeast',modifier,lines:['Target Class: '+t.class.replaceAll('_',' '),'Target Speed: '+Math.abs(t.speed),'Class And Speed Modifier: '+modifier],success:'Successful Crash Landing',failure:'Crash Landing Fails'})})[0];
  const preview=crashLandingResult(craft,t,roll);
  c.crashAttemptTurn=s.turn;
  if(!preview.success){event(s,'boarding_crash_failed',{...option,...preview});return;}
- const damageRoll=rollDice(die,20,1,{...context,label:'Crash Landing Damage'})[0],result=crashLandingResult(craft,t,roll,damageRoll,{frontFirstWithInitiative:(s.unitMoveOrder??[]).indexOf(c.id)>(s.unitMoveOrder??[]).indexOf(target.id)&&c.facing===(c.motionFacing??c.facing)&&c.speed>0,headOn:(c.facing+3)%6===target.facing});
+ const geometry={frontFirstWithInitiative:(s.unitMoveOrder??[]).indexOf(c.id)>(s.unitMoveOrder??[]).indexOf(target.id)&&c.facing===(c.motionFacing??c.facing)&&c.speed>0,headOn:(c.facing+3)%6===target.facing},factor=Math.max(0,craft.boxes+craft.armour-craft.damage),damageModifier=1+Number(geometry.frontFirstWithInitiative)+Number(geometry.headOn);
+ const presentation={kind:'operational',title:'Crash Landing Damage Results',modifier:damageModifier,lines:['Damage Factor: '+craft.boxes+' Structure + '+craft.armour+' Armour − '+craft.damage+' Damage = '+factor,'Base Modifier +1',...(geometry.frontFirstWithInitiative?['Front-First With Initiative +1']:[]),...(geometry.headOn?['Head-On +1']:[]),'Successful Crash Destroys The Shuttle'],rows:CRASH_DAMAGE_TABLE.map(([lo,hi,label],i)=>[lo,hi,label+' · '+Math.round(factor*[.25,.5,.75,1][i])+' Damage Before Armour'])};
+ const damageRoll=rollDice(die,20,1,{...context,label:'Crash Landing Damage',presentation})[0],result=crashLandingResult(craft,t,roll,damageRoll,geometry);
  const damage=directDamage(s,target,'hangar',result.hangarDamage,false);
  c.status='destroyed';c.damage=LARISI.boxes;c.marineLoaded=false;
  (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:h.scs.systems.find(x=>x.id==='hangar').section,status:'aboard',casualties:0,enteredTurn:s.turn});
  event(s,'boarding_crash_succeeded',{...option,...result,damage});
 }
 function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId))&&ship(s,p.targetId).owner_id!==p.ownerId;}
-function missionModifier(s,p,target){return boardingModifier({casualties:p.casualties??0,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(p.ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(target.owner_id),attackerSoldiers:marineQuality(ship(s,p.sourceId)),defenderSoldiers:marineQuality(target)});}
+function missionModifierInputs(s,p,target){return {casualties:p.casualties??0,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(p.ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(target.owner_id),attackerSoldiers:marineQuality(ship(s,p.sourceId)),defenderSoldiers:marineQuality(target)};}
 function primaryDamage(s,target,p,die){
  const context={actorId:p.ownerId,unitId:p.id,targetId:target.id},h=hull(target);
  // Reroll structure on the printed primary chart, and choose a surviving
@@ -97,10 +101,12 @@ export function commitMarine(s,ownerId,command,die){
  const mission=command.type.replace(/^marine-/,'');
  check(mission==='sabotage'&&!p.mission&&o.systems.some(x=>x.id===command.systemId)||mission==='havoc'&&(o.canHavoc||p.mission==='havoc')||mission==='capture'&&o.canCapture||mission==='rescue'&&o.objectives.some(x=>x.id===command.objectiveId)||mission==='satellite'&&o.canDeactivate,'Illegal Marine mission');
  if(mission==='havoc'||mission==='capture')p.mission=mission;
- const roll=rollDice(die,10,1,{actorId:p.ownerId,unitId:p.id,targetId:p.targetId,label:'Marine '+mission})[0];
  const objective=mission==='rescue'?rescueObjectives(s,p).find(x=>x.id===command.objectiveId):null;
- const modifier=mission==='capture'?-Number(marineQuality(ship(s,p.sourceId))===2)-Number(captureMorale(s,p.ownerId)):missionModifier(s,p,target)+(objective?(objective.guarded===false?-3:0)+(objective.modifier??0):0);
- const pending={mission,partyId:p.id,targetId:p.targetId,systemId:command.systemId,objectiveId:command.objectiveId,roll,modifier,actorId:target.owner_id};
+ const inputs=missionModifierInputs(s,p,target),elite=Number(marineQuality(ship(s,p.sourceId))===2),morale=Number(captureMorale(s,p.ownerId));
+ const modifier=mission==='capture'?-elite-morale:boardingModifier(inputs)+(objective?(objective.guarded===false?-3:0)+(objective.modifier??0):0);
+ const lines=mission==='capture'?[...(elite?['Elite Marines −1']:[]),...(morale?['Space Victory −1']:[])]:[...boardingModifierParts(inputs),...(objective?.guarded===false?['Unguarded Objective −3']:[]),...(objective?.modifier?['Objective Modifier '+objective.modifier]:[])];
+ const presentation=boardingExplanation(mission,modifier,security(target),lines),roll=rollDice(die,10,1,{actorId:p.ownerId,unitId:p.id,targetId:p.targetId,label:'Marine '+mission,presentation})[0];
+ const pending={presentation,mission,partyId:p.id,targetId:p.targetId,systemId:command.systemId,objectiveId:command.objectiveId,roll,modifier,actorId:target.owner_id};
  if(security(target)){s.boardingPending=pending;event(s,'marine_security_decision',{...pending});}else settleMission(s,pending,0,die);
 }
 export function resolveMarineCaptures(s,die){
@@ -108,7 +114,7 @@ export function resolveMarineCaptures(s,die){
  const all=(s.boardingParties??[]).filter(p=>partyLive(s,p)&&p.mission==='capture'&&p.lastMissionTurn===s.turn);
  for(const targetId of new Set(all.map(p=>p.targetId))){
   const target=ship(s,targetId),parties=all.filter(p=>p.targetId===targetId&&p.ownerId!==target.owner_id);if(!parties.length)continue;
-  const count=captureGarrison(target),rolls=count?rollDice(die,10,count,{actorId:target.owner_id,unitId:target.id,label:'Capture Defence'}):[];
+  const count=captureGarrison(target),rolls=count?rollDice(die,10,count,{actorId:target.owner_id,unitId:target.id,label:'Capture Defence',presentation:boardingExplanation('capture',-Number(marineQuality(target)===2)-Number(captureMorale(s,target.owner_id)),0,[count+' Defending Contingents',...(marineQuality(target)===2?['Elite Marines −1']:[]),...(captureMorale(s,target.owner_id)?['Space Victory −1']:[])])}):[];
   const killed=Math.min(parties.length,rolls.filter(r=>captureHit(r,marineQuality(target),captureMorale(s,target.owner_id))).length),defenderLoss=Math.min(count,parties.filter(p=>p.captureHit).length);
   captureDefenderLoss(target,defenderLoss);
   for(const p of parties.slice(0,killed))p.status='killed';
