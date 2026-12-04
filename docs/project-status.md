@@ -128,3 +128,5 @@ Darmoti shares Demos/Vorchan; Altarian Magnus and Elutarian share Altarian; Raza
 
 ## Individual weapon definition modules — 4 December 2026
 Moved twelve built-in and two reviewed imported catalogue definitions, plus light fusion cannon and light ballistic torpedo, to shared/weapons/ (one file per weapon). Preserved catalogue IDs, public card shapes, behaviour assignments, activation restrictions and shared combat rules. Imported hull records now store only weapon IDs and mount counts; runtime materialises existing card shape. Sitara, ballistic and armed-shuttle projections reuse individual definitions. Import tools generate references rather than duplicated statistics. Added architecture regressions. Full CI and live deployment verification pending. No Kendari/Ventrus rules or hulls enabled in this change.
+
+Migration comparison: all non-weapon fields and mount counts in 13 imported hulls are unchanged. Centurion and Covran contained older Twin Array copies lacking the independent-gun and barrel-critical flags. They now inherit the current shared flags; this is an intentional consistency correction, not a statistics change.

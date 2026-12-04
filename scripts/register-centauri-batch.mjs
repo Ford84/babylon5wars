@@ -52,7 +52,7 @@ for(const name of ['manifest.json','audit-report.json','verification.json','READ
 const catalogPath=resolve(root,'shared/fighter-catalog.mjs'),catalog=await readFile(catalogPath,'utf8');
 const anchor='export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA]);';
 if(!catalog.includes(anchor))fail('Unexpected fighter registry');
-const fighterModule='// Generated from audited Sitara source. Disabled until acceptance.\nexport const SITARA_FLIGHT_DATA=Object.freeze('+JSON.stringify(sitara,null,2)+');\n';
+const fighterModule="// Generated from audited Sitara source. Disabled until acceptance.\nimport {fighterWeapon} from './weapon-catalog.mjs';\nexport const SITARA_FLIGHT_DATA=Object.freeze("+JSON.stringify({...sitara,weapon:null},null,2).replace('"weapon": null','"weapon": fighterWeapon(\'ion-bolt\',1,false,{firingArc:'+JSON.stringify(fighter.weapon.firingArc)+'})')+");\n";
 const fighterPath=await newPath('shared/sitara-fighter.mjs');
 const shipModule=serializeImportedShips([...IMPORTED_SHIPS,...pending]);
 // All records and asset paths are validated before any write.
