@@ -6,7 +6,9 @@ const mod6=n=>(n%6+6)%6;
 export const MARINE_COST=10;
 export function inherentMarines(hull){return hull?.marineComplement??0;}
 export function extraMarineLimit(hull){return Math.ceil(hull.combatPoints/100);}
-export function podLimit(hull){return ({medium:1,hcv:1,capital:2,enormous:4,base:4}[hull.class]??0)*(hull.marineComplement>0?2:1);}
+// The assault designation is independent of inherent, purchased or defending Marines.
+// Slot availability is validated separately by boardingPurchase.
+export function podLimit(hull){return ({medium:1,heavy_combat:1,hcv:1,capital:2,enormous:4,base:4}[hull?.class]??0)*(hull?.assaultShip===true?2:1);}
 export function boardingModifier({attackerCanRam=false,defenderCanRam=false,attackerSoldiers=0,defenderSoldiers=0,destroyedSection=false,delivery=false,casualties=0}={}){
  check([0,1,2].includes(attackerSoldiers)&&[0,1,2].includes(defenderSoldiers)&&integer(casualties),'Invalid soldier quality');
  return Number(defenderCanRam)-Number(attackerCanRam)+(delivery?defenderSoldiers-attackerSoldiers-2*Number(destroyedSection):Number(defenderSoldiers>0)-Number(attackerSoldiers>0))+casualties;
