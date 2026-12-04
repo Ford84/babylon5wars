@@ -7,7 +7,7 @@ out=pathlib.Path('/tmp/kv-gameplay');out.mkdir(exist_ok=True)
 reports=[]
 with sync_playwright() as p:
     chrome=shutil.which('chromium') or shutil.which('google-chrome')
-    browser=p.chromium.launch(executable_path=chrome or None,headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+    browser=p.chromium.launch(executable_path=chrome or None,headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-sandbox'])
     page=browser.new_page(viewport={'width':1500,'height':1100})
     errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR:',str(e),flush=True)))
     for id in ids:
@@ -22,10 +22,17 @@ with sync_playwright() as p:
         page.screenshot(path=str(out/(id+'-scs.png')))
         print('SCS loaded',id,flush=True)
         go('preview')
-        page.get_by_role('button',name='Preview ',exact=False).click()
-        page.wait_for_function("document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate')",timeout=45000)
-        assert page.locator('.model-showcase-canvas canvas').count()==1
+        print('WebGL2:',page.evaluate("!!document.createElement('canvas').getContext('webgl2')"),flush=True)
+        print('GLB response:',page.evaluate("""async()=>{const r=await fetch('/models/ships/centauri-kendari-ventrus.glb.gz');return {status:r.status,encoding:r.headers.get('content-encoding'),first:Array.from(new Uint8Array(await r.arrayBuffer()).slice(0,4))}}"""),flush=True)
         model=page.evaluate('window.modelAudit()')
+        print('GLB parsed',model,flush=True)
+        page.get_by_role('button',name='Preview ',exact=False).click()
+        page.locator('.model-viewer-status').wait_for(timeout=10000)
+        page.wait_for_function("document.querySelector('.model-viewer-status')?.textContent && !document.querySelector('.model-viewer-status').textContent.startsWith('Loading model')",timeout=15000)
+        status=page.locator('.model-viewer-status').inner_text()
+        print('Preview status:',status,flush=True)
+        assert 'drag to rotate' in status,status
+        assert page.locator('.model-showcase-canvas canvas').count()==1
         assert model['meshes']>0 and model['materials']>=5 and all(math.isfinite(x) and x>0 for x in model['size']),model
         assert abs(model['scaled']-18)<1e-6 and model['previewSize']==28 and all(abs(y)<1e-9 for y in model['yaws']),model
         page.locator('.model-showcase-canvas').screenshot(path=str(out/(id+'-model.png')))
