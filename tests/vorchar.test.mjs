@@ -14,7 +14,7 @@ function fresh(opts={}){return createBattle([row('a','p1',false,3,10,0),row('s',
 function ewPhase(opts={}){let s=fresh(opts);for(const x of s.ships)s=executeBattle(s,x.owner_id,{type:'power',shipId:x.id});for(const x of s.ships)s=executeBattle(s,x.owner_id,{type:'initiative',unitId:x.id},()=>x.owner_id==='p1'?2:9);return s;}
 test('Vorchar has three numbered Twin Arrays, six guns, original sensor10/power7 and500 points',()=>{
  assert.equal(VORCHAR.combatPoints,500);assert.equal(VORCHAR.sensorStrength,10);assert.equal(VORCHAR.extraPower,6);assert.equal(VORCHAR.weapons[0].mounts,3);
- assert.deepEqual(VORCHAR.weaponMounts.map(x=>x.mountNumber),[1,2,3]);assert.ok(VORCHAR.weaponMounts.every(x=>x.damageBoxes===6&&x.armour===3&&x.arc.coverageDegrees===270));
+ assert.deepEqual(VORCHAR.weaponMounts.map(x=>x.mountNumber),[1,2,3]);assert.ok(VORCHAR.weaponMounts.every(x=>x.damageBoxes===6&&x.armour===3&&x.arc.coverageDegrees===240));
  assert.equal(systemPowerForHull(VORCHAR_ID).sensors,7);assert.equal(systemPowerForHull(VORCHAR_ID).twin_nose_centre,2);assert.equal(systemPowerForHull(VORCHAR_ID).plasma_forward,undefined);
  assert.equal(auditVorcharIdentification().shipDataVerified,true);assert.equal(auditVorcharIdentification().damageBoxes,281);
  assert.equal(VORCHAR.scs.systems.find(s=>s.id==='sensors').boxes,24);

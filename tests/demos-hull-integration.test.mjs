@@ -18,7 +18,7 @@ test('Demos registry uses exact PDF damage rectangles and complete source data',
  assert.equal(audit.systemCount,19);assert.equal(audit.damageBoxCount,303);assert.equal(audit.mountCount,4);
  const canonical=DEMOS.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.id+':'+b.rect.map(v=>v.toFixed(2)).join(','))).join(';');
  let h=2166136261;for(const c of canonical)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;assert.equal(h,0xd372d922);
- assert.equal(DEMOS.combatPoints,575);assert.equal(DEMOS.initiativeBonus,6);assert.deepEqual(DEMOS.weaponMounts.map(m=>m.arc.coverageDegrees),[90,270,270,90]);
+ assert.equal(DEMOS.combatPoints,575);assert.equal(DEMOS.initiativeBonus,6);assert.deepEqual(DEMOS.weaponMounts.map(m=>m.arc.coverageDegrees),[120,240,240,120]);
  assert.equal(DEMOS.selectable,true);assert.equal(DEMOS.automaticCombatReady,true);const model=hullModel(id),vorchan=hullModel(VORCHAN_LIBRARY_RECORD.id);assert.equal(model.url,vorchan.url);assert.equal(model.format,'glb-gzip');assert.equal(modelYawCorrection(model),modelYawCorrection(vorchan));assert.equal(model.mapSize,vorchan.mapSize);assert.equal(model.previewSize,vorchan.previewSize);assert.equal(model.id,id);assert.ok(SHOWCASE_MODELS.some(m=>m.id===id));
 });
 test('every Demos printed weapon and jump-engine hit maps to the correct SCS damage track',()=>{
