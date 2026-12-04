@@ -1,4 +1,9 @@
-import {launchPhaseRequired,ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,launchOptions} from './ballistic-battle.mjs';
+import {commitFighterBallistics} from './fighter-ballistic.mjs';
+import {podActors,commitPodAttach,commitPodMovement,attachedPod} from './breaching-pod-battle.mjs';
+import {commitGrapple,commitGrappleTransfer,grappleActors,sourceGrapple} from './grappling-claw-battle.mjs';
+import {commitCrash,commitMarine,crashActors,marineActors} from './boarding-battle.mjs';
+import {enhancementInitiative} from './ship-enhancement-rules.mjs';
+import {launchPhaseRequired,ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,unitLaunchOptions,ballisticLaunchUnits} from './ballistic-battle.mjs';
 import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
 import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
 import {validateCombatFlyerOrders} from './flyer-fire.mjs';
@@ -36,10 +41,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
+ if(s.phase==='boarding_approach'){if(command.type==='pod-attach')commitPodAttach(s,playerId,command,die);else if(command.type==='grapple-attach')commitGrapple(s,playerId,command,die);else commitCrash(s,playerId,command,die);if(!crashActors(s).length&&!grappleActors(s).length&&!podActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;}
+ if(s.phase==='marine_attack'){commitMarine(s,playerId,command,die);if(!marineActors(s).length)endTurn(s,die);settleAutomaticActions(s,die);return s;}
  if(s.phase==='ballistic_launch'){
-  const units=attackShips(s),ship=s.ships.find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&launchOptions(x,units,s.turn).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
-  const result=commitShipBallistics(ship,units,s.turn,command.orders);ship.private_state.trial=result.trial;
+  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders);if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});next(s,'ew_commit');}
@@ -104,12 +111,14 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(command.type==='initiative'&&s.phase==='initiative'){
   const unit=s.operations&&command.unitId? [...available,...activeSmallCraft(s)].find(x=>x.id===command.unitId&&x.owner_id===playerId):available.find(x=>trial(x).initiative?.turn!==s.turn)||activeSmallCraft(s).find(x=>x.owner_id===playerId&&x.initiative?.turn!==s.turn);
   if(!unit)fail('Choose your unit');const shuttle=unit.kind==='shuttle'||unit.kind==='fighter-flight',old=shuttle?unit.initiative:trial(unit).initiative;if(old?.turn===s.turn)fail('This unit has already rolled initiative');
-  const result=unitInitiative({roll:die(20),printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):hullProfile(trial(unit).libraryId).initiativeBonus,speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const result=unitInitiative({roll:die(20),printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});
   if(!s.operations||[...available,...activeSmallCraft(s).filter(x=>x.owner_id===playerId)].every(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn===s.turn))s.locks[playerId]=true;
   if(members(s).every(p=>s.locks[p])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');}
    settleAutomaticActions(s,die);return s;
  }
+ if(s.operations&&s.phase==='movement'&&(s.podPending||attachedPod(currentMover(s)))){commitPodMovement(s,playerId,command,die,currentMover(s));settleAutomaticActions(s,die);return s;}
+ if(s.operations&&s.phase==='movement'&&(s.grapplePending||sourceGrapple(s,currentMover(s)?.id))){commitGrappleTransfer(s,playerId,command,die,currentMover(s));settleAutomaticActions(s,die);return s;}
  if(s.operations&&s.phase==='movement'&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind)){
   const mover=currentMover(s);
   if(mover.owner_id!==playerId)fail('Wait for your unit');

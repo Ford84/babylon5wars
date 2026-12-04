@@ -1,3 +1,4 @@
+import {verifiedClaw} from './grappling-claw-rules.mjs';
 // Common structural validation; source-specific audits remain authoritative.
 export function validateShipRecord(ship){
  const issues=[],warnings=[],bad=(path,message)=>issues.push({path,message}),warn=(path,message)=>warnings.push({path,message});
@@ -19,6 +20,7 @@ export function validateShipRecord(ship){
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
   if(!integer(s.boxes,1)||array(s.damageBoxes).length!==s.boxes||array(s.rows).some(v=>!integer(v,1))||array(s.rows).reduce((a,b)=>a+b,0)!==s.boxes)bad(p,'Damage track count mismatch');
   if(s.verified!==true)bad(p,'System not verified');
+  if(s.kind==='grappling-claw'&&!verifiedClaw(s))bad(p,'Claw requires verified arc and zero power');
   for(const b of array(s.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[2]<=r[0]||r[3]<=r[1])bad(p,'Invalid damage rectangle');else{const key=r.join(',');if(boxes.has(key))bad(p,'Duplicate damage rectangle');boxes.add(key);}total++;}
  }
  if(ship.damageDiagram?.totalBoxes!==total)bad('damageDiagram.totalBoxes','Whole-sheet count mismatch');

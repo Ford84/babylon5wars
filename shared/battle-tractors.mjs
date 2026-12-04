@@ -1,3 +1,5 @@
+import {grappleMovementProfile} from './grappling-claw-rules.mjs';
+import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
 import {normaliseHaltedPivot} from './orientation-stage.mjs';
 // Stage 11G: authoritative Link/Unlink, power, movement and boarding.
 // Rule sources: Rules Compendium Tractor Beam, Kitchen Sink 8.8.1/App A.
@@ -54,13 +56,13 @@ function participants(s,a,b,consent=false){
  return {source,target,velocityDifference:target.kind==='shuttle'?tractorVelocityDifference(source,target):undefined};
 }
 export function tractorOptions(s,playerId){
- const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed')];
+ const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment)];
  const out=[];
- for(const a of s.ships.filter(x=>x.owner_id===playerId)){
+ for(const a of s.ships.filter(x=>x.owner_id===playerId&&!x.public_state?.grappling&&!x.private_state?.trial?.capturedWeaponsLocked)){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
    if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){
-    if(b.id===a.id||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
+    if(b.id===a.id||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
     try{
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.
@@ -149,8 +151,8 @@ export function combinedTowingHull(source,target){
  return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,pivotCost:source.pivotCost===null||target.pivotCost===null?null:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
 }
 export function movementHull(trial){
- const a=hullProfile(trial.libraryId),b=hullProfile(trial.tractorTowTargetLibraryId);
- return b?combinedTowingHull(a,b):a;
+ const a=enhancementMovementHull(hullProfile(trial.libraryId),trial),b=hullProfile(trial.tractorTowTargetLibraryId);
+ return trial.grappleMovement?grappleMovementProfile(a,trial.grappleMovement):b?combinedTowingHull(a,b):a;
 }
 // Copy inertial movement after each validated source primitive. The target
 // has no thrust charged and cannot move a second time this turn.

@@ -1,9 +1,10 @@
+import {shipFireQueue,collateralKey} from './pod-collateral.mjs';
 // One choice per declared incoming attack, owned by its actual defender.
 // No client-supplied arc, shield strength, or owner is trusted.
 import {shieldSelectionForAttack} from './advanced-defences.mjs';
 export function shieldAttackEntries({units,declarations=[],fighterOrders=[],flyerOrders=[],turn}){
  const get=id=>units.find(x=>x.id===id);
- const shots=declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>({id:[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId)})));
+ const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId)}));
  const fighters=fighterOrders.filter(x=>x.role!=='defensive').map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId)}));
  const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId)}));
  return [...shots,...fighters,...flyers].filter(x=>x.source&&x.target);

@@ -1,5 +1,8 @@
+import {attachedPod,podMovementOptions} from './breaching-pod-battle.mjs';
+import {sourceGrapple} from './grappling-claw-battle.mjs';
+import {marineOptions} from './boarding-battle.mjs';
 import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
-import {launchOptions} from './ballistic-battle.mjs';
+import {unitLaunchOptions,ballisticLaunchUnits} from './ballistic-battle.mjs';
 import {passivePowerChoices} from './advanced-ship-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {incomingShipAspects} from './small-craft-pulse.mjs';
@@ -22,6 +25,12 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
+  else if(s.podPending)command={type:'pod-security',shift:2};
+  else if(s.phase==='movement'&&attachedPod(currentMover(s)))command={type:podMovementOptions(s,currentMover(s)).canDeliver?'pod-deliver':'movement-done'};
+  else if(s.grapplePending)command={type:'grapple-security',shift:2};
+  else if(s.phase==='movement'&&sourceGrapple(s,currentMover(s)?.id))command={type:'movement-done'};
+  else if(s.phase==='boarding_approach')command={type:'boarding-approach-done'};
+  else if(s.phase==='marine_attack'){const p=s.boardingPending,o=marineOptions(s,id)[0];command=p?{type:'boarding-security',shift:2}:o?.mission==='havoc'?{type:'marine-havoc',partyId:o.partyId}:o?.mission==='capture'?{type:'marine-capture',partyId:o.partyId}:o?.mission==='satellite-hold'?{type:'marine-hold',partyId:o.partyId}:o?.systems.length?{type:'marine-sabotage',partyId:o.partyId,systemId:o.systems[0].id}:{type:'marine-stand-down',partyId:o.partyId};}
   else if(s.phase==='combat_pivot')command={type:'combat-pivot-done'};
   else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[]};
   else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
@@ -30,7 +39,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ballistic_launch'){const eligible=candidates.find(x=>!s.unitPhaseLocks?.[x.id]&&launchOptions(x,attackShips(s),s.turn).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
+  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
   else if(s.phase==='ew_commit')command={type:'ew',defensive:0,offensive:{}};
   else if(s.phase==='ew_disruption'){const r=s.elintDisruptions.find(x=>x.removed===null);let left=r.capacity;const removed={};for(const [key,n] of Object.entries(r.choices)){removed[key]=Math.min(n,left);left-=removed[key];}command={type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed};}
   else if(s.phase==='jump_formation')command={type:'jump',open:false};

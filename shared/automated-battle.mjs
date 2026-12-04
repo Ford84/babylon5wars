@@ -1,3 +1,9 @@
+import {processFighterRepairs} from './fighter-repair.mjs';
+import {finishFighterCriticals} from './fighter-support.mjs';
+import {podActors,refreshPods} from './breaching-pod-battle.mjs';
+import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
+import {refreshMarineSatellites} from './marine-mission-effects.mjs';
+import {crashActors,marineActors,resolveMarineCaptures} from './boarding-battle.mjs';
 import {ballisticLaunchActors} from './ballistic-battle.mjs';
 import {executeWithDice} from './battle-dice.mjs';
 import {scopedDice} from './dice.mjs';
@@ -44,14 +50,18 @@ const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice}));
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES}={}){
+ return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice,scenario}));
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];
  if(s.diceRequest)return [s.diceRequest.actorId];
  if(s.carrierEscape)return [s.carrierEscape.actorId];
  if(s.ballisticPending)return [s.ballisticPending.actorId];
+ if(s.podPending)return [s.podPending.actorId];
+ if(s.grapplePending)return [s.grapplePending.actorId];
+ if(s.phase==='boarding_approach')return [...new Set([...crashActors(s),...grappleActors(s),...podActors(s)])];
+ if(s.phase==='marine_attack')return marineActors(s);
  if(s.phase==='link_unlink')return tractorActors(s);
  if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
  if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
@@ -73,7 +83,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
- refreshTractorLinks(s);
+ refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);
  if(s.operations){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
@@ -91,6 +101,8 @@ function checkVictory(s,die=rollDie){
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
+ refreshPods(s);
+ refreshGrapples(s);
 
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),shuttles=activeShuttles(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),small=[...flights,...shuttles],geometry=(a,b,o)=>{const g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary',defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
@@ -103,7 +115,7 @@ function endTurn(s,die){
   {const intercepts={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=intercepts[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
   const allIntercepts=committed.length?interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks:committed,fighterModifiers:intercepts}):intercepts;
-  s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,allIntercepts,{shuttles,flyerOrders,aspects:s.fighterAspects});record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(s.combatFlow==='guided'&&s.fighterExchange.attacks.length){s.fighterResultQueue=s.fighterExchange.attacks.map(a=>({actorId:small.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='exchange';next(s,'fighter_attack_result');return;}if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
+  s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,allIntercepts,{shuttles,flyerOrders,aspects:s.fighterAspects,ships:s.ships.filter(x=>live(x,s.turn))});record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(s.combatFlow==='guided'&&s.fighterExchange.attacks.length){s.fighterResultQueue=s.fighterExchange.attacks.map(a=>({actorId:small.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='exchange';next(s,'fighter_attack_result');return;}if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(armedShuttleProfile(f)!==COMBAT_FLYER||f.lastDamagedTurn!==s.turn||shuttleBoxes(f)-f.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Combat Flyer Drop-Out'})(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:shuttleBoxes(f)-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
@@ -138,11 +150,14 @@ function endTurn(s,die){
     const a=prepareCombatFlyerShipAttack(flyer,target,o,s.turn,die,{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,intercepts,selectedShieldId:laterTierShieldChoice({attacker:flyer,target,turn:s.turn,selectedId:shieldChoices[JSON.stringify(['combat-flyer',flyer.id,s.turn,o.gun])]})});
     Object.assign(flyer,a.flyer);Object.assign(s.shuttles.find(x=>x.id===flyer.id),a.flyer);s.fighterShipTier.attacks.push(a);
    }
+   const directAttacks=[...s.fighterShipTier.attacks];s.fighterShipTier.attacks.unshift(...(s.fighterCollateralAttacks??[]));s.fighterCollateralAttacks=[];
    record(s,'fighter_ship_attacks',{attacks:s.fighterShipTier.attacks,skipped:s.fighterShipTier.skipped});
-   if(s.combatFlow==='guided'&&s.fighterShipTier.attacks.length){s.fighterResultQueue=s.fighterShipTier.attacks.map(a=>({actorId:[...flights,...flyers].find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='ship';next(s,'fighter_attack_result');return;}
+   if(s.combatFlow==='guided'&&directAttacks.length){s.fighterResultQueue=directAttacks.map(a=>({actorId:[...flights,...flyers].find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept}));s.fighterResultTier='ship';next(s,'fighter_attack_result');return;}
   }
   if(!resolveFighterShipDamage(s,{},die))return;
  }
+ if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
+ if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
  for(const ship of s.ships){const resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));ship.private_state.trial=resolved.trial;record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
@@ -160,6 +175,7 @@ function resolveFighterShipDamage(s,choices,die=null){
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s,die=rollDie){if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
+ if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
  for(const p of s.jumpPoints){
@@ -172,7 +188,7 @@ function completeTurn(s,die=rollDie){
  if(checkVictory(s,die))return;
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- s.turn++;delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
@@ -185,6 +201,7 @@ function beginFighterOrders(s){
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
 function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length);}
 function openFighterOrders(s){
+ if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};
  if(ccewEligible(s).length){s.closeCombatEW={};next(s,'close_combat_ew');return;}
  startFighterDeclarations(s);
@@ -198,7 +215,7 @@ function finishFighterCombat(s,die){
  const result=finishFighterExchange(s.fighterExchange,die);
  for(const f of result.flights){const existing=s.fighterFlights.find(x=>x.id===f.id);Object.assign(existing,f);}
  for(const f of result.shuttles??[]){const existing=s.shuttles.find(x=>x.id===f.id);Object.assign(existing,f);}
- record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterExchange=null;endTurn(s,die);
+ record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterCollateralAttacks=s.fighterExchange.collateralAttacks??[];s.fighterExchange=null;endTurn(s,die);
 }
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,combat});}
 function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}));}

@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newFighterFlight,RAZIK_FLIGHT_DATA} from '../shared/centauri-combat-data.mjs';
+import {resolveFighterCritical,fighterOperationalStats} from '../shared/fighter-support.mjs';
+test('injured pilot penalties disappear when the fighter drops out; critical rolls only once per turn',()=>{let f=newFighterFlight(RAZIK_FLIGHT_DATA.id);f.fighters[0].lastDamagedTurn=2;let r=resolveFighterCritical(f,2,()=>20);assert.equal(r.result.effect,'pilot-injured');assert.equal(fighterOperationalStats(r.flight).freeThrust,12);assert.equal(fighterOperationalStats(r.flight).offensiveBonus,4);assert.equal(resolveFighterCritical(r.flight,2,()=>20).result,null);r.flight.fighters[0].droppedOut=true;assert.equal(fighterOperationalStats(r.flight).freeThrust,14);});
+test('two damaged fighters add one to critical roll, killed pilot drops out',()=>{let f=newFighterFlight(RAZIK_FLIGHT_DATA.id);f.fighters.slice(0,2).forEach(x=>x.lastDamagedTurn=3);let r=resolveFighterCritical(f,3,n=>n===20?21-1:1);assert.equal(r.result.total,21);r=resolveFighterCritical(f,3,n=>n===20?20:1);f.fighters[2].lastDamagedTurn=3;r=resolveFighterCritical(f,3,n=>n===20?20:1);assert.equal(r.result.effect,'pilot-killed');assert.equal(r.flight.fighters[0].droppedOut,true);});

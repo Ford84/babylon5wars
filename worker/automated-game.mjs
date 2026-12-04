@@ -1,3 +1,4 @@
+import {SCENARIO_RULES} from '../shared/battle-phase-data.mjs';
 import {validateFleet} from '../shared/fleet-setup.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {enableOperations} from '../shared/vorchan-operations.mjs';
@@ -30,8 +31,8 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
-   validateFleet(rows.map(x=>({ownerId:x.owner_id,catalogId:JSON.parse(x.public_state_json).libraryId,fighterFlights:JSON.parse(x.private_state_json).trial.fighterFlights??{},combatFlyers:JSON.parse(x.private_state_json).trial.combatFlyers??0,fleetService:JSON.parse(x.private_state_json).trial.fleetService??'standard',q:x.q,r:x.r,facing:x.facing,speed:x.speed})),members,game.map_preset,game.deployment_mode||'free');
-   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
+   validateFleet(rows.map(x=>({ownerId:x.owner_id,catalogId:JSON.parse(x.public_state_json).libraryId,fighterFlights:JSON.parse(x.private_state_json).trial.fighterFlights??{},fighterAmmo:JSON.parse(x.private_state_json).trial.fighterAmmo??{},combatFlyers:JSON.parse(x.private_state_json).trial.combatFlyers??0,boarding:JSON.parse(x.private_state_json).trial.boarding??{},fleetService:JSON.parse(x.private_state_json).trial.fleetService??'standard',q:x.q,r:x.r,facing:x.facing,speed:x.speed})),members,game.map_preset,game.deployment_mode||'free');
+   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true},mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);
@@ -39,7 +40,7 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=[stored?db.prepare('UPDATE battle_states SET revision=?,state_json=? WHERE game_id=?').bind(revision,JSON.stringify(s),game.id):db.prepare('INSERT INTO battle_states(game_id,revision,state_json) VALUES(?,?,?)').bind(game.id,revision,JSON.stringify(s))];
   statements.push(db.prepare('UPDATE games SET revision=?,phase_id=?,turn=?,status=? WHERE id=?').bind(revision,s.phase,s.turn,s.status,game.id));
-  for(const ship of s.ships)statements.push(db.prepare('UPDATE ships SET q=?,r=?,facing=?,speed=?,public_state_json=?,private_state_json=? WHERE id=? AND game_id=?').bind(ship.q,ship.r,ship.facing,ship.speed,JSON.stringify(ship.public_state),JSON.stringify(ship.private_state),ship.id,game.id));
+  for(const ship of s.ships)statements.push(db.prepare('UPDATE ships SET owner_id=?,q=?,r=?,facing=?,speed=?,public_state_json=?,private_state_json=? WHERE id=? AND game_id=?').bind(ship.owner_id,ship.q,ship.r,ship.facing,ship.speed,JSON.stringify(ship.public_state),JSON.stringify(ship.private_state),ship.id,game.id));
   for(const e of events)statements.push(db.prepare('INSERT INTO events(id,game_id,turn,phase_id,actor_id,event_type,public_json) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),game.id,e.turn,e.phase,user.id,e.type,JSON.stringify(e)));
   await db.batch(statements);
   return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events});

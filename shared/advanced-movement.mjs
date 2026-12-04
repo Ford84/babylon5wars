@@ -1,3 +1,4 @@
+import {crewTurnDelay} from './crew-rules.mjs';
 // Pure server-side helpers for the existing staged movement engine.
 // B5W Kitchen Sink §§4.4.1, 4.5.5, 4.7–4.10, 4.12; Compendium equivalent.
 import {turnChartDivisor} from './staged-movement.mjs';
@@ -24,13 +25,13 @@ export function speedThrusterSection(state,change,{graviticDrive=false}={}){
  return relativeThrustSection(state,change>0?3:0);
 }
 export function validateSpeedThrusters({state,change,graviticDrive,accelCost,allocation,groups}){
- count(accelCost,'Invalid acceleration cost');require(accelCost>0,'Invalid acceleration cost');
+ require(Number.isFinite(accelCost)&&accelCost>0,'Invalid acceleration cost');
  require(!state.started&&(state.moved??0)===0,'Speed change must precede all manoeuvres');
  const section=speedThrusterSection(state,change,{graviticDrive});
  require(allocation&&typeof allocation==='object'&&!Array.isArray(allocation),'Invalid allocation');
  const eligible=new Set(section?(groups?.[section]??[]):[]);let total=0;
  for(const [id,n] of Object.entries(allocation)){count(n,'Invalid thrust');require(!n||eligible.has(id),'Ineligible speed thruster: '+id);total+=n;}
- require(total===Math.abs(change)*accelCost,'Incorrect speed thrust total');return {section,cost:total};
+ require(total===Math.ceil(Math.abs(change)*accelCost),'Incorrect speed thrust total');return {section,cost:total};
 }
 function chart(speed,values,divisor,min){require(int(speed)&&Array.isArray(values)&&values.length===12&&Number.isFinite(divisor)&&divisor>0,'Invalid movement chart');const n=Math.abs(speed);const v=n===0?0:n>12?Math.ceil(n/divisor):values[n-1];return Math.max(min,count(v,'Invalid chart entry'));}
 export function advancedTurnPlan(state,action,hull){
@@ -45,7 +46,7 @@ export function advancedTurnPlan(state,action,hull){
  else if(offset&&!hull.graviticDrive){require(steps===1&&mod(motionFacing+direction)===facing,'Conventional ship may only turn into one-side pivot');alignment=true;}
  else if(offset&&hull.graviticDrive&&!hull.agile){require(steps===1,'Non-agile ship cannot snap turn');alignment=mod(motionFacing+direction)===facing;require(alignment||retainPivot,'Non-aligning gravitic turn must preserve offset');}
  else require(steps===1||hull.agile,'Snap turns require agile ship');
- const base=chart(state.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2),1),delay=chart(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3),0);
+ const base=chart(state.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2),1),delay=crewTurnDelay(chart(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3),0),state.speed,hull);
  count(shortenBy,'Invalid shortening');require(shortenBy<=Math.max(0,delay-1),'Turn shortening below minimum');
  // Turning into a halted agile pivot is the ordinary-cost manoeuvre in §4.12,
  // distinct from an unpivoted 120/180-degree snap turn (§4.5.5).

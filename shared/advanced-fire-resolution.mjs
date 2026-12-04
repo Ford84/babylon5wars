@@ -22,13 +22,14 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false}){
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
  const option=weapon.firingOptions.find(o=>o.turns===rateOfFireTurns)?.pulse;
  if(!option)fail('Invalid pulse rate of fire');
  const kind=option.volleyCountBonus?'normal':'rapid';
- const result=resolvePulse({profile,option:kind,targetNumber,attackRoll,volleyRoll});
+ // Automatic collateral hits have no to-hit margin; roll the base pulse count.
+ const result=resolvePulse({profile,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
  if(!Number.isInteger(damageLoss)||damageLoss<0)fail('Invalid pulse damage critical');
  const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};

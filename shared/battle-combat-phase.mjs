@@ -1,3 +1,4 @@
+import {shipFireQueue} from './pod-collateral.mjs';
 import {resolveBallisticShipTier} from './ballistic-ship-tier.mjs';
 import {stampFighterDamage} from './fighter-combat.mjs';
 import {shipDamageDice,requiresGuidedShipDamage} from './ship-damage-dice.mjs';
@@ -18,13 +19,13 @@ const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
- if((s.combatFlow==='guided'||s.declarations.some(d=>d.fire.shots.some(requiresGuidedShipDamage)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  const ships=attackShips(s);
- if(!s.combatStarted&&s.declarations.some(d=>d.fire.shots.some(requiresGuidedShipDamage))&&beginGuidedCombat(s,ships))return;
+ if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x))&&beginGuidedCombat(s,ships))return;
  if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;
@@ -55,7 +56,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  const choices=structuredClone(s.choices);
  for(const attack of fire.results){
   const shooter=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId);
-  const direction=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
+  const direction=attack.collateralAspect??facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   choices[attack.id]={...choices[attack.id],incoming:direction.requiresChoice?directions[shooter.id+':'+target.id]:direction.direction};
  }
  const adjudication=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
@@ -68,7 +69,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
   for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
-  for(const a of fire.results.filter(x=>x.shipId===ship.id)){
+  for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);
    commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,conditions:a.sustainedConditions,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
   }

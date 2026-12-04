@@ -1,3 +1,4 @@
+import {shipFireQueue} from './pod-collateral.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {isPulseCraft} from './small-craft-pulse.mjs';
 import {shipDamageDice} from './ship-damage-dice.mjs';
@@ -26,13 +27,13 @@ function nextAttack(s){
  s.dice.push({attackId:r.attack.id,playerId:r.actorId,damageDice:[]});return false;
 }
 export function beginGuidedCombat(s,ships){
- const queue=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')).sort((a,b)=>a.order-b.order||attackId(a).localeCompare(attackId(b)));
+ const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>a.order-b.order||attackId(a).localeCompare(attackId(b)));
  if(!queue.length)return false;
  s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
  s.resolution={queue,index:-1,states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
 function prepareLocation(s){
- const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
+ const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));r.incoming=direction.requiresChoice?directions[source.id+':'+target.id]:direction.direction;
  s.choices[r.attack.id]={incoming:r.incoming};
  if(r.attack.pulseStack){r.stage='damage_roll';r.actorId=source.owner_id;return;}
@@ -44,7 +45,7 @@ function prepareLocation(s){
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);
 }
 function prepareRakeLocation(s){
- const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});r.trace=[];r.selected=null;
+ const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});r.trace=[];r.selected=null;
  const part=r.beamPlan[r.rakeIndex];
  if(r.damage.piercing&&(!part.damage||r.states[target.id].sectionsLost?.includes(part.chart))){r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  if(part.chart){r.chart=part.chart;r.stage='location_roll';r.actorId=source.owner_id;return;}
@@ -55,7 +56,7 @@ function prepareRakeLocation(s){
 function prepareBeamPlan(s){
  const r=s.resolution,target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),id=target.public_state.libraryId;
  if(r.damage.piercing){
-  const direction=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
+  const direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
   if(hullProfile(id).class==='heavy_combat'&&['port','starboard'].includes(r.incoming)&&!r.sideChoice){
    const beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
    if(beam){r.awaitingPlan=true;r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
@@ -97,7 +98,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
   if(r.stage==='attack_roll'){
    const shooter=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),h=hullProfile(shooter.public_state.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId);
    const weapon=h.weapons.find(w=>w.id===m.weaponId);
-   const auto=a.mode==='Sustained'&&advancedFireReadiness({weapon,trial:shooter.private_state.trial,mountId:m.id,gun:a.gun,turn:s.turn,order:a,conditions:verifiedSustainedConditions({source:shooter,target,mount:m,turn:s.turn})}).automaticHit;
+   const auto=!!a.collateralFor||a.mode==='Sustained'&&advancedFireReadiness({weapon,trial:shooter.private_state.trial,mountId:m.id,gun:a.gun,turn:s.turn,order:a,conditions:verifiedSustainedConditions({source:shooter,target,mount:m,turn:s.turn})}).automaticHit;
    d.roll=auto?null:die(20);const directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
    const fighterModifiers={};for(const entry of s.defences)for(const [id,m] of Object.entries(entry.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const fighterAttacks=[...new Map(s.defences.flatMap(x=>x.fighterAttacks||[]).map(a=>[a.id,a])).values()].map(a=>({...a,direction:directions[a.source.id+':'+a.target.id]??a.direction}));
@@ -116,7 +117,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
    Object.assign(d,shipDamageDice(weapon,a,die));
    const source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
    const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
-   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,volleyRoll:d.volleyRoll,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':hullProfile(target.public_state.libraryId).class,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0});
+   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':hullProfile(target.public_state.libraryId).class,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0});
    if(a.mode==='Sustained')r.damage=sustainedDamage({weapon,trial:source.private_state.trial,mountId:a.mountId,targetId:target.id,damage:r.damage,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive});
    else if(a.mode!=='Pulse'&&target.private_state?.trial?.advancedSystems){
     const defence=defensiveDamage({damage:r.damage.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state.trial.advancedSystems.adaptiveArmour,weaponCategory:weaponTypeForRecord(weapon).id});

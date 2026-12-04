@@ -1,3 +1,7 @@
+import {interruptFighterHangar} from './fighter-hangar.mjs';
+import {interruptHangarOperations} from './hangar-duration.mjs';
+import {refreshPods} from './breaching-pod-battle.mjs';
+import {sourceGrapple,refreshGrapples,grappleTransferOptions} from './grappling-claw-battle.mjs';
 import {incomingBallisticShips} from './ballistic-ship-tier.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {independentGunCount} from './array-weapons.mjs';
@@ -26,7 +30,8 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape||s.ballisticPending)break;
+  if(s.carrierEscape||s.ballisticPending||s.grapplePending||s.podPending)break;
+  refreshPods(s);refreshGrapples(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
@@ -40,7 +45,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!s.jumpPoints.some(p=>p.shipId===ship.id&&p.status==='open'&&p.activeTurn<=s.turn)){markShip(s,ship);changed=true;}
    if(members(s).every(p=>s.locks[p])){next(s,'hangar');changed=true;}
   }else if(s.operations&&phase==='hangar'){
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.lossRequired&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length)){markShip(s,ship);changed=true;}}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.lossRequired&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
    if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
   }else if(phase==='ew_commit'){
    for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
@@ -51,7 +56,8 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
   }else if(phase==='movement'){
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
-   if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){s.unitLocks[ship.id]=true;changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
   }else if(phase==='fire_commit'){
    const ships=attackShips(s);

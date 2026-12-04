@@ -1,3 +1,5 @@
+import {havocLockOn} from './marine-mission-effects.mjs';
+import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
 import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
@@ -20,7 +22,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const allowed=flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&standardFighterArc(flight,ship,bearing)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
  const jammer=jammerState(jammerAgainst(flight,ship,turn));
- const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?hull.defence[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
@@ -28,7 +30,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit-interceptionPenalty-(shield?.strength??0):null};
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocLockOn(ship,turn,!targetJammer&&jammer==='none')-interceptionPenalty-(shield?.strength??0):null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);

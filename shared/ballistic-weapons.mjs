@@ -1,3 +1,4 @@
+import {crewDamageDice} from './crew-rules.mjs';
 // B5W 2E Compendium pp. 101, 106–107 (PDF pages 102, 107–108).
 // Pure ballistic primitives. The authoritative battle controller must supply
 // launch geometry, owner, EW, defensive allocations and phase; never trust a client.
@@ -91,7 +92,8 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
 }
 export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
- const d=profile.damageDice;
+ const d=salvo.weaponId==='light-ballistic-torpedo'?{count:2,sides:6,bonus:0}:profile.damageDice;
  const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
- return {hitIndex,values,damage:values.reduce((n,v)=>n+Math.max(1,v-damageLoss),d.bonus),independentLocation:true,independentArmour:true};
+ const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,v-damageLoss)),d.sides,salvo.crewQuality??'standard');
+ return {hitIndex,values,...(salvo.crewQuality&&salvo.crewQuality!=='standard'?{effectiveDice}:{}),damage:effectiveDice.reduce((n,v)=>n+v,d.bonus),independentLocation:true,independentArmour:true};
 }

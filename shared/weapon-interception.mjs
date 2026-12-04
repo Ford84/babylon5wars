@@ -1,3 +1,4 @@
+import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
 import {canProtectShot} from './pulse-target-interface.mjs';
 import {weaponRecord} from './weapon-catalog.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -41,7 +42,7 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
-  group.push({gunId:key,base:weapon.intercept,...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  group.push({gunId:key,base:defensiveInterceptRating(hull,mount.id,weapon.intercept),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};

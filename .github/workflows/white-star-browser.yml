@@ -25,6 +25,9 @@ jobs:
           server=$!
           trap 'kill "$server" || true; cat /tmp/b5w-preview.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:5173/api/health && break; sleep 1; done
+          node scripts/secundus-shuttle-browser-smoke.mjs
+          node scripts/breaching-pod-browser-smoke.mjs
+          node scripts/churio-browser-smoke.mjs
           node scripts/white-star-browser-smoke.mjs
           node scripts/map-environment-browser-smoke.mjs
           node scripts/solo-circle-browser-smoke.mjs

@@ -1,0 +1,13 @@
+// Named scenario fleets. Only the refitted ships have crew enhancements.
+import {getBuiltinShip} from './ship-catalog.mjs';
+import {defaultFleetPosition} from './fleet-setup.mjs';
+import {VARLA_PRIDO_ID,CHURIO_MOGRATH_ID} from './churio-ships.mjs';
+export const FLEET_PRESETS=Object.freeze([{id:'house-churio',label:"House Churio's Fleet",shipIds:Object.freeze([VARLA_PRIDO_ID,'centauri-demos-v3-2e-sf','centauri-demos-v3-2e-sf',CHURIO_MOGRATH_ID,'centauri-maximus-v2-2e-sf'])}]);
+export function fleetPresetAvailable(id){const p=FLEET_PRESETS.find(p=>p.id===id);return !!p&&p.shipIds.every(id=>{const h=getBuiltinShip(id);return h?.selectable&&h.automaticCombatReady;});}
+export function applyFleetPreset(entries,members,ownerId,mapPreset,mode,id){
+ const p=FLEET_PRESETS.find(p=>p.id===id),side=members.findIndex(m=>m.user_id===ownerId);
+ if(side<0||!p||!fleetPresetAvailable(id))throw RangeError('Fleet preset unavailable');
+ const other=entries.filter(x=>x.ownerId!==ownerId);
+ if(other.some(x=>p.shipIds.includes(x.catalogId)&&getBuiltinShip(x.catalogId)?.uniqueVessel))throw RangeError('A unique vessel is already assigned to the other fleet');
+ return [...other,...p.shipIds.map((catalogId,i)=>({ownerId,catalogId,fighterFlights:{},...defaultFleetPosition(side,i,mapPreset,mode)}))];
+}

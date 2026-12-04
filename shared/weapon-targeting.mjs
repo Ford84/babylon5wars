@@ -1,3 +1,8 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {havocLockOn} from './marine-mission-effects.mjs';
+import {isBreachingPod,podFireBlock} from './breaching-pod-rules.mjs';
+import {grappleFireRestriction} from './grappling-claw-rules.mjs';
+import {crewDefence} from './crew-rules.mjs';
 import {isLifeboat} from './civilian-systems.mjs';
 import {isCombatFlyer,shuttleDefence} from './flyer-shuttle.mjs';
 import {advancedModeForCard} from './advanced-fire-resolution.mjs';
@@ -44,7 +49,7 @@ export function facingDirections(shooter,target,options={}){
  if(choices)return {requiresChoice:true,choices,reason:'Defender chooses a boundary direction for all shots from this shooter in this turn',relative};
  return {requiresChoice:false,direction:sector,relative};
 }
-export function checkMountArc({shooter,target,arc,sameHexPrevious=null}){
+export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(!int(shooter?.facing)||shooter.facing<0||shooter.facing>5)throw new RangeError('Invalid shooter facing');
  if(arc?.verified&&arc.coverageDegrees===360)return {allowed:true,verified:true,relative:0,reason:null};
  if(!arc||arc.verified!==true||!finite(arc.start)||!finite(arc.end))return {allowed:false,verified:false,reason:'Original SCS mount firing arc has not been verified'};
@@ -55,6 +60,7 @@ export function checkMountArc({shooter,target,arc,sameHexPrevious=null}){
  const allowed=start<=end?relative>=start-1e-8&&relative<=end+1e-8:relative>=start-1e-8||relative<=end+1e-8;
  return {allowed,verified:true,relative,reason:allowed?null:'Target outside physical weapon arc'};
 }
+export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;const blocked=podFireBlock(shooter,target,{collateralSupported:args.collateralSupported===true||!!hullProfile(shooter.libraryId??shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId)&&!['shuttle','fighter-flight','combat-flyer'].includes(shooter.kind)});if(blocked)return {...p,allowed:false,reason:blocked};if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const intersects=(a,b,c,d)=>{const e=1e-9;const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ((ab1>=-e&&ab2<=e||ab1<=e&&ab2>=-e)&&(cd1>=-e&&cd2<=e||cd1<=e&&cd2>=-e));};
 export function lineOfSight({shooter,target,blockingHexes=[]}){
@@ -80,7 +86,7 @@ export function targetFireControlIndex(hullClass){
 }
 export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
- const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterFlightData(target.flightType):null;
+ const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');
@@ -90,8 +96,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes}):{clear:false,reason:'Terrain and LOS not verified'};
- if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
- const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?((isCombatFlyer(target)||isLifeboat(target))?shuttleDefence(target):SHUTTLE.defence):targetHull.defence)[direction]:null;
+ if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
+ const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?((isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target))?shuttleDefence(target):SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
  const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
  const rangePenalty=weaponRangePenalty({range:distance,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
@@ -104,7 +110,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
  const fighterJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
- const total=defence===null?null:defence+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier;
+ const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
+ const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier;
  const blockers=[];
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
@@ -113,6 +120,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,fighterJinking,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*jam.multiplier,elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*jam.multiplier,elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}

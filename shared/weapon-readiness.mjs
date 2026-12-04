@@ -33,7 +33,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  const hull=hullProfile(trial?.libraryId||LIB.id),profile=hull?.weaponMounts.find(m=>m.id===mountId),mount=profile?{...profile,mountId:profile.id,firingArcVerified:profile.arc.verified,individualGuns:independentGunCount(hull.weapons.find(w=>w.id===profile.weaponId))}:null;
  if(!mount)throw new RangeError('Unknown Vorchan weapon mount');
  if(!Number.isInteger(turn)||turn<1||!Number.isInteger(gun)||gun<1||gun>mount.individualGuns)throw new RangeError('Invalid weapon turn or gun');
- const reasons=[];
+ const reasons=[];if(trial?.capturedWeaponsLocked)reasons.push('Captured vessel weapons locked');
  if(mount.weaponId==='ballistic-torpedo')return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
  if(trial?.condition){const condition=effectiveCondition(trial,turn);if(condition.shipDestroyed)reasons.push('Ship destroyed');if(condition.commandDisabled)reasons.push('Command systems disabled');if(condition.powerOff)reasons.push('Reactor shut down');}
 

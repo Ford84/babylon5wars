@@ -7,7 +7,7 @@ export function fighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  return fighterWeaponOptions(data).map(weapon=>{
   const last=flight.weaponHistory?.[weapon.id]??null;
-  const readyOn=last===null?1:last+weapon.rechargeTurns;
+  const readyOn=last===null?1:last+weapon.rechargeTurns+(flight.flightCriticals?.rechargeLoss??0);
   return {...weapon,readyOn,ready:turn>=readyOn&&flight.lastWeaponTurn!==turn};
  });
 }

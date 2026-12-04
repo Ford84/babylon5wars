@@ -13,6 +13,7 @@ test('voluntary jump shutdown remains forbidden at and below half damage, includ
   }
   t.condition.damage.tracks[engine.id].marked=engine.boxes-1;t.jump.maintaining=true;
   assert.equal(jumpDeactivationStatus(hull,t).allowed,false);
-  assert.equal(jumpRechargeAfterShutdown(hull,2),2+10*hull.jumpDelay);
+  const expectedDelay=hull.id==='centauri-primus-varla-prido'?13:hull.id==='centauri-mograth-churio'?16:hull.jumpDelay;
+  assert.equal(jumpRechargeAfterShutdown(hull,2),2+10*expectedDelay,hull.id);
  }
 });

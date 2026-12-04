@@ -1,0 +1,32 @@
+import {hullProfile} from './hull-registry.mjs';
+import {crewQuality} from './crew-rules.mjs';
+import {hangarOperationTurns,fullHangarTurns,HANGAR_OPERATION_BASE_TURNS} from './hangar-duration.mjs';
+// B5W 2E, Breaching Pods; Kitchen Sink 9.7.1–9.7.5.
+// TEST ONLY: official Scion SCS unavailable. Do not treat this as verified racial data.
+import {extraMarineLimit,inherentMarines,MARINE_COST} from './boarding-rules.mjs';
+export const TEST_POD=Object.freeze({id:'centauri-breaching-pod-test',name:'Centauri Breaching Pod (Provisional)',cost:40,thrust:6,boxes:10,armour:3,defence:{forward:10,aft:10,port:10,starboard:10},initiativeBonus:9,turnFraction:1/3,provisional:true});
+export const isBreachingPod=x=>x?.craftType===TEST_POD.id;
+export const podProfile=h=>String(h?.faction??'').toLowerCase().includes('centauri')&&!h?.hangar?.lifeboats?TEST_POD:null;
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
+const int=n=>Number.isInteger(n)&&n>=0;
+export function podPurchaseLimit(h){return ({medium:1,heavy_combat:1,hcv:1,capital:2,enormous:4,base:4}[h?.class]??0)*(inherentMarines(h)>0?2:1);}
+export const extraMarinePurchaseLimit=h=>h&&Number.isFinite(h.combatPoints)?extraMarineLimit(h):0;
+export function boardingPurchase(h,selection={},fighterCount=0,flyerCount=0){
+ const {shuttles=0,fighters=0,assault=0,extraMarines=0}=selection??{};
+ check([shuttles,fighters,assault,extraMarines,fighterCount,flyerCount].every(int),'Invalid boarding purchase');
+ const count=shuttles+fighters+assault,profile=podProfile(h),capacity=podPurchaseLimit(h);
+ check(count<=capacity&&(!count||profile),'No pod option or pod limit exceeded');
+ check(extraMarines<=extraMarinePurchaseLimit(h),'Extra Marine purchase limit exceeded');
+ check(shuttles<=(h?.hangar?.shuttles??h?.shuttles??0),'Ordinary shuttle slots exceeded');
+ check(!fighters||fighters+fighterCount<=(h?.hangar?.fighters??0)&&!h?.fixedFighterComplement,'Fighter slots exceeded or fixed complement');
+ check(!assault||assault+flyerCount<=(h?.hangar?.assaultShuttles??0),'Assault shuttle slots exceeded');
+ return {shuttles,fighters,assault,count,extraMarines,fighterCount,flyerCount,points:count*(profile?.cost??0)+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,capacity};
+}
+export function createBreachingPods(ship,purchase){return ['shuttles','fighters','assault'].flatMap(slot=>Array.from({length:purchase[slot]},(_,i)=>({id:ship.id+'-pod-'+slot+'-'+(i+1),kind:'shuttle',craftType:purchase.profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · Breaching Pod '+slot+' '+(i+1),podSlot:slot,podSlotNumber:i+1+(slot==='assault'?purchase.flyerCount:slot==='fighters'?purchase.fighterCount:0),stats:structuredClone(purchase.profile),marineLoaded:true,status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));}
+export function podSection(h,side,relative=null){if(['medium','light_combat','lcv','osat'].includes(h.class))return 'primary';if(['heavy_combat','hcv'].includes(h.class))return relative!==null?([0,1,5].includes(relative)?'forward':'aft'):['forward','aft'].includes(side)?side:null;return side;}
+export const podSectionLimit=h=>['light_combat','lcv','osat'].includes(h.class)?1:2;
+export function podFireBlock(shooter,target,{collateralSupported=false}={}){if(!isBreachingPod(target)||!target.podAttachment)return null;const a=target.podAttachment;if(shooter.id===a.targetId)return 'Attached pod cannot be fired on by its host';if(shooter.owner_id===a.targetOwnerId&&!collateralSupported)return 'Friendly fire on attached pod requires dual-target damage resolution (not enabled)';return null;}
+export function podReloadDuration(ship){const t=ship.private_state.trial,h=hullProfile(t.libraryId);return hangarOperationTurns(HANGAR_OPERATION_BASE_TURNS.marineReload,crewQuality(h),t.condition?.effects?.hangarSlow??0);}
+export function podReloadOptions(s,ship){const t=ship.private_state.trial,duration=podReloadDuration(ship);return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.originalCarrierId===ship.id&&p.carrierId===ship.id&&p.status==='aboard'&&!p.marineLoaded&&fullHangarTurns(p,s.turn)>=duration&&p.reloadTurn!==s.turn&&(t.marineReserve??0)>0).map(p=>p.id);}
+export function validatePodReload(s,ship,ids,launch,loss,available){check(Array.isArray(ids)&&new Set(ids).size===ids.length&&(!ids.length||available)&&ids.length<=(ship.private_state.trial.marineReserve??0)&&ids.every(id=>podReloadOptions(s,ship).includes(id)&&!launch.includes(id)&&!loss.includes(id)),'Invalid pod reload: requires full turn aboard and available Marines');}
+export function applyPodReload(s,ship,ids){for(const id of ids){const p=s.shuttles.find(x=>x.id===id);p.marineLoaded=true;p.marineCasualties=0;p.reloadTurn=s.turn;ship.private_state.trial.marineReserve--;s.journal.push({turn:s.turn,phase:s.phase,type:'pod_reloaded',shipId:ship.id,podId:id});}}

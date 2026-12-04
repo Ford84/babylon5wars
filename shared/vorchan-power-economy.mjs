@@ -1,3 +1,4 @@
+import {crewFor} from './crew-rules.mjs';
 import {reactorDestroysHull} from './reactor-survival.mjs';
 import {fixedSystemPower,calculateReactorBudget} from './advanced-ship-state.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -28,6 +29,6 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const reserved=trial.powerAllocation?.turn===turn?trial.powerAllocation.advancedPower??{}:{};
  const {freedPower,availablePower,thrustPower,requiredPower}=calculateReactorBudget({hull,deactivated,destroyedSystems:destroyed,reactorLoss,purchasedThrust,ewPower:extraEWPower,sustainedPower:reserved.sustained??0,tractorPower:reserved.tractor??0,shutdown,maintainingJump:!!trial.jump?.maintaining});
  if(engineDestroyed&&purchasedThrust>0)throw new RangeError('Destroyed engine cannot purchase thrust');
- const freeThrust=engineDestroyed||shutdown?0:Math.max(0,(engine?.iconValue??10)-engineLoss);
+ const freeThrust=engineDestroyed||shutdown?0:Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-engineLoss);
  return {turn,deactivated:[...deactivated],freedPower,reactorLoss,availablePower,requiredPower,unusedPower:availablePower-requiredPower,purchasedThrust,thrustPower,extraEWPower,freeThrust,availableThrust:engineDestroyed?0:freeThrust+purchasedThrust,engineDestroyed};
 }
