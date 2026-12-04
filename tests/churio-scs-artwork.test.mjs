@@ -39,3 +39,42 @@ for(const [slug,hull,original,title,added] of [
   assert.match(custom,/M351\.2812 231\.1873H/);
  });
 }
+
+import {crewFor,crewDefence,crewJumpDelay,crewTurnDelay,crewHangarRate} from '../shared/crew-rules.mjs';
+import {enhancementInitiative,enhancementMovementHull} from '../shared/ship-enhancement-rules.mjs';
+import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from '../shared/staged-movement.mjs';
+import {defensiveInterceptRating} from '../shared/defensive-targeting-rules.mjs';
+
+const tspanText=(svg,x)=>[...svg.matchAll(/<tspan\b[^>]*\bx="([^"]+)"[^>]*>([^<]*)<\/tspan>/g)].filter(m=>m[1].split(' ')[0]===String(x)).map(m=>m[2]);
+const hasLabel=(svg,x,label)=>assert.ok(tspanText(svg,x).includes(String(label)),'Missing '+label+' at '+x);
+for(const [slug,hull,engineX,sensorX,thrusters] of [
+ ['varla-prido',VARLA_PRIDO,302.497,262.372,[[254.499,'forward_port_thrust'],[364.749,'forward_starboard_thrust'],[205.499,'port_thrust'],[404.749,'starboard_thrust'],[177.499,'aft_port_outer_thrust'],[436.249,'aft_starboard_outer_thrust'],[233.749,'aft_port_thrust'],[379.999,'aft_starboard_thrust']]],
+ ['mograth-churio',CHURIO_MOGRATH,419.497,200.1236,[[276.999,'forward_port_thrust'],[346.749,'forward_starboard_thrust'],[88.499,'port_thrust'],[530.749,'starboard_thrust'],[263.249,'aft_port_thrust'],[355.249,'aft_starboard_thrust']]]
+]){
+ test(slug+' printed effective design ratings agree with the game before damage',()=>{
+  const svg=read(slug+'-live'),crew=crewFor(hull),d=crewDefence(hull),movement=enhancementMovementHull(hull,{}),systems=hull.scs.systems;
+  const system=id=>systems.find(s=>s.id===id);
+  for(const v of ['Fwd/Aft Defense: '+d.forward,'Stb/Port Defense: '+d.port,'Extra Power: '+(hull.extraPower+crew.extraPower),'Initiative Bonus: +'+enhancementInitiative(hull,{}),'Engine Efficiency: '+hull.engineEfficiency.power+'/'+hull.engineEfficiency.thrust])hasLabel(svg,405,v);
+  hasLabel(svg,216,'Jump Delay: '+crewJumpDelay(hull.jumpDelay,crew.quality)+' Turns');
+  hasLabel(svg,engineX,system('engine').iconValue+crew.freeThrust);
+  hasLabel(svg,sensorX,hull.sensorStrength+crew.sensorStrength);
+  for(const [x,id] of thrusters)hasLabel(svg,x,system(id).iconValue+crew.thrusterRating);
+  const texts=[...svg.matchAll(/<tspan\b[^>]*>(Turn (?:Cost|Delay)\s+[\d ]+)<\/tspan>/g)].map(m=>m[1]);
+  const values=label=>texts.find(t=>t.startsWith(label)).trim().split(/\s+/).slice(2).map(Number);
+  const speeds=Array.from({length:12},(_,i)=>i+1);
+  assert.deepEqual(values('Turn Cost'),speeds.map(speed=>turnCostAtSpeed(speed,movement.turnCost,turnChartDivisor(movement,'turnCost',2))));
+  assert.deepEqual(values('Turn Delay'),speeds.map(speed=>crewTurnDelay(vorchanTurnDelayAtSpeed(speed,movement.turnDelay,turnChartDivisor(movement,'turnDelay',3)),speed,hull)));
+  assert.match(svg,/Effective undamaged ratings/);
+  if(slug==='varla-prido'){
+   assert.match(svg,/<g id="churio-mount-15"><g transform="rotate\(180 361\.5 738\.75\)/);
+   hasLabel(svg,250.85,crewHangarRate(hull.hangarRate,hull.hangar.fighters+hull.hangar.shuttles,crew.quality));
+   hasLabel(svg,301.5,'Accel/Decel: '+movement.accelerationCost+' Thrust');
+   hasLabel(svg,301.5,'Pivot Cost: '+movement.pivotCost.join('+')+' Thrust');
+   hasLabel(svg,301.5,'Roll Cost: '+movement.rollCost.join('+')+' Thrust');
+   assert.match(svg,/source conflict/);
+  }else{
+   const w=hull.weapons.find(w=>w.id==='guardian-array');
+   for(const id of ['guardian','guardian_7','guardian_8'])assert.ok(svg.includes('Intercept Rating: '+defensiveInterceptRating(hull,id,w.intercept)+' (ADT)'));
+  }
+ });
+}
