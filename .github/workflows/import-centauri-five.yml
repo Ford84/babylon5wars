@@ -2,7 +2,7 @@ name: Import verified five-ship JSON package
 on:
   push:
     branches: [centauri-five-json-import]
-    paths: [centauri-five-json-import.zip]
+    paths: [.github/workflows/import-centauri-five.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,8 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify exact prepared ZIP and extract
+      - name: Retrieve and verify the prepared ZIP
+        env:
+          TRANSFER_URL: "https://ucb81a396f62a6a5ee1aa7d37978.dl.dropboxusercontent.com/cd/0/get/DNODsH0e0nDOUFC1bXlSIEsA7kcCoEy71Y8KivaK6vqZvFyILSChYv1w_pjQ3FG1mlXcwy3pAbA1BKewGi_79jrVLQ7SX-EoyN5xA5BsfuG0le2fsZDKamYq8kyAiX37-EUm1L8Fc6Jkj_xndnI6em--UshJvLn3EfZuIFbffHQdDg/file?c_luid=068c96a7"
         run: |
+          echo "::add-mask::$TRANSFER_URL"
+          curl --fail --silent --show-error --location --max-time 90 --output centauri-five-json-import.zip "$TRANSFER_URL"
           echo '92aa2d3329e9e5543f0fb5113e3d02b81b945a693071e5cdb3a1c425c27e2160  centauri-five-json-import.zip' | sha256sum -c -
           unzip -q centauri-five-json-import.zip -d "$RUNNER_TEMP/centauri-five"
       - run: npm ci --no-audit --no-fund
@@ -32,7 +36,8 @@ jobs:
       - run: npm run build
       - name: Commit generated import after passing checks
         run: |
-          git rm centauri-five-json-import.zip
+          rm centauri-five-json-import.zip
+          git rm .github/workflows/import-centauri-five.yml
           git add shared/ships/centauri shared/imported-ships.mjs ship-imports public/images
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
