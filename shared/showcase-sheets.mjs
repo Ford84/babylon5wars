@@ -12,6 +12,7 @@ const craftSources=Object.freeze({
  scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
 });
 const minbariReferences = {
+ 'minbari-tigara':'tigara', 'minbari-nial':'nial',
  'minbari-sharlin':'sharlin', 'minbari-tinashi':'tinashi',
  'minbari-letann':'tinashi', 'minbari-shantavi':'tinashi'
 };
@@ -42,4 +43,4 @@ export function showcaseSheet(model){
  if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'View '+model.label+' SCS Reference'};
  return null;
 }
-export const SHOWCASE_SHEETS=Object.freeze(SHOWCASE_MODELS.map(m=>showcaseSheet(m)));
+export const SHOWCASE_SHEETS=Object.freeze(SHOWCASE_MODELS.filter(m=>!m.sheetPending).map(m=>showcaseSheet(m)));
