@@ -43,47 +43,6 @@
     "source": {
       "$ref": "#/$defs/source"
     },
-    "traits": {
-      "type": "array",
-      "items": {
-        "enum": [
-          "vulnerable-to-criticals",
-          "ablated-armour",
-          "sluggish"
-        ]
-      },
-      "description": "Registered, unconditional ship capabilities. Choose the historical service variant before battle."
-    },
-    "specialNotes": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "description": "Source-only printed notes; mechanical effects require separate registered capability fields and review."
-    },
-    "servicePeriod": {
-      "type": "object",
-      "required": [
-        "start",
-        "end"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "start": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "end": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1
-        }
-      },
-      "description": "Inclusive selected service period, independent of original printed serviceYear. Null end is open-ended."
-    },
     "serviceYear": {
       "type": "integer",
       "minimum": 0,
@@ -531,19 +490,6 @@
           },
           "minItems": 0,
           "description": "Printed sourceOnlySurplusShuttleTracks tracks"
-        },
-        "yachts": {
-          "type": "array",
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/box"
-            },
-            "minItems": 0,
-            "description": "Individual craft boxes"
-          },
-          "minItems": 0,
-          "description": "Printed yacht tracks"
         }
       },
       "additionalProperties": true,
@@ -694,13 +640,39 @@
       "minItems": 0,
       "description": "Scenario metadata; no activation"
     },
-    "testingStatus": {
-      "type": "string",
-      "description": "Historical release/testing metadata, not evidence of approval"
+    "specialNotes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Source-only printed special rules and notes; not proof of implemented mechanics"
+    },
+    "historicalReliability": {
+      "type": "object",
+      "properties": {
+        "afterYear": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "afterYear",
+        "traits"
+      ],
+      "additionalProperties": false,
+      "description": "Source-backed date-dependent reliability profile; gameplay support requires separate review"
     },
     "yachtComplement": {
       "type": "object",
-      "description": "Printed yacht complement; gameplay requires separate acceptance",
       "properties": {
         "capacity": {
           "type": "integer",
@@ -735,7 +707,7 @@
           "properties": {
             "id": {
               "type": "string",
-              "minLength": 1
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             },
             "guns": {
               "type": "integer",
@@ -758,12 +730,16 @@
         "offensiveBonus",
         "weapon"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Source-backed armed yacht complement; gameplay support requires separate review"
     },
     "fleetInitiativeBonus": {
       "type": "integer",
-      "minimum": 1,
-      "description": "Printed fleet-wide initiative modifier; shared command support capability"
+      "description": "Printed fleet-wide initiative modifier; gameplay support requires separate review"
+    },
+    "testingStatus": {
+      "type": "string",
+      "description": "Historical release/testing metadata, not evidence of approval"
     }
   },
   "required": [
@@ -1374,10 +1350,6 @@
             "type": "string",
             "minLength": 1
           }
-        },
-        "yachts": {
-          "type": "integer",
-          "minimum": 0
         }
       },
       "required": [
