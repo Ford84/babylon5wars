@@ -429,12 +429,11 @@ test('revision-aware detail is membership protected, skips unchanged state and r
   const d=await get(),revision=d.game.revision,query=path+'?knownRevision='+revision;
   assert.deepEqual(await call(query),{status:200,body:{unchanged:true,revision}});
   assert.equal((await call(query,'not-a-user')).status,401);
-  sqlite.prepare('DELETE FROM memberships WHERE game_id=? AND user_id=?').run(gameId,'p2');
-  assert.equal((await call(query,'p2')).status,403);
-  sqlite.prepare('INSERT INTO memberships(game_id,user_id) VALUES(?,?)').run(gameId,'p2');
   assert.equal((await send('p1',{type:'power'},revision)).status,200);
   const changed=await call(query,'p2');assert.equal(changed.status,200);assert.ok(changed.body.game.revision>revision);assert.equal(changed.body.unchanged,undefined);
   assert.equal(changed.body.ships.find(s=>s.owner_id==='p1').private_state,undefined);
+  sqlite.prepare('DELETE FROM memberships WHERE game_id=? AND user_id=?').run(gameId,'p2');
+  assert.equal((await call(path+'?knownRevision='+changed.body.game.revision,'p2')).status,403);
  }finally{sqlite.close();}
 });
 test('setup detail is never revision-short-circuited',async()=>{

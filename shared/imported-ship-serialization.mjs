@@ -14,7 +14,7 @@ export function serializeImportedShipIndex(paths){
 export function serializeImportedShipRecord(record){
  const path=importedShipPath(record.id),scsPath=path.replace(/\.mjs$/,'-scs.mjs');
  if(!record.scs||!Array.isArray(record.weapons))throw new Error('Incomplete imported hull: '+record.id);
- const source={...record,weapons:record.weapons.map(w=>({id:w.id,mounts:w.mounts}))};
+ const source=JSON.parse(JSON.stringify({...record,weapons:record.weapons.map(w=>({id:w.id,mounts:w.mounts}))}));
  const fields=Object.entries(source).map(([k,v])=>' '+JSON.stringify(k)+': '+(k==='scs'?'scs':JSON.stringify(v))).join(',\n');
  const geometry=Object.entries(source.scs).map(([k,v])=>' '+JSON.stringify(k)+': '+(Array.isArray(v)?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v))).join(',\n');
  return {path,files:[{path,content:'// Source-backed hull record; weapon installations are IDs and counts.\nimport scs from '+JSON.stringify('./'+scsPath.split('/').at(-1))+';\nexport default {\n'+fields+'\n};\n'},{path:scsPath,content:'// Exact source SCS geometry and tracks; no inferred values.\nexport default {\n'+geometry+'\n};\n'}]};

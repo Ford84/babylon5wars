@@ -1,8 +1,8 @@
 import {validateShipRecord} from './ship-validation.mjs';
-import {auditPrimusIdentification} from './primus.mjs';
-import {auditMograttiIdentification} from './mogratti.mjs';
-import {auditMograthIdentification} from './mograth.mjs';
-import {auditVorcharIdentification} from './vorchar-data.mjs';
+import {PRIMUS,auditPrimusIdentification} from './primus.mjs';
+import {MOGRATTI,auditMograttiIdentification} from './mogratti.mjs';
+import {MOGRATH,auditMograthIdentification} from './mograth.mjs';
+import {VORCHAR,auditVorcharIdentification} from './vorchar-data.mjs';
 import {VORCHAN_LIBRARY_RECORD,validateVorchanLibraryRecord} from './vorchan-trial-library.mjs';
 import {auditVorchanIdentification} from './vorchan-scs-identification.mjs';
 
@@ -10,7 +10,7 @@ import {HULL_PROFILES} from './hull-registry.mjs';
 
 // One authoritative hull list; catalogue adds legacy verification metadata only.
 const audits=[()=>({...auditVorchanIdentification(),library:validateVorchanLibraryRecord(VORCHAN_LIBRARY_RECORD)}),auditVorcharIdentification,auditMograthIdentification,auditMograttiIdentification,auditPrimusIdentification];
-const legacyIds=HULL_PROFILES.slice(0,5).map(h=>h.id);
+const legacyIds=[VORCHAN_LIBRARY_RECORD,VORCHAR,MOGRATH,MOGRATTI,PRIMUS].map(h=>h.id);
 const auditById=new Map(legacyIds.map((id,i)=>[id,audits[i]]));
 export const BUILTIN_SHIP_CATALOG=Object.freeze(HULL_PROFILES.map(h=>{const audit=auditById.get(h.id);return audit?Object.freeze({...h,verification:audit(),...(h.id===legacyIds[0]?{selectable:true,automaticCombatReady:true,supportedScenarios:Object.freeze(['vorchan-clear-space-duel'])}:{})}):h;}));
 const catalogueById=new Map(BUILTIN_SHIP_CATALOG.map(h=>[h.id,h]));
