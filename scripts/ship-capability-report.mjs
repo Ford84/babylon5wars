@@ -43,6 +43,11 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
  if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ // Importing a source profile does not implement its special mechanics.
+ if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
+ if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Date-dependent reliability traits require source-backed rules and acceptance');
+ if(h.yachtComplement!=null)unsupported('small-craft','ship.yachtComplement','Armed yacht operations require source-backed rules and acceptance');
+ if(h.fleetInitiativeBonus!=null)unsupported('initiative','ship.fleetInitiativeBonus','Fleet-wide initiative modifiers require source-backed rules and acceptance');
  try{const result=validateShipRecord(h);for(const i of [...result.issues,...result.warnings])add('structural','missing-or-invalid',i.path,i.message);}catch(e){add('structural','missing-or-invalid','ship',e.message);}
  const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
  const ofKind=k=>systems.filter(s=>s.kind===k);
