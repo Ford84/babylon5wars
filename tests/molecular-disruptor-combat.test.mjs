@@ -39,3 +39,15 @@ test('same-turn raking adjudication queues once per shot and consumes armour onl
  assert.equal(applyDeferredStructureArmourLoss(r.states.b,h).state.armourLoss.forward_structure,2);
  }finally{setClientBattleHulls([]);}
 });
+
+import {initialiseBattle} from '../shared/battle-initialisation.mjs';
+import {rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+test('four-turn Disruptor begins a battle fully charged and rearms in four turns',()=>{
+ const src=structuredClone(h),id='custom-test:disruptor-charge-fixture',mount=src.weaponMounts[0];src.id=id;src.weaponMounts=[{...mount,weaponId:weapon.id}];src.weapons=[shipWeapon(weapon.id,1)];
+ setClientBattleHulls([src]);try{
+ const row=(id,owner,lib)=>({id,owner_id:owner,label:id,q:4,r:4,facing:0,speed:0,private_state:{trial:{...newVorchanTrialState(id,owner,4,4,0),libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision}}});
+ const s=initialiseBattle([row('a','a',id),row('b','b','centauri-vorchan-v3-2e-sf')],[{user_id:'a'},{user_id:'b'}]);const hist=s.ships[0].private_state.trial.weaponReadiness[mount.id][1];assert.equal(rateReadiness({weapon,history:hist,turn:1}).ready,true);
+ const fired={...hist,lastFiredTurn:1};assert.equal(rateReadiness({weapon,history:fired,turn:4}).ready,false);assert.equal(rateReadiness({weapon,history:fired,turn:5}).ready,true);
+ }finally{setClientBattleHulls([]);}
+});
