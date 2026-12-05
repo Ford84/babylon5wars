@@ -11,6 +11,10 @@ const craftSources=Object.freeze({
  'minbari-flyer':{url:WHITE_STAR_SCS.scsImage,source:'White Star SCS',note:'The Minbari Combat Flyer profile is printed on the White Star sheet.'},
  scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
 });
+const minbariReferences = {
+ 'minbari-sharlin':'sharlin', 'minbari-tinashi':'tinashi',
+ 'minbari-letann':'tinashi', 'minbari-shantavi':'tinashi'
+};
 const fighterIds=Object.fromEntries(Object.entries(FIGHTER_MODELS).map(([id,m])=>[m.id,id]));
 export function showcaseSheet(model){
  if(!model)return null;
@@ -23,6 +27,13 @@ export function showcaseSheet(model){
   if(url)return {kind:'hull',id,url,label:model.label,button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
  }
  if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
+ if(Object.hasOwn(minbariReferences,id)){
+  const source=minbariReferences[id];
+  const familyReference=id!==('minbari-'+source);
+  return {kind:'hull-reference',id,label:model.label,url:'/images/'+source+'-reference-schematic.svg',
+   button:familyReference?'View Tinashi Family Reference':'Preview '+model.label+' SCS',
+   note:familyReference?'Tinashi War Frigate family reference. This sheet gives the base hull configuration.':'Original printed ship control sheet.'};
+ }
  const fighter=FIGHTER_CATALOG.find(f=>f.id===fighterIds[model.id]);
  if(fighter){
   const shared={id:fighter.id,label:model.label,fighter};

@@ -55,6 +55,11 @@ export function hullModel(id){
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
+ ...['Sharlin','Tinashi','Letann','Shantavi'].map(name=>Object.freeze({
+  id:'minbari-'+name.toLowerCase(), label:name, faction:'Minbari',
+  url:'/models/ships/minbari-'+name.toLowerCase()+'-textured.glb.gz',
+  format:'glb-gzip', previewSize:28, previewRotation:[0,0,0]
+ })),
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
 ]);
 export const SHOWCASE_MODELS=Object.freeze([
