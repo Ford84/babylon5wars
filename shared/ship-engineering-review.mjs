@@ -63,7 +63,8 @@ export function engineeringReview({design,base,draft,scenario={}}){
  if(!Number.isFinite(accelerationCost)||accelerationCost<=0)block('Movement','accel-cost','Invalid acceleration cost');
  for(const k of ['turnCost','turnDelay'])if(!Array.isArray(design[k])||design[k].length!==12||design[k].some(n=>!isInt(n)))block('Movement','manoeuvre-table',k+' needs twelve nonnegative entries');
  for(const k of ['pivotCost','rollCost'])if(!equal(design[k],base[k]))review('Movement','manoeuvre-change',k+' requires source review');
- if(!equal(thrustBySection,Object.fromEntries(sections.map(k=>[k,sum(base.scs.systems.filter(s=>s.kind==='thruster'&&s.section===k).map(s=>s.iconValue+crew.thrusterRating))])))review('Movement','thruster-direction','Section totals are indicative, not verified individual thrust directions or turn allocation.');
+ const referenceThrust=Object.fromEntries(sections.map(k=>[k,sum(base.scs.systems.filter(s=>s.kind==='thruster'&&s.section===k).map(s=>s.iconValue+crew.thrusterRating))]));
+ if(!equal(thrustBySection,referenceThrust))review('Movement','thruster-direction','Section totals are indicative, not verified individual thrust directions or turn allocation.');
  const movement={freeThrust,ratio,thrustBySection,accelerationCost,maxPurchasedThrust:budget&&!budget.reactorShutdown&&ratio?.power>0?Math.floor((budget.unusedPower+budget.thrustPower)*ratio.thrust/ratio.power):null,nominalSpeedChange:accelerationCost>0?Math.floor(freeThrust/accelerationCost):null,turnCost:design.turnCost,turnDelay:design.turnDelay,pivotCost:design.pivotCost,rollCost:design.rollCost};
  const h=design.hangar??{},bays=hangarBayDefinitions(design),capacity=sum(systems.filter(s=>s.kind==='hangar').map(s=>s.boxes)),slots=sum(craftTypes.map(k=>h[k]??0));
  for(const i of validateHangarBays(design))block('Hangar','bay-mismatch',i.path+': '+i.message);
