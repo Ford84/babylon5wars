@@ -37,3 +37,15 @@ main.designer-shell{max-width:1500px}
 .ship-designer button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1000px){.ship-designer .sd-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.ship-designer .sd-layout{grid-template-columns:1fr}.ship-designer .sd-quote{position:static;max-height:none;grid-row:1}.ship-designer .sd-top{grid-template-columns:1fr}.ship-designer .sd-system span:last-child{flex:0 0 45%}.ship-designer .sd-tabs button{min-width:100px}}
+
+/* Graphical draft page: preserve source point coordinates, scroll rather than squash. */
+.ship-designer .sd-sheet-scroll{width:100%;max-height:76vh;overflow:auto;background:#07101f;border:1px solid #37516f;border-radius:8px;margin:12px 0;overscroll-behavior:contain}
+.ship-designer .sd-sheet-canvas{display:block;max-width:none;min-width:0;height:auto;touch-action:none;user-select:none}
+.ship-designer .sd-sheet-canvas g[data-system-id]{cursor:grab;outline:none}
+.ship-designer .sd-sheet-canvas g[data-system-id]:active{cursor:grabbing}
+.ship-designer .sd-sheet-canvas g[data-system-id]:focus-visible>rect:first-of-type{stroke:#fff;stroke-width:2}
+.ship-designer .sd-graph-inspector{border-top:1px solid #37516f;padding-top:10px}
+.ship-designer .sd-graphical .sd-actions{align-items:center}
+.ship-designer .sd-graphical .sd-actions .sd-field{flex-direction:row;align-items:center}
+.ship-designer .sd-graphical .sd-actions .sd-field select{width:auto}
+@media(max-width:780px){.ship-designer .sd-sheet-scroll{max-height:72vh}.ship-designer .sd-graphical .sd-actions{gap:2px}.ship-designer .sd-graphical .sd-actions button{font-size:11px}}
