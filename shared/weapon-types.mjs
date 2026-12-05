@@ -10,7 +10,7 @@ export const WEAPON_TYPES=Object.freeze({
  molecular:type('molecular','Molecular','implemented',{armourMode:'normal',overkill:'normal',interceptable:true}),
  electromagnetic:type('electromagnetic','Electromagnetic','partial',{armourMode:'normal',overkill:'normal',interceptable:true}),
  gravitic:type('gravitic','Gravitic','unsupported'),
- antimatter:type('antimatter','Antimatter','unsupported'),
+ antimatter:type('antimatter','Antimatter','implemented',{armourMode:'normal',overkill:'normal',interceptable:true}),
  ballistic:type('ballistic','Ballistic','partial',{armourMode:'normal',overkill:'normal',interceptable:true,requiresSeparateLaunch:true})
 });
 export function weaponType(value){
