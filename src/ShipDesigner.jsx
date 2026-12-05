@@ -3,6 +3,8 @@ import {designerBases,weaponTemplates,systemTemplates,newDraft,materialiseDraft,
 import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../shared/fighter-catalog.mjs';
 import './ship-designer.css';
 import GraphicalScsDesigner from './GraphicalScsDesigner.jsx';
+import CombatScsDesigner from './CombatScsDesigner.jsx';
+import {validateCombatOverrides} from '../shared/scs-combat-draft.mjs';
 const pretty=s=>String(s??'').replaceAll('_',' ').replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
 const cp=v=>Number.isFinite(v)?v.toLocaleString('en-GB',{maximumFractionDigits:2})+' CP':'—';
 const core=new Set(['engine','sensor','reactor','command','hangar','structure']);
@@ -54,7 +56,7 @@ export default function ShipDesigner({userId,onClose}){
  const systemLabel=s=>s.displayName??pretty(s.id);
  const editing=!!(draft.operations.length||draft.layout?.length||draft.enhancements.length||draft.fighters.length);
  return <section className="ship-designer" aria-label="Starship Designer">
-  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.0</small><h2>Starship Design And Valuation</h2><p>Design Study Only · No Fleet Activation · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
+  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.1</small><h2>Starship Design And Valuation</h2><p>Design Study Only · No Fleet Activation · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
   <div className="panel sd-top">
    <label className="sd-field">Reference Hull<select value={draft.baseId} onChange={e=>{if(!editing||window.confirm('Discard current hardware edits and start a new design?'))choose(e.target.value)}}>{bases.map(b=><option key={b.id} value={b.id}>{b.name} · {b.cp} CP</option>)}</select></label>
    <label className="sd-field">Design Name<input maxLength={100} value={draft.name} onChange={e=>set('name',e.target.value)}/></label>
@@ -66,8 +68,9 @@ export default function ShipDesigner({userId,onClose}){
   {material.error&&<p role="alert" className="error">{material.error}</p>}
   {design&&<div className="sd-layout">
    <div className="sd-work">
-    <nav className="sd-tabs" aria-label="Designer Sections">{[['graphics','Graphical SCS'],['systems','Weapons And Systems'],['hull','Hull Characteristics'],['enhancements','Enhancements'],['fighters','Fighters']].map(([id,label])=><button key={id} aria-pressed={tab===id} className={tab===id?'':'secondary'} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+    <nav className="sd-tabs" aria-label="Designer Sections">{[['graphics','Graphical SCS'],['combat','Arcs And Hit Charts'],['systems','Weapons And Systems'],['hull','Hull Characteristics'],['enhancements','Enhancements'],['fighters','Fighters']].map(([id,label])=><button key={id} aria-pressed={tab===id} className={tab===id?'':'secondary'} onClick={()=>setTab(id)}>{label}</button>)}</nav>
     {tab==='graphics'&&<GraphicalScsDesigner {...{design,base,draft,selection}} onSelect={id=>{setSelection(id);const s=design.scs.systems.find(x=>x.id===id);if(s){setSection(s.section);setRule((targetRules[s.kind]??[])[0]??'hardened_armour');setDirection(false)}}} onLayout={v=>set('layout',v)} onEdit={patch} onRemove={id=>{op({type:'remove-system',id});setSelection('')}} onInventory={()=>setTab('systems')}/>}
+    {tab==='combat'&&<CombatScsDesigner key={base.id} {...{design,base,draft}} onChange={combat=>{validateCombatOverrides(design,base,combat);set('combat',combat)}}/>}
     {tab==='systems'&&<>
      <section className="panel"><div className="sectionhead"><h3>System Inventory</h3><button className="secondary" onClick={()=>setSourceOpen(v=>!v)}>{sourceOpen?'Hide':'View'} Original SCS</button></div>
       {sourceOpen&&<div><p>Unmodified Reference Control Sheet — Not The New Design Layout.</p>{base.scsImage&&base.scsImage.startsWith('/images/')?<img className="sd-scs" alt={base.name+' original control sheet'} src={base.scsImage}/>:<p>Original image unavailable.</p>}</div>}
