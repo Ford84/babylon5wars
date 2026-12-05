@@ -173,6 +173,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    });
    pick.length=0;for(const entry of instances.values())pick.push(...entry.meshes);
    releaseUnused();updateCamera();
+   // DOM acceptance probe reflects actual instantiated registered models, not asset requests or fallback tokens.
+   host.dataset.renderedHullIds=JSON.stringify(layout.filter(({unit:s})=>hullFactories.has(s.public_state?.libraryId)&&instances.get(s.id)?.meshes.length>0).map(({unit:s})=>s.public_state.libraryId));
    // Optional local acceptance probe: inspect actual rendered model instances.
    // No audit work or additional public data when the caller does not opt in.
    if(auditRef.current){

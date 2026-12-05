@@ -6,7 +6,7 @@ import {priceEnhancements,priceFighters} from './valuation-enhancements.mjs';
 const refs=new Map(REFERENCE.map(([id,cp])=>[id,cp]));
 export function verifiedBase(id){
  const h=HULL_PROFILES.find(x=>x.id===id),cp=refs.get(id);
- if(!h||!cp||h.combatPoints!==cp||h.customRefit||h.uniqueVessel)throw new RangeError('No reconciled published base for '+id);
+ if(!h||!cp||h.combatPoints!==cp||h.customRefit||(h.uniqueVessel&&id!=='centauri-emperors-transport-v2-2e-sf'))throw new RangeError('No reconciled published base for '+id);
  return {hull:h,cp};
 }
 export function quoteShip(q){

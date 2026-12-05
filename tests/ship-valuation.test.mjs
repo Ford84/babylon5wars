@@ -12,6 +12,11 @@ test('all 33 reconciled published prices preserved; fitted scores reproduce v0.7
   assert.ok(Math.abs(estimateHull(h).subtotalCP-expected)<.011,id);
  }
 });
+test('published unique Emperor transport remains a calibrated reference, never a Churio custom refit',()=>{
+ const id='centauri-emperors-transport-v2-2e-sf',h=verifiedBase(id).hull;
+ assert.equal(h.uniqueVessel,true);assert.equal(quoteShip({mode:'official',hullId:id}).totalCP,550);
+ assert.throws(()=>verifiedBase('centauri-primus-varla-prido'),/published base/);
+});
 test('unchanged refit returns published base; no mutation',()=>{
  const h=primus(),before=JSON.stringify(h),q=estimateRefit(h,structuredClone(h),830);
  assert.equal(q.totalCP,830);assert.equal(q.deltaCP,0);assert.equal(JSON.stringify(h),before);

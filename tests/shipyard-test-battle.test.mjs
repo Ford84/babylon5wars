@@ -239,3 +239,8 @@ test('full Churio refits enter pinned private battle and use dedicated-power com
   assert.equal(own.fighterComplement.reduce((n,f)=>n+f.fighters.length,0),id.includes('primus')?13:0);
  }
 });
+
+test('unique Emperor transport is available as a published research reference but cannot compile an experimental copy',()=>{
+ const d=newDraft('centauri-emperors-transport-v2-2e-sf');
+ assert.throws(()=>compileTestHull(buildShipyardSnapshot(d),{...review,designId:'unique-emperor',revision:1}),/conventional reference refit/);
+});

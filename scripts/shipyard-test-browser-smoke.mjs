@@ -38,6 +38,10 @@ try{
  await page.getByRole('button',{name:'Start Experimental Battle'}).click();
  const card=page.locator('.ship-status-grid button').filter({hasText:'Browser Experimental Refit'});await card.waitFor();assert.match(await card.innerText(),new RegExp(compiled.experimentalTest.duelTotalCP+' Points'));
  await page.getByText(/Dedicated Normal Weapon Supply: 2/).waitFor();
+ const map=page.locator('.map3d-viewport');
+ await map.waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const el=document.querySelector('.map3d-viewport');return !!el&&JSON.parse(el.dataset.renderedHullIds||'[]').some(id=>id.startsWith('custom-test:'));},null,{timeout:60000});
+ await page.screenshot({path:'browser-screens/experimental-live-model.png',fullPage:true});
  await card.click();const scs=page.locator('[data-experimental-scs="true"]');await scs.waitFor();
  assert.ok(await scs.locator('rect').count()>10);assert.match(await scs.textContent(),/Twin Array · Mount 13/);assert.match(await scs.textContent(),new RegExp('A'+(system.armour+1)));
  await page.screenshot({path:'browser-screens/experimental-live-scs.png',fullPage:true});assert.deepEqual(errors,[]);

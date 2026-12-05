@@ -31,6 +31,8 @@ jobs:
       - run: npm run audit:ship-bundles
       - run: npm test
       - run: npm run build
+      - run: npx wrangler deploy --dry-run --outdir /tmp/shipyard-worker-dry-run
+      - run: npx wrangler d1 migrations apply b5w-private --local --persist-to /tmp/shipyard-migration-check
   browser:
     runs-on: ubuntu-24.04
     steps:
@@ -51,9 +53,37 @@ jobs:
           for i in $(seq 1 60); do curl -fsS http://localhost:5173/ >/dev/null && break; sleep 1; done
           node scripts/ship-designer-browser-smoke.mjs
           node scripts/shipyard-test-browser-smoke.mjs
+          node scripts/showcase-scs-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: designer-v1-browser-screens
+          path: browser-screens/
+          if-no-files-found: ignore
+  worker-runtime:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx wrangler d1 migrations apply b5w-private --local --persist-to /tmp/shipyard-workerd
+      - run: |
+          npx wrangler dev --local --port 5173 --persist-to /tmp/shipyard-workerd > /tmp/workerd.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/workerd.log' EXIT
+          for i in $(seq 1 60); do curl -fsS http://localhost:5173/api/health >/dev/null && break; sleep 1; done
+          curl -fsS http://localhost:5173/api/health
+          node scripts/shipyard-test-browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shipyard-workerd-browser
           path: browser-screens/
           if-no-files-found: ignore
