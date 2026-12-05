@@ -30,3 +30,21 @@ jobs:
           name: stage3-fleet-baseline
           path: browser-screens/stage3/
           if-no-files-found: ignore
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/stage3-worker-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage3-worker-baseline
+          path: browser-screens/stage3-worker/
+          if-no-files-found: ignore
