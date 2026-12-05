@@ -18,3 +18,11 @@ test('CCEW applies only to designated small craft within ten hexes',()=>{
  assert.equal(effects({...target,q:11}).ownOffensive,0);
  assert.equal(effects({...target,carrierId:'other'}).ownOffensive,0);
 });
+
+test('unassigned CCEW remains part of its dedicated budget and cannot target a ship',()=>{
+ const result=allocateCloseCombatEW(ship,[target],4,{f:1});
+ assert.deepEqual(result,{reserved:4,spent:1,unallocated:3,targets:{f:1}});
+ const enemy={...target,id:'enemy',kind:'ship',status:'active'};
+ assert.throws(()=>allocateCloseCombatEW(ship,[enemy],4,{enemy:1}),/Invalid CCEW target/);
+ assert.equal(elintAttackEffects({shooter:{...ship,ewAllocation:{offensive:{},closeCombatReserve:4,closeCombatTargets:{}}},target,units:[ship,target],baseDefence:7}).ownOffensive,0);
+});
