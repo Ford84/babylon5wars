@@ -25,6 +25,7 @@ try{
    if(SHOWCASE_MODELS.find(m=>m.id===id)?.sheetPending){assert.ok(await page.getByTestId('model-scs-preview').isDisabled());all.push({id,sheetPending:true});continue;}
    await page.getByTestId('model-scs-preview').click();
    const dialog=page.getByRole('dialog');await dialog.locator('svg.live-scs-page').waitFor({state:'visible'});
+   const original=dialog.getByRole('button',{name:'View Original FCS',exact:true});if(await original.count()){await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();await original.click();}
    const link=dialog.getByRole('link',{name:'Open SVG',exact:true});
    if(await link.count()){const url=await link.getAttribute('href');assert.equal(url,showcaseSheet(SHOWCASE_MODELS.find(m=>m.id===id)).url,id);assert.ok((await page.request.get(new URL(url,page.url()).href)).ok(),id+' SVG unavailable');if(url.endsWith('-reference-schematic.svg'))await dialog.locator('image[href="'+url+'"]').waitFor({state:'attached'});else await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});all.push({id,url});}
    else{await dialog.getByText('Read-only game catalogue reference. Original printed SVG has not yet been imported.').waitFor();all.push({id,reference:true});}

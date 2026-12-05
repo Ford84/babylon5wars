@@ -38,7 +38,7 @@ export function showcaseSheet(model){
  const fighter=FIGHTER_CATALOG.find(f=>f.id===fighterIds[model.id]);
  if(fighter){
   const shared={id:fighter.id,label:model.label,fighter};
-  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
+  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,catalogueFirst:fighter.presentation==='catalogue',button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
  }
  if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'View '+model.label+' SCS Reference'};
  return null;

@@ -38,6 +38,7 @@ try{
   await page.locator('#vorchan-model-choice').selectOption(id);
   await page.getByTestId('model-scs-preview').click();
   const dialog=page.getByRole('dialog'),svg=dialog.locator('svg.live-scs-page');
+  if(slug==='nial'){await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();await dialog.getByRole('button',{name:'View Original FCS'}).click();}
   await svg.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
   assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),sheetUrl);
   assert.equal(await svg.getAttribute('viewBox'),'0 0 612 792');
