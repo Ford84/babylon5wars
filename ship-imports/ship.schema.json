@@ -1,0 +1,1555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ford84/babylon5wars/blob/main/ship-imports/ship.schema.json",
+  "title": "Babylon 5 Wars ship bundle v2",
+  "description": "Versioned disabled ship import",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Editor link to this schema"
+    },
+    "schemaVersion": {
+      "const": 2,
+      "description": "Versioned ship bundle format; distinct from legacy SCS templates and dataRevision"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable faction-hull-printed-revision ID",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Printed ship name"
+    },
+    "faction": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registered faction name"
+    },
+    "class": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Source hull class used by rules"
+    },
+    "dataRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Runtime ship data revision"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "serviceYear": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed year in service"
+    },
+    "combatPoints": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Printed combat points"
+    },
+    "rammingFactor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed ramming factor"
+    },
+    "jumpDelay": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Printed jump delay; null only when no jump engine"
+    },
+    "initiativeBonus": {
+      "type": "integer",
+      "description": "Printed initiative modifier"
+    },
+    "extraPower": {
+      "type": "integer",
+      "description": "Printed extra power; may be negative"
+    },
+    "powerShortage": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Explicit printed shortage"
+    },
+    "sensorStrength": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Printed sensors"
+    },
+    "engineEfficiency": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Power units"
+        },
+        "thrust": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Thrust units"
+        }
+      },
+      "required": [
+        "power",
+        "thrust"
+      ],
+      "additionalProperties": false,
+      "description": "Printed engine efficiency"
+    },
+    "accelerationCost": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed acceleration cost"
+    },
+    "pivotCost": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Printed value"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Printed pivot costs"
+    },
+    "rollCost": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Printed value"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Printed roll costs"
+    },
+    "turnCost": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Thrust cost"
+      },
+      "minItems": 12,
+      "maxItems": 12,
+      "description": "Twelve printed speed entries"
+    },
+    "turnDelay": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Delay"
+      },
+      "minItems": 12,
+      "maxItems": 12,
+      "description": "Twelve printed speed entries"
+    },
+    "turnCostDivisor": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Printed turn cost divisor"
+    },
+    "turnDelayDivisor": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Printed turn delay divisor"
+    },
+    "turnCostRatio": {
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed fraction numerator"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed fraction denominator"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "additionalProperties": false,
+      "description": "Source-backed turn cost fraction"
+    },
+    "turnDelayRatio": {
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed fraction numerator"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed fraction denominator"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "additionalProperties": false,
+      "description": "Source-backed turn delay fraction"
+    },
+    "defence": {
+      "$ref": "#/$defs/defence"
+    },
+    "shieldedDefence": {
+      "$ref": "#/$defs/defence",
+      "description": "Printed shielded defence"
+    },
+    "agile": {
+      "type": "boolean",
+      "description": "Printed agility capability"
+    },
+    "graviticDrive": {
+      "type": "boolean",
+      "description": "Printed gravitic drive capability"
+    },
+    "atmosphericCapable": {
+      "type": "boolean",
+      "description": "Printed atmospheric capability"
+    },
+    "elint": {
+      "type": "boolean",
+      "description": "Printed ELINT capability"
+    },
+    "adaptiveArmour": {
+      "$ref": "#/$defs/adaptive"
+    },
+    "selfRepair": {
+      "$ref": "#/$defs/repair"
+    },
+    "shuttles": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total standard shuttles"
+    },
+    "hangarRate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed total launch rate"
+    },
+    "hangar": {
+      "$ref": "#/$defs/hangar"
+    },
+    "combatFlyers": {
+      "$ref": "#/$defs/flyers"
+    },
+    "assaultShuttleComplement": {
+      "$ref": "#/$defs/assault"
+    },
+    "assaultShip": {
+      "type": "boolean",
+      "description": "Printed assault ship capability"
+    },
+    "marineComplement": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed inherent marine complement"
+    },
+    "fighterComplement": {
+      "type": "array",
+      "items": {},
+      "minItems": 0,
+      "description": "Source-backed fixed/initial fighter complement"
+    },
+    "fixedFighterComplement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "count"
+      ],
+      "additionalProperties": false,
+      "description": "Fixed source-backed fighter complement"
+    },
+    "crewQuality": {
+      "enum": [
+        "standard",
+        "elite",
+        "ultra-elite"
+      ],
+      "description": "Reviewed crew quality; use crew-rules module"
+    },
+    "officers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "expert-navigator",
+          "expert-security-officer",
+          "expert-helmsman"
+        ]
+      },
+      "minItems": 0,
+      "description": "Reviewed officers"
+    },
+    "customRefit": {
+      "type": "object",
+      "description": "Explicit custom refit metadata; review pricing and source"
+    },
+    "uniqueVessel": {
+      "type": "boolean",
+      "description": "Unique vessel restriction"
+    },
+    "variantOf": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Parent ship ID",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "deployment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Printed deployment restriction"
+    },
+    "historicalRefitOf": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Historical parent ID",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "limitedDeploymentFamily": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Deployment family ID",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "limitedDeploymentPercent": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "limitedDeploymentException": {
+      "description": "Source-backed exception; review rules mapping"
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Shared weapon card ID",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "mounts": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Mount count"
+          }
+        },
+        "required": [
+          "id",
+          "mounts"
+        ],
+        "additionalProperties": false,
+        "description": "Catalogue reference only"
+      },
+      "minItems": 0,
+      "description": "Weapon references"
+    },
+    "weaponMounts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mount"
+      },
+      "minItems": 0,
+      "description": "Physical weapon installations"
+    },
+    "scs": {
+      "type": "object",
+      "properties": {
+        "systems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/system"
+          },
+          "minItems": 1,
+          "description": "Physical systems"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Section ID"
+          },
+          "minItems": 1,
+          "description": "Printed sections"
+        },
+        "source": {
+          "$ref": "#/$defs/scsSource"
+        },
+        "lifeboatTracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/track"
+          },
+          "minItems": 0,
+          "description": "Lifeboat damage tracks"
+        },
+        "combatFlyerTracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/track"
+          },
+          "minItems": 0,
+          "description": "Flyer damage tracks"
+        }
+      },
+      "required": [
+        "systems",
+        "sections"
+      ],
+      "additionalProperties": true,
+      "description": "SCS source geometry"
+    },
+    "smallCraftDamageTracks": {
+      "type": "object",
+      "properties": {
+        "ordinaryShuttles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            },
+            "minItems": 0,
+            "description": "Individual craft boxes"
+          },
+          "minItems": 0,
+          "description": "Printed ordinaryShuttles tracks"
+        },
+        "assaultShuttles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            },
+            "minItems": 0,
+            "description": "Individual craft boxes"
+          },
+          "minItems": 0,
+          "description": "Printed assaultShuttles tracks"
+        },
+        "breachingPods": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            },
+            "minItems": 0,
+            "description": "Individual craft boxes"
+          },
+          "minItems": 0,
+          "description": "Printed breachingPods tracks"
+        },
+        "sourceOnlySurplusShuttleTracks": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            },
+            "minItems": 0,
+            "description": "Individual craft boxes"
+          },
+          "minItems": 0,
+          "description": "Printed sourceOnlySurplusShuttleTracks tracks"
+        }
+      },
+      "additionalProperties": true,
+      "description": "Printed small-craft tracks; source-only surplus is not an active complement"
+    },
+    "hitCharts": {
+      "type": "object",
+      "required": [
+        "forward",
+        "aft",
+        "primary"
+      ],
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "minItems": 1
+      },
+      "description": "Printed d20 hit charts; continuity checked by shared validator"
+    },
+    "hitLocationOverrides": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Physical system ID"
+          },
+          "minItems": 1,
+          "description": "Hit location candidates"
+        }
+      },
+      "description": "Source-specific physical hit-location mapping"
+    },
+    "damageDiagram": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source verification status"
+        },
+        "verifiedIndividualBoxes": {
+          "type": "boolean",
+          "description": "Individual boxes checked"
+        },
+        "verifiedArmour": {
+          "type": "boolean",
+          "description": "Armour checked"
+        },
+        "totalBoxes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total physical system boxes"
+        },
+        "sourceSha256": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original source digest"
+        },
+        "smallCraftBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Small craft box total"
+        },
+        "breachingPodBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pod boxes"
+        },
+        "totalSmallCraftBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "All small craft boxes"
+        },
+        "lifeboatBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lifeboat boxes"
+        },
+        "combatFlyerBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Flyer boxes"
+        }
+      },
+      "required": [
+        "totalBoxes"
+      ],
+      "additionalProperties": true,
+      "description": "Damage geometry audit"
+    },
+    "scsImage": {
+      "type": "string",
+      "pattern": "^/images/[a-z0-9-]+-v[0-9]+-schematic\\.svg$",
+      "description": "Original schematic URL; matching -live.svg required"
+    },
+    "modelUrl": {
+      "type": "string",
+      "pattern": "^/models/(?:ships/[a-z0-9-]+\\.glb\\.gz|vorchan/centauri-vorchan-textured\\.glb\\.gz)$",
+      "description": "Textured GLB gzip path; legacy Vorchan directory is permitted only for reviewed registered asset reuse"
+    },
+    "modelFormat": {
+      "const": "glb-gzip"
+    },
+    "modelConfig": {
+      "$ref": "#/$defs/modelConfig"
+    },
+    "modelDeferred": {
+      "type": "boolean",
+      "description": "Explicitly stage without model; remain disabled"
+    },
+    "reuseModel": {
+      "type": "boolean",
+      "description": "Explicitly reuse a registered existing model; no overwrite"
+    },
+    "mapToken": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Existing tactical token label; token-only imports may use only a reviewed counter. Historical labels may coexist with a real model."
+    },
+    "verification": {
+      "type": "object",
+      "description": "Review evidence only; importer resets readiness"
+    },
+    "selectable": {
+      "const": false
+    },
+    "automaticCombatReady": {
+      "const": false
+    },
+    "completeForAutomaticCombat": {
+      "const": false
+    },
+    "supportedScenarios": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Scenario ID"
+      },
+      "minItems": 0,
+      "description": "Scenario metadata; no activation"
+    },
+    "testingStatus": {
+      "type": "string",
+      "description": "Historical release/testing metadata, not evidence of approval"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "faction",
+    "class",
+    "dataRevision",
+    "source",
+    "serviceYear",
+    "combatPoints",
+    "rammingFactor",
+    "jumpDelay",
+    "initiativeBonus",
+    "extraPower",
+    "sensorStrength",
+    "engineEfficiency",
+    "accelerationCost",
+    "pivotCost",
+    "rollCost",
+    "turnCost",
+    "turnDelay",
+    "defence",
+    "shuttles",
+    "hangarRate",
+    "hangar",
+    "fighterComplement",
+    "weapons",
+    "weaponMounts",
+    "scs",
+    "hitCharts",
+    "damageDiagram",
+    "scsImage",
+    "selectable",
+    "automaticCombatReady"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "publication": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source publication and sheet title"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed SCS revision"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Original page or sheet identifier"
+        },
+        "archiveMember": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original archive path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "SHA-256 of original source"
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Official or custom source classification"
+        },
+        "customRevision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit custom revision"
+        }
+      },
+      "required": [
+        "publication",
+        "revision",
+        "page"
+      ],
+      "additionalProperties": true,
+      "description": "Source identity; never infer missing values"
+    },
+    "defence": {
+      "type": "object",
+      "properties": {
+        "forward": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed forward defence"
+        },
+        "aft": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed aft defence"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed port defence"
+        },
+        "starboard": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed starboard defence"
+        }
+      },
+      "required": [
+        "forward",
+        "aft",
+        "port",
+        "starboard"
+      ],
+      "additionalProperties": false,
+      "description": "Directional defence"
+    },
+    "box": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique damage box ID"
+        },
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+        }
+      },
+      "required": [
+        "id",
+        "rect"
+      ],
+      "additionalProperties": true,
+      "description": "Source damage rectangle"
+    },
+    "arc": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true,
+          "description": "Numeric arc reviewed against source"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Clockwise from bow"
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Clockwise from bow"
+        },
+        "coverageDegrees": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "orientation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed orientation"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Arc evidence"
+        }
+      },
+      "required": [
+        "verified",
+        "start",
+        "end",
+        "coverageDegrees"
+      ],
+      "additionalProperties": true,
+      "description": "Verified arc"
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Track ID"
+        },
+        "boxes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Box count"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Row box count"
+          },
+          "minItems": 0,
+          "description": "Printed rows"
+        },
+        "damageBoxes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/box"
+          },
+          "minItems": 1,
+          "description": "Individual rectangles"
+        }
+      },
+      "required": [
+        "id",
+        "boxes",
+        "damageBoxes"
+      ],
+      "additionalProperties": true,
+      "description": "Small craft track"
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Physical system ID; referenced by mounts and hit charts"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Implemented system kind; see capability review"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed section ID"
+        },
+        "armour": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed armour"
+        },
+        "verified": {
+          "const": true,
+          "description": "Source-verified system"
+        },
+        "boxes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed damage boxes"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Row count"
+          },
+          "minItems": 1,
+          "description": "Original damage rows"
+        },
+        "damageBoxes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/box"
+          },
+          "minItems": 1,
+          "description": "Original individual damage rectangles"
+        },
+        "sourceGroups": {
+          "type": "array",
+          "items": {},
+          "minItems": 0,
+          "description": "Source extraction groups"
+        },
+        "auditSource": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source audit note"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display label"
+        },
+        "weaponCardId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Catalogue weapon ID",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "mountNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed mount number"
+        },
+        "iconValue": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Printed system rating"
+        },
+        "sensorStrength": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sensor rating"
+        },
+        "powerRequired": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Power demand"
+        },
+        "powerRequirement": {
+          "description": "Source-specific power expression; inspect existing rules"
+        },
+        "sourcePowerMark": {
+          "description": "Printed power notation"
+        },
+        "powerMode": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Power mode"
+        },
+        "variablePower": {
+          "description": "Source-backed variable-power profile"
+        },
+        "targetRange": {
+          "description": "Source-backed targeting range"
+        },
+        "criticalHits": {
+          "description": "Source-backed critical references"
+        },
+        "shieldFactor": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Shield strength"
+        },
+        "arc": {
+          "$ref": "#/$defs/arc"
+        },
+        "repairRate": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Self-repair points per turn"
+        },
+        "scenarioRepairLimitPerIntactBox": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Self-repair lifetime per intact box"
+        },
+        "transferRate": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Passenger transfer rating"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "section",
+        "armour",
+        "verified",
+        "boxes",
+        "rows",
+        "damageBoxes"
+      ],
+      "additionalProperties": true,
+      "description": "Physical SCS system; extra specialised fields require review"
+    },
+    "mount": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Matching physical weapon system ID"
+        },
+        "mountNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed mount number"
+        },
+        "weaponId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shared weapon catalogue ID",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Physical section"
+        },
+        "armour": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed armour"
+        },
+        "damageBoxes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed box count"
+        },
+        "arc": {
+          "$ref": "#/$defs/arc"
+        }
+      },
+      "required": [
+        "id",
+        "mountNumber",
+        "weaponId",
+        "section",
+        "armour",
+        "damageBoxes",
+        "arc"
+      ],
+      "additionalProperties": true,
+      "description": "Weapon installation"
+    },
+    "bay": {
+      "type": "object",
+      "properties": {
+        "systemId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Physical hangar system ID"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Physical section"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed bay boxes"
+        },
+        "launchRate": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed launch/recovery rate"
+        },
+        "fighters": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Fighter slots"
+        },
+        "shuttles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Shuttle slots"
+        },
+        "assaultShuttles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Assault shuttle slots"
+        },
+        "breachingPods": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Dedicated pod slots"
+        },
+        "fighterRestriction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed restriction"
+        },
+        "allowedFighterClasses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Fighter class"
+          },
+          "minItems": 0,
+          "description": "Allowed fighter classes"
+        },
+        "allowedFighterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Fighter catalogue ID",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "minItems": 0,
+          "description": "Allowed fighter IDs"
+        }
+      },
+      "required": [
+        "systemId",
+        "section",
+        "capacity",
+        "launchRate"
+      ],
+      "additionalProperties": true,
+      "description": "Independent hangar bay"
+    },
+    "hangar": {
+      "type": "object",
+      "properties": {
+        "fighters": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed fighters"
+        },
+        "shuttles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed shuttles"
+        },
+        "assaultShuttles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed assaultShuttles"
+        },
+        "breachingPods": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed breachingPods"
+        },
+        "lifeboats": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed lifeboats"
+        },
+        "flyers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed flyers"
+        },
+        "shuttleThrust": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed shuttleThrust"
+        },
+        "shuttleArmour": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed shuttleArmour"
+        },
+        "shuttleDamageBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed shuttleDamageBoxes"
+        },
+        "lifeboatThrust": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed lifeboatThrust"
+        },
+        "lifeboatArmour": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed lifeboatArmour"
+        },
+        "lifeboatDamageBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Printed lifeboatDamageBoxes"
+        },
+        "shuttleDefence": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Printed value"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Forward/side shuttle defence"
+        },
+        "lifeboatDefence": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Printed value"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Forward/side lifeboat defence"
+        },
+        "allowedFighterClass": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed fighter class restriction"
+        },
+        "bays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bay"
+          },
+          "minItems": 1,
+          "description": "Independent physical hangars"
+        },
+        "allowedFighterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "fighters",
+        "shuttles"
+      ],
+      "additionalProperties": true,
+      "description": "Printed craft complement; zero is a verified absence"
+    },
+    "modelConfig": {
+      "type": "object",
+      "properties": {
+        "mapSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Tactical scale"
+        },
+        "previewSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Showcase scale"
+        },
+        "mapRotation": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Tactical Euler rotation in radians"
+        },
+        "previewRotation": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Showcase Euler rotation in radians"
+        },
+        "palette": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Existing palette identifier"
+        }
+      },
+      "required": [
+        "mapSize",
+        "previewSize",
+        "mapRotation",
+        "previewRotation"
+      ],
+      "additionalProperties": true,
+      "description": "Verified model orientation and scale"
+    },
+    "adaptive": {
+      "type": "object",
+      "properties": {
+        "pool": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed adaptive armour pool"
+        },
+        "maximumPerWeaponType": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum per weapon type"
+        },
+        "initiallyAllocated": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Allocation"
+          }
+        },
+        "allocationPhase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rules phase"
+        },
+        "sourceRule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source rule citation"
+        },
+        "categoryLimits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "preAvailable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "priorExposure": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "pool",
+        "maximumPerWeaponType"
+      ],
+      "additionalProperties": true,
+      "description": "Adaptive armour; verify applicable rule"
+    },
+    "repair": {
+      "type": "object",
+      "properties": {
+        "systemId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Self-repair system ID"
+        },
+        "repairRate": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed rate"
+        },
+        "scenarioRepairLimitPerIntactBox": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Lifetime limit per intact box"
+        }
+      },
+      "required": [
+        "systemId",
+        "repairRate",
+        "scenarioRepairLimitPerIntactBox"
+      ],
+      "additionalProperties": false,
+      "description": "Self-repair profile"
+    },
+    "assault": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Craft ID",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed craft capacity"
+        },
+        "combatPointsEach": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Craft points"
+        },
+        "damageBoxesEach": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Craft damage boxes"
+        }
+      },
+      "required": [
+        "id",
+        "capacity",
+        "combatPointsEach",
+        "damageBoxesEach"
+      ],
+      "additionalProperties": true,
+      "description": "Assault shuttle complement"
+    },
+    "flyers": {
+      "type": "object",
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed flyer capacity"
+        },
+        "combatPointsEach": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Craft points"
+        },
+        "thrust": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Craft thrust"
+        },
+        "defence": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Printed value"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Craft defence"
+        },
+        "armour": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Craft armour"
+        },
+        "offensiveBonus": {
+          "type": "integer",
+          "description": "Offensive bonus"
+        },
+        "initiativeBonus": {
+          "type": "integer",
+          "description": "Initiative bonus"
+        },
+        "damageBoxesEach": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Craft damage boxes"
+        },
+        "weapon": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source weapon text"
+        },
+        "damagePerGun": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source damage notation"
+        },
+        "rangePenaltyPerHex": {
+          "type": "integer",
+          "description": "Range penalty"
+        },
+        "rateOfFire": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source firing rate"
+        }
+      },
+      "required": [
+        "capacity",
+        "combatPointsEach",
+        "thrust",
+        "defence",
+        "armour",
+        "damageBoxesEach"
+      ],
+      "additionalProperties": true,
+      "description": "Combat flyer profile"
+    },
+    "scsSource": {
+      "type": "object",
+      "properties": {
+        "publication": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source publication and sheet title"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed SCS revision"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Original page or sheet identifier"
+        },
+        "archiveMember": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original archive path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "SHA-256 of original source"
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Official or custom source classification"
+        },
+        "customRevision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit custom revision"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": true,
+      "description": "Original SCS metadata. Historical geometry records carry the verified PDF SHA alone; full publication, revision and page are on the parent hull."
+    }
+  }
+}

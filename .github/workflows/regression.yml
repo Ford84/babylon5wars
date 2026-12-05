@@ -23,6 +23,14 @@ jobs:
         with:
           name: model-profile
           path: model-profile.json
+      - run: npm run verify:ship-activation
+      - run: npm run audit:ship-bundles
+      - run: node scripts/audit-ship-bundles.mjs --migration-plan
+      - run: node scripts/audit-ship-bundles.mjs --json > ship-bundle-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ship-bundle-audit
+          path: ship-bundle-audit.json
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4

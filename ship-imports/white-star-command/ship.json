@@ -3673,5 +3673,6 @@
         "pulsar_5"
       ]
     }
-  }
+  },
+  "schemaVersion": 2
 }

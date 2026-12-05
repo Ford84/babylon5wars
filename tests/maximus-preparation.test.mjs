@@ -26,8 +26,11 @@ test('Maximus stages through the real data importer without bypassing final asse
  assert.equal(registry.profile(hull.id),hull);
  assert.equal(registry.weapon(hull.id,'guardian_7').intercept,-3);
  assert.equal(guardianMounts(hull).length,3);
- assert.throws(()=>prepareShip({...draft,modelUrl:null},existing),/Expected textured GLB/);
- assert.throws(()=>prepareShipData({...draft,selectable:true},existing),/remain disabled/);
+ const legacy=JSON.parse(readFileSync(new URL('../ship-imports/maximus/ship.source.v1.json',import.meta.url)));
+ assert.throws(()=>prepareShip({...legacy,modelUrl:null},existing),/Expected textured GLB/);
+ assert.throws(()=>prepareShipData({...legacy,selectable:true},existing),/remain disabled/);
+ assert.throws(()=>prepareShip({...draft,modelUrl:null},existing),/ship\.modelUrl/);
+ assert.throws(()=>prepareShipData({...draft,selectable:true},existing),/ship\.selectable/);
 });
 test('Maximus printed turn charts are used for every printed speed and extend correctly',()=>{
  for(let speed=1;speed<=12;speed++){

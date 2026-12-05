@@ -5768,5 +5768,8 @@
     ]
   },
   "selectable": false,
-  "automaticCombatReady": false
+  "automaticCombatReady": false,
+  "modelFormat": "glb-gzip",
+  "modelUrl": "/models/ships/centauri-orto-painted.glb.gz",
+  "schemaVersion": 2
 }
