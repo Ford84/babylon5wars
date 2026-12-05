@@ -1,8 +1,12 @@
-"""Convert original SCS PDFs to SVG retaining PDF glyph positions and text.
-Usage: python scripts/import-scs.py source.pdf public/images/ship-live.svg
-Requires PyMuPDF. Original PDFs and font binaries are not copied.
+"""Reproducible original SCS PDF to editable SVG conversion.
+
+Usage: python scripts/import-scs.py source.pdf public/images/ship-live.svg --report report.json
+Install the pinned scripts/scs-requirements.txt. Unknown fonts fail closed unless
+explicitly mapped in a reviewed JSON file. No source PDFs or font binaries copied.
 """
 import argparse
+import hashlib
+import json
 import pathlib
 import xml.etree.ElementTree as ET
 import fitz
@@ -13,35 +17,78 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 FONTS = {"City": "City", "BadlocICG": "Badloc ICG",
          "EngraversGothicBT": "Engravers Gothic BT",
          "OmniBlack": "Omni Black", "OCR": "OCR-A BT"}
+PINNED_VERSION = "1.26.7"
 
-def convert(source, destination):
-    with fitz.open(source) as doc:
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+def convert_bytes(pdf, font_map=None):
+    if fitz.VersionBind != PINNED_VERSION:
+        raise ValueError(f"Expected PyMuPDF {PINNED_VERSION}, got {fitz.VersionBind}")
+    mapping = dict(FONTS)
+    if font_map:
+        for key, value in font_map.items():
+            if key in FONTS or not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Invalid reviewed font override: {key}")
+            mapping[key] = value
+    with fitz.open(stream=pdf, filetype="pdf") as doc:
+        if len(doc) != 1:
+            raise ValueError("Expected a single-page SCS PDF")
         page = doc[0]
-        if tuple(page.rect) != (0, 0, 612, 792):
-            raise ValueError("Unexpected SCS page coordinates")
+        if tuple(page.rect) != (0, 0, 612, 792) or page.rotation != 0:
+            raise ValueError("Unexpected SCS page coordinates or rotation")
         root = ET.fromstring(page.get_svg_image(text_as_path=False))
+    if root.get("viewBox") != "0 0 612 792":
+        raise ValueError("Unexpected SVG viewBox")
+    fonts = {}
+    unknown = set()
     count = 0
     for element in root.iter():
         if element.tag == f"{{{SVG}}}text":
             family = element.get("font-family")
-            if family not in FONTS:
-                raise ValueError(f"Unmapped font: {family}")
             italic = element.get("font-style") == "italic"
-            element.set("font-family", "City Medium Italic" if family == "City" and italic else FONTS[family])
+            if family not in mapping:
+                unknown.add(str(family))
+                continue
+            target = "City Medium Italic" if family == "City" and italic else mapping[family]
+            element.set("font-family", target)
             element.set("font-weight", "500" if family == "City" and not italic else "400")
+            fonts[family + (":italic" if italic else "")] = target
             count += 1
         if element.text:
             # PDF tab placeholders occupy a positioned glyph but draw no ink.
             element.text = element.text.replace("\ufffd", " ")
+    if unknown:
+        raise ValueError("Unmapped fonts: " + ", ".join(sorted(unknown)))
     if not count:
         raise ValueError("No editable text extracted")
-    pathlib.Path(destination).parent.mkdir(parents=True, exist_ok=True)
-    ET.ElementTree(root).write(destination, encoding="utf-8", xml_declaration=True)
-    print(f"{destination}: {count} editable text elements")
+    result = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    report = {"source_sha256": sha256(pdf), "svg_sha256": sha256(result),
+              "pymupdf": fitz.VersionBind, "viewBox": root.get("viewBox"),
+              "editable_text_elements": count, "font_mapping": fonts,
+              "reviewed_overrides": dict(font_map or {}),
+              "geometry_elements": sum(1 for e in root.iter()
+                if e.tag in {f"{{{SVG}}}{tag}" for tag in ("path", "rect", "use", "image")}),
+              "visual_acceptance": "pending"}
+    return result, report
+
+def convert(source, destination, report_path=None, font_map=None):
+    data, report = convert_bytes(pathlib.Path(source).read_bytes(), font_map)
+    output = pathlib.Path(destination)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(data)
+    if report_path:
+        path = pathlib.Path(report_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"{destination}: {report['editable_text_elements']} editable text elements")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source")
     parser.add_argument("destination")
+    parser.add_argument("--report")
+    parser.add_argument("--font-map", help="Reviewed JSON object mapping additional PDF font families to installed CSS faces")
     args = parser.parse_args()
-    convert(args.source, args.destination)
+    convert(args.source, args.destination, args.report,
+            json.loads(pathlib.Path(args.font_map).read_text(encoding="utf-8")) if args.font_map else None)
