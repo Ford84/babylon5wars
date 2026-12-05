@@ -210,3 +210,10 @@ export function executeBattle(state,playerId,command,die=rollDie){
  return completePassiveActions(executeCommand(state,playerId,command,die),die);
 }
 export function battleView(s,playerId){return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
+
+// Isolated offline research only: one authoritative command, no passive actor persisted.
+export function executeResearchStep(state,actorId,policy,die){
+ if(state.interactiveDice||state.passivePlayerId||!requiredActors(state).includes(actorId))fail('Invalid research step');
+ const nextState=runPassiveActions({...state,passivePlayerId:actorId},die,{requiredActors,ccewEligible,attackShips,executeCommand,policy,stepOnly:true});
+ return {...nextState,passivePlayerId:null};
+}

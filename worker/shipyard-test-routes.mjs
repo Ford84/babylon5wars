@@ -7,12 +7,19 @@ import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {defaultFleetPosition,validateFleet} from '../shared/fleet-setup.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 export async function shipyardTestRoute({req,db,path,user}){
- const match=path.match(/^\/api\/shipyard\/([0-9a-f-]{36})\/revisions\/(\d+)\/(approval|solo-test)$/);
+ const match=path.match(/^\/api\/shipyard\/([0-9a-f-]{36})\/revisions\/(\d+)\/(approval|solo-test|balance-input)$/);
  if(!match)return null;
  const [,id,r,action]=match,revision=Number(r),owner=user.id;
  const row=await db.prepare('SELECT snapshot_json FROM shipyard_revisions WHERE owner_id=? AND design_id=? AND revision=?').bind(owner,id,revision).first();
  if(!row)return fail('Design revision not found',404);
  const prior=await db.prepare('SELECT hull_json,approved_cp,review_note FROM shipyard_test_approvals WHERE owner_id=? AND design_id=? AND revision=?').bind(owner,id,revision).first();
+ if(req.method==='GET'&&action==='balance-input'){
+  if(!prior)return fail('Approve this exact revision for experimental testing first',409);
+  const hull=JSON.parse(prior.hull_json),reference=getBuiltinShip(hull.experimentalTest.referenceId);
+  if(!reference?.selectable||!reference.automaticCombatReady||reference.dataRevision!==hull.experimentalTest.referenceRevision)return fail('Reference revision changed; review a new design revision before comparing',409);
+  return json({hull,referenceId:reference.id,referenceRevision:reference.dataRevision});
+ }
+ if(action==='balance-input')return fail('Unsupported balance input operation',405);
  if(req.method==='GET'&&action==='approval')return json(prior?{approvedForSoloTest:true,combatPoints:prior.approved_cp,reviewNote:prior.review_note}: {approvedForSoloTest:false});
  if(req.method!=='POST')return fail('Unsupported experimental operation',405);
  let b;try{b=await readBody(req);}catch{return fail('Invalid request');}

@@ -19,7 +19,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const fail=m=>{throw new RangeError(m)};
-export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible,attackShips,executeCommand}){
+export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible,attackShips,executeCommand,policy=null,stepOnly=false}){
  let s=state;const journal=[...(s.journal||[])];
  for(let i=0;i<500;i++){
   const id=s.passivePlayerId;
@@ -86,7 +86,9 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id)),ballisticDirections:Object.fromEntries(ballistic.filter(a=>a.requiresAspect).map(a=>[a.id,a.aspectChoices[0]])),ballisticShieldChoices:automaticShieldDecisions(ballistic.filter(a=>a.shieldChoices.length).map(a=>({attackId:a.id,choices:a.shieldChoices})))};
   }else fail('Passive opponent reached an unsupported phase');
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
+  if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
+  if(stepOnly){s.journal=journal;return s;}
   journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
  }
  fail('Passive opponent action limit reached');
