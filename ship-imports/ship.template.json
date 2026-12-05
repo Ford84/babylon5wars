@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 2,
+  "id": null,
+  "name": null,
+  "faction": null,
+  "class": null,
+  "dataRevision": null,
+  "source": {
+    "publication": null,
+    "revision": null,
+    "page": null,
+    "archiveMember": null,
+    "sha256": null
+  },
+  "serviceYear": null,
+  "combatPoints": null,
+  "rammingFactor": null,
+  "jumpDelay": null,
+  "initiativeBonus": null,
+  "extraPower": null,
+  "sensorStrength": null,
+  "engineEfficiency": {
+    "power": null,
+    "thrust": null
+  },
+  "accelerationCost": null,
+  "pivotCost": null,
+  "rollCost": null,
+  "turnCost": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "turnDelay": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "defence": {
+    "forward": null,
+    "aft": null,
+    "port": null,
+    "starboard": null
+  },
+  "shuttles": null,
+  "hangarRate": null,
+  "hangar": {
+    "fighters": null,
+    "shuttles": null
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": null,
+      "mounts": null
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": null,
+      "mountNumber": null,
+      "weaponId": null,
+      "section": null,
+      "armour": null,
+      "damageBoxes": null,
+      "arc": {
+        "verified": null,
+        "start": null,
+        "end": null,
+        "coverageDegrees": null,
+        "source": null
+      }
+    }
+  ],
+  "scs": {
+    "sections": [],
+    "systems": [
+      {
+        "id": null,
+        "kind": null,
+        "section": null,
+        "armour": null,
+        "verified": null,
+        "boxes": null,
+        "rows": [],
+        "damageBoxes": [
+          {
+            "id": null,
+            "rect": [
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "hitCharts": {
+    "forward": [],
+    "aft": [],
+    "primary": []
+  },
+  "damageDiagram": {
+    "totalBoxes": null
+  },
+  "scsImage": null,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "$schema": "./ship.schema.json"
+}

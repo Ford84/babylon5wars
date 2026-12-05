@@ -1,0 +1,30 @@
+import {readFileSync} from 'node:fs';
+export const SHIP_SCHEMA=JSON.parse(readFileSync(new URL('../ship-imports/ship.schema.json',import.meta.url),'utf8'));
+// Small dependency-free evaluator for the explicitly used Draft 2020-12 subset.
+// Unsupported assertion keywords must not be added without implementation/tests.
+const annotations=new Set(['$schema','$id','$defs','$ref','title','description','type','const','enum','properties','required','additionalProperties','items','minItems','maxItems','minLength','pattern','minimum','maximum','exclusiveMinimum']);
+const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const typeMatches=(v,t)=>t==='object'?isObject(v):t==='array'?Array.isArray(v):t==='null'?v===null:t==='integer'?Number.isSafeInteger(v):t==='number'?typeof v==='number'&&Number.isFinite(v):typeof v===t;
+export function validateShipSchema(value){
+ const issues=[];
+ function check(v,s,p){
+  for(const k of Object.keys(s))if(!annotations.has(k))throw Error('Unsupported ship schema keyword: '+k);
+  const bad=message=>issues.push({path:p,message});
+  if(s.$ref){const name=s.$ref.replace(/^#\/\$defs\//,'');if(!Object.hasOwn(SHIP_SCHEMA.$defs,name))throw Error('Invalid schema reference: '+s.$ref);check(v,SHIP_SCHEMA.$defs[name],p);}
+  if(s.type&&![s.type].flat().some(t=>typeMatches(v,t))){bad('Expected '+[s.type].flat().join(' or '));return;}
+  if(Object.hasOwn(s,'const')&&v!==s.const)bad('Expected '+JSON.stringify(s.const));
+  if(s.enum&&!s.enum.includes(v))bad('Not an allowed value');
+  if(typeof v==='string'){if(v.length<(s.minLength??0))bad('Text is required');if(s.pattern&&!new RegExp(s.pattern).test(v))bad('Invalid format');}
+  if(typeof v==='number'){if(s.minimum!==undefined&&v<s.minimum)bad('Below minimum');if(s.maximum!==undefined&&v>s.maximum)bad('Above maximum');if(s.exclusiveMinimum!==undefined&&v<=s.exclusiveMinimum)bad('Must exceed minimum');}
+  if(Array.isArray(v)){if(v.length<(s.minItems??0)||s.maxItems!==undefined&&v.length>s.maxItems)bad('Invalid item count');if(s.items)v.forEach((x,i)=>check(x,s.items,p+'.'+i));}
+  if(isObject(v)){
+   for(const k of s.required??[])if(!Object.hasOwn(v,k))issues.push({path:p+'.'+k,message:'Required field'});
+   for(const [k,x] of Object.entries(v)){if(Object.hasOwn(s.properties??{},k))check(x,s.properties[k],p+'.'+k);else if(s.additionalProperties===false)issues.push({path:p+'.'+k,message:'Unknown field'});else if(isObject(s.additionalProperties))check(x,s.additionalProperties,p+'.'+k);}
+  }
+ }
+ check(value,SHIP_SCHEMA,'ship');return {valid:issues.length===0,issues};
+}
+export function validateImportVersion(input){
+ if(input?.schemaVersion===undefined)return {version:'legacy-unversioned',valid:true,issues:[]};
+ return {version:input.schemaVersion,...validateShipSchema(input)};
+}

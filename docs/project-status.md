@@ -177,3 +177,6 @@ One phase registry maps original phase metadata to required-actor providers, com
 
 ## Efficiency programme: acceptance, profiling and persistence candidate
 The common acceptance harness runs on playable hulls; profile registered models without changing master assets and upload the JSON report in CI. Extract battle persistence and skip writes to unchanged ship mirrors while retaining revision checks and transactional snapshots/events. Current architecture and remaining work are indexed in docs/architecture.md. Full regression and browser verification required before promotion. No model quality reduction, schema migration or new rule interpretation.
+
+## SCS import contract v2 candidate
+Added versioned JSON schema, blank source-transcription template, field reference and follow-up register. Legacy unversioned source bundles remain supported; no runtime hull values changed. General importer validates v2, supports explicit registered model reuse and disabled model deferral, and removes newly created asset files if registration fails. Semantic capability coverage and archive round trips remain outstanding; see docs/ship-import-follow-up.md. Regression and deployment verification required.
