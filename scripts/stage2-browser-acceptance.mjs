@@ -100,7 +100,7 @@ try{
  });
  if(only)await check('candidate-model-'+only,async()=>{
   await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption(only);
-  await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+  await page.locator('.vorchan-showcase [data-testid="model-3d-preview"], .vorchan-showcase .model-showcase-controls button[aria-expanded]').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   await page.screenshot({path:dir+'/'+only+'-model.png'});
  });
