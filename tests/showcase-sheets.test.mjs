@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {SHOWCASE_MODELS,FIGHTER_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,FIGHTER_MODELS,PREPARED_SHIP_MODELS,preparedModelSuperseded} from '../shared/ship-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
@@ -22,4 +22,14 @@ test('legacy aliases, custom refits and every variant use their specific schemat
  for(const [id,m] of Object.entries(FIGHTER_MODELS)){const f=FIGHTER_CATALOG.find(x=>x.id===id),sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.fighter,f);assert.equal(sheet.url,f.scsImage);}
  assert.equal(showcaseSheet({id:'larisi'}).url,'/images/secundus-v2-schematic.svg');
  assert.equal(showcaseSheet({id:'minbari-flyer'}).url,'/images/white-star-v3-schematic.svg');
+});
+
+test('prepared preview disappears only for its matching registered hull with live sheet available',()=>{
+ const model=PREPARED_SHIP_MODELS.find(m=>m.id==='minbari-letann');
+ const hull={id:'minbari-letann-v2-2e-sf2',faction:model.faction,modelUrl:model.url,modelFormat:model.format,selectable:false};
+ assert.equal(preparedModelSuperseded(model,[hull]),true);
+ assert.equal(preparedModelSuperseded(model,[{...hull,id:'minbari-letann-vfake'}]),false);
+ assert.equal(preparedModelSuperseded(model,[{...hull,id:'minbari-tigara-v2-2e-sf'}]),false);
+ assert.equal(preparedModelSuperseded(model,[{...hull,faction:'Centauri Republic'}]),false);
+ assert.equal(preparedModelSuperseded(model,[{...hull,verification:{liveScsPending:true}}]),false);
 });

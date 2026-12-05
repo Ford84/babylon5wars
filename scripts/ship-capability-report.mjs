@@ -1,5 +1,6 @@
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
+import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
@@ -121,6 +122,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.variantOf)check('deployment','variantOf',h.variantOf!==h.id,'Variant cannot reference itself');
  if(h.limitedDeploymentPercent!=null)check('deployment','limitedDeploymentPercent',integer(h.limitedDeploymentPercent,1)&&h.limitedDeploymentPercent<=100,'Deployment percentage must be 1–100');
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
+ if(h.reuseModel===true)check('assets','reuseModel',canReuseShipModel(h,existing.filter(x=>x.id!==h.id)),'Model reuse requires matching faction, versioned hull family or declared registered parent/refit, path and format');
  if(h.modelUrl)check('assets','modelConfig',finite(h.modelConfig?.mapSize)&&h.modelConfig.mapSize>0&&finite(h.modelConfig?.previewSize)&&h.modelConfig.previewSize>0&&['mapRotation','previewRotation'].every(k=>Array.isArray(h.modelConfig[k])&&h.modelConfig[k].length===3&&h.modelConfig[k].every(Number.isFinite)),'Reviewed map and preview scale/rotation required');
  if(h.mapToken&&!h.modelUrl&&h.mapToken!=='civilian-passenger-liner')unsupported('assets','mapToken','No approved token-only import path');
  if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');

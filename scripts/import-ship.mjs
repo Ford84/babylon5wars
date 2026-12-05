@@ -6,7 +6,7 @@ import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
+import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {shipWeapon,WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
 import {validateAssetBytes} from './audit-assets.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -34,7 +34,7 @@ export function prepareShipData(input,existing=HULL_PROFILES){
 export function prepareShip(input,existing=HULL_PROFILES){
  const ship=prepareShipData(input,existing);
  if(ship.modelDeferred===true){if(ship.modelUrl||ship.modelFormat||ship.reuseModel||ship.mapToken)throw Error('Deferred model cannot also specify an asset or token');return ship;}
- if(ship.reuseModel===true&&!existing.some(h=>h.modelUrl===ship.modelUrl&&(h.modelFormat??'glb-gzip')===ship.modelFormat)&&!PREPARED_SHIP_MODELS.some(m=>m.url===ship.modelUrl&&m.format===ship.modelFormat&&m.faction===ship.faction&&ship.id.startsWith(m.id+'-v')&&m.url.startsWith('/models/ships/')))throw Error('Reuse requires a registered model path and format, or its matching prepared hull model');
+ if(ship.reuseModel===true&&!canReuseShipModel(ship,existing))throw Error('Reuse requires a registered model path and format with matching faction and versioned hull family, or a declared registered parent/refit');
  if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if((!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')&&!(ship.reuseModel===true&&ship.modelUrl==='/models/vorchan/centauri-vorchan-textured.glb.gz'))||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
  for(const k of ['mapSize','previewSize'])if(!Number.isFinite(ship.modelConfig?.[k])||ship.modelConfig[k]<=0)throw Error('Invalid '+k);
  for(const k of ['mapRotation','previewRotation'])if(!Array.isArray(ship.modelConfig?.[k])||ship.modelConfig[k].length!==3||!ship.modelConfig[k].every(Number.isFinite))throw Error('Invalid '+k);
