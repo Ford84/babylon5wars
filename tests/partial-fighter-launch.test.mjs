@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newFighterFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
-import {planFighterLaunches,launchFighterGroup,fighterRendezvousOptions,validateFighterRendezvous,applyFighterRendezvous,collectLaunchedFighters} from '../shared/partial-fighter-launch.mjs';
+import {planFighterLaunches,launchFighterGroup,fighterRendezvousOptions,validateFighterRendezvous,applyFighterRendezvous,collectLaunchedFighters,movementRendezvousOptions,rejoinDuringMovement} from '../shared/partial-fighter-launch.mjs';
 import {initialiseBattle} from '../shared/battle-initialisation.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
@@ -30,4 +30,13 @@ test('partial fragments may only rejoin their own missing elements at matching g
  applyHangar(s,ship,{launchFighterSlots:[id+':1',id+':2',id+':3']});s.turn=2;applyHangar(s,ship,{launchFighters:[id]});const [a,b]=active(s);
  b.speed=1;assert.equal(fighterRendezvousOptions(s,ship).length,0);b.speed=0;b.q++;assert.equal(fighterRendezvousOptions(s,ship).length,0);b.q=a.q;
  const o=hangarOptions(s,ship);assert.equal(o.rejoinFlights.length,1);assert.throws(()=>applyHangar(s,ship,{rejoinFlights:['invalid']}));applyHangar(s,ship,{rejoinFlights:[o.rejoinFlights[0].id]});assert.equal(active(s).length,1);assert.equal(total(s),6);
+});
+
+test('rendezvous at end of movement keeps the current mover, spent thrust, and completed target lock',()=>{
+ const s=setup(LESHATH,1),ship=s.ships[0],id=hangarOptions(s,ship).fighterAboard[0].id;
+ applyHangar(s,ship,{launchFighterSlots:[id+':1',id+':2',id+':3']});s.turn=2;applyHangar(s,ship,{launchFighters:[id]});
+ const [a,b]=active(s);s.phase='movement';a.movement={remaining:0,spent:5};b.movement={remaining:0,spent:3};s.unitLocks={};
+ assert.equal(movementRendezvousOptions(s,a).length,0);s.unitLocks[b.id]=true;
+ assert.equal(movementRendezvousOptions(s,a)[0].id,b.id);b.movement.remaining=1;assert.throws(()=>rejoinDuringMovement(s,a,b.id,()=>{}));b.movement.remaining=0;
+ rejoinDuringMovement(s,a,b.id,()=>{});assert.equal(active(s).length,1);assert.equal(active(s)[0].id,a.id);assert.equal(a.movement.spent,5);assert.equal(b.status,'disbanded');assert.equal(s.unitLocks[b.id],true);assert.equal(total(s),6);
 });

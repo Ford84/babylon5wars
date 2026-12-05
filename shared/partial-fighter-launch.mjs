@@ -1,7 +1,7 @@
 // Kitchen Sink 10.1.2: a launch may contain fewer than six fighters.
 // Missing slots do not count as active fighters; no airframe is duplicated or marked destroyed.
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
-import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
+import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {movementHeading} from './movement-rules.mjs';
 const fail=m=>{throw new RangeError(m);};
 const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
@@ -68,4 +68,18 @@ export function collectLaunchedFighters(s,ship,launched,log){
  const target=s.fighterFlights.find(f=>f.owner_id===ship.owner_id&&f.facing===ship.facing&&compatible(f,launched));
  if(target)return unite(s,target,launched,log);
  return launched;
+}
+
+ // Rejoin after both elements have moved, before the current element locks its
+ // movement. The already moved unit cannot act again; the moving unit retains
+ // its movement expenditure and initiative rather than gaining a fresh move.
+export function movementRendezvousOptions(s,mover){
+ if(s.phase!=='movement'||mover?.kind!=='fighter-flight'||mover.movement?.remaining!==0)return [];
+ return (s.fighterFlights??[]).filter(b=>s.unitLocks?.[b.id]&&b.movement?.remaining===0&&rendezvous(mover,b)).map(b=>({id:b.id,label:b.label,count:fighterFlightStatus(b).activeCount}));
+}
+export function rejoinDuringMovement(s,mover,targetId,log){
+ const option=movementRendezvousOptions(s,mover).find(o=>o.id===targetId);
+ if(!option)fail('Both matching fighter fragments must finish moving in the same hex at matching speed and heading');
+ const target=s.fighterFlights.find(f=>f.id===targetId);
+ return unite(s,mover,target,log);
 }
