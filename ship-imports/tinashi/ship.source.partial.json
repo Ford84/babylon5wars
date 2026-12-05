@@ -1,0 +1,404 @@
+{
+  "faction": "Minbari",
+  "source": {
+    "publication": "Agents of Gaming, Ships of the Fleet",
+    "revision": "Version 3: 2E/SF",
+    "reference": "Minbari/Ships of the Fleet/minbari tinashi war frigate.pdf, page 1",
+    "evidence": "Original graphical PDF inspected, numeric tables verified",
+    "sha256": "072900b062d93662d9f08e6dc9a4200f55dc664907160333c3c6d10c0f756d2b"
+  },
+  "graviticDrive": true,
+  "agile": false,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "weaponIds": [
+    "neutron-laser",
+    "fusion-cannon",
+    "electro-pulse-gun"
+  ],
+  "sensorStrength": 12,
+  "weaponMounts": [
+    {
+      "id": "laser_1",
+      "mountNumber": 1,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
+    },
+    {
+      "id": "laser_2",
+      "mountNumber": 2,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
+    },
+    {
+      "id": "laser_3",
+      "mountNumber": 3,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
+    },
+    {
+      "id": "fusion_4",
+      "mountNumber": 4,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
+    },
+    {
+      "id": "fusion_5",
+      "mountNumber": 5,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
+    },
+    {
+      "id": "fusion_6",
+      "mountNumber": 6,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
+    },
+    {
+      "id": "fusion_7",
+      "mountNumber": 7,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
+    },
+    {
+      "id": "fusion_8",
+      "mountNumber": 8,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
+    },
+    {
+      "id": "fusion_9",
+      "mountNumber": 9,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
+    },
+    {
+      "id": "ep_10",
+      "mountNumber": 10,
+      "weaponId": "electro-pulse-gun",
+      "armour": 2,
+      "damageBoxes": 6,
+      "section": "forward",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
+    },
+    {
+      "id": "ep_11",
+      "mountNumber": 11,
+      "weaponId": "electro-pulse-gun",
+      "armour": 2,
+      "damageBoxes": 6,
+      "section": "forward",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
+    }
+  ],
+  "scs": null,
+  "modelUrl": null,
+  "blockedBy": [
+    "Convert source tracks into verified runtime system records and live schematic",
+    "Model integration from main branch",
+    "Battle and browser acceptance"
+  ],
+  "id": "minbari-tinashi-v3-2e-sf",
+  "name": "Tinashi War Frigate",
+  "class": "heavy_combat",
+  "serviceYear": 2052,
+  "combatPoints": 850,
+  "rammingFactor": 190,
+  "jumpDelay": 12,
+  "initiativeBonus": 7,
+  "extraPower": 4,
+  "engineEfficiency": {
+    "power": 3,
+    "thrust": 1
+  },
+  "accelerationCost": 3,
+  "pivotCost": [
+    3,
+    3
+  ],
+  "rollCost": [
+    3,
+    3
+  ],
+  "turnCostRatio": {
+    "numerator": 1,
+    "denominator": 1
+  },
+  "turnDelayRatio": {
+    "numerator": 2,
+    "denominator": 3
+  },
+  "turnCost": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "turnDelay": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "defence": {
+    "forward": 14,
+    "aft": 14,
+    "port": 17,
+    "starboard": 17
+  },
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 0,
+    "flyers": 2
+  },
+  "combatFlyers": {
+    "capacity": 2,
+    "combatPointsEach": 70
+  },
+  "requiredSystems": [
+    "engine",
+    "jump-engine",
+    "jammer",
+    "sensor",
+    "hangar",
+    "reactor",
+    "command",
+    "thruster",
+    "structure"
+  ],
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        3,
+        "retro_thrust"
+      ],
+      [
+        4,
+        5,
+        "neutron_laser"
+      ],
+      [
+        6,
+        8,
+        "fusion_cannon"
+      ],
+      [
+        9,
+        10,
+        "electro_pulse_gun"
+      ],
+      [
+        11,
+        18,
+        "forward_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        6,
+        "main_thrust"
+      ],
+      [
+        7,
+        9,
+        "neutron_laser"
+      ],
+      [
+        10,
+        12,
+        "fusion_cannon"
+      ],
+      [
+        13,
+        18,
+        "aft_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        7,
+        "primary_structure"
+      ],
+      [
+        8,
+        9,
+        "side_thrust"
+      ],
+      [
+        10,
+        10,
+        "jump_drive"
+      ],
+      [
+        11,
+        12,
+        "jammer"
+      ],
+      [
+        13,
+        14,
+        "sensors"
+      ],
+      [
+        15,
+        16,
+        "engine"
+      ],
+      [
+        17,
+        17,
+        "hangar"
+      ],
+      [
+        18,
+        19,
+        "reactor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ]
+  },
+  "weaponCounts": {
+    "neutron-laser": 3,
+    "fusion-cannon": 6,
+    "electro-pulse-gun": 2
+  },
+  "reviewedModelCandidate": "/models/ships/minbari-tinashi-textured.glb.gz",
+  "sourceTrackFile": "source-tracks.json"
+}

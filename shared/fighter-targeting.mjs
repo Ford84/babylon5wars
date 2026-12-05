@@ -1,3 +1,4 @@
+import {jammerBlocksLink} from './advanced-defences.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 import {shuttleDefence} from './flyer-shuttle.mjs';
@@ -13,11 +14,11 @@ export function standardFighterArc(attacker,target,bearing){
  return Math.abs(relative)<=30+1e-8;
 }
 // Compendium: Jinking and Flight Level Combat. Jammer and target jinking do not stack.
-export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=false,lockedOn=true}){
+export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=target.kind==='fighter-flight'&&jammerBlocksLink(attacker,target,attacker.movement?.turn??1),lockedOn=!targetJammer}){
  const ew=fighterEWModifiers({attacker,target,range});
  const baseRangePenalty=weapon.rangePenaltyPerHex*range;
  const jammerPenalty=targetJammer?baseRangePenalty:0;
- const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty);
+ const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty)||0;
  const rangePenalty=baseRangePenalty+(jammerPenalty<ew.targetJinking?jammerPenalty:0);
  const adjustedEW={...ew,targetJinking:jammerPenalty<ew.targetJinking?0:ew.targetJinking,total:ew.total-ew.targetJinking+(jammerPenalty<ew.targetJinking?0:ew.targetJinking)};
  const stealth=target.kind==='fighter-flight'?fighterOperationalStats(target).specialRules?.stealth===true:target.specialRules?.stealth===true;
@@ -25,7 +26,7 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex);
  return {baseDefence:defence,lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total};
 }
-export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',targetJammer=false}={}){
+export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',turn=attacker.movement?.turn??1,targetJammer=jammerBlocksLink(attacker,target,turn)}={}){
  const data=fighterFlightData(attacker.flightType),range=hexDistance(attacker,target);
  const bearing=bearingDegrees(attacker,target,{sameHexPrevious});
  const incoming=facingDirections(attacker,target,{sameHexPrevious});

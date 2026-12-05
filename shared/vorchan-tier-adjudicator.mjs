@@ -1,3 +1,4 @@
+import {replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -19,11 +20,15 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
  const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):s.private_state?.trial?.condition?.damage??initialVorchanDamage(s.public_state?.libraryId)))]));
- const outcomes=[],pending=[],exposures=[];
- const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+ const outcomes=[],pending=[],exposures=[],epEffects=[];
+ const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
+  if(shot.mode==='Special'){
+   const result=replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects});
+   if(result.effect)epEffects.push(result);outcomes.push({...result,trace:[]});continue;
+  }
   // Guided fire still rolls its committed attack after earlier casualties,
   // but does not generate damage dice against an eliminated target. Check
   // both ship and flight exhaustion before reading the damage journal.
@@ -82,5 +87,5 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});
  }
- return {simultaneousTier:'ship',states,outcomes,pending,exposures,complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
+ return {simultaneousTier:'ship',states,outcomes,pending,exposures,...(epEffects.length?{epEffects}:{}),complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
 }

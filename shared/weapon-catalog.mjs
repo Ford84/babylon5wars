@@ -6,7 +6,7 @@ import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Explicit source-reviewed promotion; do not enable staged weapons automatically.
-const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence"]);
+const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon","electro-pulse-gun"]);
 const promoted=IMPORTED_WEAPON_DEFINITIONS.filter(({record:w})=>promotedIds.has(w.id)).map(def=>{
  const w=def.record;
  if(w.verification?.sourceReviewed!==true||w.verification?.blockedBy?.length)throw new RangeError('Weapon source or mechanics not reviewed: '+w.id);
@@ -15,7 +15,7 @@ const promoted=IMPORTED_WEAPON_DEFINITIONS.filter(({record:w})=>promotedIds.has(
 });
 const definitions=[...BUILTIN_WEAPON_DEFINITIONS.filter(x=>x.record.firingOptions),...promoted,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>!x.record.firingOptions)];
 if(new Set([...BUILTIN_WEAPON_DEFINITIONS,...IMPORTED_WEAPON_DEFINITIONS].map(x=>x.record.id)).size!==BUILTIN_WEAPON_DEFINITIONS.length+IMPORTED_WEAPON_DEFINITIONS.length)throw new Error('Duplicate weapon module ID');
-for(const {record:w} of definitions)if(w.firingOptions)for(const m of w.modes)executableShipMode(m);
+for(const {record:w} of definitions)if(w.firingOptions)for(const m of w.modes){executableShipMode(m);if((m==='Special'||w.class==='Electromagnetic')&&w.id!=='electro-pulse-gun')throw new RangeError('Unreviewed special weapon '+w.id);}
 export const WEAPON_CATALOG=freeze(Object.fromEntries(definitions.map(({record:w,behaviours,modeOverrides})=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...composeWeaponBehaviours(behaviours),...modeOverrides}}])));
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}

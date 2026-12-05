@@ -1,3 +1,4 @@
+import {electroPulseCandidates,electroPulseCriticalCount,replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {shipFireQueue} from './pod-collateral.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {isPulseCraft} from './small-craft-pulse.mjs';
@@ -24,13 +25,19 @@ function nextAttack(s){
  if(r.index>=r.queue.length){record(s,'combat_dice',{rolls:s.dice});s.resolution=null;s.damageRolled=true;return true;}
  const shot=r.queue[r.index];
  Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,pulseBase:null,pulseChoices:[],pulsePending:null,skipDamage:!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
- s.dice.push({attackId:r.attack.id,playerId:r.actorId,damageDice:[]});return false;
+ const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
+ if(shot.mode==='Special'){
+  const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[]);
+  if(!slots.length){d.epSkipped=true;r.skipDamage=true;}else if(target.kind==='fighter-flight'){r.stage='ep_choice';r.candidates=slots;}
+  r.epEffect=null;
+ }
+ return false;
 }
 export function beginGuidedCombat(s,ships){
- const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>a.order-b.order||attackId(a).localeCompare(attackId(b)));
+ const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||attackId(a).localeCompare(attackId(b)));
  if(!queue.length)return false;
  s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
- s.resolution={queue,index:-1,states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
+ s.resolution={queue,index:-1,epEffects:[],states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
 function prepareLocation(s){
  const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
@@ -106,6 +113,8 @@ export function advanceGuidedCombat(s,playerId,command,die){
    const attack=fire.results.find(x=>x.id===a.id);if(attack.blockers.length)fail(attack.blockers.join('; '));
    r.attack={...attack};d.hit=attack.hit;s.attacks.push(attack);r.stage='attack_result';record(s,'attack_rolled',{attack});
    if(!attack.hit||r.skipDamage)emit(s);
+  }else if(r.stage==='ep_effect_roll'){
+   d.epCriticalRoll=die(6);finishEpHit(s);
   }else if(r.stage==='location_roll'||r.stage==='primary_roll'){
    const primary=r.stage==='primary_roll'||r.chart==='primary',roll=die(20);
    if(primary){d.primaryRoll=roll;if(d.locationRoll===undefined)d.locationRoll=roll;r.chart='primary';}else d.locationRoll=roll;
@@ -133,7 +142,8 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
   record(s,'combat_result_acknowledged',{attackId:a.id,stage:r.stage});
-  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);prepareLocation(s);}
+  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);if(a.mode==='Special'){const source=s.fireSnapshot.find(x=>x.id===a.shipId);if(electroPulseCriticalCount(source,a.mountId))r.stage='ep_effect_roll';else finishEpHit(s);}else prepareLocation(s);}
+  else if(r.stage==='ep_result')return nextAttack(s);
   else if(r.stage==='location_result'){if(r.damage?.piercing&&r.beamPlan?.[r.rakeIndex]?.chart&&r.token==='primary'){r.stage='location_roll';r.actorId=owner(s,a.shipId);}else if(r.token==='primary'){r.stage='primary_roll';r.actorId=owner(s,a.shipId);}else prepareSystem(s);}
   else if(r.stage==='primary_result')prepareSystem(s);
   else if(r.stage==='damage_result'){if(a.pulseStack)return advancePulsePrompt(s);if(r.raking&&r.damage.damage>0)prepareBeamPlan(s);else{if(r.raking)emit(s);return nextAttack(s);}}
@@ -142,6 +152,9 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }
   else fail('No result is waiting for acknowledgement');
  }else if(command.type==='combat-choice'){
+  if(r.stage==='ep_choice'){
+   if(!r.candidates.includes(command.value))fail('Choose an eligible individual fighter');d.epSlot=command.value;r.selected=command.value;r.stage='attack_roll';record(s,'electro_pulse_target_chosen',{attackId:a.id,slot:command.value});return false;
+  }
   if(r.stage==='pulse_choice'){
    if(!r.candidates.includes(command.value))fail('Choose a surviving selected pulse target');
    d.pulseAssignments.push(command.value);record(s,'pulse_assigned',{attackId:a.id,pulse:d.pulseAssignments.length,target:command.value});return advancePulsePrompt(s);
@@ -152,6 +165,11 @@ export function advanceGuidedCombat(s,playerId,command,die){
   record(s,'defender_choice',{attackId:a.id,value:command.value});
  }else fail('Invalid combat action');
  return false;
+}
+function finishEpHit(s){
+ const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId);
+ r.epEffects??=[];r.epEffect=replayElectroPulseHit({source,target,state:r.states[target.id],attack:a,journal:d,effects:r.epEffects});if(r.epEffect.effect)r.epEffects.push(r.epEffect);
+ r.stage='ep_result';record(s,'electro_pulse_resolved',r.epEffect);emit(s);
 }
 function advancePulsePrompt(s){
  const r=s.resolution,d=diceFor(s),a=r.attack;
@@ -173,5 +191,5 @@ function guidedDamagePreview(s,r){
 }
 export function guidedCombatView(s){
  const r=s.resolution;if(!r)return null;
- return {stage:r.stage,actorId:r.actorId,attack:r.attack,dice:diceFor(s),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,damagePreview:guidedDamagePreview(s,r),trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
+ return {stage:r.stage,actorId:r.actorId,attack:r.attack,dice:diceFor(s),...(r.attack.mode==='Special'?{epEffect:r.epEffect??null}:{}),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,damagePreview:guidedDamagePreview(s,r),trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
 }

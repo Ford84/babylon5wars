@@ -1,0 +1,1759 @@
+{
+  "sourceSha256": "706b3262da09bef3c4af114ccb7aaf8279db8c7388af50cfb39999d33572b452",
+  "coordinates": "PDF top-left points, 612 × 792",
+  "cellSize": 6.75,
+  "totalShipBoxes": 927,
+  "flyerBoxesSeparate": 64,
+  "review": "Original PDF vector damage tracks and numbered shaded firing diagrams reviewed; runtime system field conversion and live SCS acceptance outstanding",
+  "systems": [
+    {
+      "id": "ep_25",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 2,
+      "mountNumber": 25,
+      "weaponCardId": "electro-pulse-gun",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          300.25,
+          187.75,
+          3
+        ],
+        [
+          300.25,
+          194.5,
+          3
+        ]
+      ],
+      "boxes": 6,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 25"
+      }
+    },
+    {
+      "id": "fusion_7",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 7,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          209.25,
+          255.25,
+          1
+        ],
+        [
+          209.25,
+          262,
+          1
+        ],
+        [
+          202.5,
+          268.75,
+          3
+        ],
+        [
+          202.5,
+          275.5,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
+    },
+    {
+      "id": "fusion_8",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 8,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          247,
+          255.25,
+          1
+        ],
+        [
+          247,
+          262,
+          1
+        ],
+        [
+          240.25,
+          268.75,
+          3
+        ],
+        [
+          240.25,
+          275.5,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
+    },
+    {
+      "id": "fusion_9",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 9,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          364.5,
+          255.25,
+          1
+        ],
+        [
+          364.5,
+          262,
+          1
+        ],
+        [
+          357.75,
+          268.75,
+          3
+        ],
+        [
+          357.75,
+          275.5,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
+    },
+    {
+      "id": "fusion_10",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 10,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          409.5,
+          255.25,
+          1
+        ],
+        [
+          409.5,
+          262,
+          1
+        ],
+        [
+          402.75,
+          268.75,
+          3
+        ],
+        [
+          402.75,
+          275.5,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
+    },
+    {
+      "id": "laser_1",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 4,
+      "mountNumber": 1,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          288,
+          268.75,
+          2
+        ],
+        [
+          288,
+          275.5,
+          2
+        ],
+        [
+          288,
+          282.25,
+          2
+        ],
+        [
+          288,
+          289,
+          2
+        ],
+        [
+          288,
+          295.75,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
+    },
+    {
+      "id": "laser_2",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 4,
+      "mountNumber": 2,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          319.5,
+          268.75,
+          2
+        ],
+        [
+          319.5,
+          275.5,
+          2
+        ],
+        [
+          319.5,
+          282.25,
+          2
+        ],
+        [
+          319.5,
+          289,
+          2
+        ],
+        [
+          319.5,
+          295.75,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
+    },
+    {
+      "id": "laser_3",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 4,
+      "mountNumber": 3,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          141.75,
+          304.75,
+          2
+        ],
+        [
+          141.75,
+          311.5,
+          2
+        ],
+        [
+          141.75,
+          318.25,
+          2
+        ],
+        [
+          141.75,
+          325,
+          2
+        ],
+        [
+          141.75,
+          331.75,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
+    },
+    {
+      "id": "laser_4",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 4,
+      "mountNumber": 4,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          461.25,
+          304.75,
+          2
+        ],
+        [
+          461.25,
+          311.5,
+          2
+        ],
+        [
+          461.25,
+          318.25,
+          2
+        ],
+        [
+          461.25,
+          325,
+          2
+        ],
+        [
+          461.25,
+          331.75,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
+    },
+    {
+      "id": "retro_port_thrust",
+      "kind": "thruster",
+      "section": "forward",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          213.75,
+          316,
+          4
+        ],
+        [
+          213.75,
+          322.75,
+          4
+        ],
+        [
+          213.75,
+          329.5,
+          4
+        ]
+      ],
+      "boxes": 12
+    },
+    {
+      "id": "retro_starboard_thrust",
+      "kind": "thruster",
+      "section": "forward",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          378,
+          316,
+          4
+        ],
+        [
+          378,
+          322.75,
+          4
+        ],
+        [
+          378,
+          329.5,
+          4
+        ]
+      ],
+      "boxes": 12
+    },
+    {
+      "id": "forward_structure",
+      "kind": "structure",
+      "section": "forward",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          263.25,
+          327.25,
+          14
+        ],
+        [
+          263.25,
+          334,
+          14
+        ],
+        [
+          263.25,
+          340.75,
+          14
+        ],
+        [
+          263.25,
+          347.5,
+          14
+        ],
+        [
+          263.25,
+          354.25,
+          14
+        ]
+      ],
+      "boxes": 70
+    },
+    {
+      "id": "port_structure",
+      "kind": "structure",
+      "section": "port",
+      "armour": 5,
+      "rowCoordinates": [
+        [
+          128.25,
+          365.5,
+          6
+        ],
+        [
+          128.25,
+          372.25,
+          6
+        ],
+        [
+          128.25,
+          379,
+          6
+        ],
+        [
+          128.25,
+          385.75,
+          6
+        ],
+        [
+          128.25,
+          392.5,
+          6
+        ],
+        [
+          128.25,
+          399.25,
+          6
+        ],
+        [
+          128.25,
+          406,
+          6
+        ],
+        [
+          128.25,
+          412.75,
+          6
+        ],
+        [
+          128.25,
+          419.5,
+          6
+        ],
+        [
+          128.25,
+          426.25,
+          6
+        ],
+        [
+          128.25,
+          433,
+          6
+        ],
+        [
+          128.25,
+          439.75,
+          6
+        ],
+        [
+          128.25,
+          446.5,
+          6
+        ],
+        [
+          128.25,
+          453.25,
+          6
+        ],
+        [
+          128.25,
+          460,
+          6
+        ],
+        [
+          128.25,
+          466.75,
+          6
+        ]
+      ],
+      "boxes": 96
+    },
+    {
+      "id": "starboard_structure",
+      "kind": "structure",
+      "section": "starboard",
+      "armour": 5,
+      "rowCoordinates": [
+        [
+          447.75,
+          365.5,
+          6
+        ],
+        [
+          447.75,
+          372.25,
+          6
+        ],
+        [
+          447.75,
+          379,
+          6
+        ],
+        [
+          447.75,
+          385.75,
+          6
+        ],
+        [
+          447.75,
+          392.5,
+          6
+        ],
+        [
+          447.75,
+          399.25,
+          6
+        ],
+        [
+          447.75,
+          406,
+          6
+        ],
+        [
+          447.75,
+          412.75,
+          6
+        ],
+        [
+          447.75,
+          419.5,
+          6
+        ],
+        [
+          447.75,
+          426.25,
+          6
+        ],
+        [
+          447.75,
+          433,
+          6
+        ],
+        [
+          447.75,
+          439.75,
+          6
+        ],
+        [
+          447.75,
+          446.5,
+          6
+        ],
+        [
+          447.75,
+          453.25,
+          6
+        ],
+        [
+          447.75,
+          460,
+          6
+        ],
+        [
+          447.75,
+          466.75,
+          6
+        ]
+      ],
+      "boxes": 96
+    },
+    {
+      "id": "reactor",
+      "kind": "reactor",
+      "section": "primary",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          361.75,
+          399,
+          5
+        ],
+        [
+          361.75,
+          405.75,
+          5
+        ],
+        [
+          361.75,
+          412.5,
+          5
+        ],
+        [
+          361.75,
+          419.25,
+          5
+        ],
+        [
+          361.75,
+          426,
+          5
+        ],
+        [
+          361.75,
+          433,
+          5
+        ],
+        [
+          361.75,
+          439.75,
+          5
+        ]
+      ],
+      "boxes": 35
+    },
+    {
+      "id": "jump_aft_centre",
+      "kind": "jump-engine",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          222.75,
+          403.75,
+          5
+        ],
+        [
+          222.75,
+          410.5,
+          5
+        ],
+        [
+          222.75,
+          417.25,
+          5
+        ],
+        [
+          222.75,
+          424,
+          5
+        ],
+        [
+          222.75,
+          430.75,
+          5
+        ],
+        [
+          222.75,
+          437.5,
+          5
+        ]
+      ],
+      "boxes": 30
+    },
+    {
+      "id": "fusion_11",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 3,
+      "mountNumber": 11,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          26.5,
+          414.67,
+          1
+        ],
+        [
+          26.5,
+          421.42,
+          1
+        ],
+        [
+          19.75,
+          428.17,
+          3
+        ],
+        [
+          19.75,
+          434.92,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
+    },
+    {
+      "id": "fusion_12",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 3,
+      "mountNumber": 12,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          62.5,
+          414.67,
+          1
+        ],
+        [
+          62.5,
+          421.42,
+          1
+        ],
+        [
+          55.75,
+          428.17,
+          3
+        ],
+        [
+          55.75,
+          434.92,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 12"
+      }
+    },
+    {
+      "id": "fusion_13",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 3,
+      "mountNumber": 13,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          99,
+          414.67,
+          1
+        ],
+        [
+          99,
+          421.42,
+          1
+        ],
+        [
+          92.25,
+          428.17,
+          3
+        ],
+        [
+          92.25,
+          434.92,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 13"
+      }
+    },
+    {
+      "id": "fusion_16",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 3,
+      "mountNumber": 16,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          503.5,
+          416.92,
+          1
+        ],
+        [
+          503.5,
+          423.67,
+          1
+        ],
+        [
+          496.75,
+          430.42,
+          3
+        ],
+        [
+          496.75,
+          437.17,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 16"
+      }
+    },
+    {
+      "id": "fusion_17",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 3,
+      "mountNumber": 17,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          539.5,
+          416.92,
+          1
+        ],
+        [
+          539.5,
+          423.67,
+          1
+        ],
+        [
+          532.75,
+          430.42,
+          3
+        ],
+        [
+          532.75,
+          437.17,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 17"
+      }
+    },
+    {
+      "id": "fusion_18",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 3,
+      "mountNumber": 18,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          576,
+          416.92,
+          1
+        ],
+        [
+          576,
+          423.67,
+          1
+        ],
+        [
+          569.25,
+          430.42,
+          3
+        ],
+        [
+          569.25,
+          437.17,
+          3
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 18"
+      }
+    },
+    {
+      "id": "sensors",
+      "kind": "sensor",
+      "section": "primary",
+      "armour": 6,
+      "printedRatingOrPower": 12,
+      "rowCoordinates": [
+        [
+          293.5,
+          417.25,
+          5
+        ],
+        [
+          293.5,
+          424,
+          5
+        ],
+        [
+          293.5,
+          430.75,
+          5
+        ],
+        [
+          293.5,
+          437.5,
+          5
+        ],
+        [
+          293.5,
+          444.25,
+          5
+        ],
+        [
+          293.5,
+          451,
+          5
+        ]
+      ],
+      "boxes": 30
+    },
+    {
+      "id": "hangar",
+      "kind": "hangar",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": 12,
+      "rowCoordinates": [
+        [
+          357.75,
+          471.25,
+          6
+        ],
+        [
+          357.75,
+          478,
+          6
+        ],
+        [
+          357.75,
+          484.75,
+          6
+        ],
+        [
+          357.75,
+          491.5,
+          6
+        ],
+        [
+          364.5,
+          498.25,
+          4
+        ]
+      ],
+      "boxes": 28
+    },
+    {
+      "id": "engine",
+      "kind": "engine",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": 12,
+      "rowCoordinates": [
+        [
+          216,
+          471.75,
+          7
+        ],
+        [
+          216,
+          478.5,
+          7
+        ],
+        [
+          216,
+          485.25,
+          7
+        ],
+        [
+          216,
+          492,
+          7
+        ]
+      ],
+      "boxes": 28
+    },
+    {
+      "id": "primary_structure",
+      "kind": "structure",
+      "section": "primary",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          290.25,
+          473.5,
+          6
+        ],
+        [
+          290.25,
+          480.25,
+          6
+        ],
+        [
+          290.25,
+          487,
+          6
+        ],
+        [
+          290.25,
+          493.75,
+          6
+        ],
+        [
+          283.5,
+          500.5,
+          8
+        ],
+        [
+          283.5,
+          507.25,
+          8
+        ],
+        [
+          283.5,
+          514,
+          8
+        ],
+        [
+          283.5,
+          520.75,
+          8
+        ],
+        [
+          290.25,
+          527.5,
+          6
+        ],
+        [
+          290.25,
+          534.25,
+          6
+        ],
+        [
+          290.25,
+          541,
+          6
+        ],
+        [
+          290.25,
+          547.75,
+          6
+        ]
+      ],
+      "boxes": 80
+    },
+    {
+      "id": "fusion_14",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 3,
+      "mountNumber": 14,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portAft",
+      "rowCoordinates": [
+        [
+          36,
+          496,
+          3
+        ],
+        [
+          36,
+          502.75,
+          3
+        ],
+        [
+          42.75,
+          509.5,
+          1
+        ],
+        [
+          42.75,
+          516.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 14"
+      }
+    },
+    {
+      "id": "fusion_15",
+      "kind": "weapon",
+      "section": "port",
+      "armour": 3,
+      "mountNumber": 15,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portAft",
+      "rowCoordinates": [
+        [
+          74.25,
+          496,
+          3
+        ],
+        [
+          74.25,
+          502.75,
+          3
+        ],
+        [
+          81,
+          509.5,
+          1
+        ],
+        [
+          81,
+          516.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 15"
+      }
+    },
+    {
+      "id": "fusion_19",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 3,
+      "mountNumber": 19,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardAft",
+      "rowCoordinates": [
+        [
+          524.25,
+          498.25,
+          3
+        ],
+        [
+          524.25,
+          505,
+          3
+        ],
+        [
+          531,
+          511.75,
+          1
+        ],
+        [
+          531,
+          518.5,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 19"
+      }
+    },
+    {
+      "id": "fusion_20",
+      "kind": "weapon",
+      "section": "starboard",
+      "armour": 3,
+      "mountNumber": 20,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardAft",
+      "rowCoordinates": [
+        [
+          562.5,
+          498.25,
+          3
+        ],
+        [
+          562.5,
+          505,
+          3
+        ],
+        [
+          569.25,
+          511.75,
+          1
+        ],
+        [
+          569.25,
+          518.5,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 20"
+      }
+    },
+    {
+      "id": "port_thrust",
+      "kind": "thruster",
+      "section": "port",
+      "armour": 4,
+      "printedRatingOrPower": 6,
+      "rowCoordinates": [
+        [
+          128.25,
+          529.75,
+          4
+        ],
+        [
+          128.25,
+          536.5,
+          4
+        ],
+        [
+          128.25,
+          543.25,
+          4
+        ],
+        [
+          128.25,
+          550,
+          4
+        ]
+      ],
+      "boxes": 16
+    },
+    {
+      "id": "starboard_thrust",
+      "kind": "thruster",
+      "section": "starboard",
+      "armour": 4,
+      "printedRatingOrPower": 6,
+      "rowCoordinates": [
+        [
+          463.5,
+          529.75,
+          4
+        ],
+        [
+          463.5,
+          536.5,
+          4
+        ],
+        [
+          463.5,
+          543.25,
+          4
+        ],
+        [
+          463.5,
+          550,
+          4
+        ]
+      ],
+      "boxes": 16
+    },
+    {
+      "id": "tractor",
+      "kind": "tractor",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": "?",
+      "rowCoordinates": [
+        [
+          225,
+          538.75,
+          5
+        ],
+        [
+          225,
+          545.5,
+          5
+        ]
+      ],
+      "boxes": 10
+    },
+    {
+      "id": "jammer",
+      "kind": "jammer",
+      "section": "primary",
+      "armour": 4,
+      "printedRatingOrPower": 5,
+      "rowCoordinates": [
+        [
+          359,
+          538.75,
+          5
+        ],
+        [
+          359,
+          545.5,
+          5
+        ]
+      ],
+      "boxes": 10
+    },
+    {
+      "id": "command",
+      "kind": "command",
+      "section": "primary",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          290.25,
+          577,
+          6
+        ],
+        [
+          290.25,
+          583.75,
+          6
+        ],
+        [
+          290.25,
+          590.5,
+          6
+        ],
+        [
+          290.25,
+          597.25,
+          6
+        ],
+        [
+          290.25,
+          604,
+          6
+        ]
+      ],
+      "boxes": 30
+    },
+    {
+      "id": "aft_structure",
+      "kind": "structure",
+      "section": "aft",
+      "armour": 4,
+      "rowCoordinates": [
+        [
+          263.25,
+          644.5,
+          14
+        ],
+        [
+          263.25,
+          651.25,
+          14
+        ],
+        [
+          263.25,
+          658,
+          14
+        ],
+        [
+          263.25,
+          664.75,
+          14
+        ],
+        [
+          263.25,
+          671.5,
+          14
+        ]
+      ],
+      "boxes": 70
+    },
+    {
+      "id": "laser_5",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 4,
+      "mountNumber": 5,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          231.75,
+          649,
+          2
+        ],
+        [
+          231.75,
+          655.75,
+          2
+        ],
+        [
+          231.75,
+          662.5,
+          2
+        ],
+        [
+          231.75,
+          669.25,
+          2
+        ],
+        [
+          231.75,
+          676,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
+    },
+    {
+      "id": "laser_6",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 4,
+      "mountNumber": 6,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          374.25,
+          648.78,
+          2
+        ],
+        [
+          374.25,
+          655.53,
+          2
+        ],
+        [
+          374.25,
+          662.28,
+          2
+        ],
+        [
+          374.25,
+          669.03,
+          2
+        ],
+        [
+          374.25,
+          675.78,
+          2
+        ]
+      ],
+      "boxes": 10,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
+    },
+    {
+      "id": "fusion_21",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 21,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          130.5,
+          649,
+          3
+        ],
+        [
+          130.5,
+          655.75,
+          3
+        ],
+        [
+          137.25,
+          662.5,
+          1
+        ],
+        [
+          137.25,
+          669.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 21"
+      }
+    },
+    {
+      "id": "fusion_22",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 22,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          180,
+          649,
+          3
+        ],
+        [
+          180,
+          655.75,
+          3
+        ],
+        [
+          186.75,
+          662.5,
+          1
+        ],
+        [
+          186.75,
+          669.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 22"
+      }
+    },
+    {
+      "id": "fusion_23",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 23,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          418.5,
+          649,
+          3
+        ],
+        [
+          418.5,
+          655.75,
+          3
+        ],
+        [
+          425.25,
+          662.5,
+          1
+        ],
+        [
+          425.25,
+          669.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 23"
+      }
+    },
+    {
+      "id": "fusion_24",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 24,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          463.5,
+          649,
+          3
+        ],
+        [
+          463.5,
+          655.75,
+          3
+        ],
+        [
+          470.25,
+          662.5,
+          1
+        ],
+        [
+          470.25,
+          669.25,
+          1
+        ]
+      ],
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 24"
+      }
+    },
+    {
+      "id": "main_thrust",
+      "kind": "thruster",
+      "section": "aft",
+      "armour": 4,
+      "printedRatingOrPower": 12,
+      "rowCoordinates": [
+        [
+          283.5,
+          712,
+          8
+        ],
+        [
+          283.5,
+          718.75,
+          8
+        ],
+        [
+          283.5,
+          725.5,
+          8
+        ],
+        [
+          283.5,
+          732.25,
+          8
+        ],
+        [
+          283.5,
+          739,
+          8
+        ],
+        [
+          283.5,
+          745.75,
+          8
+        ]
+      ],
+      "boxes": 48
+    }
+  ],
+  "arcConvention": "Clockwise degrees relative to bow, 0 forward, 180 aft. All six 120-degree sectors use the canonical hex-lane rules, including boundary-centred hexes. Source wedges stylised; interpret as hex sectors, not literal artwork angles."
+}

@@ -8,6 +8,7 @@ export const WEAPON_MODES=Object.freeze({
  sustained:mode('sustained','Sustained','implemented',{hitModifier:0,resolution:'sustained'}),
  flash:mode('flash','Flash','unsupported'),
  pulse:mode('pulse','Pulse','implemented',{hitModifier:0,resolution:'pulse'}),
+ special:mode('special','Special','implemented',{hitModifier:0,resolution:'special'}),
  defensive:mode('defensive','Defensive','implemented',{resolution:'defensive',offensive:false})
 });
 export function weaponMode(value){

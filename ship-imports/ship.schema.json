@@ -1150,6 +1150,15 @@
           "type": "integer",
           "minimum": 1,
           "description": "Passenger transfer rating"
+        },
+        "thrustSection": {
+          "enum": [
+            "forward",
+            "aft",
+            "port",
+            "starboard"
+          ],
+          "description": "Physical thrust direction, when different from the printed damage section (e.g. Tinashi primary side thrusters)."
         }
       },
       "required": [

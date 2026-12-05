@@ -50,11 +50,13 @@ export function newFighterMovement(x,turn){newShuttleMovement(x,turn);x.movement
 export function moveFighter(x,action){
  const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');
+ const gravitic=d.specialRules?.graviticDrive===true;
+ if(action.retainPivot!==undefined&&(action.type!=='turn'||typeof action.retainPivot!=='boolean'||action.retainPivot&&!gravitic))fail('Only gravitic fighters may retain pivot during a turn');
  let cost=0;
  switch(action.type){
- case 'speed':if(m.started||!Number.isInteger(action.change)||!action.change||![0,3].includes((n.facing-n.motionFacing+6)%6))fail('Change speed before movement while aligned');cost=Math.abs(action.change);n.speed+=action.change;m.remaining=Math.abs(n.speed);break;
+ case 'speed':if(m.started||!Number.isInteger(action.change)||!action.change||!gravitic&&![0,3].includes((n.facing-n.motionFacing+6)%6))fail('Change speed before movement; conventional fighters must be aligned');cost=Math.abs(action.change);n.speed+=action.change;m.remaining=Math.abs(n.speed);break;
  case 'advance':if(m.remaining<1)fail('No movement remains');Object.assign(n,advanceHex(n,heading));m.remaining--;m.normalSinceSlide=true;break;
- case 'turn':{const steps=action.steps??action.direction;if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');cost=smallCraftTurnCost(n)*Math.abs(steps);n.facing=(heading+steps+6)%6;n.motionFacing=n.facing;n.speed=Math.abs(n.speed);break;}
+ case 'turn':{const steps=action.steps??action.direction;if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');cost=smallCraftTurnCost(n)*Math.abs(steps);const travel=(heading+steps+6)%6,offset=(n.facing-heading+6)%6;n.facing=action.retainPivot?(travel+offset)%6:travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);break;}
  case 'slide':if(![-1,1].includes(action.direction)||!m.remaining||!m.normalSinceSlide||m.slideDirection!==null&&m.slideDirection!==action.direction)fail('Invalid slide');cost=1;Object.assign(n,advanceHex(n,(heading+action.direction+6)%6));m.remaining--;m.slideDirection=action.direction;m.normalSinceSlide=false;break;
  case 'pivot':if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid pivot');cost=Math.abs(action.steps);n.facing=(n.facing+action.steps+6)%6;break;
  case 'jink':if(!Number.isInteger(action.levels)||action.levels<1||(n.jinking??0)+action.levels>d.jinkingLimit)fail('Invalid jinking level');cost=action.levels;n.jinking=(n.jinking??0)+cost;break;
@@ -64,7 +66,7 @@ export function moveFighter(x,action){
  if(m.spent+cost>d.freeThrust)fail('Insufficient fighter thrust');m.spent+=cost;n.thrustUsed=m.spent;if(action.type!=='jink')m.started=true;return n;
 }
 export function fighterMovementOptions(x){
- const d=fighterOperationalStats(x),actions=[{type:'advance'},{type:'roll'},...Array.from({length:d.jinkingLimit},(_,i)=>({type:'jink',levels:i+1})),...[-3,-2,-1,1,2,3].flatMap(steps=>[{type:'turn',steps},{type:'pivot',steps}]),...[-1,1].map(direction=>({type:'slide',direction})),...Array.from({length:d.freeThrust*2+1},(_,i)=>i-d.freeThrust).filter(Boolean).map(change=>({type:'speed',change}))];
+ const d=fighterOperationalStats(x),actions=[{type:'advance'},{type:'roll'},...Array.from({length:d.jinkingLimit},(_,i)=>({type:'jink',levels:i+1})),...[-3,-2,-1,1,2,3].flatMap(steps=>[{type:'turn',steps},...(d.specialRules?.graviticDrive&&x.facing!==movementHeading(x)?[{type:'turn',steps,retainPivot:true}]:[]),{type:'pivot',steps}]),...[-1,1].map(direction=>({type:'slide',direction})),...Array.from({length:d.freeThrust*2+1},(_,i)=>i-d.freeThrust).filter(Boolean).map(change=>({type:'speed',change}))];
  return actions.flatMap(action=>{try{const next=moveFighter(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
 
