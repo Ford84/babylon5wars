@@ -26,3 +26,13 @@ test('unassigned CCEW remains part of its dedicated budget and cannot target a s
  assert.throws(()=>allocateCloseCombatEW(ship,[enemy],4,{enemy:1}),/Invalid CCEW target/);
  assert.equal(elintAttackEffects({shooter:{...ship,ewAllocation:{offensive:{},closeCombatReserve:4,closeCombatTargets:{}}},target,units:[ship,target],baseDefence:7}).ownOffensive,0);
 });
+
+test('direct fighter OEW remains effective beyond ten hexes; CCEW remains range limited',()=>{
+ const fighter={id:'nial',kind:'fighter-flight',owner_id:'b',q:11,r:0,status:'deployed'};
+ const shooter={...ship,ewAllocation:{offensive:{nial:4},closeCombatReserve:2,closeCombatTargets:{nial:2}}};
+ const effects=t=>elintAttackEffects({shooter,target:t,units:[shooter,t],baseDefence:7});
+ assert.equal(effects(fighter).ownOffensive,4);
+ assert.equal(effects(fighter).closeCombat,0);
+ assert.equal(effects({...fighter,q:10}).ownOffensive,6);
+ assert.equal(effects({...fighter,id:'other'}).ownOffensive,0);
+});
