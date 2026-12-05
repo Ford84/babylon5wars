@@ -1,7 +1,8 @@
 import React,{useMemo,useState,useRef} from 'react';
-import {designerBases,weaponTemplates,systemTemplates,newDraft,materialiseDraft,quoteDraft,parseDraft} from '../shared/ship-designer.mjs';
+import {designerBases,weaponTemplates,systemTemplates,newDraft,materialiseDraft,quoteDraft,parseDraft,reconcileDraftLayout} from '../shared/ship-designer.mjs';
 import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../shared/fighter-catalog.mjs';
 import './ship-designer.css';
+import GraphicalScsDesigner from './GraphicalScsDesigner.jsx';
 const pretty=s=>String(s??'').replaceAll('_',' ').replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
 const cp=v=>Number.isFinite(v)?v.toLocaleString('en-GB',{maximumFractionDigits:2})+' CP':'—';
 const core=new Set(['engine','sensor','reactor','command','hangar','structure']);
@@ -23,13 +24,13 @@ function Download({draft}){
 export default function ShipDesigner({userId,onClose}){
  const bases=useMemo(designerBases,[]),templates=useMemo(weaponTemplates,[]),systemChoices=useMemo(systemTemplates,[]);
  const [draft,setDraft]=useState(()=>newDraft(bases.find(b=>b.id==='centauri-primus-v3-2e-sf')?.id??bases[0].id));
- const [tab,setTab]=useState('systems'),[notice,setNotice]=useState(''),[filter,setFilter]=useState('all'),[selection,setSelection]=useState(''),[template,setTemplate]=useState(templates[0]?.id??''),[systemTemplate,setSystemTemplate]=useState(systemChoices[0]?.id??''),[section,setSection]=useState('forward'),[rule,setRule]=useState('improved_sensors'),[direction,setDirection]=useState(false),[sourceOpen,setSourceOpen]=useState(false);
+ const [tab,setTab]=useState('graphics'),[notice,setNotice]=useState(''),[filter,setFilter]=useState('all'),[selection,setSelection]=useState(''),[template,setTemplate]=useState(templates[0]?.id??''),[systemTemplate,setSystemTemplate]=useState(systemChoices[0]?.id??''),[section,setSection]=useState('forward'),[rule,setRule]=useState('improved_sensors'),[direction,setDirection]=useState(false),[sourceOpen,setSourceOpen]=useState(false);
  const fileRef=useRef(null),storageKey='b5w:ship-designer:v1:'+String(userId??'guest');
  const material=useMemo(()=>getDesign(draft),[draft]),{design,base}=material;
  const result=useMemo(()=>getQuote(draft),[draft]),q=result.quote;
  const set=(key,value)=>setDraft(d=>({...d,[key]:value}));
  const choose=id=>{setDraft(newDraft(id));setSelection('');setFilter('all');setNotice('');setSourceOpen(false)};
- const op=value=>{const next={...draft,operations:[...draft.operations,value]};const m=getDesign(next);if(m.error){setNotice(m.error);return;}setDraft(next);setNotice('');};
+ const op=value=>{try{const next=reconcileDraftLayout({...draft,operations:[...draft.operations,value]});setDraft(next);setNotice('');}catch(e){setNotice(e.message);}};
  const system=design?.scs.systems.find(s=>s.id===selection);
  const actualSections=design?[...new Set([...design.scs.systems.map(s=>s.section),...(design.scs.sections??[])])]:[];
  const install=(type)=>op({type,templateId:type==='add-system'?systemTemplate:template,section,id:selection});
@@ -51,21 +52,22 @@ export default function ShipDesigner({userId,onClose}){
  const visible=design?.scs.systems.filter(s=>filter==='all'||s.kind===filter)??[];
  const sortedSections=actualSections.length?actualSections:['forward','primary','aft'];
  const systemLabel=s=>s.displayName??pretty(s.id);
- const editing=!!draft.operations.length;
+ const editing=!!(draft.operations.length||draft.layout?.length||draft.enhancements.length||draft.fighters.length);
  return <section className="ship-designer" aria-label="Starship Designer">
-  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · VALUATION v0.8</small><h2>Starship Design And Valuation</h2><p>Design Study Only · No Fleet Activation · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
+  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.0</small><h2>Starship Design And Valuation</h2><p>Design Study Only · No Fleet Activation · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
   <div className="panel sd-top">
    <label className="sd-field">Reference Hull<select value={draft.baseId} onChange={e=>{if(!editing||window.confirm('Discard current hardware edits and start a new design?'))choose(e.target.value)}}>{bases.map(b=><option key={b.id} value={b.id}>{b.name} · {b.cp} CP</option>)}</select></label>
    <label className="sd-field">Design Name<input maxLength={100} value={draft.name} onChange={e=>set('name',e.target.value)}/></label>
    <label className="sd-field">Valuation Method<select value={draft.mode} onChange={e=>set('mode',e.target.value)}><option value="refit">Refit Existing Hull</option><option value="new-hull">New Hull Estimate (Reference-Based)</option></select></label>
    <NumberField label="Scenario Year" value={draft.year} min={1} max={9999} onChange={v=>set('year',v)}/>
-   <div className="sd-actions"><button className="secondary" disabled={!editing} onClick={()=>setDraft(d=>({...d,operations:d.operations.slice(0,-1)}))}>Undo Hardware Edit</button><button className="secondary" onClick={()=>{if(window.confirm('Reset the entire design?'))choose(draft.baseId)}}>Reset Draft</button><button onClick={save}>Save Draft</button><button className="secondary" onClick={restore}>Restore Draft</button><Download draft={draft}/><button className="secondary" onClick={()=>fileRef.current?.click()}>Import Draft JSON</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importFile}/></div>
+   <div className="sd-actions"><button className="secondary" disabled={!draft.operations.length} onClick={()=>setDraft(d=>reconcileDraftLayout({...d,operations:d.operations.slice(0,-1)}))}>Undo Hardware Edit</button><button className="secondary" onClick={()=>{if(window.confirm('Reset the entire design?'))choose(draft.baseId)}}>Reset Draft</button><button onClick={save}>Save Draft</button><button className="secondary" onClick={restore}>Restore Draft</button><Download draft={draft}/><button className="secondary" onClick={()=>fileRef.current?.click()}>Import Draft JSON</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importFile}/></div>
    {notice&&<p role="status">{notice}</p>}
   </div>
   {material.error&&<p role="alert" className="error">{material.error}</p>}
   {design&&<div className="sd-layout">
    <div className="sd-work">
-    <nav className="sd-tabs" aria-label="Designer Sections">{[['systems','Weapons And Systems'],['hull','Hull Characteristics'],['enhancements','Enhancements'],['fighters','Fighters']].map(([id,label])=><button key={id} aria-pressed={tab===id} className={tab===id?'':'secondary'} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+    <nav className="sd-tabs" aria-label="Designer Sections">{[['graphics','Graphical SCS'],['systems','Weapons And Systems'],['hull','Hull Characteristics'],['enhancements','Enhancements'],['fighters','Fighters']].map(([id,label])=><button key={id} aria-pressed={tab===id} className={tab===id?'':'secondary'} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+    {tab==='graphics'&&<GraphicalScsDesigner {...{design,base,draft,selection}} onSelect={id=>{setSelection(id);const s=design.scs.systems.find(x=>x.id===id);if(s){setSection(s.section);setRule((targetRules[s.kind]??[])[0]??'hardened_armour');setDirection(false)}}} onLayout={v=>set('layout',v)} onEdit={patch} onRemove={id=>{op({type:'remove-system',id});setSelection('')}} onInventory={()=>setTab('systems')}/>}
     {tab==='systems'&&<>
      <section className="panel"><div className="sectionhead"><h3>System Inventory</h3><button className="secondary" onClick={()=>setSourceOpen(v=>!v)}>{sourceOpen?'Hide':'View'} Original SCS</button></div>
       {sourceOpen&&<div><p>Unmodified Reference Control Sheet — Not The New Design Layout.</p>{base.scsImage&&base.scsImage.startsWith('/images/')?<img className="sd-scs" alt={base.name+' original control sheet'} src={base.scsImage}/>:<p>Original image unavailable.</p>}</div>}
