@@ -65,13 +65,14 @@ function makeFighterFormation(flight,fighterGeometries){
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
 function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(15,0.8,8,40),new THREE.MeshBasicMaterial({color:0xffb15b}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0xffcf91}));marker.position.y=5;g.add(marker);return g;}
 function makeJumpToken(p){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(12,1,8,40),new THREE.MeshBasicMaterial({color:p.status==='forming'?0x8863bf:0xd08bff,transparent:true,opacity:p.status==='forming'?.5:1}));ring.rotation.x=Math.PI/2;g.add(ring);const entry=new THREE.Mesh(new THREE.ConeGeometry(2,6,3),new THREE.MeshBasicMaterial({color:0xffd98a}));entry.rotation.x=-Math.PI/2;entry.position.set(0,0,-16);g.add(entry);return g;}
-export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment}){
+export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit}){
  const modelUrl=vorchanModelById(modelId).url,theme=mapEnvironment(environment);
  const volleyRef=useRef(volley);volleyRef.current=volley;
  const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
  const map=MAP_PRESETS[preset]||MAP_PRESETS.standard,dims=[map.columns,map.rows];
  const navigation=useMapNavigation(selected,dims[1],true),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy};
+ const auditRef=useRef(onRenderAudit);auditRef.current=onRenderAudit;
  const drag=useRef(null);
  const pointerDown=e=>{if(e.button!==0||!e.isPrimary)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);};
  const pointerMove=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return;d.moved=true;navigation.rotate(e.clientX-d.x,e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;e.currentTarget.classList.add('is-orbiting');};
@@ -135,6 +136,20 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    });
    pick.length=0;for(const entry of instances.values())pick.push(...entry.meshes);
    updateCamera();
+   // Optional local acceptance probe: inspect actual rendered model instances.
+   // No audit work or additional public data when the caller does not opt in.
+   if(auditRef.current){
+    const entries=layout.flatMap(({unit:s,anchor})=>{
+     const entry=instances.get(s.id);if(!entry)return [];
+     const model=entry.model,asset=s.kind==='shuttle'?tacticalShuttleModel(s):hullModel(s.public_state?.libraryId);
+     const loaded=s.kind==='shuttle'?shuttleFactories.has(asset?.id):hullFactories.has(s.public_state?.libraryId);
+     if(!loaded)return [];
+     const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);
+     const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());
+     return [{id:s.id,assetId:asset?.id,url:asset?.url,q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length}];
+    });
+    auditRef.current(entries);
+   }
   }
   function updateSelection(){for(const [id,{ring}] of instances)ring.material=ringMaterial.get(inputs.current.selected===id);updateCamera();}
   function updateUnits(){
