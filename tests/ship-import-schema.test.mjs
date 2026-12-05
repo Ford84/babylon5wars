@@ -17,7 +17,9 @@ test('v2 accepts reviewed source shapes and rejects missing fields and misspelli
 test('blank template cannot be imported and unversioned archives remain compatible',()=>{
  const template=JSON.parse(readFileSync(new URL('../ship-imports/ship.template.json',import.meta.url),'utf8'));
  assert.equal(validateShipSchema(template).valid,false);
- assert.equal(validateImportVersion(source('centurion')).version,'legacy-unversioned');
+ const original=JSON.parse(readFileSync(new URL('../ship-imports/centurion/ship.source.v1.json',import.meta.url),'utf8'));
+ assert.equal(validateImportVersion(original).version,'legacy-unversioned');
+ assert.equal(validateImportVersion(source('centurion')).version,2);
  assert.equal(validateImportVersion({...source('centurion'),schemaVersion:999}).valid,false);
 });
 test('v2 general importer supports explicit reuse and deferred model without activation',()=>{
