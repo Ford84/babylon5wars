@@ -23,3 +23,11 @@ test('import rejects duplicate IDs, unsupported weapons and premature activation
 test('runtime and fleet catalogue IDs stay aligned',()=>{
  assert.deepEqual(HULL_PROFILES.map(h=>h.id),BUILTIN_SHIP_CATALOG.map(h=>h.id));
 });
+
+test('source-backed imports may reuse only their matching existing prepared hull model',()=>{
+ const h={...fixture(),id:'minbari-letann-v2-2e-sf2',faction:'Minbari',modelUrl:'/models/ships/minbari-letann-textured.glb.gz',reuseModel:true};
+ assert.equal(prepareShip(h,[]).selectable,false);
+ assert.throws(()=>prepareShip({...h,id:'minbari-tigara-v2-2e-sf'},[]),/registered model/);
+ assert.throws(()=>prepareShip({...h,faction:'Centauri Republic'},[]),/registered model/);
+ assert.throws(()=>prepareShip({...h,id:'minbari-nial-v3-2e-sf',modelUrl:'/models/fighters/minbari-nial-textured.glb.gz'},[]),/registered model/);
+});
