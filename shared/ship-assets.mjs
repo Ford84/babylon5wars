@@ -64,5 +64,6 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,
+ {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
  ...PREPARED_SHIP_MODELS.filter(m=>!hullProfile(m.id))
 ]);

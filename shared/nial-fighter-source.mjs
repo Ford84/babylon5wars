@@ -13,5 +13,5 @@ export const NIAL_SOURCE=Object.freeze({
  flightLevelCombat:Object.freeze([{relative:'5 or more above',fraction:'0'},{relative:'3–4 above',fraction:'1/6'},{relative:'1–2 above',fraction:'1/3'},{relative:'0–2 below',fraction:'1/2'},{relative:'3–4 below',fraction:'2/3'},{relative:'5–6 below',fraction:'5/6'},{relative:'7 or more below',fraction:'all'}].map(Object.freeze)),
  specialRules:Object.freeze({graviticDrive:true,jammer:true}),
  source:Object.freeze({publication:'Agents of Gaming, Ships of the Fleet',revision:'Version 3: 2E/SF',reference:'Minbari/Ships of the Fleet/minbari nial heavy fighter.pdf, page 1',sha256:'9f1b5c92a25210489c40a1139f26473cfdda5983cb648927b778f08b26ee714f'}),
- selectable:true
+ scsImage:'/images/nial-v3-schematic.svg',selectable:true
 });

@@ -44,6 +44,6 @@ export default {
  "modelConfig": {"mapSize":26,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
  "selectable": false,
  "automaticCombatReady": false,
- "verification": {"sourceReviewed":true,"numericArcsVerified":true,"readyForCombat":false,"browserVerified":false,"liveScsPending":true,"sourceReviewScope":"Original Version 3: 2E/SF SCS p.1; damage tracks, power marks, mount arcs, hit charts, movement and craft complement. Model sizing provisional; live SCS and battle acceptance pending."},
+ "verification": {"sourceReviewed":true,"numericArcsVerified":true,"readyForCombat":false,"browserVerified":false,"sourceReviewScope":"Original Version 3: 2E/SF SCS p.1; damage tracks, power marks, mount arcs, hit charts, movement and craft complement. Model sizing provisional; live SCS and battle acceptance pending.","liveScsPending":false,"liveScsSource":"Original 612 × 792 PDF page; PyMuPDF 1.26.7 editable font conversion, original outline reference, exact JSON cells. Visual acceptance pending."},
  "importContractVersion": 2
 };
