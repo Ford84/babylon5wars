@@ -22,7 +22,7 @@ test('Tigara rate three launches a mixed complement and preserves unlaunched fig
  const row=(uid,owner,lib,flights={},combatFlyers=0)=>({id:uid,owner_id:owner,label:uid,q:4,r:4,facing:0,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:flights,combatFlyers}}});
  const fighters={[NIAL_FLIGHT_DATA.id]:1};assert.equal(fighterPurchase(h,fighters).count,6);
  const s=initialiseBattle([row('carrier','p1',id,fighters,2),row('enemy','p2','centauri-vorchan-v3-2e-sf')],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
- const ship=s.ships[0],o=hangarOptions(s,ship),fid=o.fighterAboard[0].id,craft=o.aboard[0].id;
+ const ship=s.ships[0],o=hangarOptions(s,ship),fid=o.fighterAboard[0].id,craft=o.aboard[0];
  assert.equal(o.capacity,8);assert.equal(o.rate,3);
  assert.throws(()=>applyHangar(s,ship,{launch:[craft],launchFighterSlots:[1,2,3].map(n=>fid+':'+n)}),/rate exceeded/i);
  applyHangar(s,ship,{launch:[craft],launchFighterSlots:[fid+':1',fid+':2']});
