@@ -13,11 +13,11 @@ test('Molecular Disruptor source statistics match the Tigara weapon card',()=>{
  assert.deepEqual(w.source.printedModes,['Raking','Piercing']);assert.deepEqual(w.source.rulesTextModes,['Raking']);assert.deepEqual(w.modes,['Raking']);
  assert.equal(IMPORTED_WEAPON_DEFINITIONS.find(d=>d.record.id===w.id).modeOverrides.rakingVolleySize,10);
 });
-test('deferred permanent structure armour loss recorded, but weapon is not executable',()=>{
+test('deferred permanent structure armour loss registered, with activation separate',()=>{
  assert.deepEqual(w.specialRules.structureArmourReduction,{amount:1,per:'successful-hit',target:'ship-facing-structure',timing:'critical-hit-step',permanent:true,requiresDamageToStructure:false,minimumArmour:0,excludesAdvancedArmour:true});
  assert.equal(w.verification.sourceReviewed,true);assert.equal(w.verification.readyForCombat,false);
- assert.ok(w.verification.blockedBy.includes('delayed-facing-structure-armour-reduction'));
- assert.equal(Object.hasOwn(WEAPON_CATALOG,w.id),false);assert.throws(()=>weaponRecord(w.id),/Unknown weapon/);
+ assert.deepEqual(w.verification.blockedBy,[]);
+ assert.equal(Object.hasOwn(WEAPON_CATALOG,w.id),true);assert.equal(weaponRecord(w.id).behaviour.deferredStructureArmourReduction,true);assert.equal(weaponRecord(w.id).behaviour.armourErosion,undefined);
  assert.equal(Object.isFrozen(w.specialRules.structureArmourReduction),true);
 });
 test('archived generic import JSON independently validates the basic weapon statistics',()=>{

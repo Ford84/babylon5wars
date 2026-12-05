@@ -1,3 +1,4 @@
+import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
@@ -41,6 +42,8 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   const sh=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId||LIB.id),mount=sh.weaponMounts.find(m=>m.id===shot.mountId),weapon=sh.weapons.find(w=>w.id===mount.weaponId);
   const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
+  const targetHull=!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)?hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId):null;
+  const deferArmour=state=>queueStructureArmourLoss(state,{weapon,attackId:shot.id,targetHull,sourceHull:sh,incoming,relative:direction.relative,sideChoice:rolled.subVolleys?.[0]?.sideChoice??choice.sideChoice});
   let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
   if(shot.pulseStack){
    const r=replayPulseAllocation({stack:shot.pulseStack,units:ships,states,damage:rolledDamage,assignments:rolled.pulseAssignments??[],playerId:shot.pulseStack.defenderId});
@@ -66,7 +69,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(target.kind==='shuttle'){const r=applyShuttleVolleys(target,states[target.id],rolledDamage);states[target.id]=r.state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.trace,shipDestroyed:r.state.shipDestroyed});continue;}
   if((rolledDamage.raking||rolledDamage.piercing||rolledDamage.pulse)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
-   if(rolledDamage.damage===0){outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
+   if(rolledDamage.damage===0){states[target.id]=deferArmour(state);outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
    const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[]),armourPaid=[...(rolledDamage.previousArmourPaid??[])];
    if(!Array.isArray(rolled.subVolleys)||rolled.subVolleys.length>plan.length)throw new RangeError('Recorded plasma stream sub-volleys required');
    for(let i=0;i<rolled.subVolleys.length&&!state.shipDestroyed;i++){
@@ -74,7 +77,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
     if(result.requiresChoice)throw new RangeError('Incomplete recorded raking choice');state=result.state;trace.push(...result.trace);armourPaid.push(...result.trace.map(t=>t.systemId));
    }
    if(!state.shipDestroyed&&rolled.subVolleys.length!==plan.length)throw new RangeError('Incomplete plasma stream journal');
-   states[target.id]=state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;
+   states[target.id]=deferArmour(state);outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;
   }
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;

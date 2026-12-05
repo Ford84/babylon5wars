@@ -1,4 +1,4 @@
-// Source-reviewed staged weapon card. Do not promote before the special rule is implemented.
+// Source-reviewed weapon card; runtime uses deferred structure armour reduction.
 export default {
   "id": "molecular-disruptor",
   "name": "Molecular Disruptor",
@@ -57,18 +57,15 @@ export default {
     "rulesTextModes": [
       "Raking"
     ],
-    "modeDiscrepancy": "Tigara card prints R, P; both rules descriptions list Raking only. Retain both readings and do not enable Piercing without an explicit rules decision."
+    "modeDiscrepancy": "Tigara card prints R, P; both rules descriptions specify Raking. Project decision: follow the rulebooks and treat Piercing as an SCS error."
   },
   "verification": {
     "sourceReviewed": true,
-    "registeredForShipFire": false,
+    "registeredForShipFire": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "delayed-facing-structure-armour-reduction",
-      "firing-mode-source-discrepancy"
-    ],
-    "notes": "Special rules are descriptive source data, not executable behaviour. No Plasma Stream armour erosion substitution."
+    "blockedBy": [],
+    "notes": "Deferred facing structure armour reduction is implemented; hull activation and battle acceptance remain separate."
   }
 };
-export const behaviours=[];
+export const behaviours=['deferred-structure-armour-reduction'];
 export const modeOverrides={rakingVolleySize:10};

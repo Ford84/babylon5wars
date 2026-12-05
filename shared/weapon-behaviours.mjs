@@ -5,6 +5,7 @@ export const WEAPON_BEHAVIOURS=Object.freeze(Object.fromEntries([
  active('independent-array',{independentGuns:2,arrayBarrelCritical:true}),
  active('variable-charge',{variableCharge:true}),
  active('armour-erosion',{armourErosion:true}),
+ active('deferred-structure-armour-reduction',{deferredStructureArmourReduction:true}),
  active('guardian-interception',{guardianInterception:true}),
  ...['repeat-on-hit','sustained-power-exception','combined-fire','overheat','energy-web','automatic-proximity-defence','hybrid-mode','forced-movement','tractor','accuracy-damage','ballistic-launch','missile-ammunition','proximity-target','exclusive-energy-fire'].map(pending)
 ].map(b=>[b.id,b])));

@@ -1,3 +1,4 @@
+import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {hasBackupCommand,commandEffects,applyCommandCritical} from './command-systems.mjs';
 import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
 import {officerRoster} from './officer-rules.mjs';
@@ -131,6 +132,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
 export function finishCriticalUpkeep(trial,turn){
  const n=structuredClone(trial),c=n.condition;
  if(c.lastCriticalTurn===turn)return n;
+ c.damage=applyDeferredStructureArmourLoss(c.damage,hullProfile(n.libraryId)).state;
  c.damage=vorchanPostTurnStructureLoss(c.damage);c.damage.sectionsLost=[...c.damage.destroyedSections];
  c.damage.criticalCandidates=[];c.lastCriticalTurn=turn;
  return projectTrial(n,turn+1);
