@@ -14,6 +14,7 @@ import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
 import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
 import {combatFlyerTargeting} from '../shared/flyer-fire.mjs';
 import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
+import {vorchanTargetingPreview,resolveToHit} from '../shared/weapon-targeting.mjs';
 
 const playable=BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady);
 const players=[{user_id:'p1'},{user_id:'p2'}];
@@ -114,11 +115,16 @@ test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropo
   if(s.phase==='ew_commit'){
    // Same-faction jammers are penetrable, while enemy-race jammers remain covered by the independent Nial acceptance.
    assert.equal(jammerBlocksLink(ship,enemy,s.turn),false);
-   action={...action,offensive:{[enemy.id]:6},defensive:0};
+   action={...action,offensive:{[enemy.id]:6},defensive:0,...(actor==='p2'&&s.turn===2?{closeCombatReserve:6}:{})};
   }
   if(s.phase==='hangar'&&s.turn===1){
    const o=view.hangars[ship.id];
    action={...action,launch:o.aboard.slice(0,1),...(actor==='p1'?{launchFighters:o.fighterAboard.slice(0,1).map(x=>x.id)}:{})};
+  }
+  if(s.phase==='close_combat_ew'&&actor==='p2'&&s.turn===2){
+   const f=activeFighterFlights(s).find(x=>x.owner_id==='p1'),o=view.closeCombatOptions.find(x=>x.shipId===ship.id);
+   assert.ok(f&&o?.targets.some(x=>x.id===f.id),'Nial flight is an eligible CCEW target');assert.equal(o.reserved,6);
+   action={...action,allocation:{[f.id]:6}};
   }
   if(s.phase==='fighter_orders'&&s.turn===2){
    const orders=activeFighterFlights(s).filter(x=>x.owner_id===actor&&fighterShipPreview(x,enemy,{turn:s.turn}).allowed).map(x=>({attackerId:x.id,targetId:enemy.id}));
@@ -130,7 +136,12 @@ test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropo
    if(actor==='p2'&&s.turn===1){const shot=legalShot(s,ship,enemy,h);assert.ok(shot,'Tinashi conventional shot');shots.push(shot);}
    if(actor==='p2'&&s.turn===2){
     const f=activeFighterFlights(s).find(x=>x.owner_id==='p1');
-    assert.ok(f,'Nial launched before EP fire');shots.push({shipId:ship.id,targetId:f.id,mountId:'ep_10',gun:1,role:'offensive',mode:'Special',order:1});
+    assert.ok(f,'Nial launched before EP fire');
+    const args={shooter:{...ship,libraryId:h.id,hullClass:h.class},target:{...f,hullClass:'fighter'},mountId:'ep_10',mode:'Special',turn:s.turn};
+    const unassisted=vorchanTargetingPreview(args),assisted=vorchanTargetingPreview({...args,attackerOffensiveEW:6});
+    assert.equal(unassisted.distance,3);assert.equal(unassisted.breakdown.baseDefence,6);assert.equal(unassisted.breakdown.fireControl,3);assert.equal(unassisted.breakdown.rangePenalty,-18);assert.equal(unassisted.hitOnD20AtOrBelow,-9);assert.equal(resolveToHit(unassisted,1).hit,false);
+    assert.equal(assisted.breakdown.lockedOn,true);assert.equal(assisted.breakdown.rangePenalty,-9);assert.equal(assisted.hitOnD20AtOrBelow,6);assert.equal(resolveToHit(assisted,1).hit,true);
+    shots.push({shipId:ship.id,targetId:f.id,mountId:'ep_10',gun:1,role:'offensive',mode:'Special',order:1});
    }
    if(actor==='p1'&&[3,4].includes(s.turn)){
     assert.equal(tr.advancedSystems.sustained.laser_1.armed,3);
@@ -159,13 +170,13 @@ test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropo
  assert.equal(journal.filter(e=>e.type==='shuttle_launched').length,2);
  const attacks=journal.filter(e=>e.type==='damage_resolved').flatMap(e=>e.attacks);
  assert.ok(attacks.some(a=>a.shipId==='tinashi'&&a.mode!=='Special'&&a.hit));
- assert.ok(attacks.some(a=>a.mountId==='ep_10'&&a.hit));
+ const ep=attacks.find(a=>a.mountId==='ep_10');assert.ok(ep?.hit,JSON.stringify(ep));assert.equal(ep.breakdown.offensiveEW,6);assert.equal(ep.breakdown.rangePenalty,-9);assert.equal(ep.breakdown.lockedOn,true);assert.equal(ep.targetNumber,6);
  const dropout=journal.find(e=>e.type==='electro_pulse_dropout');assert.ok(dropout,'EP must produce authoritative end-turn dropout');assert.equal(dropout.slot,2);assert.equal(dropout.damage,0);
  const f=s.fighterFlights.find(x=>x.carrierId==='sharlin');assert.ok(f.fighters.find(x=>x.slot===2).droppedOut);
  assert.equal(f.fighters.find(x=>x.slot===2).damage,0);
  const beams=attacks.filter(a=>a.mountId==='laser_1'&&a.shipId==='sharlin'&&a.mode==='Sustained');
  assert.equal(beams.length,2);assert.ok(beams.every(a=>a.hit));assert.equal(sustained.find(x=>x.turn===4).cooldownTurn,5);
  assert.equal(powerSnapshots.find(x=>x.turn===5).online,false);
- for(const phase of ['power','initiative','ew_commit','movement','fire_commit','fire_resolution','hangar','fighter_orders','critical_resolution'])assert.ok(phases.has(phase),phase);
+ for(const phase of ['power','initiative','ew_commit','movement','close_combat_ew','fire_commit','fire_resolution','hangar','fighter_orders','critical_resolution'])assert.ok(phases.has(phase),phase);
  t.diagnostic(JSON.stringify({turn:s.turn,steps,phases:[...phases],ordered:ordered.map(x=>[x.turn,x.mountId,x.mode]),dropout,beams:beams.length}));
 });
