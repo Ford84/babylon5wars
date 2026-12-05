@@ -5,7 +5,7 @@ import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {reconcileArchive,bundleDifferences,verifySerializedRoundTrip} from '../scripts/audit-ship-bundles.mjs';
 import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
 const directory=new URL('../ship-imports/',import.meta.url);
-test('23 historical ship archives are preserved and their versioned counterparts match the existing runtime record exactly',async()=>{
+test('25 historical ship archives are preserved and their versioned counterparts match the existing runtime record exactly',async()=>{
  let migrated=0;
  for(const e of await readdir(directory,{withFileTypes:true})){
   if(!e.isDirectory())continue;
@@ -21,5 +21,5 @@ test('23 historical ship archives are preserved and their versioned counterparts
   assert.equal(current.selectable,false);assert.equal(current.automaticCombatReady,false);
   migrated++;
  }
- assert.equal(migrated,23);
+ assert.equal(migrated,25);
 });
