@@ -86,7 +86,7 @@ try{
   assert.equal(report.url,'/models/ships/minbari-white-star-textured.glb.gz');
   const has=(role,size)=>report.textures.some(t=>t.role===role&&Math.max(t.width,t.height)===size);
   assert.ok(has('map',4096)&&has('normalMap',2048)&&has('metalnessMap',2048)&&has('roughnessMap',2048),JSON.stringify(report));
-  await page.getByRole('button',{name:'Preview White Star (Standard Model)',exact:true}).click();
+  await page.getByTestId('model-3d-preview').click();
   await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor({state:'visible'});
   const box=await canvas.boundingBox();assert.ok(box.width>0&&box.height>0);

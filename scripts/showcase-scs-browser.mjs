@@ -9,10 +9,19 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:5173/');
  const all=[];
+ async function layout(){
+  const model=page.getByTestId('model-3d-preview'),scs=page.getByTestId('model-scs-preview');
+  assert.equal(await model.innerText(),'Preview Model');assert.equal(await scs.innerText(),'Preview SCS');
+  assert.equal(await page.locator('.model-showcase-actions').locator('button').count(),2);
+  const a=await model.boundingBox(),b=await scs.boundingBox(),select=await page.locator('.model-showcase-controls').boundingBox();
+  assert.ok(a&&b&&select);assert.ok(a.y>=select.y+select.height-1);assert.ok(Math.abs(a.y-b.y)<1&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1&&b.x>=a.x+a.width+6);return [a,b];
+ }
+ const initial=await layout();
  for(const race of await page.locator('#model-race-choice option').evaluateAll(os=>os.map(o=>o.value))){
   await page.locator('#model-race-choice').selectOption(race);
   for(const id of await page.locator('#vorchan-model-choice option').evaluateAll(os=>os.map(o=>o.value))){
    await page.locator('#vorchan-model-choice').selectOption(id);
+   const current=await layout();assert.deepEqual(current,initial,'button placement changed for '+id);
    await page.getByTestId('model-scs-preview').click();
    const dialog=page.getByRole('dialog');await dialog.locator('svg.live-scs-page').waitFor({state:'visible'});
    const link=dialog.getByRole('link',{name:'Open SVG',exact:true});
@@ -24,6 +33,9 @@ try{
  console.log('PASS all model preview sheets: '+JSON.stringify(all));
 
  assert.equal(all.length,SHOWCASE_MODELS.length);
+ for(const width of [852,1280]){await page.setViewportSize({width,height:844});await layout();}
+ await page.getByTestId('model-3d-preview').click();assert.equal(await page.getByTestId('model-3d-preview').innerText(),'Close 3D Viewer');await page.getByTestId('model-3d-preview').click();await layout();
+ console.log('PASS consistent two-button placement on mobile, landscape and desktop');
  assert.deepEqual(errors,[]);
  await mkdir('browser-screens/showcase-scs',{recursive:true});await writeFile('browser-screens/showcase-scs/results.json',JSON.stringify(all,null,2));
 }finally{await browser.close();}
