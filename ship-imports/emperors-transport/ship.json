@@ -5697,5 +5697,6 @@
         "command_secondary"
       ]
     }
-  }
+  },
+  "schemaVersion": 2
 }
