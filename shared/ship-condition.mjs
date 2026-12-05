@@ -1,3 +1,4 @@
+import {hasBackupCommand,commandEffects,applyCommandCritical} from './command-systems.mjs';
 import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
 import {officerRoster} from './officer-rules.mjs';
 import {havocEffects,satelliteOffline} from './marine-mission-effects.mjs';
@@ -36,16 +37,17 @@ export function effectiveCondition(trial,turn){
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
  const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
- const commandDisabled=dead('command')||e.disabledTurn===turn||satelliteOffline(trial,turn);
+ const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
+ const commandDisabled=(command?command.disabled:dead('command')||e.disabledTurn===turn)||satelliteOffline(trial,turn);
  const powerOff=dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,
- sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-havoc.sensors),
- reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-havoc.initiative,
- fireModifier:-e.fireControlLoss+orientationEffects(trial.movement?.state??{},turn).fireModifier,
- offensiveLimited:e.offensiveLimited,ewLock:e.ewLock?.turn===turn?e.ewLock:null,
+ sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
+ reactorLoss:e.reactorLoss,initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
+ fireModifier:-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
+ offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),
  hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
 }
@@ -102,6 +104,8 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    const loss=m<11?0:m<15?2:m<19?4:m<27?8:10;e.reactorLoss+=loss;
    if(loss)entry.effects.push('Reactor Power Reduced By '+loss);
    if(m>=27&&reactorOverloadAllowed(hullProfile(trial.libraryId))){e.containmentBreach=true;entry.effects.push('Containment Breach');}
+  }else if(sys.kind==='command'&&hasBackupCommand(hullProfile(trial.libraryId))){
+   entry.effects=applyCommandCritical(e,id,m,turn,n.ewAllocation);
   }else if(sys.kind==='command'){
    const sensors=()=>{e.sensorLoss+=2;e.offensiveLimited=true;entry.effects.push('Sensor Controls Damaged');};
    const major=()=>{e.initiativeLoss+=2;e.majorInitiativeTurn=turn+1;entry.effects.push('Major Communications Disruption');};
