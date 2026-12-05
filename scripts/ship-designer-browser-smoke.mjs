@@ -57,6 +57,16 @@ try{
  const combatSaved=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('b5w:ship-designer:v1:')).map(([k,v])=>JSON.parse(v)).at(-1));
  assert.equal(combatSaved.combat.arcs.length,1);assert.deepEqual(combatSaved.combat.charts.forward[0],{primary:true});
  await page.screenshot({path:'browser-screens/designer-combat.png',fullPage:true});
+ await screen.getByRole('button',{name:'Engineering Review',exact:true}).click();
+ const eng=screen.getByRole('region',{name:'Engineering Review'});
+ await eng.getByLabel('Proposed Additional Reactor Power').fill('10');
+ await eng.getByLabel('Purchased Thrust').fill('2');
+ await eng.getByRole('region',{name:'Power Scenario Result'}).waitFor();
+ assert.match(await eng.getByRole('region',{name:'Power Scenario Result'}).innerText(),/Power Remaining/);
+ const engDownload=page.waitForEvent('download');await eng.getByRole('button',{name:'Export Engineering Report'}).click();
+ const er=JSON.parse(await readFile(await (await engDownload).path(),'utf8'));
+ assert.equal(er.approved,false);assert.equal(er.power.referenceSurplus,0);assert.equal(er.power.demandDelta,0);assert.equal(er.scenario.reactorIncrease,10);assert.equal(er.scenario.purchasedThrust,2);assert.ok(er.power.budget.unusedPower>=0);
+ await page.screenshot({path:'browser-screens/designer-engineering.png',fullPage:true});
  await screen.getByRole('button',{name:'Graphical SCS',exact:true}).click();
  await page.screenshot({path:'browser-screens/designer-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});

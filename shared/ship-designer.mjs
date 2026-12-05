@@ -47,7 +47,7 @@ function invalidate(s){s.verified=false;delete s.damageBoxes;delete s.rows;delet
 function syncCards(h){
  const counts=new Map();
  for(const m of h.weaponMounts)counts.set(m.weaponId,(counts.get(m.weaponId)||0)+1);
- h.weapons=[...counts].map(([id,n])=>shipWeapon(id,n));
+ h.weapons=[...counts].map(([id,n])=>({...clone(h.weapons.find(w=>w.id===id)??shipWeapon(id,n)),mounts:n}));
 }
 function draftMount(h,op,index,replace){
  const [sourceId,mountId,...rest]=String(op.templateId).split('|');
@@ -65,7 +65,8 @@ function draftMount(h,op,index,replace){
  const mountNumber=old?.mountNumber??(Math.max(0,...h.weaponMounts.map(x=>x.mountNumber??0))+1);
  const arc={verified:false,coverageDegrees:m.arc.coverageDegrees,source:'Draft source-template width; position/orientation not validated'};
  const nm={id,weaponId:m.weaponId,mountNumber,section,armour:m.armour,damageBoxes:m.damageBoxes,arc};
- const ns={id,kind:'weapon',section,armour:m.armour,boxes:m.damageBoxes,verified:false,weaponCardId:m.weaponId,mountNumber,displayName:WEAPON_CATALOG[m.weaponId].name+' · Mount '+mountNumber};
+ const donorCard=source.weapons.find(w=>w.id===m.weaponId);
+ const ns={id,kind:'weapon',section,armour:m.armour,boxes:m.damageBoxes,verified:false,weaponCardId:m.weaponId,mountNumber,displayName:WEAPON_CATALOG[m.weaponId].name+' · Mount '+mountNumber,...(Number.isSafeInteger(original.powerRequired??donorCard?.powerRequired)?{powerRequired:original.powerRequired??donorCard.powerRequired}:{})};
  if(old){h.weaponMounts[h.weaponMounts.indexOf(old)]=nm;h.scs.systems[h.scs.systems.findIndex(x=>x.id===id)]=ns;}
  else{h.weaponMounts.push(nm);h.scs.systems.push(ns);}
  syncCards(h);

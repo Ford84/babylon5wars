@@ -56,3 +56,12 @@ main.designer-shell{max-width:1500px}
 .ship-designer .sd-hit-row span{overflow-wrap:anywhere}
 .ship-designer .sd-hit-row small{color:#b9cce0;font-size:10px}
 .ship-designer .sd-hit-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:3px;max-height:260px;overflow:auto;margin:10px 0}
+
+.ship-designer .sd-eng-values{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:12px}
+.ship-designer .sd-eng-values dt{color:#b9cce0}.ship-designer .sd-eng-values dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.ship-designer .sd-eng-budget,.ship-designer .sd-eng-box{padding:10px;border:1px solid #54759a;border-radius:6px;background:#0b182c}
+.ship-designer .sd-eng-box{display:grid;gap:4px}.ship-designer .sd-eng-box strong{font-size:20px}
+.ship-designer .sd-eng-check{padding:7px 10px;margin:5px 0;border-left:3px solid #a7bed3;background:#0b182c;font-size:12px}
+.ship-designer .sd-eng-check.pass{border-color:#70ba9d}.ship-designer .sd-eng-check.blocked{border-color:#ed8a83}.ship-designer .sd-eng-check.review{border-color:#d6b67c}
+.ship-designer .sd-eng-check p{margin:5px 0;overflow-wrap:anywhere}
+.ship-designer .sd-eng-table-scroll{overflow:auto}.ship-designer .sd-eng-table-scroll th,.ship-designer .sd-eng-table-scroll td{padding:5px;text-align:center;white-space:nowrap;font-size:11px}

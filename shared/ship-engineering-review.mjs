@@ -83,7 +83,7 @@ export function engineeringReview({design,base,draft,scenario={}}){
  const fighterCount=sum(fighters.map(f=>f.count));
  if(fighterCount>(h.fighters??0))block('Hangar','fighter-capacity','Purchased fighters exceed declared fighter slots.');
  let allocations=null;
- if(bays.length&&groups.length&&groups.length<=20){try{allocations=allocateHangarGroups(design,bays,groups);}catch(e){block('Hangar','bay-allocation',e.message);}}
+ if(bays.length&&bays.length<=4&&groups.length&&groups.length<=12&&fighterCount<=(h.fighters??0)&&slots<=capacity){try{allocations=allocateHangarGroups(design,bays,groups);}catch(e){block('Hangar','bay-allocation',e.message);}}
  else if(groups.length)review('Hangar','bay-review','Explicit flight allocation requires further review.');
  const hangar={physicalCapacity:capacity,declaredSlots:slots,fighterCapacity:h.fighters??0,fighterCount,launchRate:design.hangarRate??0,bays:bays.map(b=>({...b,effectiveRate:isInt(b.launchRate)&&isInt(b.capacity)?crewHangarRate(b.launchRate,b.capacity,quality):null})),allocations};
  if(year==null)review('Technology','year-unset','Scenario year not supplied.');
