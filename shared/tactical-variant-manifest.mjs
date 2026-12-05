@@ -1,4 +1,4 @@
-// Verified second-pass tactical variants; original model paths remain authoritative.
+// Verified second- and third-pass tactical variants; original model paths remain authoritative.
 export const TACTICAL_VARIANTS=Object.freeze({
   "/models/fighters/centauri-razik-painted.glb.gz": {
     "url": "/models/tactical/fighters/centauri-razik-painted.glb.gz",
@@ -127,5 +127,61 @@ export const TACTICAL_VARIANTS=Object.freeze({
     "originalTriangles": 169024,
     "candidateTriangles": 50000,
     "reviewRun": 47508762178
+  },
+  "/models/ships/centauri-altarian-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-altarian-textured.glb.gz",
+    "sourceSha256": "43ab11c225813fd47a141b0c325e7a2b4e304994612afdac2ba9d62a148b7459",
+    "candidateSha256": "3ade4c01a7c4994051ef1c91309aa42172f9d891f1db3a7b8decb47d3971e6ea",
+    "originalTriangles": 25000,
+    "candidateTriangles": 15003,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-darkner-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-darkner-textured.glb.gz",
+    "sourceSha256": "0c0a3f1d04002c24eeb26f868f68f64027f375a6eea09c17a638bf5ff462dda3",
+    "candidateSha256": "4a09674a7d21a9dd951cfe16a9473bd6041507a0de68017d32dc1334651d83e0",
+    "originalTriangles": 25000,
+    "candidateTriangles": 14996,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-haven-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-haven-textured.glb.gz",
+    "sourceSha256": "2e789c27f795ad3ddf42adb6093a44ddd17faba9c1ad759661332d15373aa832",
+    "candidateSha256": "a625a853e8d98dba88cc56bc971d5d6ab6f020d21e3b96bcabe6b1304201e9c4",
+    "originalTriangles": 25000,
+    "candidateTriangles": 14998,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-kutai-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-kutai-textured.glb.gz",
+    "sourceSha256": "e935f54dcebf04d9045a2aa238414fbaffa1e27c842a733647d417bea218ad4b",
+    "candidateSha256": "bd7c5173c48c294f636d1db8272627235b1edc02cf8464fadb9f8e07382813af",
+    "originalTriangles": 24999,
+    "candidateTriangles": 14997,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-octurion-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-octurion-textured.glb.gz",
+    "sourceSha256": "d98ef4f3877fe325db159ab974e0a70a1c9f2719ddbd7289000afd9a1499d28f",
+    "candidateSha256": "6721cefa892e4e854dace83bbb5d319e37012c0d74b45921a82a4576712e04ec",
+    "originalTriangles": 64998,
+    "candidateTriangles": 24992,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-sulust-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-sulust-textured.glb.gz",
+    "sourceSha256": "d6b168a7e911b066141678e5e948a56754e7fe8d256e23f8bafeb2b73e9a78a1",
+    "candidateSha256": "73f3505e36ac440f320fed47acff04ee8ac6068cca8b91ee6ca5f6c1a61481a5",
+    "originalTriangles": 25000,
+    "candidateTriangles": 14997,
+    "reviewRun": 47511824899
+  },
+  "/models/ships/centauri-vasachi-textured.glb.gz": {
+    "url": "/models/tactical/ships/centauri-vasachi-textured.glb.gz",
+    "sourceSha256": "d6c158cc92ff6657ff81909374381704c8918be6523bb4c2eda4b870014061f6",
+    "candidateSha256": "60efc364c872b495de0ef9479da45cfd0d7197851252f1d54a99f718b320f848",
+    "originalTriangles": 25000,
+    "candidateTriangles": 14990,
+    "reviewRun": 47511824899
   }
 });
