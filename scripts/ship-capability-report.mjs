@@ -1,5 +1,3 @@
-import {yachtCapacity} from '../shared/armed-yacht.mjs';
-import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
@@ -44,9 +42,12 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const schema=validateImportVersion(raw);
  if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
  if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
- for(const issue of shipTraitIssues(raw))unsupported('traits',issue.path,issue.message);
- for(const trait of SHIP_TRAITS.filter(t=>Array.isArray(raw.traits)&&raw.traits.includes(t)))check('traits','traits.'+trait,true,'');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ // Importing a source profile does not implement its special mechanics.
+ if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
+ if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Date-dependent reliability traits require source-backed rules and acceptance');
+ if(h.yachtComplement!=null)unsupported('small-craft','ship.yachtComplement','Armed yacht operations require source-backed rules and acceptance');
+ if(h.fleetInitiativeBonus!=null)unsupported('initiative','ship.fleetInitiativeBonus','Fleet-wide initiative modifiers require source-backed rules and acceptance');
  try{const result=validateShipRecord(h);for(const i of [...result.issues,...result.warnings])add('structural','missing-or-invalid',i.path,i.message);}catch(e){add('structural','missing-or-invalid','ship',e.message);}
  const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
  const ofKind=k=>systems.filter(s=>s.kind===k);
@@ -93,15 +94,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
- if(ofKind('command').length>1)unsupported('command','scs.systems.command','Independent C&C implementation staged; full gameplay/browser and passive acceptance required before activation');
- if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
- if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
  const hangar=h.hangar??{};
- if(h.yachtComplement||hangar.yachts){
-  const y=h.yachtComplement,tracks=h.smallCraftDamageTracks?.yachts;
-  check('yacht','yachtComplement',!!y&&integer(y.capacity,1)&&y.capacity===hangar.yachts&&Array.isArray(tracks)&&tracks.length===y.capacity&&tracks.every(t=>Array.isArray(t)&&t.length===y.damageBoxesEach),'Yacht complement must match printed tracks and hangar');
-  safe('yacht','yachtComplement',()=>yachtCapacity(h));
- }
  check('hangar','shuttles',integer(h.shuttles)&&h.shuttles===hangar.shuttles,'Aggregate and physical shuttle complement disagree');
  if(ofKind('hangar').length>1&&!hangar.bays?.length)review('hangar','hangar.bays','Multiple hangars need independent source-backed bay descriptors');
  if(hangar.shuttles>0){for(const k of ['shuttleThrust','shuttleDamageBoxes'])check('shuttle','hangar.'+k,integer(hangar[k],1),'Printed craft rating required');check('shuttle','hangar.shuttleArmour',integer(hangar.shuttleArmour),'Printed armour required');check('shuttle','hangar.shuttleDefence',Array.isArray(hangar.shuttleDefence)&&hangar.shuttleDefence.length===2&&hangar.shuttleDefence.every(n=>integer(n,1)),'Printed craft defence required');}
