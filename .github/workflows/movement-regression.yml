@@ -12,5 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      # Full suite is independently covered by Simulator regression.
       - name: Run shared movement regression tests
-        run: node --test tests/*.test.mjs
+        run: node --test tests/*movement*.test.mjs tests/*manoeuvre*.test.mjs tests/vorchan-special-turns.test.mjs tests/vorchan-extended-turn.test.mjs tests/full-turn-procedures.test.mjs
