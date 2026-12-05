@@ -1,0 +1,12 @@
+{
+  "id": "starship-designer",
+  "version": "1.10.0",
+  "optional": true,
+  "apiPrefix": "/api/shipyard",
+  "entry": "ui/ShipDesigner.jsx",
+  "features": [
+    "STARSHIP_DESIGNER_ENABLED",
+    "STARSHIP_EXPERIMENTAL_BATTLES_ENABLED",
+    "STARSHIP_BALANCE_LAB_ENABLED"
+  ]
+}

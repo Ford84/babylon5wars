@@ -3,6 +3,7 @@ import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
 import PlayerAccess from './PlayerAccess.jsx';
 import LobbyScreen from './LobbyScreen.jsx';
+import OptionalModuleBoundary from './OptionalModuleBoundary.jsx';
 import ShipSummaries from './ShipSummaries.jsx';
 import BattleTimeline from './BattleTimeline.jsx';
 import InitiativeDialog from './InitiativeDialog.jsx';
@@ -19,7 +20,7 @@ import BattleActions from './BattleActions.jsx';
 import {useWeaponPlayback,ShotResults} from './WeaponEffects.jsx';
 import BattleJournal from './BattleJournal.jsx';
 import './style.css';
-const ShipDesigner=React.lazy(()=>import('./ShipDesigner.jsx'));
+const ShipDesigner=React.lazy(()=>import('../modules/starship-designer/ui/ShipDesigner.jsx'));
 
 
 function App(){
@@ -27,7 +28,7 @@ function App(){
  const [name,setName]=useState(''),[password,setPassword]=useState(''),[title,setTitle]=useState('New Battle'),[joinCode,setJoin]=useState(''),[invite,setInvite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
- const [designerOpen,setDesignerOpen]=useState(false);
+ const [designerOpen,setDesignerOpen]=useState(false),[moduleSettings,setModuleSettings]=useState(null);
  const [repairState,setRepairState]=useState({scope:'',drafts:{}});
  const repairScope=gameId+':'+detail?.game.turn+':'+detail?.game.phase_id;
  const repairDrafts=repairState.scope===repairScope?repairState.drafts:{};
@@ -41,6 +42,8 @@ function App(){
   const response=await fetch('/api'+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
   const value=await response.json();if(!response.ok){const e=new Error(value.error||'Request Failed');e.status=response.status;throw e;}return value;
  },[token]);
+ // Optional capability discovery fails closed without blocking the ordinary game.
+ useEffect(()=>{let active=true;const refresh=async()=>{try{const f=await api('/features');if(active){setModuleSettings(f.starshipDesigner??null);if(!f.starshipDesigner?.enabled)setDesignerOpen(false);}}catch{/* Preserve the last confirmed capability during transient network errors. Initial discovery remains closed. */}};setModuleSettings(null);if(token){refresh();const timer=setInterval(refresh,15000);return()=>{active=false;clearInterval(timer);};}return()=>{active=false;};},[api,token]);
  const load=useCallback(async({force=false}={})=>{
   if(!token)return;
   const scope=token+':'+gameId+':'+previewOnly;
@@ -73,10 +76,10 @@ function App(){
  const scsProps=s=>({ship:s,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});
  const closeScs=()=>{setSCS(false);scsWindow.clearError();};
  const openGame=(id,preview=false)=>{setClientBattleHulls([]);setDesignerOpen(false);syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
- const designing=!!(token&&user&&designerOpen&&!active);
- return <main className={designing?'designer-shell':active?'automated-game':'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
+ const designing=!!(token&&user&&moduleSettings?.enabled&&designerOpen&&!active);
+ return <main className={designing?'designer-shell':active?'automated-game':'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&moduleSettings?.enabled&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
-  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense>:!active?<>
+  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<OptionalModuleBoundary key={user.id} onClose={()=>setDesignerOpen(false)}><React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner features={moduleSettings} key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense></OptionalModuleBoundary>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>

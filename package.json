@@ -16,7 +16,9 @@
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict",
     "profile:models": "node scripts/profile-models.mjs",
     "audit:ship-bundles": "node scripts/audit-ship-bundles.mjs",
-    "verify:ship-activation": "node scripts/verify-ship-activation.mjs"
+    "verify:ship-activation": "node scripts/verify-ship-activation.mjs",
+    "test:designer": "node --test modules/starship-designer/tests/*.test.mjs",
+    "test:game": "node scripts/test-game.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

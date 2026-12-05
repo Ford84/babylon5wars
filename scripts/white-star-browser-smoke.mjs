@@ -20,7 +20,7 @@ async function fitSheet(label){
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.locator('#model-race-choice').selectOption('minbari');
- assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
+ assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-leshath','minbari-letann','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-nial','minbari-shantavi','minbari-sharlin','minbari-tigara','minbari-tinashi','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await page.locator('#vorchan-model-choice').inputValue(),'minbari-white-star-v3-2e-sf');
  await page.getByTestId('model-scs-preview').click();
@@ -73,7 +73,8 @@ try{
  await dialog.getByText('Advanced Defensive Systems',{exact:true}).waitFor();
  await dialog.getByRole('button',{name:'Close',exact:true}).click();
  await page.getByRole('checkbox',{name:/Double Arm Improved Neutron Laser/i}).waitFor();
- await page.getByRole('checkbox',{name:/jammer.*7 power/i}).check();
+ const jammer=page.getByRole('checkbox',{name:/jammer.*7 recoverable power/i});
+ await jammer.check();assert.equal(await jammer.isChecked(),true);
  await page.getByRole('button',{name:'Commit Power'}).click();
  await page.getByRole('button',{name:'Roll Initiative',exact:true}).waitFor();
  assert.deepEqual(errors,[],'Browser JavaScript errors');
