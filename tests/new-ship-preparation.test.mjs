@@ -15,7 +15,7 @@ test('race filtering groups every model explicitly and leaves existing fleet ent
  assert.deepEqual(SHIP_RACES.map(r=>r.label),['Centauri','Minbari','Civilian']);
  assert.ok(SHOWCASE_MODELS.every(m=>shipRaceId(m)), 'Every model needs a declared race');
  const minbari=shipsForRace(SHOWCASE_MODELS,'minbari');
- assert.deepEqual(minbari.map(m=>m.id).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
+ assert.deepEqual(minbari.map(m=>m.id).sort(),['minbari-flyer','minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf','nial']);
  assert.ok(shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id===id));
  const records=listBuiltinShips(),before=records.map(s=>s.id);
  assert.ok(shipsForRace(records,'centauri').every(s=>s.faction==='Centauri Republic'));

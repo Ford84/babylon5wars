@@ -17,7 +17,7 @@ import {CarrierEscape,FighterOrders,FighterDamage,FighterAttackResult,FighterShi
 import {CloseCombatEW} from './CloseCombatActions.jsx';
 export default function BattleActions(props){
  const {detail,userId,send,scsFocus}=props,[chosen,setChosen]=useState('');
- useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId,detail.needsAction,detail.unitPhaseLocks,detail.ships]);
+ useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId]);
  if(detail.diceRequest)return <DiceRequest key={detail.diceRequest.id} {...props}/>;
  if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose the eligible {p.choiceType==='system'?'system':'hull section'} for torpedo {p.hitIndex+1}.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{typeof value==='number'?'Fighter '+value:value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
