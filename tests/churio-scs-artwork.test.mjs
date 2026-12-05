@@ -19,9 +19,27 @@ for(const [slug,hull,original,title,added] of [
   assert.match(live,/viewBox="0 0 612 792"/);
   assert.ok(live.includes('>'+title+'</tspan>'));
   assert.match(base,/font-family="Badloc ICG"/);
-  assert.deepEqual(originalPaths(base),originalPaths(read(original+'-live')));
+  const sourcePaths=originalPaths(read(original+'-live'));
   const expected=hull.scs.systems.filter(s=>added.includes(s.id)).flatMap(s=>s.damageBoxes);
-  if(slug==='varla-prido')expected.push(...hull.scs.systems.find(s=>s.id==='hangar').damageBoxes.slice(-3));
+  if(slug==='varla-prido'){
+   // Only the superseded two-cell bottom row (fill and border for each cell)
+   // may be removed. Every other original path must remain in original order.
+   const superseded=p=>['M254.25 373.5001V380.2501H247.5V373.5001H254.25Z','M265.5 373.5001V380.2501H258.75V373.5001H265.5Z'].some(d=>p.includes('d="'+d+'"'));
+   assert.equal(sourcePaths.filter(superseded).length,4);
+   assert.deepEqual(originalPaths(base),sourcePaths.filter(p=>!superseded(p)));
+   const hangar=hull.scs.systems.find(s=>s.id==='hangar');
+   assert.equal(hangar.damageBoxes.length,15);
+   assert.deepEqual(hangar.damageBoxes.slice(0,12).map(b=>b.rect),PRIMUS.scs.systems.find(s=>s.id==='hangar').damageBoxes.filter(b=>b.rect[1]<412.75).map(b=>b.rect));
+   const newRow=hangar.damageBoxes.slice(-3);
+   assert.deepEqual(rects(base),newRow.map(b=>b.rect.join(',')).sort());
+   const firstBorder=base.indexOf('d="M249.75 380.2501V387.0001H243V380.2501H249.75Z"');
+   assert.ok(firstBorder>=0);
+   for(const b of newRow){
+    const cell='<rect x="'+b.rect[0]+'" y="'+b.rect[1]+'" width="6.75" height="6.75"';
+    assert.ok(base.indexOf(cell)>=0&&base.indexOf(cell)<firstBorder,'New row must paint behind original hangar');
+   }
+   assert.doesNotMatch(live,/<rect x="243" y="412\.25" width="27" height="8"/);
+  }else assert.deepEqual(originalPaths(base),sourcePaths);
   assert.deepEqual(rects(custom),expected.map(b=>b.rect.join(',')).sort());
   assert.match(custom,/font-family="Engravers Gothic BT"/);
   assert.match(custom,/font-family="Omni Black"/);

@@ -640,6 +640,103 @@
       "minItems": 0,
       "description": "Scenario metadata; no activation"
     },
+    "specialNotes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Source-only printed special rules and notes; not proof of implemented mechanics"
+    },
+    "historicalReliability": {
+      "type": "object",
+      "properties": {
+        "afterYear": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "afterYear",
+        "traits"
+      ],
+      "additionalProperties": false,
+      "description": "Source-backed date-dependent reliability profile; gameplay support requires separate review"
+    },
+    "yachtComplement": {
+      "type": "object",
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "thrust": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "armour": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "defence": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "damageBoxesEach": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offensiveBonus": {
+          "type": "integer"
+        },
+        "weapon": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "guns": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "id",
+            "guns"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "capacity",
+        "thrust",
+        "armour",
+        "defence",
+        "damageBoxesEach",
+        "offensiveBonus",
+        "weapon"
+      ],
+      "additionalProperties": false,
+      "description": "Source-backed armed yacht complement; gameplay support requires separate review"
+    },
+    "fleetInitiativeBonus": {
+      "type": "integer",
+      "description": "Printed fleet-wide initiative modifier; gameplay support requires separate review"
+    },
     "testingStatus": {
       "type": "string",
       "description": "Historical release/testing metadata, not evidence of approval"
