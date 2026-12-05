@@ -177,7 +177,7 @@ export function tractorCaptureOptions(s,carrier){
  return (s.tractorLinks??[]).filter(l=>l.kind==='capture'&&l.sourceId===carrier.id&&l.attachedTurn<s.turn).flatMap(l=>{
   const x=find(s,l.targetId);if(!x||x.status!=='deployed'||x.q!==carrier.q||x.r!==carrier.r)return [];
   // Armed resisting pilots require a dedicated boarding/fire decision.
-  if(['minbari-combat-flyer','centauri-larisi-assault-shuttle'].includes(x.craftType)&&!x.disabled&&!l.willing)return [];
+  if(['minbari-combat-flyer','centauri-larisi-assault-shuttle','centauri-armed-yacht'].includes(x.craftType)&&!x.disabled&&!l.willing)return [];
   return [{id:x.id,label:x.label,willing:l.willing}];
  });
 }
