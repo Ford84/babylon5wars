@@ -17,6 +17,7 @@ try{
  await page.goto(base);
  await page.waitForFunction(()=>Array.isArray(window.playableHullIds));
  const only=process.argv.find(a=>a.startsWith('--ship='))?.slice(7);
+ const sheetOnly=process.argv.includes('--sheet-only');
  const hulls=only?[only]:await page.evaluate(()=>window.playableHullIds);
  assert.ok(hulls.length>0);
  for(const id of hulls)await check('scs-'+id,async()=>{
@@ -100,8 +101,8 @@ try{
   }
   await writeFile(dir+'/white-star-textures.json',JSON.stringify(report,null,2));
  });
- if(only)await check('candidate-model-'+only,async()=>{
-  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption(only);
+ if(only&&!sheetOnly)await check('candidate-model-'+only,async()=>{
+  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption(only.startsWith('minbari-')?'minbari':'centauri');await page.locator('#vorchan-model-choice').selectOption(only);
   await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
