@@ -8,8 +8,8 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption('larisi');
- await page.getByRole('button',{name:/^Preview Larisi/}).click();await page.getByText(/Larisi.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
- await page.getByRole('button',{name:'Close 3D viewer'}).click();
+ await page.getByTestId('model-3d-preview').click();await page.getByText(/Larisi.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
+ await page.getByTestId('model-3d-preview').click();
  await page.getByLabel('Player Name').fill('SecundusSmoke'+Date.now());await page.getByLabel('Password').fill('Local-secundus-test-only-2026');
  await page.getByRole('button',{name:'Create Account'}).click();await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByRole('button',{name:'Create Solo Test'}).click();

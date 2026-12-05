@@ -15,7 +15,7 @@ try{
  await page.getByText(/Maximus.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});
  await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
  await page.screenshot({path:'browser-screens/maximus-model.png'});
- await page.getByRole('button',{name:'Close 3D viewer'}).click();
+ await page.getByTestId('model-3d-preview').click();
  await page.getByLabel('Player Name').fill('MaximusSmoke'+Date.now());
  await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();

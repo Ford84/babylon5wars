@@ -23,18 +23,18 @@ try{
  assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await page.locator('#vorchan-model-choice').inputValue(),'minbari-white-star-v3-2e-sf');
- await page.getByRole('button',{name:'Preview Original White Star SCS'}).click();
+ await page.getByTestId('model-scs-preview').click();
  await fitSheet('01-preview-mobile');
  await page.setViewportSize({width:852,height:393});await fitSheet('02-preview-landscape');
  await page.setViewportSize({width:1280,height:800});await fitSheet('03-preview-desktop');
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
- await page.getByRole('button',{name:/^Preview White Star/}).click();
+ await page.getByTestId('model-3d-preview').click();
  await page.getByText(/White Star.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});
  await visible(page.locator('.model-showcase-canvas canvas'));await save('04-textured-model');
- await page.getByRole('button',{name:'Close 3D viewer'}).click();
+ await page.getByTestId('model-3d-preview').click();
  for(const [id,label] of [['minbari-white-star-command-v2-2e-sf','Command White Star'],['minbari-white-star-scout-v15-r1','White Star (Scout Model)']]){
   await page.locator('#vorchan-model-choice').selectOption(id);
-  await page.getByRole('button',{name:'Preview Original '+label+' SCS',exact:true}).click();
+  await page.getByTestId('model-scs-preview').click();
   const variantSheet=page.getByRole('dialog').locator('svg.live-scs-page');await variantSheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
   assert.equal(await variantSheet.getAttribute('viewBox'),'0 0 612 792');
   await save('variant-'+(id.includes('command')?'command':'scout')+'-editable-scs');
