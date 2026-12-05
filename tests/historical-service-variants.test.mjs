@@ -22,7 +22,7 @@ for(const c of HISTORICAL_SOURCES)test(c.slug+' exact source derivation and sepa
   assert.deepEqual(actual,expected);assert.equal(validateShipSchema(actual).valid,true);
   assert.deepEqual(bundleDifferences(actual,h),[]);assert.equal(await verifySerializedRoundTrip(actual),true);
   assert.deepEqual(shipCapabilityReport(actual,{existing:HULL_PROFILES}).activation.blockers,[]);
-  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+  assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.activationEvidence.hullId,h.id);assert.equal(actual.selectable,false);assert.equal(actual.automaticCombatReady,false);
   for(const key of ['scs','damageDiagram','weaponMounts','hitCharts','hitLocationOverrides','smallCraftDamageTracks','source','modelConfig'])assert.deepEqual(actual[key],original[key],key);
   assert.equal(hullModel(h.id).url,original.modelUrl);
   assert.equal(showcaseSheet(SHOWCASE_MODELS.find(m=>m.id===h.id)).url,h.scsImage);
