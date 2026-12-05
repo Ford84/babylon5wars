@@ -157,11 +157,13 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <select id="vorchan-model-choice" value={model.id} onChange={(event) => setSelected(event.target.value)}>
           {raceModels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select></>}
-        <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-          {open ? 'Close 3D viewer' : `Preview ${model.label}`}
-        </button>
       </div>
-      {sheet&&<button className="secondary" data-testid="model-scs-preview" onClick={()=>setScsOpen(true)}>{sheet.button}</button>}
+      <div className="model-showcase-actions">
+        <button type="button" data-testid="model-3d-preview" aria-expanded={open} title={model.label} onClick={() => setOpen((value) => !value)}>
+          {open ? 'Close 3D Viewer' : 'Preview Model'}
+        </button>
+        <button type="button" className="secondary" data-testid="model-scs-preview" aria-expanded={scsOpen} disabled={!sheet} title={sheet?.button??'No control sheet available'} onClick={()=>setScsOpen(true)}>Preview SCS</button>
+      </div>
       {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
       {open && <ModelViewport key={model.id} model={model} />}

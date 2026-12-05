@@ -48,7 +48,7 @@ try{
   assert.equal(asset.mapSize,{amar:18,balvarin:24,balvarix:24,decurion:20}[slug]);assert.ok(Math.abs(Math.max(...asset.mapExtent)-asset.mapSize)<1e-5);assert.ok(Math.abs(asset.mapCentre[0])<1e-5&&Math.abs(asset.mapCentre[2])<1e-5&&Math.abs(asset.mapMin[1])<1e-5);
   if(slug!=='decurion'){assert.ok(Math.abs(asset.min[2]+.5)<1e-5&&Math.abs(asset.max[2]-.5)<1e-5);assert.ok(Math.abs(asset.min[1])<1e-5);}
   if(slug!=='decurion'){assert.equal(asset.triangles,slug==='amar'?40000:48000);assert.ok(asset.painted>0);}
-  await page.getByRole('button',{name:/^Preview /}).click();
+  await page.getByTestId('model-3d-preview').click();
   await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:30000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   await page.screenshot({path:'browser-screens/centauri/'+slug+'-model.png'});
