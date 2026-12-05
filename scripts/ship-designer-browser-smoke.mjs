@@ -25,13 +25,15 @@ try{
  await graph.getByLabel('Selected Track').selectOption('sensors');
  await graph.getByLabel('Track Damage Boxes').fill(String(count+2));
  await page.waitForFunction(n=>document.querySelectorAll('g[data-system-id="sensors"] rect[data-damage-box]').length===n,count+2);
- await graph.getByLabel('Track Columns').fill('4');
+ const columnsField=graph.getByLabel('Track Columns');const columns=Number(await columnsField.inputValue())===4?5:4;
+ await columnsField.fill(String(columns));
+ await page.waitForFunction(n=>{const boxes=[...document.querySelectorAll('g[data-system-id="sensors"] rect[data-damage-box]')];return boxes.filter(b=>b.getAttribute('y')===boxes[0]?.getAttribute('y')).length===n},columns);
  assert.match(await screen.locator('.sd-quote').innerText(),/Incomplete/i);
  await graph.getByRole('checkbox',{name:'Original Reference Overlay'}).check();await sheet.locator('image').waitFor({state:'attached'});
  await graph.getByRole('checkbox',{name:'Original Reference Overlay'}).uncheck();
  await screen.getByRole('button',{name:'Save Draft',exact:true}).click();
  const saved=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('b5w:ship-designer:v1:')).map(([k,v])=>JSON.parse(v)).at(-1));
- assert.ok(saved.layout.some(p=>p.id==='sensors'&&p.columns===4));assert.ok(saved.operations.some(p=>p.field==='boxes'&&p.value===count+2));
+ assert.ok(saved.layout.some(p=>p.id==='sensors'&&p.columns===columns),JSON.stringify(saved.layout));assert.ok(saved.operations.some(p=>p.field==='boxes'&&p.value===count+2));
  const download=page.waitForEvent('download');await graph.getByRole('button',{name:'Export Draft SVG'}).click();
  assert.match(await readFile(await (await download).path(),'utf8'),/UNAPPROVED DESIGN STUDY/);
  const json=page.waitForEvent('download');await graph.getByRole('button',{name:'Export Geometry JSON'}).click();
