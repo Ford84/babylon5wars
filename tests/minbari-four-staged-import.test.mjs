@@ -40,7 +40,10 @@ test('five official Minbari archives reproduce disabled imports and match activa
    assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);
    assert.deepEqual(await readFile(resolve(repositoryRoot,'ship-imports',id,'ship.json')),await readFile(new URL('ship-imports/'+id+'/ship.json',root)));
   }
-  assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),await readFile(new URL('shared/imported-ships.mjs',root),'utf8'));
+  // The importer appends to the surviving registry, which may include newer batches.
+  const reimportedPaths=[...paths,...ids.map(id=>'./ships/minbari/'+id+'.mjs')];
+  assert.deepEqual([...reimportedPaths].sort(),[...IMPORTED_SHIP_MODULE_PATHS].sort());
+  assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),serializeImportedShipIndex(reimportedPaths));
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
 test('Morshin alternate geometries share its source sheet; older model aliases no longer point to Tinashi',()=>{

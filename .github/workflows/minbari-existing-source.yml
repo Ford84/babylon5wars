@@ -37,6 +37,7 @@ jobs:
           cp /tmp/minbari-existing/audit.json docs/minbari-existing-batch-audit.json
       - run: npm ci --no-audit --no-fund
       - run: node --test tests/minbari-existing-batch.test.mjs
+      # Verify registry append order independently of the original batch position.
       - run: npm test
       - run: npm run audit:assets && npm run verify:ship-activation && npm run build
       - name: Commit generated disabled imports
