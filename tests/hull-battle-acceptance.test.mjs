@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BUILTIN_SHIP_CATALOG,getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {validateFleet} from '../shared/fleet-setup.mjs';
+import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
+import {runPassiveActions} from '../shared/battle-passive.mjs';
+import {activeShuttles,activeFighterFlights,shuttleCombatUnit} from '../shared/vorchan-operations.mjs';
+import {validateFireDeclaration} from '../shared/fire-orders.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {variableRate} from '../shared/weapon-rate-of-fire.mjs';
+import {ballisticProfile} from '../shared/ballistic-battle.mjs';
+import {defensiveOnly} from '../shared/interception-policy.mjs';
+
+const playable=BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady);
+const players=[{user_id:'p1'},{user_id:'p2'}];
+const units=s=>[...s.ships,...activeShuttles(s).map(shuttleCombatUnit),...activeFighterFlights(s)].map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]??{}}));
+const roundTrip=s=>JSON.parse(JSON.stringify(s));
+function legalDefault(s,actor,view){
+ let command;
+ runPassiveActions({...s,passivePlayerId:actor},undefined,{
+  requiredActors:x=>command?[]:requiredActors(x),attackShips:units,
+  ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),
+  executeCommand:(x,who,action)=>{command=action;return {...x,journal:[]};}
+ });
+ assert.ok(command,'No default action for '+s.phase);
+ return command;
+}
+function legalShot(s,ship,target,h){
+ for(const mount of h.weaponMounts){
+  const weapon=h.weapons.find(w=>w.id===mount.weaponId);
+  if(!weapon||ballisticProfile(weapon.id)||defensiveOnly(weapon))continue;
+  for(const mode of weapon.modes.filter(m=>!['Defensive','Sustained','Piercing'].includes(m))){
+   for(const rate of variableRate(weapon)?[...new Set(weapon.firingOptions.map(o=>o.turns))].sort((a,b)=>a-b):[null]){
+    const shot={shipId:ship.id,targetId:target.id,mountId:mount.id,gun:1,role:'offensive',mode,order:1,...(rate===null?{}:{rateOfFireTurns:rate})};
+    if(!weaponReadiness({mountId:mount.id,turn:s.turn,trial:ship.private_state.trial,gun:1,mode,rateOfFireTurns:rate}).ready)continue;
+    try{validateFireDeclaration({playerId:ship.owner_id,ships:units(s),fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});}
+    catch(error){if(error instanceof RangeError)continue;throw error;}
+    return shot;
+   }
+  }
+ }
+ return null;
+}
+test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.length>0));
+for(const h of playable)test('Complete guided battle acceptance: '+h.id,t=>{
+ // Single hull against a non-unique cruiser. The enemy withdraws by legal
+ // normal movement on turn three; no state, phase or winner is injected.
+ const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
+ assert.ok(opponent&&!opponent.uniqueVessel);
+ const entries=validateFleet([
+  {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{}},
+  {ownerId:'p2',catalogId:opponent.id,q:17,r:10,facing:0,speed:1,fighterFlights:{}}
+ ],players,'standard','free');
+ const rows=entries.map((e,i)=>{
+  const hull=getBuiltinShip(e.catalogId);
+  return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
+ });
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided'});
+ const phases=new Set(),events=new Set();let steps=0,shots=0;
+ const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
+ while(s.status==='active'&&steps++<1500){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No required actor');
+  const view=battleView(s,actor),other=actor==='p1'?'p2':'p1';
+  assert.ok(view.needsAction);
+  assert.ok(view.ships.filter(x=>x.owner_id===other).every(x=>x.private_state===undefined),'Opponent private state exposed');
+  if(s.phase==='fire_commit')assert.ok(view.declarations.every(d=>d.playerId===actor),'Opponent fire declaration exposed');
+  phases.add(s.phase);
+  const action=legalDefault(s,actor,view);
+  if(actor==='p1'&&action.type==='fire'&&s.turn===1){
+   const shot=legalShot(s,s.ships.find(x=>x.id==='subject'),s.ships.find(x=>x.id==='enemy'),getBuiltinShip(h.id));
+   if(shot){action.fire.shots=[shot];shots++;}
+  }
+  try{s=executeBattle(roundTrip(s),actor,action,die);}
+  catch(error){throw Error(h.id+' turn '+s.turn+' '+s.phase+' '+JSON.stringify(action),{cause:error});}
+  for(const e of s.journal)events.add(e.type);
+ }
+ assert.equal(s.status,'finished','Battle did not terminate within bound');
+ assert.equal(s.winner,'p1');assert.ok(events.has('battle_finished'),'Missing authoritative victory record');
+ for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
+ assert.ok(s.turn>=2,'No complete turn before victory');
+ if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
+ t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
+});
