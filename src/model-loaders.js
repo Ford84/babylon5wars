@@ -1,4 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {createAssetLeaseCache,disposeModelResources} from './model-lease-cache.mjs';
 // HTTP servers may serve .glb.gz as an opaque gzip file or as a GLB with
@@ -15,16 +16,17 @@ export async function decodeCompressedGlb(response){
  return bytes;
 }
 // The raw loader is for short-lived inspection tools. Scene consumers must acquire a lease.
-export async function loadModelAsset({url,format}){
+export async function loadModelAsset({url,format,ktx2Loader}){
+ const gltfLoader=()=>{const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);if(ktx2Loader)loader.setKTX2Loader(ktx2Loader);return loader;};
  if(!url)throw new Error('Missing model URL');
  if(format==='stl')return new STLLoader().loadAsync(url);
- if(format==='glb')return (await new GLTFLoader().loadAsync(url)).scene;
+ if(format==='glb')return (await gltfLoader().loadAsync(url)).scene;
  if(format==='glb-gzip'){
   const absolute=new URL(url,location.origin).href;
   let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}
   if(!response.ok)throw new Error('Model unavailable: '+absolute+' HTTP '+response.status);
   const bytes=await decodeCompressedGlb(response);
-  return (await new GLTFLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
+  return (await gltfLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
  }
  throw new Error('Unsupported model format: '+format);
 }

@@ -1,0 +1,60 @@
+name: Stage 3 GPU texture and mesh compression
+on:
+  pull_request:
+    paths:
+      - 'scripts/build-gpu-candidates.mjs'
+      - 'scripts/verify-gpu-candidates.mjs'
+      - 'src/ktx2-support.js'
+      - '.github/workflows/gpu-compression.yml'
+      - 'tests/fixtures/gpu-comparison.*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund @gltf-transform/cli@4.1.1 @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.1.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.22.0 playwright@1.51.1
+      - name: Install pinned KTX tools
+        run: |
+          curl --fail --location --retry 3 --output /tmp/ktx.tar.bz2 https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2
+          mkdir /tmp/ktx
+          tar -xjf /tmp/ktx.tar.bz2 -C /tmp/ktx
+          tool="$(find /tmp/ktx -type f -name toktx | head -1)"
+          test -n "$tool"
+          dirname "$tool" >> "$GITHUB_PATH"
+          "$tool" --version
+      - run: node scripts/build-gpu-candidates.mjs ${{ matrix.shard }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-candidates-${{ matrix.shard }}
+          path: gpu-candidates/
+          if-no-files-found: ignore
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/gpu-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/gpu-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/gpu-comparison.html && break; sleep 1; done
+          node scripts/verify-gpu-candidates.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-comparisons-${{ matrix.shard }}
+          path: |
+            gpu-candidates/report.json
+            gpu-candidates/comparisons/
+          if-no-files-found: ignore
