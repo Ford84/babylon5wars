@@ -91,6 +91,10 @@ try{
   await visible(page.locator('.map3d-viewport canvas'));
   await checkBackground('.map3d-viewport',environment);
   const map=page.locator('.map3d-viewport');
+  const originalCanvas=await map.locator('canvas').elementHandle();
+  const findButtons=page.getByRole('group',{name:'Find Ships'}).getByRole('button');
+  if(await findButtons.count()>1){await findButtons.last().click();assert.equal(await page.evaluate(el=>document.querySelector('.map3d-viewport canvas')===el,originalCanvas),true,'Selection retains WebGL canvas');}
+  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
   await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&Number(d.longAxisDx)>0&&Math.abs(Number(d.longAxisDy))<1e-6;});
   const defaultElevation=Number(await map.getAttribute('data-camera-elevation'));
   await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
@@ -117,6 +121,8 @@ try{
 
   await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
 
+  assert.equal(await page.evaluate(el=>document.querySelector('.map3d-viewport canvas')===el,originalCanvas),true,'Camera navigation and periodic refresh retain the WebGL canvas');
+  await originalCanvas.dispose();
   await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
   await page.locator('.battle .sectionhead select').selectOption('2d');
   await checkBackground('.mapviewport',environment);

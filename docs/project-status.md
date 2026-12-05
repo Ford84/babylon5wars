@@ -168,3 +168,6 @@ Split the 17 inline imported hull records into individual source-backed data and
 
 ## Efficiency programme: revision-aware polling candidate
 Active/finished authenticated battle polling sends a known revision; unchanged responses bypass membership listing, snapshot decoding and view computation after access checks. Changed revisions load the complete viewer-specific state and latest journal. Lobby/setup and explicit commands retain full refresh. Memoise map unit input between unchanged revisions; journal/image GETs no longer decode battle snapshots. No state schema or rule changes. Focused API/client tests added; request-count and browser benchmarks remain to be verified.
+
+## Efficiency programme: persistent tactical scene candidate
+Keep the renderer, board, camera and scene for an unchanged map/model/environment; reconcile units by stable ID and model/formation identity; update positions and selection rings in place. Normalise loaded Centauri hulls once per scene; retain shared cache ownership, dispose scene-owned procedural/STL geometry and materials. Load newly appearing craft as needed. Add deterministic reconciliation test and real browser canvas-identity checks. Full browser acceptance is required before merging; texture/mesh compression and bounded shared cache remain separate benchmark work.
