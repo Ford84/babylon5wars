@@ -97,7 +97,7 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });
 
-test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropout and two-shot sustained cycle',t=>{
+for(const directOEW of [false,true])test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropout and two-shot sustained cycle'+(directOEW?' (direct fighter OEW)':''),t=>{
  const sharlin=getBuiltinShip('minbari-sharlin-v3-2e-sf'),tinashi=getBuiltinShip('minbari-tinashi-v3-2e-sf');
  const rows=[sharlin,tinashi].map((h,i)=>({id:i?'tinashi':'sharlin',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:1,fighterFlights:i?{}:{[NIAL_FLIGHT_DATA.id]:1}}}}));
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
@@ -116,6 +116,12 @@ test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropo
    // Same-faction jammers are penetrable, while enemy-race jammers remain covered by the independent Nial acceptance.
    assert.equal(jammerBlocksLink(ship,enemy,s.turn),false);
    action={...action,offensive:{[enemy.id]:6},defensive:0,...(actor==='p2'&&s.turn===2?{closeCombatReserve:6}:{})};
+   if(directOEW&&actor==='p2'&&s.turn===2){
+    const f=activeFighterFlights(s).find(x=>x.owner_id==='p1');
+    assert.ok(f&&view.fighterFlights.some(x=>x.id===f.id&&x.status==='deployed'));
+    assert.throws(()=>executeBattle(roundTrip(s),actor,{...action,offensive:{'unknown-flight':1}},die),/Invalid EW allocation/);
+    action={...action,offensive:{[enemy.id]:6,[f.id]:6},closeCombatReserve:0};
+   }
   }
   if(s.phase==='hangar'&&s.turn===1){
    const o=view.hangars[ship.id];
@@ -177,6 +183,7 @@ test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropo
  const beams=attacks.filter(a=>a.mountId==='laser_1'&&a.shipId==='sharlin'&&a.mode==='Sustained');
  assert.equal(beams.length,2);assert.ok(beams.every(a=>a.hit));assert.equal(sustained.find(x=>x.turn===4).cooldownTurn,5);
  assert.equal(powerSnapshots.find(x=>x.turn===5).online,false);
- for(const phase of ['power','initiative','ew_commit','movement','close_combat_ew','fire_commit','fire_resolution','hangar','fighter_orders','critical_resolution'])assert.ok(phases.has(phase),phase);
+ for(const phase of ['power','initiative','ew_commit','movement','fire_commit','fire_resolution','hangar','fighter_orders','critical_resolution'])assert.ok(phases.has(phase),phase);
+ assert.equal(phases.has('close_combat_ew'),!directOEW,'Only the committed CCEW scenario requires post-movement assignment');
  t.diagnostic(JSON.stringify({turn:s.turn,steps,phases:[...phases],ordered:ordered.map(x=>[x.turn,x.mountId,x.mode]),dropout,beams:beams.length}));
 });
