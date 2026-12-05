@@ -1,0 +1,13 @@
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import Map3D from '../../src/Map3D.jsx';
+import '../../src/style.css';
+const units=[
+ {id:'a',label:'White Star A',owner_id:'p1',q:10,r:10,facing:0,speed:0,public_state:{libraryId:'minbari-white-star-v3-2e-sf'}},
+ {id:'b',label:'White Star B',owner_id:'p2',q:11,r:10,facing:3,speed:0,public_state:{libraryId:'minbari-white-star-v3-2e-sf'}},
+ {id:'amar',label:'Amar',owner_id:'p1',q:12,r:10,facing:2,speed:0,public_state:{libraryId:'centauri-amar-v2-2e-sf'}},
+ {id:'fighter',label:'Sentri',owner_id:'p1',kind:'fighter-flight',q:10,r:11,facing:0,flightType:'centauri-sentri-v3-2e-sf',fighters:Array.from({length:6},(_,i)=>({slot:i+1}))},
+ {id:'larisi',label:'Larisi',owner_id:'p1',kind:'shuttle',q:12,r:11,facing:0,craftType:'centauri-larisi-assault-shuttle'}
+];
+function Fixture(){const [selected,setSelected]=useState('a');return <Map3D ships={units} selected={selected} setSelected={setSelected} onRenderAudit={rows=>window.audit=rows} onPerformanceSample={sample=>window.sample=sample}/>;}
+createRoot(document.getElementById('root')).render(<Fixture/>);
