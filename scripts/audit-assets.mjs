@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {HULL_PROFILES} from '../shared/vorchar.mjs';
 import {hullAssets,hullModel,SHOWCASE_MODELS,FIGHTER_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
 import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
+import {SHOWCASE_SHEETS} from '../shared/showcase-sheets.mjs';
 import {GPU_VARIANTS} from '../shared/gpu-variant-manifest.mjs';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 export function assetManifest(){
@@ -23,6 +24,7 @@ export function assetManifest(){
  }
  for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);
  for(const m of PREPARED_SHIP_MODELS){add(m.scsImage,'svg');add(m.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}
+ for(const sheet of SHOWCASE_SHEETS){if(!sheet)throw Error('Missing model preview sheet mapping');if(sheet.url){add(sheet.url,'svg');add(sheet.url.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}}
  for(const variant of Object.values(TACTICAL_VARIANTS))add(variant.url,'glb-gzip');
  for(const entry of Object.values(GPU_VARIANTS))for(const variant of [entry.mesh,entry.gpu])if(variant)add(variant.url,'glb-gzip');
  return [...entries.values()];

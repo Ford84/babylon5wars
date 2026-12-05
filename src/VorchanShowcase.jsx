@@ -1,5 +1,5 @@
-import ShipSystems from './ShipSystems.jsx';
-import {WHITE_STAR_SCS} from '../shared/white-star-scs-view.mjs';
+import ShowcaseSheet from './ShowcaseSheet.jsx';
+import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection} from '../shared/ship-assets.mjs';
 import {acquireModelAsset} from './model-loaders.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -138,9 +138,9 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
   const raceModels=shipsForRace(SHOWCASE_MODELS,race);
   const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
   const previewHull=hullProfile(model.id);
-  const canPreviewSCS=[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)||previewHull?.source?.publicationStatus==='official-published';
+  const sheet=showcaseSheet(model);
   // Browsing presentation models must not change the battle's shared STL choice.
-  const setSelected = setLocalSelected;
+  const setSelected = id=>{setScsOpen(false);setLocalSelected(id);};
   const changeRace=id=>{setRace(id);setSelected(shipsForRace(SHOWCASE_MODELS,id)[0]?.id??'');};
 
   return (
@@ -161,8 +161,8 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
           {open ? 'Close 3D viewer' : `Preview ${model.label}`}
         </button>
       </div>
-      {canPreviewSCS&&<button className="secondary" onClick={()=>setScsOpen(true)}>{model.id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview Original '+model.label+' SCS'}</button>}
-      {scsOpen&&canPreviewSCS&&<ShipSystems ship={{label:model.id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.name:model.label,public_state:{libraryId:model.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
+      {sheet&&<button className="secondary" data-testid="model-scs-preview" onClick={()=>setScsOpen(true)}>{sheet.button}</button>}
+      {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
       {open && <ModelViewport key={model.id} model={model} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}

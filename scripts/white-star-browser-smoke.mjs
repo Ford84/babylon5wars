@@ -19,6 +19,20 @@ async function fitSheet(label){
 }
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ const all=[];
+ for(const race of await page.locator('#model-race-choice option').evaluateAll(os=>os.map(o=>o.value))){
+  await page.locator('#model-race-choice').selectOption(race);
+  for(const id of await page.locator('#vorchan-model-choice option').evaluateAll(os=>os.map(o=>o.value))){
+   await page.locator('#vorchan-model-choice').selectOption(id);
+   await page.getByTestId('model-scs-preview').click();
+   const dialog=page.getByRole('dialog');await dialog.locator('svg.live-scs-page').waitFor({state:'visible'});
+   const link=dialog.getByRole('link',{name:'Open SVG',exact:true});
+   if(await link.count()){const url=await link.getAttribute('href');assert.ok((await page.request.get(url)).ok(),id+' SVG unavailable');await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});all.push({id,url});}
+   else{await dialog.getByText('Read-only game catalogue reference. Original printed SVG has not yet been imported.').waitFor();all.push({id,reference:true});}
+   await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  }
+ }
+ console.log('PASS all model preview sheets: '+JSON.stringify(all));
  await page.locator('#model-race-choice').selectOption('minbari');
  assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
