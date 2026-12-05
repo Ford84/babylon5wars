@@ -39,7 +39,7 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
    const s=current.get(op.id)??oldSystems.get(op.id);
    if(!s||!(['armour','boxes'].includes(op.field)&&['weapon','structure','engine','sensor','reactor','command','thruster','hangar','jump-engine'].includes(s.kind)||op.field==='iconValue'&&['engine','sensor','thruster'].includes(s.kind)&&oldSystems.has(op.id)))fail('System edit not supported for experimental activation');
   }else if(op.type==='edit-hull'){
-   if(!['extraPower','initiativeBonus','enginePower','engineThrust','fighters','jumpDelay'].includes(op.field)&&!op.field.startsWith('defence:'))fail('Hull capability not supported for experimental activation');
+   if(!['extraPower','initiativeBonus','enginePower','engineThrust','fighters','shuttles','jumpDelay'].includes(op.field)&&!op.field.startsWith('defence:'))fail('Hull capability not supported for experimental activation');
   }else fail('New specialist or structural topology is not supported for experimental activation');
  }
  const allowedEnhancements=new Set(['elite_crew','ultra_elite_crew','expert_navigator','expert_security_officer','improved_reactor','advanced_defensive_targeting','advanced_engine_module']);

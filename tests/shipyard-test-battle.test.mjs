@@ -126,7 +126,7 @@ function specialistMograth(){
  const d=newDraft('centauri-mograth-v2-2e-sf');d.name='Confederation Mograth Specialist Study';
  const donor=weaponTemplates().find(t=>t.weaponId==='guardian-array'&&getBuiltinShip(t.hullId)?.automaticCombatReady);
  assert.ok(donor);
- d.operations=[{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-system',templateId:primusId+'|jump_aft_centre',section:'aft',jumpDelay:20},{type:'edit-system',id:'jump_aft_centre',field:'armour',value:4},{type:'edit-system',id:'jump_aft_centre',field:'boxes',value:10}];
+ d.operations=[{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-system',templateId:primusId+'|jump_aft_centre',section:'aft',jumpDelay:20},{type:'edit-system',id:'jump_aft_centre',field:'armour',value:4},{type:'edit-system',id:'jump_aft_centre',field:'boxes',value:10},{type:'edit-hull',field:'shuttles',value:1}];
  for(const id of ['draft_mount_0','draft_mount_1'])d.combat=setDraftArc(d.combat,id,0,360);
  d.combat=assignHit(d.combat,'primary',8,9,{ids:['guardian','draft_mount_0','draft_mount_1']});
  d.combat=assignHit(d.combat,'aft',9,10,{ids:['jump_aft_centre']});

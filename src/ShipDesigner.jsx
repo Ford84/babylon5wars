@@ -101,6 +101,7 @@ export default function ShipDesigner({userId,onClose,api,onLaunch}){
      <NumberField label="Engine Power Ratio" value={design.engineEfficiency?.power} min={1} max={20} onChange={v=>hull('enginePower',v)}/>
      <NumberField label="Engine Thrust Ratio" value={design.engineEfficiency?.thrust} min={1} max={20} onChange={v=>hull('engineThrust',v)}/>
      <NumberField label="Fighter Capacity" value={design.hangar.fighters??0} min={0} max={120} disabled={!!design.hangar.bays?.length} onChange={v=>hull('fighters',v)}/>
+     <NumberField label="Shuttle Capacity" value={design.hangar.shuttles??0} min={0} max={120} disabled={!!design.hangar.bays?.length} onChange={v=>hull('shuttles',v)}/>
      {design.jumpDelay!=null&&<NumberField label="Jump Delay" value={design.jumpDelay} min={1} max={100} onChange={v=>hull('jumpDelay',v)}/>}
      {['forward','aft','port','starboard'].map(s=><NumberField key={s} label={pretty(s)+' Defence'} value={design.defence[s]} min={1} max={30} onChange={v=>hull('defence:'+s,v)}/>)}
     </div><label className="sd-check"><input type="checkbox" checked={!!design.elint} onChange={e=>hull('elint',e.target.checked)}/> ELINT Capability</label><label className="sd-check"><input type="checkbox" checked={!!design.agile} onChange={e=>hull('agile',e.target.checked)}/> Agile Ship</label><p>Single-Bay Capacity Can Be Edited. Independent Bay Redesign, Physical Dimensions And Detailed Manoeuvring Tables Require A Future SCS Design Stage.</p></section>}

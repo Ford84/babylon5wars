@@ -103,6 +103,9 @@ function editHull(h,op){
  else if(k==='fighters'){
   if(h.hangar?.bays?.length)fail('Independent bay capacities require individual allocation; edit not supported');
   h.hangar.fighters=integer(v,'fighter capacity',0,120);
+ }else if(k==='shuttles'){
+  if(h.hangar?.bays?.length)fail('Independent bay capacities require individual allocation; edit not supported');
+  h.hangar.shuttles=integer(v,'shuttle capacity',0,120);h.shuttles=h.hangar.shuttles;
  }else if(k==='jumpDelay'){
   if(!h.scs.systems.some(s=>s.kind==='jump-engine'))fail('No jump engine');
   h.jumpDelay=integer(v,'jump delay',1,100);
