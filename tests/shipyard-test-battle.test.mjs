@@ -43,10 +43,10 @@ test('reviewed source-topology refit compiles, damage tracks and scopes are inde
 test('owner approval, pinned solo battle start and power command; later revisions cannot alter battle',async t=>{
  const {call,sqlite}=await fixture(t),{d}=candidate(),save=await call('/shipyard','POST',{draft:d});assert.equal(save.status,201,JSON.stringify(save.body));
  const p='/shipyard/'+save.body.record.id+'/revisions/1';
- assert.equal((await call(p+'/solo-test','POST',{confirmed:true})).status,409);
+ assert.equal((await call(p+'/solo-test','POST',{confirmed:true})).status,409);assert.equal((await call(p+'/balance-input')).status,409);
  assert.equal((await call(p+'/approval','POST',review,'other')).status,404);
  const a=await call(p+'/approval','POST',review);assert.equal(a.status,201,JSON.stringify(a.body));
- assert.equal((await call(p+'/approval','POST',review)).status,409);
+ assert.equal((await call(p+'/approval','POST',review)).status,409);const input=await call(p+'/balance-input');assert.equal(input.status,200);assert.equal(input.body.hull.combatPoints,900);assert.equal((await call(p+'/balance-input','GET',undefined,'other')).status,404);
  assert.equal((await call(p+'/solo-test','POST',{confirmed:true},'other')).status,404);
  const launched=await call(p+'/solo-test','POST',{confirmed:true});assert.equal(launched.status,201,JSON.stringify(launched.body));const g='/games/'+launched.body.gameId;
  let detail=(await call(g)).body;assert.equal(detail.game.shipyard_test,1);assert.equal(detail.ships.length,2);const h=detail.customHulls[0];assert.equal(h.combatPoints,900);assert.equal(h.dataRevision,1);

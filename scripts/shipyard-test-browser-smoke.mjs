@@ -26,6 +26,7 @@ try{
  await yard.getByRole('button',{name:'Inspect Revision 1',exact:true}).click();
  await yard.getByLabel('Experimental CP').fill('900');await yard.getByLabel('Review Rationale').fill(reviewNote);await yard.getByRole('checkbox',{name:/I Have Reviewed/}).check();
  await yard.getByRole('button',{name:'Approve Revision For Solo Test'}).click();await yard.getByText(/Approved For Private Solo Test/).waitFor();
+ const lab=yard.getByRole('region',{name:'Combat Balance Laboratory'});await lab.getByLabel('Mirrored Pairs').selectOption('1');await lab.getByLabel('Turn Limit').selectOption('1');await lab.getByRole('button',{name:'Run Balance Benchmark'}).click();await lab.getByText('2 / 2 Duels Completed · 0 Failed',{exact:true}).waitFor({timeout:90000});await page.screenshot({path:'browser-screens/experimental-balance.png',fullPage:true});
  page.once('dialog',d=>d.accept());await yard.getByRole('button',{name:'Create Experimental Solo Test'}).click();
  await page.getByRole('heading',{name:'Experimental Design Duel'}).waitFor();
  await page.getByRole('button',{name:'Start Experimental Battle'}).click();

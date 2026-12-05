@@ -1,6 +1,5 @@
 // Deterministic stationary ship-fire benchmark. No new combat rules.
 import {createBattle,requiredActors,executeResearchStep,RULES_REVISION} from './automated-battle.mjs';
-import {getBuiltinShip} from './ship-catalog.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {newVorchanTrialState} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -9,6 +8,7 @@ import {weaponReadiness} from './weapon-readiness.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {variableRate} from './weapon-rate-of-fire.mjs';
 import {hexDistance} from './phases.mjs';
+import {boardContains,MAP_PRESETS} from './battle-setup.mjs';
 export const BALANCE_VERSION='stationary-duel-1';
 export const BALANCE_LIMITS=Object.freeze({maxPairs:12,maxTurns:6,maxActions:2500,ranges:[3,6,12]});
 const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -81,8 +81,8 @@ export function simulateBalanceDuel(hull,reference,config,index){
  if(!int(index,0,c.pairs*2-1)||!hull.experimentalTest||hullProfile(hull.id)!==hull||reference.id!==hull.experimentalTest.referenceId||reference.dataRevision!==hull.experimentalTest.referenceRevision)throw new RangeError('Missing scoped approved hull or matching reference');
  // Same seed per mirrored pair; the side assignment reverses (not a claim of independent draws).
  const seed=(c.seed+Math.imul(Math.floor(index/2),2654435761))>>>0,die=seededDie(seed),flip=index%2===1;
- const left={q:8,r:15,facing:0},right={q:8+c.range,r:15-c.range,facing:3};
- if(hexDistance(left,right)!==c.range)throw Error('Invalid benchmark geometry');
+ const left={q:4,r:20,facing:0},right={q:4+c.range,r:20-c.range,facing:3};
+ if(!boardContains(MAP_PRESETS['standard-rect'],left)||!boardContains(MAP_PRESETS['standard-rect'],right)||hexDistance(left,right)!==c.range)throw Error('Invalid benchmark geometry');
  const sides=flip?[reference,hull]:[hull,reference],players=[{user_id:'p1'},{user_id:'p2'}],rows=sides.map((h,i)=>{
   const p=i?right:left,id=i?'b':'a',owner_id=players[i].user_id;
   return {id,owner_id,label:h.name,...p,speed:0,private_state:{trial:{...newVorchanTrialState(id,owner_id,p.q,p.r,p.facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},fighterComplement:[]}}};

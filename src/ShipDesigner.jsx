@@ -60,7 +60,7 @@ export default function ShipDesigner({userId,onClose,api,onLaunch}){
  const systemLabel=s=>s.displayName??pretty(s.id);
  const editing=!!(draft.operations.length||draft.layout?.length||draft.combat?.arcs?.length||Object.values(draft.combat?.charts??{}).some(rows=>rows.some(r=>r!==null))||draft.enhancements.length||draft.fighters.length);
  return <section className="ship-designer" aria-label="Starship Designer">
-  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.4</small><h2>Starship Design And Valuation</h2><p>Design Study · Approved Private Solo Tests Only · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
+  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.5</small><h2>Starship Design And Valuation</h2><p>Design Study · Approved Private Solo Tests Only · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
   <div className="panel sd-top">
    <label className="sd-field">Reference Hull<select value={draft.baseId} onChange={e=>{if(!editing||window.confirm('Discard current hardware edits and start a new design?'))choose(e.target.value)}}>{bases.map(b=><option key={b.id} value={b.id}>{b.name} · {b.cp} CP</option>)}</select></label>
    <label className="sd-field">Design Name<input maxLength={100} value={draft.name} onChange={e=>set('name',e.target.value)}/></label>
