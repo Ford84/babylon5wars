@@ -123,6 +123,9 @@ export default {async fetch(req,env){try{
  }
  if(!await member(db,gameId,user.id))return fail('Not a game member',403);
  const game=gameBoard(await db.prepare('SELECT * FROM games WHERE id=?').bind(gameId).first());if(!game)return fail('Not found',404);
+ // Membership and authentication are checked above; never cache a private view across users.
+ // Only active/finished battles have revision-locked command state; setup membership may change independently.
+ if(req.method==='GET'&&!route&&['active','finished'].includes(game.status)&&url.searchParams.get('knownRevision')===String(game.revision))return json({unchanged:true,revision:game.revision});
  const members=await memberships(db,gameId),phase=phaseById(game.phase_id);
  const automatic=await automatedGame({req,db,game,members,user,route});if(automatic)return automatic;
  if(route==='setup'&&req.method==='POST'){

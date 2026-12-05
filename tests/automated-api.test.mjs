@@ -422,3 +422,22 @@ test('additive map-shape migration preserves old games, related rows and size co
   assert.throws(()=>db.exec("UPDATE games SET map_shape='invalid' WHERE id='old'"),/CHECK/);
  }finally{db.close();}
 });
+
+test('revision-aware detail is membership protected, skips unchanged state and returns changed private views',async()=>{
+ const {get,call,send,gameId,sqlite}=await fixture(),path='/games/'+gameId;
+ try{
+  const d=await get(),revision=d.game.revision,query=path+'?knownRevision='+revision;
+  assert.deepEqual(await call(query),{status:200,body:{unchanged:true,revision}});
+  assert.equal((await call(query,'not-a-user')).status,401);
+  sqlite.prepare('DELETE FROM memberships WHERE game_id=? AND user_id=?').run(gameId,'p2');
+  assert.equal((await call(query,'p2')).status,403);
+  sqlite.prepare('INSERT INTO memberships(game_id,user_id) VALUES(?,?)').run(gameId,'p2');
+  assert.equal((await send('p1',{type:'power'},revision)).status,200);
+  const changed=await call(query,'p2');assert.equal(changed.status,200);assert.ok(changed.body.game.revision>revision);assert.equal(changed.body.unchanged,undefined);
+  assert.equal(changed.body.ships.find(s=>s.owner_id==='p1').private_state,undefined);
+ }finally{sqlite.close();}
+});
+test('setup detail is never revision-short-circuited',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false});
+ try{const d=await get(),result=await call('/games/'+gameId+'?knownRevision='+d.game.revision);assert.equal(result.status,200);assert.equal(result.body.game.status,'setup');assert.equal(result.body.unchanged,undefined);}finally{sqlite.close();}
+});

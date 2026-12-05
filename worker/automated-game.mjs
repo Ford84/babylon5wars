@@ -10,6 +10,8 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(['manual-combat-resolution','host-damage-override','initiative','combat-terrain'].includes(route))return error('Manual adjudication is retired. Use the available battle actions.',410);
  // Staging and account flows continue to use their existing routes.
  if(game.status==='setup'&&route!=='start')return null;
+ // Journal and image reads are handled by the outer router, not the battle snapshot.
+ if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
  let s=stored?JSON.parse(stored.state_json):null;if(s&&s.operations!==false)enableOperations(s);
  if(req.method==='GET'){
