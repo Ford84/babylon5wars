@@ -1,0 +1,39 @@
+/* Starship designer inherits the game fonts and palette. */
+main.designer-shell{max-width:1500px}
+.ship-designer{min-width:0}
+.ship-designer .sd-heading{margin:0 0 18px}
+.ship-designer .sd-heading h2{font-family:Babylon5,City,sans-serif;font-size:22px;margin:6px 0}
+.ship-designer .sd-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ship-designer .sd-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b9cce0;margin:5px 0;min-width:0}
+.ship-designer .sd-field input,.ship-designer .sd-field select{width:100%;min-width:0;margin:0}
+.ship-designer .sd-actions{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:4px}
+.ship-designer .sd-top>p{grid-column:1/-1;margin:0}
+.ship-designer .sd-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr);gap:16px;align-items:start}
+.ship-designer .sd-work{min-width:0}
+.ship-designer .sd-tabs{display:flex;flex-wrap:wrap;margin-bottom:10px}
+.ship-designer .sd-tabs button{flex:1;min-width:125px}
+.ship-designer .sd-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;color:#a7d5f2;font-size:12px}
+.ship-designer .sd-metrics span{border:1px solid #37516f;padding:7px 9px;border-radius:5px}
+.ship-designer .sd-section{border-top:1px solid #284260;padding-top:12px;margin:12px 0}
+.ship-designer .sd-system{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;text-align:left;margin:3px 0;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
+.ship-designer .sd-system span:last-child{color:#b9cce0;text-align:right;flex:0 0 45%}
+.ship-designer .sd-system.selected{outline:2px solid #91c8ec;outline-offset:-2px}
+.ship-designer .sd-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.ship-designer .sd-check{display:flex;align-items:center;gap:8px;margin:7px 0;color:#dbe7f6;font-size:13px}
+.ship-designer .sd-line,.ship-designer .sd-cost{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #284260;padding:8px 0;font-size:12px;overflow-wrap:anywhere}
+.ship-designer .sd-line .sd-field{max-width:180px}
+.ship-designer .sd-line p{margin:3px 0}
+.ship-designer .sd-quote{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.ship-designer .sd-quote h2{overflow-wrap:anywhere;margin-top:8px}
+.ship-designer .sd-price{background:#0b182c;border:1px solid #54759a;border-radius:7px;padding:14px;display:grid;gap:7px}
+.ship-designer .sd-price strong{font-size:30px;font-variant-numeric:tabular-nums;color:#e9f1ff}
+.ship-designer .sd-price span{font-size:12px;color:#abc8df}
+.ship-designer .sd-issues{border-left:3px solid #d4a56e;padding:5px 10px;margin:12px 0}
+.ship-designer .sd-issues p{color:#e2c9a8;margin:7px 0;font-size:12px}
+.ship-designer .sd-cost small{display:block;letter-spacing:0;font-size:10px;color:#a3bad0;margin-top:3px}
+.ship-designer .sd-cost strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ship-designer summary{cursor:pointer;padding:8px 0;font-size:13px}
+.ship-designer .sd-scs{display:block;width:100%;max-height:650px;object-fit:contain;background:#07101f;border:1px solid #37516f}
+.ship-designer button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:1000px){.ship-designer .sd-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.ship-designer .sd-layout{grid-template-columns:1fr}.ship-designer .sd-quote{position:static;max-height:none;grid-row:1}.ship-designer .sd-top{grid-template-columns:1fr}.ship-designer .sd-system span:last-child{flex:0 0 45%}.ship-designer .sd-tabs button{min-width:100px}}
