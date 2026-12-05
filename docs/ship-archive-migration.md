@@ -15,3 +15,6 @@ Each original ship.json is preserved byte-for-byte as ship.source.v1.json (same 
 | Secundus | assaultShip=true, marineComplement=4 (already present in the runtime record; not a new source interpretation) |
 
 Covran and civilian liner geometry retain their original hash-only scs.source record; full source identity is already present at hull level. Historical model labels and reused assets are retained exactly. Several historical models use implicit runtime scale/rotation; the coverage report flags missing explicit configuration for future imports rather than inventing values. No source or gameplay reapproval is implied by the migration. Remaining detailed source and browser verification is tracked separately.
+
+## Altaron staged acceptance
+Original Altaron archive retained byte-for-byte as `ship.source.v1.json`. The v2 record adds the format version only; `specialNotes` is an empty source-only list accepted by the schema. No changes to printed values or production activation. Four other recently imported specialist archives still require their real capability implementations before migration.

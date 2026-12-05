@@ -12,6 +12,7 @@ Use [ship.template.json](../ship-imports/ship.template.json) as a blank transcri
 | `class` | Yes | Source hull class used by rules |
 | `dataRevision` | Yes | Runtime ship data revision |
 | `source` | Yes | See source definition. |
+| `specialNotes` | Optional | Descriptive printed notes only; executable capabilities require explicit fields and review |
 | `serviceYear` | Yes | Printed year in service |
 | `combatPoints` | Yes | Printed combat points |
 | `rammingFactor` | Yes | Printed ramming factor |

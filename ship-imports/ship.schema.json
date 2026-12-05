@@ -43,6 +43,11 @@
     "source": {
       "$ref": "#/$defs/source"
     },
+    "specialNotes": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Source-only printed notes; mechanical effects require separate registered capability fields and review."
+    },
     "serviceYear": {
       "type": "integer",
       "minimum": 0,

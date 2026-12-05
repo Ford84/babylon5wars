@@ -1,0 +1,47 @@
+name: Altaron staged hull acceptance
+on:
+  pull_request:
+    paths:
+      - 'tests/altaron-acceptance.test.mjs'
+      - 'tests/centauri-hull-acceptance.test.mjs'
+      - 'tests/hull-battle-acceptance.test.mjs'
+      - 'ship-imports/altaron/**'
+      - '.github/workflows/altaron-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mechanics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/altaron-acceptance.test.mjs tests/ship-bundle-migration.test.mjs tests/ship-import-schema.test.mjs tests/centauri-five-staged-import.test.mjs tests/centauri-hull-acceptance.test.mjs tests/hull-battle-acceptance.test.mjs
+      - run: npm run audit:assets
+      - run: npm run build
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/altaron-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/altaron-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && break; sleep 1; done
+          node scripts/stage2-browser-acceptance.mjs --ship=centauri-altaron-v2-2e-v4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: altaron-acceptance
+          path: browser-screens/stage2/
+          if-no-files-found: ignore

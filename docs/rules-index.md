@@ -76,3 +76,6 @@ Kendari original/refit share the printed 33% Limited Deployment restriction; agg
 
 ## Ventrus ordinary shuttle defence
 Ventrus v1 2E/V6 p1 HANGAR: two shuttles, thrust 3, armour 0, defence 10/11. Preserve forward/aft vs side defence in ordinary shuttle stats and use those stats in ship targeting (legacy craft without defence retain default). Kendari v3 2E/WCR p1: thrust 4, defence 8/10. No rule alteration.
+
+### Altaron Destroyer acceptance
+Source: Variants 4, `centauri altaron destroyer.pdf`, Version 2: 2E/V4, page 1, SHA-256 `5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb`; reopened original archive and inspected the diagram and weapon card. Three Assault Laser mounts (two forward, one aft), five Twin Arrays, 6 medium fighters, one shuttle, 540 CP, Uncommon Altarian variant. Kitchen Sink §8.3.5.1 printed p.87 confirms Raking; Compendium Special Deployment (PDF p.114) confirms the one-in-three rounded-up family limit and Rare sharing the allowance. Tests exercise existing modules, including 3D10+4, two-turn firing interval, −1 per three hexes, 10-point raking, mount arcs, damage tracks, fighter capacity and battle progression. Staged acceptance is not live activation. Historical period variants will be separate records and sheets, not scenario-year logic.
