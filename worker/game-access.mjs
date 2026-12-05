@@ -1,0 +1,14 @@
+import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+export async function member(db,g,u){return db.prepare('SELECT role FROM memberships WHERE game_id=? AND user_id=?').bind(g,u).first();}
+export async function memberships(db,g){return (await db.prepare("SELECT m.user_id,m.role,m.faction,m.initiative_rank,CASE WHEN m.role='passive' THEN 'Passive Opponent' ELSE u.display_name END AS display_name FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.game_id=? ORDER BY CASE WHEN m.role='host' THEN 0 ELSE 1 END,m.initiative_rank,m.user_id").bind(g).all()).results;}
+export async function completedOrders(db,g){return (await db.prepare('SELECT player_id,payload_json,submitted_at FROM orders WHERE game_id=? AND turn=? AND phase_id=? ORDER BY submitted_at,player_id').bind(g.id,g.turn,g.phase_id).all()).results;}
+// The database retains the original size IDs. Expose the combined logical
+// preset to the API and simulator, preserving existing battle snapshots.
+export function storedBoard(preset){
+ const rectangular=MAP_PRESETS[preset].shape==='rectangular';
+ return {size:rectangular?preset.slice(0,-5):preset,shape:rectangular?'rectangular':'axial'};
+}
+export function gameBoard(row){
+ if(!row)return row;
+ return {...row,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+}
