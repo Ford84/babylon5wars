@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify the publicly archived source matches supplied original sheets
         run: |
-           # Public archive only; no credentials. Its TLS certificate is expired/untrusted.
+          # Public archive only; no credentials. Its TLS certificate is expired/untrusted.
           # Every member is verified against the supplied source SHA-256 below before use.
           curl --insecure --fail --location --proto '=https' --max-time 90 'https://www.tesarta.com/b5wars/minbari.zip' -o /tmp/minbari.zip
           python3 - <<'PY'
