@@ -1,0 +1,54 @@
+import importlib.util
+import pathlib
+import unittest
+import xml.etree.ElementTree as ET
+import fitz
+
+spec = importlib.util.spec_from_file_location("import_scs", pathlib.Path(__file__).with_name("import-scs.py"))
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+def sheet(width=612, height=792, text=True):
+    with fitz.open() as doc:
+        page = doc.new_page(width=width, height=height)
+        page.draw_rect(fitz.Rect(20, 20, 30, 30))
+        if text:
+            page.insert_text((40, 40), "SCS", fontname="helv")
+        return doc.tobytes()
+
+class ConversionTests(unittest.TestCase):
+    def test_reproducible_with_explicit_font_review(self):
+        pdf = sheet()
+        mapping = {"Helvetica": "Arial"}
+        first, report = module.convert_bytes(pdf, mapping)
+        second, other = module.convert_bytes(pdf, mapping)
+        self.assertEqual(first, second)
+        self.assertEqual(report, other)
+        self.assertEqual(report["svg_sha256"], module.sha256(first))
+        self.assertEqual(report["source_sha256"], module.sha256(pdf))
+        self.assertEqual(report["visual_acceptance"], "pending")
+        root = ET.fromstring(first)
+        self.assertEqual(root.get("viewBox"), "0 0 612 792")
+        self.assertEqual(root.find(".//{http://www.w3.org/2000/svg}text").get("font-family"), "Arial")
+        with fitz.open(stream=pdf, filetype="pdf") as doc:
+            original = ET.fromstring(doc[0].get_svg_image(text_as_path=False))
+        ns = "{http://www.w3.org/2000/svg}"
+        self.assertEqual([e.attrib for e in original.iter(ns+"path")],
+                         [e.attrib for e in root.iter(ns+"path")])
+        self.assertEqual([e.attrib for e in original.iter(ns+"tspan")],
+                         [e.attrib for e in root.iter(ns+"tspan")])
+
+    def test_unknown_font_is_not_silently_substituted(self):
+        with self.assertRaisesRegex(ValueError, "Unmapped fonts"):
+            module.convert_bytes(sheet())
+
+    def test_wrong_dimensions_rejected(self):
+        with self.assertRaisesRegex(ValueError, "coordinates"):
+            module.convert_bytes(sheet(600, 800), {"Helvetica": "Arial"})
+
+    def test_no_editable_text_rejected(self):
+        with self.assertRaisesRegex(ValueError, "No editable text"):
+            module.convert_bytes(sheet(text=False))
+
+if __name__ == "__main__":
+    unittest.main()
