@@ -15,7 +15,7 @@ const id='centauri-emperors-transport-v2-2e-sf',vor='centauri-vorchan-v3-2e-sf',
 const row=(id,owner,lib,q)=>({id,owner_id:owner,label:hullProfile(lib).name,q,r:10,facing:1,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:{}}}});
 const battle=()=>createBattle([row('carrier','p1',id,5),row('enemy','p2',vor,8)],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
 test('source yacht is a fixed additional individual shuttle, not purchased or a fighter',()=>{
- assert.equal(yachtCapacity(h),1);assert.equal(yachtCapacity(hullProfile(vor)),0);assert.equal(h.selectable,false);
+ assert.equal(yachtCapacity(h),1);assert.equal(yachtCapacity(hullProfile(vor)),0);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);
  const s=battle(),y=s.shuttles.find(isYacht);assert.ok(y);assert.equal(s.shuttles.filter(x=>x.carrierId==='carrier').length,2);
  assert.equal(y.id,'carrier-yacht-1');assert.equal(y.status,'aboard');assert.equal(y.kind,'shuttle');assert.equal(y.originalCarrierId,'carrier');
  assert.equal(armedShuttleProfile(y),YACHT);assert.equal(isCombatFlyer(y),true);assert.equal(armedShuttleName(y),'Armed Yacht');
