@@ -25,9 +25,9 @@ test('formation retains original slots at every surviving fighter count',()=>{
  assert.deepEqual(activeFighterSlots({fighters:[{slot:1,destroyed:true},{slot:2},{slot:4,droppedOut:true},{slot:6},{slot:7}]}),[2,6]);
 });
 
-test('all registered hulls and fighters have existing model assets, no token-only assignments',()=>{
- for(const h of HULL_PROFILES){const m=hullModel(h.id);assert.notEqual(m.format,'token',h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
- for(const f of FIGHTER_CATALOG){const m=fighterModel(f.id);assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);}
+test('all active hulls and fighters have existing models; disabled deferred records are explicit tokens',()=>{
+ for(const h of HULL_PROFILES){const m=hullModel(h.id);if(h.modelDeferred){assert.equal(h.selectable,false,h.id);assert.equal(h.automaticCombatReady,false,h.id);assert.equal(m.format,'token',h.id);assert.equal(m.url,undefined,h.id);continue;}assert.notEqual(m.format,'token',h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
+ for(const f of FIGHTER_CATALOG){const m=fighterModel(f.id);if(f.modelDeferred){assert.equal(f.selectable,false,f.id);assert.equal(m.format,'token',f.id);assert.ok(f.scsImage&&existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);}
  for(const [variant,parent] of [['centauri-darmoti-v2-2e-sf','centauri-demos-v3-2e-sf'],['centauri-altarian-magnus-v2-2e-sf','centauri-altarian-v2-2e-sf'],['centauri-elutarian-v2-2e-sf','centauri-altarian-v2-2e-sf']]){
   const v=hullModel(variant),p=hullModel(parent);assert.equal(v.url,p.url);assert.equal(v.mapSize,p.mapSize);assert.deepEqual(v.mapRotation,p.mapRotation);assert.equal(v.id,variant);
  }

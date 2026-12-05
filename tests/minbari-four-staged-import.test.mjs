@@ -29,7 +29,9 @@ test('five official Minbari archives reproduce disabled imports and match activa
    for(const url of [raw.scsImage,raw.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
    const model=resolve(repositoryRoot,'public'+raw.modelUrl);await mkdir(dirname(model),{recursive:true});await copyFile(new URL('public'+raw.modelUrl,root),model);
    const preview=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(preview.length,1);assert.equal(showcaseSheet(preview[0]).url,raw.scsImage);
-   assert.equal(SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl).length,1);
+   // A separately registered source-backed variant can intentionally share the parent's model.
+   const shared=SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl&&m.id!==id);
+   for(const m of shared){const variant=hullProfile(m.id);assert.equal(variant?.variantOf,id,'unexpected duplicate preview '+m.id);assert.equal(showcaseSheet(m).url,variant.scsImage);}
   }
   const report=await importShipBatch(batch,{apply:true,repositoryRoot,paths,existing});assert.equal(report.registered,5);assert.equal(report.enabled,0);
   for(const id of ids){

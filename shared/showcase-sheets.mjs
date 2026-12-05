@@ -37,7 +37,7 @@ export function showcaseSheet(model){
    button:familyReference?'View Tinashi Family Reference':'Preview '+model.label+' SCS',
    note:familyReference?'Tinashi War Frigate family reference. This sheet gives the base hull configuration.':'Original printed ship control sheet.'};
  }
- const fighter=FIGHTER_CATALOG.find(f=>f.id===fighterIds[model.id]);
+ const fighter=FIGHTER_CATALOG.find(f=>f.id===(fighterIds[model.id]??model.id));
  if(fighter){
   const shared={id:fighter.id,label:model.label,fighter};
   return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
