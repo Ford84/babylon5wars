@@ -1,11 +1,10 @@
 // B5W Second Edition Rules Compendium, printed p86: Electro-Pulse Gun.
-// This module is intentionally NOT registered for generic ship damage.
-// A separate deferred individual-craft resolution is required.
+// Reviewed special weapon: no conventional damage dice or hit locations.
 export const ELECTRO_PULSE_GUN=Object.freeze({
  id:'electro-pulse-gun',name:'Electro-Pulse Gun',class:'Electromagnetic',
- mode:'Special',powerRequired:3,rangePenaltyPerHex:-3,rangeHexesPerStep:1,
+ mode:'Special',modes:Object.freeze(['Special']),powerRequired:3,rangePenaltyPerHex:-3,rangeHexesPerStep:1,
  fireControl:Object.freeze([null,null,3]),intercept:null,armingTurns:2,
- effect:'forced-dropout',source:'Sharlin and Tinashi Version 3: 2E/SF Weapon Data'
+ effect:'forced-dropout',maximumRange:null,damage:'Forced Dropout',firingOptions:Object.freeze([Object.freeze({turns:2,shots:1})]),source:Object.freeze({publication:'Agents of Gaming Ships of the Fleet',revision:'Version 3: 2E/SF',reference:'Sharlin and Tinashi Weapon Data; Kitchen Sink §§8.6.1, 7.4.5'}),verification:Object.freeze({sourceReviewed:true,readyForCombat:false})
 });
 export function electroPulseTargetEligible({kind,superHeavy=false,status='active'}){
  return ['fighter','shuttle'].includes(kind)&&!superHeavy&&status==='active';
@@ -22,3 +21,8 @@ export function resolveElectroPulseEffect({target,hit,damageReducedCriticals=0,c
  }
  return {effect:true,damage:0,dropoutAtEndOfTurn:true};
 }
+
+export default ELECTRO_PULSE_GUN;
+export const behaviours=[];
+export const modeOverrides={};
+export const isElectroPulse=weapon=>weapon?.id==='electro-pulse-gun';

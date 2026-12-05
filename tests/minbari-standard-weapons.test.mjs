@@ -22,7 +22,7 @@ test('fusion cannon is a single-shot molecular weapon with normal armour and int
  assert.deepEqual(shipDamageDice(w,{mode:'Standard'},()=>7),{damageDice:[7]});
 });
 test('EP gun is held out of generic damage, and only eligible individual craft can be disabled',()=>{
- assert.throws(()=>weaponRecord(ELECTRO_PULSE_GUN.id),/Unknown weapon/);
+ const ep=weaponRecord(ELECTRO_PULSE_GUN.id);assert.deepEqual(ep.modes,['Special']);assert.equal(ep.firingOptions[0].damageDice,undefined);assert.throws(()=>shipDamageDice(ep,{mode:'Special'},()=>1),/Missing conventional damage/);
  for(const target of [{kind:'capital'},{kind:'fighter',superHeavy:true},{kind:'fighter',status:'destroyed'}]){
   assert.equal(electroPulseTargetEligible(target),false);
   assert.throws(()=>resolveElectroPulseEffect({target,hit:true}),/Ineligible/);

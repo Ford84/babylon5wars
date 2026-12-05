@@ -8,7 +8,7 @@ export const WEAPON_TYPES=Object.freeze({
  matter:type('matter','Matter','implemented',{armourMode:'ignore',overkill:'discard',interceptable:true}),
  ionic:type('ionic','Ionic','partial',{armourMode:'normal',overkill:'normal',interceptable:true}),
  molecular:type('molecular','Molecular','implemented',{armourMode:'normal',overkill:'normal',interceptable:true}),
- electromagnetic:type('electromagnetic','Electromagnetic','unsupported'),
+ electromagnetic:type('electromagnetic','Electromagnetic','partial',{armourMode:'normal',overkill:'normal',interceptable:true}),
  gravitic:type('gravitic','Gravitic','unsupported'),
  antimatter:type('antimatter','Antimatter','unsupported'),
  ballistic:type('ballistic','Ballistic','partial',{armourMode:'normal',overkill:'normal',interceptable:true,requiresSeparateLaunch:true})
