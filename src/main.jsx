@@ -1,3 +1,4 @@
+import {setClientBattleHulls} from '../shared/hull-registry.mjs';
 import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
 import PlayerAccess from './PlayerAccess.jsx';
@@ -18,6 +19,7 @@ import BattleActions from './BattleActions.jsx';
 import {useWeaponPlayback,ShotResults} from './WeaponEffects.jsx';
 import BattleJournal from './BattleJournal.jsx';
 import './style.css';
+const ShipDesigner=React.lazy(()=>import('./ShipDesigner.jsx'));
 
 
 function App(){
@@ -25,6 +27,7 @@ function App(){
  const [name,setName]=useState(''),[password,setPassword]=useState(''),[title,setTitle]=useState('New Battle'),[joinCode,setJoin]=useState(''),[invite,setInvite]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [mapPreset,setMap]=useState('standard'),[mapMode,setMode]=useState('3d'),[modelId,setModel]=useState('attack-cruiser-rc2'),[positions,setPositions]=useState([{q:3,r:10,facing:0},{q:15,r:10,facing:3}]);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
+ const [designerOpen,setDesignerOpen]=useState(false);
  const [repairState,setRepairState]=useState({scope:'',drafts:{}}),[scsFocus,setScsFocus]=useState(null);
  const repairScope=gameId+':'+detail?.game.turn+':'+detail?.game.phase_id;
  const repairDrafts=repairState.scope===repairScope?repairState.drafts:{};
@@ -50,7 +53,7 @@ function App(){
    if(result.unchanged){setLastBattleSync(Date.now());return;}
    if(Object.hasOwn(result,'user'))setUser(result.user);
    if(Object.hasOwn(result,'games'))setGames(result.games);
-   const d=result.detail;syncCache.current={scope,detail:d};setDetail(d);setEvents(result.events);
+   const d=result.detail;setClientBattleHulls(d?.customHulls??[]);syncCache.current={scope,detail:d};setDetail(d);setEvents(result.events);
    if(d){setLastBattleSync(Date.now());setMap(d.game.map_preset||'standard');setModel(d.game.model_id||'attack-cruiser-rc2');}
   }catch(e){if(requestScope.current!==scope||request!==loadNumber.current)return;if(e.status===401){setToken('');sessionStorage.removeItem('b5w_token');}setError(e.message);}
   finally{if(inFlight.current?.request===request)inFlight.current=null;}
@@ -70,10 +73,11 @@ function App(){
  const scsCanFocus=s=>!previewOnly&&detail?.automated&&detail.game.status==='active'&&detail.needsAction&&['power','fire_commit'].includes(detail.game.phase_id)&&s.owner_id===user?.id&&!!s.private_state?.trial&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed&&!detail.unitPhaseLocks?.[s.id];
  const scsProps=s=>({ship:s,controlPhase:detail.game.phase_id,onFocusSystem:scsCanFocus(s)?systemId=>{setScsFocus(old=>({scope:repairScope,shipId:s.id,systemId,sequence:(old?.sequence??0)+1}));setSelected(s.id);setSCS(false);window.focus();}:undefined,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});
  const closeScs=()=>{setSCS(false);scsWindow.clearError();};
- const openGame=(id,preview=false)=>{syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setScsFocus(null);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
- return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
+ const openGame=(id,preview=false)=>{setClientBattleHulls([]);setDesignerOpen(false);syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setScsFocus(null);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const designing=!!(token&&user&&designerOpen&&!active);
+ return <main className={designing?'designer-shell':active?'automated-game':'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
-  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>
+  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
   </>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>

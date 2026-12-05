@@ -1,6 +1,8 @@
 import {json,fail,originOk} from './http.mjs';
 import {currentUser} from './auth.mjs';
 import {publicAccountRoute,accountRoute} from './account-routes.mjs';
+import {shipyardTestRoute} from './shipyard-test-routes.mjs';
+import {shipyardRoute} from './shipyard-routes.mjs';
 import {lobbyRoute} from './lobby-routes.mjs';
 import {referenceRoute} from './reference-routes.mjs';
 import {gameRoute} from './game-routes.mjs';
@@ -19,6 +21,8 @@ export default {async fetch(req,env){try{
  const context={req,env,db,url,path,user};
  const reference=await referenceRoute(context);if(reference)return reference;
  const account=await accountRoute(context);if(account)return account;
+ const test=await shipyardTestRoute(context);if(test)return test;
+ const shipyard=await shipyardRoute(context);if(shipyard)return shipyard;
  const lobby=await lobbyRoute(context);if(lobby)return lobby;
  return await gameRoute(context);
  }catch(e){console.error('Worker request failed',e);return fail('Server error',500);}}};

@@ -1,3 +1,4 @@
+import {effectiveEngineHull} from './advanced-engine-module.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
@@ -17,6 +18,19 @@ export function fixedSystemPower(hull){
   const p=s.powerRequired??byId.get(mounts.get(s.id)??s.weaponCardId)?.powerRequired;
   return int(p)?[[s.id,p]]:[];
  }));
+}
+// Experimental house rule v1.8: installed per-mount dedicated NORMAL arming supply.
+// General surplus is reconciled against net normal load at construction.
+export function dedicatedWeaponSupply(hull){
+ const map=hull.dedicatedWeaponPowerByMount??{},fixed=fixedSystemPower(hull),mounts=new Set((hull.weaponMounts??[]).map(m=>m.id));
+ check(obj(map),'Invalid dedicated weapon supply');
+ for(const [id,n] of Object.entries(map))check(mounts.has(id)&&int(n)&&n>0&&int(fixed[id])&&n<=fixed[id],'Dedicated supply must be assigned to a weapon and cannot exceed its normal load');
+ const total=sum(Object.values(map));check((hull.dedicatedWeaponPower??0)===total,'Dedicated supply total must match mount assignments');
+ return {total,byMount:map};
+}
+export function generalSystemPower(hull){
+ const fixed=fixedSystemPower(hull),{byMount}=dedicatedWeaponSupply(hull);
+ return Object.fromEntries(Object.entries(fixed).map(([id,n])=>[id,n-(byMount[id]??0)]));
 }
 export function advancedSystemConfig(hull){
  const byId=cards(hull),systems=hull.scs.systems;
@@ -43,7 +57,7 @@ export function initialiseAdvancedState(hull){
 // All extra demands compete for the SAME surplus. Base weapon power is already
 // included in the printed SCS deficit. Zero-power diamonds release zero.
 export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shutdown=false,maintainingJump=false,allowShutdown=false}){
- const fixed=fixedSystemPower(hull);
+ const fixed=generalSystemPower(hull);
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length&&deactivated.every(id=>Object.hasOwn(fixed,id)),'Invalid power deactivation');
  check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
  check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower].every(int),'Invalid power demand');
@@ -81,7 +95,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  const doubleIds=baseBudget.reactorShutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
- const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
  const allocation={turn,purchasedThrust,extraEW,deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
  if(!state)return {allocation,advancedSystems:null,budget:b};
@@ -128,7 +142,7 @@ export function publicPowerJournal(allocation){
 // Passive player never fires weapons. Preserve a legal reactor budget,
 // rather than needlessly shutting down a deficit hull each turn.
 export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0){
- const dead=new Set(destroyedSystems),fixed=fixedSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
+ const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
  let remaining=hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
