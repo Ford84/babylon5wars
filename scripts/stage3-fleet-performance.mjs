@@ -40,8 +40,10 @@ try{
    assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));
    const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
    const report={...measured.config,readyMs,cpuRenderMs:summary(measured.samples.map(s=>s.cpuRenderMs)),twoAnimationFrameUpdateMs:summary(measured.intervals),renderer:measured.latest,jsHeapUsedBytes:metrics.JSHeapUsedSize,modelRequests:measured.models.length,modelTransferBytes:measured.models.reduce((n,x)=>n+x.transferBytes,0),modelResources:measured.models};
-   reports.push(report);console.log(JSON.stringify(report));await page.screenshot({path:dir+'/fleet-'+ships+'.png'});
+   reports.push(report);console.log(JSON.stringify(report));
    await writeFile(dir+'/fleet-baseline.json',JSON.stringify({commit:process.env.GITHUB_SHA??null,renderer:'Chromium SwiftShader (software)',browser:browser.version(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,totalSystemMemory:totalmem(),reports},null,2));
+   // Optional screenshot: preserve measured data even if software rendering is slow.
+   await page.screenshot({path:dir+'/fleet-'+ships+'.png',timeout:120000}).catch(e=>console.warn('Optional screenshot unavailable: '+e.message));
   }finally{await context.close();}
  }
 }finally{await browser.close();}
