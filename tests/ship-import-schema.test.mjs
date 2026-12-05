@@ -29,3 +29,9 @@ test('v2 general importer supports explicit reuse and deferred model without act
  assert.throws(()=>prepareShip({...h,modelDeferred:true},[]),/Deferred model/);
  assert.throws(()=>prepareShip({...h,schemaVersion:999},[]),/schema/);
 });
+
+test('crew quality vocabulary matches authoritative crew rules',async()=>{
+ const {CREW_QUALITIES}=await import('../shared/crew-rules.mjs');
+ for(const crewQuality of CREW_QUALITIES)assert.equal(validateShipSchema({...v2('centurion'),crewQuality}).valid,true);
+ assert.equal(validateShipSchema({...v2('centurion'),crewQuality:'legendary'}).valid,false);
+});

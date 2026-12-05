@@ -284,7 +284,7 @@
       "enum": [
         "standard",
         "elite",
-        "legendary"
+        "ultra-elite"
       ],
       "description": "Reviewed crew quality; use crew-rules module"
     },
