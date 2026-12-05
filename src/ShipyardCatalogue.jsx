@@ -8,7 +8,7 @@ export default function ShipyardCatalogue({api,draft,link,modelId,onModel,onOpen
  const [approval,setApproval]=useState(null),[approvedCP,setApprovedCP]=useState(''),[reviewNote,setReviewNote]=useState(''),[confirmed,setConfirmed]=useState(false);
  const alive=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
- useEffect(()=>{let active=true;setApproval(null);setConfirmed(false);setReviewNote('');setApprovedCP(snapshot?.snapshot?.draft?.fighters?.length?'':String(Math.round(snapshot?.snapshot?.valuation?.subtotalCP??0)||''));if(snapshot){api('/shipyard/'+snapshot.record.id+'/revisions/'+snapshot.record.revision+'/approval').then(v=>{if(active)setApproval(v)}).catch(e=>{if(active)setError(e.message)});}return()=>{active=false};},[api,snapshot]);
+ useEffect(()=>{let active=true;setApproval(null);setConfirmed(false);setReviewNote('');setApprovedCP(snapshot?.snapshot?.draft?.fighters?.length||snapshot?.snapshot?.engineering?.power?.dedicatedWeaponPower?'':String(Math.round(snapshot?.snapshot?.valuation?.subtotalCP??0)||''));if(snapshot){api('/shipyard/'+snapshot.record.id+'/revisions/'+snapshot.record.revision+'/approval').then(v=>{if(active)setApproval(v)}).catch(e=>{if(active)setError(e.message)});}return()=>{active=false};},[api,snapshot]);
  const testPath=snapshot?'/shipyard/'+snapshot.record.id+'/revisions/'+snapshot.record.revision:null;
  const refresh=async()=>{const [list,options]=await Promise.all([api('/shipyard'),api('/shipyard/models')]);if(alive.current){setEntries(list);setModels(options)}};
  useEffect(()=>{refresh().catch(e=>{if(alive.current)setError(e.message)});},[api]);

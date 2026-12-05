@@ -5,7 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 import {sha} from '../worker/auth.mjs';
 import {withBattleHulls} from '../worker/battle-hull-scope.mjs';
-import {designerBases,newDraft,materialiseDraft,weaponTemplates} from '../shared/ship-designer.mjs';
+import {designerBases,newDraft,materialiseDraft,weaponTemplates,quoteDraft} from '../shared/ship-designer.mjs';
 import {buildShipyardSnapshot} from '../shared/shipyard-snapshot.mjs';
 import {compileTestHull} from '../shared/shipyard-test-hull.mjs';
 import {hullProfile,hullSystems} from '../shared/hull-registry.mjs';
@@ -15,7 +15,7 @@ import {assignHit,setDraftArc,buildCombatDraft} from '../shared/scs-combat-draft
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
-import {fixedSystemPower,prepareShipPower} from '../shared/advanced-ship-state.mjs';
+import {fixedSystemPower,prepareShipPower,calculateReactorBudget,generalSystemPower,dedicatedWeaponSupply,passivePowerChoices} from '../shared/advanced-ship-state.mjs';
 import {advancedEngineRatio,effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
 import {defensiveInterceptRating} from '../shared/defensive-targeting-rules.mjs';
 import {jumpAvailability,openJumpPoint} from '../shared/jump-operations.mjs';
@@ -179,11 +179,63 @@ test('specialist upgrade guardrails reject duplicate ratio and unsupported jump 
  assert.throws(()=>compileTestHull(buildShipyardSnapshot(p),{...review,designId:'bad',revision:1}),/postdates|unavailable|blockers/);
 });
 
-test('both Churio hardware studies compile exact recorded weapon counts, proposed arcs and partial fighter complement without dedicated supply',()=>{
+
+test('both Churio refits compile recorded weapons, assigned supply, arcs and complement',()=>{
  for(const {id} of CHURIO_STUDIES){
-  const {draft,modelId,omittedDedicatedPower}=churioStudy(id),snapshot=buildShipyardSnapshot(draft,modelId),h=compileTestHull(snapshot,{...review,designId:id,revision:1});
-  assert.ok(h.name.includes('No Dedicated Supply'));assert.equal(h.customRefit,undefined);assert.equal(h.experimentalTest.power.explicitSurplus,null);
-  if(id.includes('primus')){assert.equal(omittedDedicatedPower,8);assert.equal(h.weaponMounts.length,15);assert.equal(h.fixedFighterComplement.count,13);assert.equal(h.initiativeBonus,2);assert.ok(h.weaponMounts.some(m=>m.arc.start===270&&m.arc.coverageDegrees===180));assert.ok(h.weaponMounts.some(m=>m.weaponId==='heavy-array'&&m.arc.start===90&&m.arc.coverageDegrees===180));}
-  else{assert.equal(omittedDedicatedPower,4);assert.equal(h.weaponMounts.length,8);assert.equal(h.jumpDelay,20);assert.equal(h.advancedDefensiveTargetingMounts.length,3);assert.deepEqual(h.engineEfficiency,{power:3,thrust:2});}
+  const {draft,modelId,dedicatedWeaponPower}=churioStudy(id),snapshot=buildShipyardSnapshot(draft,modelId),h=compileTestHull(snapshot,{...review,designId:id,revision:1}),p=h.experimentalTest.power;
+  assert.ok(h.name.includes('Experimental Refit'));assert.equal(h.customRefit,undefined);assert.equal(p.explicitSurplus,null);
+  assert.equal(p.dedicatedWeaponPower,dedicatedWeaponPower);assert.equal(dedicatedWeaponSupply(h).total,dedicatedWeaponPower);
+  assert.equal(p.generalLoadDelta,p.loadDelta-dedicatedWeaponPower);
+  assert.equal(h.extraPower,p.referenceSurplus-p.generalLoadDelta);
+  assert.equal(quoteDraft(draft).totalCP,null);
+  const ids=Object.keys(h.dedicatedWeaponPowerByMount),general=generalSystemPower(h);
+  assert.ok(ids.every(id=>general[id]===0&&fixedSystemPower(h)[id]===h.dedicatedWeaponPowerByMount[id]));
+  const normal=calculateReactorBudget({hull:h,allowShutdown:true}),off=calculateReactorBudget({hull:h,deactivated:ids,allowShutdown:true}),dead=calculateReactorBudget({hull:h,destroyedSystems:ids,allowShutdown:true});
+  assert.equal(off.freedPower,0);assert.deepEqual(off,normal);assert.deepEqual(dead,normal);
+  assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,purchasedThrust:100,allowShutdown:true}),/Insufficient reactor power/);
+  if(id.includes('primus')){
+   assert.equal(dedicatedWeaponPower,8);assert.deepEqual(Object.values(h.dedicatedWeaponPowerByMount).sort(),[2,2,4]);assert.equal(h.weaponMounts.length,15);assert.equal(h.fixedFighterComplement.count,13);assert.equal(h.initiativeBonus,2);assert.equal(h.extraPower,0);assert.equal(normal.availablePower,2);
+   assert.ok(h.weaponMounts.some(m=>m.arc.start===270&&m.arc.coverageDegrees===180));assert.ok(h.weaponMounts.some(m=>m.weaponId==='heavy-array'&&m.arc.start===90&&m.arc.coverageDegrees===180));
+   assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,ewPower:3}),/Insufficient reactor power/);
+   assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,sustainedPower:3}),/Insufficient reactor power/);
+  }else{
+   assert.equal(dedicatedWeaponPower,4);assert.equal(h.weaponMounts.length,8);assert.equal(h.jumpDelay,20);assert.equal(h.advancedDefensiveTargetingMounts.length,3);assert.deepEqual(h.engineEfficiency,{power:3,thrust:2});
+   assert.equal(h.turnDelayDivisor,3);assert.deepEqual(h.turnDelay,[1,1,1,2,2,2,3,3,3,4,4,4]);
+   assert.equal(h.extraPower,-3);assert.equal(normal.shortage,1);assert.equal(normal.reactorShutdown,true);
+   const choice=passivePowerChoices(h,{},1);assert.equal(choice.shutdown,false);assert.ok(choice.deactivated.every(id=>!ids.includes(id)));
+  }
+ }
+});
+test('partial dedicated load recovers only general portion; invalid and stale assignments rejected',()=>{
+ const d=newDraft(primusId),s=materialiseDraft(d).design.scs.systems.find(s=>s.kind==='weapon'&&fixedSystemPower(materialiseDraft(d).design)[s.id]>=2);
+ d.operations=[{type:'edit-system',id:s.id,field:'dedicatedPower',value:1}];const {design}=materialiseDraft(d),raw=fixedSystemPower(design)[s.id];
+ assert.equal(generalSystemPower(design)[s.id],raw-1);
+ const h={...design,extraPower:1},a=calculateReactorBudget({hull:h,deactivated:[s.id]});
+ assert.equal(a.freedPower,raw-1);assert.equal(a.availablePower,raw);
+ assert.equal(calculateReactorBudget({hull:h,destroyedSystems:[s.id]}).availablePower,1);
+ assert.throws(()=>dedicatedWeaponSupply({...h,dedicatedWeaponPower:2}),/total/);
+ assert.throws(()=>dedicatedWeaponSupply({...h,dedicatedWeaponPowerByMount:{sensors:1}}),/assigned to a weapon/);
+ assert.throws(()=>materialiseDraft({...d,operations:[{...d.operations[0],value:raw+1}]}),/exceed/);
+ assert.throws(()=>materialiseDraft({...d,operations:[{...d.operations[0],id:'sensors'}]}),/only to weapon/);
+ assert.equal(materialiseDraft({...d,operations:[...d.operations,{type:'remove-system',id:s.id}]}).design.dedicatedWeaponPower,0);
+});
+test('full Churio refits enter pinned private battle and use dedicated-power command accounting',async t=>{
+ const {call}=await fixture(t);
+ for(const {id} of CHURIO_STUDIES){
+  const {draft,modelId}=churioStudy(id),saved=await call('/shipyard','POST',{draft,modelId});assert.equal(saved.status,201,JSON.stringify(saved.body));
+  const p='/shipyard/'+saved.body.record.id+'/revisions/1',approval=await call(p+'/approval','POST',review);assert.equal(approval.status,201,JSON.stringify(approval.body));
+  const created=await call(p+'/solo-test','POST',{confirmed:true});assert.equal(created.status,201,JSON.stringify(created.body));
+  const g='/games/'+created.body.gameId,detail=(await call(g)).body,h=detail.customHulls[0];
+  assert.equal((await call(g+'/start','POST',{expectedRevision:detail.game.revision})).status,200);
+  const active=(await call(g)).body,player=active.ships.find(s=>s.owner_id==='owner'),ids=Object.keys(h.dedicatedWeaponPowerByMount);
+  const trial=player.private_state.trial;
+  const choice=passivePowerChoices(h,trial,1);
+  const deactivated=[...new Set([...choice.deactivated,...ids])];
+  const cmd=await call(g+'/battle-command','POST',{expectedRevision:active.game.revision,command:{type:'power',deactivated}});assert.equal(cmd.status,200,JSON.stringify(cmd.body));
+  const after=(await call(g)).body,own=after.ships.find(s=>s.owner_id==='owner').private_state.trial;
+  const b=calculateReactorBudget({hull:h,deactivated});
+  assert.equal(own.powerAllocation.availablePower,b.availablePower);
+  assert.equal(own.powerAllocation.reactorShutdown,false);assert.deepEqual(after.customHulls[0],h);
+  assert.equal(own.fighterComplement.reduce((n,f)=>n+f.fighters.length,0),id.includes('primus')?13:0);
  }
 });
