@@ -1,3 +1,6 @@
+import {resolveShipCritical,criticalChecksForShip} from '../shared/ship-condition.mjs';
+import {defenceRange} from '../shared/advanced-defences.mjs';
+import {interceptModifiers} from '../shared/weapon-interception.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SHIP_CATALOG,getBuiltinShip} from '../shared/ship-catalog.mjs';
@@ -243,4 +246,62 @@ for(const minbariId of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])t
  }
  for(const a of outgoing){assert.equal(a.mountId,fusion.id);assert.equal(a.breakdown.lockedOn,true);assert.equal(a.hit,true);}
  t.diagnostic(JSON.stringify({hull:minbariId,opponent:centauri.id,steps,phases:[...phaseLog],incoming:incoming.map(a=>({turn:a.turn,lock:a.breakdown.lockedOn,rangePenalty:a.breakdown.rangePenalty})),fusionHits:outgoing.length}));
+});
+
+
+// Use genuine registered hulls and the authoritative critical resolver. Damage
+// boxes are arranged as an isolated boundary fixture, not a simulated attack.
+for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Minbari final mechanics: registered jammer criticals and Fusion interception '+id,()=>{
+ const h=getBuiltinShip(id),c=getBuiltinShip('centauri-primus-v3-2e-sf');
+ const rows=[h,c].map((x,i)=>({id:i?'c':'m',owner_id:players[i].user_id,label:x.name,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:x.id,shipDataRevision:x.dataRevision,combatFlyers:0,fighterFlights:{}}}}));
+ const s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ const [m,enemy]=s.ships,trial=m.private_state.trial;
+ const preview=(t,offensiveEW=3,attacker=enemy)=>defenceRange({attacker,target:{...m,private_state:{trial:t}},turn:1,baseRangePenalty:-7,offensiveEW,ordinaryLockOn:offensiveEW>0});
+ assert.equal(preview(trial).rangePenalty,-14);
+ assert.equal(preview(trial,3,m).rangePenalty,-7,'Same-faction penetration');
+ const damaged=structuredClone(trial);damaged.condition.damage.tracks.jammer.marked=3;damaged.condition.damage.criticalCandidates=['jammer'];
+ const check=criticalChecksForShip(damaged,1).find(x=>x.systemId==='jammer');assert.ok(check);
+ const partial=resolveShipCritical(damaged,1,check,13);assert.equal(partial.result.total,16);assert.equal(partial.trial.advancedSystems.jammers.jammer.critical,'partial');
+ assert.equal(preview(partial.trial).rangePenalty,-11);assert.equal(preview(partial.trial,0).rangePenalty,-14);
+ const burnt=resolveShipCritical(partial.trial,1,check,20);assert.equal(burnt.result.total,23);assert.equal(burnt.trial.advancedSystems.jammers.jammer.critical,'burnout');
+ assert.equal(preview(burnt.trial).rangePenalty,-7);assert.equal(preview(burnt.trial).lockOn,true);
+ assert.equal(resolveShipCritical(burnt.trial,1,check,13).trial.advancedSystems.jammers.jammer.critical,'burnout');
+ const fusion=h.weaponMounts.find(x=>x.weaponId==='fusion-cannon'),laser=h.weaponMounts.find(x=>x.weaponId==='neutron-laser');
+ const attack=c.weaponMounts.find(x=>{const w=c.weapons.find(w=>w.id===x.weaponId);return w&&w.class!=='Laser'&&w.modes.includes('Standard')&&!ballisticProfile(w.id)&&!defensiveOnly(w);});
+ assert.ok(fusion&&laser&&attack);
+ const incoming={shipId:enemy.id,targetId:m.id,mountId:attack.id,gun:1,role:'offensive',mode:'Standard',order:1};
+ const reserve={shipId:m.id,mountId:fusion.id,gun:1,role:'defensive'};
+ const declarations=[{playerId:'p2',fire:{shots:[incoming]}},{playerId:'p1',fire:{shots:[reserve]}}];
+ const attackKey=[enemy.id,attack.id,1].join(':');
+ const assignment={shipId:m.id,mountId:fusion.id,gun:1,attackId:attackKey};
+ const intercept=interceptModifiers({ships:s.ships,declarations,defences:[{playerId:'p1',defence:{assignments:[assignment]}}]});
+ assert.equal(intercept[attackKey].total,-2);assert.equal(intercept[attackKey].contributions[0].printedBase,-2);
+ assert.throws(()=>interceptModifiers({ships:s.ships,declarations,defences:[{playerId:'p1',defence:{assignments:[assignment,assignment]}}]}),/duplicated/);
+
+});
+
+// A stationary carrier exercises actual launch/recover/relaunch commands
+// without setting craft status, position or phase by hand.
+for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Minbari Combat Flyer guided launch recovery and relaunch '+id,t=>{
+ const h=getBuiltinShip(id),c=getBuiltinShip('centauri-primus-v3-2e-sf');
+ const rows=[h,c].map((x,i)=>({id:i?'c':'m',owner_id:players[i].user_id,label:x.name,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:x.id,shipDataRevision:x.dataRevision,combatFlyers:i?0:1,fighterFlights:{}}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0,craftId=null;
+ const events=[],die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
+ while(s.turn<=3&&s.status==='active'&&steps++<700){
+  const actor=requiredActors(s)[0],view=battleView(s,actor);assert.ok(actor&&view.needsAction);
+  let action=legalDefault(s,actor,view);
+  if(s.phase==='hangar'&&actor==='p1'){
+   const o=view.hangars.m;assert.ok(o.available,o.reasons.join('; '));
+   if(s.turn===1){assert.equal(o.aboard.length,1);craftId=o.aboard[0];action={...action,launch:[craftId]};}
+   if(s.turn===2){assert.ok(o.recover.includes(craftId),'Launched Flyer eligible for recovery');action={...action,recover:[craftId]};}
+   if(s.turn===3){assert.ok(o.aboard.includes(craftId));action={...action,launch:[craftId]};}
+  }
+  const turn=s.turn;
+  try{s=executeBattle(roundTrip(s),actor,action,die);}catch(error){throw Error(id+' Flyer turn '+turn+' '+JSON.stringify(action)+': '+error.message,{cause:error});}
+  events.push(...s.journal.filter(e=>e.shuttleId===craftId&&['shuttle_launched','shuttle_recovered'].includes(e.type)));
+ }
+ assert.equal(s.turn,4);assert.ok(steps<700);assert.ok(craftId);
+ assert.deepEqual(events.map(e=>[e.turn,e.type]),[[1,'shuttle_launched'],[2,'shuttle_recovered'],[3,'shuttle_launched']]);
+ assert.equal(s.shuttles.find(x=>x.id===craftId).status,'deployed');
+ t.diagnostic(JSON.stringify({hull:id,steps,events:events.map(e=>[e.turn,e.type])}));
 });
