@@ -5,8 +5,8 @@ import {auditVorchanIdentification} from '../shared/vorchan-scs-identification.m
 
 test('built-in catalogue contains selectable, versioned Centauri and Minbari ships',()=>{
  assert.equal(BUILTIN_SHIP_CATALOG.length,19+Number(!!getBuiltinShip('centauri-maximus-v2-2e-sf'))+10*Number(!!getBuiltinShip('centauri-altarian-v2-2e-sf'))+4);
- for(const id of ["centauri-amar-v2-2e-sf","centauri-balvarin-v2-2e-sf","centauri-balvarix-v2-2e-sf","centauri-decurion-v2-2e-sf"]){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,false,id);assert.equal(h.automaticCombatReady,false,id);}
- assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,26);
+ for(const id of ["centauri-amar-v2-2e-sf","centauri-balvarin-v2-2e-sf","centauri-balvarix-v2-2e-sf","centauri-decurion-v2-2e-sf"]){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}
+ assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,30);
  const ship=getBuiltinShip('centauri-vorchan-v3-2e-sf');
  assert.ok(ship);assert.equal(ship.faction,'Centauri Republic');
  assert.equal(ship.source.revision,'Version 3: 2E/SF');

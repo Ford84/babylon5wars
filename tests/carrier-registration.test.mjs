@@ -9,17 +9,17 @@ import {fighterPurchase,validateFleetHangarAllocation} from '../shared/fleet-set
 import {combatFlyerPurchase} from '../shared/flyer-shuttle.mjs';
 const expected=[["amar",450,4,13],["balvarin",560,7,18],["balvarix",650,7,18],["decurion",700,7,13]];
 const id=s=>'centauri-'+s+'-v2-2e-sf';
-test('actual four registered carriers remain valid and disabled, with no substituted model',()=>{
+test('actual four registered carriers are selectable for manual combat acceptance, with correct models',()=>{
  for(const [slug,points,mounts,rate] of expected){
   const h=getBuiltinShip(id(slug));assert.ok(h,slug);
   assert.equal(h.combatPoints,points);assert.equal(h.weaponMounts.length,mounts);
   assert.equal(h.hangarRate,rate);assert.equal(h.hangar.bays.length,3);
-  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+  assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.verification.manualAcceptancePending,true);
   assert.equal(h.verification.importerExecuted,true);assert.equal(h.verification.sourceReviewed,true);assert.match(h.verification.sourceReviewScope,/Original Ships of the Fleet/);
   assert.equal(validateShipRecord(h).valid,true);
   const asset={amar:'centauri-amar-painted',balvarin:'centauri-balvarin-painted',balvarix:'centauri-balvarin-painted',decurion:'centauri-centurion-painted'}[slug];assert.equal(hullModel(h.id).format,'glb-gzip');assert.equal(hullModel(h.id).url,'/models/ships/'+asset+'.glb.gz');assert.equal(h.modelDeferred,false);
   const publicHull=listBuiltinShips().find(x=>x.id===h.id);
-  assert.deepEqual(publicHull.hangar,h.hangar);assert.equal(publicHull.selectable,false);
+  assert.deepEqual(publicHull.hangar,h.hangar);assert.equal(publicHull.selectable,true);assert.equal(publicHull.automaticCombatReady,true);
  }
 });
 test('Balvarin and Balvarix side retros decelerate but cannot supply lateral slide thrust',()=>{
@@ -322,7 +322,7 @@ import {readFileSync} from 'node:fs';
 test('source-reviewed carriers preserve every original ship transcription field, excluding release metadata',()=>{
  for(const [slug] of expected){
   const h=getBuiltinShip(id(slug)),source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.json',import.meta.url),'utf8'));
-  for(const [key,value] of Object.entries(source))if(!['verification','weapons'].includes(key))assert.deepEqual(h[key],value,slug+' '+key);
+  for(const [key,value] of Object.entries(source))if(!['verification','weapons','selectable','automaticCombatReady'].includes(key))assert.deepEqual(h[key],value,slug+' '+key);
   assert.deepEqual(h.weapons.map(w=>({id:w.id,mounts:w.mounts})),source.weapons);
  }
 });
@@ -341,6 +341,16 @@ test('source SCS values and typed hangar complements match the independently rea
   assert.equal(h.scs.systems.reduce((n,s)=>n+s.damageBoxes.length,0),boxes);
   // Amar prints two ten-box shuttle tracks but has capacity for only one shuttle.
   const printed=Object.values(h.smallCraftDamageTracks).flat().reduce((n,t)=>n+t.length,0);assert.equal(printed,craft);
-  assert.equal(h.verification.sourceReviewed,true);assert.equal(h.verification.readyForCombat,false);
+  assert.equal(h.verification.sourceReviewed,true);assert.equal(h.verification.readyForCombat,true);assert.equal(h.verification.manualAcceptancePending,true);
+ }
+});
+
+import {validateFleet,fleetTotals} from '../shared/fleet-setup.mjs';
+test('every enabled carrier passes public fleet validation with its full purchased complement',()=>{
+ for(const [slug] of expected){
+  const h=getBuiltinShip(id(slug)),fleet=[{catalogId:h.id,ownerId:'p1',q:3,r:10,facing:0,speed:0,...(h.hangar.fighters?{fighterFlights:{[SENTRI]:h.hangar.fighters/6}}:{}),...(slug==='decurion'?{combatFlyers:24,boarding:{dedicated:2}}:{})},{catalogId:'centauri-vorchan-v3-2e-sf',ownerId:'p2',q:8,r:10,facing:3,speed:0}];
+  const validated=validateFleet(fleet,players,'standard','free');
+  assert.equal(validated[0].catalogId,h.id);assert.equal(validated.length,2);
+  assert.ok(fleetTotals(validated,players)[0].ships[0].points>=h.combatPoints);
  }
 });

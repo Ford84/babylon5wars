@@ -85604,8 +85604,8 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "sourceSha256": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
       "smallCraftBoxes": 10
     },
-    "selectable": false,
-    "automaticCombatReady": false,
+    "selectable": true,
+    "automaticCombatReady": true,
     "agile": false,
     "graviticDrive": false,
     "smallCraftDamageTracks": {
@@ -85800,7 +85800,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "readyForCombat": false,
+      "readyForCombat": true,
       "numericArcsVerified": true,
       "importerExecuted": true,
       "modelDeferred": false,
@@ -85819,7 +85819,13 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelVisualReviewPending": true,
       "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
       "sourceDescriptionPending": false,
-      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending",
+      "manualAcceptancePending": true,
+      "manualTestingPending": true,
+      "automatedAcceptanceCommit": "2005beba5dade2d7ab899a589debed906806f705",
+      "browserVerified": true,
+      "browserAcceptanceRun": 47453022405,
+      "releaseScope": "Manual combat acceptance on development branch; public deployment pending model permissions and manual approval."
     },
     "variantOf": "centauri-darkner-v2-2e-sf",
     "deployment": "Uncommon",
@@ -91797,8 +91803,8 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "sourceSha256": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
       "smallCraftBoxes": 20
     },
-    "selectable": false,
-    "automaticCombatReady": false,
+    "selectable": true,
+    "automaticCombatReady": true,
     "agile": false,
     "graviticDrive": false,
     "smallCraftDamageTracks": {
@@ -91991,7 +91997,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "readyForCombat": false,
+      "readyForCombat": true,
       "numericArcsVerified": true,
       "importerExecuted": true,
       "modelDeferred": false,
@@ -92010,7 +92016,13 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelVisualReviewPending": true,
       "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
       "sourceDescriptionPending": false,
-      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending",
+      "manualAcceptancePending": true,
+      "manualTestingPending": true,
+      "automatedAcceptanceCommit": "2005beba5dade2d7ab899a589debed906806f705",
+      "browserVerified": true,
+      "browserAcceptanceRun": 47453022405,
+      "releaseScope": "Manual combat acceptance on development branch; public deployment pending model permissions and manual approval."
     },
     "modelDeferred": false,
     "modelUrl": "/models/ships/centauri-balvarin-painted.glb.gz",
@@ -98088,8 +98100,8 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "sourceSha256": "913cc522068749d3de103bb3407baa40b2a952d3d6b58eb8e1b81443dc50625d",
       "smallCraftBoxes": 20
     },
-    "selectable": false,
-    "automaticCombatReady": false,
+    "selectable": true,
+    "automaticCombatReady": true,
     "agile": false,
     "graviticDrive": false,
     "smallCraftDamageTracks": {
@@ -98282,7 +98294,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "readyForCombat": false,
+      "readyForCombat": true,
       "numericArcsVerified": true,
       "importerExecuted": true,
       "modelDeferred": false,
@@ -98302,7 +98314,13 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelSharedWith": "centauri-balvarin-v2-2e-sf",
       "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
       "sourceDescriptionPending": true,
-      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending",
+      "manualAcceptancePending": true,
+      "manualTestingPending": true,
+      "automatedAcceptanceCommit": "2005beba5dade2d7ab899a589debed906806f705",
+      "browserVerified": true,
+      "browserAcceptanceRun": 47453022405,
+      "releaseScope": "Manual combat acceptance on development branch; public deployment pending model permissions and manual approval."
     },
     "variantOf": "centauri-balvarin-v2-2e-sf",
     "deployment": "Rare",
@@ -104296,8 +104314,8 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "breachingPodBoxes": 32,
       "totalSmallCraftBoxes": 268
     },
-    "selectable": false,
-    "automaticCombatReady": false,
+    "selectable": true,
+    "automaticCombatReady": true,
     "agile": false,
     "graviticDrive": false,
     "smallCraftDamageTracks": {
@@ -106778,7 +106796,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "readyForCombat": false,
+      "readyForCombat": true,
       "numericArcsVerified": true,
       "importerExecuted": true,
       "modelDeferred": false,
@@ -106793,7 +106811,13 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelSharedWith": "centauri-centurion-v2-2e-sf",
       "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
       "sourceDescriptionPending": false,
-      "modelOrientationReviewed": "Existing Centurion model reused; in-game check pending"
+      "modelOrientationReviewed": "Existing Centurion model reused; in-game check pending",
+      "manualAcceptancePending": true,
+      "manualTestingPending": true,
+      "automatedAcceptanceCommit": "2005beba5dade2d7ab899a589debed906806f705",
+      "browserVerified": true,
+      "browserAcceptanceRun": 47453022405,
+      "releaseScope": "Manual combat acceptance on development branch; public deployment pending model permissions and manual approval."
     },
     "variantOf": "centauri-centurion-v2-2e-sf",
     "deployment": "Common",
