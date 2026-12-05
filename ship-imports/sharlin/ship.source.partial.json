@@ -21,8 +21,8 @@
   "scs": null,
   "modelUrl": null,
   "blockedBy": [
-    "Complete system geometry and live SCS asset",
-    "Exact numbered firing arc mapping",
+    "Convert source tracks into verified runtime system records and live schematic",
+    "Map numbered arc diagrams to reviewed hex-sector boundaries",
     "Model integration from main branch",
     "Battle and browser acceptance"
   ],
@@ -278,5 +278,6 @@
     "fusion-cannon": 18,
     "electro-pulse-gun": 1
   },
-  "reviewedModelCandidate": "/models/ships/minbari-sharlin-textured.glb.gz"
+  "reviewedModelCandidate": "/models/ships/minbari-sharlin-textured.glb.gz",
+  "sourceTrackFile": "source-tracks.json"
 }

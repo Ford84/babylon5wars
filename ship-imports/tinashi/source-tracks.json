@@ -1,0 +1,827 @@
+{
+  "sourceSha256": "072900b062d93662d9f08e6dc9a4200f55dc664907160333c3c6d10c0f756d2b",
+  "coordinates": "PDF top-left points, 612 × 792",
+  "cellSize": 6.75,
+  "totalShipBoxes": 464,
+  "flyerBoxesSeparate": 32,
+  "review": "Source-vector cell counts and grouped overlay checked; runtime arc boundaries and system fields still require acceptance",
+  "systems": [
+    {
+      "id": "laser_1",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 4,
+      "mountNumber": 1,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "forward",
+      "rowCoordinates": [
+        [
+          303.75,
+          199,
+          2
+        ],
+        [
+          303.75,
+          205.75,
+          2
+        ],
+        [
+          303.75,
+          212.5,
+          2
+        ],
+        [
+          303.75,
+          219.25,
+          2
+        ],
+        [
+          303.75,
+          226,
+          2
+        ]
+      ],
+      "boxes": 10
+    },
+    {
+      "id": "fusion_4",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 4,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          274.5,
+          226,
+          1
+        ],
+        [
+          274.5,
+          232.75,
+          1
+        ],
+        [
+          267.75,
+          239.5,
+          3
+        ],
+        [
+          267.75,
+          246.25,
+          3
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "fusion_5",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 3,
+      "mountNumber": 5,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          343.75,
+          226,
+          1
+        ],
+        [
+          343.75,
+          232.75,
+          1
+        ],
+        [
+          337,
+          239.5,
+          3
+        ],
+        [
+          337,
+          246.25,
+          3
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "ep_10",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 2,
+      "mountNumber": 10,
+      "weaponCardId": "electro-pulse-gun",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          270,
+          289,
+          3
+        ],
+        [
+          270,
+          295.75,
+          3
+        ]
+      ],
+      "boxes": 6
+    },
+    {
+      "id": "ep_11",
+      "kind": "weapon",
+      "section": "forward",
+      "armour": 2,
+      "mountNumber": 11,
+      "weaponCardId": "electro-pulse-gun",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          330.75,
+          289,
+          3
+        ],
+        [
+          330.75,
+          295.75,
+          3
+        ]
+      ],
+      "boxes": 6
+    },
+    {
+      "id": "retro_port_thrust",
+      "kind": "thruster",
+      "section": "forward",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          213.75,
+          322.75,
+          4
+        ],
+        [
+          213.75,
+          329.5,
+          4
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "retro_starboard_thrust",
+      "kind": "thruster",
+      "section": "forward",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          378,
+          323.25,
+          4
+        ],
+        [
+          378,
+          330,
+          4
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "forward_structure",
+      "kind": "structure",
+      "section": "forward",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          263.25,
+          327.25,
+          14
+        ],
+        [
+          263.25,
+          334,
+          14
+        ],
+        [
+          256.5,
+          340.75,
+          16
+        ],
+        [
+          256.5,
+          347.5,
+          16
+        ]
+      ],
+      "boxes": 60
+    },
+    {
+      "id": "port_thrust",
+      "kind": "thruster",
+      "section": "primary",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          222.75,
+          407,
+          2
+        ],
+        [
+          222.75,
+          413.75,
+          3
+        ],
+        [
+          222.75,
+          420.5,
+          3
+        ],
+        [
+          222.75,
+          427.25,
+          3
+        ],
+        [
+          222.75,
+          434,
+          2
+        ]
+      ],
+      "boxes": 13
+    },
+    {
+      "id": "starboard_thrust",
+      "kind": "thruster",
+      "section": "primary",
+      "armour": 4,
+      "printedRatingOrPower": 4,
+      "rowCoordinates": [
+        [
+          387,
+          407,
+          2
+        ],
+        [
+          380.25,
+          413.75,
+          3
+        ],
+        [
+          380.25,
+          420.5,
+          3
+        ],
+        [
+          380.25,
+          427.25,
+          3
+        ],
+        [
+          387,
+          434,
+          2
+        ]
+      ],
+      "boxes": 13
+    },
+    {
+      "id": "sensors",
+      "kind": "sensor",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": 12,
+      "rowCoordinates": [
+        [
+          303.75,
+          417.25,
+          2
+        ],
+        [
+          297,
+          424,
+          4
+        ],
+        [
+          297,
+          430.75,
+          4
+        ],
+        [
+          297,
+          437.5,
+          4
+        ],
+        [
+          297,
+          444.25,
+          4
+        ],
+        [
+          297,
+          451,
+          4
+        ]
+      ],
+      "boxes": 22
+    },
+    {
+      "id": "primary_structure",
+      "kind": "structure",
+      "section": "primary",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          293.5,
+          473.5,
+          5
+        ],
+        [
+          293.5,
+          480.25,
+          5
+        ],
+        [
+          293.5,
+          487,
+          5
+        ],
+        [
+          293.5,
+          493.75,
+          5
+        ],
+        [
+          293.5,
+          500.5,
+          5
+        ],
+        [
+          293.5,
+          507.25,
+          5
+        ],
+        [
+          293.5,
+          514,
+          5
+        ],
+        [
+          293.5,
+          520.75,
+          5
+        ],
+        [
+          293.5,
+          527.5,
+          5
+        ],
+        [
+          293.5,
+          534.25,
+          5
+        ],
+        [
+          293.5,
+          541,
+          5
+        ],
+        [
+          293.5,
+          547.75,
+          5
+        ]
+      ],
+      "boxes": 60
+    },
+    {
+      "id": "reactor",
+      "kind": "reactor",
+      "section": "primary",
+      "armour": 5,
+      "rowCoordinates": [
+        [
+          342,
+          475.5,
+          5
+        ],
+        [
+          342,
+          482.25,
+          5
+        ],
+        [
+          342,
+          489,
+          5
+        ],
+        [
+          342,
+          495.75,
+          5
+        ],
+        [
+          342,
+          502.5,
+          5
+        ]
+      ],
+      "boxes": 25
+    },
+    {
+      "id": "jump_aft_centre",
+      "kind": "jump-engine",
+      "section": "primary",
+      "armour": 5,
+      "printedRatingOrPower": 3,
+      "rowCoordinates": [
+        [
+          243,
+          482.5,
+          5
+        ],
+        [
+          243,
+          489.25,
+          5
+        ],
+        [
+          243,
+          496,
+          5
+        ],
+        [
+          243,
+          502.75,
+          5
+        ]
+      ],
+      "boxes": 20
+    },
+    {
+      "id": "hangar",
+      "kind": "hangar",
+      "section": "primary",
+      "armour": 4,
+      "printedRatingOrPower": 2,
+      "rowCoordinates": [
+        [
+          362.25,
+          536.5,
+          2
+        ]
+      ],
+      "boxes": 2
+    },
+    {
+      "id": "engine",
+      "kind": "engine",
+      "section": "primary",
+      "armour": 6,
+      "printedRatingOrPower": 10,
+      "rowCoordinates": [
+        [
+          229.5,
+          574.25,
+          5
+        ],
+        [
+          229.5,
+          581,
+          5
+        ],
+        [
+          229.5,
+          587.75,
+          5
+        ],
+        [
+          229.5,
+          594.5,
+          5
+        ]
+      ],
+      "boxes": 20
+    },
+    {
+      "id": "command",
+      "kind": "command",
+      "section": "primary",
+      "armour": 6,
+      "rowCoordinates": [
+        [
+          290.25,
+          577,
+          6
+        ],
+        [
+          290.25,
+          583.75,
+          6
+        ],
+        [
+          290.25,
+          590.5,
+          6
+        ],
+        [
+          290.25,
+          597.25,
+          6
+        ]
+      ],
+      "boxes": 24
+    },
+    {
+      "id": "jammer",
+      "kind": "jammer",
+      "section": "primary",
+      "armour": 4,
+      "printedRatingOrPower": 5,
+      "rowCoordinates": [
+        [
+          357.75,
+          592.75,
+          4
+        ],
+        [
+          357.75,
+          599.5,
+          4
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "laser_2",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 4,
+      "mountNumber": 2,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          151.75,
+          619.75,
+          2
+        ],
+        [
+          151.75,
+          626.5,
+          2
+        ],
+        [
+          151.75,
+          633.25,
+          2
+        ],
+        [
+          151.75,
+          640,
+          2
+        ],
+        [
+          151.75,
+          646.75,
+          2
+        ]
+      ],
+      "boxes": 10
+    },
+    {
+      "id": "laser_3",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 4,
+      "mountNumber": 3,
+      "weaponCardId": "neutron-laser",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          455.75,
+          619.75,
+          2
+        ],
+        [
+          455.75,
+          626.5,
+          2
+        ],
+        [
+          455.75,
+          633.25,
+          2
+        ],
+        [
+          455.75,
+          640,
+          2
+        ],
+        [
+          455.75,
+          646.75,
+          2
+        ]
+      ],
+      "boxes": 10
+    },
+    {
+      "id": "aft_structure",
+      "kind": "structure",
+      "section": "aft",
+      "armour": 4,
+      "rowCoordinates": [
+        [
+          236.25,
+          649,
+          22
+        ],
+        [
+          256.5,
+          655.75,
+          16
+        ],
+        [
+          276.75,
+          662.5,
+          10
+        ],
+        [
+          283.5,
+          669.25,
+          8
+        ]
+      ],
+      "boxes": 56
+    },
+    {
+      "id": "fusion_6",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 6,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "portForward",
+      "rowCoordinates": [
+        [
+          121.5,
+          660.25,
+          1
+        ],
+        [
+          121.5,
+          667,
+          1
+        ],
+        [
+          114.75,
+          673.75,
+          3
+        ],
+        [
+          114.75,
+          680.5,
+          3
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "fusion_7",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 7,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "starboardForward",
+      "rowCoordinates": [
+        [
+          497.25,
+          662.5,
+          1
+        ],
+        [
+          497.25,
+          669.25,
+          1
+        ],
+        [
+          490.5,
+          676,
+          3
+        ],
+        [
+          490.5,
+          682.75,
+          3
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "fusion_8",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 8,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          207,
+          667,
+          3
+        ],
+        [
+          207,
+          673.75,
+          3
+        ],
+        [
+          213.75,
+          680.5,
+          1
+        ],
+        [
+          213.75,
+          687.25,
+          1
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "fusion_9",
+      "kind": "weapon",
+      "section": "aft",
+      "armour": 3,
+      "mountNumber": 9,
+      "weaponCardId": "fusion-cannon",
+      "printedArcDiagram": "aft",
+      "rowCoordinates": [
+        [
+          391.5,
+          669.25,
+          3
+        ],
+        [
+          391.5,
+          676,
+          3
+        ],
+        [
+          398.25,
+          682.75,
+          1
+        ],
+        [
+          398.25,
+          689.5,
+          1
+        ]
+      ],
+      "boxes": 8
+    },
+    {
+      "id": "main_thrust",
+      "kind": "thruster",
+      "section": "aft",
+      "armour": 4,
+      "printedRatingOrPower": 10,
+      "rowCoordinates": [
+        [
+          286.5,
+          713.75,
+          7
+        ],
+        [
+          286.5,
+          720.5,
+          7
+        ],
+        [
+          286.5,
+          727.25,
+          7
+        ],
+        [
+          286.5,
+          734,
+          7
+        ],
+        [
+          286.5,
+          740.75,
+          7
+        ]
+      ],
+      "boxes": 35
+    }
+  ]
+}
