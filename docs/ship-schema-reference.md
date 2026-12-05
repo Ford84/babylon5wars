@@ -12,8 +12,6 @@ Use [ship.template.json](../ship-imports/ship.template.json) as a blank transcri
 | `class` | Yes | Source hull class used by rules |
 | `dataRevision` | Yes | Runtime ship data revision |
 | `source` | Yes | See source definition. |
-| `traits` | Optional | Unconditional registered capabilities: vulnerable-to-criticals, ablated-armour, sluggish. Duplicates and unknown identifiers rejected. Select separate service-period records, not a scenario year. |
-| `specialNotes` | Optional | Descriptive printed notes only; executable capabilities require explicit fields and review |
 | `serviceYear` | Yes | Printed year in service |
 | `combatPoints` | Yes | Printed combat points |
 | `rammingFactor` | Yes | Printed ramming factor |
@@ -89,4 +87,5 @@ Use [ship.template.json](../ship-imports/ship.template.json) as a blank transcri
 ## Stage 1 additions
 The capability report also validates source hash agreement, specialist ratings and references, fleet deployment parents, crew/officer vocabulary, ship/weapon geometry, and model readiness. `scs.source` may contain only the PDF SHA-256 if the complete source identity is on the hull. `testingStatus` is historical release metadata. `mapToken` labels may coexist with actual models; token-only staging remains limited to the reviewed civilian counter. The legacy Vorchan model path is only allowed with explicit registered model reuse. Other nested extension fields remain reviewable, not implicitly supported.
 
-`servicePeriod: {start, end}` is optional inclusive display/selection metadata (null end means open-ended). `serviceYear` remains the original printed class introduction date. Traits are unconditional for the selected record; never derive them from a scenario date.
+## Special ship source profiles
+Optional `specialNotes` (array of nonempty strings, may be empty), `historicalReliability` (`afterYear`, nonempty `traits`), `yachtComplement` (capacity, thrust, armour, two defence ratings, damage boxes per craft, offensive bonus, weapon ID and gun count), and `fleetInitiativeBonus` (integer) preserve the five legacy Centauri archives without changing hull values. These typed records establish structural validity only: the capability report explicitly flags date-dependent reliability, yacht operation and fleet initiative mechanics as unsupported pending source-backed implementation and acceptance. Existing activation gates remain in force.
