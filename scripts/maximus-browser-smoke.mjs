@@ -11,7 +11,7 @@ try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.locator('#model-race-choice').selectOption('centauri');
  await page.locator('#vorchan-model-choice').selectOption(id);
- await page.getByRole('button',{name:/^Preview Maximus/}).click();
+ await page.getByTestId('model-3d-preview').click();
  await page.getByText(/Maximus.*drag to rotate.*scroll to zoom/i).waitFor({timeout:60000});
  await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
  await page.screenshot({path:'browser-screens/maximus-model.png'});
