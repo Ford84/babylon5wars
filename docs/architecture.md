@@ -9,6 +9,9 @@ Use [development map](development-map.md) for the exact module entry point, [rul
 | Ship list and verification metadata | shared/ship-catalog.mjs derives from HULL_PROFILES |
 | Phase registration and routing | shared/battle-phase-registry.mjs; phase providers and command modules |
 | Operations | small-craft-state, operations-initialisation, jump-operations, carrier-operations, small-craft-movement; legacy facade vorchan-operations |
+| HTTP and authentication | worker/index.mjs; worker/http.mjs; worker/auth.mjs; worker/account-routes.mjs |
+| Lobby and staging | worker/lobby-routes.mjs; worker/game-access.mjs; worker/game-routes.mjs; worker/staging-routes.mjs |
+| Game views, images, journal | worker/game-view-routes.mjs; worker/reference-routes.mjs |
 | Server state and mirrors | worker/automated-game.mjs; worker/battle-persistence.mjs; existing D1 revision guards |
 | Synchronisation | src/battle-sync.mjs; authenticated battle revision check |
 | Rendering | src/Map3D.jsx; src/map-unit-scene.mjs; shared/ship-assets.mjs |
@@ -27,4 +30,4 @@ The persistence optimisation skips unchanged mirror rows, not database statement
 - Benchmark optional tactical asset variants against original models and validate visual fidelity; no automated lossy compression.
 - Keep source-dependent racial/equipment abilities incremental; do not invent rules for an abstract interface.
 - Extend universal hull acceptance with actual full-battle scenarios and per-hull browser validation as source-backed hulls are enabled.
-- Further split Worker account/lobby routes only where responsibilities justify it.
+- Preserve the modular Worker route boundaries and test authorization, revision and response parity before changing them.

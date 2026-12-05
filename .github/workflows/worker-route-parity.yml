@@ -1,0 +1,36 @@
+name: Stage 3 Worker route parity
+on:
+  pull_request:
+    paths:
+      - 'worker/**'
+      - 'tests/worker-route-parity.test.mjs'
+      - '.github/workflows/worker-route-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Compare original and modular Worker
+        run: |
+          git show 6a9b9ca46fdd968a0d1f11d7bde03e555b9834c3:worker/index.mjs > worker/.stage36-legacy.mjs
+          trap 'rm -f worker/.stage36-legacy.mjs' EXIT
+          B5W_COMPARE_LEGACY=1 node --test tests/worker-route-parity.test.mjs
+      - run: node --test tests/worker-smoke.test.mjs tests/automated-api.test.mjs tests/worker-ship-data-version.test.mjs
+      - run: node scripts/stage3-worker-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage36-worker-benchmark
+          path: browser-screens/stage3-worker/
+          if-no-files-found: ignore
