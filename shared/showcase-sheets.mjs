@@ -1,0 +1,34 @@
+import {hullProfile} from './hull-registry.mjs';
+import {hullAssets,SHOWCASE_MODELS,FIGHTER_MODELS} from './ship-assets.mjs';
+import {VORCHAN_MODELS} from './vorchan-models.mjs';
+import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
+import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
+
+// These are presentation aliases, never a lookup by shared mesh URL.
+const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf'});
+const craftSources=Object.freeze({
+ larisi:{url:'/images/secundus-v2-schematic.svg',source:'Secundus Assault Cruiser SCS',note:'The Larisi Assault Shuttle profile is printed on the Secundus sheet.'},
+ 'minbari-flyer':{url:WHITE_STAR_SCS.scsImage,source:'White Star SCS',note:'The Minbari Combat Flyer profile is printed on the White Star sheet.'},
+ scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
+});
+const fighterIds=Object.fromEntries(Object.entries(FIGHTER_MODELS).map(([id,m])=>[m.id,id]));
+export function showcaseSheet(model){
+ if(!model)return null;
+ const id=Object.hasOwn(aliases,model.id)?aliases[model.id]:model.id;
+ const hull=hullProfile(id);
+ if(hull){
+  const url=hullAssets(id)?.scsImage;
+  // Only explicit registered artwork or the two established legacy sheets.
+  if(!hull.scsImage&&!['centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf'].includes(id))return null;
+  if(url)return {kind:'hull',id,url,label:model.label,button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview '+(hull.customRefit?'':'Original ')+model.label+' SCS'};
+ }
+ if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
+ const fighter=FIGHTER_CATALOG.find(f=>f.id===fighterIds[model.id]);
+ if(fighter){
+  const shared={id:fighter.id,label:model.label,fighter};
+  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'Preview '+model.label+' Reference Sheet'};
+ }
+ if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'Preview '+model.label+' SCS Reference'};
+ return null;
+}
+export const SHOWCASE_SHEETS=Object.freeze(SHOWCASE_MODELS.map(m=>showcaseSheet(m)));

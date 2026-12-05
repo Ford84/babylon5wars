@@ -1,0 +1,39 @@
+name: Model preview SCS coverage
+on:
+  pull_request:
+    paths:
+      - 'src/ShowcaseSheet.jsx'
+      - 'src/VorchanShowcase.jsx'
+      - 'shared/showcase-sheets.mjs'
+      - 'shared/ship-assets.mjs'
+      - 'tests/showcase-sheets.test.mjs'
+      - 'scripts/showcase-scs-browser.mjs'
+      - '.github/workflows/showcase-scs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/showcase-sheets.test.mjs
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/showcase.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/showcase.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && break; sleep 1; done
+          node scripts/showcase-scs-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: showcase-scs-coverage
+          path: browser-screens/showcase-scs/
+          if-no-files-found: ignore
