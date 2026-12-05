@@ -104,7 +104,8 @@ try{
   await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption(only);
   await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
-  await page.screenshot({path:dir+'/'+only+'-model.png'});
+  const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
+  await preview.screenshot({path:dir+'/'+only+'-model.png'});
  });
  if(only&&['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(only))await check('dual-command-'+only,async()=>{
   await page.goto(base+'?mode=command&ship='+encodeURIComponent(only));
