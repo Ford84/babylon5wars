@@ -1,6 +1,6 @@
 {
   "id": "centauri-kendari-upgraded-v2-2e-sf2",
-  "name": "Kendari Fleet Scout (Upgraded)",
+  "name": "Kendari Fleet Scout (Upgraded) (2193-2195)",
   "faction": "Centauri Republic",
   "class": "capital",
   "dataRevision": 1,
@@ -4556,7 +4556,7 @@
       ]
     ]
   },
-  "scsImage": "/images/kendari-upgraded-v2-schematic.svg",
+  "scsImage": "/images/kendari-upgraded-2193-v2-schematic.svg",
   "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
   "modelFormat": "glb-gzip",
   "modelConfig": {
@@ -4719,11 +4719,10 @@
   "graviticDrive": false,
   "specialNotes": [
     "Restricted Deployment (10%)",
-    "ELINT Ship",
-    "Unreliable (After 2195): Vulnerable to Criticals, Ablated Armor, Sluggish"
+    "ELINT Ship"
   ],
   "verification": {
-    "sourceReviewed": true,
+    "sourceReviewed": false,
     "readyForCombat": false,
     "modelSharedWith": "centauri-kendari-v3-2e-wcr",
     "importerExecuted": false,
@@ -4736,20 +4735,13 @@
       "Static glyph-path and editable SVG parsed at 612×792"
     ],
     "blockers": [
-      "Date-dependent vulnerable-to-criticals, ablated armour and sluggish rules after 2195; restricted-deployment acceptance; actual import not executed"
+      "Historical service-period derivation; final activation evidence required",
+      "Mixed Kendari family deployment rules require Stage 7 acceptance"
     ]
   },
   "elint": true,
   "limitedDeploymentPercent": 10,
   "limitedDeploymentFamily": "centauri-kendari-v3-2e-wcr",
-  "historicalReliability": {
-    "afterYear": 2195,
-    "traits": [
-      "vulnerable-to-criticals",
-      "ablated-armour",
-      "sluggish"
-    ]
-  },
   "hitLocationOverrides": {
     "forward": {
       "retro_thrust": [
@@ -4824,5 +4816,12 @@
         "command"
       ]
     }
-  }
+  },
+  "schemaVersion": 2,
+  "servicePeriod": {
+    "start": 2193,
+    "end": 2195
+  },
+  "traits": [],
+  "reuseModel": true
 }

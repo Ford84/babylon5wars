@@ -53,6 +53,13 @@
       "items": {"type": "string", "minLength": 1},
       "description": "Source-only printed notes; mechanical effects require separate registered capability fields and review."
     },
+    "servicePeriod": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {"start": {"type":"integer","minimum":1}, "end": {"type":["integer","null"],"minimum":1}},
+      "description": "Inclusive selected service period, independent of original printed serviceYear. Null end is open-ended."
+    },
     "serviceYear": {
       "type": "integer",
       "minimum": 0,
