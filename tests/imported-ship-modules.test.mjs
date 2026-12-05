@@ -14,7 +14,7 @@ test('generated index preserves source order, unique IDs and weapon installation
  assert.deepEqual(IMPORTED_SHIPS.map(h=>h.id),IMPORTED_SHIP_SOURCES.map(h=>h.id));
  for(const h of IMPORTED_SHIP_SOURCES)for(const w of h.weapons)assert.deepEqual(Object.keys(w).sort(),['id','mounts']);
  assert.deepEqual(HULL_PROFILES.map(h=>h.id),BUILTIN_SHIP_CATALOG.map(h=>h.id));
- assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady).length,40);
+ assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady).length,41);
 });
 test('append creates only new data and geometry modules and preserves historical family',async()=>{
  const root=await mkdtemp(join(tmpdir(),'b5w-import-'));

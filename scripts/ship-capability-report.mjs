@@ -97,7 +97,10 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Choose separately derived unconditional historical service records; no runtime scenario-year rule');
  if(ofKind('command').length>1)check('command','scs.systems.command',ofKind('command').every(s=>integer(s.boxes,1))&&new Set(ofKind('command').map(s=>s.id)).size===ofKind('command').length,'Each independent C&C requires its own valid system and damage track');
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
- if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
+ if(h.deployment==='Specialty'){
+  if(h.id==='centauri-emperors-transport-v2-2e-sf'&&h.uniqueVessel===true&&h.variantOf==='centauri-primus-v3-2e-sf')check('deployment','deployment',true,'');
+  else unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
+ }
  const hangar=h.hangar??{};
  if(h.yachtComplement||hangar.yachts){
   const y=h.yachtComplement,tracks=h.smallCraftDamageTracks?.yachts;
