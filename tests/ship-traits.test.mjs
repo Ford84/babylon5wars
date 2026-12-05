@@ -17,7 +17,7 @@ import {runPassiveActions} from '../shared/battle-passive.mjs';
 import {activeSmallCraft} from '../shared/vorchan-operations.mjs';
 import {applyVorchanStandardVolley} from '../shared/vorchan-damage.mjs';
 const original=JSON.parse(readFileSync(new URL('../ship-imports/altaron/ship.json',import.meta.url),'utf8'));
-const kendari='centauri-kendari-upgraded-v2-2e-sf2',vorchan='centauri-vorchan-v3-2e-sf';
+const kendari='centauri-kendari-upgraded-v2-2e-sf2-2196',vorchan='centauri-vorchan-v3-2e-sf';
 const clone=x=>JSON.parse(JSON.stringify(x));
 test('trait identifiers are reusable, validated and never auto-activate a ship',()=>{
  assert.deepEqual(shipTraitIssues({traits:SHIP_TRAITS}),[]);
@@ -58,10 +58,9 @@ test('ablation checks every system once including structure and zero armour, pre
  assert.equal(initialiseAblatedArmour({},damage,()=>{throw Error('unexpected die')}).damage,damage);
 });
 test('real staged hull exercises all three traits through battle setup, criticals, saved initiative and two full turns',()=>{
- // Node test files are isolated. Temporarily declare traits on the staged
- // profile, restore afterwards; no production record or activation is changed.
- const h=hullProfile(kendari),old=h.traits;assert.equal(h.selectable,false);h.traits=[...SHIP_TRAITS];
- try{
+ // Exercise the actual separately registered late-service record.
+ const h=hullProfile(kendari);assert.equal(h.selectable,false);assert.deepEqual(h.traits,SHIP_TRAITS);
+ {
   const players=[{user_id:'p1'},{user_id:'p2'}];
   const row=(id,owner,lib,q,r,facing)=>({id,owner_id:owner,label:hullProfile(lib).name,q,r,facing,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:{}}}});
   const rows=[row('a','p1',kendari,5,10,1),row('b','p2',vorchan,8,10,4)];
@@ -100,5 +99,5 @@ test('real staged hull exercises all three traits through battle setup, critical
   assert.equal(s.turn,3);assert.equal(initialCalls,h.scs.systems.length);
   assert.deepEqual(s.ships[0].private_state.trial.condition.damage.ablatedArmourRolls,d.ablatedArmourRolls);
   assert.deepEqual(s.ships[0].private_state.trial.condition.damage.armourLoss,d.armourLoss);
- }finally{if(old===undefined)delete h.traits;else h.traits=old;}
+ }
 });

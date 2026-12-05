@@ -18,3 +18,6 @@ Covran and civilian liner geometry retain their original hash-only scs.source re
 
 ## Altaron staged acceptance
 Original Altaron archive retained byte-for-byte as `ship.source.v1.json`. The v2 record adds the format version only; `specialNotes` is an empty source-only list accepted by the schema. No changes to printed values or production activation. Four other recently imported specialist archives still require their real capability implementations before migration.
+
+### Historical derivation (not a byte-equivalent v1 migration)
+The two conditional-reliability sources are preserved verbatim as `ship.historical-source.json` in their original bundle directories. `scripts/derive-historical-sheets.mjs` deterministically derives the early and late schema-v2 records and static/editable SVGs from those originals. All mechanical values/geometry except explicit reliability traits and selection metadata are retained. The original 23 exact migration archives and their existing reconciliation test are unchanged. The Emperor's Transport and Primus Maximus remain held for their specialist mechanics. Activation gates remain in place.

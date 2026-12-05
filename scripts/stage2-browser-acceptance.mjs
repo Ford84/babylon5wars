@@ -25,6 +25,8 @@ try{
   const sheet=page.locator('svg.live-scs-page').first(),art=sheet.locator('g.scs-font-artwork');
   await art.waitFor({state:'attached',timeout:20000});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+  const period=process.argv.find(a=>a.startsWith('--period='))?.slice(9);
+  if(period){const notes=await art.locator('text').allTextContents();assert.ok(notes.includes('Service: '+period),'Missing service-period label');assert.ok(!notes.some(t=>t.includes('Unreliable (After')));}
   const fonts=await art.evaluate(async g=>{
    const requests=new Map();
    for(const t of g.querySelectorAll('text')){
