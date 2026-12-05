@@ -57,9 +57,9 @@ test('ablation checks every system once including structure and zero armour, pre
  const loaded=clone(result.damage);assert.equal(initialiseAblatedArmour(h,loaded,()=>{throw Error('reroll')}).damage,loaded);
  assert.equal(initialiseAblatedArmour({},damage,()=>{throw Error('unexpected die')}).damage,damage);
 });
-test('real staged hull exercises all three traits through battle setup, criticals, saved initiative and two full turns',()=>{
+test('real activated hull exercises all three traits through battle setup, criticals, saved initiative and two full turns',()=>{
  // Exercise the actual separately registered late-service record.
- const h=hullProfile(kendari);assert.equal(h.selectable,false);assert.deepEqual(h.traits,SHIP_TRAITS);
+ const h=hullProfile(kendari);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.deepEqual(h.traits,SHIP_TRAITS);
  {
   const players=[{user_id:'p1'},{user_id:'p2'}];
   const row=(id,owner,lib,q,r,facing)=>({id,owner_id:owner,label:hullProfile(lib).name,q,r,facing,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:{}}}});
