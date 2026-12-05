@@ -5,7 +5,7 @@ import {hullProfile} from '../../shared/hull-registry.mjs';
 import {initialVorchanDamage} from '../../shared/vorchan-damage.mjs';
 import {carrierFlyers} from '../../shared/flyer-shuttle.mjs';
 import '../../src/style.css';
-const slug=new URLSearchParams(location.search).get('ship')||'sharlin',h=hullProfile('minbari-'+slug+'-v3-2e-sf'),s=h.scs.systems.find(x=>x.id==='laser_1');
+const slug=new URLSearchParams(location.search).get('ship')||'sharlin',h=hullProfile(slug==='tigara'?'minbari-tigara-v2-2e-sf':'minbari-'+slug+'-v3-2e-sf'),s=h.scs.systems.find(x=>x.id===(slug==='tigara'?'md_4':'laser_1'));
 function App(){
  const [marked,setMarked]=useState(false),[phase,setPhase]=useState('power'),[own,setOwn]=useState(true),[focus,setFocus]=useState('');
  const damage=initialVorchanDamage(h.id);if(marked)damage.tracks[s.id].marked=2;

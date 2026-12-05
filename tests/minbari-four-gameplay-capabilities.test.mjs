@@ -6,7 +6,7 @@ import {fixedSystemPower,advancedSystemConfig,initialiseAdvancedState} from '../
 import {validateElint,elintAttackEffects} from '../shared/elint.mjs';
 import {prepareAdvancedWeapon} from '../shared/advanced-weapon-profiles.mjs';
 import {shipDamageDice} from '../shared/ship-damage-dice.mjs';
-const ids=['minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf'];
+const ids=['minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf','minbari-tigara-v2-2e-sf'];
 for(const id of ids)test(id+' imported physical hit charts and shared power/weapon modules resolve',()=>{
  const h=hullProfile(id);assert.ok(h);assert.equal(h.selectable,false);
  const power=fixedSystemPower(h);for(const m of h.weaponMounts)assert.equal(power[m.id],h.weapons.find(w=>w.id===m.weaponId).powerRequired,m.id);

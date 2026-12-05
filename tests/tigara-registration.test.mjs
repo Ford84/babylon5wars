@@ -1,0 +1,31 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {prepareShip} from '../scripts/import-ship.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
+import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+import {initialiseBattle} from '../shared/battle-initialisation.mjs';
+import {hangarOptions,applyHangar} from '../shared/carrier-operations.mjs';
+import {fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
+const id='minbari-tigara-v2-2e-sf',h=hullProfile(id);
+test('Tigara archive, exact physical systems and corrected modes resolve to runtime cards',()=>{
+ const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8'));
+ const existing=HULL_PROFILES.filter(x=>x.id!==id),prepared=prepareShip(raw,existing);assert.equal(prepared.verification.valid,true);
+ assert.equal(h.combatPoints,1100);assert.equal(h.jumpDelay,null);assert.equal(h.graviticDrive,true);assert.equal(h.hangarRate,3);
+ assert.deepEqual(h.weapons.map(w=>[w.id,w.mounts,w.modes]),[['antimatter-converter',2,['Flash']],['molecular-disruptor',6,['Raking']],['fusion-cannon',10,['Standard']]]);
+ const report=shipCapabilityReport(raw,{existing});assert.ok(!report.activation.blockers.some(x=>x.path.startsWith('weapons.antimatter-converter')||x.path.startsWith('weapons.molecular-disruptor')));
+ const live=readFileSync(new URL('../public/images/tigara-live.svg',import.meta.url),'utf8'),original=readFileSync(new URL('../public/images/tigara-v2-schematic.svg',import.meta.url),'utf8');
+ assert.match(live,/Modes: R<\/tspan>/);assert.doesNotMatch(live,/Modes: R, P/);assert.match(original,/data-text="R"[^>]*527\.3394,102\.75/);assert.doesNotMatch(original,/data-text="P"[^>]*534\.36618,102\.75/);
+ assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+});
+test('Tigara rate three launches a mixed complement and preserves unlaunched fighter and Flyer slots',()=>{
+ const row=(uid,owner,lib,flights={},combatFlyers=0)=>({id:uid,owner_id:owner,label:uid,q:4,r:4,facing:0,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:flights,combatFlyers}}});
+ const fighters={[NIAL_FLIGHT_DATA.id]:1};assert.equal(fighterPurchase(h,fighters).count,6);
+ const s=initialiseBattle([row('carrier','p1',id,fighters,2),row('enemy','p2','centauri-vorchan-v3-2e-sf')],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
+ const ship=s.ships[0],o=hangarOptions(s,ship),fid=o.fighterAboard[0].id,craft=o.aboard[0].id;
+ assert.equal(o.capacity,8);assert.equal(o.rate,3);
+ assert.throws(()=>applyHangar(s,ship,{launch:[craft],launchFighterSlots:[1,2,3].map(n=>fid+':'+n)}),/rate exceeded/i);
+ applyHangar(s,ship,{launch:[craft],launchFighterSlots:[fid+':1',fid+':2']});
+ assert.equal(s.fighterFlights.filter(f=>f.status==='deployed').reduce((n,f)=>n+fighterFlightStatus(f).activeCount,0),2);
+ assert.equal(hangarOptions(s,ship).fighterAboard[0].count,4);assert.equal(hangarOptions(s,ship).aboard.length,1);
+});

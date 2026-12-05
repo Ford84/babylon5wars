@@ -12,10 +12,10 @@ import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
-const cases=[["minbari-leshath-v2-2e-sf",32,662,16,6],["minbari-letann-v2-2e-sf2",23,440,8,0],["minbari-morshin-v2-2e-sf",24,406,11,48],["minbari-shantavi-v2-2e-sf",22,439,7,0]];
+const cases=[["minbari-leshath-v2-2e-sf",32,662,16,6],["minbari-letann-v2-2e-sf2",23,440,8,0],["minbari-morshin-v2-2e-sf",24,406,11,48],["minbari-shantavi-v2-2e-sf",22,439,7,0],["minbari-tigara-v2-2e-sf",33,645,18,6]];
 const ids=cases.map(x=>x[0]);
 const root=new URL('../',import.meta.url);
-test('four official Minbari bundles reproduce exact importer output and stay disabled',async()=>{
+test('five official Minbari bundles reproduce exact importer output and stay disabled',async()=>{
  const tmp=await mkdtemp(resolve(tmpdir(),'minbari-four-import-'));
  try{
   const repositoryRoot=resolve(tmp,'repo'),batch=resolve(tmp,'batch'),paths=IMPORTED_SHIP_MODULE_PATHS.filter(p=>!ids.some(id=>p.endsWith('/'+id+'.mjs'))),existing=HULL_PROFILES.filter(h=>!ids.includes(h.id));
@@ -31,7 +31,7 @@ test('four official Minbari bundles reproduce exact importer output and stay dis
    const preview=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(preview.length,1);assert.equal(showcaseSheet(preview[0]).url,raw.scsImage);
    assert.equal(SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl).length,1);
   }
-  const report=await importShipBatch(batch,{apply:true,repositoryRoot,paths,existing});assert.equal(report.registered,4);assert.equal(report.enabled,0);
+  const report=await importShipBatch(batch,{apply:true,repositoryRoot,paths,existing});assert.equal(report.registered,5);assert.equal(report.enabled,0);
   for(const id of ids){
    for(const name of [id+'.mjs',id+'-scs.mjs']){const path='shared/ships/minbari/'+name;assert.equal(await readFile(resolve(repositoryRoot,path),'utf8'),await readFile(new URL(path,root),'utf8'),path);}
    assert.deepEqual(await readFile(resolve(repositoryRoot,'ship-imports',id,'ship.json')),await readFile(new URL('ship-imports/'+id+'/ship.json',root)));
