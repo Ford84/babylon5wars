@@ -9,7 +9,7 @@ test('upgrade existing populated database preserves legacy records and enforces 
  const newFiles=['0099_shipyard_revisions.sql','0100_shipyard_test_approvals.sql'];
  for(const f of files.filter(f=>!newFiles.includes(f)))db.exec(readFileSync(new URL(f,dir),'utf8'));
  db.prepare('INSERT INTO users(id,display_name,password_hash) VALUES(?,?,?)').run('legacy','Legacy','fixture');
- db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").run('legacy-game','Existing Battle','legacy','standard','rect','attack-cruiser-rc2','solo-test');
+ db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").run('legacy-game','Existing Battle','legacy','standard','rectangular','attack-cruiser-rc2','solo-test');
  db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').run('legacy-game','legacy','host');
  db.prepare('INSERT INTO ships(id,game_id,owner_id,label,q,r,facing,speed,public_state_json,private_state_json) VALUES(?,?,?,?,?,?,?,?,?,?)').run('legacy-ship','legacy-game','legacy','Existing Ship',4,10,0,0,'{}','{}');
  const snapshot=()=>Object.fromEntries(['users','games','memberships','ships'].map(n=>[n,db.prepare('SELECT * FROM '+n).all().map(x=>({...x}))]));
