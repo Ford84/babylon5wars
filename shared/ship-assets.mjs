@@ -55,6 +55,20 @@ export function hullModel(id){
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
+ ...[
+  {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
+  {slug:'letann',label:'Letann'}, {slug:'shantavi',label:'Shantavi'},
+  {slug:'tigara',label:'Tigara Attack Cruiser'},
+  {slug:'leshath',label:'Leshath Heavy Scout',sheetPending:true},
+  {slug:'morshin',label:'Morshin Carrier (AoG Hull)',sheetPending:true},
+  {slug:'morshin-side-fins',label:'Morshin Carrier (Side Fins)',sheetPending:true},
+  {slug:'morshin-tall-fins',label:'Morshin Carrier (Tall Fins)',sheetPending:true},
+  {slug:'nial',label:'Nial Heavy Fighter',folder:'fighters'}
+ ].map(({slug,label,sheetPending=false,folder='ships'})=>Object.freeze({
+  id:'minbari-'+slug, label, faction:'Minbari', sheetPending,
+  url:'/models/'+folder+'/minbari-'+slug+'-textured.glb.gz',
+  format:'glb-gzip', previewSize:28, previewRotation:[0,0,0]
+ })),
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
 ]);
 export const SHOWCASE_MODELS=Object.freeze([
