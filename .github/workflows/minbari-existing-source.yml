@@ -1,0 +1,34 @@
+name: Verify original Minbari source archive
+on:
+  push:
+    branches: [minbari-existing-mechanics-batch]
+    paths: ['.github/workflows/minbari-existing-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the publicly archived source matches supplied original sheets
+        run: |
+          curl --fail --location --proto '=https' --max-time 90 'https://www.tesarta.com/b5wars/minbari.zip' -o /tmp/minbari.zip
+          python3 - <<'PY'
+          import zipfile,hashlib
+          expected={
+            'Minbari/Ships of the Fleet/minbari ashinta close escort.pdf':'a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9',
+            'Minbari/Ships of the Fleet/minbari grey sharlin.pdf':'63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038',
+            'Minbari/Ships of the Fleet/minbari neshatan gunship.pdf':'49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19',
+            'Minbari/Ships of the Fleet/minbari sharaal war cruiser.pdf':'6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33',
+            'Minbari/Ships of the Fleet/minbari rolentha combat tug.pdf':'616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f',
+            'Minbari/Showdowns-3/minbari tradana.pdf':'032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f',
+            'Minbari/Variants-4/minbari tigarin patrol cruiser.pdf':'b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8',
+            'Minbari/Variants-4/minbari trolata armored cruiser.pdf':'dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029',
+            'Minbari/Ships of the Fleet/minbari tishat medium fighter.pdf':'46aae29b83d1ebffb1518de53cb2ccc49fbdbc109539578d434799e7d8acc034'
+          }
+          with zipfile.ZipFile('/tmp/minbari.zip') as z:
+              for name,sha in expected.items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
+                  print('MATCH',name,sha)
+          PY
