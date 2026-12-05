@@ -1,44 +1,38 @@
 // Registry-aware read-only quote API; no fleet or battle state mutation.
 import {HULL_PROFILES} from '../../../shared/hull-registry.mjs';
-import {REFERENCE} from './valuation-model-v08.mjs';
-import {estimateHull,estimateRefit,estimateHistorical} from './ship-valuation.mjs';
-import {priceEnhancements,priceFighters} from './valuation-enhancements.mjs';
-const refs=new Map(REFERENCE.map(([id,cp])=>[id,cp]));
-export function verifiedBase(id){
- const h=HULL_PROFILES.find(x=>x.id===id),cp=refs.get(id);
- if(!h||!cp||h.combatPoints!==cp||h.customRefit||(h.uniqueVessel&&id!=='centauri-emperors-transport-v2-2e-sf'))throw new RangeError('No reconciled published base for '+id);
- return {hull:h,cp};
-}
+import {resolveReference,raceForHull,requireRaceCapability} from '../technology/race-registry.mjs';
+export function verifiedBase(id,raceId){const {hull,cp}=resolveReference(id,raceId);return {hull,cp};}
 export function quoteShip(q){
  if(!q||typeof q!=='object')throw new TypeError('Quote request required');
- let h,base,price,basis;
+ let h,base,price,basis,profile;
+ const select=(h,expected=q.raceId)=>requireRaceCapability(raceForHull(h,expected),'valuation');
  if(q.mode==='official'){
-  ({hull:h,cp:base}=verifiedBase(q.hullId));basis=base;
+  ({hull:h,cp:base}=verifiedBase(q.hullId,q.raceId));profile=select(h);basis=base;
   price={mode:'official',status:'published',subtotalCP:base,totalCP:base,items:[{feature:'published_base',cp:base,source:'published SCS',reference:h.source}],issues:[],warnings:[]};
  }else if(q.mode==='new-hull'){
-  h=q.design;price=estimateHull(h);basis=price.totalCP;
+  h=q.design;profile=select(h);if(q.hullId!==undefined)verifiedBase(q.hullId,profile.id);price=profile.valuation.estimateHull(h);basis=price.totalCP;
  }else if(q.mode==='refit'){
-  const a=verifiedBase(q.hullId);h=q.design;base=a.cp;price=estimateRefit(a.hull,h,base);
+  const a=verifiedBase(q.hullId,q.raceId);profile=select(a.hull);h=q.design;raceForHull(h,profile.id);base=a.cp;price=profile.valuation.estimateRefit(a.hull,h,base);
   if(q.enhancements?.length&&q.percentageBasis!=='original'&&q.percentageBasis!=='rebuilt')throw new RangeError('Choose original or rebuilt enhancement cost basis');
   basis=q.percentageBasis==='rebuilt'?price.totalCP:base;
  }else if(q.mode==='historical-refit'){
-  ({hull:h,cp:base}=verifiedBase(q.hullId));price=estimateHistorical(base,q.changes);basis=base;
+  ({hull:h,cp:base}=verifiedBase(q.hullId,q.raceId));profile=select(h);price=profile.valuation.estimateHistorical(base,q.changes);basis=base;
   if(q.enhancements?.length||q.fighters?.length)throw new RangeError('Historical clauses alone do not establish a complete refitted hardware record');
  }else throw new RangeError('Unknown valuation mode');
  const issues=[...price.issues],warnings=[...price.warnings];
  const enhReq=q.enhancements??[];
- const e=basis===null&&enhReq.length?{items:[],subtotalCP:0,issues:[{code:'enhancement-basis-unresolved',detail:'Resolve hardware valuation first'}],warnings:[]}:priceEnhancements(h,basis??1,enhReq,{year:q.year??null,allowUnofficial:q.allowUnofficial===true,allowDraftTargets:h.verification?.valuationDraft===true});
+ const e=basis===null&&enhReq.length?{items:[],subtotalCP:0,issues:[{code:'enhancement-basis-unresolved',detail:'Resolve hardware valuation first'}],warnings:[]}:profile.valuation.priceEnhancements(h,basis??1,enhReq,{year:q.year??null,allowUnofficial:q.allowUnofficial===true,allowDraftTargets:h.verification?.valuationDraft===true});
  let complement=q.fighters??[];
  if(h.fixedFighterComplement){
   const fixed=h.fixedFighterComplement;
   if(q.fighters!=null&&(complement.length!==1||complement[0].id!==fixed.id||complement[0].count!==fixed.count))throw new RangeError('Fixed fighter complement must be priced exactly once');
   complement=[fixed];
  }
- const f=priceFighters(h,complement);
+ const f=profile.valuation.priceFighters(h,complement);
  issues.push(...e.issues,...f.issues);warnings.push(...e.warnings,...f.warnings);
  if(Array.isArray(q.unpriced))for(const detail of q.unpriced)issues.push({code:'declared-unpriced',detail:String(detail)});
  const hardwareCP=price.subtotalCP,subtotal=hardwareCP+e.subtotalCP+f.subtotalCP;
- return {...price,version:'0.8',unit:'CP',status:issues.length?'incomplete':price.status==='published'?'published-plus-rules':'provisional',hardwareCP,enhancementBasisCP:basis,enhancementCP:e.subtotalCP,fighterCP:f.subtotalCP,subtotalCP:Math.round(subtotal*100)/100,totalCP:issues.length?null:Math.round(subtotal),items:[...price.items,...e.items,...f.items],issues,warnings};
+ return {...price,version:profile.valuation.version,unit:'CP',status:issues.length?'incomplete':price.status==='published'?'published-plus-rules':'provisional',hardwareCP,enhancementBasisCP:basis,enhancementCP:e.subtotalCP,fighterCP:f.subtotalCP,subtotalCP:Math.round(subtotal*100)/100,totalCP:issues.length?null:Math.round(subtotal),items:[...price.items,...e.items,...f.items],issues,warnings};
 }
 // Explicitly separate already priced optional enhancements from experimental hardware.
 export function quoteChurio(){

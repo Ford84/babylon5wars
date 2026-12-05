@@ -1,5 +1,11 @@
 # Starship Designer changelog
 
+## 2.0.1
+- Register independent Centauri and research-pending Minbari technology profiles within the optional designer.
+- Resolve reference hulls, template donors, fighter choices, valuation and experimental approval via their profile; reject cross-race and unknown requests.
+- Preserve schema-one draft compatibility and frozen Centauri v0.8 coefficients; new drafts carry the explicit race ID.
+- No new combat rules, Minbari pricing, game modules or migrations.
+
 ## 1.10.0
 - Relocate designer-specific implementation into optional module; retain compatibility entry points.
 - Server-controlled master, experimental battle and balance switches; preserve existing drafts and battles.

@@ -1,1 +1,1 @@
-export const DESIGNER_VERSION='1.10.0';
+export const DESIGNER_VERSION='2.0.1';

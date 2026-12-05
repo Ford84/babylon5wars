@@ -1,9 +1,10 @@
-# Starship Designer — v1.10
+# Starship Designer — v2.0.1
 Optional in-repository module. It uses the same authoritative combat engine as the game. The game retains runtime support for immutable custom hulls; it does not use design generation or valuation to resolve existing battles.
 
 ## Layout
 - ui/ lazy-loaded interface and browser simulation worker
 - design/ draft construction and House Churio templates
+- technology/ race profile registry and capability gates; see [race framework](docs/race-framework.md)
 - valuation/ CP model, enhancement and fighter pricing
 - engineering/ engineering report
 - scs/ layout and combat draft generation
