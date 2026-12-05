@@ -1,0 +1,158 @@
+FORWARD HITS
+	 1-3:	 Retro Thrust
+	 6-7:	 Twin Array
+	 8-18: 	Forward Struct
+	19-20:	PRIMARY Hit
+SIDE HITS
+	 1-3:	 Port/Stb Thrust
+	 4-7:	 Battle Laser
+	 8-11:	 Twin Array
+	12-18:	Port/Stb Struct
+	19-20:	PRIMARY Hit
+AFT HITS
+	 1-7:	 Main Thrust
+	 8-12:	 Jump Drive
+	13-18:	Aft Struct
+	19-20:	PRIMARY Hit
+PRIMARY HITS
+	 1-9:	 Primary Struct
+	10-12:	Sensors
+	13-15:	Engine
+	16-17:	Hangar
+	18-19:	Reactor
+	 20:	 C & C
+7
+5 
+8
+7
+7
+10
+6
+3
+10
+7
+5
+6
+3
+Centauri Primus Maximus Command Cruiser
+MANEUVERING
+Turn Cost:	 2/3 Speed
+Turn Delay: 2/3 Speed
+Accel/Decel Cost: 3 Thrust
+Pivot Cost: 3+3 Thrust
+Roll Cost: 2+2 Thrust
+SPECS
+Class: Capital Ship
+In Service: 2260
+Point Value: 1000
+Ramming Factor: 260
+Jump Delay: 16 Turns
+Name:  ______________  Counter:   ____________
+WEAPON DATA
+5
+5
+3
+5
+2
+5
+3
+5
+2
+FORWARD
+COMBAT STATS
+Fwd/Aft Defense: 16
+Stb/Port Defense: 17
+Engine Efficiency: 2/1
+Extra Power: 0
+Initiative Bonus: +1
+5
+5
+5
+5
+5
+5
+7 
+8
+HANGAR
+12 Fighters
+2 Shuttles:  Thrust: 3
+Armor: 1    Defense: 8/10
+AFT
+PRIMARY
+PORT
+STARBOARD
+Thruster
+C & C
+Sensors
+Engine
+Jump Engine
+Reactor
+Hangar
+Battle Laser
+Twin Array
+ICON RECOGNITION
+Speed        1   2   3   4   5   6   7   8   9  10  11  12
+Turn Cost    1   2   2   3   4   4   5   6   6   7   8   8
+Turn Delay   1   2   2   3   4   4   5   6   6   7   8   8
+3
+3
+7
+6
+6
+3
+9
+3
+10
+3
+5
+3
+5
+4
+5
+5
+5
+6
+11
+3
+12
+3
+SENSOR DATA
+Defensive EW
+Target #1
+Target #2
+Target #3
+Target #4
+Target #5
+Target #6
+6
+Battle Laser
+Class: Laser
+Modes: R, P
+Damage: 4d10+12
+Range Penalty: -1 per 4 hexes
+Fire Control: +4/+3/-3
+Intercept Rating: n/a
+Rate of Fire: 1 per 3 turns
+Twin Array
+Class: Particle
+Mode: Standard
+Damage: 1d10+4
+Range Penalty: -2 per hex
+Fire Control: +4/+5/+6
+Intercept Rating: -2
+Rate of Fire: 2 per turn
+2
+Version 2: 2E/V4
+5
+2
+5
+1
+8
+Primus Variant (Rare)
+SPECIAL NOTES
+Adds +1 initiative bonus
+to all Centauri ships in
+the scenario 
+	 4-5:	 Battle Laser
+TM &  C  WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE     (S01)
