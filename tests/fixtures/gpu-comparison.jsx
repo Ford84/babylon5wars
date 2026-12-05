@@ -31,7 +31,7 @@ function textureFootprint(object){
  return rows;
 }
 window.compareGpu=async(source,candidate,kind)=>{
- const decoder=kind==='texture'?createKtx2Loader(renderer):null;
+ const decoder=kind==='texture'||kind==='combined'?createKtx2Loader(renderer):null;
  let original,reduced;
  try{
  original=await loadModelAsset({url:source,format:'glb-gzip'});

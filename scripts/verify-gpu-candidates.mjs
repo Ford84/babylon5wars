@@ -18,7 +18,7 @@ try{
    }
    row.textureFootprint={source:result.sourceTextures,candidate:result.candidateTextures,gpu:result.gpu};
    row.browserPassed=errors.length===0&&row.views.every(v=>v.silhouetteIoU>=.97&&v.meanRgbDifference<=.04);
-   if(row.kind==='texture')row.gpuCompressed=result.candidateTextures.length>0&&result.candidateTextures.every(t=>t.compressed&&t.mipBytes>0);
+   if(row.kind==='texture'||row.kind==='combined')row.gpuCompressed=result.candidateTextures.length>0&&result.candidateTextures.every(t=>t.compressed&&t.mipBytes>0);
    if(errors.length)row.browserErrors=errors;
   }catch(e){row.browserPassed=false;row.browserErrors=[String(e)];}
   finally{await page.close();}
