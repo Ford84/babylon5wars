@@ -1,0 +1,39 @@
+name: Stage 3 final comparative acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/stage3-final.yml'
+      - 'scripts/stage3-fleet-performance.mjs'
+      - 'tests/fixtures/stage3-performance.jsx'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/final-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/final-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/stage3-performance.html && break; sleep 1; done
+          node scripts/gpu-runtime-browser.mjs
+          node scripts/stage3-fleet-performance.mjs --compare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage3-final-comparison
+          path: |
+            browser-screens/stage3-final/
+            browser-screens/gpu-runtime/
+          if-no-files-found: ignore
