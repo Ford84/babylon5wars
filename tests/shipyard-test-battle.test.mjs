@@ -25,6 +25,7 @@ import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {reactorContainmentChance} from '../shared/reactor-survival.mjs';
 import {enhancementInitiative,enhancementMovementHull} from '../shared/ship-enhancement-rules.mjs';
 import {simulateBalanceDuel} from '../shared/shipyard-balance.mjs';
+import {churioStudy,CHURIO_STUDIES} from '../shared/churio-design-studies.mjs';
 const review={confirmed:true,combatPoints:900,reviewNote:'Reviewed geometry and conventional armour refit for experimental test.'};
 function candidate(){
  const errors=[];
@@ -176,4 +177,13 @@ test('specialist upgrade guardrails reject duplicate ratio and unsupported jump 
  assert.throws(()=>compileTestHull(buildShipyardSnapshot(d),{...review,designId:'bad',revision:1}),/direct engine ratio/);
  const p=specialistMograth();p.year=2200;
  assert.throws(()=>compileTestHull(buildShipyardSnapshot(p),{...review,designId:'bad',revision:1}),/postdates|unavailable|blockers/);
+});
+
+test('both Churio hardware studies compile exact recorded weapon counts, proposed arcs and partial fighter complement without dedicated supply',()=>{
+ for(const {id} of CHURIO_STUDIES){
+  const {draft,modelId,omittedDedicatedPower}=churioStudy(id),snapshot=buildShipyardSnapshot(draft,modelId),h=compileTestHull(snapshot,{...review,designId:id,revision:1});
+  assert.ok(h.name.includes('No Dedicated Supply'));assert.equal(h.customRefit,undefined);assert.equal(h.experimentalTest.power.explicitSurplus,null);
+  if(id.includes('primus')){assert.equal(omittedDedicatedPower,8);assert.equal(h.weaponMounts.length,15);assert.equal(h.fixedFighterComplement.count,13);assert.equal(h.initiativeBonus,2);assert.ok(h.weaponMounts.some(m=>m.arc.start===270&&m.arc.coverageDegrees===180));assert.ok(h.weaponMounts.some(m=>m.weaponId==='heavy-array'&&m.arc.start===90&&m.arc.coverageDegrees===180));}
+  else{assert.equal(omittedDedicatedPower,4);assert.equal(h.weaponMounts.length,8);assert.equal(h.jumpDelay,20);assert.equal(h.advancedDefensiveTargetingMounts.length,3);assert.deepEqual(h.engineEfficiency,{power:3,thrust:2});}
+ }
 });

@@ -6,6 +6,7 @@ import GraphicalScsDesigner from './GraphicalScsDesigner.jsx';
 import CombatScsDesigner from './CombatScsDesigner.jsx';
 import EngineeringDesigner from './EngineeringDesigner.jsx';
 import ShipyardCatalogue from './ShipyardCatalogue.jsx';
+import {CHURIO_STUDIES,churioStudy} from '../shared/churio-design-studies.mjs';
 import {validateCombatOverrides} from '../shared/scs-combat-draft.mjs';
 const pretty=s=>String(s??'').replaceAll('_',' ').replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
 const cp=v=>Number.isFinite(v)?v.toLocaleString('en-GB',{maximumFractionDigits:2})+' CP':'—';
@@ -62,6 +63,7 @@ export default function ShipDesigner({userId,onClose,api,onLaunch}){
  return <section className="ship-designer" aria-label="Starship Designer">
   <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.7</small><h2>Starship Design And Valuation</h2><p>Design Study · Approved Private Solo Tests Only · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
   <div className="panel sd-top">
+   <label className="sd-field">House Churio Hardware Study<select value="" onChange={e=>{if(!e.target.value||editing&&!window.confirm('Replace working draft with a House Churio hardware study?'))return;try{const s=churioStudy(e.target.value);setDraft(s.draft);setCatalogueLink(null);setAssignedModel(s.modelId);setSelection('');setTab('graphics');setNotice('Loaded Partial Hardware Study. '+s.omittedDedicatedPower+' Dedicated Weapon Power Is Deliberately Omitted Pending Rules Definition. Review All Geometry And CP Before Testing.');}catch(err){setNotice(err.message)}}}><option value="">Choose A Study</option>{CHURIO_STUDIES.map(s=><option key={s.id} value={s.id}>{s.name} (No Dedicated Supply)</option>)}</select></label>
    <label className="sd-field">Reference Hull<select value={draft.baseId} onChange={e=>{if(!editing||window.confirm('Discard current hardware edits and start a new design?'))choose(e.target.value)}}>{bases.map(b=><option key={b.id} value={b.id}>{b.name} · {b.cp} CP</option>)}</select></label>
    <label className="sd-field">Design Name<input maxLength={100} value={draft.name} onChange={e=>set('name',e.target.value)}/></label>
    <label className="sd-field">Valuation Method<select value={draft.mode} onChange={e=>set('mode',e.target.value)}><option value="refit">Refit Existing Hull</option><option value="new-hull">New Hull Estimate (Reference-Based)</option></select></label>
