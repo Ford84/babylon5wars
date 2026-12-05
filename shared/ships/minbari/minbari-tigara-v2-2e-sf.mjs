@@ -41,9 +41,33 @@ export default {
  "modelUrl": "/models/ships/minbari-tigara-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Molecular Disruptor destroys 1 point of structure armour on facing side.","Antimatter Converter: Flash damage (4 x X) + 2; X is the successful attack margin.","Molecular Disruptor mode corrected to Raking only (rulebook precedence over printed SCS R, P)."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":33,"damageBoxCount":645,"mountCount":18,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":33,"damageBoxCount":645,"mountCount":18,"sourceReviewed":true,"readyForCombat":true,"browserVerified":true,"liveScsPending":false,"tacticalModelVerified":true},
+ "activationEvidence": {
+   "hullId": "minbari-tigara-v2-2e-sf",
+   "dataRevision": 1,
+   "sourceSha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115",
+   "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+   "recordSha256": "d85ef9373f9cb8242291837352b7004dbcd8e04fce2ca3e245d6a6cc6252e75d",
+   "assets": {
+     "schematic": "ba86d3125804faafa264f67a0c7c1f2afc2688db9a911158223447013232140d",
+     "editable": "523e52eb7ee51a99fd61e7d75e347907fbbf6966f4cb874c14bfc4c27accd579",
+     "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+   },
+   "rulesRegression": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+   },
+   "battleAcceptance": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+   },
+   "browserAcceptance": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+   }
+ },
  "importContractVersion": 2
 };

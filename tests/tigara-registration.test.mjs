@@ -16,7 +16,7 @@ test('Tigara archive, exact physical systems and corrected modes resolve to runt
  const report=shipCapabilityReport(raw,{existing});assert.ok(!report.activation.blockers.some(x=>x.path.startsWith('weapons.antimatter-converter')||x.path.startsWith('weapons.molecular-disruptor')));
  const live=readFileSync(new URL('../public/images/tigara-live.svg',import.meta.url),'utf8'),original=readFileSync(new URL('../public/images/tigara-v2-schematic.svg',import.meta.url),'utf8');
  assert.match(live,/Modes: R<\/tspan>/);assert.doesNotMatch(live,/Modes: R, P/);assert.match(original,/data-text="R"[^>]*527\.3394,102\.75/);assert.doesNotMatch(original,/data-text="P"[^>]*534\.36618,102\.75/);
- assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+ assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);
 });
 test('Tigara rate three launches a mixed complement and preserves unlaunched fighter and Flyer slots',()=>{
  const row=(uid,owner,lib,flights={},combatFlyers=0)=>({id:uid,owner_id:owner,label:uid,q:4,r:4,facing:0,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:flights,combatFlyers}}});
