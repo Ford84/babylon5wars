@@ -39,9 +39,9 @@ function candidate(){
  }
  throw Error('No eligible source-topology refit: '+errors.join('; '));
 }
-async function fixture(t){
+async function fixture(t,{legacy=false}={}){
  const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
- for(const file of readdirSync(new URL('../../../migrations/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../../../migrations/'+file,import.meta.url),'utf8'));
+ for(const file of readdirSync(new URL('../../../migrations/',import.meta.url)).filter(f=>f.endsWith('.sql')&&(!legacy||!['0099_shipyard_revisions.sql','0100_shipyard_test_approvals.sql'].includes(f))).sort())sqlite.exec(readFileSync(new URL('../../../migrations/'+file,import.meta.url),'utf8'));
  const env={DB:{prepare(sql){const q=sqlite.prepare(sql);let args=[];const run=()=>({meta:{changes:Number(q.run(...args).changes)}});return {bind(...values){args=values;return this},async first(){return q.get(...args)??null},async all(){return {results:q.all(...args)}},async run(){return run()},runSync:run}},async batch(stmts){sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.runSync());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}},ASSETS:{fetch:()=>new Response('asset')}};
  for(const user of ['owner','other']){sqlite.prepare('INSERT INTO users(id,display_name,password_hash) VALUES(?,?,?)').run(user,user,'fixture');sqlite.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+1 day'))").run(await sha(user),user);}
  async function call(path,method='GET',body,who='owner'){const res=await worker.fetch(new Request('https://test.local/api'+path,{method,headers:{authorization:'Bearer '+who,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);return {status:res.status,body:await res.json()}}
@@ -272,6 +272,8 @@ test('master switch protects every shipyard route and preserves existing pinned 
  assert.equal((await call('/games/'+ordinary.body.id,'DELETE')).status,200);
  env.STARSHIP_DESIGNER_ENABLED='true';
  assert.equal((await call(p)).status,200);assert.deepEqual(counts(),before);
+ env.STARSHIP_DESIGNER_ENABLED='false';
+ assert.equal((await call(g,'DELETE')).status,200);assert.deepEqual(counts(),[before[0],before[1],0]);
 });
 test('child switches disable only their own server operations and keep catalogue and prior approvals readable',async t=>{
  const {call,env}=await fixture(t),{d}=candidate(),saved=await call('/shipyard','POST',{draft:d});
@@ -287,4 +289,14 @@ test('child switches disable only their own server operations and keep catalogue
  env.STARSHIP_EXPERIMENTAL_BATTLES_ENABLED='true';
  assert.equal((await call(p+'/solo-test','POST',{confirmed:true})).status,201);
  assert.equal((await call(p+'/balance-input')).status,403);
+});
+
+test('disabled module requires no designer tables for ordinary legacy lobby and deletion',async t=>{
+ const {call,sqlite,env}=await fixture(t,{legacy:true});env.STARSHIP_DESIGNER_ENABLED='false';
+ assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'shipyard_%'").get().n,0);
+ assert.equal((await call('/shipyard')).status,403);
+ assert.equal((await call('/me')).status,200);assert.equal((await call('/games')).status,200);
+ const g=await call('/games','POST',{title:'Legacy ordinary game',mode:'solo-test'});assert.equal(g.status,201);
+ assert.equal((await call('/games/'+g.body.id)).status,200);
+ assert.equal((await call('/games/'+g.body.id,'DELETE')).status,200);
 });
