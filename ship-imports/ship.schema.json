@@ -763,7 +763,7 @@
     "fleetInitiativeBonus": {
       "type": "integer",
       "minimum": 1,
-      "description": "Printed fleet-wide initiative modifier; gameplay requires separate acceptance"
+      "description": "Printed fleet-wide initiative modifier; shared command support capability"
     }
   },
   "required": [
