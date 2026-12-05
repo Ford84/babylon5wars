@@ -1,0 +1,3427 @@
+[
+  {
+    "hull": {
+      "id": "centauri-altarian-magnus-v2-2e-sf",
+      "name": "Altarian Magnus Destroyer Leader",
+      "faction": "Centauri Republic",
+      "class": "heavy_combat",
+      "dataRevision": 1,
+      "source": {
+        "publication": "Centauri Altarian Magnus Destroyer Leader SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+        "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+      },
+      "serviceYear": 2208,
+      "combatPoints": 600,
+      "rammingFactor": 200,
+      "jumpDelay": 20,
+      "initiativeBonus": 6,
+      "extraPower": -2,
+      "sensorStrength": 8,
+      "engineEfficiency": {
+        "power": 2,
+        "thrust": 1
+      },
+      "accelerationCost": 3,
+      "pivotCost": [
+        3,
+        3
+      ],
+      "rollCost": [
+        2,
+        2
+      ],
+      "turnCost": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnDelay": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnCostDivisor": 1.5,
+      "turnDelayDivisor": 2,
+      "defence": {
+        "forward": 14,
+        "aft": 14,
+        "port": 15,
+        "starboard": 15
+      },
+      "shuttles": 1,
+      "hangarRate": 6,
+      "hangar": {
+        "fighters": 6,
+        "shuttles": 1,
+        "shuttleThrust": 4,
+        "shuttleArmour": 0,
+        "shuttleDamageBoxes": 10,
+        "shuttleDefence": [
+          8,
+          10
+        ],
+        "allowedFighterClass": "medium fighter"
+      },
+      "fighterComplement": [],
+      "weapons": [
+        {
+          "id": "battle-laser",
+          "mounts": 1
+        },
+        {
+          "id": "matter-cannon",
+          "mounts": 3
+        },
+        {
+          "id": "twin-array",
+          "mounts": 4
+        }
+      ],
+      "weaponMounts": [
+        {
+          "id": "laser_1",
+          "mountNumber": 1,
+          "weaponId": "battle-laser",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 300,
+            "end": 60,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 306.87,
+              "end": 53.13,
+              "coverageDegrees": 106.26
+            },
+            "assignmentDistancePoints": 41.91,
+            "candidateGameArc": {
+              "start": 315,
+              "end": 45,
+              "coverageDegrees": 90,
+              "note": "Centred glyph: 106.3-degree drawn shape matches Vorchan plasma 90-degree convention; verify this interpretation against official firing-arc diagram."
+            },
+            "alternateGameArc": {
+              "start": 300,
+              "end": 60,
+              "coverageDegrees": 120
+            },
+            "priorSourceNote": "Centreline grey sector matches Compendium p33 example. Current Vorchan 90-degree and Centurion 120-degree implementations conflict; retain raw vector and both candidate conventions."
+          }
+        },
+        {
+          "id": "matter_2",
+          "mountNumber": 2,
+          "weaponId": "matter-cannon",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 7,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 0,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 359.44,
+              "coverageDegrees": 119.63
+            },
+            "assignmentDistancePoints": 48.64,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 0,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "matter_3",
+          "mountNumber": 3,
+          "weaponId": "matter-cannon",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 7,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 120,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 120.19,
+              "coverageDegrees": 119.62
+            },
+            "assignmentDistancePoints": 48.66,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 120,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "matter_4",
+          "mountNumber": 4,
+          "weaponId": "matter-cannon",
+          "section": "aft",
+          "armour": 4,
+          "damageBoxes": 7,
+          "arc": {
+            "verified": true,
+            "start": 120,
+            "end": 240,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 126.87,
+              "end": 233.13,
+              "coverageDegrees": 106.26
+            },
+            "assignmentDistancePoints": 35.55,
+            "candidateGameArc": {
+              "start": 135,
+              "end": 225,
+              "coverageDegrees": 90,
+              "note": "Centred glyph: 106.3-degree drawn shape matches Vorchan plasma 90-degree convention; verify this interpretation against official firing-arc diagram."
+            },
+            "alternateGameArc": {
+              "start": 120,
+              "end": 240,
+              "coverageDegrees": 120
+            },
+            "priorSourceNote": "Centreline grey sector matches Compendium p33 example. Current Vorchan 90-degree and Centurion 120-degree implementations conflict; retain raw vector and both candidate conventions."
+          }
+        },
+        {
+          "id": "twin_5",
+          "mountNumber": 5,
+          "weaponId": "twin-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 180,
+            "end": 60,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 180.56,
+              "end": 57.64,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 38.84,
+            "candidateGameArc": {
+              "start": 180,
+              "end": 60,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_6",
+          "mountNumber": 6,
+          "weaponId": "twin-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 300,
+            "end": 180,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 302.36,
+              "end": 179.44,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 38.8,
+            "candidateGameArc": {
+              "start": 300,
+              "end": 180,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_7",
+          "mountNumber": 7,
+          "weaponId": "twin-array",
+          "section": "aft",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 120,
+            "end": 0,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 122.36,
+              "end": 359.44,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 35.57,
+            "candidateGameArc": {
+              "start": 120,
+              "end": 0,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_8",
+          "mountNumber": 8,
+          "weaponId": "twin-array",
+          "section": "aft",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 240,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 237.64,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 33.38,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 240,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        }
+      ],
+      "scs": {
+        "systems": [
+          {
+            "id": "laser_1",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              1,
+              2,
+              3
+            ],
+            "sourceGroups": [
+              1,
+              2,
+              4
+            ],
+            "weaponCardId": "battle-laser",
+            "mountNumber": 1,
+            "displayName": "Battle Laser · Mount 1",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "forward_port_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              5
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "forward_starboard_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              6
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "matter_2",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              1,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              7
+            ],
+            "weaponCardId": "matter-cannon",
+            "mountNumber": 2,
+            "displayName": "Matter Cannon · Mount 2",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "matter_3",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              1,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              8
+            ],
+            "weaponCardId": "matter-cannon",
+            "mountNumber": 3,
+            "displayName": "Matter Cannon · Mount 3",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "forward_structure",
+            "kind": "structure",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 60,
+            "rows": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ],
+            "sourceGroups": [
+              9
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 60
+          },
+          {
+            "id": "twin_5",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              10
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 5,
+            "displayName": "Twin Array · Mount 5",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "twin_6",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              11
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 6,
+            "displayName": "Twin Array · Mount 6",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "primary_structure",
+            "kind": "structure",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 46,
+            "rows": [
+              8,
+              10,
+              10,
+              10,
+              8
+            ],
+            "sourceGroups": [
+              12
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 46
+          },
+          {
+            "id": "port_thrust",
+            "kind": "thruster",
+            "section": "port",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              13
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "starboard_thrust",
+            "kind": "thruster",
+            "section": "starboard",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              14
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "command",
+            "kind": "command",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 12,
+            "rows": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              16
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 12
+          },
+          {
+            "id": "engine",
+            "kind": "engine",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 20,
+            "rows": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              15,
+              17
+            ],
+            "iconValue": 12,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 20
+          },
+          {
+            "id": "sensors",
+            "kind": "sensor",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 16,
+            "rows": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              18
+            ],
+            "iconValue": 8,
+            "sensorStrength": 8,
+            "powerRequired": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 16
+          },
+          {
+            "id": "reactor",
+            "kind": "reactor",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 17,
+            "rows": [
+              2,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              19
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 17
+          },
+          {
+            "id": "hangar",
+            "kind": "hangar",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              3,
+              3,
+              1
+            ],
+            "sourceGroups": [
+              20
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "aft_structure",
+            "kind": "structure",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 60,
+            "rows": [
+              20,
+              20,
+              20
+            ],
+            "sourceGroups": [
+              21
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 60
+          },
+          {
+            "id": "twin_7",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              22
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 7,
+            "displayName": "Twin Array · Mount 7",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "twin_8",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              23
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 8,
+            "displayName": "Twin Array · Mount 8",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "jump_aft_centre",
+            "kind": "jump-engine",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              24
+            ],
+            "powerRequired": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "aft_port_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              25
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          },
+          {
+            "id": "aft_starboard_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              26
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          },
+          {
+            "id": "matter_4",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              3,
+              3,
+              1
+            ],
+            "sourceGroups": [
+              27
+            ],
+            "weaponCardId": "matter-cannon",
+            "mountNumber": 4,
+            "displayName": "Matter Cannon · Mount 4",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          }
+        ],
+        "sections": [
+          "forward",
+          "aft",
+          "primary"
+        ],
+        "source": {
+          "publication": "Centauri Altarian Magnus Destroyer Leader SCS — Ships of the Fleet",
+          "revision": "Version 2: 2E/SF",
+          "page": 1,
+          "archiveMember": "Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+          "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+        }
+      },
+      "scsImage": "/images/altarian-magnus-v2-schematic.svg",
+      "hitCharts": {
+        "forward": [
+          [
+            1,
+            3,
+            "retro_thrust"
+          ],
+          [
+            4,
+            5,
+            "matter_cannon"
+          ],
+          [
+            6,
+            7,
+            "battle_laser"
+          ],
+          [
+            8,
+            9,
+            "twin_array"
+          ],
+          [
+            10,
+            18,
+            "forward_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            4,
+            "main_thrust"
+          ],
+          [
+            5,
+            6,
+            "matter_cannon"
+          ],
+          [
+            7,
+            8,
+            "twin_array"
+          ],
+          [
+            9,
+            9,
+            "jump_drive"
+          ],
+          [
+            10,
+            18,
+            "aft_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            6,
+            "primary_structure"
+          ],
+          [
+            7,
+            9,
+            "side_thrust"
+          ],
+          [
+            10,
+            12,
+            "sensors"
+          ],
+          [
+            13,
+            15,
+            "engine"
+          ],
+          [
+            16,
+            17,
+            "hangar"
+          ],
+          [
+            18,
+            19,
+            "reactor"
+          ],
+          [
+            20,
+            20,
+            "command"
+          ]
+        ]
+      },
+      "selectable": true,
+      "automaticCombatReady": true,
+      "agile": false,
+      "graviticDrive": false,
+      "verification": {
+        "sourceReviewed": true,
+        "readyForCombat": true,
+        "numericArcsVerified": true,
+        "requiresIndependentArmourReview": false,
+        "warnings": [],
+        "systemReview": "visual second pass against original diagram",
+        "unresolvedArcMounts": [],
+        "importerExecuted": true,
+        "preEngineAuditWarnings": [
+          "Medium fighter restriction needs carrier eligibility enforcement.",
+          "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+          "Centreline arc convention unresolved for mount(s): 1, 4",
+          "No model selected; full importer requires a real GLB and model configuration. Remains disabled."
+        ],
+        "priorUnresolvedArcMounts": [
+          1,
+          4
+        ],
+        "arcConvention": "canonical 60-degree hex lanes; normalised from source artwork, not literal PDF ray extrapolation",
+        "engineReviewBranch": "centauri-batch-engine-audit",
+        "engineReviewCommit": "814753ac3501bc308d984d40c7eaa98bca077e0b",
+        "valid": true,
+        "issues": [],
+        "systemCount": 23,
+        "damageBoxCount": 369,
+        "mountCount": 8,
+        "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
+        "manualAcceptancePending": true,
+        "modelDeferred": false,
+        "sharedModelFrom": "centauri-altarian-v2-2e-sf",
+        "modelVisualAcceptancePending": true
+      },
+      "variantOf": "centauri-altarian-v2-2e-sf",
+      "deployment": "Rare",
+      "mapToken": "altarian-magnus",
+      "modelDeferred": false,
+      "modelUrl": "/models/ships/centauri-altarian-textured.glb.gz",
+      "modelFormat": "glb-gzip"
+    },
+    "provenance": {
+      "module": "shared/ships/centauri/centauri-altarian-magnus-v2-2e-sf.mjs",
+      "moduleSha": "c462313cde6fab7bcd982bc0d6782704e6b4e6f7",
+      "scsSha": "349e6b119a3ada4a0b66cee7a1ca4862d0c38f96"
+    }
+  },
+  {
+    "hull": {
+      "id": "centauri-darkner-v2-2e-sf",
+      "name": "Darkner Fast Attack Frigate",
+      "faction": "Centauri Republic",
+      "class": "heavy_combat",
+      "dataRevision": 1,
+      "source": {
+        "publication": "Centauri Darkner Fast Attack Frigate SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri darkner fast attack frigate.pdf",
+        "sha256": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47"
+      },
+      "serviceYear": 2249,
+      "combatPoints": 525,
+      "rammingFactor": 130,
+      "jumpDelay": 20,
+      "initiativeBonus": 8,
+      "extraPower": 2,
+      "sensorStrength": 9,
+      "engineEfficiency": {
+        "power": 3,
+        "thrust": 1
+      },
+      "accelerationCost": 2,
+      "pivotCost": [
+        2,
+        2
+      ],
+      "rollCost": [
+        1,
+        1
+      ],
+      "turnCost": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnDelay": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnCostDivisor": 2,
+      "turnDelayDivisor": 2,
+      "defence": {
+        "forward": 13,
+        "aft": 13,
+        "port": 13,
+        "starboard": 13
+      },
+      "shuttles": 1,
+      "hangarRate": 1,
+      "hangar": {
+        "fighters": 0,
+        "shuttles": 1,
+        "shuttleThrust": 4,
+        "shuttleArmour": 0,
+        "shuttleDamageBoxes": 10,
+        "shuttleDefence": [
+          8,
+          10
+        ]
+      },
+      "fighterComplement": [],
+      "weapons": [
+        {
+          "id": "matter-cannon",
+          "mounts": 2
+        },
+        {
+          "id": "battle-laser",
+          "mounts": 2
+        }
+      ],
+      "weaponMounts": [
+        {
+          "id": "matter_1",
+          "mountNumber": 1,
+          "weaponId": "matter-cannon",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 7,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 0,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 359.44,
+              "coverageDegrees": 119.62
+            },
+            "assignmentDistancePoints": 48.06,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 0,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "matter_2",
+          "mountNumber": 2,
+          "weaponId": "matter-cannon",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 7,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 120,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 120.19,
+              "coverageDegrees": 119.63
+            },
+            "assignmentDistancePoints": 48.08,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 120,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "laser_3",
+          "mountNumber": 3,
+          "weaponId": "battle-laser",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 0,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 359.44,
+              "coverageDegrees": 119.62
+            },
+            "assignmentDistancePoints": 42.75,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 0,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "laser_4",
+          "mountNumber": 4,
+          "weaponId": "battle-laser",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 120,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 120.19,
+              "coverageDegrees": 119.62
+            },
+            "assignmentDistancePoints": 42.84,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 120,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        }
+      ],
+      "scs": {
+        "systems": [
+          {
+            "id": "forward_structure",
+            "kind": "structure",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 42,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              2
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 42
+          },
+          {
+            "id": "forward_port_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              4
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "forward_starboard_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              5
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "matter_1",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              1,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              6
+            ],
+            "weaponCardId": "matter-cannon",
+            "mountNumber": 1,
+            "displayName": "Matter Cannon · Mount 1",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "matter_2",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              1,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              7
+            ],
+            "weaponCardId": "matter-cannon",
+            "mountNumber": 2,
+            "displayName": "Matter Cannon · Mount 2",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "laser_3",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              1,
+              2,
+              3
+            ],
+            "sourceGroups": [
+              8,
+              10,
+              12
+            ],
+            "weaponCardId": "battle-laser",
+            "mountNumber": 3,
+            "displayName": "Battle Laser · Mount 3",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "laser_4",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              1,
+              2,
+              3
+            ],
+            "sourceGroups": [
+              9,
+              11,
+              13
+            ],
+            "weaponCardId": "battle-laser",
+            "mountNumber": 4,
+            "displayName": "Battle Laser · Mount 4",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "primary_structure",
+            "kind": "structure",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 32,
+            "rows": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              14
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 32
+          },
+          {
+            "id": "engine",
+            "kind": "engine",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 18,
+            "rows": [
+              3,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              15
+            ],
+            "iconValue": 12,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 18
+          },
+          {
+            "id": "command",
+            "kind": "command",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 12,
+            "rows": [
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              16
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 12
+          },
+          {
+            "id": "sensors",
+            "kind": "sensor",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              2,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              17
+            ],
+            "iconValue": 9,
+            "sensorStrength": 9,
+            "powerRequired": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "reactor",
+            "kind": "reactor",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 17,
+            "rows": [
+              2,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              18,
+              19,
+              21
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 17
+          },
+          {
+            "id": "hangar",
+            "kind": "hangar",
+            "section": "primary",
+            "armour": 4,
+            "verified": true,
+            "boxes": 1,
+            "rows": [
+              1
+            ],
+            "sourceGroups": [
+              20
+            ],
+            "iconValue": 1,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 1
+          },
+          {
+            "id": "starboard_thrust",
+            "kind": "thruster",
+            "section": "starboard",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              22
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "port_thrust",
+            "kind": "thruster",
+            "section": "port",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              23,
+              24,
+              25
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "aft_structure",
+            "kind": "structure",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 40,
+            "rows": [
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "sourceGroups": [
+              26
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 40
+          },
+          {
+            "id": "aft_port_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              4,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              27,
+              29
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "aft_starboard_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              4,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              28,
+              30
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "jump_aft_centre",
+            "kind": "jump-engine",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              31
+            ],
+            "powerRequired": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          }
+        ],
+        "sections": [
+          "forward",
+          "aft",
+          "primary"
+        ],
+        "source": {
+          "publication": "Centauri Darkner Fast Attack Frigate SCS — Ships of the Fleet",
+          "revision": "Version 2: 2E/SF",
+          "page": 1,
+          "archiveMember": "Ships of the Fleet/centauri darkner fast attack frigate.pdf",
+          "sha256": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47"
+        }
+      },
+      "scsImage": "/images/darkner-v2-schematic.svg",
+      "hitCharts": {
+        "forward": [
+          [
+            1,
+            4,
+            "retro_thrust"
+          ],
+          [
+            5,
+            7,
+            "battle_laser"
+          ],
+          [
+            8,
+            10,
+            "matter_cannon"
+          ],
+          [
+            11,
+            18,
+            "forward_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            6,
+            "main_thrust"
+          ],
+          [
+            7,
+            10,
+            "jump_drive"
+          ],
+          [
+            11,
+            18,
+            "aft_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            7,
+            "primary_structure"
+          ],
+          [
+            8,
+            10,
+            "side_thrust"
+          ],
+          [
+            11,
+            13,
+            "sensors"
+          ],
+          [
+            14,
+            16,
+            "engine"
+          ],
+          [
+            17,
+            17,
+            "hangar"
+          ],
+          [
+            18,
+            19,
+            "reactor"
+          ],
+          [
+            20,
+            20,
+            "command"
+          ]
+        ]
+      },
+      "selectable": true,
+      "automaticCombatReady": true,
+      "agile": false,
+      "graviticDrive": false,
+      "verification": {
+        "sourceReviewed": true,
+        "readyForCombat": true,
+        "numericArcsVerified": true,
+        "requiresIndependentArmourReview": false,
+        "warnings": [],
+        "shuttleTrackDiscrepancy": {
+          "printedCapacity": 1,
+          "printedTracks": 2,
+          "provisionalOperationalTrack": "leftmost printed track",
+          "status": "source discrepancy retained; confirm in game"
+        },
+        "systemReview": "visual second pass against original diagram",
+        "unresolvedArcMounts": [],
+        "importerExecuted": true,
+        "preEngineAuditWarnings": [
+          "Printed complement 1 but 2 ten-box inset tracks; original inconsistency preserved, not assumed additional craft.",
+          "Current damageSystemCandidates hard-codes two matter-cannon IDs; generic per-section mount resolution required before activation.",
+          "No model selected; full importer requires a real GLB and model configuration. Remains disabled."
+        ],
+        "priorUnresolvedArcMounts": [],
+        "arcConvention": "canonical 60-degree hex lanes; normalised from source artwork, not literal PDF ray extrapolation",
+        "engineReviewBranch": "centauri-batch-engine-audit",
+        "engineReviewCommit": "814753ac3501bc308d984d40c7eaa98bca077e0b",
+        "valid": true,
+        "issues": [],
+        "systemCount": 19,
+        "damageBoxCount": 285,
+        "mountCount": 4,
+        "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
+        "manualAcceptancePending": true,
+        "modelDeferred": false
+      },
+      "mapToken": "darkner",
+      "modelUrl": "/models/ships/centauri-darkner-textured.glb.gz",
+      "modelFormat": "glb-gzip",
+      "modelDeferred": false
+    },
+    "provenance": {
+      "module": "shared/ships/centauri/centauri-darkner-v2-2e-sf.mjs",
+      "moduleSha": "f7cee2c7345f0210ba8a7485c60a4815351a1702",
+      "scsSha": "d8e4e0d94494b6e08bc6fcd781d7b25b9ac4af98"
+    }
+  },
+  {
+    "hull": {
+      "id": "centauri-darmoti-v2-2e-sf",
+      "name": "Darmoti Escort Warship",
+      "faction": "Centauri Republic",
+      "class": "heavy_combat",
+      "dataRevision": 1,
+      "source": {
+        "publication": "Centauri Darmoti Escort Warship SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri darmoti escort warship.pdf",
+        "sha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511"
+      },
+      "serviceYear": 2248,
+      "combatPoints": 575,
+      "rammingFactor": 140,
+      "jumpDelay": 16,
+      "initiativeBonus": 6,
+      "extraPower": 8,
+      "sensorStrength": 9,
+      "engineEfficiency": {
+        "power": 2,
+        "thrust": 1
+      },
+      "accelerationCost": 2,
+      "pivotCost": [
+        2,
+        2
+      ],
+      "rollCost": [
+        1,
+        1
+      ],
+      "turnCost": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnDelay": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "turnCostDivisor": 2,
+      "turnDelayDivisor": 3,
+      "defence": {
+        "forward": 12,
+        "aft": 12,
+        "port": 14,
+        "starboard": 14
+      },
+      "shuttles": 2,
+      "hangarRate": 6,
+      "hangar": {
+        "fighters": 6,
+        "shuttles": 2,
+        "shuttleThrust": 4,
+        "shuttleArmour": 0,
+        "shuttleDamageBoxes": 10,
+        "shuttleDefence": [
+          8,
+          10
+        ]
+      },
+      "fighterComplement": [],
+      "weapons": [
+        {
+          "id": "plasma-accelerator",
+          "mounts": 1
+        },
+        {
+          "id": "heavy-array",
+          "mounts": 2
+        }
+      ],
+      "weaponMounts": [
+        {
+          "id": "plasma_1",
+          "mountNumber": 1,
+          "weaponId": "plasma-accelerator",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 10,
+          "arc": {
+            "verified": true,
+            "start": 300,
+            "end": 60,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 306.87,
+              "end": 53.13,
+              "coverageDegrees": 106.26
+            },
+            "assignmentDistancePoints": 57.66,
+            "candidateGameArc": {
+              "start": 315,
+              "end": 45,
+              "coverageDegrees": 90,
+              "note": "Centred glyph: 106.3-degree drawn shape matches Vorchan plasma 90-degree convention; verify this interpretation against official firing-arc diagram."
+            },
+            "alternateGameArc": {
+              "start": 300,
+              "end": 60,
+              "coverageDegrees": 120
+            },
+            "priorSourceNote": "Centreline grey sector matches Compendium p33 example. Current Vorchan 90-degree and Centurion 120-degree implementations conflict; retain raw vector and both candidate conventions."
+          }
+        },
+        {
+          "id": "heavy_2",
+          "mountNumber": 2,
+          "weaponId": "heavy-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 8,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 120,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 120.74,
+              "coverageDegrees": 240.93
+            },
+            "assignmentDistancePoints": 35.2,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 120,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "heavy_3",
+          "mountNumber": 3,
+          "weaponId": "heavy-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 8,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 120,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 120.74,
+              "coverageDegrees": 240.93
+            },
+            "assignmentDistancePoints": 35.54,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 120,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        }
+      ],
+      "scs": {
+        "systems": [
+          {
+            "id": "plasma_1",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              3
+            ],
+            "weaponCardId": "plasma-accelerator",
+            "mountNumber": 1,
+            "displayName": "Plasma Accelerator · Mount 1",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "heavy_2",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 8,
+            "rows": [
+              4,
+              4
+            ],
+            "sourceGroups": [
+              4
+            ],
+            "weaponCardId": "heavy-array",
+            "mountNumber": 2,
+            "displayName": "Heavy Array · Mount 2",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 8
+          },
+          {
+            "id": "heavy_3",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 8,
+            "rows": [
+              4,
+              4
+            ],
+            "sourceGroups": [
+              5
+            ],
+            "weaponCardId": "heavy-array",
+            "mountNumber": 3,
+            "displayName": "Heavy Array · Mount 3",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 8
+          },
+          {
+            "id": "tractor",
+            "kind": "tractor",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 4,
+            "rows": [
+              4
+            ],
+            "sourceGroups": [
+              6
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition. Compendium Tractor Beam PDF pages 93–94 (printed pp. 92–93; variable power; idle zero; no critical hits).",
+            "powerRequired": 0,
+            "powerMode": "variable-reservation",
+            "targetRange": "same-hex",
+            "criticalHits": false,
+            "geometryBoxCount": 4
+          },
+          {
+            "id": "forward_structure",
+            "kind": "structure",
+            "section": "forward",
+            "armour": 5,
+            "verified": true,
+            "boxes": 50,
+            "rows": [
+              4,
+              6,
+              8,
+              8,
+              8,
+              8,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              7
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 50
+          },
+          {
+            "id": "forward_port_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 5,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              8
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "forward_starboard_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 5,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              9
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "hangar",
+            "kind": "hangar",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 8,
+            "rows": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              10
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 8
+          },
+          {
+            "id": "command",
+            "kind": "command",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              2,
+              5,
+              5,
+              2
+            ],
+            "sourceGroups": [
+              11,
+              13,
+              14
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "sensors",
+            "kind": "sensor",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 20,
+            "rows": [
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              12
+            ],
+            "iconValue": 9,
+            "sensorStrength": 9,
+            "powerRequired": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 20
+          },
+          {
+            "id": "port_thrust",
+            "kind": "thruster",
+            "section": "port",
+            "armour": 5,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              15
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          },
+          {
+            "id": "primary_structure",
+            "kind": "structure",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 30,
+            "rows": [
+              10,
+              10,
+              10
+            ],
+            "sourceGroups": [
+              16
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 30
+          },
+          {
+            "id": "starboard_thrust",
+            "kind": "thruster",
+            "section": "starboard",
+            "armour": 5,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              17
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          },
+          {
+            "id": "engine",
+            "kind": "engine",
+            "section": "primary",
+            "armour": 7,
+            "verified": true,
+            "boxes": 13,
+            "rows": [
+              3,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              18
+            ],
+            "iconValue": 10,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 13
+          },
+          {
+            "id": "reactor",
+            "kind": "reactor",
+            "section": "primary",
+            "armour": 7,
+            "verified": true,
+            "boxes": 20,
+            "rows": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              19
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 20
+          },
+          {
+            "id": "aft_structure",
+            "kind": "structure",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 46,
+            "rows": [
+              46
+            ],
+            "sourceGroups": [
+              20
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 46
+          },
+          {
+            "id": "jump_aft_centre",
+            "kind": "jump-engine",
+            "section": "aft",
+            "armour": 6,
+            "verified": true,
+            "boxes": 16,
+            "rows": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              21
+            ],
+            "powerRequired": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 16
+          },
+          {
+            "id": "aft_port_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 8,
+            "rows": [
+              4,
+              4
+            ],
+            "sourceGroups": [
+              22
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 8
+          },
+          {
+            "id": "aft_starboard_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 8,
+            "rows": [
+              4,
+              4
+            ],
+            "sourceGroups": [
+              23
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 8
+          }
+        ],
+        "sections": [
+          "forward",
+          "aft",
+          "primary"
+        ],
+        "source": {
+          "publication": "Centauri Darmoti Escort Warship SCS — Ships of the Fleet",
+          "revision": "Version 2: 2E/SF",
+          "page": 1,
+          "archiveMember": "Ships of the Fleet/centauri darmoti escort warship.pdf",
+          "sha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511"
+        }
+      },
+      "scsImage": "/images/darmoti-v2-schematic.svg",
+      "hitCharts": {
+        "forward": [
+          [
+            1,
+            3,
+            "retro_thrust"
+          ],
+          [
+            4,
+            4,
+            "tractor"
+          ],
+          [
+            5,
+            5,
+            "plasma_accelerator"
+          ],
+          [
+            6,
+            9,
+            "heavy_array"
+          ],
+          [
+            10,
+            18,
+            "forward_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            5,
+            "main_thrust"
+          ],
+          [
+            6,
+            9,
+            "jump_drive"
+          ],
+          [
+            10,
+            18,
+            "aft_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            7,
+            "primary_structure"
+          ],
+          [
+            8,
+            10,
+            "side_thrust"
+          ],
+          [
+            11,
+            12,
+            "sensors"
+          ],
+          [
+            13,
+            15,
+            "engine"
+          ],
+          [
+            16,
+            17,
+            "hangar"
+          ],
+          [
+            18,
+            19,
+            "reactor"
+          ],
+          [
+            20,
+            20,
+            "command"
+          ]
+        ]
+      },
+      "selectable": true,
+      "automaticCombatReady": true,
+      "agile": false,
+      "graviticDrive": false,
+      "verification": {
+        "sourceReviewed": true,
+        "readyForCombat": true,
+        "numericArcsVerified": true,
+        "requiresIndependentArmourReview": false,
+        "warnings": [],
+        "systemReview": "visual second pass against original diagram",
+        "unresolvedArcMounts": [],
+        "importerExecuted": true,
+        "preEngineAuditWarnings": [
+          "Tractor beam geometry, power and rating require rules review.",
+          "Tractor power/rating left unassigned because SCS icon has no printed value; rules review necessary.",
+          "Centreline arc convention unresolved for mount(s): 1",
+          "No model selected; full importer requires a real GLB and model configuration. Remains disabled."
+        ],
+        "priorUnresolvedArcMounts": [
+          1
+        ],
+        "arcConvention": "canonical 60-degree hex lanes; normalised from source artwork, not literal PDF ray extrapolation",
+        "engineReviewBranch": "centauri-batch-engine-audit",
+        "engineReviewCommit": "814753ac3501bc308d984d40c7eaa98bca077e0b",
+        "valid": true,
+        "issues": [],
+        "systemCount": 19,
+        "damageBoxCount": 313,
+        "mountCount": 3,
+        "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
+        "manualAcceptancePending": true,
+        "modelDeferred": false,
+        "sharedModelFrom": "centauri-demos-v3-2e-sf",
+        "modelVisualAcceptancePending": true
+      },
+      "variantOf": "centauri-demos-v3-2e-sf",
+      "deployment": "Uncommon",
+      "mapToken": "darmoti",
+      "modelDeferred": false,
+      "modelUrl": "/models/vorchan/centauri-vorchan-textured.glb.gz",
+      "modelFormat": "glb-gzip",
+      "modelConfig": {
+        "mapSize": 14,
+        "previewSize": 28,
+        "mapRotation": [
+          0,
+          0,
+          0
+        ],
+        "previewRotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "provenance": {
+      "module": "shared/ships/centauri/centauri-darmoti-v2-2e-sf.mjs",
+      "moduleSha": "32208829fe43888795f742b597a42c7117bb09f4",
+      "scsSha": "51d36b2f60a6e37b46ecfd2ee3a4fc3e7e3b5784"
+    }
+  },
+  {
+    "hull": {
+      "id": "centauri-elutarian-v2-2e-sf",
+      "name": "Elutarian Bombardment Destroyer",
+      "faction": "Centauri Republic",
+      "class": "heavy_combat",
+      "dataRevision": 1,
+      "source": {
+        "publication": "Centauri Elutarian Bombardment Destroyer SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri elutarian destroyer.pdf",
+        "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd"
+      },
+      "serviceYear": 2235,
+      "combatPoints": 650,
+      "rammingFactor": 200,
+      "jumpDelay": 20,
+      "initiativeBonus": 6,
+      "extraPower": -2,
+      "sensorStrength": 8,
+      "engineEfficiency": {
+        "power": 3,
+        "thrust": 1
+      },
+      "accelerationCost": 3,
+      "pivotCost": [
+        3,
+        3
+      ],
+      "rollCost": [
+        2,
+        2
+      ],
+      "turnCost": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnDelay": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnCostDivisor": 1.5,
+      "turnDelayDivisor": 2,
+      "defence": {
+        "forward": 14,
+        "aft": 14,
+        "port": 15,
+        "starboard": 15
+      },
+      "shuttles": 1,
+      "hangarRate": 6,
+      "hangar": {
+        "fighters": 6,
+        "shuttles": 1,
+        "shuttleThrust": 4,
+        "shuttleArmour": 0,
+        "shuttleDamageBoxes": 10,
+        "shuttleDefence": [
+          8,
+          10
+        ],
+        "allowedFighterClass": "medium fighter"
+      },
+      "fighterComplement": [],
+      "weapons": [
+        {
+          "id": "twin-array",
+          "mounts": 6
+        },
+        {
+          "id": "ballistic-torpedo",
+          "mounts": 2
+        }
+      ],
+      "weaponMounts": [
+        {
+          "id": "torpedo_1",
+          "mountNumber": 1,
+          "weaponId": "ballistic-torpedo",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 5,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 0,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 359.44,
+              "coverageDegrees": 119.63
+            },
+            "assignmentDistancePoints": 44.16,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 0,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "torpedo_2",
+          "mountNumber": 2,
+          "weaponId": "ballistic-torpedo",
+          "section": "forward",
+          "armour": 4,
+          "damageBoxes": 5,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 120,
+            "coverageDegrees": 120,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 120.19,
+              "coverageDegrees": 119.62
+            },
+            "assignmentDistancePoints": 45.55,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 120,
+              "coverageDegrees": 120,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_3",
+          "mountNumber": 3,
+          "weaponId": "twin-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 240,
+            "end": 120,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 239.81,
+              "end": 120.74,
+              "coverageDegrees": 240.93
+            },
+            "assignmentDistancePoints": 36.61,
+            "candidateGameArc": {
+              "start": 240,
+              "end": 120,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_4",
+          "mountNumber": 4,
+          "weaponId": "twin-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 180,
+            "end": 60,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 180.56,
+              "end": 57.64,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 38.84,
+            "candidateGameArc": {
+              "start": 180,
+              "end": 60,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_5",
+          "mountNumber": 5,
+          "weaponId": "twin-array",
+          "section": "forward",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 300,
+            "end": 180,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 302.36,
+              "end": 179.44,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 38.8,
+            "candidateGameArc": {
+              "start": 300,
+              "end": 180,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_6",
+          "mountNumber": 6,
+          "weaponId": "twin-array",
+          "section": "aft",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 120,
+            "end": 0,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 122.36,
+              "end": 359.44,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 35.57,
+            "candidateGameArc": {
+              "start": 120,
+              "end": 0,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_7",
+          "mountNumber": 7,
+          "weaponId": "twin-array",
+          "section": "aft",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 0,
+            "end": 240,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 0.56,
+              "end": 237.64,
+              "coverageDegrees": 237.08
+            },
+            "assignmentDistancePoints": 33.38,
+            "candidateGameArc": {
+              "start": 0,
+              "end": 240,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        },
+        {
+          "id": "twin_8",
+          "mountNumber": 8,
+          "weaponId": "twin-array",
+          "section": "aft",
+          "armour": 3,
+          "damageBoxes": 6,
+          "arc": {
+            "verified": true,
+            "start": 60,
+            "end": 300,
+            "coverageDegrees": 240,
+            "orientation": "forward",
+            "source": "Original SCS shaded vector; canonical hex-lane normalisation (review branch, gameplay acceptance pending)",
+            "measuredSourceAngles": {
+              "start": 59.26,
+              "end": 300.19,
+              "coverageDegrees": 240.93
+            },
+            "assignmentDistancePoints": 32.33,
+            "candidateGameArc": {
+              "start": 60,
+              "end": 300,
+              "coverageDegrees": 240,
+              "note": "Rounded printed hex-sector boundaries to 60-degree directions; requires rules/visual review."
+            },
+            "priorSourceNote": "Original numbered SCS arc; visual mount correspondence and vector boundary normalization to existing game sector convention. Half-hex engine rule remains separately untested."
+          }
+        }
+      ],
+      "scs": {
+        "systems": [
+          {
+            "id": "twin_3",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              1
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 3,
+            "displayName": "Twin Array · Mount 3",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "forward_port_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              3
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "forward_starboard_thrust",
+            "kind": "thruster",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              4
+            ],
+            "iconValue": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "torpedo_1",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 5,
+            "rows": [
+              1,
+              3,
+              1
+            ],
+            "sourceGroups": [
+              5
+            ],
+            "weaponCardId": "ballistic-torpedo",
+            "mountNumber": 1,
+            "displayName": "Ballistic Torpedo · Mount 1",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 5
+          },
+          {
+            "id": "torpedo_2",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 5,
+            "rows": [
+              1,
+              3,
+              1
+            ],
+            "sourceGroups": [
+              6
+            ],
+            "weaponCardId": "ballistic-torpedo",
+            "mountNumber": 2,
+            "displayName": "Ballistic Torpedo · Mount 2",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 5
+          },
+          {
+            "id": "forward_structure",
+            "kind": "structure",
+            "section": "forward",
+            "armour": 4,
+            "verified": true,
+            "boxes": 60,
+            "rows": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ],
+            "sourceGroups": [
+              7
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 60
+          },
+          {
+            "id": "twin_4",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              8
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 4,
+            "displayName": "Twin Array · Mount 4",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "twin_5",
+            "kind": "weapon",
+            "section": "forward",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              9
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 5,
+            "displayName": "Twin Array · Mount 5",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "primary_structure",
+            "kind": "structure",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 46,
+            "rows": [
+              8,
+              10,
+              10,
+              10,
+              8
+            ],
+            "sourceGroups": [
+              10
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 46
+          },
+          {
+            "id": "port_thrust",
+            "kind": "thruster",
+            "section": "port",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              11
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "starboard_thrust",
+            "kind": "thruster",
+            "section": "starboard",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "sourceGroups": [
+              12
+            ],
+            "iconValue": 4,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "command",
+            "kind": "command",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 12,
+            "rows": [
+              3,
+              3,
+              3,
+              3
+            ],
+            "sourceGroups": [
+              13
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 12
+          },
+          {
+            "id": "engine",
+            "kind": "engine",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 15,
+            "rows": [
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              14
+            ],
+            "iconValue": 10,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 15
+          },
+          {
+            "id": "sensors",
+            "kind": "sensor",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 16,
+            "rows": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "sourceGroups": [
+              15
+            ],
+            "iconValue": 8,
+            "sensorStrength": 8,
+            "powerRequired": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 16
+          },
+          {
+            "id": "reactor",
+            "kind": "reactor",
+            "section": "primary",
+            "armour": 6,
+            "verified": true,
+            "boxes": 18,
+            "rows": [
+              1,
+              2,
+              5,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              16,
+              17
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 18
+          },
+          {
+            "id": "hangar",
+            "kind": "hangar",
+            "section": "primary",
+            "armour": 5,
+            "verified": true,
+            "boxes": 7,
+            "rows": [
+              3,
+              3,
+              1
+            ],
+            "sourceGroups": [
+              18
+            ],
+            "iconValue": 6,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 7
+          },
+          {
+            "id": "aft_structure",
+            "kind": "structure",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 60,
+            "rows": [
+              20,
+              20,
+              20
+            ],
+            "sourceGroups": [
+              19
+            ],
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 60
+          },
+          {
+            "id": "twin_6",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              20
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 6,
+            "displayName": "Twin Array · Mount 6",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "twin_7",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              21
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 7,
+            "displayName": "Twin Array · Mount 7",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          },
+          {
+            "id": "jump_aft_centre",
+            "kind": "jump-engine",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 10,
+            "rows": [
+              5,
+              5
+            ],
+            "sourceGroups": [
+              22
+            ],
+            "powerRequired": 3,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 10
+          },
+          {
+            "id": "aft_port_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              4,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              23,
+              25
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "aft_starboard_thrust",
+            "kind": "thruster",
+            "section": "aft",
+            "armour": 4,
+            "verified": true,
+            "boxes": 14,
+            "rows": [
+              4,
+              5,
+              5
+            ],
+            "sourceGroups": [
+              24,
+              27
+            ],
+            "iconValue": 5,
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 14
+          },
+          {
+            "id": "twin_8",
+            "kind": "weapon",
+            "section": "aft",
+            "armour": 3,
+            "verified": true,
+            "boxes": 6,
+            "rows": [
+              3,
+              3
+            ],
+            "sourceGroups": [
+              26
+            ],
+            "weaponCardId": "twin-array",
+            "mountNumber": 8,
+            "displayName": "Twin Array · Mount 8",
+            "auditSource": "Original SCS diagram; visual second pass and exact vector rectangle partition.",
+            "geometryBoxCount": 6
+          }
+        ],
+        "sections": [
+          "forward",
+          "aft",
+          "primary"
+        ],
+        "source": {
+          "publication": "Centauri Elutarian Bombardment Destroyer SCS — Ships of the Fleet",
+          "revision": "Version 2: 2E/SF",
+          "page": 1,
+          "archiveMember": "Ships of the Fleet/centauri elutarian destroyer.pdf",
+          "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd"
+        }
+      },
+      "scsImage": "/images/elutarian-v2-schematic.svg",
+      "hitCharts": {
+        "forward": [
+          [
+            1,
+            3,
+            "retro_thrust"
+          ],
+          [
+            4,
+            6,
+            "ballistic_torpedo"
+          ],
+          [
+            7,
+            9,
+            "twin_array"
+          ],
+          [
+            10,
+            18,
+            "forward_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            4,
+            "main_thrust"
+          ],
+          [
+            5,
+            8,
+            "twin_array"
+          ],
+          [
+            9,
+            9,
+            "jump_drive"
+          ],
+          [
+            10,
+            18,
+            "aft_structure"
+          ],
+          [
+            19,
+            20,
+            "primary"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            6,
+            "primary_structure"
+          ],
+          [
+            7,
+            9,
+            "side_thrust"
+          ],
+          [
+            10,
+            12,
+            "sensors"
+          ],
+          [
+            13,
+            15,
+            "engine"
+          ],
+          [
+            16,
+            17,
+            "hangar"
+          ],
+          [
+            18,
+            19,
+            "reactor"
+          ],
+          [
+            20,
+            20,
+            "command"
+          ]
+        ]
+      },
+      "selectable": true,
+      "automaticCombatReady": true,
+      "agile": false,
+      "graviticDrive": false,
+      "verification": {
+        "sourceReviewed": true,
+        "readyForCombat": true,
+        "numericArcsVerified": true,
+        "requiresIndependentArmourReview": false,
+        "warnings": [],
+        "systemReview": "visual second pass against original diagram",
+        "unresolvedArcMounts": [],
+        "importerExecuted": true,
+        "preEngineAuditWarnings": [
+          "Medium fighter restriction needs carrier eligibility enforcement.",
+          "Verify independent ballistic launchers and power shortage.",
+          "No model selected; full importer requires a real GLB and model configuration. Remains disabled."
+        ],
+        "priorUnresolvedArcMounts": [],
+        "arcConvention": "canonical 60-degree hex lanes; normalised from source artwork, not literal PDF ray extrapolation",
+        "engineReviewBranch": "centauri-batch-engine-audit",
+        "engineReviewCommit": "814753ac3501bc308d984d40c7eaa98bca077e0b",
+        "valid": true,
+        "issues": [],
+        "systemCount": 23,
+        "damageBoxCount": 358,
+        "mountCount": 8,
+        "automatedAcceptanceCommit": "77a79fa285b38fb6c1a13afd274c6157e319fd6a",
+        "manualAcceptancePending": true,
+        "modelDeferred": false,
+        "sharedModelFrom": "centauri-altarian-v2-2e-sf",
+        "modelVisualAcceptancePending": true
+      },
+      "variantOf": "centauri-altarian-v2-2e-sf",
+      "deployment": "Rare",
+      "mapToken": "elutarian",
+      "modelDeferred": false,
+      "modelUrl": "/models/ships/centauri-altarian-textured.glb.gz",
+      "modelFormat": "glb-gzip"
+    },
+    "provenance": {
+      "module": "shared/ships/centauri/centauri-elutarian-v2-2e-sf.mjs",
+      "moduleSha": "8e5276df482b905dcff29d2ec093a247048306cd",
+      "scsSha": "0f81a0d7019ec467de1afcaf9d739f86c8d86a7e"
+    }
+  }
+]
