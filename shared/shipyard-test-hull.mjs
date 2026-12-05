@@ -53,7 +53,7 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  const power=fresh.engineering.power;
  const surplus=explicitPower?design.extraPower:power.unchangedReactorSurplus;
  const engineering=engineeringReview({design,base,draft:d,scenario:{reactorIncrease:explicitPower?Math.max(0,power.requiredReactorIncrease):0}});
- if(!fresh.geometry.geometryComplete||!fresh.combat.coverageComplete||engineering.counts.blocked)fail('Resolve geometry, combat and engineering blockers before test approval');
+ if(!fresh.geometry.geometryComplete||!fresh.combat.coverageComplete||engineering.counts.blocked)fail('Resolve geometry, combat and engineering blockers before test approval: '+engineering.checks.filter(x=>x.status==='blocked').map(x=>x.code+' '+x.detail).join('; '));
  const priced=priceEnhancements(design,base.combatPoints,d.enhancements,{allowUnofficial:d.allowUnofficial,year:d.year,allowDraftTargets:true});
  if(priced.issues.length)fail('Unresolved optional enhancement pricing');
  const crewQuality=d.enhancements.some(e=>e.rule==='ultra_elite_crew')?'ultra-elite':d.enhancements.some(e=>e.rule==='elite_crew')?'elite':base.crewQuality??'standard';
