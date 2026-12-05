@@ -7,6 +7,7 @@ import {newFighterFlight,resolveFighterVolleys,fighterFlightStatus} from '../sha
 import {newFighterMovement,moveFighter} from '../shared/small-craft-movement.mjs';
 import {fighterAttackModifiers} from '../shared/fighter-targeting.mjs';
 import {newRazikFlight} from '../shared/centauri-combat-data.mjs';
+import {resolveFighterCritical,fighterOperationalStats} from '../shared/fighter-support.mjs';
 import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
 const f=()=>({...newFighterFlight(n.id),id:'n',owner_id:'p1',kind:'fighter-flight',status:'deployed',speed:3,facing:1,motionFacing:0,q:0,r:0});
 test('original Nial FCS: Minbari carrier can purchase four six-craft flights',()=>{
@@ -32,4 +33,15 @@ test('Nial actual profile activates gravitic movement and jammer defence',()=>{
  assert.equal(jammerBlocksLink(b,a,2),true);
  a.jinking=4;const p=fighterAttackModifiers({attacker:b,target:a,weapon:{rangePenaltyPerHex:-2},range:3,defence:8,targetSizeIndex:2});
  assert.equal(p.rangePenalty,-12);assert.equal(p.ew.targetJinking,0);
+});
+
+test('actual Nial critical disables jammer but preserves gravitic movement and Minbari penetration',()=>{
+ const nial=f(),peer={...f(),id:'peer',owner_id:'p2'},enemy={...newRazikFlight(),id:'enemy',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:3,r:0,facing:4};
+ assert.equal(jammerBlocksLink(peer,nial,2),false);
+ assert.equal(jammerBlocksLink(enemy,nial,2),true);
+ nial.fighters[0].lastDamagedTurn=2;
+ const r=resolveFighterCritical(nial,2,()=>12);
+ assert.equal(r.result.effect,'special');
+ assert.equal(jammerBlocksLink(enemy,r.flight,2),false);
+ assert.equal(fighterOperationalStats(r.flight).specialRules.graviticDrive,true);
 });
