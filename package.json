@@ -14,7 +14,8 @@
     "import:ship": "node scripts/import-ship.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict",
-    "profile:models": "node scripts/profile-models.mjs"
+    "profile:models": "node scripts/profile-models.mjs",
+    "audit:ship-bundles": "node scripts/audit-ship-bundles.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

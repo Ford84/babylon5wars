@@ -1,3 +1,4 @@
+import {shipCapabilityReport} from './ship-capability-report.mjs';
 import {validateImportVersion} from './ship-import-schema.mjs';
 import {appendImportedShips} from './write-imported-ships.mjs';
 import {readFile,open,unlink,mkdir,access} from 'node:fs/promises';
@@ -26,7 +27,8 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  for(const s of ship.scs.systems)for(const b of s.damageBoxes)if(b.rect[0]<0||b.rect[1]<0||b.rect[2]>612||b.rect[3]>792)throw Error('Damage rectangle outside SCS: '+s.id);
  if(!/^\/images\/[a-z0-9-]+-v\d+-schematic\.svg$/.test(ship.scsImage||''))throw Error('Invalid schematic path');
  delete ship.$schema; // Editor metadata is not runtime data.
- return {...ship,verification:{...audit,sourceReviewed:false,readyForCombat:false}};
+ delete ship.activationEvidence;
+ return {...ship,importContractVersion:2,verification:{...audit,sourceReviewed:false,readyForCombat:false}};
 }
 export function prepareShip(input,existing=HULL_PROFILES){
  const ship=prepareShipData(input,existing);
@@ -38,7 +40,9 @@ export function prepareShip(input,existing=HULL_PROFILES){
  return ship;
 }
 export async function importShip(directory,{apply=false}={}){
- const ship=prepareShip(JSON.parse(await readFile(resolve(directory,'ship.json'),'utf8')));
+ const raw=JSON.parse(await readFile(resolve(directory,'ship.json'),'utf8'));
+ const ship=prepareShip(raw);
+ const coverage=shipCapabilityReport(raw,{existing:HULL_PROFILES});
  const live=ship.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');
  const assets=[[ship.scsImage,'svg'],[live,'svg'],...(ship.modelUrl?[[ship.modelUrl,'glb-gzip']]:[])];
  const plan=[];
@@ -77,7 +81,7 @@ export async function importShip(directory,{apply=false}={}){
   }
  }
 
- return {id:ship.id,applied:apply,selectable:false,assets:assets.map(([url])=>url),schemaVersion:ship.schemaVersion??'legacy-unversioned',modelStatus:ship.modelDeferred?'deferred':ship.reuseModel?'reused':ship.modelUrl?'validated':'token',verification:{structural:'passed',source:'unverified',gameplay:'unverified',activation:'disabled'}};
+ return {id:ship.id,applied:apply,selectable:false,assets:assets.map(([url])=>url),schemaVersion:ship.schemaVersion??'legacy-unversioned',modelStatus:ship.modelDeferred?'deferred':ship.reuseModel?'reused':ship.modelUrl?'validated':'token',verification:{structural:'passed',source:'unverified',gameplay:'unverified',activation:'disabled'},coverage};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{if(!process.argv[2])throw Error('Usage: node scripts/import-ship.mjs <bundle-directory> [--apply]');console.log(await importShip(process.argv[2],{apply:process.argv.includes('--apply')}));}catch(e){console.error(e.message);process.exitCode=1}

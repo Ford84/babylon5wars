@@ -1,0 +1,109 @@
+import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
+import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
+import {crewQuality} from '../shared/crew-rules.mjs';
+import {officerRoster} from '../shared/officer-rules.mjs';
+import {validateHangarBays} from '../shared/hangar-bays.mjs';
+import {initialiseAdvancedState,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {combatFlyerCapacity,carrierArmedShuttleProfile} from '../shared/flyer-shuttle.mjs';
+import {podProfile,boardingPurchase} from '../shared/breaching-pod-rules.mjs';
+import {fighterAllowedInHangar,FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
+import {weaponTypeForRecord} from '../shared/weapon-types.mjs';
+import {verifiedClaw} from '../shared/grappling-claw-rules.mjs';
+import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
+const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
+const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
+const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const kinds=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','grappling-claw']);
+const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel']);
+const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
+const list=v=>Array.isArray(v)?v:[];
+// Schema metadata may contain source notes, but unrecognised mechanical fields
+// cannot pass the activation review. Dictionary keys are validated separately.
+export function unknownCapabilityFields(value,schema=SHIP_SCHEMA,path='ship'){
+ if(!schema||value==null)return [];
+ if(schema.$ref)schema=SHIP_SCHEMA.$defs[schema.$ref.split('/').at(-1)];
+ if(Array.isArray(value))return value.flatMap((x,i)=>unknownCapabilityFields(x,schema.items,path+'.'+i));
+ if(!object(value)||!schema.properties)return [];
+ const findings=[];
+ for(const [k,v] of Object.entries(value)){
+  if(Object.hasOwn(schema.properties,k))findings.push(...unknownCapabilityFields(v,schema.properties[k],path+'.'+k));
+  else if(!['ship.verification','ship.source','ship.scs.source'].includes(path))findings.push(path+'.'+k);
+ }
+ return findings;
+}
+export function shipCapabilityReport(raw,{existing=[]}={}){
+ const findings=[],add=(capability,status,path,message)=>findings.push({capability,status,path,message});
+ const check=(cap,path,ok,message)=>add(cap,ok?'supported':'missing-or-invalid',path,ok?'Structural capability check passed':message);
+ const review=(cap,path,message)=>add(cap,'unverified',path,message);
+ const unsupported=(cap,path,message)=>add(cap,'unsupported',path,message);
+ const safe=(cap,path,fn)=>{try{fn();add(cap,'supported',path,'Existing rules helper accepted configuration');}catch(e){add(cap,'missing-or-invalid',path,e.message);}};
+ const h={...raw,weapons:list(raw?.weapons).map(w=>Object.hasOwn(WEAPON_CATALOG,w?.id??'')?shipWeapon(w.id,w.mounts):w)};
+ const schema=validateImportVersion(raw);
+ if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
+ if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
+ for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
+ const ofKind=k=>systems.filter(s=>s.kind===k);
+ check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
+ review('source','source','Original sheet transcription and rule references require human/source review');
+ if(!['Centauri Republic','Minbari'].includes(h.faction))unsupported('faction','faction','New faction requires source-backed gameplay acceptance');
+ if(!classes.has(h.class))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
+ check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
+ check('movement','accelerationCost',integer(h.accelerationCost,1),'Positive printed acceleration cost required');
+ for(const k of ['turnCost','turnDelay']){
+  const r=h[k+'Ratio'],div=h[k+'Divisor'],values=h[k];
+  check('movement',k,Array.isArray(values)&&values.length===12&&values.every(n=>integer(n)),'Twelve printed speed values required');
+  if(r!=null)check('movement',k+'Ratio',integer(r.numerator)&&integer(r.denominator,1),'Invalid printed turn ratio');
+  if(div!=null)check('movement',k+'Divisor',finite(div)&&div>0,'Invalid printed turn divisor');
+  if(r==null&&div==null)review('movement',k,'Confirm high-speed extrapolation rule against printed table');
+ }
+ for(const k of ['pivotCost','rollCost'])check('movement',k,h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
+ check('power','extraPower',Number.isSafeInteger(h.extraPower),'Printed signed extra power required');
+ check('hull','initiativeBonus',Number.isSafeInteger(h.initiativeBonus),'Printed initiative modifier required');
+ for(const k of ['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
+ for(const s of systems){
+  const p='scs.systems.'+s.id;
+  if(!kinds.has(s.kind))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
+  check('geometry',p+'.section',sections.has(s.section),'System section missing from SCS');
+  if(['engine','thruster'].includes(s.kind))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
+  if(s.kind==='sensor')check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');
+  if(s.powerRequired!=null)check('power',p+'.powerRequired',integer(s.powerRequired),'Invalid printed power');
+  if(s.kind==='shield'){check('defence',p+'.shieldFactor',integer(s.shieldFactor,1),'Positive shield strength required');check('defence',p+'.arc',verifiedArc(s.arc),'Verified shield arc required');}
+  if(s.kind==='self-repair'){check('repair',p+'.repairRate',integer(s.repairRate??s.iconValue,1),'Printed repair rating required');check('repair',p+'.scenarioRepairLimitPerIntactBox',integer(s.scenarioRepairLimitPerIntactBox,1),'Verified lifetime budget required');}
+  if(s.kind==='grappling-claw')check('boarding',p,verifiedClaw(s),'Verified claw arc and zero power required');
+  if(s.kind==='passengers')check('passengers',p+'.transferRate',integer(s.transferRate,1),'Printed passenger transfer rate required');
+  if(s.kind==='tractor'||s.kind==='jammer')review('equipment',p,'Confirm source power notation and specialist behaviour against rules');
+ }
+ check('jump','jumpDelay',h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
+ if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
+ for(const w of list(h.weapons)){
+  if(!Object.hasOwn(WEAPON_CATALOG,w?.id??''))unsupported('weapons','weapons.'+w?.id,'Weapon absent from shared catalogue');
+  else safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
+ }
+ for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');
+ for(const [section,chart] of Object.entries(h.hitLocationOverrides??{}))for(const [token,ids] of Object.entries(chart))check('damage','hitLocationOverrides.'+section+'.'+token,Array.isArray(ids)&&ids.length>0&&ids.every(id=>byId.has(id)),'Override must resolve to existing physical systems');
+ if(h.selfRepair){const s=byId.get(h.selfRepair.systemId);check('repair','selfRepair',s?.kind==='self-repair'&&h.selfRepair.repairRate===(s.repairRate??s.iconValue)&&h.selfRepair.scenarioRepairLimitPerIntactBox===s.scenarioRepairLimitPerIntactBox,'Repair profile differs from physical repair system');}
+ if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}
+ safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
+ for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
+ const hangar=h.hangar??{};
+ check('hangar','shuttles',integer(h.shuttles)&&h.shuttles===hangar.shuttles,'Aggregate and physical shuttle complement disagree');
+ if(ofKind('hangar').length>1&&!hangar.bays?.length)review('hangar','hangar.bays','Multiple hangars need independent source-backed bay descriptors');
+ if(hangar.shuttles>0){for(const k of ['shuttleThrust','shuttleDamageBoxes'])check('shuttle','hangar.'+k,integer(hangar[k],1),'Printed craft rating required');check('shuttle','hangar.shuttleArmour',integer(hangar.shuttleArmour),'Printed armour required');check('shuttle','hangar.shuttleDefence',Array.isArray(hangar.shuttleDefence)&&hangar.shuttleDefence.length===2&&hangar.shuttleDefence.every(n=>integer(n,1)),'Printed craft defence required');}
+ if(hangar.fighters>0&&!FIGHTER_CATALOG.some(f=>f.selectable!==false&&fighterAllowedInHangar(h,f)))unsupported('fighters','hangar.fighters','No currently selectable compatible fighter type');
+ if(h.fixedFighterComplement){const f=h.fixedFighterComplement;check('fighters','fixedFighterComplement',integer(f.count,1)&&f.count<=hangar.fighters&&FIGHTER_CATALOG.some(x=>x.id===f.id&&x.selectable!==false&&fighterAllowedInHangar(h,x)),'Invalid fixed fighter complement');}
+ if(h.combatFlyers||h.assaultShuttleComplement)safe('small-craft','combatFlyers',()=>{const n=combatFlyerCapacity(h),profile=carrierArmedShuttleProfile(h),c=h.assaultShuttleComplement??h.combatFlyers;if(n!==c.capacity||c.damageBoxesEach!==profile.boxes)throw Error('Craft capacity or boxes differ from reviewed profile');});
+ if(hangar.breachingPods>0&&!podProfile(h))unsupported('boarding','hangar.breachingPods','Faction has no reviewed pod profile');
+ if(h.marineComplement!=null)check('boarding','marineComplement',integer(h.marineComplement),'Marine complement must be a nonnegative integer');
+ safe('boarding','boardingPurchase',()=>boardingPurchase(h,{}));
+ safe('crew','crewQuality',()=>crewQuality(h));safe('officers','officers',()=>officerRoster(h));
+ for(const k of ['variantOf','historicalRefitOf','limitedDeploymentFamily'])if(h[k]&&h[k]!==h.id)check('deployment',k,existing.some(x=>x.id===h[k]),'Referenced hull/family not registered');
+ if(h.variantOf)check('deployment','variantOf',h.variantOf!==h.id,'Variant cannot reference itself');
+ if(h.limitedDeploymentPercent!=null)check('deployment','limitedDeploymentPercent',integer(h.limitedDeploymentPercent,1)&&h.limitedDeploymentPercent<=100,'Deployment percentage must be 1–100');
+ if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
+ if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');
+ else review('assets','modelUrl','Validate actual asset, orientation, scale, texture and SCS alignment in browser');
+ review('gameplay','acceptance','Actual full battle and browser acceptance required');
+ return {id:h.id??null,schemaVersion:schema.version,findings,counts:Object.fromEntries(['supported','missing-or-invalid','unsupported','unverified','asset-pending'].map(k=>[k,findings.filter(x=>x.status===k).length])),activation:{status:'disabled',blockers:findings.filter(x=>['missing-or-invalid','unsupported','asset-pending'].includes(x.status))}};
+}

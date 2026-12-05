@@ -440,3 +440,15 @@ test('setup detail is never revision-short-circuited',async()=>{
  const {get,call,gameId,sqlite}=await fixture({start:false});
  try{const d=await get(),result=await call('/games/'+gameId+'?knownRevision='+d.game.revision);assert.equal(result.status,200);assert.equal(result.body.game.status,'setup');assert.equal(result.body.unchanged,undefined);}finally{sqlite.close();}
 });
+
+test('legacy template writes are retired, existing templates remain readable',async()=>{
+ const {call,sqlite}=await fixture({start:false});
+ try{
+  const id='11111111-1111-1111-1111-111111111111',definition={schemaVersion:1,name:'Archived template'};
+  sqlite.prepare('INSERT INTO scs_templates(id,faction,name,model,sheet_revision,source_publication,source_page,definition_json,created_by) VALUES(?,?,?,?,?,?,?,?,?)').run(id,'Centauri Republic','Archive','Original','1','Source','1',JSON.stringify(definition),'p1');
+  assert.equal((await call('/scs/templates','p1','POST',{definition})).status,410);
+  assert.deepEqual((await call('/scs/templates/'+id)).body.definition,definition);
+  assert.equal((await call('/scs/templates')).body.length,1);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM scs_templates').get().n,1);
+ }finally{sqlite.close();}
+});

@@ -7,7 +7,6 @@ import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
 import {VORCHAN_LIBRARY_RECORD,newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {phaseById} from '../shared/phases.mjs';
 import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
-import {validateSCS} from '../shared/scs.mjs';
 import {powerBudget,ewAllocation,initiative,initiativeOrder} from '../shared/preturn.mjs';
 import {requiredPlayers,safeShip} from '../shared/coordinator.mjs';
 import {isMapPreset,MAP_PRESETS,boardContains,boardHexAt} from '../shared/battle-setup.mjs';
@@ -67,16 +66,8 @@ export default {async fetch(req,env){try{
  if(path==='/api/scs/templates'&&req.method==='GET'){
   const rows=await db.prepare('SELECT id,faction,name,model,sheet_revision,source_publication,source_page FROM scs_templates WHERE faction=? ORDER BY name,model').bind('Centauri Republic').all();return json(rows.results);
  }
- if(path==='/api/scs/templates'&&req.method==='POST'){
-  const host=await db.prepare('SELECT id FROM games WHERE host_id=? LIMIT 1').bind(user.id).first();if(!host)return fail('Only battle hosts can import SCS templates',403);
-  const b=await readBody(req),definition=b.definition,check=validateSCS(definition);
-  if(!check.valid)return json({error:'Invalid SCS',details:check.errors},400);
-  const id=uuid();try{
-   await db.prepare('INSERT INTO scs_templates(id,faction,name,model,sheet_revision,source_publication,source_page,definition_json,created_by) VALUES(?,?,?,?,?,?,?,?,?)')
-    .bind(id,definition.faction,definition.name,definition.model,definition.source.sheetRevision,definition.source.publication,definition.source.page,JSON.stringify(definition),user.id).run();
-  }catch(e){if(String(e).includes('UNIQUE'))return fail('This SCS revision is already imported',409);throw e;}
-  return json({id,validated:true},201);
- }
+ // Retired legacy template creation; retain reads and stored rows for save compatibility.
+ if(path==='/api/scs/templates'&&req.method==='POST')return fail('Legacy SCS template imports are retired. Use the versioned ship bundle importer.',410);
  if(path.startsWith('/api/scs/templates/')&&req.method==='GET'){
   const id=path.slice('/api/scs/templates/'.length);
   if(!/^[a-f0-9-]{36}$/i.test(id))return fail('Invalid template ID');
