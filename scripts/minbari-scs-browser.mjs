@@ -31,6 +31,8 @@ try{
  // the existence of a catalogue record or a successful HTTP asset audit.
  await page.goto('http://127.0.0.1:5173/');
  await page.locator('#model-race-choice').selectOption('minbari');
+ const carrierOptions=await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value).filter(id=>id.startsWith('minbari-morshin')));
+ assert.deepEqual(carrierOptions,['minbari-morshin-v2-2e-sf']);
  for(const [id,slug,sheetUrl] of [
   ['minbari-sharlin-v3-2e-sf','sharlin','/images/sharlin-v3-schematic.svg'],
   ['minbari-tinashi-v3-2e-sf','tinashi','/images/tinashi-v3-schematic.svg'],
@@ -39,8 +41,6 @@ try{
   ['minbari-leshath-v2-2e-sf','leshath','/images/leshath-v2-schematic.svg'],
   ['minbari-morshin-v2-2e-sf','morshin','/images/morshin-v2-schematic.svg'],
   ['minbari-shantavi-v2-2e-sf','shantavi','/images/shantavi-v2-schematic.svg'],
-  ['minbari-morshin-side-fins','morshin-side-fins','/images/morshin-v2-schematic.svg'],
-  ['minbari-morshin-tall-fins','morshin-tall-fins','/images/morshin-v2-schematic.svg'],
   ['nial','nial','/images/nial-v3-schematic.svg']
  ]){
   await page.locator('#vorchan-model-choice').selectOption(id);
