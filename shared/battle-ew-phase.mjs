@@ -1,7 +1,11 @@
+import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {projectTrial} from './ship-condition.mjs';
 import {ewPositionSnapshot,disruptionQueue} from './elint.mjs';
 const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function finishEWPhase(s,die,{attackShips,next,beginJump}){
+ for(const ship of s.ships){const t=trial(ship),hull=hullProfile(t.libraryId);if(hasBackupCommand(hull)&&t.ewAllocation?.turn===s.turn){ship.private_state.trial=projectTrial(chooseCommandSystem(hull,t,t.ewAllocation.commandSystemId),s.turn);}}
  record(s,'ew_allocations_revealed',{allocations:s.ships.map(x=>({shipId:x.id,ownerId:x.owner_id,shipLabel:x.label,...trial(x).ewAllocation}))});
  const units=attackShips(s);s.ewSnapshot=ewPositionSnapshot(units);
  const {queue,journal}=disruptionQueue(units,die);s.elintDisruptions=queue;

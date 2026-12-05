@@ -130,13 +130,13 @@ export function initiativeCalculation(result){
   if(b.crew)steps.push('Crew '+signed(b.crew));
   if(b.officers)steps.push('Officers '+signed(b.officers));
  }else if(Number.isFinite(result.printedBonus))steps.push('Ship / Craft Bonus '+signed(result.printedBonus));else if(Number.isFinite(result.total)&&Number.isFinite(result.roll))return ['Total Recorded Modifier '+signed(result.total-result.roll)];
- const labels={slowness:'Low Speed',hangar:'Hangar Operations',launch:'Recently Launched',voluntary:'Voluntary Penalty',other:'Condition / Other'};
- for(const [k,v] of Object.entries(result.modifiers??{}))if(v)steps.push((labels[k]??k)+' '+signed(v));
+ const labels={slowness:'Low Speed',hangar:'Hangar Operations',launch:'Recently Launched',voluntary:'Voluntary Penalty',other:'Condition / Other',sluggish:'Sluggish',fleetCommand:'Fleet Command'};
+ for(const [k,v] of Object.entries(result.modifiers??{}))if(v)steps.push((labels[k]??k)+' '+signed(v)+(k==='sluggish'&&result.sluggishDice?' ('+result.sluggishDice.join(' + ')+')':''));
  return steps;
 }
 export function criticalCalculation(parts){
  if(!parts)return [];
- return [['Damage',parts.marked],['Overthrust',parts.excess],['Crew',parts.crew],['Officer',parts.officer]].filter(([k,v])=>Number.isFinite(v)&&(v!==0||k==='Damage')).map(([k,v])=>k+' '+signed(v));
+ return [['Damage',parts.marked],['Overthrust',parts.excess],['Crew',parts.crew],['Officer',parts.officer],['Vulnerable To Criticals',parts.vulnerability]].filter(([k,v])=>Number.isFinite(v)&&(v!==0||k==='Damage')).map(([k,v])=>k+' '+signed(v));
 }
 export function dropoutExplanation(remaining,penalty=0){
  return {kind:'dropout',remaining,penalty,lines:['Remaining Structure: '+remaining,...(penalty?['Repair Penalty: +'+penalty]:[]),'Remain In Combat On Modified D10 ≤ '+remaining]};

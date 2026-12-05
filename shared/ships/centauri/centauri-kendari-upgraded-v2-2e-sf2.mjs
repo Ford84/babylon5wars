@@ -2,7 +2,7 @@
 import scs from "./centauri-kendari-upgraded-v2-2e-sf2-scs.mjs";
 export default {
  "id": "centauri-kendari-upgraded-v2-2e-sf2",
- "name": "Kendari Fleet Scout (Upgraded)",
+ "name": "Kendari Fleet Scout (Upgraded) (2193-2195)",
  "faction": "Centauri Republic",
  "class": "capital",
  "dataRevision": 1,
@@ -33,7 +33,7 @@ export default {
  "weaponMounts": [{"id":"guardian_1","weaponId":"guardian-array","mountNumber":1,"section":"forward","armour":1,"damageBoxes":4,"arc":{"verified":true,"start":240,"end":60,"coverageDegrees":180,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}},{"id":"guardian_2","weaponId":"guardian-array","mountNumber":2,"section":"forward","armour":1,"damageBoxes":4,"arc":{"verified":true,"start":300,"end":120,"coverageDegrees":180,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}},{"id":"twin_3","weaponId":"twin-array","mountNumber":3,"section":"forward","armour":3,"damageBoxes":6,"arc":{"verified":true,"start":240,"end":120,"coverageDegrees":240,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}},{"id":"twin_4","weaponId":"twin-array","mountNumber":4,"section":"port","armour":3,"damageBoxes":6,"arc":{"verified":true,"start":180,"end":0,"coverageDegrees":180,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}},{"id":"twin_5","weaponId":"twin-array","mountNumber":5,"section":"starboard","armour":3,"damageBoxes":6,"arc":{"verified":true,"start":0,"end":180,"coverageDegrees":180,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}},{"id":"twin_6","weaponId":"twin-array","mountNumber":6,"section":"aft","armour":3,"damageBoxes":6,"arc":{"verified":true,"start":60,"end":300,"coverageDegrees":240,"orientation":"forward","source":"Original SCS shaded vector; normalized to canonical 60-degree hex sectors; browser acceptance pending"}}],
  "scs": scs,
  "smallCraftDamageTracks": {"ordinaryShuttles":[[{"id":"shuttle-1:1","rect":[405,206.5,411.75,213.25]},{"id":"shuttle-1:2","rect":[411.75,206.5,418.5,213.25]},{"id":"shuttle-1:3","rect":[418.5,206.5,425.25,213.25]},{"id":"shuttle-1:4","rect":[425.25,206.5,432,213.25]},{"id":"shuttle-1:5","rect":[432,206.5,438.75,213.25]},{"id":"shuttle-1:6","rect":[438.75,206.5,445.5,213.25]},{"id":"shuttle-1:7","rect":[445.5,206.5,452.25,213.25]},{"id":"shuttle-1:8","rect":[452.25,206.5,459,213.25]},{"id":"shuttle-1:9","rect":[459,206.5,465.75,213.25]},{"id":"shuttle-1:10","rect":[465.75,206.5,472.5,213.25]}],[{"id":"shuttle-2:1","rect":[405,215.5,411.75,222.25]},{"id":"shuttle-2:2","rect":[411.75,215.5,418.5,222.25]},{"id":"shuttle-2:3","rect":[418.5,215.5,425.25,222.25]},{"id":"shuttle-2:4","rect":[425.25,215.5,432,222.25]},{"id":"shuttle-2:5","rect":[432,215.5,438.75,222.25]},{"id":"shuttle-2:6","rect":[438.75,215.5,445.5,222.25]},{"id":"shuttle-2:7","rect":[445.5,215.5,452.25,222.25]},{"id":"shuttle-2:8","rect":[452.25,215.5,459,222.25]},{"id":"shuttle-2:9","rect":[459,215.5,465.75,222.25]},{"id":"shuttle-2:10","rect":[465.75,215.5,472.5,222.25]}]]},
- "scsImage": "/images/kendari-upgraded-v2-schematic.svg",
+ "scsImage": "/images/kendari-upgraded-2193-v2-schematic.svg",
  "modelUrl": "/models/ships/centauri-kendari-ventrus.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":18,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
@@ -43,12 +43,15 @@ export default {
  "automaticCombatReady": false,
  "agile": false,
  "graviticDrive": false,
- "specialNotes": ["Restricted Deployment (10%)","ELINT Ship","Unreliable (After 2195): Vulnerable to Criticals, Ablated Armor, Sluggish"],
- "verification": {"sourceReviewed":false,"readyForCombat":false,"modelSharedWith":"centauri-kendari-v3-2e-wcr","importerExecuted":true,"manualAcceptancePending":true,"checks":["All extracted 6.75-point squares match source PDF exactly, including shuttle and yacht tracks","Complete d20 charts and explicit existing-system candidates","Numbered mount, weapon card and damage track consistency","Source vectors visually inspected; firing arcs normalized to hex sectors","Static glyph-path and editable SVG parsed at 612×792"],"blockers":["Date-dependent vulnerable-to-criticals, ablated armour and sluggish rules after 2195; restricted-deployment acceptance; actual import not executed"],"valid":true,"issues":[],"warnings":[],"systemCount":23,"damageBoxCount":417,"mountCount":6},
+ "specialNotes": ["Restricted Deployment (10%)","ELINT Ship"],
+ "verification": {"sourceReviewed":false,"readyForCombat":false,"modelSharedWith":"centauri-kendari-v3-2e-wcr","importerExecuted":false,"manualAcceptancePending":true,"checks":["All extracted 6.75-point squares match source PDF exactly, including shuttle and yacht tracks","Complete d20 charts and explicit existing-system candidates","Numbered mount, weapon card and damage track consistency","Source vectors visually inspected; firing arcs normalized to hex sectors","Static glyph-path and editable SVG parsed at 612×792"],"blockers":["Historical service-period derivation; final activation evidence required","Mixed Kendari family deployment rules require Stage 7 acceptance"]},
  "elint": true,
  "limitedDeploymentPercent": 10,
  "limitedDeploymentFamily": "centauri-kendari-v3-2e-wcr",
- "historicalReliability": {"afterYear":2195,"traits":["vulnerable-to-criticals","ablated-armour","sluggish"]},
  "hitLocationOverrides": {"forward":{"retro_thrust":["forward_port_thrust","forward_starboard_thrust"],"guardian_array":["guardian_1","guardian_2"],"twin_array":["twin_3"],"forward_structure":["forward_structure"]},"port":{"side_thrust":["port_thrust"],"twin_array":["twin_4"],"side_structure":["port_structure"]},"starboard":{"side_thrust":["starboard_thrust"],"twin_array":["twin_5"],"side_structure":["starboard_structure"]},"aft":{"main_thrust":["aft_port_thrust","aft_starboard_thrust"],"twin_array":["twin_6"],"jump_drive":["jump_aft_centre"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"sensors":["sensors"],"engine":["engine"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]}},
+ "schemaVersion": 2,
+ "servicePeriod": {"start":2193,"end":2195},
+ "traits": [],
+ "reuseModel": true,
  "importContractVersion": 2
 };

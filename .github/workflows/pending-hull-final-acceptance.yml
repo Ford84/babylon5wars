@@ -1,0 +1,75 @@
+name: Pending hull final acceptance
+on:
+  pull_request:
+    paths:
+      - 'shared/**'
+      - 'ship-imports/**'
+      - 'public/images/**'
+      - 'scripts/derive-historical-sheets.mjs'
+      - 'tests/historical-service-variants.test.mjs'
+      - '.github/workflows/pending-hull-final-acceptance.yml'
+      - 'tests/fixtures/stage2-acceptance.jsx'
+      - 'scripts/stage2-browser-acceptance.mjs'
+      - 'tests/armed-yacht.test.mjs'
+      - 'tests/dual-command-systems.test.mjs'
+      - 'tests/fleet-initiative.test.mjs'
+      - 'tests/hull-battle-acceptance.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mechanics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/historical-service-variants.test.mjs tests/ship-traits.test.mjs tests/hull-battle-acceptance.test.mjs tests/ship-bundle-migration.test.mjs tests/centauri-five-staged-import.test.mjs tests/showcase-sheets.test.mjs
+      - run: node --test tests/altaron-acceptance.test.mjs tests/armed-yacht.test.mjs tests/dual-command-systems.test.mjs tests/fleet-initiative.test.mjs tests/pending-command-hull-rules.test.mjs
+      - run: npm test
+      - run: node scripts/pending-hull-fingerprints.mjs
+      - run: npm run audit:assets
+      - run: npm run build
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ship: centauri-altaron-v2-2e-v4
+            period: ''
+          - ship: centauri-emperors-transport-v2-2e-sf
+            period: ''
+          - ship: centauri-primus-maximus-v2-2e-v4
+            period: ''
+          - ship: centauri-accelerator-primus-v1-2e-s5
+            period: '2090-2205'
+          - ship: centauri-accelerator-primus-v1-2e-s5-2206
+            period: '2206+'
+          - ship: centauri-kendari-upgraded-v2-2e-sf2
+            period: '2193-2195'
+          - ship: centauri-kendari-upgraded-v2-2e-sf2-2196
+            period: '2196+'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/historical-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/historical-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && break; sleep 1; done
+          node scripts/stage2-browser-acceptance.mjs --ship=${{ matrix.ship }} --period='${{ matrix.period }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pending-${{ matrix.ship }}
+          path: browser-screens/stage2/
+          if-no-files-found: ignore

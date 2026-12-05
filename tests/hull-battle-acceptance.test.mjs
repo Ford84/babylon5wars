@@ -42,21 +42,28 @@ function legalShot(s,ship,target,h){
  return null;
 }
 test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.length>0));
-for(const h of playable)test('Complete guided battle acceptance: '+h.id,t=>{
+// Staged candidate uses the real engine directly, without bypassing the production fleet activation gate.
+const candidate=BUILTIN_SHIP_CATALOG.find(h=>h.id==='centauri-altaron-v2-2e-v4');
+const stagedHistorical=BUILTIN_SHIP_CATALOG.filter(h=>h.servicePeriod&&['centauri-accelerator-primus-v1-2e-s5','centauri-kendari-upgraded-v2-2e-sf2'].some(id=>h.id===id||h.historicalRefitOf===id)&&!playable.includes(h));
+const stagedCommand=BUILTIN_SHIP_CATALOG.filter(h=>['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id)&&!playable.includes(h));
+for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand])test('Complete guided battle acceptance: '+h.id,t=>{
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
  assert.ok(opponent&&!opponent.uniqueVessel);
- const entries=validateFleet([
+ const requested=[
   {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{}},
   {ownerId:'p2',catalogId:opponent.id,q:17,r:10,facing:0,speed:1,fighterFlights:{}}
- ],players,'standard','free');
+ ];
+ const staged=!h.selectable||!h.automaticCombatReady;
+ if(staged)assert.throws(()=>validateFleet(requested,players,'standard','free'),/verified ship/);
+ const entries=staged?requested:validateFleet(requested,players,'standard','free');
  const rows=entries.map((e,i)=>{
   const hull=getBuiltinShip(e.catalogId);
   return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
  });
- let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided'});
- const phases=new Set(),events=new Set();let steps=0,shots=0;
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0;
  const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
  while(s.status==='active'&&steps++<1500){
   const actor=requiredActors(s)[0];assert.ok(actor,'No required actor');
@@ -68,7 +75,7 @@ for(const h of playable)test('Complete guided battle acceptance: '+h.id,t=>{
   const action=legalDefault(s,actor,view);
   if(actor==='p1'&&action.type==='fire'&&s.turn===1){
    const shot=legalShot(s,s.ships.find(x=>x.id==='subject'),s.ships.find(x=>x.id==='enemy'),getBuiltinShip(h.id));
-   if(shot){action.fire.shots=[shot];shots++;}
+   if(shot){action.fire.shots=[shot];shots++;if(shot.mountId.startsWith('assault_'))assaultShots++;}
   }
   try{s=executeBattle(roundTrip(s),actor,action,die);}
   catch(error){throw Error(h.id+' turn '+s.turn+' '+s.phase+' '+JSON.stringify(action),{cause:error});}
@@ -79,5 +86,7 @@ for(const h of playable)test('Complete guided battle acceptance: '+h.id,t=>{
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
+ if(h.servicePeriod||stagedCommand.includes(h))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });

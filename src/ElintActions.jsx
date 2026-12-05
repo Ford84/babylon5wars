@@ -1,3 +1,4 @@
+import {hasBackupCommand,availableCommandSystems,currentCommandSystem,chooseCommandSystem} from '../shared/command-systems.mjs';
 import {crewFor} from '../shared/crew-rules.mjs';
 import {weaponType} from '../shared/weapon-types.mjs';
 import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
@@ -7,8 +8,15 @@ import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {elintBudget,validateElint,ewKey,fixedEWForUnits} from '../shared/elint.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
-function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
-export function EWActions({t,ship,turn,detail,send,busy}){
+function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select aria-label={label} value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
+export function EWActions(props){
+ const {t,busy}=props,hull=hullProfile(t.libraryId),systems=availableCommandSystems(hull,t),backup=hasBackupCommand(hull);
+ const [chosen,setChosen]=useState(()=>currentCommandSystem(hull,t));
+ if(!backup)return <EWAllocation {...props}/>;
+ const id=systems.some(s=>s.id===chosen)?chosen:currentCommandSystem(hull,t),preview=chooseCommandSystem(hull,t,id);
+ return <>{systems.length>0?<label>Active Command &amp; Control<select value={id} disabled={busy} onChange={event=>setChosen(event.target.value)}>{systems.map(s=><option key={s.id} value={s.id}>{s.displayName||s.id.replaceAll('_',' ')} · {t.condition.damage.tracks[s.id]?.marked??0}/{s.boxes} Damage</option>)}</select></label>:<p>All Command &amp; Control Systems Destroyed.</p>}<EWAllocation key={id??'none'} {...props} t={preview} send={c=>props.send({...c,commandSystemId:id})}/></>;
+}
+function EWAllocation({t,ship,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),crew=crewFor(hull),e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0),limit=e.offensiveLimited?Math.floor(available/2):available;
  const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed')];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];

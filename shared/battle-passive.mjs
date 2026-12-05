@@ -1,3 +1,5 @@
+import {fixedEWForUnits} from './elint.mjs';
+import {hasBackupCommand,availableCommandSystems,chooseCommandSystem} from './command-systems.mjs';
 import {repairOptionsForOwner} from './battle-self-repair.mjs';
 import {attachedPod,podMovementOptions} from './breaching-pod-battle.mjs';
 import {sourceGrapple} from './grappling-claw-battle.mjs';
@@ -41,7 +43,26 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
   else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
-  else if(s.phase==='ew_commit')command={type:'ew',defensive:0,offensive:{}};
+  else if(s.phase==='ew_commit'){
+   command={type:'ew',defensive:0,offensive:{}};
+   const t=trial(ship),hull=hullProfile(t.libraryId);
+   if(hasBackupCommand(hull)){
+    const options=availableCommandSystems(hull,t).map(x=>({id:x.id,e:effectiveCondition(chooseCommandSystem(hull,t,x.id),s.turn)}));
+    options.sort((a,b)=>Number(a.e.commandDisabled)-Number(b.e.commandDisabled)||Number(!!a.e.ewLock)-Number(!!b.e.ewLock)||b.e.sensorStrength-a.e.sensorStrength||b.e.initiativeModifier-a.e.initiativeModifier);
+    command.commandSystemId=options[0]?.id??null;
+   }
+   const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
+   if(effective.ewLock){
+    const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
+    let remaining=effective.sensorStrength+(effective.sensorStrength>0?(t.powerAllocation?.extraEW??0):0);
+    command.defensive=Math.min(previous.defensive,remaining);remaining-=command.defensive;
+    const offensiveLimit=effective.offensiveLimited?Math.floor((effective.sensorStrength+(effective.sensorStrength>0?(t.powerAllocation?.extraEW??0):0))/2):Infinity;
+    let attack=0;
+    for(const [id,n] of Object.entries(previous.offensive||{})){const value=Math.min(n,remaining,offensiveLimit-attack);if(value)command.offensive[id]=value;attack+=value;remaining-=value;}
+    command.elint={defensive:{},disruption:{},blanket:Math.min(previous.elint?.blanket??0,remaining)};remaining-=command.elint.blanket;
+    for(const field of ['defensive','disruption'])for(const [id,n] of Object.entries(previous.elint?.[field]||{})){const value=Math.min(n,remaining);if(value)command.elint[field][id]=value;remaining-=value;}
+   }
+  }
   else if(s.phase==='ew_disruption'){const r=s.elintDisruptions.find(x=>x.removed===null);let left=r.capacity;const removed={};for(const [key,n] of Object.entries(r.choices)){removed[key]=Math.min(n,left);left-=removed[key];}command={type:'elint-disrupt',scoutId:r.scoutId,targetId:r.targetId,removed};}
   else if(s.phase==='jump_formation')command={type:'jump',open:false};
   else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};

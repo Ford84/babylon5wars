@@ -1,3 +1,4 @@
+import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
 import {commitAdaptiveDecision} from './advanced-defences.mjs';
 import {elintBudget,validateElint,fixedEWForUnits,selectDisruption} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -12,6 +13,8 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
  const {attackShips,finishEW,beginJump}=context;
  if(command.type==='ew'&&s.phase==='ew_commit'){
+  const hull=hullProfile(t.libraryId),preview=chooseCommandSystem(hull,t,command.commandSystemId);
+  e=effectiveCondition(preview,s.turn);
   const defensive=command.defensive??0,offensive=command.offensive??{},available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0);
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||![...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'}))].some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
@@ -21,13 +24,14 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set([...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'}))].map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[,v])=>n+v,0);
-   const original=previous.defensive+Object.values(previous.offensive).reduce((a,b)=>a+b,0)+elintBudget(previous.elint);
+   const priorOffensive=Object.values(previous.offensive).reduce((a,b)=>a+b,0),maximumOffensive=e.offensiveLimited?Math.min(priorOffensive,Math.floor(available/2)):priorOffensive;
+   const original=previous.defensive+maximumOffensive+elintBudget(previous.elint);
    const pe=previous.elint||{};if(elint.blanket>(pe.blanket||0)||['defensive','disruption'].some(k=>Object.entries(elint[k]).some(([id,n])=>n>(pe[k]?.[id]||0))))fail('Command damage fixes ELINT allocations too');
    if(defensive>previous.defensive+lost||Object.entries(offensive).some(([id,v])=>v>(previous.offensive[id]||0))||spent!==Math.min(available,original))fail('Command damage fixes last turn’s EW; reduce allocations only if current output requires it');
   }
   commitAdaptiveDecision(t,s.turn,command.adaptiveArmour??{});
   if(t.advancedSystems?.adaptiveArmour)record(s,'adaptive_armour_allocated',{shipId:ship.id,allocated:{...t.advancedSystems.adaptiveArmour.allocated}});
-  t.ewAllocation={turn:s.turn,defensive,offensive,elint,available,closeCombatReserve:reserved,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
+  t.ewAllocation={turn:s.turn,...(hasBackupCommand(hull)?{commandSystemId:preview.activeCommandSystemId}:{}),defensive,offensive,elint,available,closeCombatReserve:reserved,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
   if(members(s).every(p=>s.locks[p])){finishEW(s,die);}
  }else if(command.type==='elint-disrupt'&&s.phase==='ew_disruption'){
   const pending=s.elintDisruptions.find(x=>x.removed===null);

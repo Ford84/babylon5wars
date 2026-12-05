@@ -1,3 +1,4 @@
+import {hasBackupCommand} from './command-systems.mjs';
 import {hasIndependentBays} from './hangar-bays.mjs';
 // 2E Rules Compendium, Self-Repair Systems; Kitchen Sink 10.18.2.
 // Track each repairable constituent of a critical, not an aggregate roll.
@@ -16,17 +17,18 @@ const shield=(id,key)=>['advancedSystems','shields',id,key];
 const jammer=id=>['advancedSystems','jammers',id,'critical'];
 function operations(sys,label,hull){
  const id=sys.id;
+ const commandPath=key=>sys.kind==='command'&&hasBackupCommand(hull)?[...root,'commandSystems',id,key]:e(key);
  switch(label){
   case 'range_penalty_worsened':return [number(weapon(id,'rangeLoss'),1)];
   case 'damage_minus_2_per_die_minimum_1':return [number(weapon(id,'damageLoss'),2)];
   case 'Outlet Failure':return [number(thrust(id,'outletFailures'),1)];
   case 'Reduced Efficiency':return [number(thrust(id,'efficiencyLosses'),1)];
   case 'Free Thrust Reduced By 2':return [number(e('engineLoss'),2)];
-  case 'Initiative Reduced By 1':return [number(e('initiativeLoss'),1)];
+  case 'Initiative Reduced By 1':return [number(commandPath('initiativeLoss'),1)];
   case 'Fire Control Reduced By 1':
-  case 'Fire Control Reduced By 1 (Severe Power Loss)':return [number(e('fireControlLoss'),1)];
-  case 'Sensor Controls Damaged':return [number(e('sensorLoss'),2),flag(e('offensiveLimited'))];
-  case 'Major Communications Disruption':return [number(e('initiativeLoss'),2)];
+  case 'Fire Control Reduced By 1 (Severe Power Loss)':return [number(commandPath('fireControlLoss'),1)];
+  case 'Sensor Controls Damaged':return [number(commandPath('sensorLoss'),2),flag(commandPath('offensiveLimited'))];
+  case 'Major Communications Disruption':return [number(commandPath('initiativeLoss'),2)];
   case 'Docking Links Damaged':return [number(hasIndependentBays(hull)?[...root,'hangarBays',id,'slow']:e('hangarSlow'),1)];
   case 'Partial Bay Collapse':return [number(hasIndependentBays(hull)?[...root,'hangarBays',id,'collapse']:e('hangarCollapse'),1)];
   case 'Shield Strength Reduced By 1':return [number(shield(id,'criticalLoss'),1)];

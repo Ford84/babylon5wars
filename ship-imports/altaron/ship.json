@@ -4167,5 +4167,6 @@
         "command"
       ]
     }
-  }
+  },
+  "schemaVersion": 2
 }

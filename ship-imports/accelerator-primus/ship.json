@@ -1,6 +1,6 @@
 {
   "id": "centauri-accelerator-primus-v1-2e-s5",
-  "name": "Accelerator Primus Battlecruiser",
+  "name": "Accelerator Primus Battlecruiser (2090-2205)",
   "faction": "Centauri Republic",
   "class": "capital",
   "dataRevision": 1,
@@ -5732,7 +5732,7 @@
       ]
     ]
   },
-  "scsImage": "/images/accelerator-primus-v1-schematic.svg",
+  "scsImage": "/images/accelerator-primus-2090-v1-schematic.svg",
   "modelUrl": "/models/ships/centauri-primus-painted.glb.gz",
   "modelFormat": "glb-gzip",
   "modelConfig": {
@@ -5893,11 +5893,9 @@
   "automaticCombatReady": false,
   "agile": false,
   "graviticDrive": false,
-  "specialNotes": [
-    "Unreliable (After 2205): Vulnerable to Criticals"
-  ],
+  "specialNotes": [],
   "verification": {
-    "sourceReviewed": true,
+    "sourceReviewed": false,
     "readyForCombat": false,
     "modelSharedWith": "centauri-primus-v3-2e-sf",
     "importerExecuted": false,
@@ -5910,13 +5908,7 @@
       "Static glyph-path and editable SVG parsed at 612×792"
     ],
     "blockers": [
-      "Date-dependent vulnerability to criticals after 2205; actual import not executed"
-    ]
-  },
-  "historicalReliability": {
-    "afterYear": 2205,
-    "traits": [
-      "vulnerable-to-criticals"
+      "Historical service-period derivation; final activation evidence required"
     ]
   },
   "hitLocationOverrides": {
@@ -6001,5 +5993,12 @@
         "command"
       ]
     }
-  }
+  },
+  "schemaVersion": 2,
+  "servicePeriod": {
+    "start": 2090,
+    "end": 2205
+  },
+  "traits": [],
+  "reuseModel": true
 }
