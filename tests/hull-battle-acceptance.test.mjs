@@ -56,7 +56,7 @@ test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.le
 const candidate=BUILTIN_SHIP_CATALOG.find(h=>h.id==='centauri-altaron-v2-2e-v4');
 const stagedHistorical=BUILTIN_SHIP_CATALOG.filter(h=>h.servicePeriod&&['centauri-accelerator-primus-v1-2e-s5','centauri-kendari-upgraded-v2-2e-sf2'].some(id=>h.id===id||h.historicalRefitOf===id)&&!playable.includes(h));
 const stagedCommand=BUILTIN_SHIP_CATALOG.filter(h=>['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id)&&!playable.includes(h));
-const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf','minbari-tigara-v2-2e-sf'].includes(h.id)&&!playable.includes(h));
+const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf','minbari-tigara-v2-2e-sf',"minbari-ashinta-v2-2e-sf","minbari-grey-sharlin-v2-2e-sf","minbari-neshatan-v2-2e-sf","minbari-sharaal-v2-2e-sf","minbari-rolentha-v2-2e-sf2","minbari-tradana-v1-2e-s3","minbari-tigarin-v4-2e-v4","minbari-trolata-v4-2e-v4"].includes(h.id)&&!playable.includes(h));
 for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari])test('Complete guided battle acceptance: '+h.id,t=>{
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.

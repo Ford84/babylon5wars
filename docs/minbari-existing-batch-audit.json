@@ -1,0 +1,118 @@
+[
+  {
+    "id": "minbari-ashinta-v2-2e-sf",
+    "systems": 28,
+    "physicalBoxes": 474,
+    "flyerBoxes": 32,
+    "mounts": 13,
+    "weapons": {
+      "fusion-cannon": 11,
+      "electro-pulse-gun": 2
+    },
+    "sourceSha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+    "model": "parent reuse"
+  },
+  {
+    "id": "minbari-grey-sharlin-v2-2e-sf",
+    "systems": 43,
+    "physicalBoxes": 943,
+    "flyerBoxes": 64,
+    "mounts": 25,
+    "weapons": {
+      "neutron-laser": 6,
+      "fusion-cannon": 18,
+      "electro-pulse-gun": 1
+    },
+    "sourceSha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-neshatan-v2-2e-sf",
+    "systems": 31,
+    "physicalBoxes": 743,
+    "flyerBoxes": 32,
+    "mounts": 15,
+    "weapons": {
+      "neutron-laser": 10,
+      "fusion-cannon": 5
+    },
+    "sourceSha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-sharaal-v2-2e-sf",
+    "systems": 38,
+    "physicalBoxes": 820,
+    "flyerBoxes": 64,
+    "mounts": 20,
+    "weapons": {
+      "molecular-disruptor": 6,
+      "antimatter-converter": 4,
+      "fusion-cannon": 10
+    },
+    "sourceSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-rolentha-v2-2e-sf2",
+    "systems": 28,
+    "physicalBoxes": 440,
+    "flyerBoxes": 32,
+    "mounts": 13,
+    "weapons": {
+      "neutron-laser": 4,
+      "fusion-cannon": 8,
+      "electro-pulse-gun": 1
+    },
+    "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-tradana-v1-2e-s3",
+    "systems": 20,
+    "physicalBoxes": 257,
+    "flyerBoxes": 32,
+    "mounts": 9,
+    "weapons": {
+      "neutron-laser": 2,
+      "fusion-cannon": 4,
+      "electro-pulse-gun": 3
+    },
+    "sourceSha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-tigarin-v4-2e-v4",
+    "systems": 35,
+    "physicalBoxes": 683,
+    "flyerBoxes": 32,
+    "mounts": 20,
+    "weapons": {
+      "neutron-laser": 6,
+      "fusion-cannon": 14
+    },
+    "sourceSha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+    "model": "parent reuse"
+  },
+  {
+    "id": "minbari-trolata-v4-2e-v4",
+    "systems": 31,
+    "physicalBoxes": 560,
+    "flyerBoxes": 32,
+    "mounts": 16,
+    "weapons": {
+      "neutron-laser": 2,
+      "antimatter-converter": 2,
+      "fusion-cannon": 12
+    },
+    "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+    "model": "deferred"
+  },
+  {
+    "id": "minbari-tishat-v2-2e-sf",
+    "structurePerFighter": 9,
+    "printedFlightCount": 8,
+    "sourceSha256": "46aae29b83d1ebffb1518de53cb2ccc49fbdbc109539578d434799e7d8acc034",
+    "model": "deferred"
+  }
+]

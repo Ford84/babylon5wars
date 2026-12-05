@@ -1,0 +1,176 @@
+[
+  {
+    "slug": "ashinta",
+    "name": "Ashinta Close Escort",
+    "member": "Ships of the Fleet/minbari ashinta close escort.pdf",
+    "sha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+    "stats": "H 2066 850 190 12 7 8 12 3 3 3 3 1/1 2/3 14 17 0 2 2",
+    "parent": "minbari-tinashi-v3-2e-sf",
+    "deployment": "Uncommon",
+    "systems": "5 retro_port_thrust F 4 4;6 retro_starboard_thrust F 4 4;7 forward_structure F 6;8 port_thrust P 4 4 - L;9 starboard_thrust P 4 4 - R;10 sensors P 5 12 4;11 primary_structure P 6;12 reactor P 5;13 jump_aft_centre P 5 - 3;14 hangar P 4 2;17 engine P 6 10;18 command P 6;19 jammer P 4 - 5;22 aft_structure A 4;29 main_thrust A 4 10",
+    "weapons": "0 1 fu F 3 F;2 2 fu F 3 PF;1 3 fu F 3 SF;20 4 fu A 3 PF;23 5 fu A 3 PF;27 6 fu A 3 PA;25 7 fu A 3 A;21 8 fu A 3 SF;24 9 fu A 3 SF;26 10 fu A 3 A;28 11 fu A 3 SA;3 12 ep F 2 PF;4 13 ep F 2 SF",
+    "flyers": [
+      15,
+      16
+    ],
+    "charts": "F:3 retro_thrust,8 fusion_cannon,10 electro_pulse_gun,18 forward_structure,20 primary;A:6 main_thrust,12 fusion_cannon,18 aft_structure,20 primary;P:7 primary_structure,9 side_thrust,10 jump_drive,12 jammer,14 sensors,16 engine,17 hangar,19 reactor,20 command",
+    "cells": 506,
+    "options": {
+      "reuse": "tinashi"
+    }
+  },
+  {
+    "slug": "grey-sharlin",
+    "name": "Grey Sharlin War Cruiser",
+    "member": "Ships of the Fleet/minbari grey sharlin.pdf",
+    "sha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+    "stats": "C 2058 2100 440 10 1 0 14 4 5 5 4 4/3 1/1 15 19 24 12 4",
+    "parent": "minbari-sharlin-v3-2e-sf",
+    "deployment": "Unique",
+    "systems": "9 retro_port_thrust F 5 5;10 retro_starboard_thrust F 5 5;11 forward_structure F 6;12 port_structure L 6;13 starboard_structure R 6;14 jump_aft_centre P 6 - 4;15,23 reactor P 6;22 sensors P 6 14 4;24 engine P 6 15;25 hangar P 6 12;26 primary_structure P 6;31 port_thrust L 5 7;32 starboard_thrust R 5 7;33 tractor P 6;34 jammer P 6 - 5;35 command P 7;36 aft_structure A 5;45 main_thrust A 5 15",
+    "weapons": "5 1 nl F 4 F;6 2 nl F 4 F;7 3 nl L 4 F;8 4 nl R 4 F;40 5 nl A 4 A;37 6 nl A 4 A;3 7 fu F 3 F;4 8 fu F 3 F;1 9 fu F 3 F;2 10 fu F 3 F;16 11 fu L 3 PF;17 12 fu L 3 PF;18 13 fu L 3 PF;27 14 fu L 3 PA;28 15 fu L 3 PA;19 16 fu R 3 SF;20 17 fu R 3 SF;21 18 fu R 3 SF;29 19 fu R 3 SA;30 20 fu R 3 SA;38 21 fu A 3 A;39 22 fu A 3 A;41 23 fu A 3 A;42 24 fu A 3 A;0 25 ep F 2 F",
+    "flyers": [
+      43,
+      44,
+      46,
+      47
+    ],
+    "charts": "F:3 retro_thrust,7 neutron_laser,11 fusion_cannon,12 electro_pulse_gun,18 forward_structure,20 primary;L:3 side_thrust,8 fusion_cannon,11 neutron_laser,18 side_structure,20 primary;A:6 main_thrust,9 fusion_cannon,12 neutron_laser,18 aft_structure,20 primary;P:6 primary_structure,8 engine,10 jump_drive,11 tractor,13 jammer,15 sensors,17 hangar,19 reactor,20 command",
+    "cells": 1007,
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "slug": "neshatan",
+    "name": "Neshatan Gunship",
+    "member": "Ships of the Fleet/minbari neshatan gunship.pdf",
+    "sha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+    "stats": "C 2251 2300 350 10 1 -6 12 4 5 5 5 4/3 4/3 16 19 0 2 2",
+    "parent": null,
+    "deployment": null,
+    "systems": "0 retro_thrust F 5 5;8 forward_structure F 5;9 port_structure L 5;10 starboard_structure R 5;11 sensors P 6 12 4;13,16 reactor P 6;14 jump_aft_centre P 5 - 4;17 primary_structure P 6;18 hangar P 5 2;19 engine P 5 12;20 port_thrust L 4 5;21 starboard_thrust R 4 5;22 jammer P 4 - 5;23 command P 6;24 aft_structure A 4;31 main_thrust A 4 12",
+    "weapons": "1 1 nl F 4 F;2 2 nl F 4 F;3 3 nl F 4 F;4 4 nl F 4 F;15 5 nl L 4 PF;12 6 nl R 4 SF;28 7 nl A 4 PA;29 8 nl A 4 PA;26 9 nl A 4 SA;25 10 nl A 4 SA;5 11 fu F 3 F;7 12 fu L 3 PF;6 13 fu R 3 SF;27 14 fu A 3 PA;30 15 fu A 3 SA",
+    "flyers": [
+      32,
+      33
+    ],
+    "charts": "F:4 retro_thrust,9 neutron_laser,10 fusion_cannon,18 forward_structure,20 primary;L:4 side_thrust,7 neutron_laser,8 fusion_cannon,18 side_structure,20 primary;A:6 main_thrust,10 neutron_laser,12 fusion_cannon,18 aft_structure,20 primary;P:7 primary_structure,9 engine,12 jump_drive,14 jammer,16 sensors,17 hangar,19 reactor,20 command",
+    "cells": 775,
+    "options": {
+      "limit": 33
+    }
+  },
+  {
+    "slug": "sharaal",
+    "name": "Sharaal War Cruiser",
+    "member": "Ships of the Fleet/minbari sharaal war cruiser.pdf",
+    "sha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+    "stats": "C 1999 1600 430 12 1 -2 11 4 5 5 4 4/3 1/1 15 19 24 12 4",
+    "parent": "minbari-sharlin-v3-2e-sf",
+    "deployment": "Uncommon",
+    "systems": "6 retro_port_thrust F 4 3;7 retro_starboard_thrust F 4 3;8 forward_structure F 5;9 port_structure L 5;10 starboard_structure R 5;11,20 reactor P 5;12 jump_aft_centre P 5 - 4;19 sensors P 5 11 4;21 hangar P 5 12;22 engine P 5 10;23 primary_structure P 5;28 port_thrust L 4 5;29 starboard_thrust R 4 5;30 tractor P 5;31 jammer P 4 - 5;32 command P 6;33 aft_structure A 4;40 main_thrust A 4 10",
+    "weapons": "2 1 md F 4 F;3 2 md F 4 F;4 3 md L 4 F;5 4 md R 4 F;36 5 md A 4 A;37 6 md A 4 A;0 7 ac F 4 F;1 8 ac F 4 F;35 9 ac A 4 A;34 10 ac A 4 A;13 11 fu L 3 PF;14 12 fu L 3 PF;15 13 fu L 3 PF;24 14 fu L 3 PA;25 15 fu L 3 PA;16 16 fu R 3 SF;17 17 fu R 3 SF;18 18 fu R 3 SF;26 19 fu R 3 SA;27 20 fu R 3 SA",
+    "flyers": [
+      38,
+      39,
+      41,
+      42
+    ],
+    "charts": "F:5 retro_thrust,8 molecular_disruptor,11 antimatter_converter,18 forward_structure,20 primary;L:3 side_thrust,8 fusion_cannon,11 molecular_disruptor,18 side_structure,20 primary;A:6 main_thrust,9 molecular_disruptor,12 antimatter_converter,18 aft_structure,20 primary;P:6 primary_structure,8 engine,10 jump_drive,11 tractor,13 jammer,15 sensors,17 hangar,19 reactor,20 command",
+    "cells": 884,
+    "options": {
+      "notes": [
+        "Printed Molecular Disruptor lists R,P; Kitchen Sink reviewed card uses Raking only, same correction as Tigara. Printed artwork retained; corrected display requires source review."
+      ]
+    }
+  },
+  {
+    "slug": "rolentha",
+    "name": "Rolentha Combat Tug (Minbari Service)",
+    "member": "Ships of the Fleet/minbari rolentha combat tug.pdf",
+    "sha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+    "stats": "H 2267 800 120 - 5 0 8 3 3 4 3 4/3 4/3 17 17 0 2 2",
+    "parent": "minbari-rogata-v2-2e-sf",
+    "deployment": "Rare",
+    "systems": "0 retro_thrust F 4 8;5 forward_structure F 5;7 jammer P 4 - 5;10 hangar P 4 2;11 primary_structure P 5;12 reactor P 5;13 sensors P 5 8 4;16 port_thrust P 4 6 - L;17 starboard_thrust P 4 6 - R;18 engine P 5 14;21 command P 5;24 tractor_14 A 4;25 tractor_15 A 4;26 aft_structure A 5;29 main_thrust A 4 14",
+    "weapons": "4 1 nl F 4 PF;6 2 nl F 4 SF;8 3 nl F 4 PF;9 4 nl F 4 SF;2 5 fu F 3 F;1 6 fu F 3 F;15 7 fu P 3 P;14 8 fu P 3 S;22 9 fu A 3 F;23 10 fu A 3 F;27 11 fu A 3 A;28 12 fu A 3 A;3 13 ep F 2 F",
+    "flyers": [
+      19,
+      20
+    ],
+    "charts": "F:4 retro_thrust,6 fusion_cannon,10 neutron_laser,12 electro_pulse_gun,18 forward_structure,20 primary;A:6 main_thrust,8 fusion_cannon,10 tractor,18 aft_structure,20 primary;P:7 primary_structure,9 jammer,11 fusion_cannon,13 side_thrust,15 sensors,16 engine,17 hangar,19 reactor,20 command",
+    "cells": 472,
+    "options": {
+      "notes": [
+        "Protectorate base 725 points; Minbari service adds 75 points, jammer primary hit on 8-9 and Rare deployment. Rogata parent not registered."
+      ]
+    }
+  },
+  {
+    "slug": "tradana",
+    "name": "Tradana Combat Frigate (Minbari Service)",
+    "member": "Showdowns-3/minbari tradana.pdf",
+    "sha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+    "stats": "M 2266 575 70 - 13 0 9 2 3 2 2 2/3 2/3 15 15 0 2 2",
+    "parent": "minbari-torotha-v2-2e-sf",
+    "deployment": "Rare",
+    "systems": "0 retro_thrust F 4 5;7 port_thrust P 4 4 - L;8 starboard_thrust P 4 4 - R;9 sensors P 5 9 4;10 primary_structure P 6;11 reactor P 5;12 hangar P 5 2;13 engine P 5 8;14 command P 6;15 jammer P 4 - 5;19 main_thrust A 4 8",
+    "weapons": "1 1 nl F 3 PF;2 2 nl F 3 SF;4 3 fu F 3 PF;3 4 fu F 3 SF;17 5 fu A 3 A;18 6 fu A 3 A;5 7 ep F 2 PF;6 8 ep F 2 SF;16 9 ep A 2 A",
+    "flyers": [
+      20,
+      21
+    ],
+    "charts": "F:6 retro_thrust,9 neutron_laser,11 fusion_cannon,13 electro_pulse_gun,17 primary_structure,20 primary;A:6 main_thrust,7 electro_pulse_gun,10 fusion_cannon,17 primary_structure,20 primary;P:8 side_thrust,10 jammer,12 sensors,14 engine,16 hangar,19 reactor,20 command",
+    "cells": 289,
+    "options": {
+      "atmospheric": true,
+      "notes": [
+        "Protectorate base 525 points; Minbari service adds 50 points, jammer primary hit on 9-10, Rare deployment. Medium ship has one shared Structure track. Torotha parent not registered.",
+        "Atmospheric Capable"
+      ]
+    }
+  },
+  {
+    "slug": "tigarin",
+    "name": "Tigarin Patrol Cruiser",
+    "member": "Variants-4/minbari tigarin patrol cruiser.pdf",
+    "sha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+    "stats": "C 2059 1500 310 - 1 0 11 3 4 4 3 1/1 1/1 15 17 6 6 2",
+    "parent": "minbari-tigara-v2-2e-sf",
+    "deployment": "Common",
+    "systems": "0 retro_thrust F 4 6;34 forward_structure F 6;35,37 starboard_structure R 5;36,38 port_structure L 5;11 engine P 6 10;14 reactor P 6;17 sensors P 6 11 4;18 command P 6;21 starboard_thrust R 4 5;22 port_thrust L 4 5;23 hangar P 5 6;24,25,26 jammer P 5 - 5;39,40 primary_structure P 6;41 aft_structure A 5;31 main_thrust A 4 10",
+    "weapons": "9 1 nl L 4 PF;6 2 nl F 4 F;5 3 nl F 4 F;10 4 nl R 4 SF;29 5 nl A 4 A;30 6 nl A 4 A;4 7 fu F 3 F;2 8 fu F 3 F;1 9 fu F 3 F;3 10 fu F 3 F;7 11 fu L 3 PF;8 12 fu R 3 SF;12 13 fu L 3 PF;13 14 fu L 3 PF;19 15 fu L 3 PA;15 16 fu R 3 SF;16 17 fu R 3 SF;20 18 fu R 3 SA;27 19 fu A 3 PA;28 20 fu A 3 SA",
+    "flyers": [
+      32,
+      33
+    ],
+    "charts": "F:3 retro_thrust,5 neutron_laser,9 fusion_cannon,18 forward_structure,20 primary;L:3 side_thrust,8 fusion_cannon,10 neutron_laser,18 side_structure,20 primary;A:6 main_thrust,8 fusion_cannon,10 neutron_laser,18 aft_structure,20 primary;P:9 primary_structure,11 engine,13 jammer,15 sensors,17 hangar,19 reactor,20 command",
+    "cells": 715,
+    "options": {
+      "reuse": "tigara"
+    }
+  },
+  {
+    "slug": "trolata",
+    "name": "Trolata Armoured Cruiser",
+    "member": "Variants-4/minbari trolata armored cruiser.pdf",
+    "sha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+    "stats": "C 2201 1100 260 - 1 0 10 3 4 4 3 1/1 1/1 16 16 0 2 2",
+    "parent": "minbari-troligan-v2-2e-sf",
+    "deployment": "Uncommon",
+    "systems": "2 retro_thrust F 6 5;7 forward_structure F 7;8 port_structure L 7;9 starboard_structure R 7;10,15 reactor P 7;13 engine P 7 9;14 sensors P 7 10 4;16 command P 8;19 primary_structure P 8;20 port_thrust L 6 4;21 starboard_thrust R 6 4;22 hangar P 7 2;23 jammer P 8 - 5;26 aft_structure A 7;31 main_thrust A 6 9",
+    "weapons": "1 1 nl F 5 F;0 2 nl F 5 F;6 3 ac L 5 PF;5 4 ac R 5 SF;4 5 fu F 3 F;3 6 fu F 3 F;11 7 fu L 3 PF;17 8 fu L 3 PF;12 9 fu R 3 SF;18 10 fu R 3 SF;25 11 fu A 3 PA;28 12 fu A 3 A;30 13 fu A 3 A;29 14 fu A 3 A;27 15 fu A 3 A;24 16 fu A 3 SA",
+    "flyers": [
+      32,
+      33
+    ],
+    "charts": "F:4 retro_thrust,6 neutron_laser,8 fusion_cannon,18 forward_structure,20 primary;L:4 side_thrust,6 antimatter_converter,9 fusion_cannon,18 side_structure,20 primary;A:6 main_thrust,12 fusion_cannon,18 aft_structure,20 primary;P:10 primary_structure,12 engine,14 jammer,16 sensors,17 hangar,19 reactor,20 command",
+    "cells": 592,
+    "options": {
+      "notes": [
+        "Original has duplicate printed mount numbers 7 and 8 for the two forward and two port Fusion Cannons, with no 5 or 6. Working IDs 5 and 6 distinguish the two forward physical mounts; original SVG labels retained. Requires source correction review. Troligan parent not registered."
+      ]
+    }
+  }
+]

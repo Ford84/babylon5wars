@@ -1,0 +1,8241 @@
+{
+  "schemaVersion": 2,
+  "id": "minbari-neshatan-v2-2e-sf",
+  "name": "Neshatan Gunship",
+  "faction": "Minbari",
+  "class": "capital",
+  "dataRevision": 1,
+  "source": {
+    "publication": "Neshatan Gunship SCS — Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Minbari/Ships of the Fleet/minbari neshatan gunship.pdf",
+    "sha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+    "classification": "official-aog"
+  },
+  "serviceYear": 2251,
+  "combatPoints": 2300,
+  "rammingFactor": 350,
+  "jumpDelay": 10,
+  "initiativeBonus": 1,
+  "extraPower": -6,
+  "sensorStrength": 12,
+  "engineEfficiency": {
+    "power": 4,
+    "thrust": 1
+  },
+  "accelerationCost": 5,
+  "pivotCost": [
+    5,
+    5
+  ],
+  "rollCost": [
+    5,
+    5
+  ],
+  "turnCost": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+  ],
+  "turnDelay": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+  ],
+  "turnCostRatio": {
+    "numerator": 4,
+    "denominator": 3
+  },
+  "turnDelayRatio": {
+    "numerator": 4,
+    "denominator": 3
+  },
+  "defence": {
+    "forward": 16,
+    "aft": 16,
+    "port": 19,
+    "starboard": 19
+  },
+  "agile": false,
+  "graviticDrive": true,
+  "shuttles": 0,
+  "hangarRate": 2,
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 0,
+    "flyers": 2
+  },
+  "combatFlyers": {
+    "capacity": 2,
+    "combatPointsEach": 70,
+    "thrust": 10,
+    "defence": [
+      9,
+      7
+    ],
+    "armour": 1,
+    "offensiveBonus": 4,
+    "initiativeBonus": 10,
+    "damageBoxesEach": 16,
+    "weapon": "Two Light Fusion Cannons",
+    "damagePerGun": "1d6+4",
+    "rangePenaltyPerHex": -2,
+    "rateOfFire": "1 per turn"
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": "neutron-laser",
+      "mounts": 10
+    },
+    {
+      "id": "fusion-cannon",
+      "mounts": 5
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": "nl_1",
+      "mountNumber": 1,
+      "weaponId": "neutron-laser",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_2",
+      "mountNumber": 2,
+      "weaponId": "neutron-laser",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_3",
+      "mountNumber": 3,
+      "weaponId": "neutron-laser",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_4",
+      "mountNumber": 4,
+      "weaponId": "neutron-laser",
+      "section": "forward",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_5",
+      "mountNumber": 5,
+      "weaponId": "neutron-laser",
+      "section": "port",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_6",
+      "mountNumber": 6,
+      "weaponId": "neutron-laser",
+      "section": "starboard",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_7",
+      "mountNumber": 7,
+      "weaponId": "neutron-laser",
+      "section": "aft",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_8",
+      "mountNumber": 8,
+      "weaponId": "neutron-laser",
+      "section": "aft",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_9",
+      "mountNumber": 9,
+      "weaponId": "neutron-laser",
+      "section": "aft",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "nl_10",
+      "mountNumber": 10,
+      "weaponId": "neutron-laser",
+      "section": "aft",
+      "armour": 4,
+      "damageBoxes": 10,
+      "arc": {
+        "verified": true,
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "fu_11",
+      "mountNumber": 11,
+      "weaponId": "fusion-cannon",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 8,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "fu_12",
+      "mountNumber": 12,
+      "weaponId": "fusion-cannon",
+      "section": "port",
+      "armour": 3,
+      "damageBoxes": 8,
+      "arc": {
+        "verified": true,
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "fu_13",
+      "mountNumber": 13,
+      "weaponId": "fusion-cannon",
+      "section": "starboard",
+      "armour": 3,
+      "damageBoxes": 8,
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "fu_14",
+      "mountNumber": 14,
+      "weaponId": "fusion-cannon",
+      "section": "aft",
+      "armour": 3,
+      "damageBoxes": 8,
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    },
+    {
+      "id": "fu_15",
+      "mountNumber": 15,
+      "weaponId": "fusion-cannon",
+      "section": "aft",
+      "armour": 3,
+      "damageBoxes": 8,
+      "arc": {
+        "verified": true,
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "source": "Neshatan Gunship SCS — Ships of the Fleet, Version 2: 2E/SF, p.1, printed shaded hex-sector beside physical installation; see source notes."
+      }
+    }
+  ],
+  "scs": {
+    "sections": [
+      "forward",
+      "port",
+      "starboard",
+      "aft",
+      "primary"
+    ],
+    "systems": [
+      {
+        "id": "retro_thrust",
+        "boxes": 20,
+        "rows": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "retro_thrust:1",
+            "rect": [
+              293.625,
+              170.4999,
+              300.375,
+              177.2499
+            ]
+          },
+          {
+            "id": "retro_thrust:2",
+            "rect": [
+              300.375,
+              170.4999,
+              307.125,
+              177.2499
+            ]
+          },
+          {
+            "id": "retro_thrust:3",
+            "rect": [
+              307.125,
+              170.4999,
+              313.875,
+              177.2499
+            ]
+          },
+          {
+            "id": "retro_thrust:4",
+            "rect": [
+              313.875,
+              170.4999,
+              320.625,
+              177.2499
+            ]
+          },
+          {
+            "id": "retro_thrust:5",
+            "rect": [
+              320.625,
+              170.4999,
+              327.375,
+              177.2499
+            ]
+          },
+          {
+            "id": "retro_thrust:6",
+            "rect": [
+              293.625,
+              177.2499,
+              300.375,
+              183.9999
+            ]
+          },
+          {
+            "id": "retro_thrust:7",
+            "rect": [
+              300.375,
+              177.2499,
+              307.125,
+              183.9999
+            ]
+          },
+          {
+            "id": "retro_thrust:8",
+            "rect": [
+              307.125,
+              177.2499,
+              313.875,
+              183.9999
+            ]
+          },
+          {
+            "id": "retro_thrust:9",
+            "rect": [
+              313.875,
+              177.2499,
+              320.625,
+              183.9999
+            ]
+          },
+          {
+            "id": "retro_thrust:10",
+            "rect": [
+              320.625,
+              177.2499,
+              327.375,
+              183.9999
+            ]
+          },
+          {
+            "id": "retro_thrust:11",
+            "rect": [
+              293.625,
+              183.9999,
+              300.375,
+              190.7499
+            ]
+          },
+          {
+            "id": "retro_thrust:12",
+            "rect": [
+              300.375,
+              183.9999,
+              307.125,
+              190.7499
+            ]
+          },
+          {
+            "id": "retro_thrust:13",
+            "rect": [
+              307.125,
+              183.9999,
+              313.875,
+              190.7499
+            ]
+          },
+          {
+            "id": "retro_thrust:14",
+            "rect": [
+              313.875,
+              183.9999,
+              320.625,
+              190.7499
+            ]
+          },
+          {
+            "id": "retro_thrust:15",
+            "rect": [
+              320.625,
+              183.9999,
+              327.375,
+              190.7499
+            ]
+          },
+          {
+            "id": "retro_thrust:16",
+            "rect": [
+              293.625,
+              190.7499,
+              300.375,
+              197.4999
+            ]
+          },
+          {
+            "id": "retro_thrust:17",
+            "rect": [
+              300.375,
+              190.7499,
+              307.125,
+              197.4999
+            ]
+          },
+          {
+            "id": "retro_thrust:18",
+            "rect": [
+              307.125,
+              190.7499,
+              313.875,
+              197.4999
+            ]
+          },
+          {
+            "id": "retro_thrust:19",
+            "rect": [
+              313.875,
+              190.7499,
+              320.625,
+              197.4999
+            ]
+          },
+          {
+            "id": "retro_thrust:20",
+            "rect": [
+              320.625,
+              190.7499,
+              327.375,
+              197.4999
+            ]
+          }
+        ],
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "iconValue": 5
+      },
+      {
+        "id": "forward_structure",
+        "boxes": 60,
+        "rows": [
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "damageBoxes": [
+          {
+            "id": "forward_structure:1",
+            "rect": [
+              270.0,
+              327.2499,
+              276.75,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:2",
+            "rect": [
+              276.75,
+              327.2499,
+              283.5,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:3",
+            "rect": [
+              283.5,
+              327.2499,
+              290.25,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:4",
+            "rect": [
+              290.25,
+              327.2499,
+              297.0,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:5",
+            "rect": [
+              297.0,
+              327.2499,
+              303.75,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:6",
+            "rect": [
+              303.75,
+              327.2499,
+              310.5,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:7",
+            "rect": [
+              310.5,
+              327.2499,
+              317.25,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:8",
+            "rect": [
+              317.25,
+              327.2499,
+              324.0,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:9",
+            "rect": [
+              324.0,
+              327.2499,
+              330.75,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:10",
+            "rect": [
+              330.75,
+              327.2499,
+              337.5,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:11",
+            "rect": [
+              337.5,
+              327.2499,
+              344.25,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:12",
+            "rect": [
+              344.25,
+              327.2499,
+              351.0,
+              333.9999
+            ]
+          },
+          {
+            "id": "forward_structure:13",
+            "rect": [
+              270.0,
+              333.9999,
+              276.75,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:14",
+            "rect": [
+              276.75,
+              333.9999,
+              283.5,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:15",
+            "rect": [
+              283.5,
+              333.9999,
+              290.25,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:16",
+            "rect": [
+              290.25,
+              333.9999,
+              297.0,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:17",
+            "rect": [
+              297.0,
+              333.9999,
+              303.75,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:18",
+            "rect": [
+              303.75,
+              333.9999,
+              310.5,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:19",
+            "rect": [
+              310.5,
+              333.9999,
+              317.25,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:20",
+            "rect": [
+              317.25,
+              333.9999,
+              324.0,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:21",
+            "rect": [
+              324.0,
+              333.9999,
+              330.75,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:22",
+            "rect": [
+              330.75,
+              333.9999,
+              337.5,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:23",
+            "rect": [
+              337.5,
+              333.9999,
+              344.25,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:24",
+            "rect": [
+              344.25,
+              333.9999,
+              351.0,
+              340.7499
+            ]
+          },
+          {
+            "id": "forward_structure:25",
+            "rect": [
+              270.0,
+              340.7499,
+              276.75,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:26",
+            "rect": [
+              276.75,
+              340.7499,
+              283.5,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:27",
+            "rect": [
+              283.5,
+              340.7499,
+              290.25,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:28",
+            "rect": [
+              290.25,
+              340.7499,
+              297.0,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:29",
+            "rect": [
+              297.0,
+              340.7499,
+              303.75,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:30",
+            "rect": [
+              303.75,
+              340.7499,
+              310.5,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:31",
+            "rect": [
+              310.5,
+              340.7499,
+              317.25,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:32",
+            "rect": [
+              317.25,
+              340.7499,
+              324.0,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:33",
+            "rect": [
+              324.0,
+              340.7499,
+              330.75,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:34",
+            "rect": [
+              330.75,
+              340.7499,
+              337.5,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:35",
+            "rect": [
+              337.5,
+              340.7499,
+              344.25,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:36",
+            "rect": [
+              344.25,
+              340.7499,
+              351.0,
+              347.4999
+            ]
+          },
+          {
+            "id": "forward_structure:37",
+            "rect": [
+              270.0,
+              347.4999,
+              276.75,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:38",
+            "rect": [
+              276.75,
+              347.4999,
+              283.5,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:39",
+            "rect": [
+              283.5,
+              347.4999,
+              290.25,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:40",
+            "rect": [
+              290.25,
+              347.4999,
+              297.0,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:41",
+            "rect": [
+              297.0,
+              347.4999,
+              303.75,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:42",
+            "rect": [
+              303.75,
+              347.4999,
+              310.5,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:43",
+            "rect": [
+              310.5,
+              347.4999,
+              317.25,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:44",
+            "rect": [
+              317.25,
+              347.4999,
+              324.0,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:45",
+            "rect": [
+              324.0,
+              347.4999,
+              330.75,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:46",
+            "rect": [
+              330.75,
+              347.4999,
+              337.5,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:47",
+            "rect": [
+              337.5,
+              347.4999,
+              344.25,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:48",
+            "rect": [
+              344.25,
+              347.4999,
+              351.0,
+              354.2499
+            ]
+          },
+          {
+            "id": "forward_structure:49",
+            "rect": [
+              270.0,
+              354.2499,
+              276.75,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:50",
+            "rect": [
+              276.75,
+              354.2499,
+              283.5,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:51",
+            "rect": [
+              283.5,
+              354.2499,
+              290.25,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:52",
+            "rect": [
+              290.25,
+              354.2499,
+              297.0,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:53",
+            "rect": [
+              297.0,
+              354.2499,
+              303.75,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:54",
+            "rect": [
+              303.75,
+              354.2499,
+              310.5,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:55",
+            "rect": [
+              310.5,
+              354.2499,
+              317.25,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:56",
+            "rect": [
+              317.25,
+              354.2499,
+              324.0,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:57",
+            "rect": [
+              324.0,
+              354.2499,
+              330.75,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:58",
+            "rect": [
+              330.75,
+              354.2499,
+              337.5,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:59",
+            "rect": [
+              337.5,
+              354.2499,
+              344.25,
+              360.9999
+            ]
+          },
+          {
+            "id": "forward_structure:60",
+            "rect": [
+              344.25,
+              354.2499,
+              351.0,
+              360.9999
+            ]
+          }
+        ],
+        "kind": "structure",
+        "section": "forward",
+        "armour": 5,
+        "verified": true
+      },
+      {
+        "id": "port_structure",
+        "boxes": 80,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "port_structure:1",
+            "rect": [
+              128.25,
+              367.7499,
+              135.0,
+              374.4999
+            ]
+          },
+          {
+            "id": "port_structure:2",
+            "rect": [
+              135.0,
+              367.7499,
+              141.75,
+              374.4999
+            ]
+          },
+          {
+            "id": "port_structure:3",
+            "rect": [
+              141.75,
+              367.7499,
+              148.5,
+              374.4999
+            ]
+          },
+          {
+            "id": "port_structure:4",
+            "rect": [
+              148.5,
+              367.7499,
+              155.25,
+              374.4999
+            ]
+          },
+          {
+            "id": "port_structure:5",
+            "rect": [
+              155.25,
+              367.7499,
+              162.0,
+              374.4999
+            ]
+          },
+          {
+            "id": "port_structure:6",
+            "rect": [
+              128.25,
+              374.4999,
+              135.0,
+              381.2499
+            ]
+          },
+          {
+            "id": "port_structure:7",
+            "rect": [
+              135.0,
+              374.4999,
+              141.75,
+              381.2499
+            ]
+          },
+          {
+            "id": "port_structure:8",
+            "rect": [
+              141.75,
+              374.4999,
+              148.5,
+              381.2499
+            ]
+          },
+          {
+            "id": "port_structure:9",
+            "rect": [
+              148.5,
+              374.4999,
+              155.25,
+              381.2499
+            ]
+          },
+          {
+            "id": "port_structure:10",
+            "rect": [
+              155.25,
+              374.4999,
+              162.0,
+              381.2499
+            ]
+          },
+          {
+            "id": "port_structure:11",
+            "rect": [
+              128.25,
+              381.2499,
+              135.0,
+              387.9999
+            ]
+          },
+          {
+            "id": "port_structure:12",
+            "rect": [
+              135.0,
+              381.2499,
+              141.75,
+              387.9999
+            ]
+          },
+          {
+            "id": "port_structure:13",
+            "rect": [
+              141.75,
+              381.2499,
+              148.5,
+              387.9999
+            ]
+          },
+          {
+            "id": "port_structure:14",
+            "rect": [
+              148.5,
+              381.2499,
+              155.25,
+              387.9999
+            ]
+          },
+          {
+            "id": "port_structure:15",
+            "rect": [
+              155.25,
+              381.2499,
+              162.0,
+              387.9999
+            ]
+          },
+          {
+            "id": "port_structure:16",
+            "rect": [
+              128.25,
+              387.9999,
+              135.0,
+              394.7499
+            ]
+          },
+          {
+            "id": "port_structure:17",
+            "rect": [
+              135.0,
+              387.9999,
+              141.75,
+              394.7499
+            ]
+          },
+          {
+            "id": "port_structure:18",
+            "rect": [
+              141.75,
+              387.9999,
+              148.5,
+              394.7499
+            ]
+          },
+          {
+            "id": "port_structure:19",
+            "rect": [
+              148.5,
+              387.9999,
+              155.25,
+              394.7499
+            ]
+          },
+          {
+            "id": "port_structure:20",
+            "rect": [
+              155.25,
+              387.9999,
+              162.0,
+              394.7499
+            ]
+          },
+          {
+            "id": "port_structure:21",
+            "rect": [
+              128.25,
+              394.7499,
+              135.0,
+              401.4999
+            ]
+          },
+          {
+            "id": "port_structure:22",
+            "rect": [
+              135.0,
+              394.7499,
+              141.75,
+              401.4999
+            ]
+          },
+          {
+            "id": "port_structure:23",
+            "rect": [
+              141.75,
+              394.7499,
+              148.5,
+              401.4999
+            ]
+          },
+          {
+            "id": "port_structure:24",
+            "rect": [
+              148.5,
+              394.7499,
+              155.25,
+              401.4999
+            ]
+          },
+          {
+            "id": "port_structure:25",
+            "rect": [
+              155.25,
+              394.7499,
+              162.0,
+              401.4999
+            ]
+          },
+          {
+            "id": "port_structure:26",
+            "rect": [
+              128.25,
+              401.4999,
+              135.0,
+              408.2499
+            ]
+          },
+          {
+            "id": "port_structure:27",
+            "rect": [
+              135.0,
+              401.4999,
+              141.75,
+              408.2499
+            ]
+          },
+          {
+            "id": "port_structure:28",
+            "rect": [
+              141.75,
+              401.4999,
+              148.5,
+              408.2499
+            ]
+          },
+          {
+            "id": "port_structure:29",
+            "rect": [
+              148.5,
+              401.4999,
+              155.25,
+              408.2499
+            ]
+          },
+          {
+            "id": "port_structure:30",
+            "rect": [
+              155.25,
+              401.4999,
+              162.0,
+              408.2499
+            ]
+          },
+          {
+            "id": "port_structure:31",
+            "rect": [
+              128.25,
+              408.2499,
+              135.0,
+              414.9999
+            ]
+          },
+          {
+            "id": "port_structure:32",
+            "rect": [
+              135.0,
+              408.2499,
+              141.75,
+              414.9999
+            ]
+          },
+          {
+            "id": "port_structure:33",
+            "rect": [
+              141.75,
+              408.2499,
+              148.5,
+              414.9999
+            ]
+          },
+          {
+            "id": "port_structure:34",
+            "rect": [
+              148.5,
+              408.2499,
+              155.25,
+              414.9999
+            ]
+          },
+          {
+            "id": "port_structure:35",
+            "rect": [
+              155.25,
+              408.2499,
+              162.0,
+              414.9999
+            ]
+          },
+          {
+            "id": "port_structure:36",
+            "rect": [
+              128.25,
+              414.9999,
+              135.0,
+              421.7499
+            ]
+          },
+          {
+            "id": "port_structure:37",
+            "rect": [
+              135.0,
+              414.9999,
+              141.75,
+              421.7499
+            ]
+          },
+          {
+            "id": "port_structure:38",
+            "rect": [
+              141.75,
+              414.9999,
+              148.5,
+              421.7499
+            ]
+          },
+          {
+            "id": "port_structure:39",
+            "rect": [
+              148.5,
+              414.9999,
+              155.25,
+              421.7499
+            ]
+          },
+          {
+            "id": "port_structure:40",
+            "rect": [
+              155.25,
+              414.9999,
+              162.0,
+              421.7499
+            ]
+          },
+          {
+            "id": "port_structure:41",
+            "rect": [
+              128.25,
+              421.7499,
+              135.0,
+              428.4999
+            ]
+          },
+          {
+            "id": "port_structure:42",
+            "rect": [
+              135.0,
+              421.7499,
+              141.75,
+              428.4999
+            ]
+          },
+          {
+            "id": "port_structure:43",
+            "rect": [
+              141.75,
+              421.7499,
+              148.5,
+              428.4999
+            ]
+          },
+          {
+            "id": "port_structure:44",
+            "rect": [
+              148.5,
+              421.7499,
+              155.25,
+              428.4999
+            ]
+          },
+          {
+            "id": "port_structure:45",
+            "rect": [
+              155.25,
+              421.7499,
+              162.0,
+              428.4999
+            ]
+          },
+          {
+            "id": "port_structure:46",
+            "rect": [
+              128.25,
+              428.4999,
+              135.0,
+              435.2499
+            ]
+          },
+          {
+            "id": "port_structure:47",
+            "rect": [
+              135.0,
+              428.4999,
+              141.75,
+              435.2499
+            ]
+          },
+          {
+            "id": "port_structure:48",
+            "rect": [
+              141.75,
+              428.4999,
+              148.5,
+              435.2499
+            ]
+          },
+          {
+            "id": "port_structure:49",
+            "rect": [
+              148.5,
+              428.4999,
+              155.25,
+              435.2499
+            ]
+          },
+          {
+            "id": "port_structure:50",
+            "rect": [
+              155.25,
+              428.4999,
+              162.0,
+              435.2499
+            ]
+          },
+          {
+            "id": "port_structure:51",
+            "rect": [
+              128.25,
+              435.2499,
+              135.0,
+              441.9999
+            ]
+          },
+          {
+            "id": "port_structure:52",
+            "rect": [
+              135.0,
+              435.2499,
+              141.75,
+              441.9999
+            ]
+          },
+          {
+            "id": "port_structure:53",
+            "rect": [
+              141.75,
+              435.2499,
+              148.5,
+              441.9999
+            ]
+          },
+          {
+            "id": "port_structure:54",
+            "rect": [
+              148.5,
+              435.2499,
+              155.25,
+              441.9999
+            ]
+          },
+          {
+            "id": "port_structure:55",
+            "rect": [
+              155.25,
+              435.2499,
+              162.0,
+              441.9999
+            ]
+          },
+          {
+            "id": "port_structure:56",
+            "rect": [
+              128.25,
+              441.9999,
+              135.0,
+              448.7499
+            ]
+          },
+          {
+            "id": "port_structure:57",
+            "rect": [
+              135.0,
+              441.9999,
+              141.75,
+              448.7499
+            ]
+          },
+          {
+            "id": "port_structure:58",
+            "rect": [
+              141.75,
+              441.9999,
+              148.5,
+              448.7499
+            ]
+          },
+          {
+            "id": "port_structure:59",
+            "rect": [
+              148.5,
+              441.9999,
+              155.25,
+              448.7499
+            ]
+          },
+          {
+            "id": "port_structure:60",
+            "rect": [
+              155.25,
+              441.9999,
+              162.0,
+              448.7499
+            ]
+          },
+          {
+            "id": "port_structure:61",
+            "rect": [
+              128.25,
+              448.7499,
+              135.0,
+              455.4999
+            ]
+          },
+          {
+            "id": "port_structure:62",
+            "rect": [
+              135.0,
+              448.7499,
+              141.75,
+              455.4999
+            ]
+          },
+          {
+            "id": "port_structure:63",
+            "rect": [
+              141.75,
+              448.7499,
+              148.5,
+              455.4999
+            ]
+          },
+          {
+            "id": "port_structure:64",
+            "rect": [
+              148.5,
+              448.7499,
+              155.25,
+              455.4999
+            ]
+          },
+          {
+            "id": "port_structure:65",
+            "rect": [
+              155.25,
+              448.7499,
+              162.0,
+              455.4999
+            ]
+          },
+          {
+            "id": "port_structure:66",
+            "rect": [
+              128.25,
+              455.4999,
+              135.0,
+              462.2499
+            ]
+          },
+          {
+            "id": "port_structure:67",
+            "rect": [
+              135.0,
+              455.4999,
+              141.75,
+              462.2499
+            ]
+          },
+          {
+            "id": "port_structure:68",
+            "rect": [
+              141.75,
+              455.4999,
+              148.5,
+              462.2499
+            ]
+          },
+          {
+            "id": "port_structure:69",
+            "rect": [
+              148.5,
+              455.4999,
+              155.25,
+              462.2499
+            ]
+          },
+          {
+            "id": "port_structure:70",
+            "rect": [
+              155.25,
+              455.4999,
+              162.0,
+              462.2499
+            ]
+          },
+          {
+            "id": "port_structure:71",
+            "rect": [
+              128.25,
+              462.2499,
+              135.0,
+              468.9999
+            ]
+          },
+          {
+            "id": "port_structure:72",
+            "rect": [
+              135.0,
+              462.2499,
+              141.75,
+              468.9999
+            ]
+          },
+          {
+            "id": "port_structure:73",
+            "rect": [
+              141.75,
+              462.2499,
+              148.5,
+              468.9999
+            ]
+          },
+          {
+            "id": "port_structure:74",
+            "rect": [
+              148.5,
+              462.2499,
+              155.25,
+              468.9999
+            ]
+          },
+          {
+            "id": "port_structure:75",
+            "rect": [
+              155.25,
+              462.2499,
+              162.0,
+              468.9999
+            ]
+          },
+          {
+            "id": "port_structure:76",
+            "rect": [
+              128.25,
+              468.9999,
+              135.0,
+              475.7499
+            ]
+          },
+          {
+            "id": "port_structure:77",
+            "rect": [
+              135.0,
+              468.9999,
+              141.75,
+              475.7499
+            ]
+          },
+          {
+            "id": "port_structure:78",
+            "rect": [
+              141.75,
+              468.9999,
+              148.5,
+              475.7499
+            ]
+          },
+          {
+            "id": "port_structure:79",
+            "rect": [
+              148.5,
+              468.9999,
+              155.25,
+              475.7499
+            ]
+          },
+          {
+            "id": "port_structure:80",
+            "rect": [
+              155.25,
+              468.9999,
+              162.0,
+              475.7499
+            ]
+          }
+        ],
+        "kind": "structure",
+        "section": "port",
+        "armour": 5,
+        "verified": true
+      },
+      {
+        "id": "starboard_structure",
+        "boxes": 80,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard_structure:1",
+            "rect": [
+              454.5,
+              367.7499,
+              461.25,
+              374.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:2",
+            "rect": [
+              461.25,
+              367.7499,
+              468.0,
+              374.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:3",
+            "rect": [
+              468.0,
+              367.7499,
+              474.75,
+              374.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:4",
+            "rect": [
+              474.75,
+              367.7499,
+              481.5,
+              374.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:5",
+            "rect": [
+              481.5,
+              367.7499,
+              488.25,
+              374.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:6",
+            "rect": [
+              454.5,
+              374.4999,
+              461.25,
+              381.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:7",
+            "rect": [
+              461.25,
+              374.4999,
+              468.0,
+              381.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:8",
+            "rect": [
+              468.0,
+              374.4999,
+              474.75,
+              381.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:9",
+            "rect": [
+              474.75,
+              374.4999,
+              481.5,
+              381.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:10",
+            "rect": [
+              481.5,
+              374.4999,
+              488.25,
+              381.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:11",
+            "rect": [
+              454.5,
+              381.2499,
+              461.25,
+              387.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:12",
+            "rect": [
+              461.25,
+              381.2499,
+              468.0,
+              387.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:13",
+            "rect": [
+              468.0,
+              381.2499,
+              474.75,
+              387.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:14",
+            "rect": [
+              474.75,
+              381.2499,
+              481.5,
+              387.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:15",
+            "rect": [
+              481.5,
+              381.2499,
+              488.25,
+              387.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:16",
+            "rect": [
+              454.5,
+              387.9999,
+              461.25,
+              394.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:17",
+            "rect": [
+              461.25,
+              387.9999,
+              468.0,
+              394.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:18",
+            "rect": [
+              468.0,
+              387.9999,
+              474.75,
+              394.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:19",
+            "rect": [
+              474.75,
+              387.9999,
+              481.5,
+              394.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:20",
+            "rect": [
+              481.5,
+              387.9999,
+              488.25,
+              394.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:21",
+            "rect": [
+              454.5,
+              394.7499,
+              461.25,
+              401.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:22",
+            "rect": [
+              461.25,
+              394.7499,
+              468.0,
+              401.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:23",
+            "rect": [
+              468.0,
+              394.7499,
+              474.75,
+              401.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:24",
+            "rect": [
+              474.75,
+              394.7499,
+              481.5,
+              401.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:25",
+            "rect": [
+              481.5,
+              394.7499,
+              488.25,
+              401.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:26",
+            "rect": [
+              454.5,
+              401.4999,
+              461.25,
+              408.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:27",
+            "rect": [
+              461.25,
+              401.4999,
+              468.0,
+              408.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:28",
+            "rect": [
+              468.0,
+              401.4999,
+              474.75,
+              408.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:29",
+            "rect": [
+              474.75,
+              401.4999,
+              481.5,
+              408.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:30",
+            "rect": [
+              481.5,
+              401.4999,
+              488.25,
+              408.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:31",
+            "rect": [
+              454.5,
+              408.2499,
+              461.25,
+              414.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:32",
+            "rect": [
+              461.25,
+              408.2499,
+              468.0,
+              414.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:33",
+            "rect": [
+              468.0,
+              408.2499,
+              474.75,
+              414.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:34",
+            "rect": [
+              474.75,
+              408.2499,
+              481.5,
+              414.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:35",
+            "rect": [
+              481.5,
+              408.2499,
+              488.25,
+              414.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:36",
+            "rect": [
+              454.5,
+              414.9999,
+              461.25,
+              421.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:37",
+            "rect": [
+              461.25,
+              414.9999,
+              468.0,
+              421.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:38",
+            "rect": [
+              468.0,
+              414.9999,
+              474.75,
+              421.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:39",
+            "rect": [
+              474.75,
+              414.9999,
+              481.5,
+              421.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:40",
+            "rect": [
+              481.5,
+              414.9999,
+              488.25,
+              421.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:41",
+            "rect": [
+              454.5,
+              421.7499,
+              461.25,
+              428.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:42",
+            "rect": [
+              461.25,
+              421.7499,
+              468.0,
+              428.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:43",
+            "rect": [
+              468.0,
+              421.7499,
+              474.75,
+              428.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:44",
+            "rect": [
+              474.75,
+              421.7499,
+              481.5,
+              428.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:45",
+            "rect": [
+              481.5,
+              421.7499,
+              488.25,
+              428.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:46",
+            "rect": [
+              454.5,
+              428.4999,
+              461.25,
+              435.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:47",
+            "rect": [
+              461.25,
+              428.4999,
+              468.0,
+              435.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:48",
+            "rect": [
+              468.0,
+              428.4999,
+              474.75,
+              435.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:49",
+            "rect": [
+              474.75,
+              428.4999,
+              481.5,
+              435.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:50",
+            "rect": [
+              481.5,
+              428.4999,
+              488.25,
+              435.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:51",
+            "rect": [
+              454.5,
+              435.2499,
+              461.25,
+              441.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:52",
+            "rect": [
+              461.25,
+              435.2499,
+              468.0,
+              441.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:53",
+            "rect": [
+              468.0,
+              435.2499,
+              474.75,
+              441.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:54",
+            "rect": [
+              474.75,
+              435.2499,
+              481.5,
+              441.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:55",
+            "rect": [
+              481.5,
+              435.2499,
+              488.25,
+              441.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:56",
+            "rect": [
+              454.5,
+              441.9999,
+              461.25,
+              448.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:57",
+            "rect": [
+              461.25,
+              441.9999,
+              468.0,
+              448.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:58",
+            "rect": [
+              468.0,
+              441.9999,
+              474.75,
+              448.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:59",
+            "rect": [
+              474.75,
+              441.9999,
+              481.5,
+              448.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:60",
+            "rect": [
+              481.5,
+              441.9999,
+              488.25,
+              448.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:61",
+            "rect": [
+              454.5,
+              448.7499,
+              461.25,
+              455.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:62",
+            "rect": [
+              461.25,
+              448.7499,
+              468.0,
+              455.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:63",
+            "rect": [
+              468.0,
+              448.7499,
+              474.75,
+              455.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:64",
+            "rect": [
+              474.75,
+              448.7499,
+              481.5,
+              455.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:65",
+            "rect": [
+              481.5,
+              448.7499,
+              488.25,
+              455.4999
+            ]
+          },
+          {
+            "id": "starboard_structure:66",
+            "rect": [
+              454.5,
+              455.4999,
+              461.25,
+              462.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:67",
+            "rect": [
+              461.25,
+              455.4999,
+              468.0,
+              462.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:68",
+            "rect": [
+              468.0,
+              455.4999,
+              474.75,
+              462.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:69",
+            "rect": [
+              474.75,
+              455.4999,
+              481.5,
+              462.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:70",
+            "rect": [
+              481.5,
+              455.4999,
+              488.25,
+              462.2499
+            ]
+          },
+          {
+            "id": "starboard_structure:71",
+            "rect": [
+              454.5,
+              462.2499,
+              461.25,
+              468.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:72",
+            "rect": [
+              461.25,
+              462.2499,
+              468.0,
+              468.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:73",
+            "rect": [
+              468.0,
+              462.2499,
+              474.75,
+              468.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:74",
+            "rect": [
+              474.75,
+              462.2499,
+              481.5,
+              468.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:75",
+            "rect": [
+              481.5,
+              462.2499,
+              488.25,
+              468.9999
+            ]
+          },
+          {
+            "id": "starboard_structure:76",
+            "rect": [
+              454.5,
+              468.9999,
+              461.25,
+              475.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:77",
+            "rect": [
+              461.25,
+              468.9999,
+              468.0,
+              475.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:78",
+            "rect": [
+              468.0,
+              468.9999,
+              474.75,
+              475.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:79",
+            "rect": [
+              474.75,
+              468.9999,
+              481.5,
+              475.7499
+            ]
+          },
+          {
+            "id": "starboard_structure:80",
+            "rect": [
+              481.5,
+              468.9999,
+              488.25,
+              475.7499
+            ]
+          }
+        ],
+        "kind": "structure",
+        "section": "starboard",
+        "armour": 5,
+        "verified": true
+      },
+      {
+        "id": "sensors",
+        "boxes": 28,
+        "rows": [
+          3,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "sensors:1",
+            "rect": [
+              300.25,
+              417.2499,
+              307.0,
+              423.9999
+            ]
+          },
+          {
+            "id": "sensors:2",
+            "rect": [
+              307.0,
+              417.2499,
+              313.75,
+              423.9999
+            ]
+          },
+          {
+            "id": "sensors:3",
+            "rect": [
+              313.75,
+              417.2499,
+              320.5,
+              423.9999
+            ]
+          },
+          {
+            "id": "sensors:4",
+            "rect": [
+              293.5,
+              423.9999,
+              300.25,
+              430.7499
+            ]
+          },
+          {
+            "id": "sensors:5",
+            "rect": [
+              300.25,
+              423.9999,
+              307.0,
+              430.7499
+            ]
+          },
+          {
+            "id": "sensors:6",
+            "rect": [
+              307.0,
+              423.9999,
+              313.75,
+              430.7499
+            ]
+          },
+          {
+            "id": "sensors:7",
+            "rect": [
+              313.75,
+              423.9999,
+              320.5,
+              430.7499
+            ]
+          },
+          {
+            "id": "sensors:8",
+            "rect": [
+              320.5,
+              423.9999,
+              327.25,
+              430.7499
+            ]
+          },
+          {
+            "id": "sensors:9",
+            "rect": [
+              293.5,
+              430.7499,
+              300.25,
+              437.4999
+            ]
+          },
+          {
+            "id": "sensors:10",
+            "rect": [
+              300.25,
+              430.7499,
+              307.0,
+              437.4999
+            ]
+          },
+          {
+            "id": "sensors:11",
+            "rect": [
+              307.0,
+              430.7499,
+              313.75,
+              437.4999
+            ]
+          },
+          {
+            "id": "sensors:12",
+            "rect": [
+              313.75,
+              430.7499,
+              320.5,
+              437.4999
+            ]
+          },
+          {
+            "id": "sensors:13",
+            "rect": [
+              320.5,
+              430.7499,
+              327.25,
+              437.4999
+            ]
+          },
+          {
+            "id": "sensors:14",
+            "rect": [
+              293.5,
+              437.4999,
+              300.25,
+              444.2499
+            ]
+          },
+          {
+            "id": "sensors:15",
+            "rect": [
+              300.25,
+              437.4999,
+              307.0,
+              444.2499
+            ]
+          },
+          {
+            "id": "sensors:16",
+            "rect": [
+              307.0,
+              437.4999,
+              313.75,
+              444.2499
+            ]
+          },
+          {
+            "id": "sensors:17",
+            "rect": [
+              313.75,
+              437.4999,
+              320.5,
+              444.2499
+            ]
+          },
+          {
+            "id": "sensors:18",
+            "rect": [
+              320.5,
+              437.4999,
+              327.25,
+              444.2499
+            ]
+          },
+          {
+            "id": "sensors:19",
+            "rect": [
+              293.5,
+              444.2499,
+              300.25,
+              450.9999
+            ]
+          },
+          {
+            "id": "sensors:20",
+            "rect": [
+              300.25,
+              444.2499,
+              307.0,
+              450.9999
+            ]
+          },
+          {
+            "id": "sensors:21",
+            "rect": [
+              307.0,
+              444.2499,
+              313.75,
+              450.9999
+            ]
+          },
+          {
+            "id": "sensors:22",
+            "rect": [
+              313.75,
+              444.2499,
+              320.5,
+              450.9999
+            ]
+          },
+          {
+            "id": "sensors:23",
+            "rect": [
+              320.5,
+              444.2499,
+              327.25,
+              450.9999
+            ]
+          },
+          {
+            "id": "sensors:24",
+            "rect": [
+              293.5,
+              450.9999,
+              300.25,
+              457.7499
+            ]
+          },
+          {
+            "id": "sensors:25",
+            "rect": [
+              300.25,
+              450.9999,
+              307.0,
+              457.7499
+            ]
+          },
+          {
+            "id": "sensors:26",
+            "rect": [
+              307.0,
+              450.9999,
+              313.75,
+              457.7499
+            ]
+          },
+          {
+            "id": "sensors:27",
+            "rect": [
+              313.75,
+              450.9999,
+              320.5,
+              457.7499
+            ]
+          },
+          {
+            "id": "sensors:28",
+            "rect": [
+              320.5,
+              450.9999,
+              327.25,
+              457.7499
+            ]
+          }
+        ],
+        "kind": "sensor",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "iconValue": 12,
+        "powerRequired": 4
+      },
+      {
+        "id": "reactor",
+        "boxes": 35,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "reactor:1",
+            "rect": [
+              362.25,
+              418.4999,
+              369.0,
+              425.2499
+            ]
+          },
+          {
+            "id": "reactor:2",
+            "rect": [
+              369.0,
+              418.4999,
+              375.75,
+              425.2499
+            ]
+          },
+          {
+            "id": "reactor:3",
+            "rect": [
+              375.75,
+              418.4999,
+              382.5,
+              425.2499
+            ]
+          },
+          {
+            "id": "reactor:4",
+            "rect": [
+              382.5,
+              418.4999,
+              389.25,
+              425.2499
+            ]
+          },
+          {
+            "id": "reactor:5",
+            "rect": [
+              389.25,
+              418.4999,
+              396.0,
+              425.2499
+            ]
+          },
+          {
+            "id": "reactor:6",
+            "rect": [
+              362.25,
+              425.2499,
+              369.0,
+              431.9999
+            ]
+          },
+          {
+            "id": "reactor:7",
+            "rect": [
+              369.0,
+              425.2499,
+              375.75,
+              431.9999
+            ]
+          },
+          {
+            "id": "reactor:8",
+            "rect": [
+              375.75,
+              425.2499,
+              382.5,
+              431.9999
+            ]
+          },
+          {
+            "id": "reactor:9",
+            "rect": [
+              382.5,
+              425.2499,
+              389.25,
+              431.9999
+            ]
+          },
+          {
+            "id": "reactor:10",
+            "rect": [
+              389.25,
+              425.2499,
+              396.0,
+              431.9999
+            ]
+          },
+          {
+            "id": "reactor:11",
+            "rect": [
+              362.25,
+              431.9999,
+              369.0,
+              438.7499
+            ]
+          },
+          {
+            "id": "reactor:12",
+            "rect": [
+              369.0,
+              431.9999,
+              375.75,
+              438.7499
+            ]
+          },
+          {
+            "id": "reactor:13",
+            "rect": [
+              375.75,
+              431.9999,
+              382.5,
+              438.7499
+            ]
+          },
+          {
+            "id": "reactor:14",
+            "rect": [
+              382.5,
+              431.9999,
+              389.25,
+              438.7499
+            ]
+          },
+          {
+            "id": "reactor:15",
+            "rect": [
+              389.25,
+              431.9999,
+              396.0,
+              438.7499
+            ]
+          },
+          {
+            "id": "reactor:16",
+            "rect": [
+              362.25,
+              438.7499,
+              369.0,
+              445.4999
+            ]
+          },
+          {
+            "id": "reactor:17",
+            "rect": [
+              369.0,
+              438.7499,
+              375.75,
+              445.4999
+            ]
+          },
+          {
+            "id": "reactor:18",
+            "rect": [
+              375.75,
+              438.7499,
+              382.5,
+              445.4999
+            ]
+          },
+          {
+            "id": "reactor:19",
+            "rect": [
+              382.5,
+              438.7499,
+              389.25,
+              445.4999
+            ]
+          },
+          {
+            "id": "reactor:20",
+            "rect": [
+              389.25,
+              438.7499,
+              396.0,
+              445.4999
+            ]
+          },
+          {
+            "id": "reactor:21",
+            "rect": [
+              362.25,
+              445.4999,
+              369.0,
+              452.2499
+            ]
+          },
+          {
+            "id": "reactor:22",
+            "rect": [
+              369.0,
+              445.4999,
+              375.75,
+              452.2499
+            ]
+          },
+          {
+            "id": "reactor:23",
+            "rect": [
+              375.75,
+              445.4999,
+              382.5,
+              452.2499
+            ]
+          },
+          {
+            "id": "reactor:24",
+            "rect": [
+              382.5,
+              445.4999,
+              389.25,
+              452.2499
+            ]
+          },
+          {
+            "id": "reactor:25",
+            "rect": [
+              389.25,
+              445.4999,
+              396.0,
+              452.2499
+            ]
+          },
+          {
+            "id": "reactor:26",
+            "rect": [
+              362.25,
+              452.4999,
+              369.0,
+              459.2499
+            ]
+          },
+          {
+            "id": "reactor:27",
+            "rect": [
+              369.0,
+              452.4999,
+              375.75,
+              459.2499
+            ]
+          },
+          {
+            "id": "reactor:28",
+            "rect": [
+              375.75,
+              452.4999,
+              382.5,
+              459.2499
+            ]
+          },
+          {
+            "id": "reactor:29",
+            "rect": [
+              382.5,
+              452.4999,
+              389.25,
+              459.2499
+            ]
+          },
+          {
+            "id": "reactor:30",
+            "rect": [
+              389.25,
+              452.4999,
+              396.0,
+              459.2499
+            ]
+          },
+          {
+            "id": "reactor:31",
+            "rect": [
+              362.25,
+              459.2499,
+              369.0,
+              465.9999
+            ]
+          },
+          {
+            "id": "reactor:32",
+            "rect": [
+              369.0,
+              459.2499,
+              375.75,
+              465.9999
+            ]
+          },
+          {
+            "id": "reactor:33",
+            "rect": [
+              375.75,
+              459.2499,
+              382.5,
+              465.9999
+            ]
+          },
+          {
+            "id": "reactor:34",
+            "rect": [
+              382.5,
+              459.2499,
+              389.25,
+              465.9999
+            ]
+          },
+          {
+            "id": "reactor:35",
+            "rect": [
+              389.25,
+              459.2499,
+              396.0,
+              465.9999
+            ]
+          }
+        ],
+        "kind": "reactor",
+        "section": "primary",
+        "armour": 6,
+        "verified": true
+      },
+      {
+        "id": "jump_aft_centre",
+        "boxes": 30,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "jump_aft_centre:1",
+            "rect": [
+              222.75,
+              428.4999,
+              229.5,
+              435.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:2",
+            "rect": [
+              229.5,
+              428.4999,
+              236.25,
+              435.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:3",
+            "rect": [
+              236.25,
+              428.4999,
+              243.0,
+              435.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:4",
+            "rect": [
+              243.0,
+              428.4999,
+              249.75,
+              435.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:5",
+            "rect": [
+              249.75,
+              428.4999,
+              256.5,
+              435.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:6",
+            "rect": [
+              222.75,
+              435.2499,
+              229.5,
+              441.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:7",
+            "rect": [
+              229.5,
+              435.2499,
+              236.25,
+              441.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:8",
+            "rect": [
+              236.25,
+              435.2499,
+              243.0,
+              441.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:9",
+            "rect": [
+              243.0,
+              435.2499,
+              249.75,
+              441.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:10",
+            "rect": [
+              249.75,
+              435.2499,
+              256.5,
+              441.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:11",
+            "rect": [
+              222.75,
+              441.9999,
+              229.5,
+              448.7499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:12",
+            "rect": [
+              229.5,
+              441.9999,
+              236.25,
+              448.7499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:13",
+            "rect": [
+              236.25,
+              441.9999,
+              243.0,
+              448.7499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:14",
+            "rect": [
+              243.0,
+              441.9999,
+              249.75,
+              448.7499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:15",
+            "rect": [
+              249.75,
+              441.9999,
+              256.5,
+              448.7499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:16",
+            "rect": [
+              222.75,
+              448.7499,
+              229.5,
+              455.4999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:17",
+            "rect": [
+              229.5,
+              448.7499,
+              236.25,
+              455.4999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:18",
+            "rect": [
+              236.25,
+              448.7499,
+              243.0,
+              455.4999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:19",
+            "rect": [
+              243.0,
+              448.7499,
+              249.75,
+              455.4999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:20",
+            "rect": [
+              249.75,
+              448.7499,
+              256.5,
+              455.4999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:21",
+            "rect": [
+              222.75,
+              455.4999,
+              229.5,
+              462.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:22",
+            "rect": [
+              229.5,
+              455.4999,
+              236.25,
+              462.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:23",
+            "rect": [
+              236.25,
+              455.4999,
+              243.0,
+              462.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:24",
+            "rect": [
+              243.0,
+              455.4999,
+              249.75,
+              462.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:25",
+            "rect": [
+              249.75,
+              455.4999,
+              256.5,
+              462.2499
+            ]
+          },
+          {
+            "id": "jump_aft_centre:26",
+            "rect": [
+              222.75,
+              462.2499,
+              229.5,
+              468.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:27",
+            "rect": [
+              229.5,
+              462.2499,
+              236.25,
+              468.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:28",
+            "rect": [
+              236.25,
+              462.2499,
+              243.0,
+              468.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:29",
+            "rect": [
+              243.0,
+              462.2499,
+              249.75,
+              468.9999
+            ]
+          },
+          {
+            "id": "jump_aft_centre:30",
+            "rect": [
+              249.75,
+              462.2499,
+              256.5,
+              468.9999
+            ]
+          }
+        ],
+        "kind": "jump-engine",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "powerRequired": 4
+      },
+      {
+        "id": "primary_structure",
+        "boxes": 66,
+        "rows": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "damageBoxes": [
+          {
+            "id": "primary_structure:1",
+            "rect": [
+              290.25,
+              475.7499,
+              297.0,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:2",
+            "rect": [
+              297.0,
+              475.7499,
+              303.75,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:3",
+            "rect": [
+              303.75,
+              475.7499,
+              310.5,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:4",
+            "rect": [
+              310.5,
+              475.7499,
+              317.25,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:5",
+            "rect": [
+              317.25,
+              475.7499,
+              324.0,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:6",
+            "rect": [
+              324.0,
+              475.7499,
+              330.75,
+              482.4999
+            ]
+          },
+          {
+            "id": "primary_structure:7",
+            "rect": [
+              290.25,
+              482.4999,
+              297.0,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:8",
+            "rect": [
+              297.0,
+              482.4999,
+              303.75,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:9",
+            "rect": [
+              303.75,
+              482.4999,
+              310.5,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:10",
+            "rect": [
+              310.5,
+              482.4999,
+              317.25,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:11",
+            "rect": [
+              317.25,
+              482.4999,
+              324.0,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:12",
+            "rect": [
+              324.0,
+              482.4999,
+              330.75,
+              489.2499
+            ]
+          },
+          {
+            "id": "primary_structure:13",
+            "rect": [
+              290.25,
+              489.2499,
+              297.0,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:14",
+            "rect": [
+              297.0,
+              489.2499,
+              303.75,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:15",
+            "rect": [
+              303.75,
+              489.2499,
+              310.5,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:16",
+            "rect": [
+              310.5,
+              489.2499,
+              317.25,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:17",
+            "rect": [
+              317.25,
+              489.2499,
+              324.0,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:18",
+            "rect": [
+              324.0,
+              489.2499,
+              330.75,
+              495.9999
+            ]
+          },
+          {
+            "id": "primary_structure:19",
+            "rect": [
+              290.25,
+              495.9999,
+              297.0,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:20",
+            "rect": [
+              297.0,
+              495.9999,
+              303.75,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:21",
+            "rect": [
+              303.75,
+              495.9999,
+              310.5,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:22",
+            "rect": [
+              310.5,
+              495.9999,
+              317.25,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:23",
+            "rect": [
+              317.25,
+              495.9999,
+              324.0,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:24",
+            "rect": [
+              324.0,
+              495.9999,
+              330.75,
+              502.7499
+            ]
+          },
+          {
+            "id": "primary_structure:25",
+            "rect": [
+              290.25,
+              502.7499,
+              297.0,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:26",
+            "rect": [
+              297.0,
+              502.7499,
+              303.75,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:27",
+            "rect": [
+              303.75,
+              502.7499,
+              310.5,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:28",
+            "rect": [
+              310.5,
+              502.7499,
+              317.25,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:29",
+            "rect": [
+              317.25,
+              502.7499,
+              324.0,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:30",
+            "rect": [
+              324.0,
+              502.7499,
+              330.75,
+              509.4999
+            ]
+          },
+          {
+            "id": "primary_structure:31",
+            "rect": [
+              290.25,
+              509.4999,
+              297.0,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:32",
+            "rect": [
+              297.0,
+              509.4999,
+              303.75,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:33",
+            "rect": [
+              303.75,
+              509.4999,
+              310.5,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:34",
+            "rect": [
+              310.5,
+              509.4999,
+              317.25,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:35",
+            "rect": [
+              317.25,
+              509.4999,
+              324.0,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:36",
+            "rect": [
+              324.0,
+              509.4999,
+              330.75,
+              516.2499
+            ]
+          },
+          {
+            "id": "primary_structure:37",
+            "rect": [
+              290.25,
+              516.2499,
+              297.0,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:38",
+            "rect": [
+              297.0,
+              516.2499,
+              303.75,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:39",
+            "rect": [
+              303.75,
+              516.2499,
+              310.5,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:40",
+            "rect": [
+              310.5,
+              516.2499,
+              317.25,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:41",
+            "rect": [
+              317.25,
+              516.2499,
+              324.0,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:42",
+            "rect": [
+              324.0,
+              516.2499,
+              330.75,
+              522.9999
+            ]
+          },
+          {
+            "id": "primary_structure:43",
+            "rect": [
+              290.25,
+              522.9999,
+              297.0,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:44",
+            "rect": [
+              297.0,
+              522.9999,
+              303.75,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:45",
+            "rect": [
+              303.75,
+              522.9999,
+              310.5,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:46",
+            "rect": [
+              310.5,
+              522.9999,
+              317.25,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:47",
+            "rect": [
+              317.25,
+              522.9999,
+              324.0,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:48",
+            "rect": [
+              324.0,
+              522.9999,
+              330.75,
+              529.7499
+            ]
+          },
+          {
+            "id": "primary_structure:49",
+            "rect": [
+              290.25,
+              529.7499,
+              297.0,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:50",
+            "rect": [
+              297.0,
+              529.7499,
+              303.75,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:51",
+            "rect": [
+              303.75,
+              529.7499,
+              310.5,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:52",
+            "rect": [
+              310.5,
+              529.7499,
+              317.25,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:53",
+            "rect": [
+              317.25,
+              529.7499,
+              324.0,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:54",
+            "rect": [
+              324.0,
+              529.7499,
+              330.75,
+              536.4999
+            ]
+          },
+          {
+            "id": "primary_structure:55",
+            "rect": [
+              290.25,
+              536.4999,
+              297.0,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:56",
+            "rect": [
+              297.0,
+              536.4999,
+              303.75,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:57",
+            "rect": [
+              303.75,
+              536.4999,
+              310.5,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:58",
+            "rect": [
+              310.5,
+              536.4999,
+              317.25,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:59",
+            "rect": [
+              317.25,
+              536.4999,
+              324.0,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:60",
+            "rect": [
+              324.0,
+              536.4999,
+              330.75,
+              543.2499
+            ]
+          },
+          {
+            "id": "primary_structure:61",
+            "rect": [
+              290.25,
+              543.2499,
+              297.0,
+              549.9999
+            ]
+          },
+          {
+            "id": "primary_structure:62",
+            "rect": [
+              297.0,
+              543.2499,
+              303.75,
+              549.9999
+            ]
+          },
+          {
+            "id": "primary_structure:63",
+            "rect": [
+              303.75,
+              543.2499,
+              310.5,
+              549.9999
+            ]
+          },
+          {
+            "id": "primary_structure:64",
+            "rect": [
+              310.5,
+              543.2499,
+              317.25,
+              549.9999
+            ]
+          },
+          {
+            "id": "primary_structure:65",
+            "rect": [
+              317.25,
+              543.2499,
+              324.0,
+              549.9999
+            ]
+          },
+          {
+            "id": "primary_structure:66",
+            "rect": [
+              324.0,
+              543.2499,
+              330.75,
+              549.9999
+            ]
+          }
+        ],
+        "kind": "structure",
+        "section": "primary",
+        "armour": 6,
+        "verified": true
+      },
+      {
+        "id": "hangar",
+        "boxes": 2,
+        "rows": [
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "hangar:1",
+            "rect": [
+              364.5,
+              493.7499,
+              371.25,
+              500.4999
+            ]
+          },
+          {
+            "id": "hangar:2",
+            "rect": [
+              371.25,
+              493.7499,
+              378.0,
+              500.4999
+            ]
+          }
+        ],
+        "kind": "hangar",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "iconValue": 2
+      },
+      {
+        "id": "engine",
+        "boxes": 26,
+        "rows": [
+          5,
+          7,
+          7,
+          7
+        ],
+        "damageBoxes": [
+          {
+            "id": "engine:1",
+            "rect": [
+              222.75,
+              514.4999,
+              229.5,
+              521.2499
+            ]
+          },
+          {
+            "id": "engine:2",
+            "rect": [
+              229.5,
+              514.4999,
+              236.25,
+              521.2499
+            ]
+          },
+          {
+            "id": "engine:3",
+            "rect": [
+              236.25,
+              514.4999,
+              243.0,
+              521.2499
+            ]
+          },
+          {
+            "id": "engine:4",
+            "rect": [
+              243.0,
+              514.4999,
+              249.75,
+              521.2499
+            ]
+          },
+          {
+            "id": "engine:5",
+            "rect": [
+              249.75,
+              514.4999,
+              256.5,
+              521.2499
+            ]
+          },
+          {
+            "id": "engine:6",
+            "rect": [
+              216.0,
+              521.2499,
+              222.75,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:7",
+            "rect": [
+              222.75,
+              521.2499,
+              229.5,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:8",
+            "rect": [
+              229.5,
+              521.2499,
+              236.25,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:9",
+            "rect": [
+              236.25,
+              521.2499,
+              243.0,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:10",
+            "rect": [
+              243.0,
+              521.2499,
+              249.75,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:11",
+            "rect": [
+              249.75,
+              521.2499,
+              256.5,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:12",
+            "rect": [
+              256.5,
+              521.2499,
+              263.25,
+              527.9999
+            ]
+          },
+          {
+            "id": "engine:13",
+            "rect": [
+              216.0,
+              527.9999,
+              222.75,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:14",
+            "rect": [
+              222.75,
+              527.9999,
+              229.5,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:15",
+            "rect": [
+              229.5,
+              527.9999,
+              236.25,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:16",
+            "rect": [
+              236.25,
+              527.9999,
+              243.0,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:17",
+            "rect": [
+              243.0,
+              527.9999,
+              249.75,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:18",
+            "rect": [
+              249.75,
+              527.9999,
+              256.5,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:19",
+            "rect": [
+              256.5,
+              527.9999,
+              263.25,
+              534.7499
+            ]
+          },
+          {
+            "id": "engine:20",
+            "rect": [
+              216.0,
+              534.7499,
+              222.75,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:21",
+            "rect": [
+              222.75,
+              534.7499,
+              229.5,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:22",
+            "rect": [
+              229.5,
+              534.7499,
+              236.25,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:23",
+            "rect": [
+              236.25,
+              534.7499,
+              243.0,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:24",
+            "rect": [
+              243.0,
+              534.7499,
+              249.75,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:25",
+            "rect": [
+              249.75,
+              534.7499,
+              256.5,
+              541.4999
+            ]
+          },
+          {
+            "id": "engine:26",
+            "rect": [
+              256.5,
+              534.7499,
+              263.25,
+              541.4999
+            ]
+          }
+        ],
+        "kind": "engine",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "iconValue": 12
+      },
+      {
+        "id": "port_thrust",
+        "boxes": 16,
+        "rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "port_thrust:1",
+            "rect": [
+              128.2498,
+              529.75,
+              134.9998,
+              536.5
+            ]
+          },
+          {
+            "id": "port_thrust:2",
+            "rect": [
+              134.9998,
+              529.75,
+              141.7498,
+              536.5
+            ]
+          },
+          {
+            "id": "port_thrust:3",
+            "rect": [
+              141.7498,
+              529.75,
+              148.4998,
+              536.5
+            ]
+          },
+          {
+            "id": "port_thrust:4",
+            "rect": [
+              148.4998,
+              529.75,
+              155.2498,
+              536.5
+            ]
+          },
+          {
+            "id": "port_thrust:5",
+            "rect": [
+              128.2498,
+              536.5,
+              134.9998,
+              543.25
+            ]
+          },
+          {
+            "id": "port_thrust:6",
+            "rect": [
+              134.9998,
+              536.5,
+              141.7498,
+              543.25
+            ]
+          },
+          {
+            "id": "port_thrust:7",
+            "rect": [
+              141.7498,
+              536.5,
+              148.4998,
+              543.25
+            ]
+          },
+          {
+            "id": "port_thrust:8",
+            "rect": [
+              148.4998,
+              536.5,
+              155.2498,
+              543.25
+            ]
+          },
+          {
+            "id": "port_thrust:9",
+            "rect": [
+              128.2498,
+              543.25,
+              134.9998,
+              550.0
+            ]
+          },
+          {
+            "id": "port_thrust:10",
+            "rect": [
+              134.9998,
+              543.25,
+              141.7498,
+              550.0
+            ]
+          },
+          {
+            "id": "port_thrust:11",
+            "rect": [
+              141.7498,
+              543.25,
+              148.4998,
+              550.0
+            ]
+          },
+          {
+            "id": "port_thrust:12",
+            "rect": [
+              148.4998,
+              543.25,
+              155.2498,
+              550.0
+            ]
+          },
+          {
+            "id": "port_thrust:13",
+            "rect": [
+              128.2498,
+              550.0,
+              134.9998,
+              556.75
+            ]
+          },
+          {
+            "id": "port_thrust:14",
+            "rect": [
+              134.9998,
+              550.0,
+              141.7498,
+              556.75
+            ]
+          },
+          {
+            "id": "port_thrust:15",
+            "rect": [
+              141.7498,
+              550.0,
+              148.4998,
+              556.75
+            ]
+          },
+          {
+            "id": "port_thrust:16",
+            "rect": [
+              148.4998,
+              550.0,
+              155.2498,
+              556.75
+            ]
+          }
+        ],
+        "kind": "thruster",
+        "section": "port",
+        "armour": 4,
+        "verified": true,
+        "iconValue": 5
+      },
+      {
+        "id": "starboard_thrust",
+        "boxes": 16,
+        "rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard_thrust:1",
+            "rect": [
+              463.5001,
+              529.75,
+              470.2501,
+              536.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:2",
+            "rect": [
+              470.2501,
+              529.75,
+              477.0001,
+              536.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:3",
+            "rect": [
+              477.0001,
+              529.75,
+              483.7501,
+              536.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:4",
+            "rect": [
+              483.7501,
+              529.75,
+              490.5001,
+              536.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:5",
+            "rect": [
+              463.5001,
+              536.5,
+              470.2501,
+              543.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:6",
+            "rect": [
+              470.2501,
+              536.5,
+              477.0001,
+              543.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:7",
+            "rect": [
+              477.0001,
+              536.5,
+              483.7501,
+              543.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:8",
+            "rect": [
+              483.7501,
+              536.5,
+              490.5001,
+              543.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:9",
+            "rect": [
+              463.5001,
+              543.25,
+              470.2501,
+              550.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:10",
+            "rect": [
+              470.2501,
+              543.25,
+              477.0001,
+              550.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:11",
+            "rect": [
+              477.0001,
+              543.25,
+              483.7501,
+              550.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:12",
+            "rect": [
+              483.7501,
+              543.25,
+              490.5001,
+              550.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:13",
+            "rect": [
+              463.5001,
+              550.0,
+              470.2501,
+              556.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:14",
+            "rect": [
+              470.2501,
+              550.0,
+              477.0001,
+              556.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:15",
+            "rect": [
+              477.0001,
+              550.0,
+              483.7501,
+              556.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:16",
+            "rect": [
+              483.7501,
+              550.0,
+              490.5001,
+              556.75
+            ]
+          }
+        ],
+        "kind": "thruster",
+        "section": "starboard",
+        "armour": 4,
+        "verified": true,
+        "iconValue": 5
+      },
+      {
+        "id": "jammer",
+        "boxes": 10,
+        "rows": [
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "jammer:1",
+            "rect": [
+              359.0,
+              538.7502,
+              365.75,
+              545.5002
+            ]
+          },
+          {
+            "id": "jammer:2",
+            "rect": [
+              365.75,
+              538.7502,
+              372.5,
+              545.5002
+            ]
+          },
+          {
+            "id": "jammer:3",
+            "rect": [
+              372.5,
+              538.7502,
+              379.25,
+              545.5002
+            ]
+          },
+          {
+            "id": "jammer:4",
+            "rect": [
+              379.25,
+              538.7502,
+              386.0,
+              545.5002
+            ]
+          },
+          {
+            "id": "jammer:5",
+            "rect": [
+              386.0,
+              538.7502,
+              392.75,
+              545.5002
+            ]
+          },
+          {
+            "id": "jammer:6",
+            "rect": [
+              359.0,
+              545.5002,
+              365.75,
+              552.2502
+            ]
+          },
+          {
+            "id": "jammer:7",
+            "rect": [
+              365.75,
+              545.5002,
+              372.5,
+              552.2502
+            ]
+          },
+          {
+            "id": "jammer:8",
+            "rect": [
+              372.5,
+              545.5002,
+              379.25,
+              552.2502
+            ]
+          },
+          {
+            "id": "jammer:9",
+            "rect": [
+              379.25,
+              545.5002,
+              386.0,
+              552.2502
+            ]
+          },
+          {
+            "id": "jammer:10",
+            "rect": [
+              386.0,
+              545.5002,
+              392.75,
+              552.2502
+            ]
+          }
+        ],
+        "kind": "jammer",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "powerRequired": 5
+      },
+      {
+        "id": "command",
+        "boxes": 26,
+        "rows": [
+          4,
+          6,
+          6,
+          6,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "command:1",
+            "rect": [
+              297.0,
+              576.9999,
+              303.75,
+              583.7499
+            ]
+          },
+          {
+            "id": "command:2",
+            "rect": [
+              303.75,
+              576.9999,
+              310.5,
+              583.7499
+            ]
+          },
+          {
+            "id": "command:3",
+            "rect": [
+              310.5,
+              576.9999,
+              317.25,
+              583.7499
+            ]
+          },
+          {
+            "id": "command:4",
+            "rect": [
+              317.25,
+              576.9999,
+              324.0,
+              583.7499
+            ]
+          },
+          {
+            "id": "command:5",
+            "rect": [
+              290.25,
+              583.7499,
+              297.0,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:6",
+            "rect": [
+              297.0,
+              583.7499,
+              303.75,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:7",
+            "rect": [
+              303.75,
+              583.7499,
+              310.5,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:8",
+            "rect": [
+              310.5,
+              583.7499,
+              317.25,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:9",
+            "rect": [
+              317.25,
+              583.7499,
+              324.0,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:10",
+            "rect": [
+              324.0,
+              583.7499,
+              330.75,
+              590.4999
+            ]
+          },
+          {
+            "id": "command:11",
+            "rect": [
+              290.25,
+              590.4999,
+              297.0,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:12",
+            "rect": [
+              297.0,
+              590.4999,
+              303.75,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:13",
+            "rect": [
+              303.75,
+              590.4999,
+              310.5,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:14",
+            "rect": [
+              310.5,
+              590.4999,
+              317.25,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:15",
+            "rect": [
+              317.25,
+              590.4999,
+              324.0,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:16",
+            "rect": [
+              324.0,
+              590.4999,
+              330.75,
+              597.2499
+            ]
+          },
+          {
+            "id": "command:17",
+            "rect": [
+              290.25,
+              597.2499,
+              297.0,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:18",
+            "rect": [
+              297.0,
+              597.2499,
+              303.75,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:19",
+            "rect": [
+              303.75,
+              597.2499,
+              310.5,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:20",
+            "rect": [
+              310.5,
+              597.2499,
+              317.25,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:21",
+            "rect": [
+              317.25,
+              597.2499,
+              324.0,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:22",
+            "rect": [
+              324.0,
+              597.2499,
+              330.75,
+              603.9999
+            ]
+          },
+          {
+            "id": "command:23",
+            "rect": [
+              297.0,
+              603.9999,
+              303.75,
+              610.7499
+            ]
+          },
+          {
+            "id": "command:24",
+            "rect": [
+              303.75,
+              603.9999,
+              310.5,
+              610.7499
+            ]
+          },
+          {
+            "id": "command:25",
+            "rect": [
+              310.5,
+              603.9999,
+              317.25,
+              610.7499
+            ]
+          },
+          {
+            "id": "command:26",
+            "rect": [
+              317.25,
+              603.9999,
+              324.0,
+              610.7499
+            ]
+          }
+        ],
+        "kind": "command",
+        "section": "primary",
+        "armour": 6,
+        "verified": true
+      },
+      {
+        "id": "aft_structure",
+        "boxes": 60,
+        "rows": [
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft_structure:1",
+            "rect": [
+              270.0,
+              644.4999,
+              276.75,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:2",
+            "rect": [
+              276.75,
+              644.4999,
+              283.5,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:3",
+            "rect": [
+              283.5,
+              644.4999,
+              290.25,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:4",
+            "rect": [
+              290.25,
+              644.4999,
+              297.0,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:5",
+            "rect": [
+              297.0,
+              644.4999,
+              303.75,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:6",
+            "rect": [
+              303.75,
+              644.4999,
+              310.5,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:7",
+            "rect": [
+              310.5,
+              644.4999,
+              317.25,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:8",
+            "rect": [
+              317.25,
+              644.4999,
+              324.0,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:9",
+            "rect": [
+              324.0,
+              644.4999,
+              330.75,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:10",
+            "rect": [
+              330.75,
+              644.4999,
+              337.5,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:11",
+            "rect": [
+              337.5,
+              644.4999,
+              344.25,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:12",
+            "rect": [
+              344.25,
+              644.4999,
+              351.0,
+              651.2499
+            ]
+          },
+          {
+            "id": "aft_structure:13",
+            "rect": [
+              270.0,
+              651.2499,
+              276.75,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:14",
+            "rect": [
+              276.75,
+              651.2499,
+              283.5,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:15",
+            "rect": [
+              283.5,
+              651.2499,
+              290.25,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:16",
+            "rect": [
+              290.25,
+              651.2499,
+              297.0,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:17",
+            "rect": [
+              297.0,
+              651.2499,
+              303.75,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:18",
+            "rect": [
+              303.75,
+              651.2499,
+              310.5,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:19",
+            "rect": [
+              310.5,
+              651.2499,
+              317.25,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:20",
+            "rect": [
+              317.25,
+              651.2499,
+              324.0,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:21",
+            "rect": [
+              324.0,
+              651.2499,
+              330.75,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:22",
+            "rect": [
+              330.75,
+              651.2499,
+              337.5,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:23",
+            "rect": [
+              337.5,
+              651.2499,
+              344.25,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:24",
+            "rect": [
+              344.25,
+              651.2499,
+              351.0,
+              657.9999
+            ]
+          },
+          {
+            "id": "aft_structure:25",
+            "rect": [
+              270.0,
+              657.9999,
+              276.75,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:26",
+            "rect": [
+              276.75,
+              657.9999,
+              283.5,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:27",
+            "rect": [
+              283.5,
+              657.9999,
+              290.25,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:28",
+            "rect": [
+              290.25,
+              657.9999,
+              297.0,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:29",
+            "rect": [
+              297.0,
+              657.9999,
+              303.75,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:30",
+            "rect": [
+              303.75,
+              657.9999,
+              310.5,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:31",
+            "rect": [
+              310.5,
+              657.9999,
+              317.25,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:32",
+            "rect": [
+              317.25,
+              657.9999,
+              324.0,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:33",
+            "rect": [
+              324.0,
+              657.9999,
+              330.75,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:34",
+            "rect": [
+              330.75,
+              657.9999,
+              337.5,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:35",
+            "rect": [
+              337.5,
+              657.9999,
+              344.25,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:36",
+            "rect": [
+              344.25,
+              657.9999,
+              351.0,
+              664.7499
+            ]
+          },
+          {
+            "id": "aft_structure:37",
+            "rect": [
+              270.0,
+              664.7499,
+              276.75,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:38",
+            "rect": [
+              276.75,
+              664.7499,
+              283.5,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:39",
+            "rect": [
+              283.5,
+              664.7499,
+              290.25,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:40",
+            "rect": [
+              290.25,
+              664.7499,
+              297.0,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:41",
+            "rect": [
+              297.0,
+              664.7499,
+              303.75,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:42",
+            "rect": [
+              303.75,
+              664.7499,
+              310.5,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:43",
+            "rect": [
+              310.5,
+              664.7499,
+              317.25,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:44",
+            "rect": [
+              317.25,
+              664.7499,
+              324.0,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:45",
+            "rect": [
+              324.0,
+              664.7499,
+              330.75,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:46",
+            "rect": [
+              330.75,
+              664.7499,
+              337.5,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:47",
+            "rect": [
+              337.5,
+              664.7499,
+              344.25,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:48",
+            "rect": [
+              344.25,
+              664.7499,
+              351.0,
+              671.4999
+            ]
+          },
+          {
+            "id": "aft_structure:49",
+            "rect": [
+              270.0,
+              671.4999,
+              276.75,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:50",
+            "rect": [
+              276.75,
+              671.4999,
+              283.5,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:51",
+            "rect": [
+              283.5,
+              671.4999,
+              290.25,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:52",
+            "rect": [
+              290.25,
+              671.4999,
+              297.0,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:53",
+            "rect": [
+              297.0,
+              671.4999,
+              303.75,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:54",
+            "rect": [
+              303.75,
+              671.4999,
+              310.5,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:55",
+            "rect": [
+              310.5,
+              671.4999,
+              317.25,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:56",
+            "rect": [
+              317.25,
+              671.4999,
+              324.0,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:57",
+            "rect": [
+              324.0,
+              671.4999,
+              330.75,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:58",
+            "rect": [
+              330.75,
+              671.4999,
+              337.5,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:59",
+            "rect": [
+              337.5,
+              671.4999,
+              344.25,
+              678.2499
+            ]
+          },
+          {
+            "id": "aft_structure:60",
+            "rect": [
+              344.25,
+              671.4999,
+              351.0,
+              678.2499
+            ]
+          }
+        ],
+        "kind": "structure",
+        "section": "aft",
+        "armour": 4,
+        "verified": true
+      },
+      {
+        "id": "main_thrust",
+        "boxes": 48,
+        "rows": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "damageBoxes": [
+          {
+            "id": "main_thrust:1",
+            "rect": [
+              283.5,
+              712.0002,
+              290.25,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:2",
+            "rect": [
+              290.25,
+              712.0002,
+              297.0,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:3",
+            "rect": [
+              297.0,
+              712.0002,
+              303.75,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:4",
+            "rect": [
+              303.75,
+              712.0002,
+              310.5,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:5",
+            "rect": [
+              310.5,
+              712.0002,
+              317.25,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:6",
+            "rect": [
+              317.25,
+              712.0002,
+              324.0,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:7",
+            "rect": [
+              324.0,
+              712.0002,
+              330.75,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:8",
+            "rect": [
+              330.75,
+              712.0002,
+              337.5,
+              718.7502
+            ]
+          },
+          {
+            "id": "main_thrust:9",
+            "rect": [
+              283.5,
+              718.7502,
+              290.25,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:10",
+            "rect": [
+              290.25,
+              718.7502,
+              297.0,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:11",
+            "rect": [
+              297.0,
+              718.7502,
+              303.75,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:12",
+            "rect": [
+              303.75,
+              718.7502,
+              310.5,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:13",
+            "rect": [
+              310.5,
+              718.7502,
+              317.25,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:14",
+            "rect": [
+              317.25,
+              718.7502,
+              324.0,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:15",
+            "rect": [
+              324.0,
+              718.7502,
+              330.75,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:16",
+            "rect": [
+              330.75,
+              718.7502,
+              337.5,
+              725.5002
+            ]
+          },
+          {
+            "id": "main_thrust:17",
+            "rect": [
+              283.5,
+              725.5002,
+              290.25,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:18",
+            "rect": [
+              290.25,
+              725.5002,
+              297.0,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:19",
+            "rect": [
+              297.0,
+              725.5002,
+              303.75,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:20",
+            "rect": [
+              303.75,
+              725.5002,
+              310.5,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:21",
+            "rect": [
+              310.5,
+              725.5002,
+              317.25,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:22",
+            "rect": [
+              317.25,
+              725.5002,
+              324.0,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:23",
+            "rect": [
+              324.0,
+              725.5002,
+              330.75,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:24",
+            "rect": [
+              330.75,
+              725.5002,
+              337.5,
+              732.2502
+            ]
+          },
+          {
+            "id": "main_thrust:25",
+            "rect": [
+              283.5,
+              732.2502,
+              290.25,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:26",
+            "rect": [
+              290.25,
+              732.2502,
+              297.0,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:27",
+            "rect": [
+              297.0,
+              732.2502,
+              303.75,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:28",
+            "rect": [
+              303.75,
+              732.2502,
+              310.5,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:29",
+            "rect": [
+              310.5,
+              732.2502,
+              317.25,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:30",
+            "rect": [
+              317.25,
+              732.2502,
+              324.0,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:31",
+            "rect": [
+              324.0,
+              732.2502,
+              330.75,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:32",
+            "rect": [
+              330.75,
+              732.2502,
+              337.5,
+              739.0002
+            ]
+          },
+          {
+            "id": "main_thrust:33",
+            "rect": [
+              283.5,
+              739.0002,
+              290.25,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:34",
+            "rect": [
+              290.25,
+              739.0002,
+              297.0,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:35",
+            "rect": [
+              297.0,
+              739.0002,
+              303.75,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:36",
+            "rect": [
+              303.75,
+              739.0002,
+              310.5,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:37",
+            "rect": [
+              310.5,
+              739.0002,
+              317.25,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:38",
+            "rect": [
+              317.25,
+              739.0002,
+              324.0,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:39",
+            "rect": [
+              324.0,
+              739.0002,
+              330.75,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:40",
+            "rect": [
+              330.75,
+              739.0002,
+              337.5,
+              745.7502
+            ]
+          },
+          {
+            "id": "main_thrust:41",
+            "rect": [
+              283.5,
+              745.7502,
+              290.25,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:42",
+            "rect": [
+              290.25,
+              745.7502,
+              297.0,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:43",
+            "rect": [
+              297.0,
+              745.7502,
+              303.75,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:44",
+            "rect": [
+              303.75,
+              745.7502,
+              310.5,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:45",
+            "rect": [
+              310.5,
+              745.7502,
+              317.25,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:46",
+            "rect": [
+              317.25,
+              745.7502,
+              324.0,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:47",
+            "rect": [
+              324.0,
+              745.7502,
+              330.75,
+              752.5002
+            ]
+          },
+          {
+            "id": "main_thrust:48",
+            "rect": [
+              330.75,
+              745.7502,
+              337.5,
+              752.5002
+            ]
+          }
+        ],
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "iconValue": 12
+      },
+      {
+        "id": "nl_1",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_1:1",
+            "rect": [
+              222.75,
+              268.7499,
+              229.5,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_1:2",
+            "rect": [
+              229.5,
+              268.7499,
+              236.25,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_1:3",
+            "rect": [
+              222.75,
+              275.4999,
+              229.5,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_1:4",
+            "rect": [
+              229.5,
+              275.4999,
+              236.25,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_1:5",
+            "rect": [
+              222.75,
+              282.2499,
+              229.5,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_1:6",
+            "rect": [
+              229.5,
+              282.2499,
+              236.25,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_1:7",
+            "rect": [
+              222.75,
+              288.9999,
+              229.5,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_1:8",
+            "rect": [
+              229.5,
+              288.9999,
+              236.25,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_1:9",
+            "rect": [
+              222.75,
+              295.7499,
+              229.5,
+              302.4999
+            ]
+          },
+          {
+            "id": "nl_1:10",
+            "rect": [
+              229.5,
+              295.7499,
+              236.25,
+              302.4999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 1,
+        "displayName": "Neutron Laser · Mount 1"
+      },
+      {
+        "id": "nl_2",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_2:1",
+            "rect": [
+              263.25,
+              268.7499,
+              270.0,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_2:2",
+            "rect": [
+              270.0,
+              268.7499,
+              276.75,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_2:3",
+            "rect": [
+              263.25,
+              275.4999,
+              270.0,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_2:4",
+            "rect": [
+              270.0,
+              275.4999,
+              276.75,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_2:5",
+            "rect": [
+              263.25,
+              282.2499,
+              270.0,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_2:6",
+            "rect": [
+              270.0,
+              282.2499,
+              276.75,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_2:7",
+            "rect": [
+              263.25,
+              288.9999,
+              270.0,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_2:8",
+            "rect": [
+              270.0,
+              288.9999,
+              276.75,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_2:9",
+            "rect": [
+              263.25,
+              295.7499,
+              270.0,
+              302.4999
+            ]
+          },
+          {
+            "id": "nl_2:10",
+            "rect": [
+              270.0,
+              295.7499,
+              276.75,
+              302.4999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 2,
+        "displayName": "Neutron Laser · Mount 2"
+      },
+      {
+        "id": "nl_3",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_3:1",
+            "rect": [
+              344.25,
+              268.7499,
+              351.0,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_3:2",
+            "rect": [
+              351.0,
+              268.7499,
+              357.75,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_3:3",
+            "rect": [
+              344.25,
+              275.4999,
+              351.0,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_3:4",
+            "rect": [
+              351.0,
+              275.4999,
+              357.75,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_3:5",
+            "rect": [
+              344.25,
+              282.2499,
+              351.0,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_3:6",
+            "rect": [
+              351.0,
+              282.2499,
+              357.75,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_3:7",
+            "rect": [
+              344.25,
+              288.9999,
+              351.0,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_3:8",
+            "rect": [
+              351.0,
+              288.9999,
+              357.75,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_3:9",
+            "rect": [
+              344.25,
+              295.7499,
+              351.0,
+              302.4999
+            ]
+          },
+          {
+            "id": "nl_3:10",
+            "rect": [
+              351.0,
+              295.7499,
+              357.75,
+              302.4999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 3,
+        "displayName": "Neutron Laser · Mount 3"
+      },
+      {
+        "id": "nl_4",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_4:1",
+            "rect": [
+              384.75,
+              268.7499,
+              391.5,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_4:2",
+            "rect": [
+              391.5,
+              268.7499,
+              398.25,
+              275.4999
+            ]
+          },
+          {
+            "id": "nl_4:3",
+            "rect": [
+              384.75,
+              275.4999,
+              391.5,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_4:4",
+            "rect": [
+              391.5,
+              275.4999,
+              398.25,
+              282.2499
+            ]
+          },
+          {
+            "id": "nl_4:5",
+            "rect": [
+              384.75,
+              282.2499,
+              391.5,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_4:6",
+            "rect": [
+              391.5,
+              282.2499,
+              398.25,
+              288.9999
+            ]
+          },
+          {
+            "id": "nl_4:7",
+            "rect": [
+              384.75,
+              288.9999,
+              391.5,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_4:8",
+            "rect": [
+              391.5,
+              288.9999,
+              398.25,
+              295.7499
+            ]
+          },
+          {
+            "id": "nl_4:9",
+            "rect": [
+              384.75,
+              295.7499,
+              391.5,
+              302.4999
+            ]
+          },
+          {
+            "id": "nl_4:10",
+            "rect": [
+              391.5,
+              295.7499,
+              398.25,
+              302.4999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 4,
+        "displayName": "Neutron Laser · Mount 4"
+      },
+      {
+        "id": "nl_5",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_5:1",
+            "rect": [
+              83.25,
+              434.4153,
+              90.0,
+              441.1653
+            ]
+          },
+          {
+            "id": "nl_5:2",
+            "rect": [
+              90.0,
+              434.4153,
+              96.75,
+              441.1653
+            ]
+          },
+          {
+            "id": "nl_5:3",
+            "rect": [
+              83.25,
+              441.1653,
+              90.0,
+              447.9153
+            ]
+          },
+          {
+            "id": "nl_5:4",
+            "rect": [
+              90.0,
+              441.1653,
+              96.75,
+              447.9153
+            ]
+          },
+          {
+            "id": "nl_5:5",
+            "rect": [
+              83.25,
+              447.9153,
+              90.0,
+              454.6653
+            ]
+          },
+          {
+            "id": "nl_5:6",
+            "rect": [
+              90.0,
+              447.9153,
+              96.75,
+              454.6653
+            ]
+          },
+          {
+            "id": "nl_5:7",
+            "rect": [
+              83.25,
+              454.6653,
+              90.0,
+              461.4153
+            ]
+          },
+          {
+            "id": "nl_5:8",
+            "rect": [
+              90.0,
+              454.6653,
+              96.75,
+              461.4153
+            ]
+          },
+          {
+            "id": "nl_5:9",
+            "rect": [
+              83.25,
+              461.4153,
+              90.0,
+              468.1653
+            ]
+          },
+          {
+            "id": "nl_5:10",
+            "rect": [
+              90.0,
+              461.4153,
+              96.75,
+              468.1653
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "port",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 5,
+        "displayName": "Neutron Laser · Mount 5"
+      },
+      {
+        "id": "nl_6",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_6:1",
+            "rect": [
+              519.75,
+              417.2499,
+              526.5,
+              423.9999
+            ]
+          },
+          {
+            "id": "nl_6:2",
+            "rect": [
+              526.5,
+              417.2499,
+              533.25,
+              423.9999
+            ]
+          },
+          {
+            "id": "nl_6:3",
+            "rect": [
+              519.75,
+              423.9999,
+              526.5,
+              430.7499
+            ]
+          },
+          {
+            "id": "nl_6:4",
+            "rect": [
+              526.5,
+              423.9999,
+              533.25,
+              430.7499
+            ]
+          },
+          {
+            "id": "nl_6:5",
+            "rect": [
+              519.75,
+              430.7499,
+              526.5,
+              437.4999
+            ]
+          },
+          {
+            "id": "nl_6:6",
+            "rect": [
+              526.5,
+              430.7499,
+              533.25,
+              437.4999
+            ]
+          },
+          {
+            "id": "nl_6:7",
+            "rect": [
+              519.75,
+              437.4999,
+              526.5,
+              444.2499
+            ]
+          },
+          {
+            "id": "nl_6:8",
+            "rect": [
+              526.5,
+              437.4999,
+              533.25,
+              444.2499
+            ]
+          },
+          {
+            "id": "nl_6:9",
+            "rect": [
+              519.75,
+              444.2499,
+              526.5,
+              450.9999
+            ]
+          },
+          {
+            "id": "nl_6:10",
+            "rect": [
+              526.5,
+              444.2499,
+              533.25,
+              450.9999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "starboard",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 6,
+        "displayName": "Neutron Laser · Mount 6"
+      },
+      {
+        "id": "nl_7",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_7:1",
+            "rect": [
+              182.25,
+              649.0002,
+              189.0,
+              655.7502
+            ]
+          },
+          {
+            "id": "nl_7:2",
+            "rect": [
+              189.0,
+              649.0002,
+              195.75,
+              655.7502
+            ]
+          },
+          {
+            "id": "nl_7:3",
+            "rect": [
+              182.25,
+              655.7502,
+              189.0,
+              662.5002
+            ]
+          },
+          {
+            "id": "nl_7:4",
+            "rect": [
+              189.0,
+              655.7502,
+              195.75,
+              662.5002
+            ]
+          },
+          {
+            "id": "nl_7:5",
+            "rect": [
+              182.25,
+              662.5002,
+              189.0,
+              669.2502
+            ]
+          },
+          {
+            "id": "nl_7:6",
+            "rect": [
+              189.0,
+              662.5002,
+              195.75,
+              669.2502
+            ]
+          },
+          {
+            "id": "nl_7:7",
+            "rect": [
+              182.25,
+              669.2502,
+              189.0,
+              676.0002
+            ]
+          },
+          {
+            "id": "nl_7:8",
+            "rect": [
+              189.0,
+              669.2502,
+              195.75,
+              676.0002
+            ]
+          },
+          {
+            "id": "nl_7:9",
+            "rect": [
+              182.25,
+              676.0002,
+              189.0,
+              682.7502
+            ]
+          },
+          {
+            "id": "nl_7:10",
+            "rect": [
+              189.0,
+              676.0002,
+              195.75,
+              682.7502
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 7,
+        "displayName": "Neutron Laser · Mount 7"
+      },
+      {
+        "id": "nl_8",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_8:1",
+            "rect": [
+              231.75,
+              649.0002,
+              238.5,
+              655.7502
+            ]
+          },
+          {
+            "id": "nl_8:2",
+            "rect": [
+              238.5,
+              649.0002,
+              245.25,
+              655.7502
+            ]
+          },
+          {
+            "id": "nl_8:3",
+            "rect": [
+              231.75,
+              655.7502,
+              238.5,
+              662.5002
+            ]
+          },
+          {
+            "id": "nl_8:4",
+            "rect": [
+              238.5,
+              655.7502,
+              245.25,
+              662.5002
+            ]
+          },
+          {
+            "id": "nl_8:5",
+            "rect": [
+              231.75,
+              662.5002,
+              238.5,
+              669.2502
+            ]
+          },
+          {
+            "id": "nl_8:6",
+            "rect": [
+              238.5,
+              662.5002,
+              245.25,
+              669.2502
+            ]
+          },
+          {
+            "id": "nl_8:7",
+            "rect": [
+              231.75,
+              669.2502,
+              238.5,
+              676.0002
+            ]
+          },
+          {
+            "id": "nl_8:8",
+            "rect": [
+              238.5,
+              669.2502,
+              245.25,
+              676.0002
+            ]
+          },
+          {
+            "id": "nl_8:9",
+            "rect": [
+              231.75,
+              676.0002,
+              238.5,
+              682.7502
+            ]
+          },
+          {
+            "id": "nl_8:10",
+            "rect": [
+              238.5,
+              676.0002,
+              245.25,
+              682.7502
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 8,
+        "displayName": "Neutron Laser · Mount 8"
+      },
+      {
+        "id": "nl_9",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_9:1",
+            "rect": [
+              374.25,
+              648.7844,
+              381.0,
+              655.5344
+            ]
+          },
+          {
+            "id": "nl_9:2",
+            "rect": [
+              381.0,
+              648.7844,
+              387.75,
+              655.5344
+            ]
+          },
+          {
+            "id": "nl_9:3",
+            "rect": [
+              374.25,
+              655.5344,
+              381.0,
+              662.2844
+            ]
+          },
+          {
+            "id": "nl_9:4",
+            "rect": [
+              381.0,
+              655.5344,
+              387.75,
+              662.2844
+            ]
+          },
+          {
+            "id": "nl_9:5",
+            "rect": [
+              374.25,
+              662.2844,
+              381.0,
+              669.0344
+            ]
+          },
+          {
+            "id": "nl_9:6",
+            "rect": [
+              381.0,
+              662.2844,
+              387.75,
+              669.0344
+            ]
+          },
+          {
+            "id": "nl_9:7",
+            "rect": [
+              374.25,
+              669.0344,
+              381.0,
+              675.7844
+            ]
+          },
+          {
+            "id": "nl_9:8",
+            "rect": [
+              381.0,
+              669.0344,
+              387.75,
+              675.7844
+            ]
+          },
+          {
+            "id": "nl_9:9",
+            "rect": [
+              374.25,
+              675.7844,
+              381.0,
+              682.5344
+            ]
+          },
+          {
+            "id": "nl_9:10",
+            "rect": [
+              381.0,
+              675.7844,
+              387.75,
+              682.5344
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 9,
+        "displayName": "Neutron Laser · Mount 9"
+      },
+      {
+        "id": "nl_10",
+        "boxes": 10,
+        "rows": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "nl_10:1",
+            "rect": [
+              426.0,
+              646.7502,
+              432.75,
+              653.5002
+            ]
+          },
+          {
+            "id": "nl_10:2",
+            "rect": [
+              432.75,
+              646.7502,
+              439.5,
+              653.5002
+            ]
+          },
+          {
+            "id": "nl_10:3",
+            "rect": [
+              426.0,
+              653.5002,
+              432.75,
+              660.2502
+            ]
+          },
+          {
+            "id": "nl_10:4",
+            "rect": [
+              432.75,
+              653.5002,
+              439.5,
+              660.2502
+            ]
+          },
+          {
+            "id": "nl_10:5",
+            "rect": [
+              426.0,
+              660.2502,
+              432.75,
+              667.0002
+            ]
+          },
+          {
+            "id": "nl_10:6",
+            "rect": [
+              432.75,
+              660.2502,
+              439.5,
+              667.0002
+            ]
+          },
+          {
+            "id": "nl_10:7",
+            "rect": [
+              426.0,
+              667.0002,
+              432.75,
+              673.7502
+            ]
+          },
+          {
+            "id": "nl_10:8",
+            "rect": [
+              432.75,
+              667.0002,
+              439.5,
+              673.7502
+            ]
+          },
+          {
+            "id": "nl_10:9",
+            "rect": [
+              426.0,
+              673.7502,
+              432.75,
+              680.5002
+            ]
+          },
+          {
+            "id": "nl_10:10",
+            "rect": [
+              432.75,
+              673.7502,
+              439.5,
+              680.5002
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "weaponCardId": "neutron-laser",
+        "mountNumber": 10,
+        "displayName": "Neutron Laser · Mount 10"
+      },
+      {
+        "id": "fu_11",
+        "boxes": 8,
+        "rows": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "fu_11:1",
+            "rect": [
+              308.25,
+              275.4999,
+              315.0,
+              282.2499
+            ]
+          },
+          {
+            "id": "fu_11:2",
+            "rect": [
+              308.25,
+              282.2499,
+              315.0,
+              288.9999
+            ]
+          },
+          {
+            "id": "fu_11:3",
+            "rect": [
+              301.5,
+              288.9999,
+              308.25,
+              295.7499
+            ]
+          },
+          {
+            "id": "fu_11:4",
+            "rect": [
+              308.25,
+              288.9999,
+              315.0,
+              295.7499
+            ]
+          },
+          {
+            "id": "fu_11:5",
+            "rect": [
+              315.0,
+              288.9999,
+              321.75,
+              295.7499
+            ]
+          },
+          {
+            "id": "fu_11:6",
+            "rect": [
+              301.5,
+              295.7499,
+              308.25,
+              302.4999
+            ]
+          },
+          {
+            "id": "fu_11:7",
+            "rect": [
+              308.25,
+              295.7499,
+              315.0,
+              302.4999
+            ]
+          },
+          {
+            "id": "fu_11:8",
+            "rect": [
+              315.0,
+              295.7499,
+              321.75,
+              302.4999
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "weaponCardId": "fusion-cannon",
+        "mountNumber": 11,
+        "displayName": "Fusion Cannon · Mount 11"
+      },
+      {
+        "id": "fu_12",
+        "boxes": 8,
+        "rows": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "fu_12:1",
+            "rect": [
+              141.75,
+              313.4155,
+              148.5,
+              320.1655
+            ]
+          },
+          {
+            "id": "fu_12:2",
+            "rect": [
+              141.75,
+              320.1655,
+              148.5,
+              326.9155
+            ]
+          },
+          {
+            "id": "fu_12:3",
+            "rect": [
+              135.0,
+              326.9155,
+              141.75,
+              333.6655
+            ]
+          },
+          {
+            "id": "fu_12:4",
+            "rect": [
+              141.75,
+              326.9155,
+              148.5,
+              333.6655
+            ]
+          },
+          {
+            "id": "fu_12:5",
+            "rect": [
+              148.5,
+              326.9155,
+              155.25,
+              333.6655
+            ]
+          },
+          {
+            "id": "fu_12:6",
+            "rect": [
+              135.0,
+              333.6655,
+              141.75,
+              340.4155
+            ]
+          },
+          {
+            "id": "fu_12:7",
+            "rect": [
+              141.75,
+              333.6655,
+              148.5,
+              340.4155
+            ]
+          },
+          {
+            "id": "fu_12:8",
+            "rect": [
+              148.5,
+              333.6655,
+              155.25,
+              340.4155
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "port",
+        "armour": 3,
+        "verified": true,
+        "weaponCardId": "fusion-cannon",
+        "mountNumber": 12,
+        "displayName": "Fusion Cannon · Mount 12"
+      },
+      {
+        "id": "fu_13",
+        "boxes": 8,
+        "rows": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "fu_13:1",
+            "rect": [
+              463.5,
+              299.9155,
+              470.25,
+              306.6655
+            ]
+          },
+          {
+            "id": "fu_13:2",
+            "rect": [
+              463.5,
+              306.6655,
+              470.25,
+              313.4155
+            ]
+          },
+          {
+            "id": "fu_13:3",
+            "rect": [
+              456.75,
+              313.4155,
+              463.5,
+              320.1655
+            ]
+          },
+          {
+            "id": "fu_13:4",
+            "rect": [
+              463.5,
+              313.4155,
+              470.25,
+              320.1655
+            ]
+          },
+          {
+            "id": "fu_13:5",
+            "rect": [
+              470.25,
+              313.4155,
+              477.0,
+              320.1655
+            ]
+          },
+          {
+            "id": "fu_13:6",
+            "rect": [
+              456.75,
+              320.1655,
+              463.5,
+              326.9155
+            ]
+          },
+          {
+            "id": "fu_13:7",
+            "rect": [
+              463.5,
+              320.1655,
+              470.25,
+              326.9155
+            ]
+          },
+          {
+            "id": "fu_13:8",
+            "rect": [
+              470.25,
+              320.1655,
+              477.0,
+              326.9155
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "starboard",
+        "armour": 3,
+        "verified": true,
+        "weaponCardId": "fusion-cannon",
+        "mountNumber": 13,
+        "displayName": "Fusion Cannon · Mount 13"
+      },
+      {
+        "id": "fu_14",
+        "boxes": 8,
+        "rows": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "fu_14:1",
+            "rect": [
+              130.5,
+              649.0002,
+              137.25,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_14:2",
+            "rect": [
+              137.25,
+              649.0002,
+              144.0,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_14:3",
+            "rect": [
+              144.0,
+              649.0002,
+              150.75,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_14:4",
+            "rect": [
+              130.5,
+              655.7502,
+              137.25,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_14:5",
+            "rect": [
+              137.25,
+              655.7502,
+              144.0,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_14:6",
+            "rect": [
+              144.0,
+              655.7502,
+              150.75,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_14:7",
+            "rect": [
+              137.25,
+              662.5002,
+              144.0,
+              669.2502
+            ]
+          },
+          {
+            "id": "fu_14:8",
+            "rect": [
+              137.25,
+              669.2502,
+              144.0,
+              676.0002
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 3,
+        "verified": true,
+        "weaponCardId": "fusion-cannon",
+        "mountNumber": 14,
+        "displayName": "Fusion Cannon · Mount 14"
+      },
+      {
+        "id": "fu_15",
+        "boxes": 8,
+        "rows": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "fu_15:1",
+            "rect": [
+              463.5,
+              649.0002,
+              470.25,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_15:2",
+            "rect": [
+              470.25,
+              649.0002,
+              477.0,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_15:3",
+            "rect": [
+              477.0,
+              649.0002,
+              483.75,
+              655.7502
+            ]
+          },
+          {
+            "id": "fu_15:4",
+            "rect": [
+              463.5,
+              655.7502,
+              470.25,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_15:5",
+            "rect": [
+              470.25,
+              655.7502,
+              477.0,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_15:6",
+            "rect": [
+              477.0,
+              655.7502,
+              483.75,
+              662.5002
+            ]
+          },
+          {
+            "id": "fu_15:7",
+            "rect": [
+              470.25,
+              662.5002,
+              477.0,
+              669.2502
+            ]
+          },
+          {
+            "id": "fu_15:8",
+            "rect": [
+              470.25,
+              669.2502,
+              477.0,
+              676.0002
+            ]
+          }
+        ],
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 3,
+        "verified": true,
+        "weaponCardId": "fusion-cannon",
+        "mountNumber": 15,
+        "displayName": "Fusion Cannon · Mount 15"
+      }
+    ],
+    "source": {
+      "publication": "Neshatan Gunship SCS — Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Minbari/Ships of the Fleet/minbari neshatan gunship.pdf",
+      "sha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+      "classification": "official-aog"
+    },
+    "combatFlyerTracks": [
+      {
+        "id": "flyer-1",
+        "boxes": 16,
+        "rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "flyer-1:1",
+            "rect": [
+              532.9705,
+              725.5002,
+              539.7205,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-1:2",
+            "rect": [
+              539.7205,
+              725.5002,
+              546.4705,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-1:3",
+            "rect": [
+              546.4705,
+              725.5002,
+              553.2205,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-1:4",
+            "rect": [
+              553.2205,
+              725.5002,
+              559.9705,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-1:5",
+            "rect": [
+              532.9705,
+              732.2502,
+              539.7205,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-1:6",
+            "rect": [
+              539.7205,
+              732.2502,
+              546.4705,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-1:7",
+            "rect": [
+              546.4705,
+              732.2502,
+              553.2205,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-1:8",
+            "rect": [
+              553.2205,
+              732.2502,
+              559.9705,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-1:9",
+            "rect": [
+              532.9705,
+              739.0002,
+              539.7205,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-1:10",
+            "rect": [
+              539.7205,
+              739.0002,
+              546.4705,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-1:11",
+            "rect": [
+              546.4705,
+              739.0002,
+              553.2205,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-1:12",
+            "rect": [
+              553.2205,
+              739.0002,
+              559.9705,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-1:13",
+            "rect": [
+              532.9705,
+              745.7502,
+              539.7205,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-1:14",
+            "rect": [
+              539.7205,
+              745.7502,
+              546.4705,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-1:15",
+            "rect": [
+              546.4705,
+              745.7502,
+              553.2205,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-1:16",
+            "rect": [
+              553.2205,
+              745.7502,
+              559.9705,
+              752.5002
+            ]
+          }
+        ]
+      },
+      {
+        "id": "flyer-2",
+        "boxes": 16,
+        "rows": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "flyer-2:1",
+            "rect": [
+              564.4705,
+              725.5002,
+              571.2205,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-2:2",
+            "rect": [
+              571.2205,
+              725.5002,
+              577.9705,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-2:3",
+            "rect": [
+              577.9705,
+              725.5002,
+              584.7205,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-2:4",
+            "rect": [
+              584.7205,
+              725.5002,
+              591.4705,
+              732.2502
+            ]
+          },
+          {
+            "id": "flyer-2:5",
+            "rect": [
+              564.4705,
+              732.2502,
+              571.2205,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-2:6",
+            "rect": [
+              571.2205,
+              732.2502,
+              577.9705,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-2:7",
+            "rect": [
+              577.9705,
+              732.2502,
+              584.7205,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-2:8",
+            "rect": [
+              584.7205,
+              732.2502,
+              591.4705,
+              739.0002
+            ]
+          },
+          {
+            "id": "flyer-2:9",
+            "rect": [
+              564.4705,
+              739.0002,
+              571.2205,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-2:10",
+            "rect": [
+              571.2205,
+              739.0002,
+              577.9705,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-2:11",
+            "rect": [
+              577.9705,
+              739.0002,
+              584.7205,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-2:12",
+            "rect": [
+              584.7205,
+              739.0002,
+              591.4705,
+              745.7502
+            ]
+          },
+          {
+            "id": "flyer-2:13",
+            "rect": [
+              564.4705,
+              745.7502,
+              571.2205,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-2:14",
+            "rect": [
+              571.2205,
+              745.7502,
+              577.9705,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-2:15",
+            "rect": [
+              577.9705,
+              745.7502,
+              584.7205,
+              752.5002
+            ]
+          },
+          {
+            "id": "flyer-2:16",
+            "rect": [
+              584.7205,
+              745.7502,
+              591.4705,
+              752.5002
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        4,
+        "retro_thrust"
+      ],
+      [
+        5,
+        9,
+        "neutron_laser"
+      ],
+      [
+        10,
+        10,
+        "fusion_cannon"
+      ],
+      [
+        11,
+        18,
+        "forward_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "port": [
+      [
+        1,
+        4,
+        "side_thrust"
+      ],
+      [
+        5,
+        7,
+        "neutron_laser"
+      ],
+      [
+        8,
+        8,
+        "fusion_cannon"
+      ],
+      [
+        9,
+        18,
+        "side_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        6,
+        "main_thrust"
+      ],
+      [
+        7,
+        10,
+        "neutron_laser"
+      ],
+      [
+        11,
+        12,
+        "fusion_cannon"
+      ],
+      [
+        13,
+        18,
+        "aft_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        7,
+        "primary_structure"
+      ],
+      [
+        8,
+        9,
+        "engine"
+      ],
+      [
+        10,
+        12,
+        "jump_drive"
+      ],
+      [
+        13,
+        14,
+        "jammer"
+      ],
+      [
+        15,
+        16,
+        "sensors"
+      ],
+      [
+        17,
+        17,
+        "hangar"
+      ],
+      [
+        18,
+        19,
+        "reactor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ],
+    "starboard": [
+      [
+        1,
+        4,
+        "side_thrust"
+      ],
+      [
+        5,
+        7,
+        "neutron_laser"
+      ],
+      [
+        8,
+        8,
+        "fusion_cannon"
+      ],
+      [
+        9,
+        18,
+        "side_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ]
+  },
+  "hitLocationOverrides": {
+    "forward": {
+      "retro_thrust": [
+        "retro_thrust"
+      ],
+      "neutron_laser": [
+        "nl_1",
+        "nl_2",
+        "nl_3",
+        "nl_4"
+      ],
+      "fusion_cannon": [
+        "fu_11"
+      ],
+      "forward_structure": [
+        "forward_structure"
+      ]
+    },
+    "port": {
+      "side_thrust": [
+        "port_thrust"
+      ],
+      "neutron_laser": [
+        "nl_5"
+      ],
+      "fusion_cannon": [
+        "fu_12"
+      ],
+      "side_structure": [
+        "port_structure"
+      ]
+    },
+    "aft": {
+      "main_thrust": [
+        "main_thrust"
+      ],
+      "neutron_laser": [
+        "nl_7",
+        "nl_8",
+        "nl_9",
+        "nl_10"
+      ],
+      "fusion_cannon": [
+        "fu_14",
+        "fu_15"
+      ],
+      "aft_structure": [
+        "aft_structure"
+      ]
+    },
+    "primary": {
+      "primary_structure": [
+        "primary_structure"
+      ],
+      "engine": [
+        "engine"
+      ],
+      "jump_drive": [
+        "jump_aft_centre"
+      ],
+      "jammer": [
+        "jammer"
+      ],
+      "sensors": [
+        "sensors"
+      ],
+      "hangar": [
+        "hangar"
+      ],
+      "reactor": [
+        "reactor"
+      ],
+      "command": [
+        "command"
+      ]
+    },
+    "starboard": {
+      "side_thrust": [
+        "starboard_thrust"
+      ],
+      "neutron_laser": [
+        "nl_6"
+      ],
+      "fusion_cannon": [
+        "fu_13"
+      ],
+      "side_structure": [
+        "starboard_structure"
+      ]
+    }
+  },
+  "damageDiagram": {
+    "status": "source-vector-geometry-reviewed",
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": true,
+    "totalBoxes": 743,
+    "sourceSha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+    "combatFlyerBoxes": 32
+  },
+  "scsImage": "/images/neshatan-v2-schematic.svg",
+  "modelDeferred": true,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "specialNotes": [
+    "Gravitic Drive System"
+  ],
+  "verification": {
+    "sourceReviewed": false,
+    "readyForCombat": false,
+    "sourceReviewScope": "Original printed cells, ratings, hit charts and firing arcs transcribed; independent source, browser and gameplay review pending."
+  },
+  "powerShortage": 6,
+  "limitedDeploymentPercent": 33
+}

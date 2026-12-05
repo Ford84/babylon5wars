@@ -8,7 +8,7 @@ import {IMPORTED_SHIP_MODULE_PATHS,IMPORTED_SHIP_SOURCES} from '../shared/import
 import {serializeImportedShipIndex,serializeImportedShipRecord} from '../shared/imported-ship-serialization.mjs';
 import {importShipBatch,prepareShip} from '../scripts/import-ship.mjs';
 import {bundleDifferences} from '../scripts/audit-ship-bundles.mjs';
-import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
@@ -29,7 +29,9 @@ test('five official Minbari archives reproduce disabled imports and match activa
    for(const url of [raw.scsImage,raw.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
    const model=resolve(repositoryRoot,'public'+raw.modelUrl);await mkdir(dirname(model),{recursive:true});await copyFile(new URL('public'+raw.modelUrl,root),model);
    const preview=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(preview.length,1);assert.equal(showcaseSheet(preview[0]).url,raw.scsImage);
-   assert.equal(SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl).length,1);
+   // A separately registered source-backed variant can intentionally share the parent's model.
+   const shared=SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl&&m.id!==id);
+   for(const m of shared){const variant=hullProfile(m.id);assert.equal(variant?.variantOf,id,'unexpected duplicate preview '+m.id);assert.equal(showcaseSheet(m).url,variant.scsImage);}
   }
   const report=await importShipBatch(batch,{apply:true,repositoryRoot,paths,existing});assert.equal(report.registered,5);assert.equal(report.enabled,0);
   for(const id of ids){
@@ -38,12 +40,15 @@ test('five official Minbari archives reproduce disabled imports and match activa
    assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);
    assert.deepEqual(await readFile(resolve(repositoryRoot,'ship-imports',id,'ship.json')),await readFile(new URL('ship-imports/'+id+'/ship.json',root)));
   }
-  assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),await readFile(new URL('shared/imported-ships.mjs',root),'utf8'));
+  // The importer appends to the surviving registry, which may include newer batches.
+  const reimportedPaths=[...paths,...ids.map(id=>'./ships/minbari/'+id+'.mjs')];
+  assert.deepEqual([...reimportedPaths].sort(),[...IMPORTED_SHIP_MODULE_PATHS].sort());
+  assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),serializeImportedShipIndex(reimportedPaths));
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
-test('Morshin alternate geometries share its source sheet; older model aliases no longer point to Tinashi',()=>{
+test('Hidden Morshin alternate geometries retain their source sheet; older model aliases no longer point to Tinashi',()=>{
  for(const slug of ['minbari-morshin-side-fins','minbari-morshin-tall-fins']){
-  const model=SHOWCASE_MODELS.find(m=>m.id===slug);assert.ok(model&&!model.sheetPending);const sheet=showcaseSheet(model);assert.equal(sheet.id,'minbari-morshin-v2-2e-sf');assert.equal(sheet.url,'/images/morshin-v2-schematic.svg');assert.match(sheet.note,/Alternate Morshin/);
+  assert.ok(!SHOWCASE_MODELS.some(m=>m.id===slug));const model=PREPARED_SHIP_MODELS.find(m=>m.id===slug);assert.ok(model&&!model.sheetPending);const sheet=showcaseSheet(model);assert.equal(sheet.id,'minbari-morshin-v2-2e-sf');assert.equal(sheet.url,'/images/morshin-v2-schematic.svg');assert.match(sheet.note,/Alternate Morshin/);
  }
  for(const [id] of cases){const alias=id.split('-').slice(0,2).join('-');assert.equal(showcaseSheet({id:alias,label:alias}).id,id);}
 });

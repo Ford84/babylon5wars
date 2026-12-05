@@ -1,0 +1,32 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';import {bundleDifferences} from '../scripts/audit-ship-bundles.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';import {hullModel,SHOWCASE_MODELS,fighterModel} from '../shared/ship-assets.mjs';
+import {showcaseSheet} from '../shared/showcase-sheets.mjs';import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';import {fighterFlightData,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
+const cases=[["minbari-ashinta-v2-2e-sf",28,474,13,32],["minbari-grey-sharlin-v2-2e-sf",43,943,25,64],["minbari-neshatan-v2-2e-sf",31,743,15,32],["minbari-sharaal-v2-2e-sf",38,820,20,64],["minbari-rolentha-v2-2e-sf2",28,440,13,32],["minbari-tradana-v1-2e-s3",20,257,9,32],["minbari-tigarin-v4-2e-v4",35,683,20,32],["minbari-trolata-v4-2e-v4",31,560,16,32]];
+for(const [id,systems,boxes,mounts,flyers] of cases)test('Prepared original Minbari data and SCS '+id,()=>{
+ const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8')),h=hullProfile(id);
+ assert.ok(h);assert.equal(getBuiltinShip(id),h);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.deepEqual(bundleDifferences(raw,h),[]);
+ assert.equal(h.scs.systems.length,systems);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,mounts);assert.equal(h.damageDiagram.combatFlyerBoxes,flyers);
+ assert.equal(validateShipRecord(h).valid,true);const report=shipCapabilityReport(raw,{existing:HULL_PROFILES});assert.equal(report.counts.unsupported,0,JSON.stringify(report.activation.blockers));
+ for(const [section,chart] of Object.entries(h.hitCharts))for(const [, ,token] of chart)if(token!=='primary')assert.ok(damageSystemCandidates(token,section,id).length,section+' '+token);
+ for(const url of [h.scsImage,h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')]){assert.ok(existsSync(new URL('../public'+url,import.meta.url)),url);assert.ok(readFileSync(new URL('../public'+url,import.meta.url),'utf8').includes(raw.source.sha256));}
+ if(h.modelDeferred)assert.equal(hullModel(id).format,'token');else{assert.equal(hullModel(id).url,hullModel(h.variantOf).url);const model=SHOWCASE_MODELS.find(x=>x.id===id);assert.equal(showcaseSheet(model).url,h.scsImage);}
+});
+test('Minbari service changes, shared structure, source variants and printed numbering discrepancy are retained',()=>{
+ const tug=hullProfile(cases[4][0]),frigate=hullProfile(cases[5][0]),trolata=hullProfile(cases[7][0]),grey=hullProfile(cases[1][0]);
+ assert.equal(tug.combatPoints,800);assert.equal(frigate.combatPoints,575);
+ for(const h of [tug,frigate]){assert.equal(h.deployment,'Rare');assert.ok(h.scs.systems.find(s=>s.kind==='jammer'));assert.ok(h.hitCharts.primary.some(r=>r[2]==='jammer'));}
+ assert.equal(frigate.atmosphericCapable,true);assert.equal(frigate.scs.systems.filter(s=>s.kind==='structure').length,1);
+ assert.equal(grey.uniqueVessel,true);assert.equal(grey.hangar.fighters,24);
+ assert.ok(trolata.specialNotes.some(x=>x.includes('duplicate printed mount numbers')));
+});
+test('Tishat FCS is a separate disabled source-backed fighter record, with existing linked Fusion weapon',()=>{
+ const id='minbari-tishat-v2-2e-sf',f=fighterFlightData(id),carrier=hullProfile('minbari-sharlin-v3-2e-sf');
+ assert.equal(f.selectable,false);assert.equal(f.modelDeferred,true);assert.equal(f.combatPoints,85);assert.equal(f.fullFlightCombatPoints,510);assert.equal(f.structureBoxes,9);assert.equal(f.weapon.guns,2);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);assert.deepEqual(f.specialRules,{graviticDrive:true,jammer:true});assert.equal(newFighterFlight(id).fighters.length,6);
+ assert.equal(fighterModel(id).format,'token');assert.equal(showcaseSheet({id,label:f.name}).url,f.scsImage);
+ assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===id));assert.throws(()=>fighterPurchase(carrier,{[id]:1}));
+});
