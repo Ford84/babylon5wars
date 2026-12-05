@@ -1,3 +1,5 @@
+import {phaseRule} from './battle-phase-registry.mjs';
+import {failBattle as fail,trialOf as trial,liveShip as live,livingShipOwners as members,recordBattleEvent as record} from './battle-state-access.mjs';
 import {loseRecoveredObjects} from './recovery-objects.mjs';
 import {dropoutExplanation} from './roll-presentation.mjs';
 import {processFighterRepairs} from './fighter-repair.mjs';
@@ -7,11 +9,11 @@ import {podActors,refreshPods} from './breaching-pod-battle.mjs';
 import {grappleActors,refreshGrapples} from './grappling-claw-battle.mjs';
 import {refreshMarineSatellites} from './marine-mission-effects.mjs';
 import {crashActors,marineActors,resolveMarineCaptures} from './boarding-battle.mjs';
-import {ballisticLaunchActors} from './ballistic-battle.mjs';
+
 import {executeWithDice} from './battle-dice.mjs';
 import {scopedDice} from './dice.mjs';
 import {laterTierShieldChoice} from './advanced-defences.mjs';
-import {tractorActors,beginTractorPhase,refreshTractorLinks} from './battle-tractors.mjs';
+import {beginTractorPhase,refreshTractorLinks} from './battle-tractors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
 import {COMBAT_FLYER,armedShuttleProfile,flyerDropout} from './combat-flyers.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack} from './flyer-fire.mjs';
@@ -39,7 +41,7 @@ import {carrierEscapeOptions,carrierEscapePresentation,applyCarrierEscape} from 
 
 import {effectiveCCEWReserve} from './elint.mjs';
 
-import {activeShuttles,activeFighterFlights,currentMover,shuttleCombatUnit,hangarOptions,closePoint} from './vorchan-operations.mjs';
+import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint} from './vorchan-operations.mjs';
 
 import {beginCriticals} from './guided-criticals.mjs';
 
@@ -47,42 +49,15 @@ import {effectiveCondition,projectTrial,rollDie,finishShipTurn} from './ship-con
 import {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
 import {buildBattleView} from './battle-view.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
-const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-const trial=x=>x.private_state.trial;
-const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
-const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
-const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES}={}){
  return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice,scenario}));
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];
- if(s.diceRequest)return [s.diceRequest.actorId];
- if(s.carrierEscape)return [s.carrierEscape.actorId];
- if(s.ballisticPending)return [s.ballisticPending.actorId];
- if(s.podPending)return [s.podPending.actorId];
- if(s.grapplePending)return [s.grapplePending.actorId];
- if(s.phase==='boarding_approach')return [...new Set([...crashActors(s),...grappleActors(s),...podActors(s)])];
- if(s.phase==='marine_attack')return marineActors(s);
- if(s.phase==='link_unlink')return tractorActors(s);
- if(s.phase==='adjust')return repairActors(s);
- if(s.phase==='ballistic_launch')return ballisticLaunchActors(s,attackShips(s));
- if(s.phase==='close_combat_ew')return [...new Set(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id))];
- if(s.phase==='combat_pivot')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!s.locks[id]);
- if(s.phase==='fighter_orders')return [...new Set([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id))].filter(id=>!Object.hasOwn(s.fighterOrders||{},id));
- if(s.phase==='fighter_attack_result')return [s.fighterResultQueue?.[0]?.actorId].filter(Boolean);
- if(s.phase==='fighter_ship_damage')return [s.fighterShipPending.actorId];
- if(s.phase==='fighter_aspect')return [s.fighterAspects.find(x=>!x.direction)?.actorId].filter(Boolean);
- if(s.phase==='fighter_damage')return [fighterExchangePrompt(s.fighterExchange)?.actorId].filter(Boolean);
- if(s.phase==='critical_resolution'&&s.criticalResolution)return [s.criticalResolution.actorId];
- if(s.phase==='ew_disruption')return [s.elintDisruptions.find(x=>x.removed===null)?.actorId].filter(Boolean);
- const players=members(s);
- if(s.operations&&s.phase==='movement'){const unit=currentMover(s);return unit?[unit.owner_id]:[];}
- if(s.phase==='movement')return (s.moveOrder||[]).filter(id=>!s.locks[id]&&live(s.ships.find(x=>x.owner_id===id),s.turn)).slice(0,1);
- if(s.phase==='fire_resolution'&&s.resolution)return [s.resolution.actorId];
- if(s.phase==='fire_resolution'&&s.combatStarted)return [...new Set((s.pending||[]).map(x=>[...s.ships,...(s.fighterFlights||[])].find(y=>y.id===x.targetId)?.owner_id).filter(Boolean))];
- return players.filter(id=>!s.locks[id]);
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
+ return specific??members(s).filter(id=>!s.locks[id]);
 }
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}

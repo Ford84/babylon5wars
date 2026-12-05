@@ -171,3 +171,6 @@ Active/finished authenticated battle polling sends a known revision; unchanged r
 
 ## Efficiency programme: persistent tactical scene candidate
 Keep the renderer, board, camera and scene for an unchanged map/model/environment; reconcile units by stable ID and model/formation identity; update positions and selection rings in place. Normalise loaded Centauri hulls once per scene; retain shared cache ownership, dispose scene-owned procedural/STL geometry and materials. Load newly appearing craft as needed. Add deterministic reconciliation test and real browser canvas-identity checks. Full browser acceptance is required before merging; texture/mesh compression and bounded shared cache remain separate benchmark work.
+
+## Efficiency programme: phase and operations interfaces candidate
+One phase registry maps original phase metadata to required-actor providers, command handlers, ship commands and automatic progress functions. Existing pending-choice precedence and transitions are retained. Split historical Vorchan operations into faction-neutral small-craft state, initialisation, jump, carrier and movement modules with exact legacy export aliases. No rule values or save formats changed. Further equipment-specific behaviour registration remains incremental as new races are introduced. Full regression and browser acceptance required.
