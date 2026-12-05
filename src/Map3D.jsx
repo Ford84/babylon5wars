@@ -1,3 +1,4 @@
+import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {loadModelAsset} from './model-loaders.js';
@@ -70,6 +71,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
  const map=MAP_PRESETS[preset]||MAP_PRESETS.standard,dims=[map.columns,map.rows];
  const navigation=useMapNavigation(selected,dims[1],true),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
+ const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy};
  const drag=useRef(null);
  const pointerDown=e=>{if(e.button!==0||!e.isPrimary)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId);};
  const pointerMove=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return;d.moved=true;navigation.rotate(e.clientX-d.x,e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;e.currentTarget.classList.add('is-orbiting');};
@@ -85,34 +87,79 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   for(const {q,r} of boardHexes(map)){const p=hexPoint(q,r);for(let k=0;k<6;k++){const a=(60*k-30)*Math.PI/180,b=(60*(k+1)-30)*Math.PI/180;points.push(p.x+12*Math.cos(a),0,p.z+12*Math.sin(a),p.x+12*Math.cos(b),0,p.z+12*Math.sin(b));}}
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));const grid=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.72}));scene.add(grid);
   const fighterGeometries=new Map();const shuttleFactories=new Map();const hullFactories=new Map();
-  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],models=[];
-  const layout=mapUnitLayout(ships,cols,rows,map.shape);
-  const connectors=[];
-  for(const {x,z,anchor} of layout){
-   if(x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2,z);
-  }
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],instances=new Map();
+  let layout=[],connectorKey='';
   const connectorGeometry=new THREE.BufferGeometry();
-  connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));
+  connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute([],3));
   const connectorMaterial=new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.45});
   const connectorLines=new THREE.LineSegments(connectorGeometry,connectorMaterial);scene.add(connectorLines);
   const renderSize=new THREE.Vector2(),extents=landscapeMapExtents(cols,rows,72,map.shape),minRadius=Math.hypot(extents.width,extents.depth)+100;
-  const updateCamera=()=>{const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),aspect=width/height,view=viewRef.current,centre=mapCameraTarget(view,ships,cols,rows,map.shape),scale=orbitCameraScale(cols,rows,aspect,view.zoom,view,map.shape);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const position=orbitCameraPosition(centre,scale,view,minRadius);camera.position.set(position.x,position.y,position.z);camera.lookAt(centre.x,cameraTargetHeight(view),centre.z);camera.far=Math.max(scale*4+1000,minRadius*3);grid.visible=view.elevation>0;connectorLines.visible=grid.visible;for(const ring of models)if(ring.userData.mapRing)ring.visible=grid.visible;host.dataset.gridVisible=String(grid.visible);camera.updateProjectionMatrix();camera.updateMatrixWorld();host.dataset.cameraYaw=String(view.yaw);host.dataset.cameraElevation=String(view.elevation);host.dataset.cameraZoom=String(view.zoom);const first=boardHexAt(map,0,0),last=boardHexAt(map,0,rows-1),begin=hexPoint(first.q,first.r),end=hexPoint(last.q,last.r),a=new THREE.Vector3(begin.x,0,begin.z).project(camera),b=new THREE.Vector3(end.x,0,end.z).project(camera);host.dataset.longAxisDx=String((b.x-a.x)*aspect);host.dataset.longAxisDy=String(b.y-a.y);renderer.getSize(renderSize);if(renderSize.x!==width||renderSize.y!==height)renderer.setSize(width,height);renderer.render(scene,camera);};
-  const redraw=(modelFactory)=>{for(const item of models)scene.remove(item);models.length=0;pick.length=0;layout.forEach(({unit:s,x,z},i)=>{const model=s.kind==='ballistic-marker'?makeBallisticToken():s.kind==='jump-point'?makeJumpToken(s):s.kind==='fighter-flight'?makeFighterFormation(s,fighterGeometries):s.kind==='shuttle'?(shuttleFactories.get(tacticalShuttleModel(s)?.id)?.()??makeShuttleToken()):hullModel(s.public_state?.libraryId)?.token==='primus'?makePrimusToken():(hullFactories.get(s.public_state?.libraryId)?.()||(hullAssets(s.public_state?.libraryId)?.mapToken==='civilian-passenger-liner'?makeLinerToken():modelFactory()));model.position.set(x,1,z);model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);scene.add(model);models.push(model);model.traverse(o=>{if(o.isMesh){o.userData.shipId=s.id??i;pick.push(o);}});const ring=new THREE.Mesh(new THREE.RingGeometry(s.kind==='shuttle'?5:8,s.kind==='shuttle'?6:9,32),new THREE.MeshBasicMaterial({color:selected===(s.id??i)?0x8bdcff:0x446c9c,side:THREE.DoubleSide}));ring.userData.mapRing=true;ring.rotation.x=-Math.PI/2;ring.position.set(x,.1,z);scene.add(ring);models.push(ring);});updateCamera();};
-  let factory=()=>makeVorchan(),alive=true;redraw(factory);
+  const updateCamera=()=>{const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),aspect=width/height,view=viewRef.current,centre=mapCameraTarget(view,inputs.current.ships,cols,rows,map.shape),scale=orbitCameraScale(cols,rows,aspect,view.zoom,view,map.shape);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const position=orbitCameraPosition(centre,scale,view,minRadius);camera.position.set(position.x,position.y,position.z);camera.lookAt(centre.x,cameraTargetHeight(view),centre.z);camera.far=Math.max(scale*4+1000,minRadius*3);grid.visible=view.elevation>0;connectorLines.visible=grid.visible;for(const {ring} of instances.values())ring.visible=grid.visible;host.dataset.gridVisible=String(grid.visible);camera.updateProjectionMatrix();camera.updateMatrixWorld();host.dataset.cameraYaw=String(view.yaw);host.dataset.cameraElevation=String(view.elevation);host.dataset.cameraZoom=String(view.zoom);const first=boardHexAt(map,0,0),last=boardHexAt(map,0,rows-1),begin=hexPoint(first.q,first.r),end=hexPoint(last.q,last.r),a=new THREE.Vector3(begin.x,0,begin.z).project(camera),b=new THREE.Vector3(end.x,0,end.z).project(camera);host.dataset.longAxisDx=String((b.x-a.x)*aspect);host.dataset.longAxisDy=String(b.y-a.y);renderer.getSize(renderSize);if(renderSize.x!==width||renderSize.y!==height)renderer.setSize(width,height);renderer.render(scene,camera);};
+  // Generated geometry/materials belong to this scene. Loaded GLB source
+  // resources belong to the shared model cache and are never disposed here.
+  const ownedGeometry=new Set([geometry,connectorGeometry]),ownedMaterial=new Set([grid.material,connectorMaterial]),templates=new Map(),pending=new Set();
+  function ownTemplate(template){
+   template.traverse(o=>{if(o.geometry)ownedGeometry.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)ownedMaterial.add(m);});
+   return ()=>template.clone(true);
+  }
+  function token(key,create){if(!templates.has(key))templates.set(key,ownTemplate(create()));return templates.get(key);}
+  const ringGeometry=new Map([[false,new THREE.RingGeometry(8,9,32)],[true,new THREE.RingGeometry(5,6,32)]]);
+  const ringMaterial=new Map([[false,new THREE.MeshBasicMaterial({color:0x446c9c,side:THREE.DoubleSide})],[true,new THREE.MeshBasicMaterial({color:0x8bdcff,side:THREE.DoubleSide})]]);
+  for(const g of ringGeometry.values())ownedGeometry.add(g);for(const m of ringMaterial.values())ownedMaterial.add(m);
+  let factory=token('vorchan',makeVorchan),alive=true;
+  function describe(s){
+   if(s.kind==='ballistic-marker'){const f=token('ballistic',makeBallisticToken);return {key:'ballistic',asset:f,create:f};}
+   if(s.kind==='jump-point'){const key='jump:'+s.status,f=token(key,()=>makeJumpToken(s));return {key,asset:f,create:f};}
+   if(s.kind==='fighter-flight'){const key='fighter:'+s.flightType+':'+activeFighterSlots(s).join(','),f=fighterGeometries.get(s.flightType);return {key,asset:f,create:()=>makeFighterFormation(s,fighterGeometries)};}
+   if(s.kind==='shuttle'){const id=tacticalShuttleModel(s)?.id,f=shuttleFactories.get(id)||token('shuttle',makeShuttleToken);return {key:'shuttle:'+id,asset:f,create:f};}
+   const id=s.public_state?.libraryId,model=hullModel(id);
+   const f=model?.token==='primus'?token('primus',makePrimusToken):hullFactories.get(id)||(hullAssets(id)?.mapToken==='civilian-passenger-liner'?token('liner',makeLinerToken):factory);
+   return {key:'hull:'+id,asset:f,create:f};
+  }
+  const removeUnit=({model,ring})=>{scene.remove(model,ring);};
+  function redraw(){
+   reconcileSceneUnits(instances,layout,{
+    describe,
+    create:({unit:s},descriptor,id)=>{
+     const model=descriptor.create(),meshes=[];
+     model.traverse(o=>{if(o.isMesh){o.userData.shipId=id;meshes.push(o);}});
+     const ring=new THREE.Mesh(ringGeometry.get(s.kind==='shuttle'),ringMaterial.get(false));ring.userData.mapRing=true;ring.rotation.x=-Math.PI/2;
+     scene.add(model,ring);return {model,ring,meshes};
+    },
+    update:({model,ring},{unit:s,x,z},id)=>{
+     model.position.set(x,1,z);
+     model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(s.public_state?.libraryId)&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?hullModel(s.public_state?.libraryId):null);
+     ring.position.set(x,.1,z);ring.material=ringMaterial.get(inputs.current.selected===id);
+    },
+    remove:removeUnit
+   });
+   pick.length=0;for(const entry of instances.values())pick.push(...entry.meshes);
+   updateCamera();
+  }
+  function updateSelection(){for(const [id,{ring}] of instances)ring.material=ringMaterial.get(inputs.current.selected===id);updateCamera();}
+  function updateUnits(){
+   layout=mapUnitLayout(inputs.current.ships,cols,rows,map.shape);
+   const connectors=[];for(const {x,z,anchor} of layout)if(x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2,z);
+   const key=connectors.join(',');
+   if(key!==connectorKey){connectorGeometry.dispose();connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));connectorGeometry.computeBoundingSphere();connectorKey=key;}
+   redraw();ensureAssets();
+  }
+  function ensureAssets(){
+   const ships=inputs.current.ships;
   for(const id of new Set(ships.map(x=>x.public_state?.libraryId))){
-   const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID)continue;
-   loadModelAsset(model).then(source=>{if(!alive)return;
-    if(model.format==='stl'){const g=source.clone();g.center();g.computeVertexNormals();applyVorchanColourScheme(g);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const material=getVorchanMaterial({detailed:true});hullFactories.set(id,()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(g,material);mesh.rotation.set(...(model.mapRotation||MODEL_DEFAULTS.mapRotation));mesh.scale.setScalar((model.mapSize||14)/Math.max(size.x,size.y,size.z,1));group.add(mesh);return group;});}
+   const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID||hullFactories.has(id)||pending.has('h:'+id))continue;
+   pending.add('h:'+id);loadModelAsset(model).then(source=>{if(!alive)return;
+    if(model.format==='stl'){const g=source.clone();g.center();g.computeVertexNormals();applyVorchanColourScheme(g);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const material=getVorchanMaterial({detailed:true});ownedGeometry.add(g);ownedMaterial.add(material);hullFactories.set(id,()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(g,material);mesh.rotation.set(...(model.mapRotation||MODEL_DEFAULTS.mapRotation));mesh.scale.setScalar((model.mapSize||14)/Math.max(size.x,size.y,size.z,1));group.add(mesh);return group;});}
     else if(model.faction==='Minbari')hullFactories.set(id,()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;});
-    else hullFactories.set(id,()=>{const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);if(model.mapRotation)object.rotation.set(...model.mapRotation);pivot.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid hull model bounds');pivot.position.set(-centre.x,-bounds.min.y,-centre.z);const group=new THREE.Group();group.add(pivot);group.scale.setScalar((model.mapSize||14)/extent);return group;});
-    setModelStatus('Ship Models Loaded');redraw(factory);
-   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable');});
+    else {const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);if(model.mapRotation)object.rotation.set(...model.mapRotation);pivot.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid hull model bounds');pivot.position.set(-centre.x,-bounds.min.y,-centre.z);const group=new THREE.Group();group.add(pivot);group.scale.setScalar((model.mapSize||14)/extent);hullFactories.set(id,()=>group.clone(true));}
+    setModelStatus('Ship Models Loaded');redraw();
+   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable');}).finally(()=>pending.delete('h:'+id));
   }
   for(const id of new Set(ships.filter(s=>s.kind==='fighter-flight').map(s=>s.flightType))){
-   const model=fighterModel(id);if(!model.url||!['stl','glb','glb-gzip'].includes(model.format))continue;
-   loadModelAsset(model).then(source=>{if(!alive)return;
+   const model=fighterModel(id);if(!model.url||!['stl','glb','glb-gzip'].includes(model.format)||fighterGeometries.has(id)||pending.has('f:'+id))continue;
+   pending.add('f:'+id);loadModelAsset(model).then(source=>{if(!alive)return;
     if(model.format==='stl'){
-     const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const scale=(model.mapSize||4.8)/Math.max(size.x,size.z,1);g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));
+     const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const scale=(model.mapSize||4.8)/Math.max(size.x,size.z,1);g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);ownedGeometry.add(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));
     }else{
      const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);object.rotation.set(...(model.mapRotation||[0,0,0]));pivot.updateMatrixWorld(true);
      const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
@@ -120,12 +167,13 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
      const centred=new THREE.Group();pivot.position.copy(centre.negate());centred.add(pivot);centred.scale.setScalar((model.mapSize||4.8)/extent);
      fighterGeometries.set(id,()=>centred.clone(true));
     }
-    redraw(factory);
-   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable · Using Map Token');});
+    redraw();
+   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('f:'+id));
   }
   const shuttleModels=new Set(layout.filter(({unit})=>unit.kind==='shuttle').map(({unit})=>tacticalShuttleModel(unit)).filter(Boolean));
   for(const asset of shuttleModels){
-   loadModelAsset(asset).then(source=>{
+   if(shuttleFactories.has(asset.id)||pending.has('s:'+asset.id))continue;
+   pending.add('s:'+asset.id);loadModelAsset(asset).then(source=>{
     if(!alive)return;
     if(!asset.mapSize)shuttleFactories.set(asset.id,()=>source.clone(true));
     else{
@@ -136,18 +184,21 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
      group.add(model);group.scale.setScalar(asset.mapSize/Math.max(size.x,size.z));
      shuttleFactories.set(asset.id,()=>group.clone(true));
     }
-    redraw(factory);
-   }).catch(()=>{if(alive)setModelStatus(asset.label+' Model Unavailable · Using Map Token');});
+    redraw();
+   }).catch(()=>{if(alive)setModelStatus(asset.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('s:'+asset.id));
   }
-  const useGeometry=(geometry,label)=>{geometry.computeVertexNormals();geometry.computeBoundingBox();const size=geometry.boundingBox.getSize(new THREE.Vector3());const centre=geometry.boundingBox.getCenter(new THREE.Vector3());geometry.translate(-centre.x,-centre.y,-centre.z);applyVorchanColourScheme(geometry);const scale=14/Math.max(size.x,size.y,size.z,1);const material=getVorchanMaterial({detailed:true});factory=()=>{const group=new THREE.Group();const mesh=new THREE.Mesh(geometry,material);mesh.scale.setScalar(scale);mesh.rotation.set(-Math.PI/2,0,Math.PI);group.add(mesh);return group;};setModelStatus(hullFactories.size?'Ship Models Loaded':label);redraw(factory);};
-  cachedPublicGeometry(modelUrl).then(geometry=>{if(alive)useGeometry(geometry.clone(),'Tyrel Lohr Vorchan · public model');}).catch(()=>{if(!alive)return;new GLTFLoader().load(FALLBACK_MODEL,gltf=>{if(!alive)return;const source=gltf.scene;source.traverse(o=>{if(o.isMesh){applyVorchanColourScheme(o.geometry);o.material=getVorchanMaterial({detailed:true});}});source.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(source),sz=box.getSize(new THREE.Vector3());const factor=14/Math.max(sz.x,sz.y,sz.z,1);factory=()=>{const obj=source.clone(true);obj.scale.setScalar(factor);return obj;};setModelStatus('Coloured Vorchan preview · public model unavailable');redraw(factory);},undefined,()=>{if(alive)setModelStatus('3D Vorchan preview unavailable');});});
+  }
+  const useGeometry=(geometry,label)=>{geometry.computeVertexNormals();geometry.computeBoundingBox();const size=geometry.boundingBox.getSize(new THREE.Vector3());const centre=geometry.boundingBox.getCenter(new THREE.Vector3());geometry.translate(-centre.x,-centre.y,-centre.z);applyVorchanColourScheme(geometry);const scale=14/Math.max(size.x,size.y,size.z,1);const material=getVorchanMaterial({detailed:true});ownedGeometry.add(geometry);ownedMaterial.add(material);factory=()=>{const group=new THREE.Group();const mesh=new THREE.Mesh(geometry,material);mesh.scale.setScalar(scale);mesh.rotation.set(-Math.PI/2,0,Math.PI);group.add(mesh);return group;};setModelStatus(hullFactories.size?'Ship Models Loaded':label);redraw();};
+  cachedPublicGeometry(modelUrl).then(geometry=>{if(alive)useGeometry(geometry.clone(),'Tyrel Lohr Vorchan · public model');}).catch(()=>{if(!alive)return;new GLTFLoader().load(FALLBACK_MODEL,gltf=>{if(!alive)return;const source=gltf.scene;source.traverse(o=>{if(o.isMesh){applyVorchanColourScheme(o.geometry);ownedGeometry.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)ownedMaterial.add(m);o.material=getVorchanMaterial({detailed:true});ownedMaterial.add(o.material);}});source.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(source),sz=box.getSize(new THREE.Vector3());const factor=14/Math.max(sz.x,sz.y,sz.z,1);factory=()=>{const obj=source.clone(true);obj.scale.setScalar(factor);return obj;};setModelStatus('Coloured Vorchan preview · public model unavailable');redraw();},undefined,()=>{if(alive)setModelStatus('3D Vorchan preview unavailable');});});
 
-  const pickAt=(clientX,clientY)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick,false);if(hits.length)setSelected(hits[0].object.userData.shipId);};
-  const onWheel=e=>{e.preventDefault();navigation.zoomBy(e.deltaY<0?1.15:1/1.15);};
-  renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,()=>renderer.render(scene,camera),hexPoint);engine.current={updateCamera,pickAt,playWeapons:weaponAnimator.play};weaponAnimator.play(volleyRef.current);
+  const pickAt=(clientX,clientY)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick,false);if(hits.length)inputs.current.setSelected(hits[0].object.userData.shipId);};
+  const onWheel=e=>{e.preventDefault();inputs.current.zoomBy(e.deltaY<0?1.15:1/1.15);};
+  renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,()=>renderer.render(scene,camera),hexPoint);engine.current={updateCamera,updateUnits,updateSelection,pickAt,playWeapons:weaponAnimator.play};updateUnits();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(updateCamera);resize.observe(host);updateCamera();
-  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);geometry.dispose();connectorGeometry.dispose();connectorMaterial.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
- },[preset,ships,selected,setSelected,modelUrl,environment]);
+  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+ },[preset,modelUrl,environment]);
+ useEffect(()=>engine.current?.updateUnits(),[ships]);
+ useEffect(()=>engine.current?.updateSelection(),[selected]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
  return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p></div>;
