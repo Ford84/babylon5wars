@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme, getVorchanMaterial} from './vorchanMaterial.js';
 import {SHIP_RACES,shipRaceId,shipsForRace} from '../shared/ship-races.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
 
 export {SHOWCASE_MODELS};
 function ModelViewport({ model }) {
@@ -136,6 +137,8 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
   const [open, setOpen] = useState(false),[scsOpen,setScsOpen]=useState(false);
   const raceModels=shipsForRace(SHOWCASE_MODELS,race);
   const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
+  const previewHull=hullProfile(model.id);
+  const canPreviewSCS=[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)||previewHull?.source?.publicationStatus==='official-published';
   // Browsing presentation models must not change the battle's shared STL choice.
   const setSelected = setLocalSelected;
   const changeRace=id=>{setRace(id);setSelected(shipsForRace(SHOWCASE_MODELS,id)[0]?.id??'');};
@@ -158,8 +161,9 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
           {open ? 'Close 3D viewer' : `Preview ${model.label}`}
         </button>
       </div>
-      {[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)&&<button className="secondary" onClick={()=>setScsOpen(true)}>{model.id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview Original '+model.label+' SCS'}</button>}
-      {scsOpen&&[WHITE_STAR_SCS.id,'minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1'].includes(model.id)&&<ShipSystems ship={{label:model.id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.name:model.label,public_state:{libraryId:model.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
+      {canPreviewSCS&&<button className="secondary" onClick={()=>setScsOpen(true)}>{model.id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview Original '+model.label+' SCS'}</button>}
+      {scsOpen&&canPreviewSCS&&<ShipSystems ship={{label:model.id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.name:model.label,public_state:{libraryId:model.id,damage:{tracks:{}}}}} turn={1} preview onClose={()=>setScsOpen(false)}/>}
+      {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
       {open && <ModelViewport key={model.id} model={model} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
