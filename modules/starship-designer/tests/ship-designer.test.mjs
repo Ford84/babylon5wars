@@ -53,3 +53,44 @@ test('reject forged operations and core removal',()=>{
  d.operations=[{type:'add-mount',templateId:'bad|bad',section:'forward'}];assert.throws(()=>materialiseDraft(d),/published base/);
  d.operations=[{type:'edit-system',id:'sensors',field:'armour',value:-1}];assert.throws(()=>materialiseDraft(d),/Invalid armour/);
 });
+
+import {designerRaces,getRaceProfile,raceForHull,requireRaceCapability,designerFighters} from '../technology/race-registry.mjs';
+import {quoteShip} from '../valuation/valuation-quote.mjs';
+import {buildShipyardSnapshot,shipyardModels} from '../catalogue/shipyard-snapshot.mjs';
+import {engineeringReview} from '../engineering/ship-engineering-review.mjs';
+test('race profiles isolate references, technology, valuation and approval availability',()=>{
+ const c=getRaceProfile('centauri'),m=getRaceProfile('minbari');
+ assert.deepEqual(designerRaces().map(r=>r.id),['centauri','minbari']);
+ assert.equal(c.valuation.id,'centauri-v0.8');assert.equal(m.valuation,null);assert.equal(m.approval,null);
+ for(const capability of Object.keys(m.capabilities))assert.throws(()=>requireRaceCapability(m,capability),/unavailable/);
+ assert.deepEqual(designerBases('centauri'),designerBases());assert.equal(designerBases('centauri').length,33);
+ assert.deepEqual(weaponTemplates('centauri'),weaponTemplates());assert.deepEqual(systemTemplates('centauri'),systemTemplates());
+ for(const list of [designerBases,weaponTemplates,systemTemplates,shipyardModels])assert.deepEqual(list('minbari'),[]);
+ assert.throws(()=>designerBases('unknown'),/Unknown designer race/);
+ assert.throws(()=>{c.weaponIds.push('foreign');},TypeError);
+ assert.equal(raceForHull({faction:'Centauri'}),c);assert.equal(raceForHull({faction:'Centauri Republic'}),c);
+ assert.equal(raceForHull({faction:'Minbari'}),m);
+});
+test('legacy schema-one drafts and explicit Centauri drafts retain the same quotes and geometry',()=>{
+ const d=draft(),legacy=structuredClone(d);delete legacy.raceId;
+ assert.equal(d.raceId,'centauri');assert.deepEqual(quoteDraft(legacy),quoteDraft(d));
+ const before=buildShipyardSnapshot(legacy),after=buildShipyardSnapshot(d);
+ for(const k of ['reference','valuation','geometry','combat','engineering'])assert.deepEqual(before[k],after[k],k);
+ assert.ok(designerFighters(materialiseDraft(d).design).length>0);
+ assert.deepEqual(parseDraft(JSON.stringify(legacy)),legacy);
+});
+test('unsupported race and forged donor, valuation, engineering and snapshot requests fail closed',()=>{
+ const minbari='minbari-white-star-v3-2e-sf',d=draft(),{design,base}=materialiseDraft(d);
+ assert.throws(()=>newDraft(minbari),/Minbari.*unavailable/);
+ assert.throws(()=>newDraft(id,'minbari'),/Race mismatch/);
+ assert.throws(()=>materialiseDraft({...d,raceId:'minbari'}),/Race mismatch/);
+ assert.throws(()=>materialiseDraft({...d,raceId:null}),/Unknown designer race/);
+ for(const type of ['add-mount','add-system'])assert.throws(()=>materialiseDraft({...d,operations:[{type,templateId:minbari+'|jammer',section:'forward'}]}),/Race mismatch/);
+ for(const mode of ['official','refit','historical-refit','new-hull'])assert.throws(()=>quoteShip({mode,hullId:id,design,raceId:'minbari',changes:{}}),/Race mismatch/);
+ const foreign={...design,faction:'Minbari'};
+ assert.throws(()=>quoteShip({mode:'new-hull',design:foreign}),/Minbari.*unavailable/);
+ assert.throws(()=>quoteShip({mode:'refit',hullId:id,design:foreign}),/Race mismatch/);
+ assert.throws(()=>engineeringReview({base,design:foreign,draft:d}),/Race mismatch/);
+ assert.throws(()=>buildShipyardSnapshot({...d,raceId:'minbari'}),/Race mismatch/);
+ assert.throws(()=>buildShipyardSnapshot(d,minbari),/unavailable/);
+});

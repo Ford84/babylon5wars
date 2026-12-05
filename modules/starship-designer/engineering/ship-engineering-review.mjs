@@ -3,8 +3,7 @@ import {fixedSystemPower,generalSystemPower,dedicatedWeaponSupply,calculateReact
 import {extraEWCost} from '../../../shared/preturn.mjs';
 import {crewModifiers,crewHangarRate} from '../../../shared/crew-rules.mjs';
 import {validateHangarBays,hangarBayDefinitions,bayAcceptsFighter,allocateHangarGroups} from '../../../shared/hangar-bays.mjs';
-import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../../../shared/fighter-catalog.mjs';
-import {priceEnhancements} from '../valuation/valuation-enhancements.mjs';
+import {raceForHull,requireRaceCapability} from '../technology/race-registry.mjs';
 import {buildScsLayout} from '../scs/scs-design-layout.mjs';
 import {buildCombatDraft} from '../scs/scs-combat-draft.mjs';
 import {verifiedBase} from '../valuation/valuation-quote.mjs';
@@ -14,6 +13,7 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const sections=['forward','aft','port','starboard','primary'];
 const craftTypes=['fighters','shuttles','assaultShuttles','breachingPods'];
 export function engineeringReview({design,base,draft,scenario={}}){
+ const profile=requireRaceCapability(raceForHull(base,draft.raceId),'engineering');raceForHull(design,profile.id);
  const checks=[],add=(category,status,code,detail)=>checks.push({category,status,code,detail});
  const review=(c,k,d)=>add(c,'review',k,d),block=(c,k,d)=>add(c,'blocked',k,d),pass=(c,k,d)=>add(c,'pass',k,d);
  const systems=design.scs.systems,byId=new Map(systems.map(s=>[s.id,s])),cards=new Map(design.weapons.map(w=>[w.id,w]));
@@ -35,7 +35,7 @@ export function engineeringReview({design,base,draft,scenario={}}){
  // The source SCS surplus already includes all normal power. Do not subtract the entire demand again.
  const optionalReactor=draft.enhancements.some(x=>x.rule==='improved_reactor')?({medium:1,heavy_combat:2,capital:3,enormous:4}[design.class]??0):0;
  let enhancementValid=true;
- try{const e=priceEnhancements(design,base.combatPoints,draft.enhancements,{allowUnofficial:draft.allowUnofficial,year,allowDraftTargets:true});for(const i of e.issues)review('Technology',i.code,i.detail);}
+ try{const e=profile.valuation.priceEnhancements(design,base.combatPoints,draft.enhancements,{allowUnofficial:draft.allowUnofficial,year,allowDraftTargets:true});for(const i of e.issues)review('Technology',i.code,i.detail);}
  catch(e){enhancementValid=false;block('Technology','enhancement-ineligible',e.message);}
  const reactorBonus=enhancementValid?optionalReactor:0;
  if(draft.enhancements.some(x=>!['elite_crew','ultra_elite_crew','improved_reactor'].includes(x.rule)))review('Engineering','optional-effects','Other optional upgrades are priced separately; their operational effects are not applied to this preview.');
@@ -77,8 +77,8 @@ export function engineeringReview({design,base,draft,scenario={}}){
  if(slots&&(!isInt(design.hangarRate,1)||!bays.length))block('Hangar','launch-rate','Missing launch rate or physical hangar.');
  const fighters=draft.fighters??[],groups=[];
  for(const f of fighters){
-  const card=FIGHTER_CATALOG.find(c=>c.id===f.id);
-  if(!card||!fighterAllowedInHangar(design,card)||!isInt(f.count,1,120)){block('Hangar','fighter-incompatible',f.id);continue;}
+  const card=profile.fighterInventory().find(c=>c.id===f.id);
+  if(!card||!profile.fighterCompatible(design,card)||!isInt(f.count,1,120)){block('Hangar','fighter-incompatible',f.id);continue;}
   if(year!=null&&Number.isInteger(card.serviceYear)&&year<card.serviceYear)block('Technology','fighter-before-service',card.name+' enters service '+card.serviceYear);
   if(!Number.isInteger(card.serviceYear))review('Technology','unknown-fighter-year',card.name);
   for(let n=0;n<f.count;n+=6)groups.push({id:f.id+':'+n,craft:Array.from({length:Math.min(6,f.count-n)},()=>({kind:'fighter',flightType:f.id,fighterClass:card.class}))});
@@ -94,7 +94,7 @@ export function engineeringReview({design,base,draft,scenario={}}){
   if(Number.isInteger(base.serviceYear)&&year<base.serviceYear)block('Technology','hull-before-service','Reference hull enters service '+base.serviceYear);
   if(base.servicePeriod?.end!=null&&year>base.servicePeriod.end)review('Technology','outside-service-period','Reference configuration service period ends '+base.servicePeriod.end);
   for(const op of draft.operations.filter(o=>o.templateId)){
-   const donor=verifiedBase(op.templateId.split('|')[0]).hull;
+   const donor=verifiedBase(op.templateId.split('|')[0],profile.id).hull;
    if(Number.isInteger(donor.serviceYear)&&year<donor.serviceYear)review('Technology','donor-date','Selected template from '+donor.name+' ('+donor.serviceYear+'); earlier equipment introduction not established.');
   }
  }

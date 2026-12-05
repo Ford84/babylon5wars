@@ -1,7 +1,7 @@
 // Valuation-only design documents. Never insert a draft into HULL_PROFILES.
 import {validateCombatOverrides,reconcileCombatOverrides} from '../scs/scs-combat-draft.mjs';
 import {validateLayoutOverrides} from '../scs/scs-design-layout.mjs';
-import {REFERENCE,FEATURES} from '../valuation/valuation-model-v08.mjs';
+import {DEFAULT_DESIGNER_RACE,getRaceProfile,resolveReference,raceForHull,requireRaceCapability} from '../technology/race-registry.mjs';
 import {verifiedBase,quoteShip} from '../valuation/valuation-quote.mjs';
 import {dedicatedWeaponSupply} from '../../../shared/advanced-ship-state.mjs';
 import {shipWeapon,WEAPON_CATALOG} from '../../../shared/weapon-catalog.mjs';
@@ -10,14 +10,13 @@ const fail=m=>{throw new RangeError(m)};
 const integer=(v,label,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:fail('Invalid '+label);
 const clone=x=>structuredClone(x);
 const core=new Set(['engine','sensor','reactor','command','hangar']);
-const modelWeapons=new Set(FEATURES.filter(k=>k.startsWith('weapon:')).map(k=>k.slice(7)));
-export function designerBases(){return REFERENCE.flatMap(([id])=>{try{const {hull,cp}=verifiedBase(id);return [{id,name:hull.name,cp,class:hull.class,year:hull.serviceYear}]}catch{return []}});}
-export function weaponTemplates(){
- const types=new Map();
- for(const {id} of designerBases()){
-  const {hull}=verifiedBase(id);
+export function designerBases(raceId=DEFAULT_DESIGNER_RACE){const p=getRaceProfile(raceId);if(p.capabilities.references!=='available')return [];return p.referenceRows.flatMap(([id])=>{try{const {hull,cp}=verifiedBase(id,p.id);return [{id,name:hull.name,cp,class:hull.class,year:hull.serviceYear}]}catch{return []}});}
+export function weaponTemplates(raceId=DEFAULT_DESIGNER_RACE){
+ const profile=getRaceProfile(raceId),types=new Map();if(profile.capabilities.construction!=='available')return [];
+ for(const {id} of designerBases(raceId)){
+  const {hull}=verifiedBase(id,raceId);
   for(const m of hull.weaponMounts){
-   if(!modelWeapons.has(m.weaponId)||!WEAPON_CATALOG[m.weaponId])continue;
+   if(!profile.weaponIds.includes(m.weaponId)||!WEAPON_CATALOG[m.weaponId])continue;
    const s=hull.scs.systems.find(s=>s.id===m.id&&s.verified===true);
    if(!s||!m.arc?.verified)continue;
    const key=m.weaponId+':'+m.armour+':'+m.damageBoxes+':'+m.arc.coverageDegrees;
@@ -26,21 +25,21 @@ export function weaponTemplates(){
  }
  return [...types.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.armour-b.armour||a.boxes-b.boxes||a.arc-b.arc);
 }
-export function systemTemplates(){
- const types=new Map();
- for(const {id} of designerBases()){
-  const {hull}=verifiedBase(id);
+export function systemTemplates(raceId=DEFAULT_DESIGNER_RACE){
+ const profile=getRaceProfile(raceId),types=new Map();if(profile.capabilities.construction!=='available')return [];
+ for(const {id} of designerBases(raceId)){
+  const {hull}=verifiedBase(id,raceId);
   for(const s of hull.scs.systems){
-   if(!['structure','thruster','jump-engine','cargo'].includes(s.kind)||s.verified!==true)continue;
+   if(!profile.systemTemplateKinds.includes(s.kind)||s.verified!==true)continue;
    const key=[s.kind,s.armour,s.boxes,s.iconValue??'',s.kind==='jump-engine'?hull.jumpDelay:''].join(':');
    if(!types.has(key))types.set(key,{id:id+'|'+s.id,kind:s.kind,armour:s.armour,boxes:s.boxes,rating:s.iconValue,jumpDelay:s.kind==='jump-engine'?hull.jumpDelay:null});
   }
  }
  return [...types.values()].sort((a,b)=>a.kind.localeCompare(b.kind)||a.boxes-b.boxes);
 }
-export function newDraft(baseId){
- const {hull}=verifiedBase(baseId);
- return {schemaVersion:1,baseId,name:hull.name+' Custom Design',mode:'refit',percentageBasis:'original',year:2260,operations:[],layout:[],combat:{arcs:[],charts:{}},enhancements:[],fighters:[],allowUnofficial:false};
+export function newDraft(baseId,raceId){
+ const {hull,profile}=resolveReference(baseId,raceId);requireRaceCapability(profile,'construction');
+ return {schemaVersion:1,raceId:profile.id,baseId,name:hull.name+' Custom Design',mode:'refit',percentageBasis:'original',year:2260,operations:[],layout:[],combat:{arcs:[],charts:{}},enhancements:[],fighters:[],allowUnofficial:false};
 }
 const checkSection=s=>sections.includes(s)?s:fail('Unknown section');
 const findSystem=(h,id)=>h.scs.systems.find(x=>x.id===id)||fail('Unknown system '+id);
@@ -53,8 +52,8 @@ function syncCards(h){
 function draftMount(h,op,index,replace){
  const [sourceId,mountId,...rest]=String(op.templateId).split('|');
  if(rest.length||!sourceId||!mountId)fail('Invalid weapon template');
- const source=verifiedBase(sourceId).hull,m=source.weaponMounts.find(x=>x.id===mountId);
- if(!m||!modelWeapons.has(m.weaponId)||!WEAPON_CATALOG[m.weaponId])fail('Unsupported weapon template');
+ const profile=raceForHull(h),source=verifiedBase(sourceId,profile.id).hull,m=source.weaponMounts.find(x=>x.id===mountId);
+ if(!m||!profile.weaponIds.includes(m.weaponId)||!WEAPON_CATALOG[m.weaponId])fail('Unsupported weapon template');
  const original=findSystem(source,mountId);
  if(original.verified!==true||m.arc?.verified!==true)fail('Unverified source template');
  const old=replace?h.weaponMounts.find(x=>x.id===op.id):null;
@@ -77,8 +76,8 @@ function draftMount(h,op,index,replace){
 function addSystem(h,op,index){
  const [sourceId,systemId,...rest]=String(op.templateId).split('|');
  if(rest.length||!sourceId||!systemId)fail('Invalid system template');
- const source=verifiedBase(sourceId).hull,s=clone(findSystem(source,systemId));
- if(s.verified!==true||!['structure','thruster','jump-engine','cargo'].includes(s.kind))fail('Unsupported system template');
+ const profile=raceForHull(h),source=verifiedBase(sourceId,profile.id).hull,s=clone(findSystem(source,systemId));
+ if(s.verified!==true||!profile.systemTemplateKinds.includes(s.kind))fail('Unsupported system template');
  const section=checkSection(op.section??s.section);
  if(!h.scs.sections?.includes(section)&&!h.scs.systems.some(x=>x.section===section))fail('Section not on this design');
  if(s.kind==='jump-engine'){
@@ -129,7 +128,7 @@ function editHull(h,op){
 export function materialiseDraft(d){
  if(!d||d.schemaVersion!==1||!['refit','new-hull'].includes(d.mode)||!['original','rebuilt'].includes(d.percentageBasis)||typeof d.name!=='string'||!d.name.trim()||d.name.length>100||!Array.isArray(d.operations)||d.operations.length>500||!Array.isArray(d.enhancements)||d.enhancements.length>100||!Array.isArray(d.fighters)||d.fighters.length>20||typeof d.allowUnofficial!=='boolean')fail('Invalid design document');
  if(d.year!==null)integer(d.year,'scenario year',1,9999);
- const {hull:base}=verifiedBase(d.baseId),h=clone(base);
+ const {hull:base,profile}=resolveReference(d.baseId,d.raceId),h=clone(base);requireRaceCapability(profile,'construction');
  h.id='valuation-draft-'+base.id;h.name=d.name;h.selectable=false;h.automaticCombatReady=false;h.completeForAutomaticCombat=false;h.verification={sourceReviewed:false,readyForCombat:false,valuationDraft:true};delete h.combatPoints;delete h.hitCharts;delete h.damageDiagram;delete h.scsImage;delete h.source;delete h.scs.source;
  const unresolved=new Set();
  for(const [i,op] of d.operations.entries()){
@@ -169,7 +168,7 @@ export function quoteDraft(d){
  const {design,base,unresolved}=materialiseDraft(d);
  // For unchanged hardware use the published price, including optional enhancement pricing.
  const unchanged=d.mode==='refit'&&d.operations.length===0;
- return quoteShip({mode:unchanged?'official':d.mode,hullId:base.id,design,percentageBasis:d.percentageBasis,year:d.year,allowUnofficial:d.allowUnofficial,enhancements:d.enhancements,fighters:d.fighters,unpriced:unresolved});
+ return quoteShip({mode:unchanged?'official':d.mode,hullId:base.id,raceId:raceForHull(base).id,design,percentageBasis:d.percentageBasis,year:d.year,allowUnofficial:d.allowUnofficial,enhancements:d.enhancements,fighters:d.fighters,unpriced:unresolved});
 }
 export function parseDraft(text){
  if(typeof text!=='string'||text.length>200000)fail('Design file too large');

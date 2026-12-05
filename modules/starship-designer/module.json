@@ -1,6 +1,6 @@
 {
   "id": "starship-designer",
-  "version": "1.10.0",
+  "version": "2.0.1",
   "optional": true,
   "apiPrefix": "/api/shipyard",
   "entry": "ui/ShipDesigner.jsx",

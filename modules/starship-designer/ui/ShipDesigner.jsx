@@ -1,7 +1,7 @@
 import {DESIGNER_VERSION} from '../version.mjs';
 import React,{useMemo,useState,useRef} from 'react';
 import {designerBases,weaponTemplates,systemTemplates,newDraft,materialiseDraft,quoteDraft,parseDraft,reconcileDraftLayout} from '../design/ship-designer.mjs';
-import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../../../shared/fighter-catalog.mjs';
+import {designerFighters,raceForHull} from '../technology/race-registry.mjs';
 import './ship-designer.css';
 import GraphicalScsDesigner from './GraphicalScsDesigner.jsx';
 import CombatScsDesigner from './CombatScsDesigner.jsx';
@@ -50,7 +50,7 @@ export default function ShipDesigner({userId,onClose,api,onLaunch,features}){
  const changeCrew=v=>set('enhancements',[...draft.enhancements.filter(e=>!['elite_crew','ultra_elite_crew'].includes(e.rule)),...(v==='standard'?[]:[{rule:v}])]);
  const targetOptions=system?[...(targetRules[system.kind]??[]),'hardened_armour']:[];
  const addRule=()=>{if(!system||!targetOptions.includes(rule))return;set('enhancements',[...draft.enhancements,{rule,target:system.id,...(rule==='improved_thruster'?{directionConfirmed:direction}:{})}]);};
- const compatible=design?FIGHTER_CATALOG.filter(f=>fighterAllowedInHangar(design,f)):[];
+ const compatible=design?designerFighters(design):[];
  const fighterCount=id=>draft.fighters.find(x=>x.id===id)?.count??0;
  const totalFighters=draft.fighters.reduce((n,x)=>n+x.count,0);
  function importText(text){const parsed=parseDraft(text);setCatalogueLink(null);setAssignedModel(null);setDraft(parsed);setSelection('');setNotice('Draft Restored.');}
