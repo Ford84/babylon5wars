@@ -75,5 +75,6 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   }
   ship.private_state.trial=projectTrial(t,s.turn);
  }
+ if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
  record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results});endTurn(s,die);
 }

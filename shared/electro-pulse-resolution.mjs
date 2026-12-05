@@ -59,3 +59,36 @@ export function finishElectroPulseQueue(queue,turn,flights,shuttles=[]){
  }
  q.applied=true;return {queue:q,flights:f,shuttles:s,events};
 }
+
+// Adapter for authoritative guided ship-fire journal; no physical damage.
+export function electroPulseUnitEligible(target){
+ if(target?.kind==='fighter-flight')return electroPulseTargetEligible(flightTarget(target))&&fighterFlightStatus(target).activeCount>0;
+ return target?.kind==='shuttle'&&target.status==='deployed'&&!target.podAttachment;
+}
+export function electroPulseCandidates(target,state,effects=[]){
+ if(!target||!state)return [];
+ if(target.kind==='fighter-flight')return candidates({effects},state);
+ if(!electroPulseUnitEligible(target)||state.shipDestroyed||effects.some(e=>e.targetId===target.id))return [];
+ return ['shuttle'];
+}
+export function electroPulseCriticalCount(source,mountId){
+ const loss=source.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.damageLoss??0;
+ if(!Number.isSafeInteger(loss)||loss<0||loss%2)fail('Invalid EP damage critical history');
+ return loss/2;
+}
+export function replayElectroPulseHit({source,target,state,attack,journal,effects=[]}){
+ const slots=electroPulseCandidates(target,state,effects);
+ if(!slots.length){if(journal.epSlot!==undefined||journal.epCriticalRoll!==undefined||journal.epSkipped!==true)fail('Invalid exhausted EP target journal');return {attackId:attack.id,skipped:true,damage:0};}
+ if(journal.epSkipped||target.kind==='fighter-flight'&&!slots.includes(journal.epSlot)||target.kind==='shuttle'&&journal.epSlot!==undefined)fail('Invalid EP individual target journal');
+ const count=electroPulseCriticalCount(source,attack.mountId);
+ if(!count&&journal.epCriticalRoll!==undefined)fail('Unexpected EP critical roll');
+ const result=resolveElectroPulseEffect({target:{kind:target.kind==='fighter-flight'?'fighter':'shuttle'},hit:true,damageReducedCriticals:count,criticalRoll:journal.epCriticalRoll});
+ return {attackId:attack.id,targetId:target.id,...(target.kind==='fighter-flight'?{slot:journal.epSlot}:{}),...result};
+}
+export function applyBattleElectroPulseDropouts(s,record){
+ const q=s.electroPulseDropouts;
+ if(!q||q.turn!==s.turn||q.applied)return;
+ const r=finishElectroPulseQueue(q,s.turn,s.fighterFlights??[],s.shuttles??[]);
+ s.electroPulseDropouts=r.queue;s.fighterFlights=r.flights;s.shuttles=r.shuttles;
+ for(const e of r.events)record(s,'electro_pulse_dropout',e);
+}

@@ -11,7 +11,7 @@ export function podCollateralAspect(pod){
  return {direction:side,relative:{forward:0,starboard:90,aft:180,port:270}[side],requiresChoice:false};
 }
 export const collateralAttackId=id=>id+':pod-collateral';
-export function conventionalCollateralSupported(mode){return !['Piercing','Sustained'].includes(mode);}
+export function conventionalCollateralSupported(mode){return !['Piercing','Sustained','Special'].includes(mode);}
 export function collateralShots(shot,units){
  if(shot.role!=='offensive'||!conventionalCollateralSupported(shot.mode))return [];
  const source=units.find(x=>x.id===shot.shipId),hosts=new Set(),out=[];

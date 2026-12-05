@@ -1,3 +1,5 @@
+import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
+import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {canonicalHexLaneArc} from './hex-lane-arcs.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -124,6 +126,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
  if(modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
  if(fireControl===null)blockers.push('This weapon can only attack fighters or shuttles');
+ if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))blockers.push('EP gun requires an eligible fighter or shuttle');
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
