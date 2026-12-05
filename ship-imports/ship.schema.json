@@ -45,19 +45,43 @@
     },
     "traits": {
       "type": "array",
-      "items": {"enum": ["vulnerable-to-criticals", "ablated-armour", "sluggish"]},
+      "items": {
+        "enum": [
+          "vulnerable-to-criticals",
+          "ablated-armour",
+          "sluggish"
+        ]
+      },
       "description": "Registered, unconditional ship capabilities. Choose the historical service variant before battle."
     },
     "specialNotes": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1},
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "Source-only printed notes; mechanical effects require separate registered capability fields and review."
     },
     "servicePeriod": {
       "type": "object",
-      "required": ["start", "end"],
+      "required": [
+        "start",
+        "end"
+      ],
       "additionalProperties": false,
-      "properties": {"start": {"type":"integer","minimum":1}, "end": {"type":["integer","null"],"minimum":1}},
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
       "description": "Inclusive selected service period, independent of original printed serviceYear. Null end is open-ended."
     },
     "serviceYear": {
@@ -507,6 +531,19 @@
           },
           "minItems": 0,
           "description": "Printed sourceOnlySurplusShuttleTracks tracks"
+        },
+        "yachts": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            },
+            "minItems": 0,
+            "description": "Individual craft boxes"
+          },
+          "minItems": 0,
+          "description": "Printed yacht tracks"
         }
       },
       "additionalProperties": true,
@@ -660,6 +697,73 @@
     "testingStatus": {
       "type": "string",
       "description": "Historical release/testing metadata, not evidence of approval"
+    },
+    "yachtComplement": {
+      "type": "object",
+      "description": "Printed yacht complement; gameplay requires separate acceptance",
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "thrust": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "armour": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "defence": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "damageBoxesEach": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offensiveBonus": {
+          "type": "integer"
+        },
+        "weapon": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guns": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "id",
+            "guns"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "capacity",
+        "thrust",
+        "armour",
+        "defence",
+        "damageBoxesEach",
+        "offensiveBonus",
+        "weapon"
+      ],
+      "additionalProperties": false
+    },
+    "fleetInitiativeBonus": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Printed fleet-wide initiative modifier; gameplay requires separate acceptance"
     }
   },
   "required": [
@@ -1270,6 +1374,10 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "yachts": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
