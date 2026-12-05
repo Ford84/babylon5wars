@@ -41,10 +41,34 @@ export default {
  "modelUrl": "/models/ships/minbari-shantavi-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Tinashi Variant (Rare)","Gravitic Drive System","Printed hit chart says Neutron Laser; physical installations are Improved Neutron Lasers."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":22,"damageBoxCount":439,"mountCount":7,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":22,"damageBoxCount":439,"mountCount":7,"sourceReviewed":true,"readyForCombat":true,"browserVerified":true,"liveScsPending":false,"tacticalModelVerified":true},
+ "activationEvidence": {
+   "hullId": "minbari-shantavi-v2-2e-sf",
+   "dataRevision": 1,
+   "sourceSha256": "1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd",
+   "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+   "recordSha256": "3e611aedd317e7ba70dc1074518c4c28972c64a5e5b1892a0bc470c6cb2c54b1",
+   "assets": {
+     "schematic": "2189c528a11c1158bbb084f051ccf93460a6e3a4f84f50c9a537a76a8e5f772f",
+     "editable": "9538d964bfe3f68c6fed0865a6c47e1182fa5c5ac9f80f5da97f151836e54551",
+     "model": "4d9c50a8485e07fce7f0a695f3adaeaee5695b2fd8911f87fc7a59be168d9440"
+   },
+   "rulesRegression": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+   },
+   "battleAcceptance": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+   },
+   "browserAcceptance": {
+     "result": "passed",
+     "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+   }
+ },
  "variantOf": "minbari-tinashi-v3-2e-sf",
  "deployment": "Rare",
  "importContractVersion": 2
