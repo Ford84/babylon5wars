@@ -92,7 +92,15 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
+ if(ofKind('command').length>1)unsupported('command','scs.systems.command','Multiple C&C systems require independent critical state and owner selection at EW allocation');
+ if(h.fleetInitiativeBonus!=null)unsupported('initiative','fleetInitiativeBonus','Fleet-wide initiative modifier is not yet executable');
+ if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
  const hangar=h.hangar??{};
+ if(h.yachtComplement||hangar.yachts){
+  const y=h.yachtComplement,tracks=h.smallCraftDamageTracks?.yachts;
+  check('yacht','yachtComplement',!!y&&integer(y.capacity,1)&&y.capacity===hangar.yachts&&Array.isArray(tracks)&&tracks.length===y.capacity&&tracks.every(t=>Array.isArray(t)&&t.length===y.damageBoxesEach),'Yacht complement must match printed tracks and hangar');
+  unsupported('yacht','yachtComplement','Armed yacht launch, movement, combat, recovery and damage are not yet executable');
+ }
  check('hangar','shuttles',integer(h.shuttles)&&h.shuttles===hangar.shuttles,'Aggregate and physical shuttle complement disagree');
  if(ofKind('hangar').length>1&&!hangar.bays?.length)review('hangar','hangar.bays','Multiple hangars need independent source-backed bay descriptors');
  if(hangar.shuttles>0){for(const k of ['shuttleThrust','shuttleDamageBoxes'])check('shuttle','hangar.'+k,integer(hangar[k],1),'Printed craft rating required');check('shuttle','hangar.shuttleArmour',integer(hangar.shuttleArmour),'Printed armour required');check('shuttle','hangar.shuttleDefence',Array.isArray(hangar.shuttleDefence)&&hangar.shuttleDefence.length===2&&hangar.shuttleDefence.every(n=>integer(n,1)),'Printed craft defence required');}
