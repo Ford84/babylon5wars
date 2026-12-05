@@ -58,3 +58,5 @@ test('Amar and Balvarin models match imported binary hashes and Balvarix shares 
 });
 
 test('Amar uses user-confirmed DoubleHull source, not the RC2 variant',()=>{const h=HULL_PROFILES.find(h=>h.id==='centauri-amar-v2-2e-sf');assert.equal(h.verification.modelSource,'Centauri-Amar-DoubleHull.stl');assert.equal(h.verification.modelSourceSha256,'7a710a2ce8f037294af37d938b58b35fe21a44086e984d28c4cd3b897ddf59a4');assert.equal(h.verification.modelTriangles,40000);assert.equal(h.selectable,true);});
+
+ test('only the original Morshin carrier appears in the model viewer',()=>{assert.deepEqual(SHOWCASE_MODELS.filter(m=>m.id.startsWith('minbari-morshin')).map(m=>m.url),['/models/ships/minbari-morshin-textured.glb.gz']);});
