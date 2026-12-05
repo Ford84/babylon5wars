@@ -30,7 +30,7 @@ function translated(boxes,x,y){
  const [l,t]=bounds(boxes.map(b=>b.rect));
  return boxes.map(b=>({id:b.id,rect:b.rect.map((v,i)=>round(v+(i%2===0?x-l:y-t)))}));
 }
-const cols=(s,original)=>Math.min(s.boxes,40,Math.max(1,...(original?.rows??[]).filter(n=>Number.isSafeInteger(n)&&n>0),Math.min(6,s.boxes)));
+const cols=(s,original)=>{const rows=(original?.rows??[]).filter(n=>Number.isSafeInteger(n)&&n>0);return Math.min(s.boxes,40,rows.length?Math.max(...rows):6);};
 function makeTrack(s,original,override){
  const current=rects(s),source=rects(original),geometry=current??(source?.length===s.boxes?source:null);
  const sourceBounds=source?bounds(source.map(b=>b.rect)):null;
