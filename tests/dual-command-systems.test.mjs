@@ -12,7 +12,7 @@ const opponent='centauri-vorchan-v3-2e-sf';
 const make=id=>({libraryId:id,condition:newCondition(id),weaponReadiness:initialWeaponHistory(1,id)});
 const hit=(t,id,roll,turn=1)=>{t=structuredClone(t);t.condition.damage.tracks[id].marked=1;return resolveShipCritical(t,turn,{systemId:id,kind:'damage',excess:0},roll).trial;};
 for(const id of ids)test(id+' independent command criticals, switching and complete loss',()=>{
- const h=hullProfile(id),[a,b]=commandSystems(h);assert.ok(a&&b);assert.equal(h.selectable,false);
+ const h=hullProfile(id),[a,b]=commandSystems(h);assert.ok(a&&b);assert.equal(h.selectable,id===ids[1]);
  let t=chooseCommandSystem(h,make(id),a.id);
  const normal=effectiveCondition(t,2);
  t=hit(t,b.id,14); // 15: sensor controls damaged
