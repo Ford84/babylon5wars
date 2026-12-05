@@ -25,7 +25,17 @@ export default function ScsArtwork({source}){
       if(/url\s*\(/i.test(attr.value)&&!/^url\(#[-\w.]+\)$/.test(attr.value))return;
      }
     }
-    if(ownerDocument.fonts)await Promise.allSettled([...new Set([...root.querySelectorAll('text')].map(t=>t.getAttribute('font-family')).filter(Boolean))].map(f=>ownerDocument.fonts.load((f==='City Medium Italic'?'italic 400 ':f==='City'?'500 ':'400 ')+'12px "'+f+'"')));
+    if(ownerDocument.fonts){
+     // Preload the exact declared face, not a quoted comma-separated family list.
+     const fontRequests=new Set();
+     for(const t of root.querySelectorAll('text')){
+      let family=t.getAttribute('font-family')?.split(',')[0]?.trim().replace(/^[\"']|[\"']$/g,'');if(!family)continue;
+      if(family==='City Medium')family='City';
+      const weight=t.getAttribute('font-weight')??(family==='City'?'500':'400'),style=t.getAttribute('font-style')??(family==='City Medium Italic'?'italic':'normal');
+      fontRequests.add(style+' '+weight+' 12px "'+family+'"');
+     }
+     await Promise.allSettled([...fontRequests].map(f=>ownerDocument.fonts.load(f)));
+    }
     if(active)setLoaded({source,markup:root.innerHTML});
    }catch{/* Keep original vector sheet if conversion is unavailable. */}
   })();

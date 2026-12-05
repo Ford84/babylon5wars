@@ -55,24 +55,25 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   // named parent hull family. Round up as for existing limited deployment,
   // so a single rare ship can be selected for a standalone test battle.
   validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??parent);
-  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[x.id,x])).values()){
+  const group=h=>h.limitedDeploymentFamily??h.id;
+  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[group(x),x])).values()){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');
    if(service==='interstellar-alliance'&&h.limitedDeploymentException==='Interstellar Alliance service')continue;
-   const count=hulls.filter(x=>x?.id===h.id).length,maximum=Math.ceil(fleet.length*limit/100);
+   const count=hulls.filter(x=>x&&x.limitedDeploymentPercent!=null&&group(x)===group(h)).length,maximum=Math.ceil(fleet.length*limit/100);
    if(count>maximum)throw new RangeError(h.name+' Limited Deployment ('+limit+'%): '+count+' selected, maximum '+maximum+' in this fleet');
   }
  }
  return true;
 }
-// The circular test includes all 26 reviewed hulls, 13 per side.
-export const MAX_FLEET_SHIPS=13,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
+// The circular test includes all 34 reviewed hulls, 17 per side.
+export const MAX_FLEET_SHIPS=17,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
 export const DEPLOYMENT_MODES=['free','meeting'];
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
 export function validateFleet(entries,members,mapPreset,mode='free'){
- if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–13 ships per fleet');
+ if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
- for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–13 ships');}
+ for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},f.count,c.count);validateFleetHangarAllocation(ship,f,c,boarding);
