@@ -6,7 +6,7 @@ import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Explicit source-reviewed promotion; do not enable staged weapons automatically.
-const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence"]);
+const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon"]);
 const promoted=IMPORTED_WEAPON_DEFINITIONS.filter(({record:w})=>promotedIds.has(w.id)).map(def=>{
  const w=def.record;
  if(w.verification?.sourceReviewed!==true||w.verification?.blockedBy?.length)throw new RangeError('Weapon source or mechanics not reviewed: '+w.id);
