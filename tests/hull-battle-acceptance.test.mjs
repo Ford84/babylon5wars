@@ -187,3 +187,60 @@ for(const directOEW of [false,true])test('Sharlin versus Tinashi: five persisted
  assert.equal(phases.has('close_combat_ew'),!directOEW,'Only the committed CCEW scenario requires post-movement assignment');
  t.diagnostic(JSON.stringify({turn:s.turn,steps,phases:[...phases],ordered:ordered.map(x=>[x.turn,x.mountId,x.mode]),dropout,beams:beams.length}));
 });
+
+
+// Cross-faction acceptance: real staged Minbari hulls, real Centauri cruiser,
+// committed power changes and actual guided attack resolution. No state injection.
+for(const minbariId of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Three-turn cross-faction jammer and Fusion Cannon acceptance: '+minbariId,t=>{
+ const minbari=getBuiltinShip(minbariId),centauri=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel);
+ assert.ok(centauri&&centauri.faction.startsWith('Centauri'));
+ const rows=[minbari,centauri].map((h,i)=>({id:i?'centauri':'minbari',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:0,fighterFlights:{}}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
+ const incoming=[],outgoing=[],phaseLog=new Set();
+ const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
+ const fusion=minbari.weaponMounts.find(m=>m.weaponId==='fusion-cannon'&&m.section==='forward');
+ assert.ok(fusion);
+ while(s.turn<=3&&s.status==='active'&&steps++<900){
+  const actor=requiredActors(s)[0],view=battleView(s,actor),ship=s.ships.find(x=>x.owner_id===actor),enemy=s.ships.find(x=>x.owner_id!==actor);
+  assert.ok(actor&&view.needsAction);phaseLog.add(s.phase);
+  assert.ok(view.ships.filter(x=>x.owner_id!==actor).every(x=>x.private_state===undefined));
+  let action=legalDefault(s,actor,view);
+  if(s.phase==='power'&&actor==='p1'){
+   const inactive=new Set(action.deactivated??[]);if(s.turn===2)inactive.add('jammer');else inactive.delete('jammer');
+   action={...action,deactivated:[...inactive]};
+  }
+  if(s.phase==='ew_commit')action={...action,offensive:{[enemy.id]:4},defensive:0,closeCombatReserve:0};
+  if(s.phase==='fire_commit'){
+   if(actor==='p2'){
+    assert.equal(jammerBlocksLink(ship,enemy,s.turn),s.turn!==2,'Jammer power cycle must change foreign lock-on');
+    const shot=legalShot(s,ship,enemy,centauri);assert.ok(shot,'Centauri must fire each turn');
+    action={...action,fire:{shots:[shot]}};
+   }else{
+    assert.equal(jammerBlocksLink(ship,enemy,s.turn),false);
+    assert.equal(weaponReadiness({trial:ship.private_state.trial,mountId:fusion.id,turn:s.turn,mode:'Standard'}).ready,true);
+    action={...action,fire:{shots:[{shipId:ship.id,targetId:enemy.id,mountId:fusion.id,gun:1,role:'offensive',mode:'Standard',order:1}]}};
+   }
+  }
+  const turn=s.turn;
+  try{s=executeBattle(roundTrip(s),actor,action,die);}catch(error){throw Error(minbariId+' cross-faction turn '+turn+' '+JSON.stringify(action)+': '+error.message,{cause:error});}
+  for(const event of s.journal.filter(e=>e.type==='damage_resolved'))for(const a of event.attacks){
+   if(a.shipId==='centauri')incoming.push({...a,turn});
+   if(a.shipId==='minbari')outgoing.push({...a,turn});
+  }
+ }
+ assert.equal(s.turn,4,'Three complete persisted turns');assert.ok(steps<900);
+ assert.equal(incoming.length,3);assert.equal(outgoing.length,3);
+ for(const a of incoming){
+  const card=centauri.weapons.find(w=>w.id===centauri.weaponMounts.find(m=>m.id===a.mountId).weaponId);
+  const base=Math.ceil(a.breakdown.distance/(card.rangeHexesPerStep||1))*card.rangePenaltyPerHex;
+  assert.ok(base<0,'Use a nonzero range penalty to distinguish jammer states');
+  assert.equal(a.breakdown.distance,3);
+  assert.equal(a.breakdown.offensiveEW,4);
+  assert.equal(a.breakdown.lockedOn,a.turn===2);
+  assert.equal(a.breakdown.rangePenalty,base*(a.turn===2?1:2));
+  assert.equal(a.breakdown.jammer??'none',a.turn===2?'none':'full');
+  assert.equal(a.hit,true);
+ }
+ for(const a of outgoing){assert.equal(a.mountId,fusion.id);assert.equal(a.breakdown.lockedOn,true);assert.equal(a.hit,true);}
+ t.diagnostic(JSON.stringify({hull:minbariId,opponent:centauri.id,steps,phases:[...phaseLog],incoming:incoming.map(a=>({turn:a.turn,lock:a.breakdown.lockedOn,rangePenalty:a.breakdown.rangePenalty})),fusionHits:outgoing.length}));
+});
