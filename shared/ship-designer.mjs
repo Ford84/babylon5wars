@@ -1,4 +1,5 @@
 // Valuation-only design documents. Never insert a draft into HULL_PROFILES.
+import {validateCombatOverrides,reconcileCombatOverrides} from './scs-combat-draft.mjs';
 import {validateLayoutOverrides} from './scs-design-layout.mjs';
 import {REFERENCE,FEATURES} from './valuation-model-v08.mjs';
 import {verifiedBase,quoteShip} from './valuation-quote.mjs';
@@ -38,7 +39,7 @@ export function systemTemplates(){
 }
 export function newDraft(baseId){
  const {hull}=verifiedBase(baseId);
- return {schemaVersion:1,baseId,name:hull.name+' Custom Design',mode:'refit',percentageBasis:'original',year:2260,operations:[],layout:[],enhancements:[],fighters:[],allowUnofficial:false};
+ return {schemaVersion:1,baseId,name:hull.name+' Custom Design',mode:'refit',percentageBasis:'original',year:2260,operations:[],layout:[],combat:{arcs:[],charts:{}},enhancements:[],fighters:[],allowUnofficial:false};
 }
 const checkSection=s=>sections.includes(s)?s:fail('Unknown section');
 const findSystem=(h,id)=>h.scs.systems.find(x=>x.id===id)||fail('Unknown system '+id);
@@ -132,17 +133,20 @@ export function materialiseDraft(d){
   }else fail('Unknown design operation');
  }
  validateLayoutOverrides(h.scs.systems,d.layout??[]);
+ validateCombatOverrides(h,base,d.combat??{});
+ if(d.combat?.arcs?.length)unresolved.add('Changed firing arcs have no calibrated price; combat review required');
+ if(Object.values(d.combat?.charts??{}).some(rows=>rows.some(r=>r!==null)))unresolved.add('Changed hit-location charts require rules and balance review');
  if(d.mode==='new-hull')unresolved.add('Original design based on reference geometry; complete new SCS and balance approval required');
  if(h.fixedFighterComplement)delete h.fixedFighterComplement;
  return {design:h,base,unresolved:[...unresolved]};
 }
 // Removing/undoing hardware must also remove overrides for vanished tracks.
 export function reconcileDraftLayout(d){
- const {design}=materialiseDraft({...d,layout:[]});
+ const {design,base}=materialiseDraft({...d,layout:[],combat:{}});
  const ids=new Set(design.scs.systems.map(s=>s.id));
  const layout=(d.layout??[]).filter(p=>ids.has(p.id));
  validateLayoutOverrides(design.scs.systems,layout);
- return {...d,layout};
+ return {...d,layout,combat:reconcileCombatOverrides(design,base,d.combat??{})};
 }
 export function quoteDraft(d){
  const {design,base,unresolved}=materialiseDraft(d);
