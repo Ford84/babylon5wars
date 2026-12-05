@@ -1,3 +1,4 @@
+import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {hasBackupCommand,commandEffects,applyCommandCritical} from './command-systems.mjs';
 import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
 import {officerRoster} from './officer-rules.mjs';
@@ -88,7 +89,10 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    const w=e.weapons[id]||{rangeLoss:0,damageLoss:0},card=hullWeapon(trial.libraryId,id),barrelCritical=arrayBarrelCritical(card,m);
    if(!(barrelCritical)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
    if(!(barrelCritical)&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
-   e.weapons[id]=w;entry.effects=crit.effects;
+   const newEffects=crit.effects.filter(effect=>!(effect==='antimatter_range_plus_3'&&w.antimatterRangeReduced)&&!(effect==='antimatter_x_minus_2'&&w.antimatterDamageReduced));
+   if(newEffects.includes('antimatter_range_plus_3'))w.antimatterRangeReduced=true;
+   if(newEffects.includes('antimatter_x_minus_2'))w.antimatterDamageReduced=true;
+   e.weapons[id]=w;entry.effects=newEffects;
    if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
   }else if(sys.kind==='self-repair'){
@@ -131,6 +135,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
 export function finishCriticalUpkeep(trial,turn){
  const n=structuredClone(trial),c=n.condition;
  if(c.lastCriticalTurn===turn)return n;
+ c.damage=applyDeferredStructureArmourLoss(c.damage,hullProfile(n.libraryId)).state;
  c.damage=vorchanPostTurnStructureLoss(c.damage);c.damage.sectionsLost=[...c.damage.destroyedSections];
  c.damage.criticalCandidates=[];c.lastCriticalTurn=turn;
  return projectTrial(n,turn+1);

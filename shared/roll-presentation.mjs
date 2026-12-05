@@ -7,7 +7,7 @@ export function attackCalculation(attack){
  let total=b.baseDefence;
  const steps=[`Defence (${total})`];
  const add=(label,value)=>{total+=value;steps.push(`${label} (${total})`);};
- const rangeLabel=b.rangeStepHexes>1?`${signed(b.rangeStepPenalty)} Per ${b.rangeStepHexes} Hexes × ${Math.ceil(b.distance/b.rangeStepHexes)}${b.lockedOn===false?' · No Lock-On':''}`:Number.isFinite(b.rangePerHex)?`${signed(b.rangePerHex)} Per Hex × ${b.distance}${b.lockedOn===false?' · No Lock-On':''}`:`Range ${signed(b.rangePenalty)}`;
+ const rangeLabel=b.antimatterRangeExtra?'Antimatter Range + '+b.antimatterRangeExtra+' (Critical) · '+signed(b.rangePenalty):b.rangeStepHexes>1?`${signed(b.rangeStepPenalty)} Per ${b.rangeStepHexes} Hexes × ${Math.ceil(b.distance/b.rangeStepHexes)}${b.lockedOn===false?' · No Lock-On':''}`:Number.isFinite(b.rangePerHex)?`${signed(b.rangePerHex)} Per Hex × ${b.distance}${b.lockedOn===false?' · No Lock-On':''}`:`Range ${signed(b.rangePenalty)}`;
  add(rangeLabel+(b.jammer&&b.jammer!=='none'?' · Jammer '+b.jammer:''),b.rangePenalty);
  add(`OEW ${signed(b.offensiveEW)}${b.disruptedEW?` · ${b.disruptedEW} Disrupted`:``}`,b.offensiveEW);
  if(b.elintOffensive)add(`ELINT OEW ${signed(b.elintOffensive)}`,b.elintOffensive);
@@ -26,6 +26,7 @@ export function attackCalculation(attack){
 export function damageCalculation(result){
  if(!result)return null;
  const {dice,formula:f,range,damage}=result;
+ if(result.flash)return {formula:'('+result.multiplier+' × X) + '+result.bonus,arithmetic:'X = '+result.x+' · '+result.raw+' Damage · '+result.collateral+' Collateral Per Other Unit'};
  if(result.pulse)return {formula:'1d'+result.dieSides+' Pulses',arithmetic:`Roll ${result.volleyRoll} + ${result.bonus} Accuracy Bonus · ${result.pulseCount} Pulses · ${result.raw} Raw − ${result.shieldAbsorbed} Shield = ${damage}`};
  if(!f)return {formula:'Damage Dice',arithmetic:`${(dice??[]).join(' + ')} · Total ${damage}`};
  const rangeLoss=weaponDamageRangeModifier(range,f);
