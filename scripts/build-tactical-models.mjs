@@ -38,8 +38,11 @@ function validate(before,after){
  }
 }
 function budget(n,path){if(n>400000)return 90000;if(n>150000)return 50000;if(n>100000)return path.includes('/shuttle/')?30000:40000;if(n>60000)return 25000;if(n>30000)return path.includes('/fighters/')?12000:18000;if(n>15000)return path.includes('/fighters/')?10000:15000;return n;}
-const reports=[];
+const reports=[],seamPass=process.argv.includes('--seam-pass');
+const seamNames=new Set(['altarian','darkner','haven','kutai','octurion','sulust','vasachi'].map(n=>'centauri-'+n+'-textured.glb.gz'));
+const seamSimplify=seamPass?(await import('./simplify-seam-model.mjs')).simplifySeamMesh:null;
 for(const path of await walk(root)){
+ if(seamPass&&!seamNames.has(path.split('/').at(-1)))continue;
  const rel=relative(root,path).split('\\').join('/'),sourceUrl='/models/'+rel,candidateUrl='/models/tactical/'+rel;
  const input=await readFile(path),glb=gunzipSync(input);
  let row={sourceUrl,candidateUrl,sourceSha256:sha(input),sourceBytes:input.length,status:'held'};
@@ -51,12 +54,12 @@ for(const path of await walk(root)){
    let best=null,attempts=[];
    // First preserve all borders. For seam-heavy meshes, permit a conservative
    // second pass only when locked simplification could not produce a candidate.
-   const plans=[...([.002,.005,.01].map(error=>({error,lockBorder:true}))),...([.001,.002,.005,.01].map(error=>({error,lockBorder:false})))];
+   const plans=seamPass?[.005,.01,.02,.03,.04].map(error=>({error,lockBorder:false})):[...([.002,.005,.01].map(error=>({error,lockBorder:true}))),...([.001,.002,.005,.01].map(error=>({error,lockBorder:false})))];
    for(const {error,lockBorder} of plans){
     if(!lockBorder&&best?.lockBorder)break;
     try{
      const doc=await io.readBinary(glb);
-     await doc.transform(weld(),simplify({simplifier:MeshoptSimplifier,ratio:target/before.triangles,error,lockBorder}));
+     if(seamPass)await seamSimplify(doc,{ratio:target/before.triangles,error});else await doc.transform(weld(),simplify({simplifier:MeshoptSimplifier,ratio:target/before.triangles,error,lockBorder}));
      const binary=await io.writeBinary(doc);
      const after=snapshot(await io.readBinary(binary));validate(before,after);
      const compressed=gzipSync(binary,{level:9});
@@ -73,6 +76,6 @@ for(const path of await walk(root)){
   }
  }catch(e){row.reason=String(e.message);}
  reports.push(row);console.log(JSON.stringify(row));
- await writeFile(resolve(out,'report.json'),JSON.stringify({commit:process.env.GITHUB_SHA??null,algorithm:'glTF Transform 4.1.1 / meshoptimizer 0.22.0',visualReview:'pending',reports},null,2));
+ await writeFile(resolve(out,'report.json'),JSON.stringify({commit:process.env.GITHUB_SHA??null,algorithm:seamPass?'glTF Transform 4.1.1 / meshoptimizer 1.1.1 permissive attribute-aware':'glTF Transform 4.1.1 / meshoptimizer 0.22.0',visualReview:'pending',reports},null,2));
 }
-assert.ok(reports.length>0);assert.ok(reports.some(x=>x.status==='candidate'),'No candidate produced');
+assert.ok(reports.length>0);if(seamPass)assert.equal(reports.length,7);else assert.ok(reports.some(x=>x.status==='candidate'),'No candidate produced');
