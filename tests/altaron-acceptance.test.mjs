@@ -32,7 +32,7 @@ test('Altaron source contract and complete capability preflight',()=>{
 test('Altaron Assault Laser: printed 4 power, raking-only, 3D10+4, range step and two-turn rate',()=>{
  const w=h.weapons.find(w=>w.id==='assault-laser');assert.equal(w.powerRequired,4);assert.deepEqual(w.modes,['Raking']);
  assert.equal(w.armingTurns,2);assert.deepEqual(w.fireControl,[3,3,-4]);assert.equal(w.intercept,null);
- assert.deepEqual([0,1,3,4,6,7].map(range=>weaponRangePenalty({range,penaltyPerStep:w.rangePenaltyPerHex,hexesPerStep:w.rangeHexesPerStep})),[0,-1,-1,-2,-2,-3]);
+ assert.deepEqual([0,1,3,4,6,7].map(range=>weaponRangePenalty({range,penaltyPerStep:w.rangePenaltyPerHex,hexesPerStep:w.rangeHexesPerStep})),[-0,-1,-1,-2,-2,-3]);
  for(const mountId of ['assault_1','assault_2','assault_3']){
   const result=rollVorchanDamage({libraryId:id,mountId,mode:'Raking',range:6,dice:[10,10,10]});
   assert.equal(result.damage,34);assert.equal(result.raking,10);
