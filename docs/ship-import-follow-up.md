@@ -18,3 +18,6 @@
 - [ ] Consolidate historical milestone documents without losing source citations or test evidence.
 
 See [architecture](architecture.md), [import guide](ship-import-guide.md), [testing guide](testing-guide.md) and [project status](project-status.md). Update the checklist only when implementation and verification are both complete.
+
+## Stage 1 → Stage 2 integration
+PR #67 includes PR #66's complete seven-commit history (integration commit 1f405808b0d575d18b8c6498427a39a60dc9df51). The independent Stage 2 candidate e0b9485224d48c75b5a90605a47bc8172f78b4c2 passed all four acceptance jobs, including 34 playable-hull battles and 34 editable SCS browser checks, the four-carrier gameplay scenario and breaching pod/White Star WebGL tests. See [Stage 2 acceptance](stage2-acceptance.md) and [standalone CI evidence](https://github.com/Ford84/babylon5wars/actions/runs/47505702827). Full combined regression, source comparison and final visual sign-off remain separate requirements. Do not mark unresolved source or redistribution issues complete on the basis of automated checks alone.
