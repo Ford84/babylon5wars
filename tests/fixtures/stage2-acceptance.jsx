@@ -1,3 +1,5 @@
+import {EWActions} from '../../src/ElintActions.jsx';
+import {commandSystems,applyCommandCritical} from '../../shared/command-systems.mjs';
 import {carrierYachts} from '../../shared/armed-yacht.mjs';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -37,6 +39,15 @@ function Sheet(){
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
  <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={yachts} turn={1} onClose={()=>{}}/></>;
 }
+function CommandSelection(){
+ const h=hullProfile(id),[first,backup]=commandSystems(h),[destroyed,setDestroyed]=useState(false),[sent,setSent]=useState(null);
+ const t={libraryId:h.id,condition:newCondition(h.id),powerAllocation:{turn:1,extraEW:0}};
+ applyCommandCritical(t.condition.effects,first.id,15,0,{});
+ if(destroyed)t.condition.damage.tracks[first.id].marked=first.boxes;
+ const ship={id:'acceptance',label:h.name,owner_id:'p1',q:5,r:10,public_state:{libraryId:h.id,condition:{shipDestroyed:false}}};
+ const enemy={id:'enemy',label:'Opponent',owner_id:'p2',q:8,r:10,public_state:{libraryId:'centauri-vorchan-v3-2e-sf',condition:{shipDestroyed:false}}};
+ return <main><button id="destroy-primary" onClick={()=>setDestroyed(true)}>Destroy Primary C&amp;C</button><EWActions ship={ship} t={t} turn={1} detail={{ships:[ship,enemy],shuttles:[]}} busy={false} send={setSent}/><pre id="sent-ew">{JSON.stringify(sent)}</pre></main>;
+}
 function Tactical(){
  const [moved,setMoved]=useState(false),[selected,setSelected]=useState('pod-a');
  const anchor={q:10,r:10};
@@ -57,4 +68,4 @@ window.whiteStarTextureAudit=async()=>{
  }});
  return {url:asset.url,textures};
 };
-createRoot(document.getElementById('root')).render(mode==='map'?<Tactical/>:mode==='white-star'?<VorchanShowcase selectedModelId={whiteStar}/>:<Sheet/>);
+createRoot(document.getElementById('root')).render(mode==='map'?<Tactical/>:mode==='white-star'?<VorchanShowcase selectedModelId={whiteStar}/>:mode==='command'?<CommandSelection/>:<Sheet/>);
