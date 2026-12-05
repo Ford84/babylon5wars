@@ -1,3 +1,4 @@
+import {carrierYachts} from './armed-yacht.mjs';
 import {hasIndependentBays,configuredCarrierHull} from './hangar-bays.mjs';
 import {initialiseCarrierBayAssignments} from './carrier-bay-operations.mjs';
 import {upgradeEliteShuttles} from './elite-shuttle.mjs';
@@ -16,6 +17,8 @@ export function enableOperations(s){
  if(!s.eliteShuttleComplementInitialised){for(const ship of s.ships){const upgraded=upgradeEliteShuttles(ship,hullProfile(ship.public_state.libraryId),s.shuttles);for(const craft of upgraded)s.shuttles[s.shuttles.findIndex(x=>x.id===craft.id)]=craft;}s.eliteShuttleComplementInitialised=true;}
  // Fixed civilian complements use the same lifecycle, without creating ordinary shuttle substitutes.
  if(!s.lifeboatComplementInitialised){for(const ship of s.ships)for(const craft of carrierLifeboats(ship,hullProfile(ship.public_state?.libraryId)))if(!s.shuttles.some(x=>x.id===craft.id))s.shuttles.push(craft);s.lifeboatComplementInitialised=true;}
+ // Fixed armed yachts retain their own IDs and printed complement on reload.
+ if(!s.yachtComplementInitialised){for(const ship of s.ships)for(const craft of carrierYachts(ship,hullProfile(ship.public_state?.libraryId)))if(!s.shuttles.some(x=>x.id===craft.id))s.shuttles.push(craft);s.yachtComplementInitialised=true;}
  // Purchased armed shuttles are individual craft in the same lifecycle.
  if(!s.flyerComplementInitialised){
   for(const ship of s.ships){const hull=configuredCarrierHull(hullProfile(ship.public_state?.libraryId),ship.private_state.trial.hangarConversions);for(const f of carrierFlyers(ship,hull,ship.private_state.trial.combatFlyers??0))if(!s.shuttles.some(x=>x.id===f.id))s.shuttles.push(f);}
