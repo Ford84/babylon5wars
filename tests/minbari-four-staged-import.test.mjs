@@ -26,7 +26,7 @@ test('four official Minbari bundles reproduce exact importer output and stay dis
    assert.equal(h.scs.systems.length,systems);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,mounts);assert.equal(h.scs.combatFlyerTracks.length,2);
    assert.equal(h.hangar.fighters,fighters);if(fighters){assert.equal(fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6}).count,fighters);assert.throws(()=>fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6+1}));}
    await writeFile(resolve(folder,'ship.json'),bytes);
-   for(const url of [raw.scsImage,raw.scsImage.replace(/-v\\d+-schematic\\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
+   for(const url of [raw.scsImage,raw.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
    const model=resolve(repositoryRoot,'public'+raw.modelUrl);await mkdir(dirname(model),{recursive:true});await copyFile(new URL('public'+raw.modelUrl,root),model);
    const preview=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(preview.length,1);assert.equal(showcaseSheet(preview[0]).url,raw.scsImage);
    assert.equal(SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl).length,1);

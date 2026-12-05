@@ -18,8 +18,8 @@ test('race filtering groups every model explicitly and leaves existing fleet ent
  assert.deepEqual(minbari.map(m=>m.id).sort(),SHOWCASE_MODELS.filter(m=>m.faction==='Minbari').map(m=>m.id).sort());
  assert.equal(new Set(minbari.map(m=>m.id)).size,minbari.length);
  for(const id of ['minbari-flyer','minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf','nial'])assert.ok(minbari.some(m=>m.id===id),id);
- for(const id of ['minbari-leshath','minbari-letann','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-shantavi','minbari-tigara'])assert.ok(minbari.some(m=>m.id===id),id);
- assert.ok(!minbari.some(m=>['minbari-sharlin','minbari-tinashi','minbari-nial'].includes(m.id)),'Registered hulls replace matching model-only previews');
+ for(const id of ['minbari-leshath-v2-2e-sf','minbari-letann-v2-2e-sf2','minbari-morshin-v2-2e-sf','minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-shantavi-v2-2e-sf','minbari-tigara'])assert.ok(minbari.some(m=>m.id===id),id);
+ assert.ok(!minbari.some(m=>['minbari-sharlin','minbari-tinashi','minbari-nial','minbari-leshath','minbari-letann','minbari-morshin','minbari-shantavi'].includes(m.id)),'Registered hulls replace matching model-only previews');
  assert.ok(shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id===id));
  const records=listBuiltinShips(),before=records.map(s=>s.id);
  assert.ok(shipsForRace(records,'centauri').every(s=>s.faction==='Centauri Republic'));
