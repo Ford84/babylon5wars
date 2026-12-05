@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {buildCombatDraft,compileCombatDraft,assignHit,setDraftArc,resetDraftArc,previewArc} from '../shared/scs-combat-draft.mjs';
 const pretty=s=>String(s??'').replaceAll('_',' ').replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
-const angles=[0,60,120,180,240,300],widths=[60,120,180,240,300,360];
+const angles=Array.from({length:12},(_,i)=>i*30),widths=[60,120,180,240,300,360];
 const point=(a,r=78)=>[120+Math.sin(a*Math.PI/180)*r,120-Math.cos(a*Math.PI/180)*r];
 function wedge(a,w){if(w===360)return '';const p=point(a),q=point(a+w);return 'M120 120 L'+p.join(' ')+' A78 78 0 '+(w>180?1:0)+' 1 '+q.join(' ')+' Z';}
 function ArcDiagram({record,all=[]}){
@@ -45,7 +45,7 @@ export default function CombatScsDesigner({design,base,draft,onChange}){
    <p>{record.arc?record.arc.start+'° → '+record.arc.end+'° · '+record.arc.coverageDegrees+'° Coverage':'No Defined Arc'} · {pretty(record.origin)}</p>
    <div className="sd-fields"><label className="sd-field">Arc Start<select aria-label="Arc Start" value={start} onChange={e=>setStart(Number(e.target.value))}>{angles.map(n=><option key={n} value={n}>{n}°</option>)}</select></label><label className="sd-field">Arc Width<select aria-label="Arc Width" value={width} onChange={e=>setWidth(Number(e.target.value))}>{widths.map(n=><option key={n} value={n}>{n}°</option>)}</select></label></div>
    <button onClick={()=>update(()=>setDraftArc(combat,record.id,start,width))}>Apply Draft Arc</button><button className="secondary" disabled={record.origin!=='draft'} onClick={()=>update(()=>resetDraftArc(combat,record.id))}>Restore Source Arc</button>
-   <p className="hint">Clockwise From Bow. New Arcs Use 60° Hex-Lane Boundaries; Existing Noncanonical Source Angles Are Retained. Highlighted Hexes Preview The Game's Arc Test, Not A Fire Order.</p></>:<p>No Weapon Mounts.</p>}
+   <p className="hint">Clockwise From Bow. 60° Boundaries Use Hex Lanes. Intermediate 30° Starts Use The Existing Angular Test; Review The Proposed Arc. Highlighted Hexes Preview The Game's Arc Test, Not A Fire Order.</p></>:<p>No Weapon Mounts.</p>}
   <h3>Directional D20 Hit Charts</h3>
   <label className="sd-field">Hit Chart<select aria-label="Hit Chart" value={chartSection??''} onChange={e=>chooseSection(e.target.value)}>{Object.keys(state.charts).map(s=><option key={s} value={s}>{pretty(s)}</option>)}</select></label>
   {state.sideChoice.length>0&&<p>Reference Hull Uses Forward/Aft Choice For {state.sideChoice.map(pretty).join(' And ')} Attacks; No Separate Side Chart Invented.</p>}

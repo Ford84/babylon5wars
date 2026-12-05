@@ -7,7 +7,7 @@ const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const norm=v=>((v%360)+360)%360;
 const clone=v=>structuredClone(v);
 export function draftArc(start,width){
- if(!integer(start,0,359)||start%60||!integer(width,60,360)||width%60)fail('Choose canonical 60-degree arc increments');
+ if(!integer(start,0,359)||start%30||!integer(width,60,360)||width%60)fail('Choose 30-degree start and 60-degree coverage increments');
  return {start,end:norm(start+width),coverageDegrees:width,orientation:'forward',verified:false,source:'Designer proposal; not reviewed for combat'};
 }
 const validSourceArc=a=>a?.verified===true&&[a.start,a.end,a.coverageDegrees].every(Number.isFinite)&&a.coverageDegrees>0&&a.coverageDegrees<=360&&(a.coverageDegrees===360||Math.abs(norm(a.end-a.start)-a.coverageDegrees)<.001);
@@ -94,7 +94,8 @@ export function previewArc(arc,q,r){
  const canonical=canonicalHexLaneArc({q,r,facing:0,arc:{...arc,verified:true}});
  if(canonical!==null)return canonical;
  const angle=norm(Math.atan2(1.5*r,Math.sqrt(3)*(q+r/2))*180/Math.PI+60);
- return norm(angle-arc.start)<=arc.coverageDegrees+1e-8;
+ const end=norm(arc.end),start=norm(arc.start);
+ return start<=end?angle>=start-1e-8&&angle<=end+1e-8:angle>=start-1e-8||angle<=end+1e-8;
 }
 export function compileCombatDraft(state,referenceId){
  const hitCharts={},hitLocationOverrides={};

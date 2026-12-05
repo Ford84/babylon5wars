@@ -23,13 +23,13 @@ test('reference arcs and all source d20 rows use authoritative resolver',()=>{
  }
 });
 test('arc proposals wrap, support full coverage and match actual targeting preview',()=>{
- for(const start of [0,60,120,180,240,300])for(const width of [60,120,180,240,300,360]){
+ for(const start of Array.from({length:12},(_,i)=>i*30))for(const width of [60,120,180,240,300,360]){
   const arc=draftArc(start,width);assert.equal(arc.end,(start+width)%360);assert.equal(arc.verified,false);
   for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++)if(q||r){
    assert.equal(previewArc(arc,q,r),physicalMountArc({shooter:{q:0,r:0,facing:0},target:{q,r},arc:{...arc,verified:true}}).allowed);
   }
  }
- assert.throws(()=>draftArc(30,120),/canonical/);assert.throws(()=>draftArc(0,0),/canonical/);
+ assert.throws(()=>draftArc(15,120),/increments/);assert.throws(()=>draftArc(0,0),/increments/);
 });
 test('arc edits round trip, restore original and never become priced or verified',()=>{
  const d=fresh(),{base}=load(d),m=base.weaponMounts[0],before=JSON.stringify(base);
