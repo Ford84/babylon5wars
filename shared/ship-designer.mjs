@@ -23,6 +23,18 @@ export function weaponTemplates(){
  }
  return [...types.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.armour-b.armour||a.boxes-b.boxes||a.arc-b.arc);
 }
+export function systemTemplates(){
+ const types=new Map();
+ for(const {id} of designerBases()){
+  const {hull}=verifiedBase(id);
+  for(const s of hull.scs.systems){
+   if(!['structure','thruster','jump-engine','cargo'].includes(s.kind)||s.verified!==true)continue;
+   const key=[s.kind,s.armour,s.boxes,s.iconValue??'',s.kind==='jump-engine'?hull.jumpDelay:''].join(':');
+   if(!types.has(key))types.set(key,{id:id+'|'+s.id,kind:s.kind,armour:s.armour,boxes:s.boxes,rating:s.iconValue,jumpDelay:s.kind==='jump-engine'?hull.jumpDelay:null});
+  }
+ }
+ return [...types.values()].sort((a,b)=>a.kind.localeCompare(b.kind)||a.boxes-b.boxes);
+}
 export function newDraft(baseId){
  const {hull}=verifiedBase(baseId);
  return {schemaVersion:1,baseId,name:hull.name+' Custom Design',mode:'refit',percentageBasis:'original',year:2260,operations:[],enhancements:[],fighters:[],allowUnofficial:false};
@@ -55,6 +67,19 @@ function draftMount(h,op,index,replace){
  if(old){h.weaponMounts[h.weaponMounts.indexOf(old)]=nm;h.scs.systems[h.scs.systems.findIndex(x=>x.id===id)]=ns;}
  else{h.weaponMounts.push(nm);h.scs.systems.push(ns);}
  syncCards(h);
+}
+function addSystem(h,op,index){
+ const [sourceId,systemId,...rest]=String(op.templateId).split('|');
+ if(rest.length||!sourceId||!systemId)fail('Invalid system template');
+ const source=verifiedBase(sourceId).hull,s=clone(findSystem(source,systemId));
+ if(s.verified!==true||!['structure','thruster','jump-engine','cargo'].includes(s.kind))fail('Unsupported system template');
+ const section=checkSection(op.section??s.section);
+ if(!h.scs.sections?.includes(section)&&!h.scs.systems.some(x=>x.section===section))fail('Section not on this design');
+ if(s.kind==='jump-engine'){
+  if(h.scs.systems.some(x=>x.kind==='jump-engine'))fail('Second jump engine requires specialist review');
+  h.jumpDelay=integer(op.jumpDelay??source.jumpDelay,'jump delay',1,100);
+ }
+ s.id='draft_system_'+index;s.section=section;invalidate(s);h.scs.systems.push(s);
 }
 function editSystem(h,op){
  const s=findSystem(h,op.id),v=op.value;
@@ -95,6 +120,7 @@ export function materialiseDraft(d){
   if(op.type==='edit-system'){editSystem(h,op);unresolved.add('Changed system geometry, armour and power budget require SCS design review');}
   else if(op.type==='edit-hull'){editHull(h,op);unresolved.add('Changed hull characteristics require engineering and rules review');}
   else if(op.type==='add-mount'||op.type==='replace-mount'){draftMount(h,op,i,op.type==='replace-mount');unresolved.add('New weapon placement, firing arcs, power budget and hit charts require review');}
+  else if(op.type==='add-system'){addSystem(h,op,i);unresolved.add('New system placement, power budget and hit charts require review');}
   else if(op.type==='remove-system'){
    const s=findSystem(h,op.id);
    if(core.has(s.kind)||s.kind==='structure')fail('Core systems and structure cannot be removed in this prototype');
