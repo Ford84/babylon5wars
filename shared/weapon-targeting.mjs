@@ -111,13 +111,18 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const rangePenalty=weaponRangePenalty({range:distance,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
  const jam=defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
- const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:jam.rangePenalty,total:ordinary.offensiveBonus+ordinary.defensivePenalty+jam.rangePenalty};
+ const rawJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
+ const jammerExtra=jam.rangePenalty-ordinary.adjustedRangePenalty;
+ // 4.13.7: the jammer-induced extra range penalty and jinking never stack.
+ const useJammer=!fighter||jammerExtra<rawJinking;
+ const appliedRange=useJammer?jam.rangePenalty:ordinary.adjustedRangePenalty;
+ const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
  const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId});
  const shieldModifier=-(shield?.strength??0);
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
- const fighterJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
+ const fighterJinking=fighter&&useJammer?0:rawJinking;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier;
@@ -130,6 +135,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*jam.multiplier,elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}

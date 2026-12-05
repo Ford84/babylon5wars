@@ -8,9 +8,10 @@ import {adaptiveOptions,allocateAdaptiveArmour,recordAdaptiveExposure,adaptivePr
 import {hexDistance} from './phases.mjs';
 import {checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
+import {armedShuttleProfile,COMBAT_FLYER,LARISI} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
-const faction=u=>isCombatFlyer(u)?'Minbari':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction;
+const faction=u=>armedShuttleProfile(u)===COMBAT_FLYER?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction;
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){
@@ -22,8 +23,10 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
 export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
- const penetrates=!!a&&(a===b||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
+ const canonical=x=>x==='Centauri Republic'?'Centauri':x;
+ const penetrates=!!a&&(canonical(a)===canonical(b)||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
+ if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});
  return states.find(j=>jammerState(j)==='full')??states.find(j=>jammerState(j)==='partial')??{};
 }
 export function jammerBlocksLink(attacker,target,turn){return jammerState(jammerAgainst(attacker,target,turn))!=='none';}

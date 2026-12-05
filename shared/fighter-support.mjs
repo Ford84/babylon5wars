@@ -5,7 +5,7 @@ import {scopedDice} from './dice.mjs';
 export const survivingFighter=(x,d)=>!x.destroyed&&!x.droppedOut&&x.damage<d.structureBoxes;
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
- return {...d,freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false}:{})}};
+ return {...d,freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);
@@ -18,7 +18,7 @@ export function resolveFighterCritical(f,turn,die){
  }else if(total===19){c.rechargeLoss=(c.rechargeLoss??0)+1;effect='recharge';}
  else if(total>=17){c.thrustLoss=(c.thrustLoss??0)+2;effect='thrust';}
  else if(total>=15){c.offensiveLoss=(c.offensiveLoss??0)+1;effect='offensive';}
- else if(total>=12&&d.specialRules?.stealth&&!c.specialLost){c.specialLost=true;effect='special';}
+ else if(total>=12&&(d.specialRules?.stealth||d.specialRules?.jammer)&&!c.specialLost){c.specialLost=true;effect='special';}
  return {flight:n,result:{flightId:f.id,roll,total,effect,slot}};
 }
 export function finishFighterCriticals(s,die,record){

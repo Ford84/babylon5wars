@@ -12,5 +12,5 @@ export const NIAL_SOURCE=Object.freeze({
  weapon:Object.freeze({...LIGHT_FUSION_CANNON,name:'Light Fusion Cannon',guns:3,linked:true,fireControl:null,firingArc:null}),
  specialRules:Object.freeze({graviticDrive:true,jammer:true}),
  source:Object.freeze({publication:'Agents of Gaming, Ships of the Fleet',revision:'Version 3: 2E/SF',reference:'Minbari Nial Heavy Fighters FCS; text transcription',url:'https://www.scribd.com/document/725510683/Babylon-5-Wars-2E-Original'}),
- selectable:false,blockedBy:Object.freeze(['Original FCS damage track','Original FCS firing arc','Gravitic fighter and jammer integration acceptance'])
+ selectable:false,blockedBy:Object.freeze(['Original FCS damage track','Original FCS firing arc','Nial-specific full battle acceptance'])
 });
