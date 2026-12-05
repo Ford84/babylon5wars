@@ -29,8 +29,10 @@ async function promote(row,dir,kind){
 for(let shard=0;shard<4;shard++){
  const independent=JSON.parse(await readFile(resolve(root,'gpu-comparisons-'+shard,'report.json'),'utf8'));
  const combined=JSON.parse(await readFile(resolve(root,'combined-comparisons-'+shard,'report.json'),'utf8'));
- assert.equal(independent.commit,'92e73107ad49cc95566b53d7cb2fc8a387625f4b');
- assert.equal(combined.commit,'fe861a0d9bd3b79fc7ac72387241306c9a99646c');
+ // GitHub pull_request CI runs the synthetic merge revision, not the head SHA.
+ assert.equal(independent.commit,'c3ceca2dc4989d18bd904c6fc06c3fd8991f58ce');
+ assert.equal(combined.commit,'5d82cdd09a0fe2127f0978bc31f7cbc3f2ab370d');
+ assert.equal(independent.shard,shard);assert.equal(combined.shard,shard);
  for(const row of independent.reports.filter(r=>r.kind==='mesh'&&r.browserPassed))await promote(row,resolve(root,'gpu-candidates-'+shard),'mesh');
  for(const row of combined.reports.filter(r=>r.kind==='combined'&&r.browserPassed&&r.gpuCompressed))await promote(row,resolve(root,'combined-candidates-'+shard),'gpu');
 }
