@@ -37,3 +37,22 @@ test('crew quality vocabulary matches authoritative crew rules',async()=>{
  for(const crewQuality of CREW_QUALITIES)assert.equal(validateShipSchema({...v2('centurion'),crewQuality}).valid,true);
  assert.equal(validateShipSchema({...v2('centurion'),crewQuality:'legendary'}).valid,false);
 });
+
+test('special ship source fields are typed without granting mechanical support',async()=>{
+ const {shipCapabilityReport}=await import('../scripts/ship-capability-report.mjs');
+ for(const slug of ['accelerator-primus','altaron','emperors-transport','kendari-upgraded','primus-maximus']){
+  const h=v2(slug),result=validateShipSchema(h);
+  assert.equal(result.valid,true,slug+': '+JSON.stringify(result.issues));
+  const report=shipCapabilityReport(h);
+  for(const key of ['historicalReliability','yachtComplement','fleetInitiativeBonus']){
+   if(h[key]!=null)assert.ok(report.findings.some(f=>f.path==='ship.'+key&&f.status==='unsupported'),slug+': '+key);
+  }
+  assert.equal(report.activation.status,'disabled');
+ }
+ for(const [key,value] of Object.entries({specialNotes:'note',historicalReliability:{afterYear:2195,traits:[]},yachtComplement:{capacity:1},fleetInitiativeBonus:1.5})){
+  const result=validateShipSchema({...v2('centurion'),[key]:value});
+  assert.equal(result.valid,false,key);
+  assert.ok(result.issues.some(i=>i.path.startsWith('ship.'+key)));
+ }
+ assert.equal(validateShipSchema({...v2('centurion'),specialNote:['typo']}).valid,false);
+});
