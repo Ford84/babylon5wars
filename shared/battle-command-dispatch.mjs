@@ -1,3 +1,4 @@
+import {fleetInitiativeSupport} from './fleet-initiative.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
 import {failBattle as fail,trialOf as trial,liveShip as live,livingShipOwners as members,recordBattleEvent as record} from './battle-state-access.mjs';
 
@@ -35,7 +36,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const unit=s.operations&&command.unitId? [...available,...activeSmallCraft(s)].find(x=>x.id===command.unitId&&x.owner_id===playerId):available.find(x=>trial(x).initiative?.turn!==s.turn)||activeSmallCraft(s).find(x=>x.owner_id===playerId&&x.initiative?.turn!==s.turn);
   if(!unit)fail('Choose your unit');const shuttle=unit.kind==='shuttle'||unit.kind==='fighter-flight',old=shuttle?unit.initiative:trial(unit).initiative;if(old?.turn===s.turn)fail('This unit has already rolled initiative');
   const roll=die(20),sluggishDice=shuttle?null:rollSluggishInitiative(hullProfile(trial(unit).libraryId),die,{actorId:playerId,unitId:unit.id});
-  const result=unitInitiative({roll,sluggishDice,printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const fleet=shuttle?{bonus:0,sources:[]}:fleetInitiativeSupport(s,unit);
+  const result=unitInitiative({roll,sluggishDice,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterFlightData(unit.flightType).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  if(fleet.bonus)result.fleetCommandSources=fleet.sources;
   if(!shuttle)result.bonusBreakdown=initiativeBonusBreakdown(hullProfile(trial(unit).libraryId),trial(unit));
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});
   if(!s.operations||[...available,...activeSmallCraft(s).filter(x=>x.owner_id===playerId)].every(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn===s.turn))s.locks[playerId]=true;
