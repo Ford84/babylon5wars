@@ -1,0 +1,29 @@
+name: Ship valuation engine
+on:
+  push:
+    branches: [centauri-valuation-data-v0-2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ship-valuation.test.mjs
+      - run: |
+          mkdir -p valuation-release/shared valuation-release/tests
+          cp shared/{ship-valuation,valuation-model-v08,valuation-enhancements,valuation-quote}.mjs valuation-release/shared/
+          cp tests/ship-valuation.test.mjs valuation-release/tests/
+          node --input-type=module -e "import {quoteChurio} from './shared/valuation-quote.mjs'; console.log(JSON.stringify(quoteChurio(),null,2))" > valuation-release/churio-quotes.json
+          node --input-type=module -e "import {REFERENCE} from './shared/valuation-model-v08.mjs';import {quoteShip} from './shared/valuation-quote.mjs';console.log(JSON.stringify(REFERENCE.map(([hullId])=>({hullId,...quoteShip({mode:'official',hullId})})),null,2))" > valuation-release/published-quotes.json
+          cp docs/ship-valuation.md valuation-release/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ship-valuation-engine-v0-8
+          path: valuation-release/
