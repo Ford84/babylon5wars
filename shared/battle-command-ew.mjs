@@ -2,7 +2,7 @@ import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
 import {commitAdaptiveDecision} from './advanced-defences.mjs';
 import {elintBudget,validateElint,fixedEWForUnits,selectDisruption} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
-import {activeShuttles} from './vorchan-operations.mjs';
+import {activeShuttles,activeFighterFlights} from './vorchan-operations.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
@@ -16,13 +16,14 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const hull=hullProfile(t.libraryId),preview=chooseCommandSystem(hull,t,command.commandSystemId);
   e=effectiveCondition(preview,s.turn);
   const defensive=command.defensive??0,offensive=command.offensive??{},available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0);
-  if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||![...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'}))].some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
+  const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId)];
+  if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),reserved=command.closeCombatReserve??0,spent=defensive+attack+elintBudget(elint)+reserved;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attack>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
   if(e.ewLock){
-   const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set([...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'}))].map(x=>x.id));
+   const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set(ewTargets.map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[,v])=>n+v,0);
    const priorOffensive=Object.values(previous.offensive).reduce((a,b)=>a+b,0),maximumOffensive=e.offensiveLimited?Math.min(priorOffensive,Math.floor(available/2)):priorOffensive;
    const original=previous.defensive+maximumOffensive+elintBudget(previous.elint);
