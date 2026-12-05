@@ -23,6 +23,21 @@ export function migrationCandidate(raw,runtime){
  const roundTrip=serializeImportedShipRecord(candidate);
  return {candidate,schema,differences,serializable:roundTrip.files.length===2,eligible:schema.valid&&differences.length===0};
 }
+// These additions were identified by the 22-bundle audit. They are copied
+// from existing approved runtime records, never inferred from the source PDF.
+// Anything changed or removed, or a new runtime-only field, requires review.
+export const REVIEWED_RUNTIME_ADDITIONS=Object.freeze(['mapToken','modelDeferred','modelFormat','modelUrl','modelConfig','testingStatus','assaultShip','marineComplement']);
+export function reconcileArchive(raw,runtime){
+ if(!runtime)throw Error('Unregistered archive '+raw.id);
+ const differences=bundleDifferences(raw,runtime);
+ if(differences.some(d=>d.status!=='runtime-only'||!REVIEWED_RUNTIME_ADDITIONS.includes(d.field)))throw Error('Unreviewed archive drift: '+JSON.stringify(differences));
+ const additions=Object.fromEntries(differences.map(d=>[d.field,runtime[d.field]]));
+ const candidate={...raw,...additions,schemaVersion:2};
+ const result=validateShipSchema(candidate);
+ if(!result.valid)throw Error('Cannot migrate '+raw.id+': '+JSON.stringify(result.issues));
+ if(bundleDifferences(candidate,runtime).length)throw Error('Reconciled record differs from runtime '+raw.id);
+ return {candidate,additions,differences};
+}
 export async function verifySerializedRoundTrip(record){
  const temp=await mkdtemp(resolve(tmpdir(),'b5w-roundtrip-'));
  try{
@@ -44,7 +59,9 @@ export async function auditShipBundles(directory=root,{profiles=HULL_PROFILES}={
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const results=await auditShipBundles();
- if(process.argv.includes('--json'))console.log(JSON.stringify(results,null,2));
+ if(process.argv.includes('--migration-plan')){
+  for(const r of results){const raw=JSON.parse(await readFile(resolve(root,r.bundle,'ship.json'),'utf8')),runtime=HULL_PROFILES.find(h=>h.id===raw.id);const m=reconcileArchive(raw,runtime);if(!await verifySerializedRoundTrip(m.candidate))throw Error('Round trip failed '+r.bundle);console.log('MIGRATION '+JSON.stringify({bundle:r.bundle,additions:m.additions}));}
+ }else if(process.argv.includes('--json'))console.log(JSON.stringify(results,null,2));
  else for(const r of results)console.log('BUNDLE',r.bundle,'schema='+r.schemaValid,'eligible='+r.eligible,'roundTrip='+r.roundTrip,'diff='+r.differences.map(x=>x.field+':'+x.status).join(','),'issues='+r.schemaIssues.map(x=>x.path+':'+x.message).join(';'));
  console.error('Audited '+results.length+' archives; '+results.filter(x=>x.eligible).length+' exact migration candidates; '+results.filter(x=>!x.eligible).length+' held for review.');
 }

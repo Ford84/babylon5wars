@@ -43,9 +43,11 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
  if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ try{const result=validateShipRecord(h);for(const i of [...result.issues,...result.warnings])add('structural','missing-or-invalid',i.path,i.message);}catch(e){add('structural','missing-or-invalid','ship',e.message);}
  const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
  const ofKind=k=>systems.filter(s=>s.kind===k);
  check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
+ if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
  if(!['Centauri Republic','Minbari'].includes(h.faction))unsupported('faction','faction','New faction requires source-backed gameplay acceptance');
  if(!classes.has(h.class))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
@@ -102,6 +104,8 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.variantOf)check('deployment','variantOf',h.variantOf!==h.id,'Variant cannot reference itself');
  if(h.limitedDeploymentPercent!=null)check('deployment','limitedDeploymentPercent',integer(h.limitedDeploymentPercent,1)&&h.limitedDeploymentPercent<=100,'Deployment percentage must be 1–100');
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
+ if(h.modelUrl)check('assets','modelConfig',finite(h.modelConfig?.mapSize)&&h.modelConfig.mapSize>0&&finite(h.modelConfig?.previewSize)&&h.modelConfig.previewSize>0&&['mapRotation','previewRotation'].every(k=>Array.isArray(h.modelConfig[k])&&h.modelConfig[k].length===3&&h.modelConfig[k].every(Number.isFinite)),'Reviewed map and preview scale/rotation required');
+ if(h.mapToken&&!h.modelUrl&&h.mapToken!=='civilian-passenger-liner')unsupported('assets','mapToken','No approved token-only import path');
  if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');
  else review('assets','modelUrl','Validate actual asset, orientation, scale, texture and SCS alignment in browser');
  review('gameplay','acceptance','Actual full battle and browser acceptance required');

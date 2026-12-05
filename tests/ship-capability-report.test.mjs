@@ -30,3 +30,13 @@ test('migration never silently replaces changed source or runtime values',()=>{
  assert.deepEqual(bundleDifferences(h,{...same,combatPoints:h.combatPoints+1}),[{field:'combatPoints',status:'changed'}]);
  assert.equal(migrationCandidate(h,{...same,combatPoints:h.combatPoints+1}).eligible,false);
 });
+
+test('review fingerprint rejects changed ship data and requires the new import marker',async()=>{
+ const {reviewFingerprint,verifyActivation}=await import('../scripts/verify-ship-activation.mjs');
+ const h={...source('centurion'),id:'test-new-activation',importContractVersion:2,schemaVersion:2};
+ assert.notEqual(reviewFingerprint(h),reviewFingerprint({...h,combatPoints:h.combatPoints+1}));
+ assert.equal(reviewFingerprint(h),reviewFingerprint({...h,selectable:true,verification:{readyForCombat:true}}));
+ assert.deepEqual(await verifyActivation(h),[]);
+ assert.ok((await verifyActivation({...h,importContractVersion:undefined})).length);
+ assert.ok((await verifyActivation({...h,selectable:true,automaticCombatReady:true})).length);
+});

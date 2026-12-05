@@ -265,11 +265,9 @@
       "description": "Printed assault ship capability"
     },
     "marineComplement": {
-      "type": [
-        "integer",
-        "object"
-      ],
-      "description": "Source-backed marine complement; review rules mapping"
+      "type": "integer",
+      "minimum": 0,
+      "description": "Printed inherent marine complement"
     },
     "fighterComplement": {
       "type": "array",
@@ -278,7 +276,23 @@
       "description": "Source-backed fixed/initial fighter complement"
     },
     "fixedFighterComplement": {
-      "description": "Existing fixed fighter configuration; copy only reviewed record shape"
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "count"
+      ],
+      "additionalProperties": false,
+      "description": "Fixed source-backed fighter complement"
     },
     "crewQuality": {
       "enum": [
@@ -333,7 +347,7 @@
     },
     "limitedDeploymentPercent": {
       "type": "integer",
-      "minimum": 0,
+      "minimum": 1,
       "maximum": 100
     },
     "limitedDeploymentException": {
@@ -396,7 +410,7 @@
           "description": "Printed sections"
         },
         "source": {
-          "$ref": "#/$defs/source"
+          "$ref": "#/$defs/scsSource"
         },
         "lifeboatTracks": {
           "type": "array",
@@ -599,10 +613,9 @@
       "description": "Explicitly reuse a registered existing model; no overwrite"
     },
     "mapToken": {
-      "enum": [
-        "civilian-passenger-liner"
-      ],
-      "description": "Existing reviewed tactical counter"
+      "type": "string",
+      "minLength": 1,
+      "description": "Existing tactical token label; token-only imports may use only a reviewed counter. Historical labels may coexist with a real model."
     },
     "verification": {
       "type": "object",
@@ -626,6 +639,10 @@
       },
       "minItems": 0,
       "description": "Scenario metadata; no activation"
+    },
+    "testingStatus": {
+      "type": "string",
+      "description": "Historical release/testing metadata, not evidence of approval"
     }
   },
   "required": [
@@ -1229,6 +1246,13 @@
           },
           "minItems": 1,
           "description": "Independent physical hangars"
+        },
+        "allowedFighterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
@@ -1314,6 +1338,24 @@
           "type": "string",
           "minLength": 1,
           "description": "Source rule citation"
+        },
+        "categoryLimits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "preAvailable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "priorExposure": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "required": [
@@ -1461,6 +1503,53 @@
       ],
       "additionalProperties": true,
       "description": "Combat flyer profile"
+    },
+    "scsSource": {
+      "type": "object",
+      "properties": {
+        "publication": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source publication and sheet title"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Printed SCS revision"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Original page or sheet identifier"
+        },
+        "archiveMember": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original archive path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "SHA-256 of original source"
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Official or custom source classification"
+        },
+        "customRevision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit custom revision"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": true,
+      "description": "Original SCS metadata. Historical geometry records carry the verified PDF SHA alone; full publication, revision and page are on the parent hull."
     }
   }
 }
