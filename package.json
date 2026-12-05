@@ -13,7 +13,8 @@
     "import:weapon": "node scripts/import-weapon.mjs",
     "import:ship": "node scripts/import-ship.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
-    "audit:assets:strict": "node scripts/audit-assets.mjs --strict"
+    "audit:assets:strict": "node scripts/audit-assets.mjs --strict",
+    "profile:models": "node scripts/profile-models.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

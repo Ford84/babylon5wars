@@ -174,3 +174,6 @@ Keep the renderer, board, camera and scene for an unchanged map/model/environmen
 
 ## Efficiency programme: phase and operations interfaces candidate
 One phase registry maps original phase metadata to required-actor providers, command handlers, ship commands and automatic progress functions. Existing pending-choice precedence and transitions are retained. Split historical Vorchan operations into faction-neutral small-craft state, initialisation, jump, carrier and movement modules with exact legacy export aliases. No rule values or save formats changed. Further equipment-specific behaviour registration remains incremental as new races are introduced. Full regression and browser acceptance required.
+
+## Efficiency programme: acceptance, profiling and persistence candidate
+The common acceptance harness runs on playable hulls; profile registered models without changing master assets and upload the JSON report in CI. Extract battle persistence and skip writes to unchanged ship mirrors while retaining revision checks and transactional snapshots/events. Current architecture and remaining work are indexed in docs/architecture.md. Full regression and browser verification required before promotion. No model quality reduction, schema migration or new rule interpretation.
