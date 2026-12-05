@@ -4,3 +4,6 @@
 export const isLightCombatVessel=h=>['light_combat','lcv','light-combat-vessel','light_combat_vessel'].includes(h?.class);
 export const reactorDestroysHull=h=>!isLightCombatVessel(h);
 export const reactorOverloadAllowed=h=>!isLightCombatVessel(h);
+
+// Compendium 2E PDF p.153: improved reactors double containment explosion chance.
+export function reactorContainmentChance(hull,marked){if(!Number.isSafeInteger(marked)||marked<0)throw new RangeError('Invalid reactor damage');return Math.min(100,marked*(hull?.improvedReactor===true?2:1));}

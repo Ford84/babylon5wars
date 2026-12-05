@@ -4,7 +4,7 @@ import {storedBoard} from './game-access.mjs';
 import {compileTestHull} from '../shared/shipyard-test-hull.mjs';
 import {withBattleHulls} from './battle-hull-scope.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
-import {defaultFleetPosition,validateFleet,fighterPurchase,fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {defaultFleetPosition,validateFleet,fighterPurchase} from '../shared/fleet-setup.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 export async function shipyardTestRoute({req,db,path,user}){
  const match=path.match(/^\/api\/shipyard\/([0-9a-f-]{36})\/revisions\/(\d+)\/(approval|solo-test|balance-input)$/);

@@ -2,7 +2,7 @@ import {thresholdExplanation} from './roll-presentation.mjs';
 import {powerBallisticLaunchers} from './ballistic-battle.mjs';
 import {scopedDice} from './dice.mjs';
 import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from './jump-power.mjs';
-import {reactorOverloadAllowed} from './reactor-survival.mjs';
+import {reactorOverloadAllowed,reactorContainmentChance} from './reactor-survival.mjs';
 import {refreshTractorLinks} from './battle-tractors.mjs';
 import {prepareShipPower,publicPowerJournal} from './advanced-ship-state.mjs';
 import {guardianPowerMode,guardianMounts} from './guardian-array.mjs';
@@ -37,7 +37,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(extraEW&&(deactivated.includes('sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
   const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{}});
   const reactorShutdown=prepared.allocation.reactorShutdown;
-  if(!reactorShutdown&&reactorOverloadAllowed(hull)&&t.condition.effects.containmentBreach){const chance=t.condition.damage.tracks.reactor.marked,roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Reactor Containment Check',presentation:thresholdExplanation({title:'Reactor Containment Results',threshold:chance,lines:['Containment Breach; Reactor Remains Powered','Reactor Damage Boxes: '+chance,'Explosion Risk: '+chance+'%'],success:'Reactor Explodes; Ship Destroyed',failure:'Reactor Survives This Check'})})(100);record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=hull.scs.systems.find(x=>x.id==='reactor').boxes;t.condition.damage.shipDestroyed=true;record(s,'reactor_explosion',{shipId:ship.id});}}
+  if(!reactorShutdown&&reactorOverloadAllowed(hull)&&t.condition.effects.containmentBreach){const marked=t.condition.damage.tracks.reactor.marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Reactor Containment Check',presentation:thresholdExplanation({title:'Reactor Containment Results',threshold:chance,lines:['Containment Breach; Reactor Remains Powered','Reactor Damage Boxes: '+marked,'Explosion Risk: '+chance+'%'],success:'Reactor Explodes; Ship Destroyed',failure:'Reactor Survives This Check'})})(100);record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=hull.scs.systems.find(x=>x.id==='reactor').boxes;t.condition.damage.shipDestroyed=true;record(s,'reactor_explosion',{shipId:ship.id});}}
   const inactive=prepared.allocation.deactivated;
   if(s.operations){const powered=!reactorShutdown&&!inactive.includes('jump_aft_centre')&&!e.destroyedSystems.includes('jump_aft_centre');if(powered&&t.jump.powered===false)t.jump.readyTurn=jumpRechargeAfterShutdown(hull,s.turn);t.jump.powered=powered;if(!powered)t.jump.maintaining=false;}
   const previous=t.powerAllocation?.deactivated||[];
