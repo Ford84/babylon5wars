@@ -17,7 +17,7 @@ test('actual four registered carriers remain valid and disabled, with no substit
   assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
   assert.equal(h.verification.importerExecuted,true);assert.equal(h.verification.sourceReviewed,false);
   assert.equal(validateShipRecord(h).valid,true);
-  assert.equal(hullModel(h.id).format,'token');assert.equal(hullModel(h.id).url,undefined);
+  const asset={amar:'centauri-amar-painted',balvarin:'centauri-balvarin-painted',balvarix:'centauri-balvarin-painted',decurion:'centauri-centurion-painted'}[slug];assert.equal(hullModel(h.id).format,'glb-gzip');assert.equal(hullModel(h.id).url,'/models/ships/'+asset+'.glb.gz');assert.equal(h.modelDeferred,false);
   const publicHull=listBuiltinShips().find(x=>x.id===h.id);
   assert.deepEqual(publicHull.hangar,h.hangar);assert.equal(publicHull.selectable,false);
  }
