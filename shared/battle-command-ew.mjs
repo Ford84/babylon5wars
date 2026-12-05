@@ -24,7 +24,8 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set([...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'}))].map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[,v])=>n+v,0);
-   const original=previous.defensive+Object.values(previous.offensive).reduce((a,b)=>a+b,0)+elintBudget(previous.elint);
+   const priorOffensive=Object.values(previous.offensive).reduce((a,b)=>a+b,0),maximumOffensive=e.offensiveLimited?Math.min(priorOffensive,Math.floor(available/2)):priorOffensive;
+   const original=previous.defensive+maximumOffensive+elintBudget(previous.elint);
    const pe=previous.elint||{};if(elint.blanket>(pe.blanket||0)||['defensive','disruption'].some(k=>Object.entries(elint[k]).some(([id,n])=>n>(pe[k]?.[id]||0))))fail('Command damage fixes ELINT allocations too');
    if(defensive>previous.defensive+lost||Object.entries(offensive).some(([id,v])=>v>(previous.offensive[id]||0))||spent!==Math.min(available,original))fail('Command damage fixes last turn’s EW; reduce allocations only if current output requires it');
   }
