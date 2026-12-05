@@ -77,7 +77,7 @@ try{
  await dialog.getByText('Advanced Defensive Systems',{exact:true}).waitFor();
  await dialog.getByRole('button',{name:'Close',exact:true}).click();
  await page.getByRole('checkbox',{name:/Double Arm Improved Neutron Laser/i}).waitFor();
- await page.getByRole('checkbox',{name:/jammer.*7 power/i}).check();
+ await page.getByRole('checkbox',{name:/jammer.*7 recoverable power/i}).check();
  await page.getByRole('button',{name:'Commit Power'}).click();
  await page.getByRole('button',{name:'Roll Initiative',exact:true}).waitFor();
  assert.deepEqual(errors,[],'Browser JavaScript errors');
