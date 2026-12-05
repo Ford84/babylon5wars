@@ -18,6 +18,11 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run audit:assets
+      - run: node scripts/profile-models.mjs --json > model-profile.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-profile
+          path: model-profile.json
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4

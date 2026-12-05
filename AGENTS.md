@@ -1,5 +1,5 @@
 # Babylon 5 Wars — development instructions
-1. Read docs/development-map.md first. Read docs/project-status.md for outstanding work. Open other guides only when relevant.
+1. Read docs/development-map.md first; use docs/architecture.md for current boundaries. Read docs/project-status.md for outstanding work. Open other guides only when relevant.
 2. Identify the smallest affected module, its callers and relevant tests. Use targeted rg searches and line ranges; avoid full repository scans, generated SVGs, binaries, lockfiles and repeated whole-file reads.
 3. Prefer local checkout and patch-based edits; batch related changes into one commit when tools permit. Use Chat for bounded changes, source research and asset preparation; reserve Work for complex cross-module changes and browser testing.
 4. Preserve gameplay, UI, saved state compatibility, ownership and hidden orders. Reuse authoritative shared mechanics and catalogues. Do not refactor unrelated code.
