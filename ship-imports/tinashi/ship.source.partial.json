@@ -17,12 +17,188 @@
     "electro-pulse-gun"
   ],
   "sensorStrength": 12,
-  "weaponMounts": null,
+  "weaponMounts": [
+    {
+      "id": "laser_1",
+      "mountNumber": 1,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
+    },
+    {
+      "id": "laser_2",
+      "mountNumber": 2,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
+    },
+    {
+      "id": "laser_3",
+      "mountNumber": 3,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
+    },
+    {
+      "id": "fusion_4",
+      "mountNumber": 4,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
+    },
+    {
+      "id": "fusion_5",
+      "mountNumber": 5,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
+    },
+    {
+      "id": "fusion_6",
+      "mountNumber": 6,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
+    },
+    {
+      "id": "fusion_7",
+      "mountNumber": 7,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
+    },
+    {
+      "id": "fusion_8",
+      "mountNumber": 8,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
+    },
+    {
+      "id": "fusion_9",
+      "mountNumber": 9,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
+    },
+    {
+      "id": "ep_10",
+      "mountNumber": 10,
+      "weaponId": "electro-pulse-gun",
+      "armour": 2,
+      "damageBoxes": 6,
+      "section": "forward",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
+    },
+    {
+      "id": "ep_11",
+      "mountNumber": 11,
+      "weaponId": "electro-pulse-gun",
+      "armour": 2,
+      "damageBoxes": 6,
+      "section": "forward",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
+    }
+  ],
   "scs": null,
   "modelUrl": null,
   "blockedBy": [
     "Convert source tracks into verified runtime system records and live schematic",
-    "Map numbered arc diagrams to reviewed hex-sector boundaries",
     "Model integration from main branch",
     "Battle and browser acceptance"
   ],

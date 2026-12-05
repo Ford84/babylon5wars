@@ -41,7 +41,8 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-razarik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,id:'razarik',label:'Razarik Torpedo Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,id:'sitara',label:'Sitara Strike Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
+ 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}

@@ -4,7 +4,7 @@
   "cellSize": 6.75,
   "totalShipBoxes": 927,
   "flyerBoxesSeparate": 64,
-  "review": "Source-vector cell counts and grouped overlay checked; runtime arc boundaries and system fields still require acceptance",
+  "review": "Original PDF vector damage tracks and numbered shaded firing diagrams reviewed; runtime system field conversion and live SCS acceptance outstanding",
   "systems": [
     {
       "id": "ep_25",
@@ -26,7 +26,15 @@
           3
         ]
       ],
-      "boxes": 6
+      "boxes": 6,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 25"
+      }
     },
     {
       "id": "fusion_7",
@@ -58,7 +66,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
     },
     {
       "id": "fusion_8",
@@ -90,7 +106,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
     },
     {
       "id": "fusion_9",
@@ -122,7 +146,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
     },
     {
       "id": "fusion_10",
@@ -154,7 +186,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
     },
     {
       "id": "laser_1",
@@ -191,7 +231,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
     },
     {
       "id": "laser_2",
@@ -228,7 +276,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
     },
     {
       "id": "laser_3",
@@ -265,7 +321,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
     },
     {
       "id": "laser_4",
@@ -302,7 +366,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
     },
     {
       "id": "retro_port_thrust",
@@ -680,7 +752,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
     },
     {
       "id": "fusion_12",
@@ -712,7 +792,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 12"
+      }
     },
     {
       "id": "fusion_13",
@@ -744,7 +832,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 13"
+      }
     },
     {
       "id": "fusion_16",
@@ -776,7 +872,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 16"
+      }
     },
     {
       "id": "fusion_17",
@@ -808,7 +912,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 17"
+      }
     },
     {
       "id": "fusion_18",
@@ -840,7 +952,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 18"
+      }
     },
     {
       "id": "sensors",
@@ -1046,7 +1166,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 14"
+      }
     },
     {
       "id": "fusion_15",
@@ -1078,7 +1206,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 15"
+      }
     },
     {
       "id": "fusion_19",
@@ -1110,7 +1246,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 19"
+      }
     },
     {
       "id": "fusion_20",
@@ -1142,7 +1286,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 20"
+      }
     },
     {
       "id": "port_thrust",
@@ -1347,7 +1499,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
     },
     {
       "id": "laser_6",
@@ -1384,7 +1544,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
     },
     {
       "id": "fusion_21",
@@ -1416,7 +1584,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 21"
+      }
     },
     {
       "id": "fusion_22",
@@ -1448,7 +1624,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 22"
+      }
     },
     {
       "id": "fusion_23",
@@ -1480,7 +1664,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 23"
+      }
     },
     {
       "id": "fusion_24",
@@ -1512,7 +1704,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 24"
+      }
     },
     {
       "id": "main_thrust",
@@ -1554,5 +1754,6 @@
       ],
       "boxes": 48
     }
-  ]
+  ],
+  "arcConvention": "Clockwise degrees relative to bow, 0 forward, 180 aft. All six 120-degree sectors use the canonical hex-lane rules, including boundary-centred hexes. Source wedges stylised; interpret as hex sectors, not literal artwork angles."
 }

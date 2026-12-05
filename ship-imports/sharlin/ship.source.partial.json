@@ -17,12 +17,412 @@
     "electro-pulse-gun"
   ],
   "sensorStrength": 12,
-  "weaponMounts": null,
+  "weaponMounts": [
+    {
+      "id": "laser_1",
+      "mountNumber": 1,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
+    },
+    {
+      "id": "laser_2",
+      "mountNumber": 2,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
+    },
+    {
+      "id": "laser_3",
+      "mountNumber": 3,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "port",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
+    },
+    {
+      "id": "laser_4",
+      "mountNumber": 4,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "starboard",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
+    },
+    {
+      "id": "laser_5",
+      "mountNumber": 5,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
+    },
+    {
+      "id": "laser_6",
+      "mountNumber": 6,
+      "weaponId": "neutron-laser",
+      "armour": 4,
+      "damageBoxes": 10,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
+    },
+    {
+      "id": "fusion_7",
+      "mountNumber": 7,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
+    },
+    {
+      "id": "fusion_8",
+      "mountNumber": 8,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
+    },
+    {
+      "id": "fusion_9",
+      "mountNumber": 9,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
+    },
+    {
+      "id": "fusion_10",
+      "mountNumber": 10,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
+    },
+    {
+      "id": "fusion_11",
+      "mountNumber": 11,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "port",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
+    },
+    {
+      "id": "fusion_12",
+      "mountNumber": 12,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "port",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 12"
+      }
+    },
+    {
+      "id": "fusion_13",
+      "mountNumber": 13,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "port",
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 13"
+      }
+    },
+    {
+      "id": "fusion_14",
+      "mountNumber": 14,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "port",
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 14"
+      }
+    },
+    {
+      "id": "fusion_15",
+      "mountNumber": 15,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "port",
+      "arc": {
+        "start": 180,
+        "end": 300,
+        "coverageDegrees": 120,
+        "orientation": "portAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 15"
+      }
+    },
+    {
+      "id": "fusion_16",
+      "mountNumber": 16,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "starboard",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 16"
+      }
+    },
+    {
+      "id": "fusion_17",
+      "mountNumber": 17,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "starboard",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 17"
+      }
+    },
+    {
+      "id": "fusion_18",
+      "mountNumber": 18,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "starboard",
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 18"
+      }
+    },
+    {
+      "id": "fusion_19",
+      "mountNumber": 19,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "starboard",
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 19"
+      }
+    },
+    {
+      "id": "fusion_20",
+      "mountNumber": 20,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "starboard",
+      "arc": {
+        "start": 60,
+        "end": 180,
+        "coverageDegrees": 120,
+        "orientation": "starboardAft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 20"
+      }
+    },
+    {
+      "id": "fusion_21",
+      "mountNumber": 21,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 21"
+      }
+    },
+    {
+      "id": "fusion_22",
+      "mountNumber": 22,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 22"
+      }
+    },
+    {
+      "id": "fusion_23",
+      "mountNumber": 23,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 23"
+      }
+    },
+    {
+      "id": "fusion_24",
+      "mountNumber": 24,
+      "weaponId": "fusion-cannon",
+      "armour": 3,
+      "damageBoxes": 8,
+      "section": "aft",
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 24"
+      }
+    },
+    {
+      "id": "ep_25",
+      "mountNumber": 25,
+      "weaponId": "electro-pulse-gun",
+      "armour": 2,
+      "damageBoxes": 6,
+      "section": "forward",
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Sharlin War Cruiser Version 3: 2E/SF SCS shaded hex-sector diagram, mount 25"
+      }
+    }
+  ],
   "scs": null,
   "modelUrl": null,
   "blockedBy": [
     "Convert source tracks into verified runtime system records and live schematic",
-    "Map numbered arc diagrams to reviewed hex-sector boundaries",
     "Model integration from main branch",
     "Battle and browser acceptance"
   ],

@@ -4,7 +4,7 @@
   "cellSize": 6.75,
   "totalShipBoxes": 464,
   "flyerBoxesSeparate": 32,
-  "review": "Source-vector cell counts and grouped overlay checked; runtime arc boundaries and system fields still require acceptance",
+  "review": "Original PDF vector damage tracks and numbered shaded firing diagrams reviewed; runtime system field conversion and live SCS acceptance outstanding",
   "systems": [
     {
       "id": "laser_1",
@@ -41,7 +41,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 300,
+        "end": 60,
+        "coverageDegrees": 120,
+        "orientation": "forward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 1"
+      }
     },
     {
       "id": "fusion_4",
@@ -73,7 +81,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 4"
+      }
     },
     {
       "id": "fusion_5",
@@ -105,7 +121,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 5"
+      }
     },
     {
       "id": "ep_10",
@@ -127,7 +151,15 @@
           3
         ]
       ],
-      "boxes": 6
+      "boxes": 6,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 10"
+      }
     },
     {
       "id": "ep_11",
@@ -149,7 +181,15 @@
           3
         ]
       ],
-      "boxes": 6
+      "boxes": 6,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 11"
+      }
     },
     {
       "id": "retro_port_thrust",
@@ -592,7 +632,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 2"
+      }
     },
     {
       "id": "laser_3",
@@ -629,7 +677,15 @@
           2
         ]
       ],
-      "boxes": 10
+      "boxes": 10,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 3"
+      }
     },
     {
       "id": "aft_structure",
@@ -690,7 +746,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 240,
+        "end": 0,
+        "coverageDegrees": 120,
+        "orientation": "portForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 6"
+      }
     },
     {
       "id": "fusion_7",
@@ -722,7 +786,15 @@
           3
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 0,
+        "end": 120,
+        "coverageDegrees": 120,
+        "orientation": "starboardForward",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 7"
+      }
     },
     {
       "id": "fusion_8",
@@ -754,7 +826,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 8"
+      }
     },
     {
       "id": "fusion_9",
@@ -786,7 +866,15 @@
           1
         ]
       ],
-      "boxes": 8
+      "boxes": 8,
+      "arc": {
+        "start": 120,
+        "end": 240,
+        "coverageDegrees": 120,
+        "orientation": "aft",
+        "verified": true,
+        "source": "Original Tinashi War Frigate Version 3: 2E/SF SCS shaded hex-sector diagram, mount 9"
+      }
     },
     {
       "id": "main_thrust",
@@ -823,5 +911,6 @@
       ],
       "boxes": 35
     }
-  ]
+  ],
+  "arcConvention": "Clockwise degrees relative to bow, 0 forward, 180 aft. All six 120-degree sectors use the canonical hex-lane rules, including boundary-centred hexes. Source wedges stylised; interpret as hex sectors, not literal artwork angles."
 }
