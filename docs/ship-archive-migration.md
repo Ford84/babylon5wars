@@ -21,3 +21,6 @@ Original Altaron archive retained byte-for-byte as `ship.source.v1.json`. The v2
 
 ### Historical derivation (not a byte-equivalent v1 migration)
 The two conditional-reliability sources are preserved verbatim as `ship.historical-source.json` in their original bundle directories. `scripts/derive-historical-sheets.mjs` deterministically derives the early and late schema-v2 records and static/editable SVGs from those originals. All mechanical values/geometry except explicit reliability traits and selection metadata are retained. The original 23 exact migration archives and their existing reconciliation test are unchanged. The Emperor's Transport and Primus Maximus remain held for their specialist mechanics. Activation gates remain in place.
+
+### Command hull migration
+The Emperor's Transport and Primus Maximus originals are retained byte-for-byte as ship.source.v1.json. Their ship.json and runtime records add schemaVersion 2, without changing printed fields, geometry, or model paths. All 25 exact migration archives must pass the shared reconciliation test. Both hulls remain disabled pending acceptance.
