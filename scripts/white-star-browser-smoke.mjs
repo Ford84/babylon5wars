@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {mkdir} from 'node:fs/promises';
 await mkdir('browser-screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -20,7 +21,10 @@ async function fitSheet(label){
 try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.locator('#model-race-choice').selectOption('minbari');
- assert.deepEqual((await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort(),['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf']);
+ const shown=(await page.locator('#vorchan-model-choice option').evaluateAll(options=>options.map(o=>o.value))).sort();
+ const expected=SHOWCASE_MODELS.filter(m=>m.faction==='Minbari').map(m=>m.id).sort();
+ assert.deepEqual(shown,expected,'Minbari dropdown must display every registered Minbari model and no other faction');
+ for(const id of ['minbari-flyer','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf','minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','nial'])assert.ok(shown.includes(id),id);
  await page.locator('#vorchan-model-choice').selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await page.locator('#vorchan-model-choice').inputValue(),'minbari-white-star-v3-2e-sf');
  await page.getByTestId('model-scs-preview').click();
