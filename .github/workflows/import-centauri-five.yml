@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - name: Retrieve and verify the prepared ZIP
         env:
-          TRANSFER_URL: "https://ucb81a396f62a6a5ee1aa7d37978.dl.dropboxusercontent.com/cd/0/get/DNODsH0e0nDOUFC1bXlSIEsA7kcCoEy71Y8KivaK6vqZvFyILSChYv1w_pjQ3FG1mlXcwy3pAbA1BKewGi_79jrVLQ7SX-EoyN5xA5BsfuG0le2fsZDKamYq8kyAiX37-EUm1L8Fc6Jkj_xndnI6em--UshJvLn3EfZuIFbffHQdDg/file?c_luid=068c96a7"
+          TRANSFER_URL: "https://uc1f5cbd358292e6d0a44130e753.dl.dropboxusercontent.com/cd/0/get/DNNSKO3piOcjCr8MGko6cv_FzOgM5yU3wGlTuUVlDi30LbdSXsGxJ-aRDK1ZmNBBPCpE96PKM26fAz3lr5fqT3uQUEHXRIRx-VVcmvoHI533D9Z-bMC5Q7oVk2DKsXLAklOcAVyJ-6u-30zcTusiyCilTxZWTu6oBBc5Nl7Gr2oizA/file?c_luid=068c96a7"
         run: |
           echo "::add-mask::$TRANSFER_URL"
           curl --fail --silent --show-error --location --max-time 90 --output centauri-five-json-import.zip "$TRANSFER_URL"
