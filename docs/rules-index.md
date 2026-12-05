@@ -154,3 +154,7 @@ Original supplied 612 × 792 PDF pages converted with pinned PyMuPDF 1.26.7 and 
 Phase-scoped component shortcuts now focus the matching owned ship's existing power/weapon order editor; they never submit commands or bypass validation. Both docked and detached SCS use the same authorised battle state. Browser fixture verifies original editable art, marked damage and Flyer tracks, component selection, keyboard focus and read-only opposition. Full battle/browser release gate remains disabled.
 
 Initial live SCS simulator regression 47557932617: 1,259 pass, one model-viewer race expectation stale after adding Sharlin/Tinashi/Nial. Updated that explicit inventory; focus request is applied once instead of resetting the acting ship during every subsequent battle poll. New regression and browser runs required.
+
+
+## Minbari full-battle acceptance
+Live SCS browser workflow 47558056030 and model preview coverage 47558056249 passed at 7599295. Added Sharlin/Tinashi to complete guided battle tests using real disabled hull records, with production fleet gate still asserted. Added five-turn persisted guided Sharlin vs Tinashi scenario covering conventional fire, Nial/Combat Flyer launch, same-faction jammer, EP individual choice and end-turn dropout, consecutive sustained shots and mandatory offline cooldown. These are acceptance assertions, not yet passing evidence. No activation or deployment.

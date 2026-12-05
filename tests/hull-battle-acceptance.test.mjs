@@ -10,6 +10,10 @@ import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {variableRate} from '../shared/weapon-rate-of-fire.mjs';
 import {ballisticProfile} from '../shared/ballistic-battle.mjs';
 import {defensiveOnly} from '../shared/interception-policy.mjs';
+import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
+import {combatFlyerTargeting} from '../shared/flyer-fire.mjs';
+import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
 
 const playable=BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady);
 const players=[{user_id:'p1'},{user_id:'p2'}];
@@ -46,7 +50,8 @@ test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.le
 const candidate=BUILTIN_SHIP_CATALOG.find(h=>h.id==='centauri-altaron-v2-2e-v4');
 const stagedHistorical=BUILTIN_SHIP_CATALOG.filter(h=>h.servicePeriod&&['centauri-accelerator-primus-v1-2e-s5','centauri-kendari-upgraded-v2-2e-sf2'].some(id=>h.id===id||h.historicalRefitOf===id)&&!playable.includes(h));
 const stagedCommand=BUILTIN_SHIP_CATALOG.filter(h=>['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id)&&!playable.includes(h));
-for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand])test('Complete guided battle acceptance: '+h.id,t=>{
+const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'].includes(h.id)&&!playable.includes(h));
+for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari])test('Complete guided battle acceptance: '+h.id,t=>{
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
@@ -86,7 +91,81 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
- if(h.servicePeriod||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(h.servicePeriod||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
  if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
+});
+
+test('Sharlin versus Tinashi: five persisted guided turns, real launch, EP dropout and two-shot sustained cycle',t=>{
+ const sharlin=getBuiltinShip('minbari-sharlin-v3-2e-sf'),tinashi=getBuiltinShip('minbari-tinashi-v3-2e-sf');
+ const rows=[sharlin,tinashi].map((h,i)=>({id:i?'tinashi':'sharlin',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:1,fighterFlights:i?{}:{[NIAL_FLIGHT_DATA.id]:1}}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
+ const journal=[],phases=new Set(),ordered=[],sustained=[],powerSnapshots=[];
+ const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
+ while(s.turn<=5&&s.status==='active'&&steps++<1200){
+  const actor=requiredActors(s)[0],view=battleView(s,actor),ship=s.ships.find(x=>x.owner_id===actor),enemy=s.ships.find(x=>x.owner_id!==actor),tr=ship.private_state.trial;
+  assert.ok(actor);assert.ok(view.needsAction);
+  assert.ok(view.ships.filter(x=>x.owner_id!==actor).every(x=>x.private_state===undefined));
+  phases.add(s.phase);
+  let action=legalDefault(s,actor,view);
+  if(s.phase==='power'&&actor==='p1'&&s.turn<=4){
+   action={...action,deactivated:['laser_2'],doubleArm:['laser_1']};
+  }
+  if(s.phase==='ew_commit'){
+   // Same-faction jammers are penetrable, while enemy-race jammers remain covered by the independent Nial acceptance.
+   assert.equal(jammerBlocksLink(ship,enemy,s.turn),false);
+   action={...action,offensive:{[enemy.id]:6},defensive:0};
+  }
+  if(s.phase==='hangar'&&s.turn===1){
+   const o=view.hangars[ship.id];
+   action={...action,launch:o.aboard.slice(0,1),...(actor==='p1'?{launchFighters:o.fighterAboard.slice(0,1).map(x=>x.id)}:{})};
+  }
+  if(s.phase==='fighter_orders'&&s.turn===2){
+   const orders=activeFighterFlights(s).filter(x=>x.owner_id===actor&&fighterShipPreview(x,enemy,{turn:s.turn}).allowed).map(x=>({attackerId:x.id,targetId:enemy.id}));
+   const flyerOrders=activeShuttles(s).filter(x=>x.owner_id===actor&&combatFlyerTargeting(x,enemy,{gun:1,turn:s.turn}).allowed).map(x=>({attackerId:x.id,targetId:enemy.id,gun:1}));
+   action={...action,orders,flyerOrders};
+  }
+  if(s.phase==='fire_commit'){
+   const h=getBuiltinShip(tr.libraryId),shots=[];
+   if(actor==='p2'&&s.turn===1){const shot=legalShot(s,ship,enemy,h);assert.ok(shot,'Tinashi conventional shot');shots.push(shot);}
+   if(actor==='p2'&&s.turn===2){
+    const f=activeFighterFlights(s).find(x=>x.owner_id==='p1');
+    assert.ok(f,'Nial launched before EP fire');shots.push({shipId:ship.id,targetId:f.id,mountId:'ep_10',gun:1,role:'offensive',mode:'Special',order:1});
+   }
+   if(actor==='p1'&&[3,4].includes(s.turn)){
+    assert.equal(tr.advancedSystems.sustained.laser_1.armed,3);
+    shots.push({shipId:ship.id,targetId:enemy.id,mountId:'laser_1',gun:1,role:'offensive',mode:'Sustained',order:1});
+   }
+   if(actor==='p1'&&s.turn===5){
+    assert.equal(tr.advancedSystems.sustained.laser_1.online,false);
+    assert.ok(tr.powerAllocation.deactivated.includes('laser_1'));
+    assert.equal(weaponReadiness({trial:tr,mountId:'laser_1',turn:5,mode:'Sustained'}).ready,false);
+   }
+   if(shots.length){ordered.push(...shots.map(x=>({...x,turn:s.turn})));action={...action,fire:{shots}};}
+  }
+  if(s.phase==='fire_resolution'&&s.resolution?.stage==='ep_choice'){
+   assert.equal(actor,'p2');assert.ok(s.resolution.candidates.includes(2));action={...action,value:2};
+  }
+  const previous=s.turn;
+  try{s=executeBattle(roundTrip(s),actor,action,die);}
+  catch(error){throw Error('Minbari turn '+s.turn+' '+s.phase+' '+actor+' '+JSON.stringify(action)+': '+error.message,{cause:error});}
+  journal.push(...s.journal);
+  if(action.type==='power'&&actor==='p1')powerSnapshots.push({turn:previous,...s.ships.find(x=>x.id==='sharlin').private_state.trial.advancedSystems.sustained.laser_1});
+  if(s.turn!==previous)sustained.push({turn:previous,...s.ships.find(x=>x.id==='sharlin').private_state.trial.advancedSystems.sustained.laser_1});
+ }
+ assert.equal(s.turn,6,'Five complete turns');assert.ok(steps<1200);
+ assert.equal(ordered.filter(x=>x.mode==='Sustained').length,2);
+ assert.ok(journal.some(e=>e.type==='fighter_flight_launched'&&e.shipId==='sharlin'));
+ assert.equal(journal.filter(e=>e.type==='shuttle_launched').length,2);
+ const attacks=journal.filter(e=>e.type==='damage_resolved').flatMap(e=>e.attacks);
+ assert.ok(attacks.some(a=>a.shipId==='tinashi'&&a.mode!=='Special'&&a.hit));
+ assert.ok(attacks.some(a=>a.mountId==='ep_10'&&a.hit));
+ const dropout=journal.find(e=>e.type==='electro_pulse_dropout');assert.ok(dropout,'EP must produce authoritative end-turn dropout');assert.equal(dropout.slot,2);assert.equal(dropout.damage,0);
+ const f=s.fighterFlights.find(x=>x.carrierId==='sharlin');assert.ok(f.fighters.find(x=>x.slot===2).droppedOut);
+ assert.equal(f.fighters.find(x=>x.slot===2).damage,0);
+ const beams=attacks.filter(a=>a.mountId==='laser_1'&&a.shipId==='sharlin'&&a.mode==='Sustained');
+ assert.equal(beams.length,2);assert.ok(beams.every(a=>a.hit));assert.equal(sustained.find(x=>x.turn===4).cooldownTurn,5);
+ assert.equal(powerSnapshots.find(x=>x.turn===5).online,false);
+ for(const phase of ['power','initiative','ew_commit','movement','fire_commit','fire_resolution','hangar','fighter_orders','critical_resolution'])assert.ok(phases.has(phase),phase);
+ t.diagnostic(JSON.stringify({turn:s.turn,steps,phases:[...phases],ordered:ordered.map(x=>[x.turn,x.mountId,x.mode]),dropout,beams:beams.length}));
 });
