@@ -22,7 +22,7 @@ export function buildShipyardSnapshot(draft,modelId=null){
  const engineering=engineeringReview({design,base,draft:clean});
  let valuation;try{valuation=quoteDraft(clean)}catch(e){valuation={status:'incomplete',totalCP:null,subtotalCP:null,error:e.message};}
  const reviewState=engineering.status==='blocked'?'blocked':'review-required';
- const saved={schemaVersion:1,designerVersion:'1.6',draft:clean,reference:{id:base.id,name:base.name,dataRevision:base.dataRevision??null,source:base.source??null},modelId,reviewState,approved:false,selectable:false,automaticCombatReady:false,geometry,combat,engineering,valuation};
+ const saved={schemaVersion:1,designerVersion:'1.7',draft:clean,reference:{id:base.id,name:base.name,dataRevision:base.dataRevision??null,source:base.source??null},modelId,reviewState,approved:false,selectable:false,automaticCombatReady:false,geometry,combat,engineering,valuation};
  const serialized=JSON.stringify(saved);if(new TextEncoder().encode(serialized).length>SHIPYARD_LIMITS.snapshotBytes)throw new RangeError('Design snapshot too large');
  return saved;
 }

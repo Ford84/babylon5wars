@@ -1,3 +1,4 @@
+import {effectiveEngineHull} from './advanced-engine-module.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
@@ -81,7 +82,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  const doubleIds=baseBudget.reactorShutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
- const b=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
  const allocation={turn,purchasedThrust,extraEW,deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
  if(!state)return {allocation,advancedSystems:null,budget:b};

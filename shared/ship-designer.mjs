@@ -83,7 +83,7 @@ function addSystem(h,op,index){
   if(h.scs.systems.some(x=>x.kind==='jump-engine'))fail('Second jump engine requires specialist review');
   h.jumpDelay=integer(op.jumpDelay??source.jumpDelay,'jump delay',1,100);
  }
- s.id='draft_system_'+index;s.section=section;invalidate(s);h.scs.systems.push(s);
+ s.id=s.kind==='jump-engine'&&section==='aft'&&s.id==='jump_aft_centre'?'jump_aft_centre':'draft_system_'+index;s.section=section;invalidate(s);h.scs.systems.push(s);
 }
 function editSystem(h,op){
  const s=findSystem(h,op.id),v=op.value;

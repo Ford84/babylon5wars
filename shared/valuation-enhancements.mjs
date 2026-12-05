@@ -6,14 +6,14 @@ const int=(v,l,min=0)=>Number.isSafeInteger(v)&&v>=min?v:fail('Invalid '+l);
 const r=v=>Math.round(v);
 const finite=(v,l)=>typeof v==='number'&&Number.isFinite(v)?v:fail('Invalid '+l);
 const dates={gunsight:2243,advanced_defensive_targeting:2190,improved_sensors:2210,improved_engines:2227,improved_reactor:2230,improved_thruster:2235,hardened_armour:2198,advanced_engine_module:2258,jump_accelerator:2175};
-export function priceEnhancements(h,baseCP,requests=[],{allowUnofficial=false,year=null}={}){
+export function priceEnhancements(h,baseCP,requests=[],{allowUnofficial=false,year=null,allowDraftTargets=false}={}){
  int(baseCP,'enhancement base CP',1);
  if(!Array.isArray(requests))fail('Enhancements must be an array');
  if(year!==null)int(year,'scenario year',1);
  const items=[],issues=[],warnings=[],seen=new Set();
  const systems=h.scs?.systems||[],weapons=h.weapons||[],mounts=h.weaponMounts||[];
- const get=(id,kind)=>{const s=systems.find(x=>x.id===id&&(!kind||x.kind===kind));if(!s||s.verified!==true)fail('Unknown or unverified target '+id);return s;};
- const weapon=id=>{const m=mounts.find(x=>x.id===id);if(!m)fail('Unknown mount '+id);get(id,'weapon');const w=weapons.find(x=>x.id===m.weaponId);if(!w)fail('Missing weapon card '+id);return w;};
+ const get=(id,kind,draftOK=false)=>{const s=systems.find(x=>x.id===id&&(!kind||x.kind===kind));if(!s||s.verified!==true&&!(draftOK&&allowDraftTargets))fail('Unknown or unverified target '+id);return s;};
+ const weapon=(id,draftOK=false)=>{const m=mounts.find(x=>x.id===id);if(!m)fail('Unknown mount '+id);get(id,'weapon',draftOK);const w=weapons.find(x=>x.id===m.weaponId);if(!w)fail('Missing weapon card '+id);return w;};
  const current=new Map(systems.filter(s=>s.kind==='thruster').map(s=>[s.id,s.iconValue]));
  let crew=false;
  for(const q of requests){
@@ -39,7 +39,7 @@ export function priceEnhancements(h,baseCP,requests=[],{allowUnofficial=false,ye
    case 'improved_engines':{const s=get(q.target,'engine'),v=int(s.iconValue,'free thrust',1),n=int(q.increments??1,'engine increments',1);if(n>Math.floor(v/2)||n>1&&year!==null&&year<2246)fail('Engine improvement exceeds date or 50% cap');if(n>1&&year===null)warnings.push({code:'date-unchecked',detail:'Multiple engine increments require 2246'});cp=0;for(let j=1;j<=n;j++)cp+=5*(v+j)*(h.class==='enormous'?2:1);formula='5 × successive new ratings';break;}
    case 'improved_thruster':{const s=get(q.target,'thruster');if(q.directionConfirmed!==true)fail('Confirm same-direction thruster group');const group=systems.filter(t=>t.kind==='thruster'&&t.section===s.section);if(!group.length||group.some(t=>!current.has(t.id)))fail('Missing thruster group');const n=int(current.get(s.id),'current rating',1);if(n>=2*int(s.iconValue,'original rating',1))fail('Thruster improvement exceeds double original rating');cp=2*group.reduce((v,t)=>v+int(current.get(t.id),'direction rating',1),0);current.set(s.id,n+1);formula='2 × current group rating (confirmed section direction)';break;}
    case 'hardened_armour':{const s=get(q.target);if(int(s.armour,'armour')===0)fail('Armour zero cannot be hardened');cp=int(s.boxes,'boxes',1)*Math.max(s.armour,2)/2;page=154;formula='boxes × max(armour,2) / 2';break;}
-   case 'advanced_defensive_targeting':{const w=weapon(q.target);if(![-1,-2,-3].includes(w.intercept))fail('Intercept not eligible');const options=w.firingOptions;if(!Array.isArray(options)||options.length!==1||options[0].turns!==1)fail('Defensive firing frequency not established');const n=int(options[0].shots,'defensive shots',1);cp=({[-2]:8,[-3]:16,[-4]:24})[w.intercept-1]*n;formula='new intercept cost × defensive shots';break;}
+   case 'advanced_defensive_targeting':{const w=weapon(q.target,true);if(![-1,-2,-3].includes(w.intercept))fail('Intercept not eligible');const options=w.firingOptions;if(!Array.isArray(options)||options.length!==1||options[0].turns!==1)fail('Defensive firing frequency not established');const n=int(options[0].shots,'defensive shots',1);cp=({[-2]:8,[-3]:16,[-4]:24})[w.intercept-1]*n;formula='new intercept cost × defensive shots';break;}
    case 'gunsight':{const w=weapon(q.target);if(!Array.isArray(w.firingOptions)||w.firingOptions.length!==1)fail('Complex weapon maximum requires review');const d=w.firingOptions[0].damageDice;if(!d||!Number.isFinite(d.count)||!Number.isFinite(d.sides)||!Number.isFinite(d.bonus??0))fail('Missing maximum damage');cp=(d.count*d.sides+(d.bonus??0))/4;page=152;formula='maximum single-shot damage / 4';break;}
    default:issues.push({code:'unsupported-enhancement',detail:k});continue;
   }

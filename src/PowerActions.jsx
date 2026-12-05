@@ -1,3 +1,4 @@
+import {effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
 import {crewFor} from '../shared/crew-rules.mjs';
 import {jumpDeactivationStatus} from '../shared/jump-power.mjs';
 import {advancedSystemConfig,calculateReactorBudget,prepareShipPower} from '../shared/advanced-ship-state.mjs';
@@ -9,7 +10,7 @@ import {extraEWCost} from '../shared/preturn.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
 import {Amount,numbers} from './BattleActionInputs.jsx';
 export function Power({t,ship,turn,send,busy,detail}){
- const hull=hullProfile(t.libraryId)||LIB,systemPower=systemPowerForHull(hull.id),jumpStatus=jumpDeactivationStatus(hull,t);
+ const hull=effectiveEngineHull(hullProfile(t.libraryId)||LIB,t),systemPower=systemPowerForHull(hull.id),jumpStatus=jumpDeactivationStatus(hull,t);
  const [deactivated,setDeactivated]=useState(()=>t.jump?.maintaining?hull.weaponMounts.map(x=>x.id).filter(id=>!effectiveCondition(t,turn).destroyedSystems.includes(id)):[]),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0),[shutdown,setShutdown]=useState(false);
  const [tractorReserve,setTractorReserve]=useState({}),[doubleArm,setDoubleArm]=useState([]);
  const specialist=advancedSystemConfig(hull),sustained=t.advancedSystems?.sustained??{};

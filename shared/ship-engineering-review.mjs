@@ -34,7 +34,7 @@ export function engineeringReview({design,base,draft,scenario={}}){
  // The source SCS surplus already includes all normal power. Do not subtract the entire demand again.
  const optionalReactor=draft.enhancements.some(x=>x.rule==='improved_reactor')?({medium:1,heavy_combat:2,capital:3,enormous:4}[design.class]??0):0;
  let enhancementValid=true;
- try{const e=priceEnhancements(design,base.combatPoints,draft.enhancements,{allowUnofficial:draft.allowUnofficial,year});for(const i of e.issues)review('Technology',i.code,i.detail);}
+ try{const e=priceEnhancements(design,base.combatPoints,draft.enhancements,{allowUnofficial:draft.allowUnofficial,year,allowDraftTargets:true});for(const i of e.issues)review('Technology',i.code,i.detail);}
  catch(e){enhancementValid=false;block('Technology','enhancement-ineligible',e.message);}
  const reactorBonus=enhancementValid?optionalReactor:0;
  if(draft.enhancements.some(x=>!['elite_crew','ultra_elite_crew','improved_reactor'].includes(x.rule)))review('Engineering','optional-effects','Other optional upgrades are priced separately; their operational effects are not applied to this preview.');

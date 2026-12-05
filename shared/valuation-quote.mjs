@@ -27,7 +27,7 @@ export function quoteShip(q){
  }else throw new RangeError('Unknown valuation mode');
  const issues=[...price.issues],warnings=[...price.warnings];
  const enhReq=q.enhancements??[];
- const e=basis===null&&enhReq.length?{items:[],subtotalCP:0,issues:[{code:'enhancement-basis-unresolved',detail:'Resolve hardware valuation first'}],warnings:[]}:priceEnhancements(h,basis??1,enhReq,{year:q.year??null,allowUnofficial:q.allowUnofficial===true});
+ const e=basis===null&&enhReq.length?{items:[],subtotalCP:0,issues:[{code:'enhancement-basis-unresolved',detail:'Resolve hardware valuation first'}],warnings:[]}:priceEnhancements(h,basis??1,enhReq,{year:q.year??null,allowUnofficial:q.allowUnofficial===true,allowDraftTargets:h.verification?.valuationDraft===true});
  let complement=q.fighters??[];
  if(h.fixedFighterComplement){
   const fixed=h.fixedFighterComplement;
