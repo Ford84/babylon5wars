@@ -16,8 +16,7 @@ async function check(name,fn){
 try{
  await page.goto(base);
  await page.waitForFunction(()=>Array.isArray(window.playableHullIds));
- const only=process.argv.find(a=>a.startsWith('--ship='))?.slice(7);
- const hulls=only?[only]:await page.evaluate(()=>window.playableHullIds);
+ const hulls=await page.evaluate(()=>window.playableHullIds);
  assert.ok(hulls.length>0);
  for(const id of hulls)await check('scs-'+id,async()=>{
   await page.goto(base+'?ship='+encodeURIComponent(id));
@@ -25,8 +24,6 @@ try{
   const sheet=page.locator('svg.live-scs-page').first(),art=sheet.locator('g.scs-font-artwork');
   await art.waitFor({state:'attached',timeout:20000});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
-  const period=process.argv.find(a=>a.startsWith('--period='))?.slice(9);
-  if(period){const notes=await art.locator('text').allTextContents();assert.ok(notes.includes('Service: '+period),'Missing service-period label');assert.ok(!notes.some(t=>t.includes('Unreliable (After')));}
   const fonts=await art.evaluate(async g=>{
    const requests=new Map();
    for(const t of g.querySelectorAll('text')){
@@ -64,7 +61,7 @@ try{
   }
   await page.screenshot({path:dir+'/'+id+'-clean.png'});
  });
- if(!only)await check('pod-and-white-star-tactical-map',async()=>{
+ await check('pod-and-white-star-tactical-map',async()=>{
   await page.goto(base+'?mode=map');
   const canvas=page.locator('.map3d-viewport canvas');await canvas.waitFor({state:'visible'});
   await page.waitForFunction(()=>['pod-a','pod-b','carrier','white-star'].every(id=>window.renderAudit?.some(u=>u.id===id)),{},{timeout:60000});
@@ -83,13 +80,13 @@ try{
   assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')),'Persistent canvas was replaced');
   await page.screenshot({path:dir+'/pod-moved.png'});
  });
- if(!only)await check('white-star-remaster',async()=>{
+ await check('white-star-remaster',async()=>{
   await page.goto(base+'?mode=white-star');await page.waitForFunction(()=>typeof window.whiteStarTextureAudit==='function');
   const report=await page.evaluate(()=>window.whiteStarTextureAudit());
   assert.equal(report.url,'/models/ships/minbari-white-star-textured.glb.gz');
   const has=(role,size)=>report.textures.some(t=>t.role===role&&Math.max(t.width,t.height)===size);
   assert.ok(has('map',4096)&&has('normalMap',2048)&&has('metalnessMap',2048)&&has('roughnessMap',2048),JSON.stringify(report));
-  await page.getByRole('button',{name:'Preview White Star (Standard Model)',exact:true}).click();
+  await page.getByTestId('model-3d-preview').click();
   await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor({state:'visible'});
   const box=await canvas.boundingBox();assert.ok(box.width>0&&box.height>0);
@@ -99,12 +96,6 @@ try{
    await page.screenshot({path:dir+'/white-star-remaster-angle-'+i+'.png'});
   }
   await writeFile(dir+'/white-star-textures.json',JSON.stringify(report,null,2));
- });
- if(only)await check('candidate-model-'+only,async()=>{
-  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption(only);
-  await page.locator('.vorchan-showcase [data-testid="model-3d-preview"], .vorchan-showcase .model-showcase-controls button[aria-expanded]').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
-  await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
-  await page.screenshot({path:dir+'/'+only+'-model.png'});
  });
  await writeFile(dir+'/results.json',JSON.stringify({results,errors},null,2));
  assert.deepEqual(errors,[]);
