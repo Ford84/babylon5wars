@@ -1,7 +1,7 @@
 // Generate separate tactical mesh candidates; never overwrite the source.
 import {NodeIO} from '@gltf-transform/core';
 import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-import {simplify,getBounds} from '@gltf-transform/functions';
+import {simplify,getBounds,weld} from '@gltf-transform/functions';
 import {MeshoptSimplifier} from 'meshoptimizer';
 import {readFile,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,relative,dirname} from 'node:path';
@@ -49,23 +49,27 @@ for(const path of await walk(root)){
   if(target>=before.triangles){row.status='retained';row.reason='Already below first-pass budget';}
   else{
    let best=null,attempts=[];
-   for(const error of [.002,.005,.01]){
+   // First preserve all borders. For seam-heavy meshes, permit a conservative
+   // second pass only when locked simplification could not produce a candidate.
+   const plans=[...([.002,.005,.01].map(error=>({error,lockBorder:true}))),...([.001,.002,.005,.01].map(error=>({error,lockBorder:false})))];
+   for(const {error,lockBorder} of plans){
+    if(!lockBorder&&best?.lockBorder)break;
     try{
      const doc=await io.readBinary(glb);
-     await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:target/before.triangles,error,lockBorder:true}));
+     await doc.transform(weld(),simplify({simplifier:MeshoptSimplifier,ratio:target/before.triangles,error,lockBorder}));
      const binary=await io.writeBinary(doc);
      const after=snapshot(await io.readBinary(binary));validate(before,after);
      const compressed=gzipSync(binary,{level:9});
-     attempts.push({error,triangles:after.triangles,bytes:compressed.length});
-     if(after.triangles<before.triangles*.95&&compressed.length<input.length&&(!best||after.triangles<best.after.triangles))best={after,compressed,error};
+     attempts.push({error,lockBorder,triangles:after.triangles,bytes:compressed.length});
+     if(after.triangles<before.triangles*.95&&compressed.length<input.length&&(!best||after.triangles<best.after.triangles))best={after,compressed,error,lockBorder};
      if(best&&best.after.triangles<=target*1.1)break;
-    }catch(e){attempts.push({error,rejected:String(e.message)});}
+    }catch(e){attempts.push({error,lockBorder,rejected:String(e.message)});}
    }
    row.attempts=attempts;
    if(best){
     for(const targetPath of [resolve('public/models/tactical',rel),resolve(out,'models',rel)]){await mkdir(dirname(targetPath),{recursive:true});await writeFile(targetPath,best.compressed);}
-    Object.assign(row,{status:'candidate',candidateTriangles:best.after.triangles,candidateBytes:best.compressed.length,candidateSha256:sha(best.compressed),errorTolerance:best.error,reductionPercent:100*(1-best.after.triangles/before.triangles),boundsVerified:true,texturesByteIdentical:true,materialsVerified:true});
-   }else row.reason='No safe smaller candidate under locked-border/error constraints';
+    Object.assign(row,{status:'candidate',candidateTriangles:best.after.triangles,candidateBytes:best.compressed.length,candidateSha256:sha(best.compressed),errorTolerance:best.error,lockBorder:best.lockBorder,reductionPercent:100*(1-best.after.triangles/before.triangles),boundsVerified:true,texturesByteIdentical:true,materialsVerified:true});
+   }else row.reason='No smaller candidate under locked or conservative unlocked border/error constraints';
   }
  }catch(e){row.reason=String(e.message);}
  reports.push(row);console.log(JSON.stringify(row));
