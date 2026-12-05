@@ -1,0 +1,76 @@
+name: Stage 2 SCS and ship acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  converter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - run: python scripts/test-import-scs.py
+  gameplay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/hull-acceptance.test.mjs tests/hull-battle-acceptance.test.mjs tests/carrier-registration.test.mjs
+  artwork:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Actual SCS and 3D browser acceptance
+        run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/stage2-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/stage2-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html && break; sleep 1; done
+          node scripts/stage2-browser-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage2-artwork
+          path: browser-screens/stage2/
+          if-no-files-found: ignore
+  carrier-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/carrier-browser-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage2-carrier-screens
+          path: browser-screens/
+          if-no-files-found: ignore
