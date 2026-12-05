@@ -96,6 +96,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
   }else if(['shield','jammer'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
   }else if(sys.kind==='engine'){
+   if(m>=15&&hullProfile(trial.libraryId)?.advancedEngineModule&&!n.advancedEngineModuleDestroyed){n.advancedEngineModuleDestroyed=true;entry.effects.push('Advanced Engine Module Destroyed (Cannot Be Repaired)');}
    if(m>=15&&m<=20||m>=28){e.engineLoss+=2;entry.effects.push('Free Thrust Reduced By 2');}
    if(m>=21){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}
   }else if(sys.kind==='sensor'){

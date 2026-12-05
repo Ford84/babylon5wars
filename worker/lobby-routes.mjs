@@ -29,6 +29,7 @@ export async function deleteGameRoute({req,db,gameId,route,user}){
   if(!existing)return fail('Battle not found',404);
   if(existing.host_id!==user.id)return fail('Only the battle host can delete this battle',403);
   await db.batch([
+   db.prepare('DELETE FROM shipyard_battle_hulls WHERE game_id=?').bind(gameId),
    db.prepare('DELETE FROM combat_rolls WHERE game_id=?').bind(gameId),
    db.prepare('DELETE FROM combat_choices WHERE game_id=?').bind(gameId),
    db.prepare('DELETE FROM combat_terrain WHERE game_id=?').bind(gameId),

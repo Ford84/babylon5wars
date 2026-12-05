@@ -46,14 +46,15 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {selected&&<>
  <BattleInformation detail={selected}/>
  {previewOnly&&<button disabled={busy} onClick={()=>openGame(gameId)}>Load Selected Battle</button>}
- <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing}/>
+ <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing||!!selected.game.shipyard_test}/>
  <ScenarioRules detail={selected}/>
  {editing&&<section className="panel"><h2>Battle Participants</h2>
  {selected.game.mode==='solo-test'?<p>The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.</p>:<p>Players · {selected.members.length}/2</p>}
  {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
  {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
  </section>}
- {editing&&selected.members.length===2&&<FleetSetup key={gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} onStart={options=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
+ {editing&&selected.game.shipyard_test===1&&<section className="panel"><h2>Experimental Design Duel</h2><p>The Approved Revision And Reference Opponent Are Pinned. Fleet Changes Are Disabled For This Private Test.</p><button disabled={busy||selected.game.host_id!==user.id} onClick={()=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,fighterCriticals:true});})}>Start Experimental Battle</button></section>}
+ {editing&&!selected.game.shipyard_test&&selected.members.length===2&&<FleetSetup key={gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} onStart={options=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});})} onSave={data=>action(async()=>{await api('/games/'+gameId+'/fleet-setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  </>}
  </>;
 }
