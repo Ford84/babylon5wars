@@ -33,3 +33,16 @@ test('Shantavi uses registered improved laser and variable-rate molecular pulsar
  assert.deepEqual(shipDamageDice(pulse,{mode:'Pulse',rateOfFireTurns:2},()=>3),{volleyRoll:3,damageDice:[3]});
  assert.deepEqual(shipDamageDice(pulse,{mode:'Pulse',rateOfFireTurns:1},()=>2),{volleyRoll:2,damageDice:[2]});
 });
+
+import {fleetDeploymentLimits,fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+test('new Minbari hulls enforce original limited and rare deployment rules',()=>{
+ const members=[{user_id:'p1'},{user_id:'p2'}],tinashi='minbari-tinashi-v3-2e-sf',sharlin='minbari-sharlin-v3-2e-sf',fleet=list=>[...list.map(catalogId=>({ownerId:'p1',catalogId})),{ownerId:'p2',catalogId:sharlin}];
+ assert.equal(fleetDeploymentLimits(fleet([ids[3],...Array(9).fill(sharlin)]),members),true);
+ assert.throws(()=>fleetDeploymentLimits(fleet([ids[3],ids[3],...Array(8).fill(sharlin)]),members),/Limited Deployment/);
+ assert.equal(fleetDeploymentLimits(fleet([ids[2],sharlin,sharlin]),members),true);
+ assert.throws(()=>fleetDeploymentLimits(fleet([ids[2],ids[2],sharlin]),members),/Limited Deployment/);
+ assert.equal(fleetDeploymentLimits(fleet([ids[0],...Array(8).fill(tinashi)]),members),true);
+ assert.throws(()=>fleetDeploymentLimits(fleet([ids[0],ids[1],...Array(7).fill(tinashi)]),members),/Rare variant/);
+ assert.equal(fleetEntryPoints({catalogId:ids[2],fighterFlights:{[NIAL_FLIGHT_DATA.id]:8},combatFlyers:2}),650+48*106+140);
+});

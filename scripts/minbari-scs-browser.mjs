@@ -4,9 +4,9 @@ import {mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));await mkdir('browser-screens/minbari',{recursive:true});
 try{
- for(const [slug,systems,flyers] of [['sharlin',43,4],['tinashi',26,2],['tigara',33,2]]){
+ for(const [slug,systems,flyers] of [['sharlin',43,4],['tinashi',26,2],['tigara',33,2],['letann',23,2],['leshath',32,2],['morshin',24,2],['shantavi',22,2]]){
   await page.goto('http://127.0.0.1:5173/tests/fixtures/minbari-scs-fixture.html?ship='+slug);
-  const mount=slug==='tigara'?'md_4':'laser_1',sheet=page.locator('svg.live-scs-page'),hot=sheet.locator('[data-scs-component="'+mount+'"]'),marks=sheet.locator('g > rect[fill="#df1538"]');
+  const mount=({tigara:'md_4',leshath:'fu_1',letann:'fu_1',morshin:'fu_1',shantavi:'il_1'})[slug]??'laser_1',sheet=page.locator('svg.live-scs-page'),hot=sheet.locator('[data-scs-component="'+mount+'"]'),marks=sheet.locator('g > rect[fill="#df1538"]');
   await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
   assert.equal(await sheet.locator('[data-scs-component]').count(),systems);
@@ -17,7 +17,7 @@ try{
   const [x,y,r,d]=await page.evaluate(()=>window.expectedRect);for(const [key,val] of Object.entries({x,y,width:r-x,height:d-y}))assert.equal(Number(await marks.first().getAttribute(key)),val);
   await hot.locator('rect').first().click();
   const inspector=page.locator('[data-selected-component="'+mount+'"]');
-  assert.match(await inspector.innerText(),slug==='tigara'?/Damage 2\/8/:/Damage 2\/10/);
+  assert.match(await inspector.innerText(),slug==='shantavi'?/Damage 2\/11/:['sharlin','tinashi'].includes(slug)?/Damage 2\/10/:/Damage 2\/8/);
   if(slug==='tigara'){assert.match(await inspector.innerText(),/Molecular Disruptor/);assert.match(await sheet.textContent(),/Modes: R/);assert.doesNotMatch(await sheet.textContent(),/Modes: R, P/);}
   await inspector.getByRole('button',{name:'Open Power Controls'}).click();assert.equal(await page.locator('#focused').textContent(),'power:'+mount);
   await page.locator('#phase-toggle').click();await inspector.getByRole('button',{name:'Open Weapon Orders'}).click();assert.equal(await page.locator('#focused').textContent(),'fire_commit:'+mount);
@@ -35,6 +35,12 @@ try{
   ['minbari-sharlin-v3-2e-sf','sharlin','/images/sharlin-v3-schematic.svg'],
   ['minbari-tinashi-v3-2e-sf','tinashi','/images/tinashi-v3-schematic.svg'],
   ['minbari-tigara-v2-2e-sf','tigara','/images/tigara-v2-schematic.svg'],
+  ['minbari-letann-v2-2e-sf2','letann','/images/letann-v2-schematic.svg'],
+  ['minbari-leshath-v2-2e-sf','leshath','/images/leshath-v2-schematic.svg'],
+  ['minbari-morshin-v2-2e-sf','morshin','/images/morshin-v2-schematic.svg'],
+  ['minbari-shantavi-v2-2e-sf','shantavi','/images/shantavi-v2-schematic.svg'],
+  ['minbari-morshin-side-fins','morshin-side-fins','/images/morshin-v2-schematic.svg'],
+  ['minbari-morshin-tall-fins','morshin-tall-fins','/images/morshin-v2-schematic.svg'],
   ['nial','nial','/images/nial-v3-schematic.svg']
  ]){
   await page.locator('#vorchan-model-choice').selectOption(id);

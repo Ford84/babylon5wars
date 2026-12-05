@@ -18,7 +18,7 @@ export function ComponentInspector({hull,systemId,damage,trial,turn,preview,cont
  const canFocus=!preview&&!destroyed&&typeof onFocusSystem==='function'&&(controlPhase==='power'&&(power!==undefined||s.kind==='tractor')||controlPhase==='fire_commit'&&!!mount);
  return <section className="scs-component-inspector" aria-live="polite" data-selected-component={s.id} style={{border:'1px solid currentColor',padding:'.6rem',margin:'.5rem 0'}}>
   <h3>{labelSystem(s.id,hull.id)}</h3><p>Damage {marked}/{s.boxes} · Armour {armour} · {destroyed?'Destroyed':offline?'Deactivated':'Intact Capacity '+(s.boxes-marked)}{power!==undefined?' · '+power+' Power':s.kind==='tractor'?' · Variable Power':''}{s.iconValue!==undefined?' · Rating '+s.iconValue:''}</p>
-  {mount&&<p>{weapon?.name} · Mount {mount.mountNumber} · {mount.arc.start}°–{mount.arc.end}° ({mount.arc.coverageDegrees}°) · {weapon?.damage}{weapon?.armingTurns?' · '+weapon.armingTurns+'-Turn Arming':''}</p>}
+  {mount&&<p>{weapon?.name} · Mount {mount.mountNumber} · {mount.arc.start}°–{mount.arc.end}° ({mount.arc.coverageDegrees}°) · {weapon?.damage} · {weapon?.modes?.join(' / ')}{weapon?.armingTurns?' · '+weapon.armingTurns+'-Turn Arming':''}</p>}
   {trial?.advancedSystems?.sustained?.[s.id]&&<p>Double-Armed {trial.advancedSystems.sustained[s.id].armed} Turns{trial.advancedSystems.sustained[s.id].cooldownTurn===turn?' · Cooling Down':''}</p>}
   {canFocus&&<button type="button" onClick={()=>onFocusSystem(s.id)}>{controlPhase==='power'?'Open Power Controls':'Open Weapon Orders'}</button>}
  </section>;

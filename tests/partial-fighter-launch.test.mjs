@@ -53,3 +53,13 @@ test('partial launch from an independent Centauri bay retains recovery provenanc
  assert.equal(recovered.length,3);applyHangar(s,ship,{recoverFighters:recovered,recoveryBays:Object.fromEntries(recovered.map(id=>[id,bay]))});
  assert.equal(hangarOptions(s,ship).bays.find(b=>b.systemId===bay).occupied,before.bays.find(b=>b.systemId===bay).occupied);
 });
+
+test('Morshin full complement launches and lands all 48 Nials and two Flyers over five turns each',()=>{
+ let s=setup(MORSHIN,8);const ship=s.ships[0]; // Add the printed optional Flyers through the normal battle initializer.
+ const carrier=row('carrier','p1',MORSHIN,8);carrier.private_state.trial.combatFlyers=2;
+ s=initialiseBattle([carrier,row('enemy','p2','centauri-vorchan-v3-2e-sf')],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
+ for(let turn=1;turn<=5;turn++){s.turn=turn;const ship=s.ships[0],o=hangarOptions(s,ship);const ids=o.fighterAboard.slice(0,2).map(f=>f.id);applyHangar(s,ship,{launchFighters:ids,launch:turn===5?o.aboard:[]});assert.equal(total(s),48);}
+ assert.equal(active(s).length,8);assert.equal(s.shuttles.filter(x=>x.carrierId==='carrier'&&x.status==='deployed').length,2);
+ for(let turn=6;turn<=10;turn++){s.turn=turn;const ship=s.ships[0],o=hangarOptions(s,ship);const fighters=o.fighterSupport.recover.slice(0,12).map(x=>x.id);applyHangar(s,ship,{recoverFighters:fighters,recover:turn===10?o.recover:[]});assert.equal(total(s),48);s=JSON.parse(JSON.stringify(s));}
+ const o=hangarOptions(s,s.ships[0]);assert.equal(o.fighterAboard.reduce((n,f)=>n+f.count,0),48);assert.equal(o.aboard.length,2);assert.equal(active(s).length,0);assert.equal(o.lossRequired,0);
+});
