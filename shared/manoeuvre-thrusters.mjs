@@ -1,7 +1,7 @@
 import {hullProfile} from './vorchar.mjs';
 import {speedThrusterSection} from './advanced-movement.mjs';
 import {hullSystems} from './vorchar.mjs';
-export const thrusterGroupsForSystems=systems=>Object.fromEntries(['aft','forward','port','starboard'].map(section=>[section,systems.filter(s=>s.kind==='thruster'&&s.section===section).map(s=>s.id)]));
+export const thrusterGroupsForSystems=systems=>Object.fromEntries(['aft','forward','port','starboard'].map(section=>[section,systems.filter(s=>s.kind==='thruster'&&(s.id==='port_retro_thrust'||s.id==='starboard_retro_thrust'?'forward':s.section)===section).map(s=>s.id)]));
 export const thrusterGroups=id=>thrusterGroupsForSystems(hullSystems(id));
 // Second Edition Compendium: Movement & Maneuver, acceleration, turns, slides,
 // pivots and rolls. Validate *which* physical thrusters channel manoeuvre thrust.

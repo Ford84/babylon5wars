@@ -1,3 +1,4 @@
+import {loseRecoveredObjects} from './recovery-objects.mjs';
 import {dropoutExplanation} from './roll-presentation.mjs';
 import {processFighterRepairs} from './fighter-repair.mjs';
 import {repairActors,snapshotRepairTurn} from './battle-self-repair.mjs';
@@ -91,6 +92,7 @@ function checkVictory(s,die=rollDie){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
    if(!effectiveCondition(trial(ship),s.turn).shipDestroyed||ship.escapeResolved)continue;
+   loseRecoveredObjects(s,ship);
    const o=carrierEscapeOptions(s,ship,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Carrier Escape',presentation:carrierEscapePresentation(s,ship)})(20));
    if(!o.craft.length){ship.escapeResolved=true;continue;}
    record(s,'carrier_escape_roll',{shipId:ship.id,roll:o.roll,count:o.count});

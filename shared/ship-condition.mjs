@@ -1,3 +1,4 @@
+import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
 import {officerRoster} from './officer-rules.mjs';
 import {havocEffects,satelliteOffline} from './marine-mission-effects.mjs';
 import {crewFor} from './crew-rules.mjs';
@@ -46,7 +47,7 @@ export function effectiveCondition(trial,turn){
  fireModifier:-e.fireControlLoss+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited,ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),
- hangarCapacity:dead('hangar')?0:Math.max(0,systems.find(system=>system.id==='hangar').boxes-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
+ hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
 }
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.
@@ -110,8 +111,14 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    else if(m<=17)sensors();else if(m<=20)major();else if(m<=23){sensors();major();}
    else{e.disabledTurn=turn+1;e.fireControlLoss++;sensors();major();entry.effects.push('Systems Disabled Next Turn');}
   }else if(sys.kind==='hangar'){
-   if(m>=13&&m<=18||m>=25){e.hangarSlow++;entry.effects.push('Docking Links Damaged');}
-   if(m>=19){e.hangarCollapse++;entry.effects.push('Partial Bay Collapse');if(e.hangarCollapse>=3)c.damage.tracks[id].marked=sys.boxes;}
+   if(hasIndependentBays(hullProfile(trial.libraryId))){
+    e.hangarBays??={};const bay=e.hangarBays[id]??={slow:0,collapse:0};
+    if(m>=13&&m<=18||m>=25){bay.slow++;entry.effects.push('Docking Links Damaged');}
+    if(m>=19){bay.collapse++;entry.effects.push('Partial Bay Collapse');if(bay.collapse>=3)c.damage.tracks[id].marked=sys.boxes;}
+   }else{
+    if(m>=13&&m<=18||m>=25){e.hangarSlow++;entry.effects.push('Docking Links Damaged');}
+    if(m>=19){e.hangarCollapse++;entry.effects.push('Partial Bay Collapse');if(e.hangarCollapse>=3)c.damage.tracks[id].marked=sys.boxes;}
+   }
   }
  recordRepairableCritical(trial,n,hullProfile(trial.libraryId),sys,turn,entry);
  return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};

@@ -14,8 +14,8 @@ export const HANGAR_OPERATION_BASE_TURNS=Object.freeze({marineReload:1,pilotRepl
 export function fullHangarTurns(craft,turn){
  return Math.max(0,turn-(craft.recoveredTurn??0)-(craft.hangarInterruptedTurns??0));
 }
-export function interruptHangarOperations(s,ship){
- for(const c of s.shuttles??[])if(c.carrierId===ship.id&&c.status==='aboard'&&!c.marineLoaded&&!!breachingPodProfileById(c.craftType)&&(c.recoveredTurn??0)<s.turn&&c.hangarInterruptedTurn!==s.turn){
+export function interruptHangarOperations(s,ship,bayId=null){
+ for(const c of s.shuttles??[])if(c.carrierId===ship.id&&c.status==='aboard'&&(!bayId||c.hangarBayId===bayId)&&!c.marineLoaded&&!!breachingPodProfileById(c.craftType)&&(c.recoveredTurn??0)<s.turn&&c.hangarInterruptedTurn!==s.turn){
   c.hangarInterruptedTurns=(c.hangarInterruptedTurns??0)+1;c.hangarInterruptedTurn=s.turn;
  }
 }

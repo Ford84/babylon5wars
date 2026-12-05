@@ -1,3 +1,4 @@
+import {validateHangarBays} from './hangar-bays.mjs';
 import {verifiedClaw} from './grappling-claw-rules.mjs';
 // Common structural validation; source-specific audits remain authoritative.
 export function validateShipRecord(ship){
@@ -45,5 +46,6 @@ export function validateShipRecord(ship){
   if(n!==ship.damageDiagram?.smallCraftBoxes)bad('damageDiagram.smallCraftBoxes','Shuttle box count mismatch');
  }
  for(const k of ['fighters','shuttles'])if(!integer(ship.hangar?.[k]))bad('hangar.'+k,'Invalid capacity');
+ issues.push(...validateHangarBays(ship));
  return {valid:issues.length===0,issues,warnings,systemCount:systems.length,damageBoxCount:total,mountCount:mounts.length};
 }

@@ -21,9 +21,12 @@ export function loadModelAsset({url,format}){
   if(format==='stl')return new STLLoader().loadAsync(url);
   if(format==='glb')return (await new GLTFLoader().loadAsync(url)).scene;
   if(format==='glb-gzip'){
-   const response=await fetch(url);if(!response.ok)throw new Error('Model unavailable: '+url);
+   // Serve stored gzip files either as raw gzip or via HTTP content-encoding.
+   const absolute=new URL(url,location.origin).href;
+   let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}
+   if(!response.ok)throw new Error('Model unavailable: '+absolute+' HTTP '+response.status);
    const bytes=await decodeCompressedGlb(response);
-   return (await new GLTFLoader().parseAsync(bytes,'')).scene;
+   return (await new GLTFLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
   }
   throw new Error('Unsupported model format: '+format);
  })().catch(error=>{cache.delete(key);throw error;}));

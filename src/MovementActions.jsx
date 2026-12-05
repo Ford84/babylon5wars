@@ -31,6 +31,8 @@ export function Movement({t,ship,turn,detail,send,busy}){
    {!!pick.overthrust.length&&<p className="error">End-Of-Turn Critical Checks: {pick.overthrust.map(x=>labelSystem(x.id)+' +'+x.excess+' Overthrust').join(', ')}</p>}
    {previewError&&<p className="error">{previewError}</p>}<button disabled={busy} onClick={()=>send({type:'move',action:pick.action,advanceAfter})}>{pick.action.type==='advance'?'Move Selected Segment':'Commit Thrust And Move'}</button>
   </>:<p>{category==='movement'?(t.movement.state.remaining>0?'Resolve The Carried Extended Turn Under Manoeuvre Before Normal Travel.':`No normal movement remains at speed ${ship.speed}. Choose Manoeuvre to use remaining thrust, or finish movement.`):'No legal manoeuvre is currently available.'}</p>}
+  {!!detail.recoveryObjects?.some(x=>x.status==='adrift')&&<details><summary>Recovery Contacts</summary>{detail.recoveryObjects.filter(x=>x.status==='adrift').map(x=><p key={x.id}>{x.label} · Hex ({x.q}, {x.r}) · Speed {x.speed} · {x.speed===0?'Stationary':facingLabel(movementHeading(x))}</p>)}</details>}
+  {(detail.hangarGrapples??[]).map(o=><button key={o.craftId+':'+o.bayId} disabled={busy} onClick={()=>send({type:'hangar-grapple',craftId:o.craftId,bayId:o.bayId})}>Recover {o.label} Into {labelSystem(o.bayId,t.libraryId)}</button>)}
   {!held&&!towing&&detail.entryPoints?.map(p=><button key={p.id} disabled={busy} onClick={()=>send({type:'enter-jump',pointId:p.id})}>Enter {p.label}</button>)}
   <button disabled={busy||!held&&t.movement.state.remaining!==0} className="secondary" onClick={()=>send({type:'movement-done'})}>{held?'Hold Tractor Link':'Finish Movement'}</button>
  </>;

@@ -1,3 +1,4 @@
+import {hasIndependentBays,bayAcceptsFighter} from './hangar-bays.mjs';
 import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';
 export {SITARA_FLIGHT_DATA};
 import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
@@ -55,7 +56,7 @@ export function fighterFlightData(id){
 }
 export function fighterAllowedInHangar(ship,f){
  const h=ship?.hangar;
- return !!(h?.fighters&&f&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class));
+ return !!(h?.fighters&&f&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 export function fighterOptionsForCarrier(ship){
  if(!(ship?.hangar?.fighters>=6))return [];

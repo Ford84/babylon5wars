@@ -35,3 +35,21 @@ test('all registered hulls and fighters have existing model assets, no token-onl
   const v=fighterModel(variant),p=fighterModel(parent);assert.equal(v.url,p.url);assert.deepEqual(v.formation,p.formation);assert.notEqual(v.id,p.id);assert.ok(SHOWCASE_MODELS.some(m=>m.id===v.id&&m.url===v.url));
  }
 });
+
+test('Decurion uses the existing Centurion hull model, while remaining a distinct rules record',()=>{const d=hullModel('centauri-decurion-v2-2e-sf'),c=hullModel('centauri-centurion-v2-2e-sf');assert.equal(d.url,c.url);assert.equal(d.mapSize,c.mapSize);assert.deepEqual(d.mapRotation,c.mapRotation);assert.notEqual(d.id,c.id);const h=HULL_PROFILES.find(h=>h.id===d.id);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);});
+
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+test('Amar and Balvarin models match imported binary hashes and Balvarix shares the Balvarin hull',()=>{
+ const a=hullModel('centauri-amar-v2-2e-sf'),b=hullModel('centauri-balvarin-v2-2e-sf'),v=hullModel('centauri-balvarix-v2-2e-sf');
+ assert.equal(b.url,v.url);assert.equal(b.mapSize,v.mapSize);assert.deepEqual(b.mapRotation,v.mapRotation);assert.notEqual(a.url,b.url);assert.notEqual(b.id,v.id);
+ for(const [model,hash,faces] of [[a,'fe9bd52709b18ffc3af523c2ebea642abab000a2f802d8ed96b6541f6a6bfd39',40000],[b,'0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f',48000]]){
+ const raw=readFileSync(new URL('../public'+model.url,import.meta.url));assert.equal(createHash('sha256').update(raw).digest('hex'),hash);
+ const glb=gunzipSync(raw);assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(8),glb.length);
+ const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));let count=0;for(const mesh of j.meshes)for(const p of mesh.primitives){assert.ok(p.attributes.POSITION!==undefined);assert.ok(p.attributes.COLOR_0!==undefined);assert.ok(p.attributes.NORMAL!==undefined);count+=j.accessors[p.indices].count/3;}assert.equal(count,faces);
+ }
+ for(const slug of ['amar','balvarin','balvarix','decurion']){const h=HULL_PROFILES.find(h=>h.id==='centauri-'+slug+'-v2-2e-sf');assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.modelDeferred,false);}
+});
+
+test('Amar uses user-confirmed DoubleHull source, not the RC2 variant',()=>{const h=HULL_PROFILES.find(h=>h.id==='centauri-amar-v2-2e-sf');assert.equal(h.verification.modelSource,'Centauri-Amar-DoubleHull.stl');assert.equal(h.verification.modelSourceSha256,'7a710a2ce8f037294af37d938b58b35fe21a44086e984d28c4cd3b897ddf59a4');assert.equal(h.verification.modelTriangles,40000);assert.equal(h.selectable,true);});
