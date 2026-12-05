@@ -1,6 +1,6 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
-const cache=new Map();
+import {createAssetLeaseCache,disposeModelResources} from './model-lease-cache.mjs';
 // HTTP servers may serve .glb.gz as an opaque gzip file or as a GLB with
 // Content-Encoding: gzip. Fetch automatically decodes the latter.
 // Inspect the actual bytes, never the URL or Content-Encoding alone.
@@ -14,21 +14,20 @@ export async function decodeCompressedGlb(response){
  if(!isGlb(bytes))throw new Error('Invalid GLB model payload');
  return bytes;
 }
-export function loadModelAsset({url,format}){
- const key=format+':'+url;
- if(!url)return Promise.reject(new Error('Missing model URL'));
- if(!cache.has(key))cache.set(key,(async()=>{
-  if(format==='stl')return new STLLoader().loadAsync(url);
-  if(format==='glb')return (await new GLTFLoader().loadAsync(url)).scene;
-  if(format==='glb-gzip'){
-   // Serve stored gzip files either as raw gzip or via HTTP content-encoding.
-   const absolute=new URL(url,location.origin).href;
-   let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}
-   if(!response.ok)throw new Error('Model unavailable: '+absolute+' HTTP '+response.status);
-   const bytes=await decodeCompressedGlb(response);
-   return (await new GLTFLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
-  }
-  throw new Error('Unsupported model format: '+format);
- })().catch(error=>{cache.delete(key);throw error;}));
- return cache.get(key);
+// The raw loader is for short-lived inspection tools. Scene consumers must acquire a lease.
+export async function loadModelAsset({url,format}){
+ if(!url)throw new Error('Missing model URL');
+ if(format==='stl')return new STLLoader().loadAsync(url);
+ if(format==='glb')return (await new GLTFLoader().loadAsync(url)).scene;
+ if(format==='glb-gzip'){
+  const absolute=new URL(url,location.origin).href;
+  let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}
+  if(!response.ok)throw new Error('Model unavailable: '+absolute+' HTTP '+response.status);
+  const bytes=await decodeCompressedGlb(response);
+  return (await new GLTFLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
+ }
+ throw new Error('Unsupported model format: '+format);
 }
+const cache=createAssetLeaseCache(loadModelAsset,disposeModelResources);
+export function acquireModelAsset(model){return cache.acquire(model.format+':'+model.url,model);}
+export function modelCacheStats(){return cache.stats();}

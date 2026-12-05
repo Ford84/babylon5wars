@@ -1,7 +1,7 @@
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
-import {loadModelAsset} from './model-loaders.js';
+import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
 import {MAP_PRESETS,boardHexes,boardHexAt} from '../shared/battle-setup.mjs';
@@ -88,7 +88,27 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const fighterGeometries=new Map();const shuttleFactories=new Map();const hullFactories=new Map(),hullLoaded=new Map(),shuttleLoaded=new Map(),fullFactories=new Map(),failedDetails=new Set();
   let detailFocus=null;
   const variant=model=>useTacticalModels?tacticalAsset(model):model;
-  async function loadBase(model){const requested=variant(model);try{return {source:await loadModelAsset(requested),asset:requested};}catch(error){if(requested.url===model.url)throw error;return {source:await loadModelAsset(model),asset:model};}}
+  const leases=new Map();
+  function releaseAsset(key){const lease=leases.get(key);leases.delete(key);lease?.release();}
+  async function loadOwned(key,model){
+   if(!alive)throw Error('Scene closed');
+   const lease=acquireModelAsset(model);leases.set(key,lease);
+   try{const source=await lease.ready;if(!alive||leases.get(key)!==lease)throw Error('Scene asset released');return source;}
+   catch(error){if(leases.get(key)===lease)releaseAsset(key);throw error;}
+  }
+  async function loadBase(key,model){const requested=variant(model);try{return {source:await loadOwned(key,requested),asset:requested};}catch(error){if(!alive||requested.url===model.url)throw error;return {source:await loadOwned(key,model),asset:model};}}
+  const liveHulls=()=>new Set(layout.filter(({unit:s})=>!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)).map(({unit:s})=>s.public_state?.libraryId));
+  const liveFighters=()=>new Set(layout.filter(({unit:s})=>s.kind==='fighter-flight').map(({unit:s})=>s.flightType));
+  const liveShuttles=()=>new Set(layout.filter(({unit:s})=>s.kind==='shuttle').map(({unit:s})=>tacticalShuttleModel(s)?.id));
+  const focusHull=()=>layout.find(e=>e.unit.id===detailFocus)?.unit.public_state?.libraryId;
+  function releaseUnused(){
+   const hulls=liveHulls(),fighters=liveFighters(),shuttles=liveShuttles(),focused=focusHull();
+   // Called after reconciliation removes instances using obsolete factories.
+   for(const id of fullFactories.keys())if(id!==focused){fullFactories.delete(id);releaseAsset('detail:'+id);}
+   for(const id of hullFactories.keys())if(!hulls.has(id)){hullFactories.delete(id);hullLoaded.delete(id);releaseAsset('h:'+id);}
+   for(const id of fighterGeometries.keys())if(!fighters.has(id)){fighterGeometries.delete(id);releaseAsset('f:'+id);}
+   for(const id of shuttleFactories.keys())if(!shuttles.has(id)){shuttleFactories.delete(id);shuttleLoaded.delete(id);releaseAsset('s:'+id);}
+  }
   const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],instances=new Map();
   let layout=[],connectorKey='';
   const connectorGeometry=new THREE.BufferGeometry();
@@ -96,7 +116,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const connectorMaterial=new THREE.LineBasicMaterial({color:theme.grid,transparent:true,opacity:.45});
   const connectorLines=new THREE.LineSegments(connectorGeometry,connectorMaterial);scene.add(connectorLines);
   const renderSize=new THREE.Vector2(),extents=landscapeMapExtents(cols,rows,72,map.shape),minRadius=Math.hypot(extents.width,extents.depth)+100;
-  const render=()=>{const probe=performanceRef.current;if(!probe){renderer.render(scene,camera);return;}const start=performance.now();renderer.render(scene,camera);const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size});};
+  const render=()=>{const probe=performanceRef.current;if(!probe){renderer.render(scene,camera);return;}const start=performance.now();renderer.render(scene,camera);const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats()});};
   const updateCamera=()=>{const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),aspect=width/height,view=viewRef.current,centre=mapCameraTarget(view,inputs.current.ships,cols,rows,map.shape),scale=orbitCameraScale(cols,rows,aspect,view.zoom,view,map.shape);camera.left=-scale*aspect/2;camera.right=scale*aspect/2;camera.top=scale/2;camera.bottom=-scale/2;const position=orbitCameraPosition(centre,scale,view,minRadius);camera.position.set(position.x,position.y,position.z);camera.lookAt(centre.x,cameraTargetHeight(view),centre.z);camera.far=Math.max(scale*4+1000,minRadius*3);grid.visible=view.elevation>0;connectorLines.visible=grid.visible;for(const {ring} of instances.values())ring.visible=grid.visible;host.dataset.gridVisible=String(grid.visible);camera.updateProjectionMatrix();camera.updateMatrixWorld();host.dataset.cameraYaw=String(view.yaw);host.dataset.cameraElevation=String(view.elevation);host.dataset.cameraZoom=String(view.zoom);const first=boardHexAt(map,0,0),last=boardHexAt(map,0,rows-1),begin=hexPoint(first.q,first.r),end=hexPoint(last.q,last.r),a=new THREE.Vector3(begin.x,0,begin.z).project(camera),b=new THREE.Vector3(end.x,0,end.z).project(camera);host.dataset.longAxisDx=String((b.x-a.x)*aspect);host.dataset.longAxisDy=String(b.y-a.y);renderer.getSize(renderSize);if(renderSize.x!==width||renderSize.y!==height)renderer.setSize(width,height);render();};
   // Generated geometry/materials belong to this scene. Loaded GLB source
   // resources belong to the shared model cache and are never disposed here.
@@ -138,7 +158,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
     remove:removeUnit
    });
    pick.length=0;for(const entry of instances.values())pick.push(...entry.meshes);
-   updateCamera();
+   releaseUnused();updateCamera();
    // Optional local acceptance probe: inspect actual rendered model instances.
    // No audit work or additional public data when the caller does not opt in.
    if(auditRef.current){
@@ -176,21 +196,21 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   function ensureDetail(){
    const s=layout.find(e=>e.unit.id===detailFocus)?.unit,id=s?.public_state?.libraryId,model=hullModel(id);
    if(!model?.url||!hullFactories.has(id)||!hullLoaded.get(id)?.sourceUrl||fullFactories.has(id)||pending.has('detail:'+id)||failedDetails.has(id))return;
-   pending.add('detail:'+id);loadModelAsset(model).then(source=>{if(!alive)return;fullFactories.set(id,createHullFactory(source,model));if(layout.some(e=>e.unit.id===detailFocus&&e.unit.public_state?.libraryId===id))redraw();}).catch(()=>{if(alive)failedDetails.add(id);}).finally(()=>pending.delete('detail:'+id));
+   pending.add('detail:'+id);loadOwned('detail:'+id,model).then(source=>{if(!alive)return;if(focusHull()!==id){releaseAsset('detail:'+id);return;}fullFactories.set(id,createHullFactory(source,model));redraw();}).catch(()=>{releaseAsset('detail:'+id);if(alive)failedDetails.add(id);}).finally(()=>pending.delete('detail:'+id));
   }
   function refreshView(){if(refreshDetail())redraw();else updateCamera();ensureDetail();}
   function ensureAssets(){
    const ships=inputs.current.ships;
   for(const id of new Set(ships.map(x=>x.public_state?.libraryId))){
    const model=hullModel(id);if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID||hullFactories.has(id)||pending.has('h:'+id))continue;
-   pending.add('h:'+id);loadBase(model).then(({source,asset})=>{if(!alive)return;
+   pending.add('h:'+id);loadBase('h:'+id,model).then(({source,asset})=>{if(!alive)return;if(!liveHulls().has(id)){releaseAsset('h:'+id);return;}
     hullFactories.set(id,createHullFactory(source,model));hullLoaded.set(id,asset);
     setModelStatus('Ship Models Loaded');redraw();ensureDetail();
-   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable');}).finally(()=>pending.delete('h:'+id));
+   }).catch(()=>{releaseAsset('h:'+id);if(alive)setModelStatus(model.label+' Model Unavailable');}).finally(()=>pending.delete('h:'+id));
   }
   for(const id of new Set(ships.filter(s=>s.kind==='fighter-flight').map(s=>s.flightType))){
    const model=fighterModel(id);if(!model.url||!['stl','glb','glb-gzip'].includes(model.format)||fighterGeometries.has(id)||pending.has('f:'+id))continue;
-   pending.add('f:'+id);loadBase(model).then(({source})=>{if(!alive)return;
+   pending.add('f:'+id);loadBase('f:'+id,model).then(({source})=>{if(!alive)return;if(!liveFighters().has(id)){releaseAsset('f:'+id);return;}
     if(model.format==='stl'){
      const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const scale=(model.mapSize||4.8)/Math.max(size.x,size.z,1);g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);ownedGeometry.add(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));
     }else{
@@ -201,13 +221,13 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
      fighterGeometries.set(id,()=>centred.clone(true));
     }
     redraw();
-   }).catch(()=>{if(alive)setModelStatus(model.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('f:'+id));
+   }).catch(()=>{releaseAsset('f:'+id);if(alive)setModelStatus(model.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('f:'+id));
   }
   const shuttleModels=new Set(layout.filter(({unit})=>unit.kind==='shuttle').map(({unit})=>tacticalShuttleModel(unit)).filter(Boolean));
   for(const asset of shuttleModels){
    if(shuttleFactories.has(asset.id)||pending.has('s:'+asset.id))continue;
-   pending.add('s:'+asset.id);loadBase(asset).then(({source,asset:loadedAsset})=>{
-    if(!alive)return;
+   pending.add('s:'+asset.id);loadBase('s:'+asset.id,asset).then(({source,asset:loadedAsset})=>{
+    if(!alive)return;if(!liveShuttles().has(asset.id)){releaseAsset('s:'+asset.id);return;}
     if(!asset.mapSize)shuttleFactories.set(asset.id,()=>source.clone(true));
     else{
      const model=source.clone(true),bounds=new THREE.Box3().setFromObject(model);
@@ -218,14 +238,14 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
      shuttleFactories.set(asset.id,()=>group.clone(true));
     }
     shuttleLoaded.set(asset.id,loadedAsset);redraw();
-   }).catch(()=>{if(alive)setModelStatus(asset.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('s:'+asset.id));
+   }).catch(()=>{releaseAsset('s:'+asset.id);if(alive)setModelStatus(asset.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('s:'+asset.id));
   }
   }
   const pickAt=(clientX,clientY)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick,false);if(hits.length)inputs.current.setSelected(hits[0].object.userData.shipId);};
   const onWheel=e=>{e.preventDefault();inputs.current.zoomBy(e.deltaY<0?1.15:1/1.15);};
   renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,playWeapons:weaponAnimator.play};updateUnits();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
-  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,modelId,environment,useTacticalModels]);
  useEffect(()=>engine.current?.updateUnits(),[ships]);
  useEffect(()=>engine.current?.updateSelection(),[selected]);
