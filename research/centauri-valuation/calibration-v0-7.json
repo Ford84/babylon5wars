@@ -1,0 +1,83 @@
+{
+  "version": "0.7",
+  "status": "research-only; no price overrides",
+  "prior_commit": "889a8e8943ea2c16a9bb23471352b4223e5cc762",
+  "arc_matches": {
+    "newly_reviewed": 179,
+    "previous": 40,
+    "covered": 219,
+    "shared_symbol_mounts": 14,
+    "source_candidate_map_blob": "09f2121dc35131e793d46480adb2b82e75a7c098",
+    "max_nominal_width_deviation_deg": 13.745227587261013,
+    "status": "visual numbered mount matching, raw vector angles and rounded nominal widths retained locally; gameplay sector normalization not verified"
+  },
+  "data": {
+    "hulls": 55,
+    "families": 22,
+    "archive_sheets_screened": 95,
+    "specialist_pair_evidence": 25,
+    "rule_records": 16,
+    "sqlite_tables": 82
+  },
+  "validation": {
+    "method": "fixed nonnegative ridge alpha 4; complete hull families withheld; 55 identical test hulls and 33 detailed variant comparisons",
+    "whole_hull": {
+      "v06_mape": 10.434705565043794,
+      "v07_arc_only_mape": 10.518769755494425,
+      "v07_specialist_arc_free_mape": 9.088165235090282,
+      "v07_specialist_arc_free_mae": 51.21256514706785,
+      "v07_specialist_arc_free_within10": 36,
+      "v07_specialist_with_arc_mape": 9.112048209842104
+    },
+    "variant": {
+      "v06_mape": 12.153359613975088,
+      "v07_pair_weighted_specialist_arc_free_mape": 11.40225806975523,
+      "v07_mae_cp": 68.88475328972342
+    },
+    "hrt_excluded_training_sensitivity": {
+      "whole_hull_mape": 10.211180456175727,
+      "variant_mape": 11.93020068424156
+    },
+    "historical_refit": "retained v0.6, 8.88 CP MAE"
+  },
+  "specialist_evidence": {
+    "armus_capit": {
+      "base_cp": 175,
+      "variant_cp": 210,
+      "net_cp": 35,
+      "jump_delay": 40,
+      "other_changes": "three Particle Projectors replaced with Light Particle Beams, two primary cargo bays removed; not an isolated jump engine price"
+    },
+    "jump_hardware_model_proxy": [
+      0,
+      7.09
+    ],
+    "rule_price_references": "2E PDF pages 152–159: improved reactor 10 CP per added power (class-dependent increment, triple deficit), jump accelerator 10% existing base, expert helmsman 5% half for capital/larger, elite crew +1 initiative and +2 power included; Kitchen Sink PDF pp237–238 security officer +1 initiative, 5% base subject to government eligibility. Optional prices are not equivalent to new hardware or permanent initiative."
+  },
+  "custom": {
+    "prido_partial": [
+      1465.46,
+      1483.19
+    ],
+    "mograth_partial": [
+      906.28,
+      914.25
+    ],
+    "prido_standard_sentri_complement_cp": 546,
+    "prido_fighter_count": 13,
+    "existing_subtotals": [
+      1345,
+      876
+    ],
+    "status": "partial model sensitivity, no dedicated power, permanent initiative, full jump capability, turn delay/shuttle layout price; fighter price separate; clarify initiative stacking and base cost convention"
+  },
+  "limits": [
+    "No standalone prices for fleet initiative, minesweeping, CSS, redundancy, deficit power or jump capability. 44 specialist arc-free features plus intercept, rank 44; regularization does not identify unique prices.",
+    "HRT provenance separate; no external validation. Prior component data not independently fully re-audited. No actual financial purchase price.",
+    "Full model, reproducibility script, source review diagrams, data and cumulative SQLite delivered in local release package; GitHub stores summary and arc candidate map only."
+  ],
+  "local_artifacts": {
+    "sqlite_sha256": "8163f5cd5cd1eb1ca482dc89468bfaaf12a6128e774f377617ebceebdcb637be",
+    "zip_sha256": "519606dd5aca552991688fe35f2d809951bed206be545201602228bcc26bc8ef"
+  }
+}
