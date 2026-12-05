@@ -1,7 +1,7 @@
 // A source-first development path: unimplemented rules are never turned into
 // executable placeholder weapons. Preserve source and editable artwork locally.
 import {readFile,writeFile,rename,unlink,readdir} from 'node:fs/promises';
-import {resolve,basename,dirname} from 'node:path';
+import {resolve,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {WEAPON_CATALOG,STAGED_WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
