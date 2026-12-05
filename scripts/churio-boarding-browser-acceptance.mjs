@@ -43,7 +43,7 @@ function snapshot(){const row=db.prepare('SELECT state_json FROM battle_states W
 async function fresh(page,d){
  // The live UI polls every three seconds. Wait for its own GET, rather than
  // clicking a control rendered for an earlier revision.
- await page.waitForResponse(async r=>r.request().method()==='GET'&&r.url().endsWith('/api/games/'+id)&&r.status()===200&&(await r.json()).game.revision===d.game.revision);
+ await page.waitForResponse(async r=>{if(r.request().method()!=='GET'||new URL(r.url()).pathname!=='/api/games/'+id||r.status()!==200)return false;const body=await r.json();return (body.unchanged?body.revision:body.game?.revision)===d.game.revision;});
 }
 async function click(page,locator,type){
  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/battle-command')&&r.request().postDataJSON()?.command?.type===type);

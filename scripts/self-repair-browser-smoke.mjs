@@ -33,7 +33,8 @@ try{
  ship.private_state.trial.condition.damage.tracks.primary_structure.marked=2;
  ship.public_state.damage.tracks.primary_structure.marked=2;
  fixture.selfRepairOptions=[{shipId:ship.id,label:ship.label,systems:[{systemId:'test_repair',available:3,perTurn:3,intact:6,lifetime:60,spent:0,remaining:60,targets:[{systemId:'primary_structure',boxes:2}],criticals:[{id:'critical-1',systemId:'command',label:'Sensor Controls Damaged',cost:4,paid:0,remaining:4,turn:1}]}]}];
- await context.route('**/api/games/'+fixture.game.id,route=>route.fulfill({json:fixture}));
+ fixture.game.revision++;
+ await context.route(url=>url.pathname==='/api/games/'+fixture.game.id,route=>route.fulfill({json:fixture}));
  await context.route('**/api/games/'+fixture.game.id+'/battle-command',async route=>{
   posted=route.request().postDataJSON().command;
   fixture.game.revision++;
