@@ -1,0 +1,40 @@
+name: Import verified five-ship JSON package
+on:
+  push:
+    branches: [centauri-five-json-import]
+    paths: [centauri-five-json-import.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: centauri-five-json-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/centauri-five-json-import'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact prepared ZIP and extract
+        run: |
+          echo '92aa2d3329e9e5543f0fb5113e3d02b81b945a693071e5cdb3a1c425c27e2160  centauri-five-json-import.zip' | sha256sum -c -
+          unzip -q centauri-five-json-import.zip -d "$RUNNER_TEMP/centauri-five"
+      - run: npm ci --no-audit --no-fund
+      - name: Validate and import staged records
+        run: |
+          node scripts/import-centauri-five.mjs "$RUNNER_TEMP/centauri-five/centauri-five"
+          node scripts/import-centauri-five.mjs "$RUNNER_TEMP/centauri-five/centauri-five" --apply
+      - run: npm test
+      - run: node scripts/audit-assets.mjs
+      - run: npm run build
+      - name: Commit generated import after passing checks
+        run: |
+          git rm centauri-five-json-import.zip
+          git add shared/ships/centauri shared/imported-ships.mjs ship-imports public/images
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import five official Centauri hulls as staged records'
+          git push origin HEAD:centauri-five-json-import
