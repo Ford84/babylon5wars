@@ -9,13 +9,17 @@ import {designerBases,newDraft,materialiseDraft,weaponTemplates} from '../shared
 import {buildShipyardSnapshot} from '../shared/shipyard-snapshot.mjs';
 import {compileTestHull} from '../shared/shipyard-test-hull.mjs';
 import {hullProfile,hullSystems} from '../shared/hull-registry.mjs';
-import {newCondition} from '../shared/ship-condition.mjs';
+import {newCondition,resolveShipCritical} from '../shared/ship-condition.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 import {assignHit,setDraftArc,buildCombatDraft} from '../shared/scs-combat-draft.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
-import {fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {fixedSystemPower,prepareShipPower} from '../shared/advanced-ship-state.mjs';
+import {advancedEngineRatio,effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
+import {defensiveInterceptRating} from '../shared/defensive-targeting-rules.mjs';
+import {jumpAvailability,openJumpPoint} from '../shared/jump-operations.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {reactorContainmentChance} from '../shared/reactor-survival.mjs';
@@ -116,4 +120,60 @@ test('expanded approved revision launches with purchased flight and correct tota
  const started=await call(g+'/start','POST',{expectedRevision:detail.game.revision});assert.equal(started.status,200,JSON.stringify(started.body));
  const next=(await call(g)).body;assert.equal(next.game.status,'active');assert.equal(next.ships.find(s=>s.owner_id==='owner').public_state.combatPoints,a.body.details.duelTotalCP);
  assert.deepEqual(next.customHulls[0],h);
+});
+
+function specialistMograth(){
+ const d=newDraft('centauri-mograth-v2-2e-sf');d.name='Confederation Mograth Specialist Study';
+ const donor=weaponTemplates().find(t=>t.weaponId==='guardian-array'&&getBuiltinShip(t.hullId)?.automaticCombatReady);
+ assert.ok(donor);
+ d.operations=[{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-mount',templateId:donor.id,section:'primary'},{type:'add-system',templateId:primusId+'|jump_aft_centre',section:'aft',jumpDelay:20},{type:'edit-system',id:'jump_aft_centre',field:'armour',value:4},{type:'edit-system',id:'jump_aft_centre',field:'boxes',value:10}];
+ for(const id of ['draft_mount_0','draft_mount_1'])d.combat=setDraftArc(d.combat,id,0,360);
+ d.combat=assignHit(d.combat,'primary',8,9,{ids:['guardian','draft_mount_0','draft_mount_1']});
+ d.combat=assignHit(d.combat,'aft',9,10,{ids:['jump_aft_centre']});
+ d.enhancements=[{rule:'elite_crew'},{rule:'advanced_engine_module'},...['guardian','draft_mount_0','draft_mount_1'].map(target=>({rule:'advanced_defensive_targeting',target}))];
+ return d;
+}
+test('specialist Mograth study compiles jump hardware, three independently improved Guardian Arrays and fragile engine module',()=>{
+ const d=specialistMograth(),h=compileTestHull(buildShipyardSnapshot(d),{...review,designId:'specialist',revision:1}),base=getBuiltinShip(d.baseId);
+ assert.equal(h.jumpDelay,20);assert.equal(h.scs.systems.find(s=>s.id==='jump_aft_centre').boxes,10);assert.equal(fixedSystemPower(h).jump_aft_centre,3);
+ assert.deepEqual(h.engineEfficiency,{power:3,thrust:2});assert.deepEqual(h.advancedEngineModule.original,base.engineEfficiency);
+ assert.deepEqual(advancedEngineRatio({power:3,thrust:2}),{power:1,thrust:1});
+ assert.deepEqual(advancedEngineRatio({power:4,thrust:3}),{power:1,thrust:1});
+ const guardian=h.weapons.find(w=>w.id==='guardian-array');
+ for(const id of ['guardian','draft_mount_0','draft_mount_1'])assert.equal(defensiveInterceptRating(h,id,guardian.intercept),guardian.intercept-1);
+ assert.equal(defensiveInterceptRating(h,'guardian',guardian.intercept,{energyWeb:true}),guardian.intercept);
+ withBattleHulls([h],()=>{
+  const t={...newVorchanTrialState('ship','p1',4,10,0),libraryId:h.id,shipDataRevision:h.dataRevision,condition:newCondition(h.id),jump:{readyTurn:1}};
+  const ship={id:'ship',owner_id:'p1',label:h.name,q:4,r:10,facing:0,private_state:{trial:t}},state={turn:1,mapPreset:'standard-rect',phase:'operations',ships:[ship],jumpPoints:[],journal:[]};
+  assert.equal(jumpAvailability(state,ship).ready,true);openJumpPoint(state,ship,{q:4,r:10,facing:0},()=>1);assert.equal(state.jumpPoints.length,1);
+  const row=h.hitCharts.aft.find(r=>r[0]===9);assert.deepEqual(damageSystemCandidates(row[2],'aft',h.id),['jump_aft_centre']);
+  const chk={systemId:'engine',kind:'damage',excess:0};t.condition.damage.tracks.engine.marked=1;
+  const noCritical=resolveShipCritical(t,1,chk,1).trial;assert.equal(noCritical.advancedEngineModuleDestroyed,undefined);
+  const critical=resolveShipCritical(t,1,chk,16);assert.equal(critical.trial.advancedEngineModuleDestroyed,true);assert.ok(critical.result.effects.some(x=>x.includes('Cannot Be Repaired')));
+  assert.deepEqual(effectiveEngineHull(h,critical.trial).engineEfficiency,base.engineEfficiency);
+  // Authoritative power allocation after critical, with enough experimental surplus for comparison.
+  const powerHull={...h,extraPower:20};
+  const before=prepareShipPower({hull:powerHull,trial:{},turn:2,purchasedThrust:2}).budget;
+  const after=prepareShipPower({hull:powerHull,trial:critical.trial,turn:2,purchasedThrust:2}).budget;
+  assert.equal(before.thrustPower,3);assert.equal(after.thrustPower,4);
+ });
+});
+test('thirteen Sentri use two full flights and one partial flight, costed once and pinned in solo battle',async t=>{
+ const {call}=await fixture(t),d=newDraft(primusId);d.name='Varla Prido Fighter Complement Study';
+ d.operations=[{type:'edit-system',id:'hangar',field:'boxes',value:15},{type:'edit-hull',field:'fighters',value:13}];
+ d.fighters=[{id:'centauri-sentri-v3-2e-sf',count:13}];
+ const save=await call('/shipyard','POST',{draft:d});assert.equal(save.status,201,JSON.stringify(save.body));
+ const p='/shipyard/'+save.body.record.id+'/revisions/1',a=await call(p+'/approval','POST',review);assert.equal(a.status,201,JSON.stringify(a.body));
+ assert.equal(a.body.details.fighterCost,546);assert.equal(a.body.details.duelTotalCP,1446);
+ const launched=await call(p+'/solo-test','POST',{confirmed:true});assert.equal(launched.status,201,JSON.stringify(launched.body));
+ const g='/games/'+launched.body.gameId,detail=(await call(g)).body,h=detail.customHulls[0],f=fighterPurchase(h,{});
+ assert.equal(f.count,13);assert.deepEqual(f.flights.map(x=>x.fighters.length),[6,6,1]);assert.equal(f.points,546);
+ assert.equal((await call(g+'/start','POST',{expectedRevision:detail.game.revision})).status,200);
+ const next=(await call(g)).body;assert.equal(next.ships.find(s=>s.owner_id==='owner').public_state.combatPoints,1446);assert.deepEqual(next.customHulls[0],h);
+});
+test('specialist upgrade guardrails reject duplicate ratio and unsupported jump donors',()=>{
+ const d=specialistMograth();d.operations.push({type:'edit-hull',field:'enginePower',value:3});
+ assert.throws(()=>compileTestHull(buildShipyardSnapshot(d),{...review,designId:'bad',revision:1}),/direct engine ratio/);
+ const p=specialistMograth();p.year=2200;
+ assert.throws(()=>compileTestHull(buildShipyardSnapshot(p),{...review,designId:'bad',revision:1}),/postdates|unavailable|blockers/);
 });
