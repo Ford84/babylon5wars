@@ -44,10 +44,15 @@ import {createHash} from 'node:crypto';
 test('Amar and Balvarin models match imported binary hashes and Balvarix shares the Balvarin hull',()=>{
  const a=hullModel('centauri-amar-v2-2e-sf'),b=hullModel('centauri-balvarin-v2-2e-sf'),v=hullModel('centauri-balvarix-v2-2e-sf');
  assert.equal(b.url,v.url);assert.equal(b.mapSize,v.mapSize);assert.deepEqual(b.mapRotation,v.mapRotation);assert.notEqual(a.url,b.url);assert.notEqual(b.id,v.id);
- for(const [model,hash,faces] of [[a,'fe9bd52709b18ffc3af523c2ebea642abab000a2f802d8ed96b6541f6a6bfd39',40000],[b,'0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f',48000]]){
+ for(const [model,hash,faces] of [[a,'f971ecace562f1992840a3400e19bd754476979906e2b3902aaf73ad3ad27ebb',40000],[b,'fa81d7fc8ef1655dd58a6125d317bbbe7014e09dc651dbaf971841d26d184127',48000]]){
  const raw=readFileSync(new URL('../public'+model.url,import.meta.url));assert.equal(createHash('sha256').update(raw).digest('hex'),hash);
  const glb=gunzipSync(raw);assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(8),glb.length);
- const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));let count=0;for(const mesh of j.meshes)for(const p of mesh.primitives){assert.ok(p.attributes.POSITION!==undefined);assert.ok(p.attributes.COLOR_0!==undefined);assert.ok(p.attributes.NORMAL!==undefined);count+=j.accessors[p.indices].count/3;}assert.equal(count,faces);
+ const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));let count=0;for(const mesh of j.meshes)for(const p of mesh.primitives){assert.ok(p.attributes.POSITION!==undefined);assert.ok(p.attributes.TEXCOORD_0!==undefined);
+  const texture=j.materials[p.material].pbrMetallicRoughness.baseColorTexture;
+  const image=j.images[j.textures[texture.index].source];
+  assert.equal(image.mimeType,'image/png');
+  assert.ok(j.bufferViews[image.bufferView].byteLength>0);
+  assert.ok(p.attributes.NORMAL!==undefined);count+=j.accessors[p.indices].count/3;}assert.equal(count,faces);
  }
  for(const slug of ['amar','balvarin','balvarix','decurion']){const h=HULL_PROFILES.find(h=>h.id==='centauri-'+slug+'-v2-2e-sf');assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.modelDeferred,false);}
 });
