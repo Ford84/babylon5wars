@@ -8,7 +8,7 @@ import {IMPORTED_SHIP_MODULE_PATHS,IMPORTED_SHIP_SOURCES} from '../shared/import
 import {serializeImportedShipIndex,serializeImportedShipRecord} from '../shared/imported-ship-serialization.mjs';
 import {importShipBatch,prepareShip} from '../scripts/import-ship.mjs';
 import {bundleDifferences} from '../scripts/audit-ship-bundles.mjs';
-import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
@@ -46,9 +46,9 @@ test('five official Minbari archives reproduce disabled imports and match activa
   assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),serializeImportedShipIndex(reimportedPaths));
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
-test('Morshin alternate geometries share its source sheet; older model aliases no longer point to Tinashi',()=>{
+test('Hidden Morshin alternate geometries retain their source sheet; older model aliases no longer point to Tinashi',()=>{
  for(const slug of ['minbari-morshin-side-fins','minbari-morshin-tall-fins']){
-  const model=SHOWCASE_MODELS.find(m=>m.id===slug);assert.ok(model&&!model.sheetPending);const sheet=showcaseSheet(model);assert.equal(sheet.id,'minbari-morshin-v2-2e-sf');assert.equal(sheet.url,'/images/morshin-v2-schematic.svg');assert.match(sheet.note,/Alternate Morshin/);
+  assert.ok(!SHOWCASE_MODELS.some(m=>m.id===slug));const model=PREPARED_SHIP_MODELS.find(m=>m.id===slug);assert.ok(model&&!model.sheetPending);const sheet=showcaseSheet(model);assert.equal(sheet.id,'minbari-morshin-v2-2e-sf');assert.equal(sheet.url,'/images/morshin-v2-schematic.svg');assert.match(sheet.note,/Alternate Morshin/);
  }
  for(const [id] of cases){const alias=id.split('-').slice(0,2).join('-');assert.equal(showcaseSheet({id:alias,label:alias}).id,id);}
 });
