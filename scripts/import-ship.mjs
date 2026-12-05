@@ -1,10 +1,9 @@
-import {serializeImportedShips} from '../shared/imported-ship-serialization.mjs';
+import {appendImportedShips} from './write-imported-ships.mjs';
 import {readFile,writeFile,copyFile,mkdir,access} from 'node:fs/promises';
 import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
 import {shipWeapon,WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
 import {validateAssetBytes} from './audit-assets.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -48,7 +47,7 @@ export async function importShip(directory,{apply=false}={}){
  }
  if(apply){
   for(const [url] of assets){const dest=resolve(root,'public'+url);await mkdir(dirname(dest),{recursive:true});await copyFile(resolve(directory,basename(url)),dest,1);}
-  await writeFile(resolve(root,'shared/imported-ships.mjs'),serializeImportedShips([...IMPORTED_SHIPS,ship]));
+  await appendImportedShips(root,[ship]);
  }
  return {id:ship.id,applied:apply,selectable:false,assets:assets.map(([url])=>url)};
 }

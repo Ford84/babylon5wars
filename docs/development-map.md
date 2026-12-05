@@ -37,3 +37,6 @@ For weapon development, read [Weapon rules reference](weapon-rules-reference.md)
 
 ## Stage 18 — initial weapon-type registry
 shared/weapon-types.mjs recognises ten categories, rejects unknown types and refuses executable armour defaults for unsupported categories. weapon-catalog.mjs now derives existing armourMode metadata from the registry without changing card shape or statistics. Legacy fighter cards are mapped explicitly. Overkill and interception metadata are descriptive until their consumers are migrated; ionic support remains partial. tests/weapon-types.test.mjs adds four compatibility/validation tests. CI and deployment verification pending. No unsupported mechanics enabled; further rule implementation requires reopening the original Compendium.
+
+## Registry modularisation
+Imported hull modules: `shared/ships/<ID prefix>/<hull ID>.mjs` and companion `-scs.mjs`; `shared/imported-ships.mjs` is a generated static index. `HULL_PROFILES` is the single ordered list used by the combat registry and catalogue projection. `scripts/write-imported-ships.mjs` appends only new modules and checks the old index before replacement.

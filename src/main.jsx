@@ -1,3 +1,4 @@
+import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
 import PlayerAccess from './PlayerAccess.jsx';
 import LobbyScreen from './LobbyScreen.jsx';
@@ -5,7 +6,7 @@ import ShipSummaries from './ShipSummaries.jsx';
 import BattleTimeline from './BattleTimeline.jsx';
 import InitiativeDialog from './InitiativeDialog.jsx';
 import HyperspaceCurrent from './HyperspaceCurrent.jsx';
-import React,{useCallback,useEffect,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createPortal} from 'react-dom';
 import {useScsWindow} from './useScsWindow.jsx';
@@ -32,32 +33,43 @@ function App(){
  const resetRepair=id=>setRepairState(old=>({scope:repairScope,drafts:{...(old.scope===repairScope?old.drafts:{}),[id]:{}}}));
  const scsWindow=useScsWindow(token+':'+gameId+':'+previewOnly),[lastBattleSync,setLastBattleSync]=useState(0);
  const {volley,latest,replay}=useWeaponPlayback(events,gameId,detail?.game.id===gameId,detail?.resolution?.stage==='attack_result'&&revealedAttack!==detail.game.turn+':'+detail.resolution.attack.id);
- const requestScope=useRef(''),loadNumber=useRef(0);requestScope.current=token+':'+gameId+':'+previewOnly;
+ const requestScope=useRef(''),loadNumber=useRef(0),syncCache=useRef(null),inFlight=useRef(null);requestScope.current=token+':'+gameId+':'+previewOnly;
  const api=useCallback(async(path,method='GET',body)=>{
   const response=await fetch('/api'+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
   const value=await response.json();if(!response.ok){const e=new Error(value.error||'Request Failed');e.status=response.status;throw e;}return value;
  },[token]);
- const load=useCallback(async()=>{
+ const load=useCallback(async({force=false}={})=>{
   if(!token)return;
-  const scope=token+':'+gameId+':'+previewOnly,request=++loadNumber.current;
+  const scope=token+':'+gameId+':'+previewOnly;
+  if(!force&&inFlight.current?.scope===scope)return;
+  const request=++loadNumber.current;inFlight.current={scope,request};
   try{
-   const [me,list,d,log]=await Promise.all([api('/me'),api('/games'),gameId?api('/games/'+gameId):null,gameId&&!previewOnly?api('/games/'+gameId+'/events'):[]]);
+   const cached=syncCache.current?.scope===scope?syncCache.current.detail:null;
+   const result=await fetchBattleSync(api,{gameId,previewOnly,cached,force});
    if(requestScope.current!==scope||request!==loadNumber.current)return;
-   setUser(me);setGames(list);setDetail(d);setEvents(log);
+   if(result.unchanged){setLastBattleSync(Date.now());return;}
+   if(Object.hasOwn(result,'user'))setUser(result.user);
+   if(Object.hasOwn(result,'games'))setGames(result.games);
+   const d=result.detail;syncCache.current={scope,detail:d};setDetail(d);setEvents(result.events);
    if(d){setLastBattleSync(Date.now());setMap(d.game.map_preset||'standard');setModel(d.game.model_id||'attack-cruiser-rc2');}
   }catch(e){if(requestScope.current!==scope||request!==loadNumber.current)return;if(e.status===401){setToken('');sessionStorage.removeItem('b5w_token');}setError(e.message);}
+  finally{if(inFlight.current?.request===request)inFlight.current=null;}
  },[api,gameId,token,previewOnly]);
  useEffect(()=>{load();if(!token)return;const timer=setInterval(load,3000);return()=>clearInterval(timer);},[load,token]);
  useEffect(()=>{const close=e=>{if(e.key==='Escape')setSCS(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[]);
- async function action(fn){setBusy(true);setError('');try{await fn();await load();}catch(e){setError(e.message);await load();}finally{setBusy(false);}}
+ async function action(fn){setBusy(true);setError('');try{await fn();await load({force:true});}catch(e){setError(e.message);await load({force:true});}finally{setBusy(false);}}
  const send=command=>action(async()=>{await api('/games/'+gameId+'/battle-command','POST',{expectedRevision:detail.game.revision,command});});
  const login=register=>action(async()=>{if(register)await api('/register','POST',{name,password});const result=await api('/login','POST',{name,password});sessionStorage.setItem('b5w_token',result.token);setToken(result.token);setPassword('');});
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
- const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut)),mapUnits=[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])],selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
+ const {ships,shuttles,fighterFlights,mapUnits}=useMemo(()=>{
+  const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut));
+  return {ships,shuttles,fighterFlights,mapUnits:[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])]};
+ },[detail]);
+ const selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
  const detachedShips=scsWindow.detached.flatMap(entry=>{const ship=ships.find(s=>s.id===entry.shipId);return ship?[{...entry,ship}]:[];});
  const scsProps=s=>({ship:s,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});
  const closeScs=()=>{setSCS(false);scsWindow.clearError();};
- const openGame=(id,preview=false)=>{scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const openGame=(id,preview=false)=>{syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  return <main className={active?'automated-game':'staging'}><header><div><small>{active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>openGame('')}>Battle Lobby</button><button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:!active?<>

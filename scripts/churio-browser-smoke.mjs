@@ -101,10 +101,11 @@ try{
  const secondBefore=await secondArt.locator('rect[fill="#df1538"]').count();
  // Simulate a changed authorised response for two different ships in the
  // isolated browser test. Both sheets must update independently.
- const routePattern='**/api/games/'+id;
+ const routePattern=url=>url.pathname==='/api/games/'+id;
  const change=async route=>{
   if(route.request().method()!=='GET')return route.continue();
-  const response=await route.fetch();const data=await response.json();
+  const url=new URL(route.request().url());url.searchParams.delete('knownRevision');
+  const response=await route.fetch({url:url.href});const data=await response.json();
   data.ships.find(x=>x.id===pinned).public_state.damage.tracks.sensors.marked=1;
   data.ships.find(x=>x.id===secondId).public_state.damage.tracks.sensors.marked=2;
   await route.fulfill({response,json:data});

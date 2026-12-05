@@ -1,4 +1,4 @@
-import {serializeImportedShips} from '../shared/imported-ship-serialization.mjs';
+import {appendImportedShips} from './write-imported-ships.mjs';
 // Register a reviewed, unpacked Centauri batch, with models explicitly deferred.
 // Run from a clean repository checkout: node scripts/register-centauri-batch.mjs /path/to/unpacked
 import {readFile,writeFile,mkdir,access,copyFile} from 'node:fs/promises';
@@ -7,7 +7,6 @@ import {fileURLToPath} from 'node:url';
 import {prepareShipData} from './import-ship.mjs';
 import {validateAssetBytes} from './audit-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
 import {FIGHTER_CATALOG,SENTRI_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
 import {fighterWeapon} from '../shared/weapon-catalog.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -54,10 +53,9 @@ const anchor='export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZ
 if(!catalog.includes(anchor))fail('Unexpected fighter registry');
 const fighterModule="// Generated from audited Sitara source. Disabled until acceptance.\nimport {fighterWeapon} from './weapon-catalog.mjs';\nexport const SITARA_FLIGHT_DATA=Object.freeze("+JSON.stringify({...sitara,weapon:null},null,2).replace('"weapon": null','"weapon": fighterWeapon(\'ion-bolt\',1,false,{firingArc:'+JSON.stringify(fighter.weapon.firingArc)+'})')+");\n";
 const fighterPath=await newPath('shared/sitara-fighter.mjs');
-const shipModule=serializeImportedShips([...IMPORTED_SHIPS,...pending]);
 // All records and asset paths are validated before any write.
 for(const [from,to] of copies){await mkdir(dirname(to),{recursive:true});await copyFile(from,to,1);}
 await writeFile(fighterPath,fighterModule,{flag:'wx'});
 await writeFile(catalogPath,"import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';\nexport {SITARA_FLIGHT_DATA};\n"+catalog.replace(anchor,anchor.replace('RAZARIK_FLIGHT_DATA]','RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA]')));
-await writeFile(resolve(root,'shared/imported-ships.mjs'),shipModule);
+await appendImportedShips(root,pending);
 console.log(JSON.stringify({registeredShips:pending.map(s=>s.id),registeredFighter:sitara.id,svgCount:22,enabled:0,modelsAdded:0}));
