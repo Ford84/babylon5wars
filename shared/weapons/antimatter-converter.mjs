@@ -1,4 +1,4 @@
-// Source-reviewed weapon; promote only after acceptance of Flash integration.
+// Source-reviewed weapon; hull activation still requires ship-level acceptance.
 export default {
   "id": "antimatter-converter",
   "name": "Antimatter Converter",
@@ -44,12 +44,10 @@ export default {
   },
   "verification": {
     "sourceReviewed": true,
-    "registeredForShipFire": false,
+    "registeredForShipFire": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "flash-guided-and-browser-acceptance"
-    ],
-    "notes": "Runtime implementation under review; no hull may be activated on this staged record."
+    "blockedBy": [],
+    "notes": "Flash resolver regression passed; ship-level guided and browser acceptance remain required before hull activation."
   }
 };
 export const behaviours=['accuracy-damage'];

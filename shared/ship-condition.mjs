@@ -89,9 +89,10 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    const w=e.weapons[id]||{rangeLoss:0,damageLoss:0},card=hullWeapon(trial.libraryId,id),barrelCritical=arrayBarrelCritical(card,m);
    if(!(barrelCritical)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
    if(!(barrelCritical)&&crit.effects.includes('damage_minus_2_per_die_minimum_1'))w.damageLoss+=2;
-   if(crit.effects.includes('antimatter_range_plus_3'))w.antimatterRangeReduced=true;
-   if(crit.effects.includes('antimatter_x_minus_2'))w.antimatterDamageReduced=true;
-   e.weapons[id]=w;entry.effects=crit.effects;
+   const newEffects=crit.effects.filter(effect=>!(effect==='antimatter_range_plus_3'&&w.antimatterRangeReduced)&&!(effect==='antimatter_x_minus_2'&&w.antimatterDamageReduced));
+   if(newEffects.includes('antimatter_range_plus_3'))w.antimatterRangeReduced=true;
+   if(newEffects.includes('antimatter_x_minus_2'))w.antimatterDamageReduced=true;
+   e.weapons[id]=w;entry.effects=newEffects;
    if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
   }else if(sys.kind==='self-repair'){
