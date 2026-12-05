@@ -20,15 +20,15 @@ export function showcaseSheet(model){
   const url=hullAssets(id)?.scsImage;
   // Only explicit registered artwork or the two established legacy sheets.
   if(!hull.scsImage&&!['centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf'].includes(id))return null;
-  if(url)return {kind:'hull',id,url,label:model.label,button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':'Preview '+(hull.customRefit?'':'Original ')+model.label+' SCS'};
+  if(url)return {kind:'hull',id,url,label:model.label,button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
  }
  if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
  const fighter=FIGHTER_CATALOG.find(f=>f.id===fighterIds[model.id]);
  if(fighter){
   const shared={id:fighter.id,label:model.label,fighter};
-  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'Preview '+model.label+' Reference Sheet'};
+  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
  }
- if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'Preview '+model.label+' SCS Reference'};
+ if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'View '+model.label+' SCS Reference'};
  return null;
 }
 export const SHOWCASE_SHEETS=Object.freeze(SHOWCASE_MODELS.map(m=>showcaseSheet(m)));
