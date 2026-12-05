@@ -14,9 +14,11 @@ export function initiativeModifiers({speed,immobile=false,launchedOrLanded=false
 export function rollSluggishInitiative(hull,die,context={}){
  return hasShipTrait(hull,'sluggish')?rollDice(die,6,2,{...context,label:'Sluggish Initiative',formula:'2D6'}):null;
 }
-export function unitInitiative({roll,printedBonus,sluggishDice=null,...options}){
+export function unitInitiative({roll,printedBonus,sluggishDice=null,fleetBonus=0,...options}){
  if(!integer(roll)||roll<1||roll>20||!integer(printedBonus))throw new RangeError('Invalid initiative roll or SCS bonus');
+ if(!integer(fleetBonus)||fleetBonus<0)throw new RangeError('Invalid fleet initiative bonus');
  const modifiers=initiativeModifiers(options);
+ if(fleetBonus)modifiers.fleetCommand=fleetBonus;
  if(sluggishDice!==null){if(!Array.isArray(sluggishDice)||sluggishDice.length!==2||sluggishDice.some(n=>!integer(n)||n<1||n>6))throw new RangeError('Invalid sluggish dice');modifiers.sluggish=-sluggishDice.reduce((a,b)=>a+b,0);}
  return {roll,printedBonus,...(sluggishDice!==null?{sluggishDice:[...sluggishDice]}:{}),modifiers,total:roll+printedBonus+Object.values(modifiers).reduce((a,b)=>a+b,0)};
 }
