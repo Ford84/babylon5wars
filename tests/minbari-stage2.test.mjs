@@ -7,12 +7,12 @@ import {newSentriFlight,fighterFlightStatus} from '../shared/centauri-combat-dat
 import {beginElectroPulseQueue,electroPulsePrompt,advanceElectroPulseQueue,finishElectroPulseQueue} from '../shared/electro-pulse-resolution.mjs';
 const flight=()=>({...newSentriFlight(),id:'flight',owner_id:'defender',kind:'fighter-flight',status:'deployed'});
 const shot=(id='ep',targetId='flight',damageReducedCriticals=0)=>({attackId:id,actorId:'attacker',targetId,targetNumber:12,damageReducedCriticals});
-test('Nial source is staged until original graphical FCS can be reviewed',()=>{
+test('Nial source is registered after original graphical FCS review',()=>{
  assert.equal(NIAL_SOURCE.combatPoints,106);assert.equal(NIAL_SOURCE.fullFlightCombatPoints,636);
  assert.equal(NIAL_SOURCE.freeThrust,14);assert.equal(NIAL_SOURCE.weapon.guns,3);
  assert.equal(NIAL_SOURCE.weapon.linked,true);assert.equal(NIAL_SOURCE.weapon.damage,'1d6+4');
- assert.equal(NIAL_SOURCE.structureBoxes,null);assert.equal(NIAL_SOURCE.selectable,false);
- assert.ok(!FIGHTER_CATALOG.some(x=>x.id===NIAL_SOURCE.id));
+ assert.equal(NIAL_SOURCE.structureBoxes,14);assert.equal(NIAL_SOURCE.selectable,true);
+ assert.ok(FIGHTER_CATALOG.some(x=>x.id===NIAL_SOURCE.id));
 });
 test('reviewed four-Flyer carrier can purchase and construct distinct craft',()=>{
  const hull={combatPoints:1825,combatFlyers:{capacity:4,combatPointsEach:70},hangar:{flyers:4}};

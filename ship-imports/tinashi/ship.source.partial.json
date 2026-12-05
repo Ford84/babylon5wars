@@ -3,9 +3,9 @@
   "source": {
     "publication": "Agents of Gaming, Ships of the Fleet",
     "revision": "Version 3: 2E/SF",
-    "url": "https://www.scribd.com/document/725510683/Babylon-5-Wars-2E-Original",
-    "evidence": "Published text transcription; original graphic not inspected",
-    "sha256": null
+    "reference": "Minbari/Ships of the Fleet/minbari tinashi war frigate.pdf, page 1",
+    "evidence": "Original graphical PDF inspected, numeric tables verified",
+    "sha256": "072900b062d93662d9f08e6dc9a4200f55dc664907160333c3c6d10c0f756d2b"
   },
   "graviticDrive": true,
   "agile": false,
@@ -16,16 +16,14 @@
     "fusion-cannon",
     "electro-pulse-gun"
   ],
-  "sensorStrength": null,
+  "sensorStrength": 12,
   "weaponMounts": null,
   "scs": null,
   "modelUrl": null,
   "blockedBy": [
-    "Original SCS PDF and fingerprint",
-    "System armour, damage boxes and ratings",
-    "Numbered weapon mounts and verified arcs",
-    "Schematic and editable SVGs",
-    "Reviewed model or supported token",
+    "Complete system geometry and live SCS asset",
+    "Exact numbered firing arc mapping",
+    "Model integration from main branch",
     "Battle and browser acceptance"
   ],
   "id": "minbari-tinashi-v3-2e-sf",
@@ -219,5 +217,11 @@
         "command"
       ]
     ]
-  }
+  },
+  "weaponCounts": {
+    "neutron-laser": 3,
+    "fusion-cannon": 6,
+    "electro-pulse-gun": 2
+  },
+  "reviewedModelCandidate": "/models/ships/minbari-tinashi-textured.glb.gz"
 }

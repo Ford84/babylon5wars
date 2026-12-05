@@ -32,6 +32,6 @@ test('source complement capacities exercise actual reusable Flyer lifecycle',()=
  assert.equal(sharlin.hangar.fighters,24);assert.equal(tinashi.hangar.fighters,0);
 });
 test('partial source records cannot pass runtime structural validation or become selectable',()=>{
- for(const h of [sharlin,tinashi]){assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.equal(h.source.sha256,null);assert.equal(h.scs,null);assert.equal(validateShipRecord(h).valid,false);}
- assert.equal(NIAL_SOURCE.structureBoxes,null);assert.equal(NIAL_SOURCE.weapon.firingArc,null);assert.equal(NIAL_SOURCE.flightLevelCombat.length,7);assert.ok(!FIGHTER_CATALOG.some(x=>x.id===NIAL_SOURCE.id));
+ for(const h of [sharlin,tinashi]){assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.match(h.source.sha256,/^[a-f0-9]{64}$/);assert.equal(h.scs,null);assert.equal(validateShipRecord(h).valid,false);}
+ assert.equal(NIAL_SOURCE.structureBoxes,14);assert.equal(NIAL_SOURCE.weapon.firingArc,'standard-fighter-forward');assert.equal(NIAL_SOURCE.flightLevelCombat.length,7);assert.ok(FIGHTER_CATALOG.some(x=>x.id===NIAL_SOURCE.id));
 });
