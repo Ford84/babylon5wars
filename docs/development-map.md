@@ -40,3 +40,6 @@ shared/weapon-types.mjs recognises ten categories, rejects unknown types and ref
 
 ## Registry modularisation
 Imported hull modules: `shared/ships/<ID prefix>/<hull ID>.mjs` and companion `-scs.mjs`; `shared/imported-ships.mjs` is a generated static index. `HULL_PROFILES` is the single ordered list used by the combat registry and catalogue projection. `scripts/write-imported-ships.mjs` appends only new modules and checks the old index before replacement.
+
+## Phase and operations interfaces
+`battle-phase-registry.mjs` combines the public phase order with actor providers, phase commands, per-ship handlers and automatic progression. Contextual dice and pending choices keep their global precedence. `battle-state-access.mjs` owns common authoritative state accessors. `vorchan-operations.mjs` is a compatibility facade over `small-craft-state.mjs`, `operations-initialisation.mjs`, `jump-operations.mjs`, `carrier-operations.mjs` and `small-craft-movement.mjs`. Keep equipment mechanics source-backed; no faction-specific default should be introduced just for a new hull.
