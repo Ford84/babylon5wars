@@ -5972,5 +5972,6 @@
         "command"
       ]
     }
-  }
+  },
+  "schemaVersion": 2
 }
