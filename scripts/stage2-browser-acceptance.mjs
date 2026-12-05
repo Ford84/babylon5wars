@@ -106,6 +106,20 @@ try{
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   await page.screenshot({path:dir+'/'+only+'-model.png'});
  });
+ if(only&&['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(only))await check('dual-command-'+only,async()=>{
+  await page.goto(base+'?mode=command&ship='+encodeURIComponent(only));
+  const selector=page.getByLabel('Active Command & Control');
+  await selector.waitFor();assert.equal(await selector.locator('option').count(),2);
+  const ids=await selector.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+  assert.match(await page.locator('p').filter({hasText:'EW Available'}).first().innerText(),/^8 EW Available/);
+  await selector.selectOption(ids[1]);
+  assert.match(await page.locator('p').filter({hasText:'EW Available'}).first().innerText(),/^10 EW Available/);
+  await page.getByLabel('Defensive EW',{exact:true}).selectOption('10');
+  await page.getByRole('button',{name:'Lock EW Allocation'}).click();
+  const sent=JSON.parse(await page.locator('#sent-ew').innerText());assert.equal(sent.commandSystemId,ids[1]);assert.equal(sent.defensive,10);
+  await page.locator('#destroy-primary').click();assert.equal(await selector.locator('option').count(),1);assert.equal(await selector.inputValue(),ids[1]);
+  await page.screenshot({path:dir+'/'+only+'-command.png'});
+ });
  await writeFile(dir+'/results.json',JSON.stringify({results,errors},null,2));
  assert.deepEqual(errors,[]);
  assert.ok(results.every(r=>r.passed),results.filter(r=>!r.passed).map(r=>r.name+': '+r.error).join('\n'));
