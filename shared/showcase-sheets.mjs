@@ -3,12 +3,12 @@ import {hullAssets,SHOWCASE_MODELS,FIGHTER_MODELS} from './ship-assets.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
+import {COMBAT_FLYER,FLYER_CANNON_ARCS} from './combat-flyers.mjs';
 
 // These are presentation aliases, never a lookup by shared mesh URL.
 const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf'});
 const craftSources=Object.freeze({
  larisi:{url:'/images/secundus-v2-schematic.svg',source:'Secundus Assault Cruiser SCS',note:'The Larisi Assault Shuttle profile is printed on the Secundus sheet.'},
- 'minbari-flyer':{url:WHITE_STAR_SCS.scsImage,source:'White Star SCS',note:'The Minbari Combat Flyer profile is printed on the White Star sheet.'},
  scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
 });
 const minbariReferences = {
@@ -40,6 +40,7 @@ export function showcaseSheet(model){
   const shared={id:fighter.id,label:model.label,fighter};
   return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,catalogueFirst:fighter.presentation==='catalogue',button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
  }
+ if(id==='minbari-flyer')return {kind:'craft-reference',id,label:'Minbari Combat Flyer',craft:COMBAT_FLYER,arcs:FLYER_CANNON_ARCS,button:'View Combat Flyer Control Card',note:'Individual armed shuttle · source: Ships of the Fleet, Combat Flyers datacard on the Sharlin and Tinashi SCS.'};
  if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'View '+model.label+' SCS Reference'};
  return null;
 }

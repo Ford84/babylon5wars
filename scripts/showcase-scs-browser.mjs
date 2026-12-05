@@ -28,6 +28,7 @@ try{
    const original=dialog.getByRole('button',{name:'View Original FCS',exact:true});if(await original.count()){await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();await original.click();}
    const link=dialog.getByRole('link',{name:'Open SVG',exact:true});
    if(await link.count()){const url=await link.getAttribute('href');assert.equal(url,showcaseSheet(SHOWCASE_MODELS.find(m=>m.id===id)).url,id);assert.ok((await page.request.get(new URL(url,page.url()).href)).ok(),id+' SVG unavailable');if(url.endsWith('-reference-schematic.svg'))await dialog.locator('image[href="'+url+'"]').waitFor({state:'attached'});else await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});all.push({id,url});}
+   else if(id==='minbari-flyer'){await dialog.getByRole('img',{name:'Minbari Combat Flyer control card'}).waitFor();assert.equal(await dialog.locator('[data-craft-damage-box]').count(),16);assert.equal(await dialog.locator('image').count(),0);all.push({id,craftReference:true});}
    else{await dialog.getByText('Read-only game catalogue reference. Original printed SVG has not yet been imported.').waitFor();all.push({id,reference:true});}
    await dialog.getByRole('button',{name:'Close',exact:true}).click();
   }
