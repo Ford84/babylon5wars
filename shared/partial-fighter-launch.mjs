@@ -29,7 +29,7 @@ export function launchFighterGroup(s,ship,group,log){
  let launched=f;
  if(partial){let i=1,id;do{id=ship.id+'-flight-launch-'+s.turn+'-'+i++;}while(s.fighterFlights.some(x=>x.id===id));f.partialFlightRoot=root(f);launched={...structuredClone(f),id,fighters:moving};f.fighters=stays;s.fighterFlights.push(launched);}
  Object.assign(launched,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn,movement:null});
- delete launched.hangarBayId;
+ // Retain launch bay as recovery provenance; only aboard flights occupy bay capacity.
  s.lastHexEntry??={};s.lastHexEntry[launched.id]=s.lastHexEntry[ship.id];
  log(s,'fighter_flight_launched',{shipId:ship.id,flightId:launched.id,from:group.flightId,count:fighterFlightStatus(launched).activeCount,slots:group.slots,partial,q:launched.q,r:launched.r,facing:launched.facing,speed:launched.speed});
  return launched;

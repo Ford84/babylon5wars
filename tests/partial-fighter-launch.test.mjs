@@ -40,3 +40,16 @@ test('rendezvous at end of movement keeps the current mover, spent thrust, and c
  assert.equal(movementRendezvousOptions(s,a)[0].id,b.id);b.movement.remaining=1;assert.throws(()=>rejoinDuringMovement(s,a,b.id,()=>{}));b.movement.remaining=0;
  rejoinDuringMovement(s,a,b.id,()=>{});assert.equal(active(s).length,1);assert.equal(active(s)[0].id,a.id);assert.equal(a.movement.spent,5);assert.equal(b.status,'disbanded');assert.equal(s.unitLocks[b.id],true);assert.equal(total(s),6);
 });
+
+test('partial launch from an independent Centauri bay retains recovery provenance and exact occupancy',()=>{
+ const SENTRI='centauri-sentri-v3-2e-sf',AMAR='centauri-amar-v2-2e-sf';
+ const carrier=row('carrier','p1',AMAR);carrier.private_state.trial.fighterFlights={[SENTRI]:1};
+ const s=initialiseBattle([carrier,row('enemy','p2','centauri-vorchan-v3-2e-sf')],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
+ const ship=s.ships[0],before=hangarOptions(s,ship),id=before.fighterAboard[0].id,bay=before.occupantBays[id+':1'];
+ const rate=before.bays.find(b=>b.systemId===bay).rate;assert.ok(rate>=3);
+ applyHangar(s,ship,{launchFighterSlots:[id+':1',id+':2',id+':3']});
+ assert.equal(active(s)[0].hangarBayId,bay);assert.equal(hangarOptions(s,ship).bays.find(b=>b.systemId===bay).occupied,before.bays.find(b=>b.systemId===bay).occupied-3);
+ s.turn=2;const recovered=hangarOptions(s,ship).fighterSupport.recover.map(c=>c.id);
+ assert.equal(recovered.length,3);applyHangar(s,ship,{recoverFighters:recovered,recoveryBays:Object.fromEntries(recovered.map(id=>[id,bay]))});
+ assert.equal(hangarOptions(s,ship).bays.find(b=>b.systemId===bay).occupied,before.bays.find(b=>b.systemId===bay).occupied);
+});
