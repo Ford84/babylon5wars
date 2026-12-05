@@ -1,3 +1,4 @@
+import {liveShip as live} from './battle-state-access.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
 
 import {refreshPods} from './breaching-pod-battle.mjs';
