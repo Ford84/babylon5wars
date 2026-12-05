@@ -31,5 +31,10 @@ export async function loadModelAsset({url,format,ktx2Loader}){
  throw new Error('Unsupported model format: '+format);
 }
 const cache=createAssetLeaseCache(loadModelAsset,disposeModelResources);
-export function acquireModelAsset(model){return cache.acquire(model.format+':'+model.url,model);}
+const decoderScopes=new WeakMap();let nextScope=0;
+export function acquireModelAsset(model){
+ const decoder=model.ktx2Loader;
+ if(decoder&&!decoderScopes.has(decoder))decoderScopes.set(decoder,++nextScope);
+ return cache.acquire(model.format+':'+model.url+(decoder?':decoder-'+decoderScopes.get(decoder):''),model);
+}
 export function modelCacheStats(){return cache.stats();}

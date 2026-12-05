@@ -3,6 +3,8 @@ import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
+import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
+import {createKtx2Loader,supportsGpuTextures} from './ktx2-support.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
 import {MAP_PRESETS,boardHexes,boardHexAt} from '../shared/battle-setup.mjs';
 import {hexWorld,mapCameraTarget,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,landscapeMapExtents} from '../shared/map-camera.mjs';
@@ -62,7 +64,7 @@ function makeFighterFormation(flight,fighterGeometries){
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
 function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(15,0.8,8,40),new THREE.MeshBasicMaterial({color:0xffb15b}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0xffcf91}));marker.position.y=5;g.add(marker);return g;}
 function makeJumpToken(p){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(12,1,8,40),new THREE.MeshBasicMaterial({color:p.status==='forming'?0x8863bf:0xd08bff,transparent:true,opacity:p.status==='forming'?.5:1}));ring.rotation.x=Math.PI/2;g.add(ring);const entry=new THREE.Mesh(new THREE.ConeGeometry(2,6,3),new THREE.MeshBasicMaterial({color:0xffd98a}));entry.rotation.x=-Math.PI/2;entry.position.set(0,0,-16);g.add(entry);return g;}
-export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,useTacticalModels=true}){
+export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,useTacticalModels=true,useGpuCompression=true}){
  const theme=mapEnvironment(environment);
  const volleyRef=useRef(volley);volleyRef.current=volley;
  const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
@@ -89,14 +91,26 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   let detailFocus=null;
   const variant=model=>useTacticalModels?tacticalAsset(model):model;
   const leases=new Map();
+  let decoder=null,decoderUsers=0;
+  const gpuSupported=useGpuCompression&&supportsGpuTextures(renderer);
+  function disposeDecoderWhenIdle(){if(!alive&&!decoderUsers&&decoder){decoder.dispose();decoder=null;}}
   function releaseAsset(key){const lease=leases.get(key);leases.delete(key);lease?.release();}
   async function loadOwned(key,model){
    if(!alive)throw Error('Scene closed');
-   const lease=acquireModelAsset(model);leases.set(key,lease);
-   try{const source=await lease.ready;if(!alive||leases.get(key)!==lease)throw Error('Scene asset released');return source;}
-   catch(error){if(leases.get(key)===lease)releaseAsset(key);throw error;}
+   const compressed=!!model.ktx2;
+   if(compressed){decoder??=createKtx2Loader(renderer);decoderUsers++;}
+   let lease;
+   try{lease=acquireModelAsset(compressed?{...model,ktx2Loader:decoder}:model);leases.set(key,lease);const source=await lease.ready;if(!alive||leases.get(key)!==lease)throw Error('Scene asset released');return source;}
+   catch(error){if(lease&&leases.get(key)===lease)releaseAsset(key);throw error;}
+   finally{if(compressed){decoderUsers--;disposeDecoderWhenIdle();}}
   }
-  async function loadBase(key,model){const requested=variant(model);try{return {source:await loadOwned(key,requested),asset:requested};}catch(error){if(!alive||requested.url===model.url)throw error;return {source:await loadOwned(key,model),asset:model};}}
+  async function loadBase(key,model){
+   const low=variant(model),choices=useGpuCompression?compressedTacticalChoices(low,{gpu:gpuSupported}):[low];
+   if(low.url!==model.url)choices.push(model);
+   let error;
+   for(const asset of choices){if(!alive)break;try{return {source:await loadOwned(key,asset),asset};}catch(e){error=e;}}
+   throw error??Error('Scene closed');
+  }
   const liveHulls=()=>new Set(layout.filter(({unit:s})=>!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)).map(({unit:s})=>s.public_state?.libraryId));
   const liveFighters=()=>new Set(layout.filter(({unit:s})=>s.kind==='fighter-flight').map(({unit:s})=>s.flightType));
   const liveShuttles=()=>new Set(layout.filter(({unit:s})=>s.kind==='shuttle').map(({unit:s})=>tacticalShuttleModel(s)?.id));
@@ -169,7 +183,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
      if(!loaded)return [];
      const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);
      const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());
-     return [{id:s.id,assetId:asset?.id,url:asset?.url,renderedUrl:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(s.public_state?.libraryId)?.url),detail:detailFor(s)?'full':(s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(s.public_state?.libraryId))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length}];
+     return [{id:s.id,assetId:asset?.id,url:asset?.url,renderedUrl:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(s.public_state?.libraryId)?.url),detail:detailFor(s)?'full':(s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(s.public_state?.libraryId))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
     });
     auditRef.current(entries);
    }
@@ -245,8 +259,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const onWheel=e=>{e.preventDefault();inputs.current.zoomBy(e.deltaY<0?1.15:1/1.15);};
   renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,playWeapons:weaponAnimator.play};updateUnits();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
-  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
- },[preset,modelId,environment,useTacticalModels]);
+  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+ },[preset,modelId,environment,useTacticalModels,useGpuCompression]);
  useEffect(()=>engine.current?.updateUnits(),[ships]);
  useEffect(()=>engine.current?.updateSelection(),[selected]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
