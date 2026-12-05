@@ -22,3 +22,5 @@ Run 47448698953: 77 focused, 1035/1036 full; the strict missing-model gate now i
 
 ## Carrier model reuse
 User confirmed Balvarin and Balvarix share a hull, and Decurion shares Centurion. Reuse exact existing Centurion painted GLB and configuration for Decurion only; preserve its distinct SCS, systems, weapons, hangars and disabled status. Uploaded Amar RC2 and Balvarin Sensors meshes require two new model files; Balvarix will use the Balvarin model. No alternate/fallback hull substitution.
+
+User supplied Amar and Balvarin meshes and confirmed hull sharing. Amar single-hull RC2 decimated from 118604 to 24000 triangles; Balvarin Sensors from 333730 to 48000. Canonical -Z bow / +Y up; initial Centauri purple vertex paint, not detailed UV textures; chosen map sizes 18 and 24 pending visual review. Exact transferred Git blob hashes ce0d21add92ccff1ced1882cc1c6c0b3792615eb and b729eac4f68e38a6dcf99d7153cb86895ec5afd7. Balvarix shares Balvarin, Decurion shares Centurion. Runtime registry only; original source archive preserved. Source review, specialist recovery and visual approval remain release gates. No activation.

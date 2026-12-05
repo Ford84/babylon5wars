@@ -1,3 +1,7 @@
+import VorchanShowcase from '../../src/VorchanShowcase.jsx';
+import {loadModelAsset} from '../../src/model-loaders.js';
+import {hullModel} from '../../shared/ship-assets.mjs';
+import * as THREE from 'three';
 import {configureCarrierHangar} from '../../shared/hangar-bays.mjs';
 import {CENTAURI_BREACHING_POD} from '../../shared/breaching-pod-catalog.mjs';
 import React,{useState} from 'react';
@@ -30,4 +34,5 @@ function App(){
  {sitara&&<svg id="sitara-original" viewBox="0 0 612 792" width="612"><ScsArtwork source={SITARA.scsImage}/></svg>}
  {open&&<ShipSystems ship={ship} onClose={()=>setOpen(false)} turn={1} shuttles={pods} fighterFlights={sitara?[flight]:[]}/>}</>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+const modelTest=new URLSearchParams(location.search).get('models')==='1';
+if(modelTest){const id='centauri-'+slug+'-v2-2e-sf';window.carrierAssetAudit=async()=>{const asset=hullModel(id),scene=await loadModelAsset(asset),bounds=new THREE.Box3().setFromObject(scene),size=bounds.getSize(new THREE.Vector3());let triangles=0,painted=0;scene.traverse(x=>{if(x.isMesh){triangles+=(x.geometry.index?.count??x.geometry.attributes.position.count)/3;if(x.geometry.attributes.color)painted++;}});return {url:asset.url,triangles,painted,size:size.toArray()};};createRoot(document.getElementById('root')).render(<VorchanShowcase selectedModelId={id}/>);}else createRoot(document.getElementById('root')).render(<App/>);

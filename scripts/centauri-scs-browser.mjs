@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('browser-screens/centauri',{recursive:true});
 const errors=[],page=await browser.newPage({viewport:{width:1280,height:800}});
 page.on('pageerror',e=>errors.push(e.message));
@@ -34,6 +34,18 @@ try{
   }else await page.locator('#damage-toggle').click();
   await page.screenshot({path:'browser-screens/centauri/'+slug+'.png'});
   console.log('PASS '+slug+' real ShipSystems component, editable SVG, exact damage overlay and 3 viewport sizes');
+ }
+ for(const slug of ['amar','balvarin','balvarix','decurion']){
+  await page.goto('http://127.0.0.1:5173/tests/fixtures/centauri-scs-fixture.html?ship='+slug+'&models=1');
+  await page.waitForFunction(()=>typeof window.carrierAssetAudit==='function');
+  const asset=await page.evaluate(()=>window.carrierAssetAudit());
+  assert.ok(asset.size.every(n=>Number.isFinite(n)&&n>0));assert.ok(asset.triangles>0);
+  if(slug!=='decurion'){assert.equal(asset.triangles,slug==='amar'?24000:48000);assert.ok(asset.painted>0);}
+  await page.getByRole('button',{name:/^Preview /}).click();
+  await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:30000});
+  await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
+  await page.screenshot({path:'browser-screens/centauri/'+slug+'-model.png'});
+  console.log('PASS '+slug+' actual GLB loader and 3D model preview '+JSON.stringify(asset));
  }
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}

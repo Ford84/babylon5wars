@@ -85803,18 +85803,40 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
-      "modelDeferred": true,
+      "modelDeferred": false,
       "warnings": [],
       "arcConvention": "Canonical 60-degree hex lanes and exact 180-degree half-planes; not literal extrapolation of imperfect source glyphs.",
       "valid": true,
       "issues": [],
       "systemCount": 21,
       "damageBoxCount": 291,
-      "mountCount": 4
+      "mountCount": 4,
+      "modelAssetVerified": true,
+      "modelSource": "Centauri-Amar-RC2.stl",
+      "modelSourceSha256": "c7fff2909775a426574ee296433f8fbb0397a0687c1a48ff805b9fb4c445c4d2",
+      "modelSha256": "b7b0cecf382124bfc8c287861618c9163d2ea01755af82167d700d22ce71d7b0",
+      "modelTriangles": 24000,
+      "modelVisualReviewPending": true
     },
     "variantOf": "centauri-darkner-v2-2e-sf",
     "deployment": "Uncommon",
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-amar-painted.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 18,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   {
     "id": "centauri-balvarin-v2-2e-sf",
@@ -91969,16 +91991,38 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
-      "modelDeferred": true,
+      "modelDeferred": false,
       "warnings": [],
       "arcConvention": "Canonical 60-degree hex lanes and exact 180-degree half-planes; not literal extrapolation of imperfect source glyphs.",
       "valid": true,
       "issues": [],
       "systemCount": 27,
       "damageBoxCount": 488,
-      "mountCount": 7
+      "mountCount": 7,
+      "modelAssetVerified": true,
+      "modelSource": "Centauri-Balvarin-Sensors.stl",
+      "modelSourceSha256": "4bfaf48b5f31d7d662389edee8658b0321a728b5b6d1deea5b0c9758ecb05a30",
+      "modelSha256": "0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f",
+      "modelTriangles": 48000,
+      "modelVisualReviewPending": true
     },
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-balvarin-painted.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 24,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   {
     "id": "centauri-balvarix-v2-2e-sf",
@@ -98235,18 +98279,41 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
-      "modelDeferred": true,
+      "modelDeferred": false,
       "warnings": [],
       "arcConvention": "Canonical 60-degree hex lanes and exact 180-degree half-planes; not literal extrapolation of imperfect source glyphs.",
       "valid": true,
       "issues": [],
       "systemCount": 27,
       "damageBoxCount": 499,
-      "mountCount": 7
+      "mountCount": 7,
+      "modelAssetVerified": true,
+      "modelSource": "Centauri-Balvarin-Sensors.stl",
+      "modelSourceSha256": "4bfaf48b5f31d7d662389edee8658b0321a728b5b6d1deea5b0c9758ecb05a30",
+      "modelSha256": "0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f",
+      "modelTriangles": 48000,
+      "modelVisualReviewPending": true,
+      "modelSharedWith": "centauri-balvarin-v2-2e-sf"
     },
     "variantOf": "centauri-balvarin-v2-2e-sf",
     "deployment": "Rare",
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-balvarin-painted.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 24,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   {
     "id": "centauri-decurion-v2-2e-sf",
