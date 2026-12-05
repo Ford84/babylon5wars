@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/ship-valuation.test.mjs tests/ship-designer.test.mjs tests/scs-design-layout.test.mjs tests/scs-combat-draft.test.mjs tests/ship-engineering-review.test.mjs
+      - run: node --test tests/ship-valuation.test.mjs tests/ship-designer.test.mjs tests/scs-design-layout.test.mjs tests/scs-combat-draft.test.mjs tests/ship-engineering-review.test.mjs tests/shipyard-api.test.mjs
       - run: npm run audit:assets
       - run: npm run verify:ship-activation
       - run: npm run audit:ship-bundles

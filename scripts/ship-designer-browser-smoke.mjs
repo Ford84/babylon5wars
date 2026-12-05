@@ -67,6 +67,22 @@ try{
  const er=JSON.parse(await readFile(await (await engDownload).path(),'utf8'));
  assert.equal(er.approved,false);assert.equal(er.power.referenceSurplus,0);assert.equal(er.power.demandDelta,0);assert.equal(er.scenario.reactorIncrease,10);assert.equal(er.scenario.purchasedThrust,2);assert.ok(er.power.budget.unusedPower>=0);
  await page.screenshot({path:'browser-screens/designer-engineering.png',fullPage:true});
+ await screen.getByRole('button',{name:'Personal Catalogue',exact:true}).click();
+ const yard=screen.getByRole('region',{name:'Personal Shipyard Catalogue'});
+ await yard.getByRole('button',{name:'Save As New Design'}).click();
+ await yard.getByText('Saved Revision 1 To Your Account.',{exact:true}).waitFor();
+ await yard.getByRole('button',{name:'Save New Revision'}).click();
+ await yard.getByText('Saved Revision 2 To Your Account.',{exact:true}).waitFor();
+ await yard.getByRole('button',{name:'Inspect Revision 1',exact:true}).click();
+ await yard.getByRole('region',{name:'Stored Revision Report'}).getByText(/Revision 1$/).waitFor();
+ await page.screenshot({path:'browser-screens/designer-catalogue.png',fullPage:true});
+ await screen.getByRole('button',{name:'Return To Battle Lobby'}).click();
+ await page.getByRole('button',{name:'Starship Designer',exact:true}).click();
+ await screen.getByRole('button',{name:'Personal Catalogue',exact:true}).click();
+ page.once('dialog',d=>d.accept());await yard.getByRole('button',{name:'Open Latest Design'}).click();
+ await yard.getByText(/Opened Revision 2/).waitFor();
+ assert.match(await screen.locator('.sd-quote').innerText(),/Incomplete/i);
+
  await screen.getByRole('button',{name:'Graphical SCS',exact:true}).click();
  await page.screenshot({path:'browser-screens/designer-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});

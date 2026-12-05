@@ -65,3 +65,5 @@ main.designer-shell{max-width:1500px}
 .ship-designer .sd-eng-check.pass{border-color:#70ba9d}.ship-designer .sd-eng-check.blocked{border-color:#ed8a83}.ship-designer .sd-eng-check.review{border-color:#d6b67c}
 .ship-designer .sd-eng-check p{margin:5px 0;overflow-wrap:anywhere}
 .ship-designer .sd-eng-table-scroll{overflow:auto}.ship-designer .sd-eng-table-scroll th,.ship-designer .sd-eng-table-scroll td{padding:5px;text-align:center;white-space:nowrap;font-size:11px}
+
+.ship-designer .sd-catalogue .sd-line>div{display:flex;flex-wrap:wrap;gap:4px}.ship-designer .sd-catalogue .sd-line{flex-wrap:wrap}.ship-designer .sd-catalogue .sd-eng-budget p{overflow-wrap:anywhere}
