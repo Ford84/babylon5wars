@@ -9,8 +9,9 @@ export function shipDamageDice(weapon,attack,die){
   const volleyRoll=checked(option.pulse.baseDice.sides);
   return {volleyRoll,damageDice:[volleyRoll]};
  }
+ if(attack.mode==='Flash'&&option?.accuracyDamage)return {damageDice:[]};
  const d=option?.damageDice;
  if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
  return {damageDice:rollDice(die,d.sides,d.count)};
 }
-export const requiresGuidedShipDamage=shot=>shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained','Special'].includes(shot.mode);
+export const requiresGuidedShipDamage=shot=>shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained','Special','Flash'].includes(shot.mode);

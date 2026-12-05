@@ -1,3 +1,4 @@
+import {replayFlashAttack} from './flash-damage.mjs';
 import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
@@ -16,7 +17,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={}}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
@@ -29,6 +30,12 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(shot.mode==='Special'){
    const result=replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects});
    if(result.effect)epEffects.push(result);outcomes.push({...result,trace:[]});continue;
+  }
+  if(shot.mode==='Flash'){
+   const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
+   const result=replayFlashAttack({units:ships,states,attack:shot,weapon,turn,journal:rolled.flashJournal??[],incoming:defenderChoices[shot.id]?.incoming});
+   if(!result.complete){pending.push({attackId:shot.id,...result.pending});break;}
+   Object.assign(states,result.states);exposures.push(...result.exposures);outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage.damage,flash:true,collateral:result.damage.collateral,trace:result.trace});continue;
   }
   // Guided fire still rolls its committed attack after earlier casualties,
   // but does not generate damage dice against an eliminated target. Check
