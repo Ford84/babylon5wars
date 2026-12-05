@@ -8,7 +8,7 @@ import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {elintBudget,validateElint,ewKey,fixedEWForUnits} from '../shared/elint.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
-function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
+function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select aria-label={label} value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
 export function EWActions(props){
  const {t,busy}=props,hull=hullProfile(t.libraryId),systems=availableCommandSystems(hull,t),backup=hasBackupCommand(hull);
  const [chosen,setChosen]=useState(()=>currentCommandSystem(hull,t));
