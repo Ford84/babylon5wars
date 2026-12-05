@@ -8,7 +8,7 @@ import {TractorActions} from './TractorActions.jsx';
 import {EWActions,ElintDisruption} from './ElintActions.jsx';
 import {JumpFormation,VortexActions,HangarActions,ShuttleMovement} from './OperationsActions.jsx';
 import CriticalActions from './CriticalActions.jsx';
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import GuidedCombat from './GuidedCombat.jsx';
 import {Power} from './PowerActions.jsx';
 import {Movement} from './MovementActions.jsx';
@@ -16,7 +16,8 @@ import {Weapons,Defence} from './WeaponActions.jsx';
 import {CarrierEscape,FighterOrders,FighterDamage,FighterAttackResult,FighterShipDamage,CombatPivots,FighterAspect} from './FighterActions.jsx';
 import {CloseCombatEW} from './CloseCombatActions.jsx';
 export default function BattleActions(props){
- const {detail,userId,send}=props,[chosen,setChosen]=useState('');
+ const {detail,userId,send,scsFocus}=props,[chosen,setChosen]=useState('');
+ useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId,detail.needsAction,detail.unitPhaseLocks,detail.ships]);
  if(detail.diceRequest)return <DiceRequest key={detail.diceRequest.id} {...props}/>;
  if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose the eligible {p.choiceType==='system'?'system':'hull section'} for torpedo {p.hitIndex+1}.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{typeof value==='number'?'Fighter '+value:value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
@@ -36,8 +37,9 @@ export default function BattleActions(props){
  const own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state.condition.shipDestroyed),movement=detail.game.phase_id==='movement',selected=movement?own.find(x=>x.id===detail.movingUnitId):own.find(x=>x.id===chosen&&!detail.unitPhaseLocks?.[x.id])||own.find(x=>!detail.unitPhaseLocks?.[x.id])||own[0];
  return <>{!movement&&own.length>1&&detail.needsAction&&!detail.resolution&&!detail.criticalResolution&&!['initiative','ew_disruption'].includes(detail.game.phase_id)&&<label>Acting Ship<select value={selected?.id} onChange={e=>setChosen(e.target.value)}>{own.filter(x=>!detail.unitPhaseLocks?.[x.id]).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<UnitBattleActions key={selected?.id+':'+detail.game.phase_id} {...props} activeShipId={selected?.id} send={c=>send({...c,shipId:selected?.id})}/></>;
 }
-function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackRevealed,activeShipId}){
+function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackRevealed,activeShipId,scsFocus}){
  const ship=detail.ships.find(x=>x.id===activeShipId)||detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
+ useEffect(()=>{if(!scsFocus||scsFocus.shipId!==activeShipId||!detail.needsAction)return;const panel=document.getElementById('battle-actions');const target=[...(panel?.querySelectorAll('[data-scs-action]')??[])].find(el=>el.dataset.scsAction===scsFocus.systemId);if(target){target.scrollIntoView({block:'center'});const focusable=target.matches('button,input,select,[tabindex]')?target:target.querySelector('input:not(:disabled),select:not(:disabled),button:not(:disabled)');(focusable??target).focus({preventScroll:true});}},[scsFocus,activeShipId,detail.needsAction]);
  if(!t||!detail.automated||detail.game.status!=='active')return null;
  const phase=detail.game.phase_id,turn=detail.game.turn;
  if(phase==='ew_disruption')return <ElintDisruption key={detail.elintDisruption?.scoutId+':'+detail.elintDisruption?.targetId} detail={detail} userId={userId} send={send} busy={busy}/>;

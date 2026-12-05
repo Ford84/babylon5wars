@@ -6,7 +6,7 @@ export function ComponentHotspots({hull,selected,onSelect}){
   const active=selected===s.id,choose=()=>onSelect(s.id);
   return <g key={s.id} role="button" tabIndex={0} aria-label={'Inspect '+labelSystem(s.id,hull.id)} aria-pressed={active} data-scs-component={s.id} style={{cursor:'pointer'}} onClick={choose} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}}}>
    <title>{labelSystem(s.id,hull.id)} · Armour {s.armour} · {s.boxes} Boxes</title>
-   {s.damageBoxes.map(b=>{const [x,y,r,d]=b.rect;return <rect key={b.id} x={x} y={y} width={r-x} height={d-y} fill={active?'#2d79c4':'transparent'} fillOpacity={active?.18:1} stroke={active?'#145c9d':'none'} strokeWidth=".8" pointerEvents="all"/>;})}
+   {s.damageBoxes.map(b=>{const [x,y,r,d]=b.rect;return <rect key={b.id} x={x} y={y} width={r-x} height={d-y} fill={active?'#2d79c4':'transparent'} fillOpacity={active ? .18 : 1} stroke={active?'#145c9d':'none'} strokeWidth=".8" pointerEvents="all"/>;})}
   </g>;
  })}</g>;
 }
