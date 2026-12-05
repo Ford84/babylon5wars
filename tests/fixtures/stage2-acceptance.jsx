@@ -1,3 +1,4 @@
+import {carrierYachts} from '../../shared/armed-yacht.mjs';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ShipSystems from '../../src/ShipSystems.jsx';
@@ -29,9 +30,12 @@ function Sheet(){
   if(marked)track.marked=system.boxes;
   rects.push(...system.damageBoxes.slice(0,system.boxes).map(b=>b.rect));
  }
+ const yachts=carrierYachts({id:'acceptance',label:h.name,owner_id:'p1',q:5,r:10,facing:0},h);
+ if(marked)for(const y of yachts)y.damage=y.stats.boxes;
+ if(yachts.length)rects.push(...h.smallCraftDamageTracks.yachts.flat().map(b=>b.rect));
  window.expectedRects=rects;
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
- <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} turn={1} onClose={()=>{}}/></>;
+ <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={yachts} turn={1} onClose={()=>{}}/></>;
 }
 function Tactical(){
  const [moved,setMoved]=useState(false),[selected,setSelected]=useState('pod-a');
