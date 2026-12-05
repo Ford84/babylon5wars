@@ -3,10 +3,8 @@
 import {readFile,readdir,writeFile,mkdir,access,copyFile} from 'node:fs/promises';
 import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {prepareShipData} from './import-ship.mjs';
-import {validateAssetBytes} from './audit-assets.mjs';
+import {prepareShip,planShipAssets,planExtraCopy,commitShipImport} from './import-ship.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {appendImportedShips} from './write-imported-ships.mjs';
 import {hangarBayStates,allocateHangarGroups,planHangarTransaction} from '../shared/hangar-bays.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const expected={amar:[12,1,0,0,13],balvarin:[36,2,0,0,18],balvarix:[36,2,0,0,18],decurion:[0,2,24,2,13]};
@@ -52,30 +50,18 @@ export async function registerCarriers(directory,{apply=false}={}){
   if(raw.selectable!==false||raw.automaticCombatReady!==false)fail('Carrier must remain disabled: '+slug);
   if(raw.faction!=='Centauri Republic')fail('Unexpected faction: '+slug);
   if(raw.hangar?.bays?.length!==3||[...kinds.map(k=>raw.hangar[k]??0),raw.hangarRate].some((n,i)=>n!==values[i]))fail('Unexpected reviewed bay complement: '+slug);
-  const ship=prepareShipData(raw,[...HULL_PROFILES,...pending]);
-  // Preserve source review flags exactly; runtime validation is not source or gameplay approval.
+  const ship=prepareShip({...raw,...(!raw.modelUrl?{modelDeferred:true}:{reuseModel:true})},[...HULL_PROFILES,...pending]);
   ship.verification={...raw.verification,...ship.verification,sourceReviewed:raw.verification?.sourceReviewed===true,importerExecuted:true,readyForCombat:false};
-  if(!ship.modelUrl){ship.modelDeferred=true;}
-  const staticPath=ship.scsImage,livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
-  for(const url of [staticPath,livePath]){
-   const from=uniqueFile(files,basename(url)),bytes=await readFile(from),svg=bytes.toString('utf8');
-   validateAssetBytes(bytes,'svg');
-   if(!/viewBox=["']0(?:\.0+)? 0(?:\.0+)? 612(?:\.0+)? 792(?:\.0+)?["']/.test(svg)||url===livePath&&!/<text(?:\s|>)/.test(svg))fail('Invalid SCS '+url);
-   copies.push([from,resolve(root,'public'+url)]);
-  }
-  if(ship.modelUrl){if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl)||ship.modelFormat!=='glb-gzip')fail('Unsupported model path: '+slug);await access(resolve(root,'public'+ship.modelUrl));}
-  copies.push([p,resolve(root,'ship-imports',slug,'ship.json')]);
-  for(const name of ['source-groups.json','source-text.txt']){const from=resolve(dirname(p),name);await access(from);copies.push([from,resolve(root,'ship-imports',slug,name)]);}
+  const {plan}=await planShipAssets(ship,{repositoryRoot:root,sourceFor:(url,{reuse})=>reuse?null:uniqueFile(files,basename(url))});
+  copies.push(...plan,await planExtraCopy(p,resolve(root,'ship-imports',slug,'ship.json')));
+  for(const name of ['source-groups.json','source-text.txt'])copies.push(await planExtraCopy(resolve(dirname(p),name),resolve(root,'ship-imports',slug,name)));
   checks.push({id:ship.id,bays:ship.hangar.bays.length,mounts:ship.weaponMounts.length,...checkOperations(ship)});
   pending.push(ship);
  }
  if(pending.reduce((n,h)=>n+h.weaponMounts.length,0)!==25)fail('Expected 25 reviewed weapon mounts');
- if(new Set(copies.map(c=>c[1])).size!==copies.length)fail('Duplicate destination');
- for(const [,to] of copies)await unused(to);
- if(apply){
-  for(const [from,to] of copies){await mkdir(dirname(to),{recursive:true});await copyFile(from,to,1);}
-  await appendImportedShips(root,pending);
- }
+ if(new Set(copies.map(c=>c.dest)).size!==copies.length)fail('Duplicate destination');
+ if(apply)await commitShipImport(root,pending,copies);
+
  return {applied:apply,registered:pending.length,enabled:0,svgCount:8,checks};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

@@ -1,6 +1,7 @@
-import {readdir,readFile,writeFile,rename,unlink} from 'node:fs/promises';
-import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {readdir,readFile,writeFile,mkdtemp,mkdir,rm} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {validateShipSchema} from './ship-import-schema.mjs';
@@ -22,19 +23,28 @@ export function migrationCandidate(raw,runtime){
  const roundTrip=serializeImportedShipRecord(candidate);
  return {candidate,schema,differences,serializable:roundTrip.files.length===2,eligible:schema.valid&&differences.length===0};
 }
+export async function verifySerializedRoundTrip(record){
+ const temp=await mkdtemp(resolve(tmpdir(),'b5w-roundtrip-'));
+ try{
+  const generated=serializeImportedShipRecord(record);
+  for(const f of generated.files){const path=resolve(temp,f.path);await mkdir(dirname(path),{recursive:true});await writeFile(path,f.content);}
+  const restored=(await import(pathToFileURL(resolve(temp,generated.path)).href)).default;
+  return isDeepStrictEqual(comparableHull(record),comparableHull(restored));
+ }finally{await rm(temp,{recursive:true,force:true});}
+}
 export async function auditShipBundles(directory=root,{profiles=HULL_PROFILES}={}){
  const results=[];
  for(const d of (await readdir(directory,{withFileTypes:true})).filter(d=>d.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))){
   const path=resolve(directory,d.name,'ship.json');let raw;
   try{raw=JSON.parse(await readFile(path,'utf8'));}catch(e){if(e.code==='ENOENT')continue;throw e;}
-  const runtime=profiles.find(h=>h.id===raw.id),m=migrationCandidate(raw,runtime),capability=shipCapabilityReport(m.candidate,{existing:profiles});
-  results.push({bundle:d.name,id:raw.id,schemaVersion:raw.schemaVersion??'legacy-unversioned',schemaValid:m.schema.valid,schemaIssues:m.schema.issues,differences:m.differences,eligible:m.eligible,capabilities:capability.counts,blockers:capability.activation.blockers.map(x=>({path:x.path,message:x.message}))});
+  const runtime=profiles.find(h=>h.id===raw.id),m=migrationCandidate(raw,runtime),capability=shipCapabilityReport(m.candidate,{existing:profiles}),roundTrip=await verifySerializedRoundTrip(m.candidate);
+  results.push({bundle:d.name,id:raw.id,schemaVersion:raw.schemaVersion??'legacy-unversioned',schemaValid:m.schema.valid,schemaIssues:m.schema.issues,differences:m.differences,roundTrip,eligible:m.eligible&&roundTrip,capabilities:capability.counts,blockers:capability.activation.blockers.map(x=>({path:x.path,message:x.message}))});
  }
  return results;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const results=await auditShipBundles();
  if(process.argv.includes('--json'))console.log(JSON.stringify(results,null,2));
- else for(const r of results)console.log('BUNDLE',r.bundle,'schema='+r.schemaValid,'eligible='+r.eligible,'diff='+r.differences.map(x=>x.field+':'+x.status).join(','),'issues='+r.schemaIssues.map(x=>x.path+':'+x.message).join(';'));
+ else for(const r of results)console.log('BUNDLE',r.bundle,'schema='+r.schemaValid,'eligible='+r.eligible,'roundTrip='+r.roundTrip,'diff='+r.differences.map(x=>x.field+':'+x.status).join(','),'issues='+r.schemaIssues.map(x=>x.path+':'+x.message).join(';'));
  console.error('Audited '+results.length+' archives; '+results.filter(x=>x.eligible).length+' exact migration candidates; '+results.filter(x=>!x.eligible).length+' held for review.');
 }
