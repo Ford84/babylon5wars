@@ -1,5 +1,25 @@
-// Runtime shape stays compatible; generated registry stores only installations.
-export function serializeImportedShips(records){
- const sources=records.map(h=>({...h,weapons:h.weapons.map(w=>({id:w.id,mounts:w.mounts}))}));
- return "// Generated imported hull records; review before enabling.\nimport {shipWeapon} from './weapon-catalog.mjs';\nexport const IMPORTED_SHIP_SOURCES=Object.freeze("+JSON.stringify(sources,null,2)+");\nexport const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));\n";
+// Generated imports are indexed by module path, not reserialised as one array.
+const safeId=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const safePath=/^\.\/ships\/[a-z0-9-]+\/[a-z0-9-]+\.mjs$/;
+export function importedShipPath(id){
+ if(!safeId.test(id))throw new Error('Invalid imported hull ID: '+id);
+ return './ships/'+id.split('-')[0]+'/'+id+'.mjs';
+}
+export function serializeImportedShipIndex(paths){
+ if(new Set(paths).size!==paths.length||paths.some(p=>!safePath.test(p)))throw new Error('Invalid or duplicate imported ship module path');
+ const imports=paths.map((p,i)=>'import source'+i+' from '+JSON.stringify(p)+';').join('\n');
+ const names=paths.map((_,i)=>'source'+i).join(',');
+ return '// Generated imported hull index; data lives in individual modules.\n'+imports+'\nimport {shipWeapon} from "./weapon-catalog.mjs";\nexport const IMPORTED_SHIP_MODULE_PATHS=Object.freeze('+JSON.stringify(paths,null,2)+');\nexport const IMPORTED_SHIP_SOURCES=Object.freeze(['+names+'].flat());\nexport const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));\n';
+}
+export function serializeImportedShipRecord(record){
+ const path=importedShipPath(record.id),scsPath=path.replace(/\.mjs$/,'-scs.mjs');
+ if(!record.scs||!Array.isArray(record.weapons))throw new Error('Incomplete imported hull: '+record.id);
+ const source={...record,weapons:record.weapons.map(w=>({id:w.id,mounts:w.mounts}))};
+ const fields=Object.entries(source).map(([k,v])=>' '+JSON.stringify(k)+': '+(k==='scs'?'scs':JSON.stringify(v))).join(',\n');
+ const geometry=Object.entries(source.scs).map(([k,v])=>' '+JSON.stringify(k)+': '+(Array.isArray(v)?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v))).join(',\n');
+ return {path,files:[{path,content:'// Source-backed hull record; weapon installations are IDs and counts.\nimport scs from '+JSON.stringify('./'+scsPath.split('/').at(-1))+';\nexport default {\n'+fields+'\n};\n'},{path:scsPath,content:'// Exact source SCS geometry and tracks; no inferred values.\nexport default {\n'+geometry+'\n};\n'}]};
+}
+export function planImportedShipModules(paths,records){
+ const additions=records.map(serializeImportedShipRecord),next=[...paths,...additions.map(x=>x.path)];
+ return {paths:next,files:additions.flatMap(x=>x.files),index:serializeImportedShipIndex(next)};
 }

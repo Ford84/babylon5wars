@@ -6,8 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {prepareShipData} from './import-ship.mjs';
 import {validateAssetBytes} from './audit-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
-import {serializeImportedShips} from '../shared/imported-ship-serialization.mjs';
+import {appendImportedShips} from './write-imported-ships.mjs';
 import {hangarBayStates,allocateHangarGroups,planHangarTransaction} from '../shared/hangar-bays.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const expected={amar:[12,1,0,0,13],balvarin:[36,2,0,0,18],balvarix:[36,2,0,0,18],decurion:[0,2,24,2,13]};
@@ -74,9 +73,8 @@ export async function registerCarriers(directory,{apply=false}={}){
  if(new Set(copies.map(c=>c[1])).size!==copies.length)fail('Duplicate destination');
  for(const [,to] of copies)await unused(to);
  if(apply){
-  const registry=serializeImportedShips([...IMPORTED_SHIPS,...pending]);
   for(const [from,to] of copies){await mkdir(dirname(to),{recursive:true});await copyFile(from,to,1);}
-  await writeFile(resolve(root,'shared/imported-ships.mjs'),registry);
+  await appendImportedShips(root,pending);
  }
  return {applied:apply,registered:pending.length,enabled:0,svgCount:8,checks};
 }
