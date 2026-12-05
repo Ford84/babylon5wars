@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,writeFile,copyFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
+import {resolve,basename,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
+import {IMPORTED_SHIP_MODULE_PATHS,IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {serializeImportedShipIndex} from '../shared/imported-ship-serialization.mjs';
+import {importShipBatch} from '../scripts/import-ship.mjs';
+import {bundleDifferences} from '../scripts/audit-ship-bundles.mjs';
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {showcaseSheet} from '../shared/showcase-sheets.mjs';
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
+import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+const cases=[["minbari-leshath-v2-2e-sf",32,662,16,6],["minbari-letann-v2-2e-sf2",23,440,8,0],["minbari-morshin-v2-2e-sf",24,406,11,48],["minbari-shantavi-v2-2e-sf",22,439,7,0]];
+const ids=cases.map(x=>x[0]);
+const root=new URL('../',import.meta.url);
+test('four official Minbari bundles reproduce exact importer output and stay disabled',async()=>{
+ const tmp=await mkdtemp(resolve(tmpdir(),'minbari-four-import-'));
+ try{
+  const repositoryRoot=resolve(tmp,'repo'),batch=resolve(tmp,'batch'),paths=IMPORTED_SHIP_MODULE_PATHS.filter(p=>!ids.some(id=>p.endsWith('/'+id+'.mjs'))),existing=HULL_PROFILES.filter(h=>!ids.includes(h.id));
+  await mkdir(resolve(repositoryRoot,'shared'),{recursive:true});await writeFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),serializeImportedShipIndex(paths));
+  for(const [id,systems,boxes,mounts,fighters] of cases){
+   const folder=resolve(batch,id);await mkdir(folder,{recursive:true});const bytes=await readFile(new URL('ship-imports/'+id+'/ship.json',root)),raw=JSON.parse(bytes),h=hullProfile(id);
+   assert.ok(h);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.deepEqual(bundleDifferences(raw,h),[]);
+   assert.equal(h.scs.systems.length,systems);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,mounts);assert.equal(h.scs.combatFlyerTracks.length,2);
+   assert.equal(h.hangar.fighters,fighters);if(fighters){assert.equal(fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6}).count,fighters);assert.throws(()=>fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6+1}));}
+   await writeFile(resolve(folder,'ship.json'),bytes);
+   for(const url of [raw.scsImage,raw.scsImage.replace(/-v\\d+-schematic\\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
+   const model=resolve(repositoryRoot,'public'+raw.modelUrl);await mkdir(dirname(model),{recursive:true});await copyFile(new URL('public'+raw.modelUrl,root),model);
+   const preview=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(preview.length,1);assert.equal(showcaseSheet(preview[0]).url,raw.scsImage);
+   assert.equal(SHOWCASE_MODELS.filter(m=>m.url===raw.modelUrl).length,1);
+  }
+  const report=await importShipBatch(batch,{apply:true,repositoryRoot,paths,existing});assert.equal(report.registered,4);assert.equal(report.enabled,0);
+  for(const id of ids){
+   for(const name of [id+'.mjs',id+'-scs.mjs']){const path='shared/ships/minbari/'+name;assert.equal(await readFile(resolve(repositoryRoot,path),'utf8'),await readFile(new URL(path,root),'utf8'),path);}
+   assert.deepEqual(await readFile(resolve(repositoryRoot,'ship-imports',id,'ship.json')),await readFile(new URL('ship-imports/'+id+'/ship.json',root)));
+  }
+  assert.equal(await readFile(resolve(repositoryRoot,'shared/imported-ships.mjs'),'utf8'),await readFile(new URL('shared/imported-ships.mjs',root),'utf8'));
+ }finally{await rm(tmp,{recursive:true,force:true});}
+});
+test('Morshin alternate geometries share its source sheet; older model aliases no longer point to Tinashi',()=>{
+ for(const slug of ['minbari-morshin-side-fins','minbari-morshin-tall-fins']){
+  const model=SHOWCASE_MODELS.find(m=>m.id===slug);assert.ok(model&&!model.sheetPending);const sheet=showcaseSheet(model);assert.equal(sheet.id,'minbari-morshin-v2-2e-sf');assert.equal(sheet.url,'/images/morshin-v2-schematic.svg');assert.match(sheet.note,/Alternate Morshin/);
+ }
+ for(const [id] of cases){const alias=id.split('-').slice(0,2).join('-');assert.equal(showcaseSheet({id:alias,label:alias}).id,id);}
+});

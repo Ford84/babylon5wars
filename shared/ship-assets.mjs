@@ -60,10 +60,10 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
   {slug:'letann',label:'Letann'}, {slug:'shantavi',label:'Shantavi'},
   {slug:'tigara',label:'Tigara Attack Cruiser'},
-  {slug:'leshath',label:'Leshath Heavy Scout',sheetPending:true},
-  {slug:'morshin',label:'Morshin Carrier (AoG Hull)',sheetPending:true},
-  {slug:'morshin-side-fins',label:'Morshin Carrier (Side Fins)',sheetPending:true},
-  {slug:'morshin-tall-fins',label:'Morshin Carrier (Tall Fins)',sheetPending:true},
+  {slug:'leshath',label:'Leshath Heavy Scout'},
+  {slug:'morshin',label:'Morshin Carrier (AoG Hull)'},
+  {slug:'morshin-side-fins',label:'Morshin Carrier (Side Fins)'},
+  {slug:'morshin-tall-fins',label:'Morshin Carrier (Tall Fins)'},
   {slug:'nial',label:'Nial Heavy Fighter',folder:'fighters'}
  ].map(({slug,label,sheetPending=false,folder='ships'})=>Object.freeze({
   id:'minbari-'+slug, label, faction:'Minbari', sheetPending,

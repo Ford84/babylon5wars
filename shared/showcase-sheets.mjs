@@ -5,7 +5,8 @@ import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 
 // These are presentation aliases, never a lookup by shared mesh URL.
-const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf'});
+const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf',
+ 'minbari-leshath':'minbari-leshath-v2-2e-sf','minbari-letann':'minbari-letann-v2-2e-sf2','minbari-shantavi':'minbari-shantavi-v2-2e-sf','minbari-morshin':'minbari-morshin-v2-2e-sf','minbari-morshin-side-fins':'minbari-morshin-v2-2e-sf','minbari-morshin-tall-fins':'minbari-morshin-v2-2e-sf'});
 const craftSources=Object.freeze({
  larisi:{url:'/images/secundus-v2-schematic.svg',source:'Secundus Assault Cruiser SCS',note:'The Larisi Assault Shuttle profile is printed on the Secundus sheet.'},
  'minbari-flyer':{url:WHITE_STAR_SCS.scsImage,source:'White Star SCS',note:'The Minbari Combat Flyer profile is printed on the White Star sheet.'},
@@ -13,8 +14,8 @@ const craftSources=Object.freeze({
 });
 const minbariReferences = {
  'minbari-tigara':'tigara', 'minbari-nial':'nial',
- 'minbari-sharlin':'sharlin', 'minbari-tinashi':'tinashi',
- 'minbari-letann':'tinashi', 'minbari-shantavi':'tinashi'
+ 'minbari-sharlin':'sharlin', 'minbari-tinashi':'tinashi'
+
 };
 const fighterIds=Object.fromEntries(Object.entries(FIGHTER_MODELS).map(([id,m])=>[m.id,id]));
 export function showcaseSheet(model){
@@ -25,7 +26,7 @@ export function showcaseSheet(model){
   const url=hullAssets(id)?.scsImage;
   // Only explicit registered artwork or the two established legacy sheets.
   if(!hull.scsImage&&!['centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf'].includes(id))return null;
-  if(url)return {kind:'hull',id,url,label:model.label,button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
+  if(url)return {kind:'hull',id,url,label:model.label,...(['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id)?{note:'Alternate Morshin model geometry; shares the original Morshin Carrier SCS and combat record.'}:{}),button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
  }
  if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
  if(Object.hasOwn(minbariReferences,id)){

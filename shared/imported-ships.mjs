@@ -26,6 +26,10 @@ import source23 from "./ships/centauri/centauri-accelerator-primus-v1-2e-s5-2206
 import source24 from "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2-2196.mjs";
 import source25 from "./ships/minbari/minbari-sharlin-v3-2e-sf.mjs";
 import source26 from "./ships/minbari/minbari-tinashi-v3-2e-sf.mjs";
+import source27 from "./ships/minbari/minbari-leshath-v2-2e-sf.mjs";
+import source28 from "./ships/minbari/minbari-letann-v2-2e-sf2.mjs";
+import source29 from "./ships/minbari/minbari-morshin-v2-2e-sf.mjs";
+import source30 from "./ships/minbari/minbari-shantavi-v2-2e-sf.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-centurion-v2-2e-sf.mjs",
@@ -54,7 +58,11 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-accelerator-primus-v1-2e-s5-2206.mjs",
   "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2-2196.mjs",
   "./ships/minbari/minbari-sharlin-v3-2e-sf.mjs",
-  "./ships/minbari/minbari-tinashi-v3-2e-sf.mjs"
+  "./ships/minbari/minbari-tinashi-v3-2e-sf.mjs",
+  "./ships/minbari/minbari-leshath-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-letann-v2-2e-sf2.mjs",
+  "./ships/minbari/minbari-morshin-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-shantavi-v2-2e-sf.mjs"
 ]);
-export const IMPORTED_SHIP_SOURCES=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26].flat());
+export const IMPORTED_SHIP_SOURCES=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30].flat());
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
