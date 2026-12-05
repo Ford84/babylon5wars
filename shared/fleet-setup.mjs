@@ -66,7 +66,7 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  }
  return true;
 }
-// The circular test includes all 34 reviewed hulls, 17 per side.
+// Performance-tested maximum: 17 per side, circular presets use batches as needed.
 export const MAX_FLEET_SHIPS=17,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
 export const DEPLOYMENT_MODES=['free','meeting'];
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
