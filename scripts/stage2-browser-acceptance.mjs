@@ -1,0 +1,103 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+const base='http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html';
+const dir='browser-screens/stage2';
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1280,height:900}});
+const errors=[],results=[];
+page.on('pageerror',error=>errors.push(error.message));
+const close=(a,b,tolerance=1e-5)=>Math.abs(a-b)<=tolerance;
+async function check(name,fn){
+ try{await fn();results.push({name,passed:true});console.log('PASS '+name);}
+ catch(error){results.push({name,passed:false,error:String(error)});console.error('FAIL '+name,error);await page.screenshot({path:dir+'/failure-'+name.replace(/[^a-z0-9-]/gi,'-')+'.png'}).catch(()=>{});}
+}
+try{
+ await page.goto(base);
+ await page.waitForFunction(()=>Array.isArray(window.playableHullIds));
+ const hulls=await page.evaluate(()=>window.playableHullIds);
+ assert.ok(hulls.length>0);
+ for(const id of hulls)await check('scs-'+id,async()=>{
+  await page.goto(base+'?ship='+encodeURIComponent(id));
+  await page.setViewportSize({width:1280,height:900});
+  const sheet=page.locator('svg.live-scs-page').first(),art=sheet.locator('g.scs-font-artwork');
+  await art.waitFor({state:'attached',timeout:20000});
+  assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+  const fonts=await art.evaluate(async g=>{
+   const requests=new Map();
+   for(const t of g.querySelectorAll('text')){
+    const family=t.getAttribute('font-family')?.split(',')[0]?.trim().replace(/^["']|["']$/g,'');
+    if(!family)continue;
+    const style=t.getAttribute('font-style')??(family==='City Medium Italic'?'italic':'normal');
+    const weight=t.getAttribute('font-weight')??(family==='City'||family==='City Medium'?'500':'400');
+    const name=family==='City Medium'?'City':family;
+    requests.set(style+' '+weight+' 12px "'+name+'"',name);
+   }
+   return Promise.all([...requests].map(async ([request,family])=>{
+    const faces=await document.fonts.load(request);
+    return {request,family,loaded:faces.some(f=>f.status==='loaded'&&f.family.replace(/^["']|["']$/g,'')===family)};
+   }));
+  });
+  assert.ok(fonts.length>0,'No editable text font requests');
+  assert.ok(fonts.every(f=>f.loaded),'Missing exact font face: '+JSON.stringify(fonts.filter(f=>!f.loaded)));
+  const marks=sheet.locator('g > rect[fill="#df1538"]');
+  assert.equal(await marks.count(),0);
+  await page.locator('#damage-all').click();
+  const expected=await page.evaluate(()=>window.expectedRects);
+  assert.ok(expected.length>0);
+  const actual=await marks.evaluateAll(nodes=>nodes.map(n=>['x','y','width','height'].map(k=>Number(n.getAttribute(k)))));
+  assert.equal(actual.length,expected.length);
+  expected.forEach(([x,y,r,b],i)=>{
+   assert.ok([x,y,r,b].every(Number.isFinite)&&x>=0&&y>=0&&r<=612&&b<=792&&r>x&&b>y,id+' invalid rectangle '+i);
+   assert.ok(actual[i].every((n,j)=>close(n,[x,y,r-x,b-y][j])),id+' rectangle mismatch '+i);
+  });
+  await page.screenshot({path:dir+'/'+id+'-damage.png'});
+  await page.locator('#damage-all').click();assert.equal(await marks.count(),0);
+  for(const [width,height] of [[390,844],[852,393],[1280,900]]){
+   await page.setViewportSize({width,height});
+   const box=await sheet.boundingBox(),dialog=await page.locator('.scs-diagram-dialog').boundingBox();
+   assert.ok(box&&dialog&&box.width>0&&box.x>=dialog.x-2&&box.x+box.width<=dialog.x+dialog.width+2,id+' clipped at '+width);
+  }
+  await page.screenshot({path:dir+'/'+id+'-clean.png'});
+ });
+ await check('pod-and-white-star-tactical-map',async()=>{
+  await page.goto(base+'?mode=map');
+  const canvas=page.locator('.map3d-viewport canvas');await canvas.waitFor({state:'visible'});
+  await page.waitForFunction(()=>['pod-a','pod-b','carrier','white-star'].every(id=>window.renderAudit?.some(u=>u.id===id)),{},{timeout:60000});
+  const get=()=>page.evaluate(()=>({entries:window.renderAudit,anchors:window.expectedAnchors}));
+  const initial=await get(),pods=initial.entries.filter(u=>u.assetId==='scion');
+  assert.equal(pods.length,2);assert.ok(pods.every(p=>p.meshCount>0&&close(p.extent,9)&&p.q===10&&p.r===10));
+  assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
+  for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
+  assert.equal(initial.entries.find(u=>u.id==='white-star').url,'/models/ships/minbari-white-star-textured.glb.gz');
+  const handle=await canvas.elementHandle();
+  await page.screenshot({path:dir+'/two-pods-same-hex.png'});
+  await page.locator('#move-pod').click();
+  await page.waitForFunction(()=>window.renderAudit?.find(u=>u.id==='pod-b')?.q===11);
+  const moved=await get(),b=moved.entries.find(u=>u.id==='pod-b');
+  assert.ok(close(b.x,moved.anchors[b.id].x)&&close(b.z,moved.anchors[b.id].z),'Moved pod not centred on its authoritative hex');
+  assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')),'Persistent canvas was replaced');
+  await page.screenshot({path:dir+'/pod-moved.png'});
+ });
+ await check('white-star-remaster',async()=>{
+  await page.goto(base+'?mode=white-star');await page.waitForFunction(()=>typeof window.whiteStarTextureAudit==='function');
+  const report=await page.evaluate(()=>window.whiteStarTextureAudit());
+  assert.equal(report.url,'/models/ships/minbari-white-star-textured.glb.gz');
+  const has=(role,size)=>report.textures.some(t=>t.role===role&&Math.max(t.width,t.height)===size);
+  assert.ok(has('map',4096)&&has('normalMap',2048)&&has('metalnessMap',2048)&&has('roughnessMap',2048),JSON.stringify(report));
+  await page.getByRole('button',{name:/^Preview /}).click();
+  await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+  const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor({state:'visible'});
+  const box=await canvas.boundingBox();assert.ok(box.width>0&&box.height>0);
+  for(let i=0;i<3;i++){
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+   await page.mouse.move(box.x+box.width/2+90,box.y+box.height/2+25,{steps:8});await page.mouse.up();
+   await page.screenshot({path:dir+'/white-star-remaster-angle-'+i+'.png'});
+  }
+  await writeFile(dir+'/white-star-textures.json',JSON.stringify(report,null,2));
+ });
+ await writeFile(dir+'/results.json',JSON.stringify({results,errors},null,2));
+ assert.deepEqual(errors,[]);
+ assert.ok(results.every(r=>r.passed),results.filter(r=>!r.passed).map(r=>r.name+': '+r.error).join('\n'));
+}finally{await browser.close();}
