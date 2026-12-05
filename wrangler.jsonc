@@ -3,6 +3,7 @@
   "main": "worker/index.mjs",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {"STARSHIP_DESIGNER_ENABLED": "true", "STARSHIP_EXPERIMENTAL_BATTLES_ENABLED": "true", "STARSHIP_BALANCE_LAB_ENABLED": "true"},
   "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
   "d1_databases": [{"binding": "DB", "database_name": "b5w-private", "database_id": "f921fcb3-c5af-47fa-a49f-bc8a733e89db"}],
   "r2_buckets": [{"binding": "SHIP_IMAGES", "bucket_name": "b5w-ship-images"}],

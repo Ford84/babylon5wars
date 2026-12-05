@@ -2,6 +2,7 @@
 Read only the row relevant to the task, then targeted functions and tests. Paths in the table are relative to repository root. For status see project-status.md; for source research see rules-index.md; for new ships see ship-import-guide.md; for verification see testing-guide.md.
 | Area | Server/shared | UI |
 |---|---|---|
+| Optional Starship Designer | modules/starship-designer/; worker/optional-modules.mjs; shared/module-features.mjs | modules/starship-designer/ui/ |
 | Entry points | worker/index.mjs; worker/game-routes.mjs; shared/automated-battle.mjs | src/main.jsx; src/BattleActions.jsx |
 | Login/lobby | worker/account-routes.mjs; worker/auth.mjs; worker/lobby-routes.mjs | src/PlayerAccess.jsx; src/LobbyScreen.jsx |
 | Fleet setup | worker/staging-routes.mjs; shared/fleet-setup.mjs; shared/ship-catalog.mjs | src/FleetSetup.jsx |

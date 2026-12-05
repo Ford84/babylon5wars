@@ -1,7 +1,18 @@
-name: Starship Designer v1 verification
+name: Starship Designer module verification
 on:
   push:
-    branches: [starship-designer-v1]
+    branches: ['designer/**', main]
+  pull_request:
+    paths:
+      - 'modules/starship-designer/**'
+      - 'shared/**'
+      - 'worker/**'
+      - 'src/**'
+      - 'migrations/**'
+      - 'package*.json'
+      - 'scripts/**'
+      - 'wrangler.jsonc'
+      - '.github/workflows/ship-designer-v1.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +27,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/ship-valuation.test.mjs tests/ship-designer.test.mjs tests/scs-design-layout.test.mjs tests/scs-combat-draft.test.mjs tests/ship-engineering-review.test.mjs tests/shipyard-api.test.mjs tests/shipyard-test-battle.test.mjs tests/shipyard-balance.test.mjs
+      - run: npm run test:designer
+      - run: npm run test:game
       - run: |
           mkdir -p balance-reports
           node scripts/run-shipyard-balance.mjs --example 42 3 3 6 > balance-reports/example.json
@@ -54,6 +66,13 @@ jobs:
           node scripts/ship-designer-browser-smoke.mjs
           node scripts/shipyard-test-browser-smoke.mjs
           node scripts/showcase-scs-browser.mjs
+          kill "$pid"
+          wait "$pid" || true
+          STARSHIP_DESIGNER_ENABLED=false node scripts/dev.mjs --port 5173 > /tmp/designer-disabled.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/designer-disabled.log' EXIT
+          for i in $(seq 1 60); do curl -fsS http://localhost:5173/api/features | grep -q '"enabled":false' && break; sleep 1; done
+          node modules/starship-designer/scripts/disabled-browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
