@@ -6,7 +6,7 @@ export const WEAPON_MODES=Object.freeze({
  piercing:mode('piercing','Piercing','implemented',{hitModifier:-4,resolution:'piercing',minimumOEW:4,excludedTargets:Object.freeze(['fighter','shuttle']),smallHullDiceLoss:2}),
  linked:mode('linked','Linked','partial',{hitModifier:0,resolution:'linked'}),
  sustained:mode('sustained','Sustained','implemented',{hitModifier:0,resolution:'sustained'}),
- flash:mode('flash','Flash','unsupported'),
+ flash:mode('flash','Flash','implemented',{hitModifier:0,resolution:'flash'}),
  pulse:mode('pulse','Pulse','implemented',{hitModifier:0,resolution:'pulse'}),
  special:mode('special','Special','implemented',{hitModifier:0,resolution:'special'}),
  defensive:mode('defensive','Defensive','implemented',{resolution:'defensive',offensive:false})

@@ -1,3 +1,4 @@
+import {rejoinDuringMovement} from './partial-fighter-launch.mjs';
 import {fleetInitiativeSupport} from './fleet-initiative.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
 import {failBattle as fail,trialOf as trial,liveShip as live,livingShipOwners as members,recordBattleEvent as record} from './battle-state-access.mjs';
@@ -57,6 +58,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});
  
+  }else if(command.type==='fighter-rejoin'&&mover.kind==='fighter-flight'){
+   rejoinDuringMovement(s,mover,command.targetId,record);
   }else if(command.type==='movement-done'){
    if(mover.movement.remaining!==0)fail('Complete the unit’s remaining movement');
    s.unitLocks[mover.id]=true;

@@ -93,3 +93,25 @@ The capability report also validates source hash agreement, specialist ratings a
 
 ## Special ship source profiles
 Legacy `historicalReliability` is accepted for archival source fidelity only and remains an activation blocker; derive separate unconditional `traits` and `servicePeriod` records before use. Typed `yachtComplement` and `fleetInitiativeBonus` now have shared mechanics. Preserve printed notes and confirm remaining source and gameplay restrictions. Specialty variants retain an individual-rule review blocker. No automatic activation.
+
+## Optional model fields for the blank template
+
+For a prepared hull, add these fields to the completed v2 transcription (illustrative configuration; verify sizes and rotations for the actual model):
+
+```json
+{
+  "modelUrl": "/models/ships/minbari-letann-textured.glb.gz",
+  "modelFormat": "glb-gzip",
+  "reuseModel": true,
+  "modelConfig": {
+    "mapSize": 20,
+    "previewSize": 28,
+    "mapRotation": [0, 0, 0],
+    "previewRotation": [0, 0, 0]
+  },
+  "selectable": false,
+  "automaticCombatReady": false
+}
+```
+
+For a deferred model, use `"modelDeferred": true` and omit modelUrl, modelFormat, reuseModel and mapToken. A prepared model must match the faction, exact registered URL/format and numeric hull revision family. For a registered parent/refit, use a source-backed `variantOf` or `historicalRefitOf` pointing at the same-faction hull which owns the model. Neither path establishes source or gameplay approval.

@@ -1,3 +1,5 @@
+import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
 import {resolveShipCritical,criticalChecksForShip} from '../shared/ship-condition.mjs';
 import {defenceRange} from '../shared/advanced-defences.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
@@ -54,7 +56,7 @@ test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.le
 const candidate=BUILTIN_SHIP_CATALOG.find(h=>h.id==='centauri-altaron-v2-2e-v4');
 const stagedHistorical=BUILTIN_SHIP_CATALOG.filter(h=>h.servicePeriod&&['centauri-accelerator-primus-v1-2e-s5','centauri-kendari-upgraded-v2-2e-sf2'].some(id=>h.id===id||h.historicalRefitOf===id)&&!playable.includes(h));
 const stagedCommand=BUILTIN_SHIP_CATALOG.filter(h=>['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id)&&!playable.includes(h));
-const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'].includes(h.id)&&!playable.includes(h));
+const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf','minbari-tigara-v2-2e-sf'].includes(h.id)&&!playable.includes(h));
 for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari])test('Complete guided battle acceptance: '+h.id,t=>{
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
@@ -73,7 +75,11 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  });
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
  const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0;
- const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
+ const die=(sides,context)=>{
+  const r=s.resolution,p=r?.flashPending;
+  if(sides===20&&r?.stage==='flash_roll'&&p?.chart){const target=s.fireSnapshot.find(x=>x.id===p.targetId),profile=hullProfile(target.public_state.libraryId),damage=r.states[p.targetId];const row=profile.hitCharts[p.chart].find(([, ,token])=>token!=='primary'&&damageSystemCandidates(token,p.chart,profile.id).some(id=>damage.tracks[id]?.marked<profile.scs.systems.find(x=>x.id===id)?.boxes));if(row)return row[0];}
+  return sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
+ };
  while(s.status==='active'&&steps++<1500){
   const actor=requiredActors(s)[0];assert.ok(actor,'No required actor');
   const view=battleView(s,actor),other=actor==='p1'?'p2':'p1';
@@ -95,7 +101,7 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
- if(h.servicePeriod||['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'].includes(h.id)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(h.servicePeriod||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
  if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });

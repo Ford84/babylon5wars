@@ -14,6 +14,7 @@ import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {activeShuttles,activeFighterFlights,fighterCombatPivot} from './vorchan-operations.mjs';
+import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {advanceCriticals} from './guided-criticals.mjs';
 import {advanceGuidedCombat} from './guided-combat.mjs';
 import {attackId} from './weapon-resolution.mjs';
@@ -85,7 +86,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   }
   s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic,ballisticFighterModifiers}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
  }else if(['critical-roll','critical-ok'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
-  if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
+  if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){const events=applyDeferredStructureArmourLoss(trial(x).condition.damage).events;x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);for(const event of events)record(s,'structure_armour_reduced',{shipId:x.id,...event});record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){
   if(advanceGuidedCombat(s,playerId,command,die))resolveTier(s,die);
  }else if(command.type==='damage-choice'&&s.phase==='fire_resolution'&&s.combatStarted){

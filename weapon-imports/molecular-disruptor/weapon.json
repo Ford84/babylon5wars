@@ -1,0 +1,36 @@
+{
+  "id": "molecular-disruptor",
+  "name": "Molecular Disruptor",
+  "class": "Molecular",
+  "modes": [
+    "Raking"
+  ],
+  "powerRequired": 6,
+  "maximumRange": null,
+  "rangePenaltyPerHex": -1,
+  "rangeHexesPerStep": 1,
+  "fireControl": [
+    4,
+    2,
+    -4
+  ],
+  "intercept": null,
+  "armingTurns": 4,
+  "firingOptions": [
+    {
+      "turns": 4,
+      "shots": 1,
+      "damageDice": {
+        "count": 2,
+        "sides": 10,
+        "bonus": 30,
+        "perHex": 0
+      }
+    }
+  ],
+  "behaviours": [],
+  "source": {
+    "publication": "Agents of Gaming, Ships of the Fleet — Minbari Tigara Attack Cruiser SCS",
+    "reference": "Weapon Data; Second Edition Rules Compendium PDF p83, Molecular Disruptor; Kitchen Sink p98 §8.5.2; Advanced Armor rule (Kitchen Sink)"
+  }
+}
