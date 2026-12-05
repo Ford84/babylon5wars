@@ -59,7 +59,7 @@ function ModelViewport({ model }) {
     controls.target.set(0, 0, 0);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setSize(Math.max(1,host.clientWidth), Math.max(1,host.clientHeight), false);
     host.replaceChildren(renderer.domElement);
 
     const resize = () => {
@@ -68,7 +68,7 @@ function ModelViewport({ model }) {
       const height = Math.max(1, host.clientHeight);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      renderer.setSize(width, height, false);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
