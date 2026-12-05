@@ -50,8 +50,8 @@ import {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs
 import {buildBattleView} from './battle-view.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice,scenario}));
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
+ return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];

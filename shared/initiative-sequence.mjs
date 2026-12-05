@@ -1,3 +1,5 @@
+import {hasShipTrait} from './ship-traits.mjs';
+import {rollDice} from './dice.mjs';
 // Compendium: Initiative, Determining Initiative and Action Initiative Modifiers.
 // Tie-breaks are resolved per opposing unit, never per player.
 const integer=n=>Number.isInteger(n);
@@ -8,10 +10,15 @@ export function initiativeModifiers({speed,immobile=false,launchedOrLanded=false
   launch:newlyLaunched&&!catapultOrRail?-10:0,
   voluntary:voluntaryPenalty,other:otherModifiers};
 }
-export function unitInitiative({roll,printedBonus,...options}){
+// Kitchen Sink 10.14.3, printed p201: independent 2D6 penalty each turn.
+export function rollSluggishInitiative(hull,die,context={}){
+ return hasShipTrait(hull,'sluggish')?rollDice(die,6,2,{...context,label:'Sluggish Initiative',formula:'2D6'}):null;
+}
+export function unitInitiative({roll,printedBonus,sluggishDice=null,...options}){
  if(!integer(roll)||roll<1||roll>20||!integer(printedBonus))throw new RangeError('Invalid initiative roll or SCS bonus');
  const modifiers=initiativeModifiers(options);
- return {roll,printedBonus,modifiers,total:roll+printedBonus+Object.values(modifiers).reduce((a,b)=>a+b,0)};
+ if(sluggishDice!==null){if(!Array.isArray(sluggishDice)||sluggishDice.length!==2||sluggishDice.some(n=>!integer(n)||n<1||n>6))throw new RangeError('Invalid sluggish dice');modifiers.sluggish=-sluggishDice.reduce((a,b)=>a+b,0);}
+ return {roll,printedBonus,...(sluggishDice!==null?{sluggishDice:[...sluggishDice]}:{}),modifiers,total:roll+printedBonus+Object.values(modifiers).reduce((a,b)=>a+b,0)};
 }
 export function initiativePrecedence(a,b){
  if(!integer(a.total)||!integer(b.total)||!integer(a.printedBonus)||!integer(b.printedBonus))throw new RangeError('Invalid initiative records');

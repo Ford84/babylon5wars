@@ -1,3 +1,4 @@
+import {shipTraitIssues} from './ship-traits.mjs';
 import {validateHangarBays} from './hangar-bays.mjs';
 import {verifiedClaw} from './grappling-claw-rules.mjs';
 // Common structural validation; source-specific audits remain authoritative.
@@ -7,6 +8,7 @@ export function validateShipRecord(ship){
  const array=(v)=>Array.isArray(v)?v:[];
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
+ for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
  for(const k of ['combatPoints','sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');

@@ -1,0 +1,24 @@
+name: Reusable ship trait acceptance
+on:
+  pull_request:
+    paths:
+      - 'shared/**'
+      - 'tests/ship-traits.test.mjs'
+      - 'ship-imports/ship.schema.json'
+      - '.github/workflows/ship-traits.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  traits:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/ship-traits.test.mjs tests/ship-enhancements.test.mjs tests/initiative-sequence.test.mjs tests/battle-dice.test.mjs tests/ship-import-schema.test.mjs tests/ship-capability-report.test.mjs tests/ship-bundle-migration.test.mjs tests/hull-battle-acceptance.test.mjs
+      - run: npm test
+      - run: npm run audit:assets
+      - run: npm run build

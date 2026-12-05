@@ -43,6 +43,11 @@
     "source": {
       "$ref": "#/$defs/source"
     },
+    "traits": {
+      "type": "array",
+      "items": {"enum": ["vulnerable-to-criticals", "ablated-armour", "sluggish"]},
+      "description": "Registered, unconditional ship capabilities. Choose the historical service variant before battle."
+    },
     "specialNotes": {
       "type": "array",
       "items": {"type": "string", "minLength": 1},
