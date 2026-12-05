@@ -1,3 +1,4 @@
+import {yachtCapacity} from '../shared/armed-yacht.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
@@ -99,7 +100,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.yachtComplement||hangar.yachts){
   const y=h.yachtComplement,tracks=h.smallCraftDamageTracks?.yachts;
   check('yacht','yachtComplement',!!y&&integer(y.capacity,1)&&y.capacity===hangar.yachts&&Array.isArray(tracks)&&tracks.length===y.capacity&&tracks.every(t=>Array.isArray(t)&&t.length===y.damageBoxesEach),'Yacht complement must match printed tracks and hangar');
-  unsupported('yacht','yachtComplement','Armed yacht launch, movement, combat, recovery and damage are not yet executable');
+  safe('yacht','yachtComplement',()=>yachtCapacity(h));
  }
  check('hangar','shuttles',integer(h.shuttles)&&h.shuttles===hangar.shuttles,'Aggregate and physical shuttle complement disagree');
  if(ofKind('hangar').length>1&&!hangar.bays?.length)review('hangar','hangar.bays','Multiple hangars need independent source-backed bay descriptors');
