@@ -1,15 +1,21 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {designerBases,newDraft,materialiseDraft} from '../shared/ship-designer.mjs';
+import {newDraft,materialiseDraft,weaponTemplates} from '../shared/ship-designer.mjs';
 import {buildShipyardSnapshot} from '../shared/shipyard-snapshot.mjs';
 import {compileTestHull} from '../shared/shipyard-test-hull.mjs';
-const reviewNote='Reviewed conventional armour refit for private experimental test only.';
-let draft,system;
-for(const b of designerBases()){
- try{const d=newDraft(b.id),s=materialiseDraft(d).design.scs.systems.find(s=>s.kind==='weapon');d.name='Browser Experimental Refit';d.operations=[{type:'edit-system',id:s.id,field:'armour',value:s.armour+1}];compileTestHull(buildShipyardSnapshot(d),{confirmed:true,combatPoints:900,reviewNote,designId:'smoke',revision:1});draft=d;system=s;break}catch{}
-}
-assert.ok(draft,'No eligible experimental refit');
+import {assignHit,setDraftArc} from '../shared/scs-combat-draft.mjs';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+const reviewNote='Reviewed expanded refit for private experimental test only.';
+const draft=newDraft('centauri-primus-v3-2e-sf'),system=materialiseDraft(draft).design.scs.systems.find(s=>s.id==='laser_1');
+draft.name='Browser Experimental Refit';
+const template=weaponTemplates().find(t=>t.weaponId==='twin-array'&&getBuiltinShip(t.hullId)?.automaticCombatReady);
+draft.operations=[{type:'edit-system',id:system.id,field:'armour',value:system.armour+1},{type:'add-mount',templateId:template.id,section:'forward'},{type:'edit-system',id:'engine',field:'iconValue',value:11}];
+draft.combat=setDraftArc(draft.combat,'draft_mount_1',300,120);
+draft.combat=assignHit(draft.combat,'forward',4,7,{ids:['twin_5','twin_6','twin_7','twin_8','draft_mount_1']});
+draft.enhancements=[{rule:'elite_crew'},{rule:'improved_reactor'}];
+draft.fighters=[{id:'centauri-sentri-v3-2e-sf',count:6}];
+const compiled=compileTestHull(buildShipyardSnapshot(draft),{confirmed:true,combatPoints:900,reviewNote,designId:'smoke',revision:1});
 await mkdir('browser-screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1400,height:1000}});
@@ -30,9 +36,9 @@ try{
  page.once('dialog',d=>d.accept());await yard.getByRole('button',{name:'Create Experimental Solo Test'}).click();
  await page.getByRole('heading',{name:'Experimental Design Duel'}).waitFor();
  await page.getByRole('button',{name:'Start Experimental Battle'}).click();
- const card=page.locator('.ship-status-grid button').filter({hasText:'Browser Experimental Refit'});await card.waitFor();assert.match(await card.innerText(),/900 Points/);
+ const card=page.locator('.ship-status-grid button').filter({hasText:'Browser Experimental Refit'});await card.waitFor();assert.match(await card.innerText(),new RegExp(compiled.experimentalTest.duelTotalCP+' Points'));
  await card.click();const scs=page.locator('[data-experimental-scs="true"]');await scs.waitFor();
- assert.ok(await scs.locator('rect').count()>10);assert.match(await scs.textContent(),new RegExp('A'+(system.armour+1)));
+ assert.ok(await scs.locator('rect').count()>10);assert.match(await scs.textContent(),/Twin Array · Mount 13/);assert.match(await scs.textContent(),new RegExp('A'+(system.armour+1)));
  await page.screenshot({path:'browser-screens/experimental-live-scs.png',fullPage:true});assert.deepEqual(errors,[]);
  console.log('PASS: private experimental approval, pinned duel launch, combat UI and actual generated SCS');
 }finally{await browser.close()}
