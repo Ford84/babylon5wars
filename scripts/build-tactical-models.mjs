@@ -12,7 +12,7 @@ const root=resolve('public/models'),out=resolve('tactical-candidates');
 await mkdir(out,{recursive:true});await MeshoptSimplifier.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const sha=b=>createHash('sha256').update(b).digest('hex');
-async function walk(dir){const results=[];for(const entry of await readdir(dir,{withFileTypes:true})){if(entry.name==='tactical')continue;const p=resolve(dir,entry.name);if(entry.isDirectory())results.push(...await walk(p));else if(p.endsWith('.glb.gz'))results.push(p);}return results.sort();}
+async function walk(dir){const results=[];for(const entry of await readdir(dir,{withFileTypes:true})){if(['tactical','compressed','gpu-candidates'].includes(entry.name))continue;const p=resolve(dir,entry.name);if(entry.isDirectory())results.push(...await walk(p));else if(p.endsWith('.glb.gz'))results.push(p);}return results.sort();}
 function snapshot(doc){
  const root=doc.getRoot(),materials=root.listMaterials(),textures=root.listTextures();
  const meshes=root.listMeshes().map(mesh=>({name:mesh.getName(),primitives:mesh.listPrimitives().map(p=>{

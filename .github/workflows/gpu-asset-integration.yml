@@ -1,0 +1,94 @@
+name: Stage 3 compressed tactical asset integration
+on:
+  push:
+    branches: [stage3-performance]
+    paths:
+      - 'scripts/promote-gpu-models.mjs'
+      - 'scripts/gpu-runtime-browser.mjs'
+      - '.github/workflows/gpu-asset-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/stage3-performance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47512874286
+          pattern: gpu-candidates-*
+          path: /tmp/gpu-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47512874286
+          pattern: gpu-comparisons-*
+          path: /tmp/gpu-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47513311766
+          pattern: combined-candidates-*
+          path: /tmp/gpu-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47513311766
+          pattern: combined-comparisons-*
+          path: /tmp/gpu-review
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/promote-gpu-models.mjs /tmp/gpu-review
+      - run: npm run audit:assets && npm test && npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/gpu-runtime.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/gpu-runtime.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/tactical-lod.html && break; sleep 1; done
+          node scripts/gpu-runtime-browser.mjs
+          node scripts/tactical-lod-browser.mjs
+          node scripts/stage2-browser-acceptance.mjs
+          node scripts/stage3-fleet-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-runtime-evidence
+          path: browser-screens/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-gpu-tree
+          path: |
+            public/models/compressed/
+            shared/gpu-variant-manifest.mjs
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/stage3-performance'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-gpu-tree
+          path: .
+      - run: |
+          git add -- public/models/compressed shared/gpu-variant-manifest.mjs
+          if git diff --cached --quiet; then echo "Already integrated"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Integrate verified GPU texture and mesh compressed tactical assets"
+          git push origin HEAD:refs/heads/stage3-performance

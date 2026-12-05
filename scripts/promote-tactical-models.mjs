@@ -35,7 +35,7 @@ for(const row of approved.sort((a,b)=>a.sourceUrl.localeCompare(b.sourceUrl))){
  variants[source]={url:row.candidateUrl,sourceSha256:row.sourceSha256,candidateSha256:row.candidateSha256,originalTriangles:row.originalTriangles,candidateTriangles:row.candidateTriangles,reviewRun};
 }
 }
-async function sources(dir){const list=[];for(const e of await readdir(dir,{withFileTypes:true})){if(e.name==='tactical')continue;const p=dir+'/'+e.name;if(e.isDirectory())list.push(...await sources(p));else if(p.endsWith('.glb.gz'))list.push(p.slice('public'.length));}return list;}
+async function sources(dir){const list=[];for(const e of await readdir(dir,{withFileTypes:true})){if(['tactical','compressed','gpu-candidates'].includes(e.name))continue;const p=dir+'/'+e.name;if(e.isDirectory())list.push(...await sources(p));else if(p.endsWith('.glb.gz'))list.push(p.slice('public'.length));}return list;}
 const expected=(await sources('public/models')).filter(url=>url!=='/models/shuttle/centauri-scion-breaching-pod.glb.gz').sort();
 assert.deepEqual(Object.keys(variants).sort(),expected,'Incomplete source model coverage');
 await writeFile('shared/tactical-variant-manifest.mjs','// Verified second- and third-pass tactical variants; original model paths remain authoritative.\nexport const TACTICAL_VARIANTS=Object.freeze('+JSON.stringify(variants,null,2)+');\n');
