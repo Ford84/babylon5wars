@@ -23,7 +23,7 @@ export function assetManifest(){
   const m=hullModel(h.id);if(m?.format!=='token')add(m?.url,m?.format);
  }
  for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);
- for(const m of PREPARED_SHIP_MODELS){add(m.scsImage,'svg');add(m.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}
+ for(const m of PREPARED_SHIP_MODELS){if(!m.scsImage)continue;add(m.scsImage,'svg');add(m.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}
  for(const sheet of SHOWCASE_SHEETS){if(!sheet)throw Error('Missing model preview sheet mapping');if(sheet.url){add(sheet.url,'svg');add(sheet.url.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}}
  for(const variant of Object.values(TACTICAL_VARIANTS))add(variant.url,'glb-gzip');
  for(const entry of Object.values(GPU_VARIANTS))for(const variant of [entry.mesh,entry.gpu])if(variant)add(variant.url,'glb-gzip');
