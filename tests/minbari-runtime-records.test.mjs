@@ -5,13 +5,15 @@ import {validateShipSchema} from '../scripts/ship-import-schema.mjs';import {bun
 import {damageSystemCandidates,vorchanHitToken} from '../shared/vorchan-damage.mjs';
 import {thrusterGroups} from '../shared/manoeuvre-thrusters.mjs';
 import {fixedSystemPower,advancedSystemConfig,initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
-import {fighterPurchase} from '../shared/fleet-setup.mjs';import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {fighterPurchase,validateFleet,fleetEntryPoints} from '../shared/fleet-setup.mjs';import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from '../shared/staged-movement.mjs';
 const cases=[['sharlin',43,927,25,6,4,12,12],['tinashi',26,464,11,3,2,10,2]];
 for(const [name,systems,boxes,mounts,lasers,flyers,engine,hangar] of cases){
  const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+name+'/ship.json',import.meta.url),'utf8')),h=hullProfile(raw.id);
- test(name+' disabled registered record passes structural validation and matches archive',()=>{
-  assert.ok(h);assert.equal(getBuiltinShip(h.id),h);assert.equal(h.importContractVersion,2);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+ test(name+' activated registered record passes structural validation and matches archive',()=>{
+  assert.ok(h);assert.equal(getBuiltinShip(h.id),h);assert.equal(h.importContractVersion,2);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.verification.browserVerified,true);assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);
   assert.deepEqual(validateShipSchema(raw).issues,[]);const v=validateShipRecord(h);assert.deepEqual(v.issues,[]);assert.deepEqual(v.warnings,[]);
   assert.deepEqual([v.systemCount,v.damageBoxCount,v.mountCount],[systems,boxes,mounts]);assert.deepEqual(bundleDifferences(raw,h),[]);
  });
@@ -38,4 +40,20 @@ for(const [name,systems,boxes,mounts,lasers,flyers,engine,hangar] of cases){
 test('Sharlin can buy four Nial flights; Tinashi has no fighter hangar',()=>{
  const a=hullProfile('minbari-sharlin-v3-2e-sf'),b=hullProfile('minbari-tinashi-v3-2e-sf'),id=NIAL_FLIGHT_DATA.id;
  assert.equal(fighterPurchase(a,{[id]:4}).count,24);assert.throws(()=>fighterPurchase(a,{[id]:5}));assert.throws(()=>fighterPurchase(b,{[id]:1}));
+});
+
+test('activated Minbari hulls pass exact source-record and asset evidence checks',async()=>{
+ for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf']){
+  const source=IMPORTED_SHIP_SOURCES.find(h=>h.id===id);
+  assert.equal(source.selectable,true);assert.equal(source.automaticCombatReady,true);
+  assert.deepEqual(await verifyActivation(source),[]);
+ }
+});
+test('normal fleet selection accepts Sharlin with Nial and Flyers against Tinashi',()=>{
+ const members=[{user_id:'p1'},{user_id:'p2'}],id=NIAL_FLIGHT_DATA.id;
+ const entries=[{ownerId:'p1',catalogId:'minbari-sharlin-v3-2e-sf',q:4,r:4,facing:1,speed:0,fighterFlights:{[id]:4},combatFlyers:4},{ownerId:'p2',catalogId:'minbari-tinashi-v3-2e-sf',q:7,r:4,facing:4,speed:0,fighterFlights:{},combatFlyers:2}];
+ const approved=validateFleet(entries,members,'standard','free');
+ assert.equal(approved.length,2);assert.equal(fleetEntryPoints(approved[0]),4649);assert.equal(fleetEntryPoints(approved[1]),990);
+ assert.throws(()=>validateFleet([{...entries[0],fighterFlights:{[id]:5}},entries[1]],members,'standard','free'));
+ assert.throws(()=>validateFleet([entries[0],{...entries[1],fighterFlights:{[id]:1}}],members,'standard','free'));
 });
