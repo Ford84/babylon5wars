@@ -328,7 +328,7 @@ test('source-reviewed carriers preserve every original ship transcription field,
 });
 test('source SCS values and typed hangar complements match the independently read originals',()=>{
  const rows=[
- ['amar','heavy_combat',2252,450,130,20,8,6,8,2,[2,2],[1,1],[13,13],12,1,0,0,[1,6,6],291,10],
+ ['amar','heavy_combat',2252,450,130,20,8,6,8,2,[2,2],[1,1],[13,13],12,1,0,0,[1,6,6],291,20],
  ['balvarin','capital',2192,560,240,16,0,0,8,4,[3,3],[3,3],[16,16],36,2,0,0,[6,6,6],488,20],
  ['balvarix','capital',2262,650,240,16,0,0,8,3,[3,3],[3,3],[16,16],36,2,0,0,[6,6,6],499,20],
  ['decurion','capital',2213,700,250,16,2,0,10,3,[3,3],[2,2],[15,17],0,2,24,2,[1,6,6],493,268]];
@@ -339,6 +339,7 @@ test('source SCS values and typed hangar complements match the independently rea
   assert.deepEqual([h.hangar.fighters,h.hangar.shuttles,h.hangar.assaultShuttles,h.hangar.breachingPods],[f,sh,a,p]);
   assert.deepEqual(h.hangar.bays.map(b=>b.launchRate),rates);
   assert.equal(h.scs.systems.reduce((n,s)=>n+s.damageBoxes.length,0),boxes);
+  // Amar prints two ten-box shuttle tracks but has capacity for only one shuttle.
   const printed=Object.values(h.smallCraftDamageTracks).flat().reduce((n,t)=>n+t.length,0);assert.equal(printed,craft);
   assert.equal(h.verification.sourceReviewed,true);assert.equal(h.verification.readyForCombat,false);
  }
