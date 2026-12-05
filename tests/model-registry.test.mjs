@@ -35,3 +35,5 @@ test('all registered hulls and fighters have existing model assets, no token-onl
   const v=fighterModel(variant),p=fighterModel(parent);assert.equal(v.url,p.url);assert.deepEqual(v.formation,p.formation);assert.notEqual(v.id,p.id);assert.ok(SHOWCASE_MODELS.some(m=>m.id===v.id&&m.url===v.url));
  }
 });
+
+test('Decurion uses the existing Centurion hull model, while remaining a distinct rules record',()=>{const d=hullModel('centauri-decurion-v2-2e-sf'),c=hullModel('centauri-centurion-v2-2e-sf');assert.equal(d.url,c.url);assert.equal(d.mapSize,c.mapSize);assert.deepEqual(d.mapRotation,c.mapRotation);assert.notEqual(d.id,c.id);const h=HULL_PROFILES.find(h=>h.id===d.id);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);});

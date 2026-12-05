@@ -106705,14 +106705,16 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
-      "modelDeferred": true,
+      "modelDeferred": false,
       "warnings": [],
       "arcConvention": "Canonical 60-degree hex lanes and exact 180-degree half-planes; not literal extrapolation of imperfect source glyphs.",
       "valid": true,
       "issues": [],
       "systemCount": 26,
       "damageBoxCount": 493,
-      "mountCount": 7
+      "mountCount": 7,
+      "modelAssetVerified": true,
+      "modelSharedWith": "centauri-centurion-v2-2e-sf"
     },
     "variantOf": "centauri-centurion-v2-2e-sf",
     "deployment": "Common",
@@ -106722,7 +106724,23 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "combatPointsEach": 30,
       "damageBoxesEach": 9
     },
-    "modelDeferred": true
+    "modelDeferred": false,
+    "modelUrl": "/models/ships/centauri-centurion-painted.glb.gz",
+    "modelFormat": "glb-gzip",
+    "modelConfig": {
+      "mapSize": 20,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ],
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
   }
 ]);
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
