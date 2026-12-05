@@ -1,7 +1,7 @@
 import {listBuiltinShips} from './ship-catalog.mjs';
 import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
 import {advanceHex} from './movement-rules.mjs';
-import {defaultFleetPosition,combatFlyerCapacity,validateFleet,MAX_BATTLE_SHIPS} from './fleet-setup.mjs';
+import {defaultFleetPosition,combatFlyerCapacity,validateFleet,fleetDeploymentLimits,MAX_BATTLE_SHIPS} from './fleet-setup.mjs';
 
 export const testShips=()=>listBuiltinShips().filter(x=>x.selectable&&x.automaticCombatReady);
 export function testCentre(preset){const m=MAP_PRESETS[preset];if(!m)throw new RangeError('Unknown map');const c=boardCentre(m);return {q:Math.floor(c.q),r:Math.floor(c.r)};}
@@ -15,22 +15,48 @@ export function inwardFacing(point,centre){
  for(let i=0;i<6;i++){const n=xy(advanceHex(point,i)),v=(n.x-p.x)*(c.x-p.x)+(n.y-p.y)*(c.y-p.y);if(v>score+1e-9){best=i;score=v;}}
  return best;
 }
-export function circularTestFleet(members,preset){
- const catalog=testShips(),centre=testCentre(preset),map=MAP_PRESETS[preset];
- if(members.length!==2||catalog.length<2||catalog.length>MAX_BATTLE_SHIPS)throw new RangeError('Circular test requires two players and 2–'+MAX_BATTLE_SHIPS+' playable ships');
- const host=members.find(m=>m.role==='host')??members[0],opponent=members.find(m=>m.user_id!==host.user_id);
- // Put the White Star under human control by default; other hulls alternate.
- const order=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari'));
+// Pack all playable hulls into legal, alternating batches. The battle size
+// limit remains the performance-tested 34, even as the catalogue grows.
+export function circularTestBatches(members){
+ const catalog=testShips();
+ if(members.length!==2||catalog.length<2)throw new RangeError('Circular test requires two players and at least two playable ships');
+ const host=members.find(m=>m.role==='host')??members[0],opponent=members.find(m=>m.user_id!==host.user_id),owners=[host,opponent];
+ const remaining=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari')),batches=[];
+ const entry=(h,owner)=>({ownerId:owner.user_id,catalogId:h.id});
+ while(remaining.length){
+  const batch=[];
+  while(remaining.length&&batch.length<MAX_BATTLE_SHIPS){
+   const owner=owners[batch.length%2];
+   const i=remaining.findIndex(h=>{try{fleetDeploymentLimits([...batch,entry(h,owner)],[owner]);return true;}catch(e){if(!(e instanceof RangeError))throw e;return false;}});
+   if(i<0)break;
+   batch.push(entry(remaining.splice(i,1)[0],owner));
+  }
+  if(!batch.length)throw new RangeError('No legal circular test batch');
+  // A lone final hull still needs an opponent. Use a non-unique base hull,
+  // without removing any other hull from the catalogue or relaxing limits.
+  if(batch.length===1){
+   const other=catalog.find(h=>h.id!==batch[0].catalogId&&!h.uniqueVessel&&!h.variantOf&&!h.limitedDeploymentPercent);
+   if(!other)throw new RangeError('No legal circular test opponent');
+   batch.push(entry(other,opponent));
+  }
+  fleetDeploymentLimits(batch,owners);
+  batches.push(batch);
+ }
+ return batches;
+}
+export function circularTestFleet(members,preset,batchIndex=0){
+ const catalog=testShips(),centre=testCentre(preset),map=MAP_PRESETS[preset],order=circularTestBatches(members)[batchIndex];
+ if(!order)throw new RangeError('Unknown circular test batch');
  const c=xy(centre),radius=5,used=new Set();
  const candidates=[];for(const p of boardHexes(map)){
   const v=xy(p);if(Math.abs(Math.hypot(v.x-c.x,v.y-c.y)-radius)<=1.1)candidates.push({...p,...v});
  }
- const entries=order.map((h,i)=>{
+ const entries=order.map((entry,i)=>{const h=catalog.find(x=>x.id===entry.catalogId);
   const angle=-Math.PI/2+i*2*Math.PI/order.length,x=c.x+radius*Math.cos(angle),y=c.y+radius*Math.sin(angle);
   const p=candidates.filter(v=>!used.has(v.q+','+v.r)).reduce((best,v)=>!best||Math.hypot(v.x-x,v.y-y)<Math.hypot(best.x-x,best.y-y)?v:best,null);
   if(!p)throw new RangeError('No free circular deployment hex');
   used.add(p.q+','+p.r);
-  return {ownerId:(i%2?opponent:host).user_id,catalogId:h.id,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
+  return {ownerId:entry.ownerId,catalogId:h.id,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
  });
  return validateFleet(entries,members,preset,'free');
 }

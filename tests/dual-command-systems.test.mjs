@@ -1,3 +1,4 @@
+import {PHASE_AUTOMATIC} from '../shared/battle-phase-automatic.mjs';
 import {runPassiveActions} from '../shared/battle-passive.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ const opponent='centauri-vorchan-v3-2e-sf';
 const make=id=>({libraryId:id,condition:newCondition(id),weaponReadiness:initialWeaponHistory(1,id)});
 const hit=(t,id,roll,turn=1)=>{t=structuredClone(t);t.condition.damage.tracks[id].marked=1;return resolveShipCritical(t,turn,{systemId:id,kind:'damage',excess:0},roll).trial;};
 for(const id of ids)test(id+' independent command criticals, switching and complete loss',()=>{
- const h=hullProfile(id),[a,b]=commandSystems(h);assert.ok(a&&b);assert.equal(h.selectable,false);
+ const h=hullProfile(id),[a,b]=commandSystems(h);assert.ok(a&&b);assert.equal(h.selectable,id===ids[1]);
  let t=chooseCommandSystem(h,make(id),a.id);
  const normal=effectiveCondition(t,2);
  t=hit(t,b.id,14); // 15: sensor controls damaged
@@ -99,4 +100,17 @@ test('passive command ship preserves nonzero fixed EW on surviving backup and tr
  t.condition.effects.sensorLoss=h.sensorStrength-5;
  assert.equal(capture().defensive,3);assert.equal(command.offensive.enemy,2);
  enemy.withdrawn=true;assert.equal(capture().defensive,5);assert.deepEqual(command.offensive,{});
+});
+
+test('automatic EW cannot hide the choice of a working backup C&C',()=>{
+ const h=hullProfile(ids[1]),[a,b]=commandSystems(h),t=make(h.id);
+ t.powerAllocation={turn:2,extraEW:0};
+ applyCommandCritical(t.condition.effects,a.id,24,1,{});
+ const ship={id:'subject',owner_id:'p1',private_state:{trial:t}};
+ const s={turn:2,phase:'ew_commit',ships:[ship],locks:{},unitPhaseLocks:{},journal:[]};
+ const ctx={members:()=>['p1'],markShip:()=>{s.locks.p1=true;},attackShips:()=>s.ships,finishEW:()=>{}};
+ assert.equal(effectiveCondition(t,2).sensorStrength,0);
+ assert.equal(PHASE_AUTOMATIC.ew_commit(s,()=>1,ctx),false);
+ assert.equal(s.locks.p1,undefined);
+ assert.equal(effectiveCondition(chooseCommandSystem(h,t,b.id),2).sensorStrength,h.sensorStrength);
 });

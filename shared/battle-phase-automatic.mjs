@@ -1,3 +1,4 @@
+import {hasBackupCommand,availableCommandSystems,currentCommandSystem} from './command-systems.mjs';
 import {hangarGrappleOptions} from './hangar-grapple.mjs';
 import {interruptFighterHangar} from './fighter-hangar.mjs';
 import {interruptHangarOperations} from './hangar-duration.mjs';
@@ -57,8 +58,11 @@ export const PHASE_AUTOMATIC=Object.freeze({
   const {members,markShip,attackShips,finishEW}=context;
    for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
     const t=trial(ship),e=effectiveCondition(t,s.turn),available=e.sensorStrength+(e.sensorStrength?t.powerAllocation.extraEW:0);
+    const hull=hullProfile(t.libraryId),backup=hasBackupCommand(hull);
+    // A surviving alternative C&C is a player decision even when current sensors are disabled.
+    if(backup&&availableCommandSystems(hull,t).length>1)continue;
     const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
-    if(!adaptiveDecisionRequired(t,s.turn)&&(available===0||fixed&&available>=previous)){commitAdaptiveDecision(t,s.turn);t.ewAllocation={turn:s.turn,defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
+    if(!adaptiveDecisionRequired(t,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
    }
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
 

@@ -95,7 +95,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
  if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
  if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Choose separately derived unconditional historical service records; no runtime scenario-year rule');
- if(ofKind('command').length>1)unsupported('command','scs.systems.command','Independent C&C implementation staged; full gameplay/browser and passive acceptance required before activation');
+ if(ofKind('command').length>1)check('command','scs.systems.command',ofKind('command').every(s=>integer(s.boxes,1))&&new Set(ofKind('command').map(s=>s.id)).size===ofKind('command').length,'Each independent C&C requires its own valid system and damage track');
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
  if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
  const hangar=h.hangar??{};
