@@ -20,7 +20,7 @@ function baseVariant(original,id,name,slug,combatPoints,pricing){
  h.damageDiagram={...original.damageDiagram,status:'custom-refit-draft',verifiedArmour:false};return h;
 }
 function makePrimus(){
- const h=baseVariant(PRIMUS,VARLA_PRIDO_ID,'Varla Prido (Primus Refit)','varla-prido',1345,{base:830,eliteCrew:415,expertNavigator:58,expertSecurityOfficer:42,unpriced:['two Twin Arrays','Heavy Array','extra hangar box','dedicated power','permanent initiative +2']});
+ const h=baseVariant(PRIMUS,VARLA_PRIDO_ID,'Varla Prido (Primus Refit)','varla-prido',1475,{base:830,eliteCrew:415,expertNavigator:58,expertSecurityOfficer:42,estimatedHardwareDelta:128.49,estimatedSubtotal:1473.49,roundingAdjustment:1.51,unpriced:['dedicated power','permanent initiative +2','additional firing arc effects']});
  Object.assign(h.customRefit,{dedicatedWeaponPower:8,officers:['expert-navigator','expert-security-officer'],captain:'Churio',plannedSentri:13});
  h.initiativeBonus=2;h.hangar.fighters=13;h.hangar.allowedFighterIds=[sentri];h.fixedFighterComplement={id:sentri,count:13};
  const hangar=h.scs.systems.find(s=>s.id==='hangar');const first=hangar.damageBoxes.filter(b=>b.rect[1]<412.75);if(first.length!==12)throw Error('Primus hangar baseline changed');
