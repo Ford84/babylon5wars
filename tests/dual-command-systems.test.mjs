@@ -1,3 +1,4 @@
+import {runPassiveActions} from '../shared/battle-passive.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hullProfile} from '../shared/hull-registry.mjs';
@@ -83,4 +84,19 @@ test('real staged command ship: EW validates selected system, hides selection un
  assert.equal(s.ships[0].private_state.trial.activeCommandSystemId,b.id);
  assert.equal(effectiveCondition(s.ships[0].private_state.trial,1).sensorStrength,h.sensorStrength);
  assert.equal(battleView(s,'p2').ships[0].public_state.ew.commandSystemId,b.id);
+});
+
+test('passive command ship preserves nonzero fixed EW on surviving backup and trims it to current output',()=>{
+ const h=hullProfile(ids[1]),[a,b]=commandSystems(h),t=make(h.id);
+ t.powerAllocation={turn:2,extraEW:0};
+ t.condition.damage.tracks[a.id].marked=a.boxes;
+ applyCommandCritical(t.condition.effects,b.id,8,1,{defensive:3,offensive:{enemy:4},elint:{}});
+ const ship={id:'subject',owner_id:'p1',private_state:{trial:t}},enemy={id:'enemy',owner_id:'p2',private_state:{trial:make(opponent)}};
+ const s={turn:2,phase:'ew_commit',ships:[ship,enemy],passivePlayerId:'p1',journal:[]};
+ let command;
+ const capture=()=>{command=null;runPassiveActions(s,undefined,{requiredActors:()=>command?[]:['p1'],attackShips:()=>s.ships,executeCommand:(state,actor,c)=>{command=c;return {...state,journal:[]};}});return command;};
+ assert.deepEqual(capture(),{type:'ew',shipId:'subject',commandSystemId:b.id,defensive:3,offensive:{enemy:4},elint:{defensive:{},disruption:{},blanket:0}});
+ t.condition.effects.sensorLoss=h.sensorStrength-5;
+ assert.equal(capture().defensive,3);assert.equal(command.offensive.enemy,2);
+ enemy.withdrawn=true;assert.equal(capture().defensive,5);assert.deepEqual(command.offensive,{});
 });
