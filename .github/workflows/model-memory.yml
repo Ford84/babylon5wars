@@ -1,0 +1,41 @@
+name: Stage 3 model memory ownership
+on:
+  pull_request:
+    paths:
+      - 'src/model-lease-cache.mjs'
+      - 'src/model-loaders.js'
+      - 'src/Map3D.jsx'
+      - 'src/VorchanShowcase.jsx'
+      - 'scripts/tactical-lod-browser.mjs'
+      - 'tests/fixtures/tactical-lod.*'
+      - '.github/workflows/model-memory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/model-lease-cache.test.mjs tests/model-loader.test.mjs tests/tactical-models.test.mjs
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/memory-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/memory-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/tactical-lod.html && break; sleep 1; done
+          node scripts/tactical-lod-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-memory-evidence
+          path: browser-screens/tactical-lod/
+          if-no-files-found: ignore

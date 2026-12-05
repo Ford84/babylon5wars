@@ -1,6 +1,8 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import Map3D from '../../src/Map3D.jsx';
+import {modelCacheStats} from '../../src/model-loaders.js';
+window.modelCacheStats=modelCacheStats;
 import '../../src/style.css';
 const units=[
  {id:'octurion',label:'Octurion',owner_id:'p2',q:13,r:10,facing:2,speed:0,public_state:{libraryId:'centauri-octurion-v2-2e-sf'}},
@@ -10,5 +12,5 @@ const units=[
  {id:'fighter',label:'Sentri',owner_id:'p1',kind:'fighter-flight',q:10,r:11,facing:0,flightType:'centauri-sentri-v3-2e-sf',fighters:Array.from({length:6},(_,i)=>({slot:i+1}))},
  {id:'larisi',label:'Larisi',owner_id:'p1',kind:'shuttle',q:12,r:11,facing:0,craftType:'centauri-larisi-assault-shuttle'}
 ];
-function Fixture(){const [selected,setSelected]=useState('a');return <Map3D ships={units} selected={selected} setSelected={setSelected} onRenderAudit={rows=>window.audit=rows} onPerformanceSample={sample=>window.sample=sample}/>;}
+function Fixture(){const [selected,setSelected]=useState('a'),[visible,setVisible]=useState(true),[live,setLive]=useState(units);return <><button id="remove-amar" onClick={()=>setLive(xs=>xs.filter(x=>x.id!=='amar'))}>Remove Amar</button><button id="close-map" onClick={()=>setVisible(false)}>Close map</button>{visible&&<Map3D ships={live} selected={selected} setSelected={setSelected} onRenderAudit={rows=>window.audit=rows} onPerformanceSample={sample=>window.sample=sample}/>}</>;}
 createRoot(document.getElementById('root')).render(<Fixture/>);

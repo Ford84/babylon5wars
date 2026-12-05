@@ -16,6 +16,7 @@ try{
  await page.waitForFunction(()=>window.audit?.length===5&&window.sample?.fighterFactories===1,null,{timeout:120000});
  const get=()=>page.evaluate(()=>({audit:window.audit,sample:window.sample}));
  const initial=await get(),a=initial.audit.find(x=>x.id==='a');
+ const baseCache=await page.evaluate(()=>window.modelCacheStats());assert.equal(baseCache.entries,5);assert.equal(baseCache.idleReady,0);
  assert.equal(a.renderedUrl,low);assert.equal(initial.audit.find(x=>x.id==='b').renderedUrl,low);
  assert.ok(initial.audit.every(x=>x.detail==='tactical'));
  assert.equal(initial.audit.find(x=>x.id==='octurion').renderedUrl,TACTICAL_VARIANTS['/models/ships/centauri-octurion-textured.glb.gz'].url);
@@ -30,6 +31,7 @@ try{
  allowOriginal();
  await page.waitForFunction(()=>window.audit?.find(x=>x.id==='a')?.detail==='full',null,{timeout:120000});
  const closeA=await get(),ha=closeA.audit.find(x=>x.id==='a');
+ assert.equal((await page.evaluate(()=>window.modelCacheStats())).entries,baseCache.entries+1);
  assert.equal(ha.renderedUrl,white);assert.equal(closeA.audit.find(x=>x.id==='b').renderedUrl,low);
  for(const key of ['x','z','yaw'])assert.equal(ha[key],a[key],key);
  assert.ok(Math.abs(ha.extent-a.extent)/ha.extent<.02,'LOD footprint changed');
@@ -40,9 +42,15 @@ try{
  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
  await page.waitForFunction(()=>window.audit?.length===5&&window.audit.every(x=>x.detail==='tactical'),null,{timeout:30000});
  const reset=await get();assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));
+ assert.deepEqual(await page.evaluate(()=>window.modelCacheStats()),baseCache,'Full detail did not release after reset');
+ assert.ok(reset.sample.textures<=closeA.sample.textures,'GPU texture allocations increased after detail release');
  assert.deepEqual(errors,[]);
  results.initial=initial;results.focusedA=closeA;results.focusedB=closeB;results.reset=reset;results.requests=requests;
  console.log('PASS focused LOD: reduced-only initial view, deferred full load, one focused instance upgraded, focus transfer and zoom-out, same canvas/anchors/facing, no legacy STL');
+ await page.locator('#remove-amar').click();await page.waitForFunction(()=>window.audit?.length===4&&window.modelCacheStats().entries===4);
+ await page.locator('#close-map').click();await page.waitForFunction(()=>window.modelCacheStats().entries===0);
+ console.log('PASS decoded cache: one extra focused source, exact return to base count, unit removal and map unmount release every source');
+ results.cacheReleased=true;
  await page.close();
  const failed=await browser.newPage({viewport:{width:1280,height:900}});
  await failed.route('**'+white,route=>route.abort());
