@@ -1,0 +1,43 @@
+name: Stage 3 seam mesh experiment
+on:
+  pull_request:
+    paths:
+      - 'scripts/simplify-seam-model.mjs'
+      - '.github/workflows/seam-mesh-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seam-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.1.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.22.0 meshoptimizer-modern@npm:meshoptimizer@1.1.1 playwright@1.51.1
+      - run: node scripts/build-tactical-models.mjs --seam-pass
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seam-mesh-candidates
+          path: tactical-candidates/
+          if-no-files-found: ignore
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/seam-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/seam-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/tactical-comparison.html && break; sleep 1; done
+          node scripts/verify-tactical-models.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seam-mesh-comparisons
+          path: |
+            tactical-candidates/report.json
+            tactical-candidates/comparisons/
