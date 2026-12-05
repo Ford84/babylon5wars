@@ -93,7 +93,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
  if(ofKind('command').length>1)unsupported('command','scs.systems.command','Independent C&C implementation staged; full gameplay/browser and passive acceptance required before activation');
- if(h.fleetInitiativeBonus!=null)unsupported('initiative','fleetInitiativeBonus','Fleet-wide initiative modifier is not yet executable');
+ if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
  if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
  const hangar=h.hangar??{};
  if(h.yachtComplement||hangar.yachts){
