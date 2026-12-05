@@ -1,0 +1,102 @@
+{
+  "version": "0.4",
+  "status": "exploratory; retain v0.3 for whole-hull estimates; no gameplay changes",
+  "source_export_commit": "0b9c088389879007a5fd0d0f3e167baa5f790e02",
+  "data": {
+    "archive_sheets": 95,
+    "registered_detailed_configurations": 33,
+    "registered_families": 15,
+    "registered_systems": 797,
+    "registered_mounts": 256,
+    "additional_archive_only_warships": 38,
+    "additional_visual_hulls": 3,
+    "additional_visual_mounts": 25,
+    "additional_variant_observations": 2,
+    "modelled_variant_pairs": 18,
+    "visual_records_admitted_to_fit": false
+  },
+  "validation": {
+    "method": "Whole hull families withheld; same 33 target hulls for whole-ship comparisons; 18 anchored refit comparisons. Archive-only rows in held-out family also excluded.",
+    "whole_ship_mape_pct": {
+      "v03_primary": 10.601404153005282,
+      "v03_unweighted": 9.999128470922255,
+      "v04_performance": 11.490749913182444,
+      "v04_performance_pairs": 13.078021977076887,
+      "v04_performance_plus_type": 10.887048120205018,
+      "v04_upgrade_prior_sensitivity": 13.088452318780869,
+      "v04_expanded_broad": 20.277824675400762,
+      "v04_expanded_broad_plus_residual": 17.001439875918102
+    },
+    "anchored_refit": {
+      "v03_mape_pct": 13.328147701239827,
+      "v03_mae_cp": 84.42889881481096,
+      "v03_within_5_pct": 16.666666666666664,
+      "v04_performance_pairs_mape_pct": 12.856820271476357,
+      "v04_performance_pairs_mae_cp": 85.47615893598412,
+      "v04_performance_pairs_within_5_pct": 27.77777777777778
+    }
+  },
+  "visual_evidence": [
+    {
+      "name": "Plasma Kutai",
+      "cp": 500,
+      "mounts": 8,
+      "counts": {
+        "heavy-plasma-cannon": 2,
+        "medium-plasma-cannon": 4,
+        "twin-array": 2
+      },
+      "parent": "Kutai",
+      "parentCP": 535,
+      "netDelta": -35
+    },
+    {
+      "name": "Seltat",
+      "cp": 550,
+      "mounts": 7,
+      "counts": {
+        "matter-cannon": 4,
+        "twin-array": 3
+      },
+      "parent": "Kutai",
+      "parentCP": 535,
+      "netDelta": 15
+    },
+    {
+      "name": "Dargan",
+      "cp": 750,
+      "mounts": 10,
+      "counts": {
+        "battle-laser": 2,
+        "matter-cannon": 3,
+        "twin-array": 5
+      }
+    }
+  ],
+  "custom_partial_estimates": [
+    {
+      "name": "Varla Prido",
+      "existingCP": 1345,
+      "estimated_unpriced_addition_range": [
+        131.94888844282366,
+        135.79928402638023
+      ],
+      "unpriced_dedicated_power": 8
+    },
+    {
+      "name": "Mograth Confederation Refit",
+      "existingCP": 876,
+      "estimated_unpriced_addition_range": [
+        30.570334625716022,
+        58.175638069305094
+      ],
+      "unpriced_dedicated_power": 4
+    }
+  ],
+  "limitations": [
+    "Performance proxies not full combat simulation. Optional enhancement costs used only as weak sensitivity prior, not definitive factory prices.",
+    "38 archive-only observations have no inferred component counts. Three visual hulls remain outside calibration pending internal-system and arc review.",
+    "Custom results exclude dedicated power and any separately purchased fighter complement; Mograth jump engine contribution unresolved, changed turn delay and shuttle layout not priced. Zero fitted coefficient is not evidence of zero cost.",
+    "Results only; full reproducibility scripts and cumulative SQLite supplied in local v0.4 package."
+  ]
+}
