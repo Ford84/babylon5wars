@@ -4,13 +4,13 @@ import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {hullModel,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 const slugs=['altaron','accelerator-primus','emperors-transport','kendari-upgraded','primus-maximus'];
-test('five official variants retain canonical JSON, exact damage count, own SCS and parent models while staged',()=>{
+test('five official variants retain canonical JSON, exact damage count, own SCS and parent models with separate source archive and runtime activation',()=>{
  let total=0;
  for(const slug of slugs){
   const source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.json',import.meta.url),'utf8'));
   const h=getBuiltinShip(source.id);
   assert.ok(h,source.id);
-  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+  const active=slug!=='emperors-transport';assert.equal(h.selectable,active);assert.equal(h.automaticCombatReady,active);assert.equal(source.selectable,false);assert.equal(source.automaticCombatReady,false);if(active)assert.equal(h.activationEvidence.hullId,h.id);
   assert.equal(h.source.classification,'official-aog');
   assert.equal(h.source.publicationStatus,'official-published');
   assert.equal(h.damageDiagram.totalBoxes,source.damageDiagram.totalBoxes);
