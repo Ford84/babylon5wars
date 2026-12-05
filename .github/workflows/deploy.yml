@@ -1,22 +1,7 @@
 name: Deploy to Cloudflare
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/deploy.yml'
-      - 'shared/**'
-      - 'src/**'
-      - 'worker/**'
-      - 'migrations/**'
-      - 'public/models/**'
-      - 'public/images/**'
-      - 'tests/**'
-      - 'release.json'
-      - 'package*.json'
-      - 'vite.config.mjs'
-      - 'wrangler.jsonc'
-      - 'scripts/build-info.mjs'
+# Production is an explicit release operation, never a consequence of merging a PR.
 permissions:
   contents: read
 jobs:
