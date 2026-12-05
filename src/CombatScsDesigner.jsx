@@ -4,14 +4,15 @@ const pretty=s=>String(s??'').replaceAll('_',' ').replaceAll('-',' ').replace(/\
 const angles=[0,60,120,180,240,300],widths=[60,120,180,240,300,360];
 const point=(a,r=78)=>[120+Math.sin(a*Math.PI/180)*r,120-Math.cos(a*Math.PI/180)*r];
 function wedge(a,w){if(w===360)return '';const p=point(a),q=point(a+w);return 'M120 120 L'+p.join(' ')+' A78 78 0 '+(w>180?1:0)+' 1 '+q.join(' ')+' Z';}
-function ArcDiagram({record}){
+function ArcDiagram({record,all=[]}){
  const arc=record?.arc,hexes=[];
  for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){
   if(Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))>3)continue;
   const x=Math.sqrt(3)*(q+r/2),y=1.5*r,theta=Math.atan2(y,x)+Math.PI/3;
   const distance=Math.hypot(x,y)*14,cx=120+Math.sin(theta)*distance,cy=120-Math.cos(theta)*distance;
   const vertices=Array.from({length:6},(_,i)=>[cx+Math.cos(i*Math.PI/3)*13.8,cy+Math.sin(i*Math.PI/3)*13.8].join(',')).join(' ');
-  hexes.push(<polygon key={q+':'+r} points={vertices} fill={q===0&&r===0?'#d8dce5':previewArc(arc,q,r)?'#496f91':'#14243b'} stroke="#6783a2" strokeWidth=".5"/>);
+  const count=all.filter(a=>previewArc(a.arc,q,r)).length;
+  hexes.push(<g key={q+':'+r}><polygon points={vertices} fill={q===0&&r===0?'#d8dce5':previewArc(arc,q,r)?'#496f91':count?'#263b56':'#14243b'} stroke="#6783a2" strokeWidth=".5"/>{count>0&&<text x={cx} y={cy+2.5} textAnchor="middle" fontSize="7" fill="#e7eef6">{count}</text>}</g>);
  }
  return <svg className="sd-arc-diagram" viewBox="0 0 240 240" aria-label="Firing arc and covered hex lanes">
   <rect width="240" height="240" rx="6" fill="#0a1525"/>{hexes}
@@ -22,7 +23,8 @@ function ArcDiagram({record}){
 }
 export default function CombatScsDesigner({design,base,draft,onChange}){
  const combat=draft.combat??{},state=useMemo(()=>buildCombatDraft(design,base,combat),[design,base,combat]);
- const [mountId,setMount]=useState(''),[start,setStart]=useState(0),[width,setWidth]=useState(120),[section,setSection]=useState('forward'),[lo,setLo]=useState(1),[hi,setHi]=useState(1),[ids,setIds]=useState([]),[redirect,setRedirect]=useState(false),[notice,setNotice]=useState('');
+ const initial=state.arcs[0]?.arc;
+ const [overlap,setOverlap]=useState(false),[mountId,setMount]=useState(''),[start,setStart]=useState(angles.includes(initial?.start)?initial.start:0),[width,setWidth]=useState(widths.includes(initial?.coverageDegrees)?initial.coverageDegrees:120),[section,setSection]=useState('forward'),[lo,setLo]=useState(1),[hi,setHi]=useState(1),[ids,setIds]=useState([]),[redirect,setRedirect]=useState(false),[notice,setNotice]=useState('');
  const record=state.arcs.find(a=>a.id===mountId)??state.arcs[0],chartSection=state.charts[section]?section:Object.keys(state.charts)[0],rolls=state.charts[chartSection]??[],systems=design.scs.systems.filter(s=>s.section===chartSection);
  const labels=new Map(design.scs.systems.map(s=>[s.id,s.displayName??pretty(s.id)]));
  const label=r=>r.primary?'Roll On Primary':r.ids?.length?r.ids.map(id=>labels.get(id)??id).join(' / '):'Unresolved: '+pretty(r.token??'No Assignment');
@@ -39,7 +41,7 @@ export default function CombatScsDesigner({design,base,draft,onChange}){
   <div className="sd-metrics"><span>{state.arcs.filter(a=>a.arc).length} / {state.arcs.length} Arcs Defined</span><span>{Object.keys(state.charts).length} D20 Charts</span><span>{state.issues.length} Coverage Issues</span></div>
   <h3>Weapon Firing Arcs</h3>
   {record?<><label className="sd-field">Weapon Mount<select aria-label="Weapon Mount" value={record.id} onChange={e=>selectMount(e.target.value)}>{state.arcs.map(a=><option key={a.id} value={a.id}>{a.mountNumber} · {pretty(a.weaponId)} · {pretty(a.section)}</option>)}</select></label>
-   <ArcDiagram record={record}/>
+   <label className="sd-check"><input type="checkbox" checked={overlap} onChange={e=>setOverlap(e.target.checked)}/> Show Overlapping Mount Coverage</label><ArcDiagram record={record} all={overlap?state.arcs:[]}/>{overlap&&<p className="hint">Numbers Indicate How Many Defined Mount Arcs Cover Each Hex, Before Power, Range Or Other Restrictions.</p>}
    <p>{record.arc?record.arc.start+'° → '+record.arc.end+'° · '+record.arc.coverageDegrees+'° Coverage':'No Defined Arc'} · {pretty(record.origin)}</p>
    <div className="sd-fields"><label className="sd-field">Arc Start<select aria-label="Arc Start" value={start} onChange={e=>setStart(Number(e.target.value))}>{angles.map(n=><option key={n} value={n}>{n}°</option>)}</select></label><label className="sd-field">Arc Width<select aria-label="Arc Width" value={width} onChange={e=>setWidth(Number(e.target.value))}>{widths.map(n=><option key={n} value={n}>{n}°</option>)}</select></label></div>
    <button onClick={()=>update(()=>setDraftArc(combat,record.id,start,width))}>Apply Draft Arc</button><button className="secondary" disabled={record.origin!=='draft'} onClick={()=>update(()=>resetDraftArc(combat,record.id))}>Restore Source Arc</button>

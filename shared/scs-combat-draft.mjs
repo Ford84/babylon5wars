@@ -6,7 +6,6 @@ const fail=m=>{throw new RangeError(m)};
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const norm=v=>((v%360)+360)%360;
 const clone=v=>structuredClone(v);
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export function draftArc(start,width){
  if(!integer(start,0,359)||start%60||!integer(width,60,360)||width%60)fail('Choose canonical 60-degree arc increments');
  return {start,end:norm(start+width),coverageDegrees:width,orientation:'forward',verified:false,source:'Designer proposal; not reviewed for combat'};
@@ -102,9 +101,9 @@ export function compileCombatDraft(state,referenceId){
  for(const [section,rolls] of Object.entries(state.charts)){
   const rows=[],groups={};let previous=null;
   for(const [i,r] of rolls.entries()){
-   const key=r.primary?'primary':r.ids?.length&&r.origin!=='stale-source'?JSON.stringify(r.ids):'unresolved';
+   const key=r.primary?'primary':r.ids?.length&&r.origin!=='stale-source'?(r.origin==='source'?'source:'+r.token:'draft:')+JSON.stringify(r.ids):'unresolved';
    if(previous?.key===key){previous.row[1]=i+1;continue;}
-   const token=key==='primary'?'primary':key==='unresolved'?'draft_unresolved_'+(i+1):'draft_hit_'+(i+1);
+   const token=key==='primary'?'primary':key==='unresolved'?'draft_unresolved_'+(i+1):r.origin==='source'?r.token:'draft_hit_'+(i+1);
    if(key!=='primary'&&key!=='unresolved')groups[token]=[...r.ids];
    const row=[i+1,i+1,token];rows.push(row);previous={key,row};
   }

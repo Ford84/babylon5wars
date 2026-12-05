@@ -32,7 +32,8 @@ export default function ShipDesigner({userId,onClose}){
  const result=useMemo(()=>getQuote(draft),[draft]),q=result.quote;
  const set=(key,value)=>setDraft(d=>({...d,[key]:value}));
  const choose=id=>{setDraft(newDraft(id));setSelection('');setFilter('all');setNotice('');setSourceOpen(false)};
- const op=value=>{try{const next=reconcileDraftLayout({...draft,operations:[...draft.operations,value]});setDraft(next);setNotice('');}catch(e){setNotice(e.message);}};
+ const op=value=>{try{const combat=value.type==='replace-mount'?{...draft.combat,arcs:(draft.combat?.arcs??[]).filter(a=>a.id!==value.id)}:draft.combat;
+ const next=reconcileDraftLayout({...draft,combat,operations:[...draft.operations,value]});setDraft(next);setNotice('');}catch(e){setNotice(e.message);}};
  const system=design?.scs.systems.find(s=>s.id===selection);
  const actualSections=design?[...new Set([...design.scs.systems.map(s=>s.section),...(design.scs.sections??[])])]:[];
  const install=(type)=>op({type,templateId:type==='add-system'?systemTemplate:template,section,id:selection});
