@@ -25,7 +25,7 @@ function Download({draft}){
  }
  return <button className="secondary" onClick={download}>Export Draft JSON</button>;
 }
-export default function ShipDesigner({userId,onClose,api}){
+export default function ShipDesigner({userId,onClose,api,onLaunch}){
  const bases=useMemo(designerBases,[]),templates=useMemo(weaponTemplates,[]),systemChoices=useMemo(systemTemplates,[]);
  const [draft,setDraft]=useState(()=>newDraft(bases.find(b=>b.id==='centauri-primus-v3-2e-sf')?.id??bases[0].id));
  const [catalogueLink,setCatalogueLink]=useState(null),[assignedModel,setAssignedModel]=useState(null);
@@ -60,7 +60,7 @@ export default function ShipDesigner({userId,onClose,api}){
  const systemLabel=s=>s.displayName??pretty(s.id);
  const editing=!!(draft.operations.length||draft.layout?.length||draft.combat?.arcs?.length||Object.values(draft.combat?.charts??{}).some(rows=>rows.some(r=>r!==null))||draft.enhancements.length||draft.fighters.length);
  return <section className="ship-designer" aria-label="Starship Designer">
-  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.3</small><h2>Starship Design And Valuation</h2><p>Design Study Only · No Fleet Activation · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
+  <div className="sectionhead sd-heading"><div><small>CENTAURI SHIPYARD · DESIGNER v1.4</small><h2>Starship Design And Valuation</h2><p>Design Study · Approved Private Solo Tests Only · All Prices In Combat Points</p></div><button className="secondary" onClick={onClose}>Return To Battle Lobby</button></div>
   <div className="panel sd-top">
    <label className="sd-field">Reference Hull<select value={draft.baseId} onChange={e=>{if(!editing||window.confirm('Discard current hardware edits and start a new design?'))choose(e.target.value)}}>{bases.map(b=><option key={b.id} value={b.id}>{b.name} · {b.cp} CP</option>)}</select></label>
    <label className="sd-field">Design Name<input maxLength={100} value={draft.name} onChange={e=>set('name',e.target.value)}/></label>
@@ -76,7 +76,7 @@ export default function ShipDesigner({userId,onClose,api}){
     {tab==='graphics'&&<GraphicalScsDesigner {...{design,base,draft,selection}} onSelect={id=>{setSelection(id);const s=design.scs.systems.find(x=>x.id===id);if(s){setSection(s.section);setRule((targetRules[s.kind]??[])[0]??'hardened_armour');setDirection(false)}}} onLayout={v=>set('layout',v)} onEdit={patch} onRemove={id=>{op({type:'remove-system',id});setSelection('')}} onInventory={()=>setTab('systems')}/>}
     {tab==='combat'&&<CombatScsDesigner key={base.id} {...{design,base,draft}} onChange={combat=>{validateCombatOverrides(design,base,combat);set('combat',combat)}}/>}
     {tab==='engineering'&&<EngineeringDesigner key={base.id} {...{design,base,draft}} onTab={setTab}/>}
-    {tab==='catalogue'&&<ShipyardCatalogue {...{api,draft}} link={catalogueLink} modelId={assignedModel} onModel={setAssignedModel} onDetach={()=>setCatalogueLink(null)} onSaved={r=>setCatalogueLink({...r.record,latestRevision:r.latestRevision})} onOpen={r=>{setDraft(r.snapshot.draft);setCatalogueLink({...r.record,latestRevision:r.latestRevision});setAssignedModel(r.snapshot.modelId);setSelection('');setNotice('');}}/>}
+    {tab==='catalogue'&&<ShipyardCatalogue {...{api,draft,onLaunch}} link={catalogueLink} modelId={assignedModel} onModel={setAssignedModel} onDetach={()=>setCatalogueLink(null)} onSaved={r=>setCatalogueLink({...r.record,latestRevision:r.latestRevision})} onOpen={r=>{setDraft(r.snapshot.draft);setCatalogueLink({...r.record,latestRevision:r.latestRevision});setAssignedModel(r.snapshot.modelId);setSelection('');setNotice('');}}/>}
     {tab==='systems'&&<>
      <section className="panel"><div className="sectionhead"><h3>System Inventory</h3><button className="secondary" onClick={()=>setSourceOpen(v=>!v)}>{sourceOpen?'Hide':'View'} Original SCS</button></div>
       {sourceOpen&&<div><p>Unmodified Reference Control Sheet — Not The New Design Layout.</p>{base.scsImage&&base.scsImage.startsWith('/images/')?<img className="sd-scs" alt={base.name+' original control sheet'} src={base.scsImage}/>:<p>Original image unavailable.</p>}</div>}

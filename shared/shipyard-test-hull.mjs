@@ -17,12 +17,12 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  if(!fresh.geometry.geometryComplete||!fresh.combat.coverageComplete||fresh.engineering.counts.blocked)fail('Resolve geometry, combat and engineering blockers before test approval');
  const selected=saved.modelId??base.id;
  if(!shipyardModels().some(m=>m.id===selected))fail('Assign an existing textured Centauri hull model');
- const model=hullModel(selected);
+ const model=hullModel(selected),{id:modelId,label,faction,url,format,...modelConfig}=model;
  const geometry=new Map(fresh.geometry.systems.map(s=>[s.id,s]));
  const scs={...base.scs,systems:design.scs.systems.map(s=>({...s,...geometry.get(s.id),verified:true,geometryBoxCount:s.boxes}))};
  const arcs=new Map(fresh.combat.weaponArcs.map(a=>[a.id,a.arc]));
  const mounts=design.weaponMounts.map(m=>({...m,arc:{...arcs.get(m.id),verified:true}}));
- const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(base.hitCharts),hitLocationOverrides:structuredClone(base.hitLocationOverrides??{}),damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(model),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false}};
+ const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(base.hitCharts),hitLocationOverrides:structuredClone(base.hitLocationOverrides??{}),damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(modelConfig),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false}};
  // The artwork is generated from the pinned damage tracks, not the original source sheet.
  delete hull.scsImage;delete hull.importContractVersion;delete hull.activationEvidence;
  hull.verification={sourceReviewed:false,readyForCombat:true,experimentalOnly:true};
