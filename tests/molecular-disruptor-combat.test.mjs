@@ -51,3 +51,17 @@ test('four-turn Disruptor begins a battle fully charged and rearms in four turns
  const fired={...hist,lastFiredTurn:1};assert.equal(rateReadiness({weapon,history:fired,turn:4}).ready,false);assert.equal(rateReadiness({weapon,history:fired,turn:5}).ready,true);
  }finally{setClientBattleHulls([]);}
 });
+
+test('registered Tigara md_4 and md_5 reduce armour only at the critical step',()=>{
+ const id='minbari-tigara-v2-2e-sf',src=hullProfile(id);
+ assert.deepEqual(src.weapons.find(x=>x.id===weapon.id).modes,['Raking']);
+ const shooter={id:'a',owner_id:'a',q:1,r:-1,facing:3,public_state:{libraryId:id},private_state:{trial:{libraryId:id,condition:newCondition(id)}}};
+ const target={id:'b',owner_id:'b',q:0,r:0,facing:0,public_state:{libraryId:h.id},private_state:{trial:{libraryId:h.id,condition:newCondition(h.id)}}};
+ const shots=['md_4','md_5'].map((mountId,i)=>({id:'tigara:'+mountId,shipId:'a',targetId:'b',mountId,gun:1,order:i+1,mode:'Raking',hit:true,blockers:[],collateralAspect:{direction:'forward',relative:0}}));
+ const roll=h.hitCharts.forward.find(x=>x[2]==='forward_structure')[0],dice=shots.map(a=>({attackId:a.id,damageDice:[5,5],subVolleys:Array.from({length:4},()=>({locationRoll:roll}))}));
+ const r=adjudicateVorchanShipTier({ships:[shooter,target],attacks:shots,rollJournal:dice});assert.equal(r.complete,true);
+ assert.equal(r.states.b.pendingStructureArmourLoss.length,2);assert.equal(r.states.b.armourLoss?.forward_structure??0,0);
+ assert.ok(r.outcomes.every(o=>o.trace[0].currentArmour===structure.armour));
+ const trial={libraryId:h.id,condition:{...newCondition(h.id),damage:r.states.b}};
+ assert.equal(finishCriticalUpkeep(trial,1).condition.damage.armourLoss.forward_structure,2);
+});
