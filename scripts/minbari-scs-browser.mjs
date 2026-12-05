@@ -64,7 +64,16 @@ try{
   assert.equal(details.format,'glb-gzip');assert.ok(details.url.includes('minbari-'+slug+'-textured.glb.gz'));
   assert.ok(details.meshes>0&&details.vertices>0&&details.coloured+details.mapped>0,slug+' missing geometry/materials');
   for(const [width,height] of [[390,844],[852,393],[1280,1000]]){
-   await page.setViewportSize({width,height});const bounds=await canvas.boundingBox();
+   await page.setViewportSize({width,height});
+   // CSS layout and the ResizeObserver drawing-buffer update are asynchronous.
+   // Wait for the real canvas to fit the viewport and match the host size.
+   await page.waitForFunction(()=>{
+    const el=document.querySelector('.model-showcase-canvas canvas'),host=el?.parentElement;
+    if(!host)return false;
+    const b=el.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);
+    return b.width>0&&b.height>0&&b.left>=-2&&b.right<=innerWidth+2&&Math.abs(el.width-host.clientWidth*ratio)<=2&&Math.abs(el.height-host.clientHeight*ratio)<=2;
+   },{},{timeout:15000});
+   const bounds=await canvas.boundingBox();
    assert.ok(bounds.width>0&&bounds.height>0&&bounds.x>=-2&&bounds.x+bounds.width<=width+2,slug+' viewer clipped');
    await canvas.screenshot({path:'browser-screens/minbari/'+slug+'-model-'+width+'.png'});
   }
