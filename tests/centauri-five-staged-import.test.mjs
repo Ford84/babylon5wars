@@ -10,7 +10,7 @@ test('five official variants retain canonical JSON, exact damage count, own SCS 
   const source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.json',import.meta.url),'utf8'));
   const h=getBuiltinShip(source.id);
   assert.ok(h,source.id);
-  const active=slug!=='emperors-transport';assert.equal(h.selectable,active);assert.equal(h.automaticCombatReady,active);assert.equal(source.selectable,false);assert.equal(source.automaticCombatReady,false);if(active)assert.equal(h.activationEvidence.hullId,h.id);
+  const active=true;assert.equal(h.selectable,active);assert.equal(h.automaticCombatReady,active);assert.equal(source.selectable,false);assert.equal(source.automaticCombatReady,false);if(active)assert.equal(h.activationEvidence.hullId,h.id);
   assert.equal(h.source.classification,'official-aog');
   assert.equal(h.source.publicationStatus,'official-published');
   assert.equal(h.damageDiagram.totalBoxes,source.damageDiagram.totalBoxes);
