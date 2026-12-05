@@ -52,7 +52,10 @@ try{
   assert.ok(await artwork.locator('#churio-refit text[font-family="Engravers Gothic BT"]').count()>0);
   assert.ok(await artwork.locator('#churio-refit text[font-family="Omni Black"]').count()>0);
   assert.equal(await artwork.locator('#churio-refit text[font-family="City Medium"]').count(),0);
-  assert.equal(await artwork.locator('#churio-refit rect[width="6.75"][height="6.75"]').count(),initiative===4?23:18);
+  // Compare the added weapon/system overlay independently from the three
+  // hangar cells now painted beneath the original Varla Prido source artwork.
+  assert.equal(await artwork.locator('#churio-refit rect[width="6.75"][height="6.75"]').count(),initiative===4?20:18);
+  if(initiative===4)assert.equal(await artwork.locator('rect[width="6.75"][height="6.75"]').count(),23);
 
   assert.match(await dialog.innerText(),new RegExp('Initiative \\+'+initiative+' · Free Thrust 11 · Sensors '+sensors+' · Extra Power 2'));
   assert.match(await dialog.innerText(),new RegExp('Jump Recharge '+recharge+' Turns'));
