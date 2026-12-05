@@ -15,7 +15,7 @@ test('actual four registered carriers remain valid and disabled, with no substit
   assert.equal(h.combatPoints,points);assert.equal(h.weaponMounts.length,mounts);
   assert.equal(h.hangarRate,rate);assert.equal(h.hangar.bays.length,3);
   assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
-  assert.equal(h.verification.importerExecuted,true);assert.equal(h.verification.sourceReviewed,false);
+  assert.equal(h.verification.importerExecuted,true);assert.equal(h.verification.sourceReviewed,true);assert.match(h.verification.sourceReviewScope,/Original Ships of the Fleet/);
   assert.equal(validateShipRecord(h).valid,true);
   const asset={amar:'centauri-amar-painted',balvarin:'centauri-balvarin-painted',balvarix:'centauri-balvarin-painted',decurion:'centauri-centurion-painted'}[slug];assert.equal(hullModel(h.id).format,'glb-gzip');assert.equal(hullModel(h.id).url,'/models/ships/'+asset+'.glb.gz');assert.equal(h.modelDeferred,false);
   const publicHull=listBuiltinShips().find(x=>x.id===h.id);
@@ -316,4 +316,30 @@ test('foreign derelict remains non-combat salvage and occupies a damageable box'
  assert.equal(hangarOptions(s,ship).lossRequired,1);
  applyHangar(s,ship,{loss:[salvage.id+':1']});assert.equal(salvage.status,'destroyed');
  assert.equal(carrierBayOccupants(s,ship).filter(c=>c.kind==='fighter').length,0);
+});
+
+import {readFileSync} from 'node:fs';
+test('source-reviewed carriers preserve every original ship transcription field, excluding release metadata',()=>{
+ for(const [slug] of expected){
+  const h=getBuiltinShip(id(slug)),source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.json',import.meta.url),'utf8'));
+  for(const [key,value] of Object.entries(source))if(!['verification','weapons'].includes(key))assert.deepEqual(h[key],value,slug+' '+key);
+  assert.deepEqual(h.weapons.map(w=>({id:w.id,mounts:w.mounts})),source.weapons);
+ }
+});
+test('source SCS values and typed hangar complements match the independently read originals',()=>{
+ const rows=[
+ ['amar','heavy_combat',2252,450,130,20,8,6,8,2,[2,2],[1,1],[13,13],12,1,0,0,[1,6,6],291,10],
+ ['balvarin','capital',2192,560,240,16,0,0,8,4,[3,3],[3,3],[16,16],36,2,0,0,[6,6,6],488,20],
+ ['balvarix','capital',2262,650,240,16,0,0,8,3,[3,3],[3,3],[16,16],36,2,0,0,[6,6,6],499,20],
+ ['decurion','capital',2213,700,250,16,2,0,10,3,[3,3],[2,2],[15,17],0,2,24,2,[1,6,6],493,268]];
+ for(const [slug,cls,year,cp,ram,jump,init,power,sensors,accel,pivot,roll,def,f,sh,a,p,rates,boxes,craft] of rows){
+  const h=getBuiltinShip(id(slug));
+  assert.deepEqual([h.class,h.serviceYear,h.combatPoints,h.rammingFactor,h.jumpDelay,h.initiativeBonus,h.extraPower,h.sensorStrength,h.accelerationCost,h.pivotCost,h.rollCost,[h.defence.forward,h.defence.port]], [cls,year,cp,ram,jump,init,power,sensors,accel,pivot,roll,def]);
+  assert.equal(h.defence.aft,def[0]);assert.equal(h.defence.starboard,def[1]);assert.deepEqual(h.engineEfficiency,{power:3,thrust:1});
+  assert.deepEqual([h.hangar.fighters,h.hangar.shuttles,h.hangar.assaultShuttles,h.hangar.breachingPods],[f,sh,a,p]);
+  assert.deepEqual(h.hangar.bays.map(b=>b.launchRate),rates);
+  assert.equal(h.scs.systems.reduce((n,s)=>n+s.damageBoxes.length,0),boxes);
+  const printed=Object.values(h.smallCraftDamageTracks).flat().reduce((n,t)=>n+t.length,0);assert.equal(printed,craft);
+  assert.equal(h.verification.sourceReviewed,true);assert.equal(h.verification.readyForCombat,false);
+ }
 });

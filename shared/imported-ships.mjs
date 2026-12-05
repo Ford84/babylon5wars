@@ -85799,7 +85799,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       ]
     },
     "verification": {
-      "sourceReviewed": false,
+      "sourceReviewed": true,
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
@@ -85816,7 +85816,10 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelSourceSha256": "7a710a2ce8f037294af37d938b58b35fe21a44086e984d28c4cd3b897ddf59a4",
       "modelSha256": "fe9bd52709b18ffc3af523c2ebea642abab000a2f802d8ed96b6541f6a6bfd39",
       "modelTriangles": 40000,
-      "modelVisualReviewPending": true
+      "modelVisualReviewPending": true,
+      "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
+      "sourceDescriptionPending": false,
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
     },
     "variantOf": "centauri-darkner-v2-2e-sf",
     "deployment": "Uncommon",
@@ -91987,7 +91990,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       ]
     },
     "verification": {
-      "sourceReviewed": false,
+      "sourceReviewed": true,
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
@@ -92004,7 +92007,10 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelSourceSha256": "4bfaf48b5f31d7d662389edee8658b0321a728b5b6d1deea5b0c9758ecb05a30",
       "modelSha256": "0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f",
       "modelTriangles": 48000,
-      "modelVisualReviewPending": true
+      "modelVisualReviewPending": true,
+      "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
+      "sourceDescriptionPending": false,
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
     },
     "modelDeferred": false,
     "modelUrl": "/models/ships/centauri-balvarin-painted.glb.gz",
@@ -98275,7 +98281,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       ]
     },
     "verification": {
-      "sourceReviewed": false,
+      "sourceReviewed": true,
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
@@ -98293,7 +98299,10 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "modelSha256": "0c54735bce1d8be121ac824bd73be256ae7e1609589659af62915163c7f3772f",
       "modelTriangles": 48000,
       "modelVisualReviewPending": true,
-      "modelSharedWith": "centauri-balvarin-v2-2e-sf"
+      "modelSharedWith": "centauri-balvarin-v2-2e-sf",
+      "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
+      "sourceDescriptionPending": true,
+      "modelOrientationReviewed": "Top projection confirms bow -Z, +Y up; in-game check pending"
     },
     "variantOf": "centauri-balvarin-v2-2e-sf",
     "deployment": "Rare",
@@ -106768,7 +106777,7 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       ]
     },
     "verification": {
-      "sourceReviewed": false,
+      "sourceReviewed": true,
       "readyForCombat": false,
       "numericArcsVerified": true,
       "importerExecuted": true,
@@ -106781,7 +106790,10 @@ export const IMPORTED_SHIP_SOURCES=Object.freeze([
       "damageBoxCount": 493,
       "mountCount": 7,
       "modelAssetVerified": true,
-      "modelSharedWith": "centauri-centurion-v2-2e-sf"
+      "modelSharedWith": "centauri-centurion-v2-2e-sf",
+      "sourceReviewScope": "Original Ships of the Fleet v2:2E/SF SCS p.1; printed statistics, armour, power requirements, weapon arcs, hit tables, bay types and damage rectangles.",
+      "sourceDescriptionPending": false,
+      "modelOrientationReviewed": "Existing Centurion model reused; in-game check pending"
     },
     "variantOf": "centauri-centurion-v2-2e-sf",
     "deployment": "Common",
