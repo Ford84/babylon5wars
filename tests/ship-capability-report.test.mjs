@@ -40,3 +40,9 @@ test('review fingerprint rejects changed ship data and requires the new import m
  assert.ok((await verifyActivation({...h,importContractVersion:undefined})).length);
  assert.ok((await verifyActivation({...h,selectable:true,automaticCombatReady:true})).length);
 });
+
+test('all newly imported runtime records are governed by the activation gate',async()=>{
+ const {verifyActivation}=await import('../scripts/verify-ship-activation.mjs');
+ const {IMPORTED_SHIP_SOURCES}=await import('../shared/imported-ships.mjs');
+ for(const h of IMPORTED_SHIP_SOURCES)assert.deepEqual(await verifyActivation(h),[],h.id);
+});

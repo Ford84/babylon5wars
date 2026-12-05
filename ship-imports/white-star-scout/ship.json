@@ -3209,5 +3209,6 @@
         "pulsar_2"
       ]
     }
-  }
+  },
+  "schemaVersion": 2
 }

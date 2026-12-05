@@ -321,7 +321,7 @@ test('foreign derelict remains non-combat salvage and occupies a damageable box'
 import {readFileSync} from 'node:fs';
 test('source-reviewed carriers preserve every original ship transcription field, excluding release metadata',()=>{
  for(const [slug] of expected){
-  const h=getBuiltinShip(id(slug)),source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.json',import.meta.url),'utf8'));
+  const h=getBuiltinShip(id(slug)),source=JSON.parse(readFileSync(new URL('../ship-imports/'+slug+'/ship.source.v1.json',import.meta.url),'utf8'));
   for(const [key,value] of Object.entries(source))if(!['verification','weapons','selectable','automaticCombatReady'].includes(key))assert.deepEqual(h[key],value,slug+' '+key);
   assert.deepEqual(h.weapons.map(w=>({id:w.id,mounts:w.mounts})),source.weapons);
  }

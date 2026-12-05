@@ -6618,5 +6618,8 @@
     "readyForCombat": false,
     "modelSharedWith": "centauri-primus-v3-2e-sf",
     "artwork": "Original source PDF vector geometry with all five named project font outlines; 627 original damage paths identified"
-  }
+  },
+  "assaultShip": true,
+  "marineComplement": 4,
+  "schemaVersion": 2
 }

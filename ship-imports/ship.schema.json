@@ -595,8 +595,8 @@
     },
     "modelUrl": {
       "type": "string",
-      "pattern": "^/models/ships/[a-z0-9-]+\\.glb\\.gz$",
-      "description": "Textured GLB gzip path"
+      "pattern": "^/models/(?:ships/[a-z0-9-]+\\.glb\\.gz|vorchan/centauri-vorchan-textured\\.glb\\.gz)$",
+      "description": "Textured GLB gzip path; legacy Vorchan directory is permitted only for reviewed registered asset reuse"
     },
     "modelFormat": {
       "const": "glb-gzip"

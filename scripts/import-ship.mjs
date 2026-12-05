@@ -34,7 +34,7 @@ export function prepareShip(input,existing=HULL_PROFILES){
  const ship=prepareShipData(input,existing);
  if(ship.modelDeferred===true){if(ship.modelUrl||ship.modelFormat||ship.reuseModel||ship.mapToken)throw Error('Deferred model cannot also specify an asset or token');return ship;}
  if(ship.reuseModel===true&&!existing.some(h=>h.modelUrl===ship.modelUrl&&(h.modelFormat??'glb-gzip')===ship.modelFormat))throw Error('Reuse requires a registered model path and format');
- if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if(!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
+ if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if((!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')&&!(ship.reuseModel===true&&ship.modelUrl==='/models/vorchan/centauri-vorchan-textured.glb.gz'))||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
  for(const k of ['mapSize','previewSize'])if(!Number.isFinite(ship.modelConfig?.[k])||ship.modelConfig[k]<=0)throw Error('Invalid '+k);
  for(const k of ['mapRotation','previewRotation'])if(!Array.isArray(ship.modelConfig?.[k])||ship.modelConfig[k].length!==3||!ship.modelConfig[k].every(Number.isFinite))throw Error('Invalid '+k);
  return ship;

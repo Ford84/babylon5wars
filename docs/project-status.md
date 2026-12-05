@@ -180,3 +180,6 @@ The common acceptance harness runs on playable hulls; profile registered models 
 
 ## SCS import contract v2 candidate
 Added versioned JSON schema, blank source-transcription template, field reference and follow-up register. Legacy unversioned source bundles remain supported; no runtime hull values changed. General importer validates v2, supports explicit registered model reuse and disabled model deferral, and removes newly created asset files if registration fails. Semantic capability coverage and archive round trips remain outstanding; see docs/ship-import-follow-up.md. Regression and deployment verification required.
+
+## Stage 1 import consolidation candidate
+22 historical bundles migrated with original blobs preserved; only known runtime additions reconciled. Universal single/batch import and carrier asset transaction, source/coverage reporting, evidence gate with record and asset hashes, and legacy SCS POST retirement. Read-only live D1 audit found zero templates and zero linked ships; GET/read compatibility preserved. No existing hull modules or rules values changed. See ship-archive-migration.md, legacy-scs-audit.md and ship-import-follow-up.md for outstanding source/visual checks. Regression and deployment verification required.

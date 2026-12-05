@@ -1,12 +1,12 @@
 # SCS import and efficiency follow-up
 
 ## Import contract
-- [ ] Expand capability-specific semantic validation for every supported system (power, movement, ELINT, adaptive armour, shield arcs, repair, boarding, fighter/crew/officer rules, deployment family); identify unknown nested fields rather than silently interpreting them.
-- [ ] Produce a comprehensive source/coverage report: supported, unsupported, missing, unverified, asset pending; add activation gate using reviewed source evidence and actual gameplay/browser results. Structural schema success alone is not readiness.
-- [ ] Migrate all existing unversioned source bundles to v2 only after exact round-trip comparison against the runtime records; do not silently overwrite approved runtime data. Resolve archived vs runtime data drift.
-- [ ] Unify specialist batch/registration paths and model/asset verification with the general importer. Test end-to-end import, rollback, duplicate IDs, shared models and deferred models against temporary fixtures. Retain original master assets.
+- [x] Add capability-specific coverage checks for core and specialist systems, crew/officers, movement, boarding, hangars, deployment and unknown fields. Full source-specific semantics and detailed gameplay acceptance remain incremental; unsupported/missing checks block activation.
+- [x] Produce coverage reports and require revision-specific source, rules, full-battle and browser review references plus record/asset hashes for new activation; structural schema success alone is not readiness.
+- [x] Migrate 22 historical source bundles to v2, preserve their exact originals, reconcile only identified runtime additions and compare round trips without changing runtime records.
+- [x] Unify hull registration/asset planning and transactions; retain carrier-specific source checks; retire historical one-off hull/Sitara workflow on main. Temporary fixture tests cover single/batch imports, deferred/reused models and rollback.
 - [ ] Reproduce editable SVG extraction from official source PDFs, check safe SVG content, fonts and geometry; confirm actual live artwork and damage alignment.
-- [ ] Audit legacy Centauri-only database SCS template API and migrate or retire only after checking old saved data and compatibility.
+- [x] Audit legacy Centauri-only template data (0 rows, 0 linked ships) and retire new writes. Preserve reads, tables and migration; no production data deleted.
 - [ ] Extend faction-specific technologies only from verified rules; add schema fields, capability implementation and tests together. Avoid inventing missing source data.
 
 ## Previously identified efficiency follow-up
