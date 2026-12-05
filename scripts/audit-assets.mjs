@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {HULL_PROFILES} from '../shared/vorchar.mjs';
 import {hullAssets,hullModel,SHOWCASE_MODELS,FIGHTER_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
+import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 export function assetManifest(){
  const entries=new Map();
@@ -21,6 +22,7 @@ export function assetManifest(){
  }
  for(const m of [...SHOWCASE_MODELS,...Object.values(FIGHTER_MODELS)])if(m.format!=='token')add(m.url,m.format);
  for(const m of PREPARED_SHIP_MODELS){add(m.scsImage,'svg');add(m.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg'),'svg');}
+ for(const variant of Object.values(TACTICAL_VARIANTS))add(variant.url,'glb-gzip');
  return [...entries.values()];
 }
 export function validateAssetBytes(bytes,format){
