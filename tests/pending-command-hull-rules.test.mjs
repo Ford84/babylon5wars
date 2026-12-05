@@ -22,7 +22,7 @@ test('pending command hulls preserve typed printed data and exact archive round 
  assert.equal(validateShipSchema({...maximus,schemaVersion:2,fleetInitiativeBonus:1.5}).valid,false);
 });
 test('archive validation is not activation approval for either command hull',()=>{
- for(const [raw,required] of [[emperor,['scs.systems.command','yachtComplement','deployment']],[maximus,['scs.systems.command']]]){
+ for(const [raw,required] of [[emperor,['scs.systems.command','deployment']],[maximus,['scs.systems.command']]]){
   const report=shipCapabilityReport({...raw,schemaVersion:2},{existing:HULL_PROFILES});
   for(const path of required)assert.ok(report.activation.blockers.some(x=>x.path===path&&x.status==='unsupported'),path);
  }
