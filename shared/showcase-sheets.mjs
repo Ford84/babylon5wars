@@ -29,6 +29,7 @@ export function showcaseSheet(model){
   if(url)return {kind:'hull',id,url,label:model.label,...(['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id)?{note:'Alternate Morshin model geometry; shares the original Morshin Carrier SCS and combat record.'}:{}),button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
  }
  if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
+ if(id==='minbari-tigara')return {kind:'hull-reference',id,label:model.label,url:'/images/tigara-v2-schematic.svg',button:'Preview Tigara Attack Cruiser SCS',note:'Source-corrected control sheet: Molecular Disruptor fires in Raking mode only.'};
  if(Object.hasOwn(minbariReferences,id)){
   const source=minbariReferences[id];
   const familyReference=id!==('minbari-'+source);
