@@ -3,6 +3,7 @@ import {validateCombatOverrides,reconcileCombatOverrides} from './scs-combat-dra
 import {validateLayoutOverrides} from './scs-design-layout.mjs';
 import {REFERENCE,FEATURES} from './valuation-model-v08.mjs';
 import {verifiedBase,quoteShip} from './valuation-quote.mjs';
+import {dedicatedWeaponSupply} from './advanced-ship-state.mjs';
 import {shipWeapon,WEAPON_CATALOG} from './weapon-catalog.mjs';
 const sections=['forward','port','starboard','aft','primary'];
 const fail=m=>{throw new RangeError(m)};
@@ -68,6 +69,7 @@ function draftMount(h,op,index,replace){
  const donorCard=source.weapons.find(w=>w.id===m.weaponId);
  if(!h.weapons.some(w=>w.id===m.weaponId)&&donorCard)h.weapons.push(clone(donorCard));
  const ns={id,kind:'weapon',section,armour:m.armour,boxes:m.damageBoxes,verified:false,weaponCardId:m.weaponId,mountNumber,displayName:WEAPON_CATALOG[m.weaponId].name+' · Mount '+mountNumber,...(Number.isSafeInteger(original.powerRequired??donorCard?.powerRequired)?{powerRequired:original.powerRequired??donorCard.powerRequired}:{})};
+ if(old&&h.dedicatedWeaponPowerByMount?.[id]){delete h.dedicatedWeaponPowerByMount[id];h.dedicatedWeaponPower=Object.values(h.dedicatedWeaponPowerByMount).reduce((a,b)=>a+b,0);}
  if(old){h.weaponMounts[h.weaponMounts.indexOf(old)]=nm;h.scs.systems[h.scs.systems.findIndex(x=>x.id===id)]=ns;}
  else{h.weaponMounts.push(nm);h.scs.systems.push(ns);}
  syncCards(h);
@@ -87,6 +89,12 @@ function addSystem(h,op,index){
 }
 function editSystem(h,op){
  const s=findSystem(h,op.id),v=op.value;
+ if(op.field==='dedicatedPower'){
+  if(s.kind!=='weapon')fail('Dedicated supply applies only to weapon mounts');
+  const n=integer(v,'dedicated weapon supply',0,100),map={...(h.dedicatedWeaponPowerByMount??{})};
+  if(n)map[s.id]=n;else delete map[s.id];
+  h.dedicatedWeaponPowerByMount=map;h.dedicatedWeaponPower=Object.values(map).reduce((a,b)=>a+b,0);dedicatedWeaponSupply(h);return;
+ }
  if(op.field==='boxes'){s.boxes=integer(v,'damage boxes',1,400);const m=h.weaponMounts.find(x=>x.id===s.id);if(m)m.damageBoxes=s.boxes;}
  else if(op.field==='armour'){s.armour=integer(v,'armour',0,20);const m=h.weaponMounts.find(x=>x.id===s.id);if(m)m.armour=s.armour;}
  else if(op.field==='iconValue'){
@@ -106,6 +114,8 @@ function editHull(h,op){
  }else if(k==='shuttles'){
   if(h.hangar?.bays?.length)fail('Independent bay capacities require individual allocation; edit not supported');
   h.hangar.shuttles=integer(v,'shuttle capacity',0,120);h.shuttles=h.hangar.shuttles;
+ }else if(k==='turnDelayDivisor'){
+  h.turnDelayDivisor=integer(v,'turn delay divisor',1,12);h.turnDelay=Array.from({length:12},(_,i)=>Math.ceil((i+1)/h.turnDelayDivisor));delete h.turnDelayRatio;
  }else if(k==='jumpDelay'){
   if(!h.scs.systems.some(s=>s.kind==='jump-engine'))fail('No jump engine');
   h.jumpDelay=integer(v,'jump delay',1,100);
@@ -132,11 +142,13 @@ export function materialiseDraft(d){
    const s=findSystem(h,op.id);
    if(core.has(s.kind)||s.kind==='structure')fail('Core systems and structure cannot be removed in this prototype');
    h.scs.systems=h.scs.systems.filter(x=>x.id!==s.id);
-   if(s.kind==='weapon'){h.weaponMounts=h.weaponMounts.filter(x=>x.id!==s.id);syncCards(h);}
+   if(s.kind==='weapon'){h.weaponMounts=h.weaponMounts.filter(x=>x.id!==s.id);syncCards(h);if(h.dedicatedWeaponPowerByMount?.[s.id]){delete h.dedicatedWeaponPowerByMount[s.id];h.dedicatedWeaponPower=Object.values(h.dedicatedWeaponPowerByMount).reduce((a,b)=>a+b,0);}}
    if(s.kind==='jump-engine'&&!h.scs.systems.some(x=>x.kind==='jump-engine')){h.jumpDelay=null;unresolved.add('Loss of jump capability requires specialist review');}
    unresolved.add('Removed system changes layout, power budget and hit charts');
   }else fail('Unknown design operation');
  }
+ dedicatedWeaponSupply(h);
+ if(h.dedicatedWeaponPower)unresolved.add('Dedicated weapon-only normal supply is a house rule; no calibrated CP price');
  validateLayoutOverrides(h.scs.systems,d.layout??[]);
  validateCombatOverrides(h,base,d.combat??{});
  if(d.combat?.arcs?.length)unresolved.add('Changed firing arcs have no calibrated price; combat review required');

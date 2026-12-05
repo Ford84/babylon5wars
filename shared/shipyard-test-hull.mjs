@@ -5,7 +5,7 @@ import {buildShipyardSnapshot,shipyardModels} from './shipyard-snapshot.mjs';
 import {getBuiltinShip} from './ship-catalog.mjs';
 import {hullModel} from './ship-assets.mjs';
 import {engineeringReview} from './ship-engineering-review.mjs';
-import {fixedSystemPower} from './advanced-ship-state.mjs';
+import {generalSystemPower} from './advanced-ship-state.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
 import {priceEnhancements,priceFighters} from './valuation-enhancements.mjs';
@@ -37,9 +37,9 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
    if(oldSystems.get(op.id)?.kind!=='weapon'&&!weaponEditIds.has(op.id))fail('Only weapon installations may be removed in this approval tier');
   }else if(op.type==='edit-system'){
    const s=current.get(op.id)??oldSystems.get(op.id);
-   if(!s||!(['armour','boxes'].includes(op.field)&&['weapon','structure','engine','sensor','reactor','command','thruster','hangar','jump-engine'].includes(s.kind)||op.field==='iconValue'&&['engine','sensor','thruster'].includes(s.kind)&&oldSystems.has(op.id)))fail('System edit not supported for experimental activation');
+   if(!s||!(['armour','boxes'].includes(op.field)&&['weapon','structure','engine','sensor','reactor','command','thruster','hangar','jump-engine'].includes(s.kind)||op.field==='dedicatedPower'&&s.kind==='weapon'||op.field==='iconValue'&&['engine','sensor','thruster'].includes(s.kind)&&oldSystems.has(op.id)))fail('System edit not supported for experimental activation');
   }else if(op.type==='edit-hull'){
-   if(!['extraPower','initiativeBonus','enginePower','engineThrust','fighters','shuttles','jumpDelay'].includes(op.field)&&!op.field.startsWith('defence:'))fail('Hull capability not supported for experimental activation');
+   if(!['extraPower','initiativeBonus','enginePower','engineThrust','fighters','shuttles','jumpDelay','turnDelayDivisor'].includes(op.field)&&!op.field.startsWith('defence:'))fail('Hull capability not supported for experimental activation');
   }else fail('New specialist or structural topology is not supported for experimental activation');
  }
  const allowedEnhancements=new Set(['elite_crew','ultra_elite_crew','expert_navigator','expert_security_officer','improved_reactor','advanced_defensive_targeting','advanced_engine_module']);
@@ -60,7 +60,7 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  const officers=[...(base.officers??[]),...d.enhancements.filter(e=>e.rule.startsWith('expert_')).map(e=>e.rule.replaceAll('_','-'))];
  const reactorBonus=engineering.power.reactorBonus;
  const extraPower=surplus+reactorBonus;
- const fixed=fixedSystemPower(design);
+ const fixed=generalSystemPower(design);
  if(extraPower+crewFor({crewQuality}).extraPower+Object.entries(fixed).filter(([id])=>current.get(id)?.kind!=='jump-engine').reduce((n,[,p])=>n+p,0)<0)fail('Declared operational power deficit cannot be covered');
  const fighterFlights={};
  priceFighters(design,d.fighters);
@@ -77,7 +77,7 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  const scs={...base.scs,systems:design.scs.systems.map(s=>({...s,...geometry.get(s.id),verified:true,geometryBoxCount:s.boxes}))};
  const arcs=new Map(fresh.combat.weaponArcs.map(a=>[a.id,a.arc]));
  const mounts=design.weaponMounts.map(m=>({...m,arc:{...arcs.get(m.id),verified:true}}));
- const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system','add-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitCharts:base.hitCharts),hitLocationOverrides:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system','add-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitLocationOverrides:base.hitLocationOverrides??{}),extraPower,crewQuality,officers,advancedDefensiveTargetingMounts,...(engineModule?{advancedEngineModule:engineModule,engineEfficiency:engineModule.improved}:{}),...(reactorBonus?{improvedReactor:true}:{}),damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(modelConfig),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false,approvalTier:'1.7',specialist:{advancedDefensiveTargetingMounts,engineModule,jumpInstalled:!base.jumpDelay&&!!design.jumpDelay,fixedFighterComplement:design.fixedFighterComplement??null},power:{referenceSurplus:base.extraPower,loadDelta:power.demandDelta,unchangedReactorSurplus:power.unchangedReactorSurplus,explicitSurplus:explicitPower?surplus:null,reactorBonus,operationalSurplus:extraPower},fighterFlights,fighterCost,duelTotalCP:combatPoints+fighterCost}};
+ const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system','add-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitCharts:base.hitCharts),hitLocationOverrides:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system','add-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitLocationOverrides:base.hitLocationOverrides??{}),extraPower,crewQuality,officers,advancedDefensiveTargetingMounts,...(engineModule?{advancedEngineModule:engineModule,engineEfficiency:engineModule.improved}:{}),...(reactorBonus?{improvedReactor:true}:{}),damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(modelConfig),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false,approvalTier:'1.8',specialist:{advancedDefensiveTargetingMounts,engineModule,jumpInstalled:!base.jumpDelay&&!!design.jumpDelay,fixedFighterComplement:design.fixedFighterComplement??null},power:{referenceSurplus:base.extraPower,loadDelta:power.demandDelta,generalLoadDelta:power.generalDemandDelta,dedicatedWeaponPower:power.dedicatedWeaponPower,dedicatedByMount:power.dedicatedByMount,unchangedReactorSurplus:power.unchangedReactorSurplus,explicitSurplus:explicitPower?surplus:null,reactorBonus,operationalSurplus:extraPower},fighterFlights,fighterCost,duelTotalCP:combatPoints+fighterCost}};
  // The artwork is generated from the pinned damage tracks, not the original source sheet.
  delete hull.scsImage;delete hull.importContractVersion;delete hull.activationEvidence;
  hull.verification={sourceReviewed:false,readyForCombat:true,experimentalOnly:true};

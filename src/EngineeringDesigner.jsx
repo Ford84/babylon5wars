@@ -25,6 +25,8 @@ export default function EngineeringDesigner({design,base,draft,onTab}){
    ['Reference Recoverable System Load',n(p.referenceRecoverableDemand)],
    ['Draft Recoverable System Load',n(p.recoverableDemand)],
    ['Change In Known Normal Load',signed(p.demandDelta)],
+   ['Dedicated Normal Weapon Supply',n(p.dedicatedWeaponPower)],
+   ['Change In General Reactor Load',signed(p.generalDemandDelta)],
    ['Surplus With Unchanged Reactor',signed(p.unchangedReactorSurplus)],
    ['Declared Draft Surplus',signed(p.declaredSurplus)],
    ['Net Supply Change Needed For Declared Surplus',signed(p.requiredReactorIncrease)],
@@ -33,10 +35,10 @@ export default function EngineeringDesigner({design,base,draft,onTab}){
   ]}/>
   <p className="hint">Recoverable Load Is The Sum Of Recorded Power Diamonds, Not Absolute Reactor Output. The Printed Surplus Already Includes Normal Consumption. Unknown Non-Recoverable Consumption Is Not Inferred From Reactor Boxes.</p>
   <h3>Power Scenario</h3><p>Test A Hypothetical Intact-Ship Turn. These Controls Do Not Alter Hardware, CP, Or The Saved Design.</p>
-  <div className="sd-fields">{[['Proposed Additional Reactor Power','reactorIncrease'],['Dedicated Weapon Power Reserve','dedicatedReserve'],['Purchased Thrust','purchasedThrust'],['Extra EW','extraEW'],['Additional Sustained Arming Power','sustainedPower']].map(([label,k])=><NumberField key={k} label={label} value={scenario[k]} onChange={v=>set(k,v)}/>)}</div>
+  <div className="sd-fields">{[['Proposed Additional Reactor Power','reactorIncrease'],['Hypothetical Additional Power Demand','dedicatedReserve'],['Purchased Thrust','purchasedThrust'],['Extra EW','extraEW'],['Additional Sustained Arming Power','sustainedPower']].map(([label,k])=><NumberField key={k} label={label} value={scenario[k]} onChange={v=>set(k,v)}/>)}</div>
   <details><summary>Deactivate Systems ({scenario.deactivated.length})</summary><div className="sd-hit-targets">{p.deactivatable.map(s=><label key={s.id} className="sd-check"><input type="checkbox" checked={scenario.deactivated.includes(s.id)} onChange={e=>setScenario(old=>({...old,deactivated:e.target.checked?[...old.deactivated,s.id]:old.deactivated.filter(id=>id!==s.id)}))}/>{pretty(s.label)} (+{s.power})</label>)}</div></details>
   <button className="secondary" onClick={()=>setScenario(defaults)}>Reset Power Scenario</button>
-  {p.scenarioError?<p className="error" role="alert">{p.scenarioError}</p>:b&&<section className="sd-eng-budget" aria-label="Power Scenario Result"><strong>{n(b.unusedPower)} Power Remaining</strong><Table rows={[[ 'Available Power',n(b.availablePower)],['Power Recovered',n(b.freedPower)],['Thrust Power',n(b.thrustPower)],['EW Power',n(b.ewPower)],['Sustained Power',n(b.sustainedPower)],['Dedicated Reserve',n(b.tractorPower)]]}/></section>}
+  {p.scenarioError?<p className="error" role="alert">{p.scenarioError}</p>:b&&<section className="sd-eng-budget" aria-label="Power Scenario Result"><strong>{n(b.unusedPower)} Power Remaining</strong><Table rows={[[ 'Available Power',n(b.availablePower)],['Power Recovered',n(b.freedPower)],['Thrust Power',n(b.thrustPower)],['EW Power',n(b.ewPower)],['Sustained Power',n(b.sustainedPower)],['Hypothetical Additional Demand',n(b.tractorPower)]]}/></section>}
   <details><summary>Weapon Power And Charging ({p.weaponLoads.length})</summary>{p.weaponLoads.map(w=><div className="sd-line" key={w.id}><span>{pretty(w.id)} · {w.name}</span><span>{n(w.power)} Power · {w.firingIntervals.length?w.firingIntervals.join(' / '):n(w.armingTurns)} Turn(s)</span></div>)}</details>
   <h3>Propulsion And Manoeuvring</h3><Table rows={[[ 'Free Thrust Including Crew',n(m.freeThrust)],['Engine Efficiency',n(m.ratio?.power)+' / '+n(m.ratio?.thrust)],['Acceleration Cost',n(m.accelerationCost)],['Nominal Speed Change (Free Thrust)',n(m.nominalSpeedChange)],['Purchasable Thrust In Scenario',n(m.maxPurchasedThrust)]]}/>
   <div className="sd-fields">{Object.entries(m.thrustBySection).map(([k,v])=><div className="sd-eng-box" key={k}><small>{pretty(k)} Section Thrust</small><strong>{v}</strong></div>)}</div>

@@ -1,5 +1,5 @@
 // Engineering review of a valuation draft. No runtime hull registration.
-import {fixedSystemPower,calculateReactorBudget} from './advanced-ship-state.mjs';
+import {fixedSystemPower,generalSystemPower,dedicatedWeaponSupply,calculateReactorBudget} from './advanced-ship-state.mjs';
 import {extraEWCost} from './preturn.mjs';
 import {crewModifiers,crewHangarRate} from './crew-rules.mjs';
 import {validateHangarBays,hangarBayDefinitions,bayAcceptsFighter,allocateHangarGroups} from './hangar-bays.mjs';
@@ -19,7 +19,8 @@ export function engineeringReview({design,base,draft,scenario={}}){
  const systems=design.scs.systems,byId=new Map(systems.map(s=>[s.id,s])),cards=new Map(design.weapons.map(w=>[w.id,w]));
  const baseFixed=fixedSystemPower(base),fixed=fixedSystemPower(design);
  const baselineDemand=sum(Object.values(baseFixed)),demand=sum(Object.values(fixed)),delta=demand-baselineDemand;
- const unchangedReactorSurplus=base.extraPower-delta,requiredReactorIncrease=design.extraPower-unchangedReactorSurplus;
+ const dedicated=dedicatedWeaponSupply(design),baseDedicated=dedicatedWeaponSupply(base),generalDelta=delta-dedicated.total+baseDedicated.total;
+ const unchangedReactorSurplus=base.extraPower-generalDelta,requiredReactorIncrease=design.extraPower-unchangedReactorSurplus;
  const quality=draft.enhancements.some(x=>x.rule==='ultra_elite_crew')?'ultra-elite':draft.enhancements.some(x=>x.rule==='elite_crew')?'elite':'standard',crew=crewModifiers(quality);
  const year=draft.year,reactorIncrease=scenario.reactorIncrease??0,dedicatedReserve=scenario.dedicatedReserve??0,purchasedThrust=scenario.purchasedThrust??0,extraEW=scenario.extraEW??0,sustainedPower=scenario.sustainedPower??0;
  const disabled=scenario.deactivated??[];
@@ -40,7 +41,8 @@ export function engineeringReview({design,base,draft,scenario={}}){
  if(draft.enhancements.some(x=>!['elite_crew','ultra_elite_crew','improved_reactor'].includes(x.rule)))review('Engineering','optional-effects','Other optional upgrades are priced separately; their operational effects are not applied to this preview.');
  if(reactorIncrease||dedicatedReserve)review('Power','hypothetical-power','Manual reactor increase and dedicated reserve are hypothetical, not approved installed equipment or a cost.');
  const scenarioSurplus=unchangedReactorSurplus+reactorIncrease+reactorBonus;
- const deactivatable=Object.entries(fixed).filter(([id])=>byId.get(id)?.kind!=='jump-engine').map(([id,power])=>({id,power,label:byId.get(id)?.displayName??id}));
+ if(dedicated.total)review('Power','dedicated-supply','House rule: '+dedicated.total+' power assigned exclusively to normal weapon operation; not recoverable as ordinary surplus and not priced.');
+ const deactivatable=Object.entries(generalSystemPower(design)).filter(([id])=>byId.get(id)?.kind!=='jump-engine').map(([id,power])=>({id,power,label:byId.get(id)?.displayName??id}));
  const maxRecovered=sum(deactivatable.map(s=>s.power));
  if(scenarioSurplus+crew.extraPower<0){
   if(scenarioSurplus+crew.extraPower+maxRecovered<0)block('Power','unrecoverable-deficit','Even all recorded eligible systems deactivated cannot cover the shortage.');
@@ -53,7 +55,7 @@ export function engineeringReview({design,base,draft,scenario={}}){
   budget=calculateReactorBudget({hull:{...design,extraPower:scenarioSurplus,crewQuality:quality},deactivated:disabled,purchasedThrust,ewPower:extraEWCost(design.sensorStrength+crew.sensorStrength,extraEW),sustainedPower,tractorPower:dedicatedReserve,allowShutdown:true});
   if(budget.reactorShutdown)scenarioError='Reactor shutdown: insufficient deactivation.';
  }catch(e){scenarioError=e.message;}
- const power={referenceSurplus:base.extraPower,referenceRecoverableDemand:baselineDemand,recoverableDemand:demand,demandDelta:delta,unchangedReactorSurplus,declaredSurplus:design.extraPower,requiredReactorIncrease,reactorBonus,crewBonus:crew.extraPower,scenarioSurplus:scenarioSurplus+crew.extraPower,deactivatable,maxRecovered,budget,scenarioError,weaponLoads:design.weaponMounts.map(m=>({id:m.id,name:cards.get(m.weaponId)?.name??m.weaponId,power:fixed[m.id]??null,armingTurns:cards.get(m.weaponId)?.armingTurns??null,firingIntervals:[...new Set((cards.get(m.weaponId)?.firingOptions??[]).map(o=>o.turns).filter(n=>Number.isSafeInteger(n)&&n>0))].sort((a,b)=>a-b),modes:cards.get(m.weaponId)?.modes??[]}))};
+ const power={referenceSurplus:base.extraPower,referenceRecoverableDemand:baselineDemand,recoverableDemand:demand,demandDelta:delta,generalDemandDelta:generalDelta,dedicatedWeaponPower:dedicated.total,dedicatedByMount:dedicated.byMount,unchangedReactorSurplus,declaredSurplus:design.extraPower,requiredReactorIncrease,reactorBonus,crewBonus:crew.extraPower,scenarioSurplus:scenarioSurplus+crew.extraPower,deactivatable,maxRecovered,budget,scenarioError,weaponLoads:design.weaponMounts.map(m=>({id:m.id,name:cards.get(m.weaponId)?.name??m.weaponId,power:fixed[m.id]??null,armingTurns:cards.get(m.weaponId)?.armingTurns??null,firingIntervals:[...new Set((cards.get(m.weaponId)?.firingOptions??[]).map(o=>o.turns).filter(n=>Number.isSafeInteger(n)&&n>0))].sort((a,b)=>a-b),modes:cards.get(m.weaponId)?.modes??[]}))};
  const engine=systems.filter(s=>s.kind==='engine'),freeThrust=sum(engine.map(s=>isInt(s.iconValue,1)?s.iconValue:0))+crew.freeThrust,ratio=design.engineEfficiency;
  if(engine.some(s=>!isInt(s.iconValue,1))||!isInt(ratio?.power,1)||!isInt(ratio?.thrust,1))block('Movement','engine-rating','Missing or invalid engine rating/efficiency');
  const thrustBySection=Object.fromEntries(sections.map(k=>[k,sum(systems.filter(s=>s.kind==='thruster'&&s.section===k).map(s=>isInt(s.iconValue,1)?s.iconValue+crew.thrusterRating:0))]));
