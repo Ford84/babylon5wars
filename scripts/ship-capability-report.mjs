@@ -92,7 +92,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
- if(ofKind('command').length>1)unsupported('command','scs.systems.command','Multiple C&C systems require independent critical state and owner selection at EW allocation');
+ if(ofKind('command').length>1)unsupported('command','scs.systems.command','Independent C&C implementation staged; full gameplay/browser and passive acceptance required before activation');
  if(h.fleetInitiativeBonus!=null)unsupported('initiative','fleetInitiativeBonus','Fleet-wide initiative modifier is not yet executable');
  if(h.deployment==='Specialty')unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
  const hangar=h.hangar??{};
