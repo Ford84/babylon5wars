@@ -66,6 +66,7 @@ function draftMount(h,op,index,replace){
  const arc={verified:false,coverageDegrees:m.arc.coverageDegrees,source:'Draft source-template width; position/orientation not validated'};
  const nm={id,weaponId:m.weaponId,mountNumber,section,armour:m.armour,damageBoxes:m.damageBoxes,arc};
  const donorCard=source.weapons.find(w=>w.id===m.weaponId);
+ if(!h.weapons.some(w=>w.id===m.weaponId)&&donorCard)h.weapons.push(clone(donorCard));
  const ns={id,kind:'weapon',section,armour:m.armour,boxes:m.damageBoxes,verified:false,weaponCardId:m.weaponId,mountNumber,displayName:WEAPON_CATALOG[m.weaponId].name+' · Mount '+mountNumber,...(Number.isSafeInteger(original.powerRequired??donorCard?.powerRequired)?{powerRequired:original.powerRequired??donorCard.powerRequired}:{})};
  if(old){h.weaponMounts[h.weaponMounts.indexOf(old)]=nm;h.scs.systems[h.scs.systems.findIndex(x=>x.id===id)]=ns;}
  else{h.weaponMounts.push(nm);h.scs.systems.push(ns);}

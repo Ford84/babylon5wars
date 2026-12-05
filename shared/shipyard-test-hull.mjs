@@ -1,8 +1,15 @@
-// First experimental approval tier: conventional source-topology refits only.
+// Expanded experimental approval. Only source-backed runtime equipment and supported effects.
 import {materialiseDraft} from './ship-designer.mjs';
 import {buildShipyardSnapshot,shipyardModels} from './shipyard-snapshot.mjs';
 import {getBuiltinShip} from './ship-catalog.mjs';
 import {hullModel} from './ship-assets.mjs';
+import {engineeringReview} from './ship-engineering-review.mjs';
+import {fixedSystemPower} from './advanced-ship-state.mjs';
+import {crewFor} from './crew-rules.mjs';
+import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
+import {priceEnhancements,priceFighters} from './valuation-enhancements.mjs';
+import {fighterPurchase} from './fleet-setup.mjs';
+import {verifiedBase} from './valuation-quote.mjs';
 import {validateShipRecord} from './ship-validation.mjs';
 const fail=m=>{throw new RangeError(m)};
 export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote,confirmed}){
@@ -10,11 +17,49 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  if(!Number.isSafeInteger(combatPoints)||combatPoints<1||combatPoints>10000)fail('Enter an explicit experimental CP value');
  const d=saved.draft,{design,base}=materialiseDraft(d),official=getBuiltinShip(base.id);
  if(!official?.selectable||!official.automaticCombatReady||saved.reference.dataRevision!==base.dataRevision)fail('Reference must be a currently verified playable revision');
- if(d.mode!=='refit'||d.enhancements.length||d.fighters.length||base.fixedFighterComplement||base.uniqueVessel||base.customRefit)fail('Initial test tier supports standard crew source-topology refits without optional enhancements or purchased fighters');
- if(d.operations.some(o=>o.type!=='edit-system'||!['armour','boxes'].includes(o.field)||!['weapon','structure'].includes(base.scs.systems.find(s=>s.id===o.id)?.kind)))fail('Initial test tier permits weapon/structure armour and damage capacity edits only');
- if(Object.values(d.combat?.charts??{}).some(rows=>rows.some(r=>r!==null)))fail('Custom hit charts need further combat acceptance; preserve original chart assignments');
+ if(d.mode!=='refit'||base.fixedFighterComplement||base.uniqueVessel||base.customRefit)fail('Experimental approval requires a conventional reference refit');
+ const conventional=new Set(['twin-array','heavy-array','battle-laser','matter-cannon','guardian-array','light-particle-beam','particle-projector','assault-laser','tactical-laser','medium-plasma-cannon','sentinel-point-defence']);
+ const oldSystems=new Map(base.scs.systems.map(s=>[s.id,s])),current=new Map(design.scs.systems.map(s=>[s.id,s]));
+ const weaponEditIds=new Set(),replaced=new Set();
+ for(const op of d.operations){
+  if(op.type==='add-mount'||op.type==='replace-mount'){
+   const [donorId,mountId]=op.templateId.split('|'),donor=verifiedBase(donorId).hull,source=donor.weaponMounts.find(m=>m.id===mountId);
+   if(!getBuiltinShip(donorId)?.automaticCombatReady||!source||!conventional.has(source.weaponId))fail('New mount requires an executable conventional weapon template');
+   if(d.year!=null&&donor.serviceYear>d.year)fail('Weapon template donor postdates the design scenario; choose a reviewed earlier source');
+   if(op.type==='replace-mount'){if(!oldSystems.has(op.id)&&!weaponEditIds.has(op.id))fail('Unknown replacement target');replaced.add(op.id);}
+   else weaponEditIds.add('draft_mount_'+d.operations.indexOf(op));
+  }else if(op.type==='remove-system'){
+   if(oldSystems.get(op.id)?.kind!=='weapon'&&!weaponEditIds.has(op.id))fail('Only weapon installations may be removed in this approval tier');
+  }else if(op.type==='edit-system'){
+   const s=current.get(op.id)??oldSystems.get(op.id);
+   if(!s||!(['armour','boxes'].includes(op.field)&&['weapon','structure','engine','sensor','reactor','command','thruster','hangar'].includes(s.kind)||op.field==='iconValue'&&['engine','sensor','thruster'].includes(s.kind)&&oldSystems.has(op.id)))fail('System edit not supported for experimental activation');
+  }else if(op.type==='edit-hull'){
+   if(!['extraPower','initiativeBonus','enginePower','engineThrust','fighters'].includes(op.field)&&!op.field.startsWith('defence:'))fail('Hull capability not supported for experimental activation');
+  }else fail('New specialist or structural topology is not supported for experimental activation');
+ }
+ const allowedEnhancements=new Set(['elite_crew','ultra_elite_crew','expert_navigator','expert_helmsman','expert_security_officer','improved_reactor']);
+ if(d.enhancements.some(e=>!allowedEnhancements.has(e.rule)))fail('Optional enhancement has no approved runtime conversion; use an explicitly supported hardware edit instead');
+ if(d.year==null&&d.enhancements.length)fail('Scenario year required for optional enhancement approval');
+ const explicitPower=d.operations.some(o=>o.type==='edit-hull'&&o.field==='extraPower');
+ if(explicitPower&&d.enhancements.some(e=>e.rule==='improved_reactor'))fail('Use either explicit surplus or Improved Reactor; avoid double-counting added power');
+ // Do not trust a preserved declared surplus after installing/removing equipment.
  const fresh=buildShipyardSnapshot(d,saved.modelId);
- if(!fresh.geometry.geometryComplete||!fresh.combat.coverageComplete||fresh.engineering.counts.blocked)fail('Resolve geometry, combat and engineering blockers before test approval');
+ const power=fresh.engineering.power;
+ const surplus=explicitPower?design.extraPower:power.unchangedReactorSurplus;
+ const engineering=engineeringReview({design,base,draft:d,scenario:{reactorIncrease:explicitPower?Math.max(0,power.requiredReactorIncrease):0}});
+ if(!fresh.geometry.geometryComplete||!fresh.combat.coverageComplete||engineering.counts.blocked)fail('Resolve geometry, combat and engineering blockers before test approval');
+ const priced=priceEnhancements(design,base.combatPoints,d.enhancements,{allowUnofficial:d.allowUnofficial,year:d.year});
+ if(priced.issues.length)fail('Unresolved optional enhancement pricing');
+ const crewQuality=d.enhancements.some(e=>e.rule==='ultra_elite_crew')?'ultra-elite':d.enhancements.some(e=>e.rule==='elite_crew')?'elite':base.crewQuality??'standard';
+ const officers=[...(base.officers??[]),...d.enhancements.filter(e=>e.rule.startsWith('expert_')).map(e=>e.rule.replaceAll('_','-'))];
+ const reactorBonus=engineering.power.reactorBonus;
+ const extraPower=surplus+reactorBonus;
+ const fixed=fixedSystemPower(design);
+ if(extraPower+crewFor({crewQuality}).extraPower+Object.entries(fixed).filter(([id])=>current.get(id)?.kind!=='jump-engine').reduce((n,[,p])=>n+p,0)<0)fail('Declared operational power deficit cannot be covered');
+ const fighterFlights={};
+ priceFighters(design,d.fighters);
+ for(const f of d.fighters){if(f.count%6!==0)fail('Experimental fighter purchases require complete six-fighter flights');fighterFlights[f.id]=f.count/6;}
+ const fighterCost=fighterPurchase(design,fighterFlights).points;
  const selected=saved.modelId??base.id;
  if(!shipyardModels().some(m=>m.id===selected))fail('Assign an existing textured Centauri hull model');
  const model=hullModel(selected),{id:modelId,label,faction,url,format,...modelConfig}=model;
@@ -22,10 +67,11 @@ export function compileTestHull(saved,{designId,revision,combatPoints,reviewNote
  const scs={...base.scs,systems:design.scs.systems.map(s=>({...s,...geometry.get(s.id),verified:true,geometryBoxCount:s.boxes}))};
  const arcs=new Map(fresh.combat.weaponArcs.map(a=>[a.id,a.arc]));
  const mounts=design.weaponMounts.map(m=>({...m,arc:{...arcs.get(m.id),verified:true}}));
- const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(base.hitCharts),hitLocationOverrides:structuredClone(base.hitLocationOverrides??{}),damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(modelConfig),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false}};
+ const hull={...design,id:'custom-test:'+designId+':'+revision,name:d.name,combatPoints,dataRevision:revision,source:{publication:'Experimental personal shipyard',revision:'Design revision '+revision,classification:'experimental',referenceId:base.id},scs,hitCharts:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitCharts:base.hitCharts),hitLocationOverrides:structuredClone(d.operations.some(o=>['add-mount','replace-mount','remove-system'].includes(o.type))||Object.values(d.combat?.charts??{}).some(rows=>rows.some(x=>x!==null))?fresh.combat.hitLocationOverrides:base.hitLocationOverrides??{}),extraPower,crewQuality,officers,damageDiagram:{...base.damageDiagram,totalBoxes:scs.systems.reduce((n,s)=>n+s.boxes,0)},weaponMounts:mounts,modelUrl:model.url,modelFormat:model.format,modelConfig:structuredClone(modelConfig),selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,experimentalTest:{designId,revision,referenceId:base.id,referenceRevision:base.dataRevision,reviewNote:reviewNote.trim(),ownerReviewed:true,official:false,approvalTier:'1.6',power:{referenceSurplus:base.extraPower,loadDelta:power.demandDelta,unchangedReactorSurplus:power.unchangedReactorSurplus,explicitSurplus:explicitPower?surplus:null,reactorBonus,operationalSurplus:extraPower},fighterFlights,fighterCost,duelTotalCP:combatPoints+fighterCost}};
  // The artwork is generated from the pinned damage tracks, not the original source sheet.
  delete hull.scsImage;delete hull.importContractVersion;delete hull.activationEvidence;
  hull.verification={sourceReviewed:false,readyForCombat:true,experimentalOnly:true};
+ enhancementMovementHull(hull,{}); // fail early on an unsupported navigator turn fraction
  const audit=validateShipRecord(hull);if(!audit.valid)fail('Runtime hull validation: '+audit.issues.map(i=>i.path+': '+i.message).join('; '));
  return hull;
 }
