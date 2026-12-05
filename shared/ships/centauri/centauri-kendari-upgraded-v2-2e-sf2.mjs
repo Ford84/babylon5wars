@@ -39,12 +39,12 @@ export default {
  "modelConfig": {"mapSize":18,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "hitCharts": {"forward":[[1,6,"retro_thrust"],[7,8,"guardian_array"],[9,10,"twin_array"],[11,18,"forward_structure"],[19,20,"primary"]],"port":[[1,6,"side_thrust"],[7,9,"twin_array"],[10,18,"side_structure"],[19,20,"primary"]],"starboard":[[1,6,"side_thrust"],[7,9,"twin_array"],[10,18,"side_structure"],[19,20,"primary"]],"aft":[[1,6,"main_thrust"],[7,7,"twin_array"],[8,12,"jump_drive"],[13,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,10,"primary_structure"],[11,13,"sensors"],[14,15,"engine"],[16,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "damageDiagram": {"status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":417,"smallCraftBoxes":20,"sourceSha256":"d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f"},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "agile": false,
  "graviticDrive": false,
  "specialNotes": ["Restricted Deployment (10%)","ELINT Ship"],
- "verification": {"sourceReviewed":false,"readyForCombat":false,"modelSharedWith":"centauri-kendari-v3-2e-wcr","importerExecuted":false,"manualAcceptancePending":true,"checks":["All extracted 6.75-point squares match source PDF exactly, including shuttle and yacht tracks","Complete d20 charts and explicit existing-system candidates","Numbered mount, weapon card and damage track consistency","Source vectors visually inspected; firing arcs normalized to hex sectors","Static glyph-path and editable SVG parsed at 612×792"],"blockers":["Historical service-period derivation; final activation evidence required","Mixed Kendari family deployment rules require Stage 7 acceptance"]},
+ "verification": {"sourceReviewed":true,"readyForCombat":true,"modelSharedWith":"centauri-kendari-v3-2e-wcr","importerExecuted":false,"manualAcceptancePending":false,"checks":["All extracted 6.75-point squares match source PDF exactly, including shuttle and yacht tracks","Complete d20 charts and explicit existing-system candidates","Numbered mount, weapon card and damage track consistency","Source vectors visually inspected; firing arcs normalized to hex sectors","Static glyph-path and editable SVG parsed at 612×792"],"blockers":[]},
  "elint": true,
  "limitedDeploymentPercent": 10,
  "limitedDeploymentFamily": "centauri-kendari-v3-2e-wcr",
@@ -53,5 +53,6 @@ export default {
  "servicePeriod": {"start":2193,"end":2195},
  "traits": [],
  "reuseModel": true,
- "importContractVersion": 2
+ "importContractVersion": 2,
+ "activationEvidence": {"hullId":"centauri-kendari-upgraded-v2-2e-sf2","dataRevision":1,"sourceSha256":"d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f","sourceReview":"Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.","recordSha256":"f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472","assets":{"schematic":"34016e90b1c0d7dbfbb2c0d9fad05ad6427323c58a01206f51f93af5112b0f88","editable":"c7b796b06baa4de63b435d58ab4be25a197516d38f9513d35b92ac645125ce5b","model":"35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"},"rulesRegression":{"result":"passed","reference":"GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"},"battleAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"},"browserAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"}}
 };
