@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import Map3D from '../../src/Map3D.jsx';
 import '../../src/style.css';
 const units=[
+ {id:'octurion',label:'Octurion',owner_id:'p2',q:13,r:10,facing:2,speed:0,public_state:{libraryId:'centauri-octurion-v2-2e-sf'}},
  {id:'a',label:'White Star A',owner_id:'p1',q:10,r:10,facing:0,speed:0,public_state:{libraryId:'minbari-white-star-v3-2e-sf'}},
  {id:'b',label:'White Star B',owner_id:'p2',q:11,r:10,facing:3,speed:0,public_state:{libraryId:'minbari-white-star-v3-2e-sf'}},
  {id:'amar',label:'Amar',owner_id:'p1',q:12,r:10,facing:2,speed:0,public_state:{libraryId:'centauri-amar-v2-2e-sf'}},

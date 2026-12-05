@@ -31,11 +31,23 @@ jobs:
           run-id: 47508762178
           name: tactical-mesh-comparisons
           path: /tmp/tactical-comparisons
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47511824899
+          name: seam-mesh-candidates
+          path: /tmp/seam-models
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47511824899
+          name: seam-mesh-comparisons
+          path: /tmp/seam-comparisons
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: node scripts/promote-tactical-models.mjs /tmp/tactical-models /tmp/tactical-comparisons
+      - run: node scripts/promote-tactical-models.mjs /tmp/tactical-models /tmp/tactical-comparisons /tmp/seam-models /tmp/seam-comparisons
       - run: npm run audit:assets && npm test && npm run build
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps chromium
@@ -76,5 +88,5 @@ jobs:
       - run: |
           git add -- public/models/tactical shared/tactical-variant-manifest.mjs
           if git diff --cached --quiet; then echo "Already integrated"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Integrate 16 verified tactical model assets and fingerprint manifest"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Integrate complete 23-model verified tactical collection and fingerprint manifest"
           git push origin HEAD:refs/heads/stage3-performance
