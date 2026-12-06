@@ -49,10 +49,13 @@ if(route==='ship-import'){
  const {git:readGit}=await import('./acceptance-revision.mjs');
  assert.deepEqual(registryProblems(IMPORTED_SHIP_DEFINITIONS),[]);
  const old=JSON.parse(readGit(['show',base+':shared/ship-activations.json']));
- const oldEvidence=JSON.parse(readGit(['show',base+':shared/ship-acceptance-evidence.json'])).records;
+ const {bundleDifferences}=await import('./audit-ship-bundles.mjs');
  for(const h of IMPORTED_SHIP_SOURCES.filter(h=>h.selectable&&h.importContractVersion===2)){
-  const changed=!old.enabled.includes(h.id)||JSON.stringify(oldEvidence[h.id])!==JSON.stringify(h.activationEvidence)||h.activationEvidence?.approvalMode==='source-reviewed';
-  if(changed)assert.deepEqual(await verifyActivation(h),[],h.id);
+  assert.deepEqual(await verifyActivation(h),[],h.id);
+  if(!old.enabled.includes(h.id)&&existsSync('ship-imports/'+h.id+'/ship.json')){
+   const archive=JSON.parse(readFileSync('ship-imports/'+h.id+'/ship.json','utf8'));
+   assert.deepEqual(bundleDifferences(archive,h),[],h.id+' runtime source transcription drift');
+  }
   if(!old.enabled.includes(h.id))assert.equal(h.activationEvidence?.approvalMode,'source-reviewed','New imports require one source review');
  }
  for(const id of activationManifest.enabled)assert.ok(IMPORTED_SHIP_SOURCES.some(h=>h.id===id&&h.selectable));
