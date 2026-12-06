@@ -21,6 +21,7 @@ try{
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
  await page.getByLabel('Battlefield View').selectOption('2d');await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
  await page.locator('.ship-status-grid button').filter({hasText:/Secundus/}).first().click();const dialog=page.getByRole('dialog');
+ const complement=dialog.locator('details.small-craft-complement');assert.equal(await complement.getAttribute('open'),null);await complement.locator(':scope > summary').click();assert.equal(await complement.getAttribute('open'),'');
  await dialog.getByText('Larisi Assault Shuttles (12/12 Purchased)',{exact:true}).waitFor();await dialog.getByText(/Light Particle Gun · 1D6\+2/).waitFor();
  assert.equal(await dialog.locator('.shuttle-damage-track').count(),14);await page.screenshot({path:'browser-screens/secundus-larisi.png'});
  await dialog.getByRole('button',{name:'Close',exact:true}).click();assert.deepEqual(errors,[]);

@@ -20,8 +20,8 @@ test('legacy aliases, custom refits and every variant use their specific schemat
  assert.equal(showcaseSheet({id:'attack-cruiser-rc2',label:'Vorchan'}).url,'/images/vorchan-v3-schematic.svg');
  assert.equal(showcaseSheet({id:'vorchar',label:'Vorchar'}).url,'/images/vorchar-v2-schematic.svg');
  for(const h of HULL_PROFILES){const m=SHOWCASE_MODELS.find(x=>x.id===h.id);if(m&&h.scsImage)assert.equal(showcaseSheet(m).url,h.scsImage,h.id);}
- for(const [id,m] of Object.entries(FIGHTER_MODELS)){const f=FIGHTER_CATALOG.find(x=>x.id===id),sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.fighter,f);assert.equal(sheet.url,f.scsImage);}
- assert.equal(showcaseSheet({id:'larisi'}).url,'/images/secundus-v2-schematic.svg');
+ for(const [id,m] of Object.entries(FIGHTER_MODELS)){const f=FIGHTER_CATALOG.find(x=>x.id===id),sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.fighter,f);assert.equal(sheet.url,f.scsImage);if(f.scsImage)assert.equal(sheet.catalogueFirst,true);}
+ const larisi=showcaseSheet({id:'larisi'}),scion=showcaseSheet({id:'scion'});assert.equal(larisi.kind,'craft-reference');assert.equal(larisi.craft.id,'centauri-larisi-assault-shuttle');assert.equal(larisi.craft.boxes,9);assert.equal(larisi.url,undefined);assert.equal(scion.kind,'craft-reference');assert.equal(scion.craft.id,'centauri-breaching-pod');assert.equal(scion.craft.boxes,16);assert.equal(scion.url,undefined);assert.ok(SHOWCASE_MODELS.some(m=>m.id==='scion'));
  const flyer=showcaseSheet({id:'minbari-flyer'});assert.equal(flyer.kind,'craft-reference');assert.equal(flyer.url,undefined);assert.equal(flyer.craft,COMBAT_FLYER);assert.equal(flyer.arcs,FLYER_CANNON_ARCS);assert.equal(flyer.craft.boxes,16);
 });
 

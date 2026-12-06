@@ -47,12 +47,12 @@ try{
   await page.locator('#vorchan-model-choice').selectOption(id);
   await page.getByTestId('model-scs-preview').click();
   const dialog=page.getByRole('dialog'),svg=dialog.locator('svg.live-scs-page');
-  if(slug==='nial'){await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();await dialog.getByRole('button',{name:'View Original FCS',exact:true}).click();}
+  if(['nial','tishat'].includes(slug)){await dialog.getByRole('img',{name:(slug==='nial'?'Nial Heavy Fighter':'Tishat Medium Fighter')+' generated reference sheet'}).waitFor();await dialog.getByRole('button',{name:'View Original FCS',exact:true}).click();}
   await svg.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
   assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),sheetUrl);
   assert.equal(await svg.getAttribute('viewBox'),'0 0 612 792');
   await page.screenshot({path:'browser-screens/minbari/'+slug+'-preview-sheet.png'});
-  if(slug==='nial'){await dialog.getByRole('button',{name:'View Fighter Data',exact:true}).click();await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();}
+  if(['nial','tishat'].includes(slug)){await dialog.getByRole('button',{name:'View Fighter Data',exact:true}).click();await dialog.getByRole('img',{name:(slug==='nial'?'Nial Heavy Fighter':'Tishat Medium Fighter')+' generated reference sheet'}).waitFor();}
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
   await page.getByTestId('model-3d-preview').click();
   const status=page.locator('.model-viewer-status');
