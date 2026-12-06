@@ -26,7 +26,14 @@ for(const [name,count] of [['sharlin',4],['tinashi',2]]){
   const broken=structuredClone(h);broken.scs.combatFlyerTracks[0].damageBoxes[0].rect=broken.scs.systems[0].damageBoxes[0].rect;assert.equal(validateShipRecord(broken).valid,false);
  });
 }
-test('Nial model preview uses original FCS not a generated reference card',()=>{
+test('Nial defaults to catalogue data like Sentri and retains the original FCS',()=>{
  const m=FIGHTER_MODELS['minbari-nial-v3-2e-sf'];assert.ok(SHOWCASE_MODELS.some(x=>x.id===m.id));
- assert.equal(showcaseSheet(m).url,'/images/nial-v3-schematic.svg');assert.match(read('public/images/nial-live.svg'),/<text\b/);
+ assert.equal(showcaseSheet(m).url,'/images/nial-v3-schematic.svg');assert.equal(showcaseSheet(m).catalogueFirst,true);assert.match(read('public/images/nial-live.svg'),/<text\b/);
+});
+
+test('Nial exact printed fighter tracks use the Centauri flight schema',()=>{
+ const f=showcaseSheet(FIGHTER_MODELS['minbari-nial-v3-2e-sf']).fighter, cells=new Set();
+ assert.equal(f.flightTracks.length,8);assert.equal(f.weapon.name,'Light Fusion Cannon');assert.equal(f.weapon.guns,3);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);
+ for(const [i,flight] of f.flightTracks.entries()){assert.equal(flight.flight,i+1);assert.equal(flight.fighters.length,6);for(const [j,slot] of flight.fighters.entries()){assert.equal(slot.slot,j+1);assert.equal(slot.damageBoxes.length,14);for(const r of [...slot.damageBoxes,slot.droppedOutRect,slot.destroyedRect]){assert.equal(r[2]-r[0],9);assert.equal(r[3]-r[1],9);assert.ok(!cells.has(String(r)));cells.add(String(r));}}}
+ assert.equal(cells.size,768);assert.deepEqual(f.flightTracks[0].fighters[0].damageBoxes[0],[96.75,253,105.75,262]);assert.deepEqual(f.flightTracks[7].fighters[5].destroyedRect,[571.5,706.25,580.5,715.25]);
 });
