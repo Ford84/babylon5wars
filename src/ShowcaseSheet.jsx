@@ -19,7 +19,7 @@ export function FighterReference({fighter:f,hasOriginal=false}){
  <p className="hint">Read-only game data · {hasOriginal?'original FCS available separately':'printed flight sheet not yet imported'} · {f.flightTracks?'printed structure arrangement':'schematic structure track'}</p></section>;
 }
 export function CraftReference({craft,arcs,label,sourceLabel}){
- return <section className="small-craft-card" role="img" aria-label={label+' control card'} data-individual-craft-card={craft.id}><h3>{label}</h3><p>Individual Craft · Read-only Catalogue Reference</p><Stats rows={craftCardStats(craft)}/><Defences data={craft.defence} armour={craft.armour}/><h4>Weapons</h4><WeaponCard weapon={craft.weapon} arcs={arcs}/><h4>Individual Structure Track</h4><div className="shuttle-damage-track">{Array.from({length:craft.boxes},(_,i)=><span data-craft-damage-box={i+1} key={i}/>)}</div><p className="hint">{sourceLabel}</p></section>;
+ return <section className="small-craft-card" role="img" aria-label={label+' control card'} data-individual-craft-card={craft.id}><h3>{label}</h3><p>Individual Craft · Read-only Catalogue Reference</p><Stats rows={craftCardStats(craft)}/><Defences data={craft.defence} armour={craft.armour}/><h4>Weapons</h4><WeaponCard weapon={craft.weapon} arcs={arcs}/><h4>Individual Structure Track</h4><div className="craft-reference-damage-track">{Array.from({length:craft.boxes},(_,i)=><span data-craft-damage-box={i+1} key={i}/>)}</div><p className="hint">{sourceLabel}</p></section>;
 }
 export default function ShowcaseSheet({sheet,onClose}){
  const [original,setOriginal]=useState(!sheet.catalogueFirst);
