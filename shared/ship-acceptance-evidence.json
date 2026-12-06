@@ -721,6 +721,48 @@
         "runId": 47690600047,
         "jobId": 146211958765
       }
+    },
+    "minbari-rolatha-v1-2e-rp2": {
+      "approvalMode": "consolidated-merge-gate",
+      "hullId": "minbari-rolatha-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
+      "sourceReview": "Reopened Agents of Gaming Raiders 2, Rolotha Freighter, Version 1: 2E/RP2, page 1, from the original Minbari archive; PDF SHA-256 matches. Compared printed 180 points, year 1990, medium class, defence 13/14, engine 3/1, extra power 4, manoeuvring table, two side Fusion Cannons (+3/+3/+4), cargo holds and two cargo Flyers, armour, thruster labels and three hit tables with the archived record. Shared primary structure, weapons and cargo mapped to the appropriate forward/aft hit charts; retained printed spelling Rolotha. No source deviation authorised or needed.",
+      "visualReview": "Inspected the actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, model preview and tactical screenshots at facings 0 and 3; correct sheet and texture, visible matching damage overlays and map placement. Browser checks verified exact all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source, not claimed as visible in screenshots.",
+      "recordSha256": "134fd4b23335b4dc6ceb4290c7e1fa9a5c925ea465cee4f3a8dfb6bd6716d8e6",
+      "assets": {
+        "schematic": "1140eac613bb3b447847ce19375787591a8f0a868353eaee0cff38e337e01ed6",
+        "editable": "52d8a2f61dfe74aeb0d6e22d9370454ba8a090b149a7de327dae349844716d03",
+        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+      }
+    },
+    "minbari-shaveen-v1-2e-rpp": {
+      "approvalMode": "consolidated-merge-gate",
+      "hullId": "minbari-shaveen-v1-2e-rpp",
+      "dataRevision": 1,
+      "sourceSha256": "28ac7ef608c87590b7e05d21d5ab9323611dd0023d9d303a4d0e7343317be757",
+      "sourceReview": "Reopened Agents of Gaming Raiders 1, Shaveen Patrol Cutter, Version 1: 2E/RPP, page 1, from original Minbari archive; PDF SHA-256 matches. Compared printed 525 points, year 2254, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, six mounts and their sectors, one combat Flyer, armour and three hit tables with archived record. Confirmed Fusion Cannon +3/+3/+4 (the +3/+3/+3 belongs to Shock Cannon); owner confirmed retention of +4. Reviewed variable tractor power, jammer power 5, sensor power 3; shared primary structure and individual aft thrusters retained. No Fusion Cannon deviation from printed source.",
+      "visualReview": "Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, textured supplied Shaveen preview and tactical screenshots at facings 0 and 3. Correct sheet, damage overlays, model and map placement. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source.",
+      "recordSha256": "00cdab92979ac834bf5cc6ffaf2c4fd8bee2400bfabaf7e1499759a302712ea6",
+      "assets": {
+        "schematic": "54d2342c10bedd5f6ce37ad940b10a7f076bda2919cf776f443f087dd8564cde",
+        "editable": "6a791942ed5ac42b04129457b724eeb37ed8de0b723f8509e51f4f0e2a097166",
+        "model": "41e9a8c1b57186db068f2f49927abd55b4790405553bd696bc2a926586a4d0b3"
+      }
+    },
+    "minbari-shaveen-police-leader-v3-2e-v4": {
+      "approvalMode": "consolidated-merge-gate",
+      "hullId": "minbari-shaveen-police-leader-v3-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "be579a536edcdfc9aa114965507cf5b7ec258785f102b7b65691cb2b917e3024",
+      "sourceReview": "Reopened Agents of Gaming Variants 4, Shaveen Police Leader, Version 3: 2E/V4, page 1, original Minbari archive; PDF SHA-256 matches. Compared printed 600 points, year 2254, Uncommon Shaveen variant, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, Molecular Pulsar replacing EP Gun, four Fusion Cannons (+3/+3/+4) and Shock Cannon, side-facing rear mounts, one combat Flyer, armour, and three hit tables. Retained shared primary structure, separate aft thrust tracks and printed specialist power notation.",
+      "visualReview": "Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged variant SCS, shared textured Shaveen model preview and tactical screenshots at facings 0 and 3. Correct distinct variant sheet, visible damage overlay and shared model. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source.",
+      "recordSha256": "3e035809eab7a86f64c2f3d18605a3cc2be75dd907c3136b1a42a0aa6054c783",
+      "assets": {
+        "schematic": "5275f7deac83bef2f932b6dd457b03c933c0e2ed375af15c03bda2fc7befb499",
+        "editable": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
+        "model": "41e9a8c1b57186db068f2f49927abd55b4790405553bd696bc2a926586a4d0b3"
+      }
     }
   }
 }
