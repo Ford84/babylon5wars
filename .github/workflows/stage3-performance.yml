@@ -1,6 +1,6 @@
 name: Stage 3 fleet performance baseline
+# Legacy manual diagnostic; automatic coverage lives in regression.yml.
 on:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
