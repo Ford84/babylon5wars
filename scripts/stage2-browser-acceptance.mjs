@@ -66,6 +66,7 @@ try{
    assert.ok(box&&dialog&&box.width>0&&box.x>=dialog.x-2&&box.x+box.width<=dialog.x+dialog.width+2,id+' clipped at '+width);
   }
   await page.screenshot({path:dir+'/'+id+'-clean.png'});
+  await sheet.screenshot({path:dir+'/'+id+'-sheet.png',animations:'disabled'});
  });
  if(!only&&!fighter)await check('pod-and-white-star-tactical-map',async()=>{
   await page.goto(base+'?mode=map');
