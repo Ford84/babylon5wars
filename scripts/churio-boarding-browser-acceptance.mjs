@@ -98,7 +98,9 @@ try{
  await flagship.getByLabel('Replace Ordinary Shuttles (+10 CP Each)',{exact:true}).selectOption('2');
  await flagship.getByLabel('Additional Marine Contingents · 10 CP Each',{exact:true}).selectOption('1');
  assert.match(await flagship.innerText(),/Marine Total: 5 · Loaded In Pods: 2 · Reserve: 3/);
- assert.match(await own.innerText(),/4502 Points/);
+ // 4,522 CP preset + two 40 CP pods, two 10 CP shuttle conversions and one 10 CP marine.
+ assert.match(await flagship.innerText(),/2131 Points/);
+ assert.match(await own.innerText(),/4632 Points/);
  // Preset retains the opponent first, then appends the five Churio hulls.
  // Both are stationary, one hex apart, east-facing at the eastern board edge.
  const fields=fleet.locator('.starting-position-controls fieldset');
