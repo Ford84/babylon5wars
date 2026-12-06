@@ -9,6 +9,25 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:5173/');
  await page.evaluate(()=>document.fonts.ready);
+ // The CSS family declaration alone does not prove the browser accepted this font.
+ const heading=page.locator('h1').first();
+ await heading.waitFor({state:'visible'});
+ const fontReport=await heading.evaluate(async el=>{
+  const faces=await document.fonts.load('400 26px Babylon5',el.textContent);
+  return {text:el.textContent,faces:faces.map(f=>({family:f.family,status:f.status})),computed:getComputedStyle(el).fontFamily};
+ });
+ assert.match(fontReport.computed,/^Babylon5(?:,|$)/);
+ assert.ok(fontReport.faces.some(f=>f.family==='Babylon5'&&f.status==='loaded'),JSON.stringify(fontReport));
+ const cdp=await page.context().newCDPSession(page);
+ try{
+  await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+  const {root}=await cdp.send('DOM.getDocument');
+  const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'h1'});
+  const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+  assert.ok(fonts.length>0&&fonts.every(f=>f.isCustomFont&&f.postScriptName==='Babylon5'&&f.glyphCount>0),JSON.stringify(fonts));
+  console.log('PASS Babylon5 heading uses the actual repaired web font: '+JSON.stringify(fonts));
+ }finally{await cdp.detach();}
+
  const all=[];
  async function layout(){
   const model=page.getByTestId('model-3d-preview'),scs=page.getByTestId('model-scs-preview');
