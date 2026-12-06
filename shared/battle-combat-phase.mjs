@@ -1,3 +1,4 @@
+import {resolveEnergyMineTier} from './energy-mine-battle.mjs';
 import {applyBurstJumpReset} from './burst-beam-resolution.mjs';
 import {shipFireQueue} from './pod-collateral.mjs';
 import {resolveBallisticShipTier} from './ballistic-ship-tier.mjs';
@@ -20,6 +21,7 @@ const fail=m=>{throw new RangeError(m)};
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
+ if(!resolveEnergyMineTier(s,attackShips(s)))return;
  if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }

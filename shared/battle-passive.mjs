@@ -28,6 +28,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
+  else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};

@@ -1,5 +1,5 @@
 // Official AoG source card. Staged; never available for conventional fire.
-export default {
+const record={
   "id": "energy-mine",
   "name": "Energy Mine",
   "class": "Ballistic",
@@ -31,9 +31,11 @@ export default {
     "sourceReviewed": true,
     "readyForCombat": false,
     "blockedBy": [
-      "Battle command, phase integration and hull acceptance"
+      "Narn hull acceptance; terrain and mine-specific critical review"
     ]
   }
 };
+export default record;
+export const ballisticProfile=Object.freeze({...record,generated:true,capacity:1,maximumLaunchRange:50,maximumTravelRange:50});
 export const behaviours=[];
 export const modeOverrides={};

@@ -7,15 +7,16 @@ const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
 const hex=h=>h&&Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r);
 const coord=h=>({q:h.q,r:h.r});
-export function commitEnergyMine({source,mountId,turn,target,ready,geometry}){
+export function commitEnergyMine({source,mountId,turn,target,ready,geometry,maximumRange=ENERGY_MINE.maximumRange,damageLoss=0}){
  check(source?.id&&source.owner_id&&hex(source)&&hex(target)&&typeof mountId==='string'&&mountId&&int(turn,1,Number.MAX_SAFE_INTEGER),'Invalid mine identity or hex');
+ check(int(maximumRange,1,ENERGY_MINE.maximumRange)&&int(damageLoss,0,Number.MAX_SAFE_INTEGER),'Invalid mine critical state');
  const range=ballisticDistance(source,target);
- check(ready===true&&range>=ENERGY_MINE.minimumRange&&range<=ENERGY_MINE.maximumRange,'Energy mine unavailable or outside range');
+ check(ready===true&&range>=ENERGY_MINE.minimumRange&&range<=maximumRange,'Energy mine unavailable or outside range');
  check(geometry?.arcAllowed===true&&geometry?.losClear===true&&geometry?.onBoard===true,'Mine launch geometry not verified');
- return {id:JSON.stringify(['energy-mine',turn,source.id,mountId]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,origin:coord(source),target:coord(target),revealed:false,stage:'hit'};
+ return {id:JSON.stringify(['energy-mine',turn,source.id,mountId]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,origin:coord(source),target:coord(target),revealed:false,stage:'hit',weaponId:ENERGY_MINE.id,proximity:true,count:1,name:ENERGY_MINE.name,damageLoss,maximumRange,launchFacing:source.facing??0};
 }
 export function energyMinePublicView(mine){
- return {id:mine.id,turn:mine.turn,sourceId:mine.sourceId,ownerId:mine.ownerId,mountId:mine.mountId,origin:coord(mine.origin),revealed:mine.revealed,stage:mine.stage,...(mine.revealed?{target:coord(mine.target),hitRoll:mine.hitRoll,...(mine.scatterRoll!==undefined?{scatterRoll:mine.scatterRoll}:{}),...(mine.scatterDistance!==undefined?{scatterDistance:mine.scatterDistance}:{}),...(mine.impact!==undefined?{impact:mine.impact}: {})}: {})};
+ return {weaponId:ENERGY_MINE.id,proximity:true,name:ENERGY_MINE.name,count:1,cancelled:!!mine.cancelled,resolved:!!mine.resolved,id:mine.id,turn:mine.turn,sourceId:mine.sourceId,ownerId:mine.ownerId,mountId:mine.mountId,origin:coord(mine.origin),revealed:mine.revealed,stage:mine.stage,...(mine.revealed?{target:coord(mine.target),hitRoll:mine.hitRoll,...(mine.scatterRoll!==undefined?{scatterRoll:mine.scatterRoll}:{}),...(mine.scatterDistance!==undefined?{scatterDistance:mine.scatterDistance}:{}),...(mine.impact!==undefined?{impact:mine.impact}: {})}: {})};
 }
 // The supplied die is the server's authoritative/manual dice port. Resolve one
 // step per invocation and persist it before proceeding; no reroll after impact.
@@ -34,7 +35,7 @@ export function advanceEnergyMine(mine,die,directions){
 export function energyMineDamagePlan(mine,units){
  check(mine.stage==='complete','Resolve mine before damage');if(!mine.impact.hex)return [];
  return units.filter(u=>hex(u)&&!u.destroyed&&!u.withdrawn&&!['destroyed','escaped','aboard','lost'].includes(u.status)&&ballisticDistance(u,mine.impact.hex)<=1).map(u=>{
-  const distance=ballisticDistance(u,mine.impact.hex),damage=(distance?ENERGY_MINE.adjacentDamage:ENERGY_MINE.centreDamage)/(u.enormous?2:1);
+  const distance=ballisticDistance(u,mine.impact.hex),damage=Math.max(0,(distance?ENERGY_MINE.adjacentDamage:ENERGY_MINE.centreDamage)-(mine.damageLoss??0))/(u.enormous?2:1);
   return {targetId:u.id,damage,mode:'Flash',collateral:false,eachFighter:u.kind==='fighter-flight',directionFrom:coord(distance?mine.impact.hex:mine.origin)};
  });
 }
