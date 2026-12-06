@@ -7,7 +7,9 @@ export function positionedTextRuns(text,x,y){
  const xs=x?.trim().split(/\s+/),ys=y?.trim().split(/\s+/);
  if(!xs||xs.length!==chars.length||!ys||!(ys.length===1||ys.length===chars.length))return null;
  if(!xs.every(v=>v!==''&&Number.isFinite(Number(v)))||!ys.every(v=>v!==''&&Number.isFinite(Number(v))))return null;
- if(!/^(?:\s*\d+(?:\s*[-–]\s*\d+)?:\s*|Turn Cost:\s*)/.test(text)||!/\s/.test(text))return null;
+ // Recognise legacy PDF replacement characters as spacing before classifying the line.
+ const classification=text.replace(/\uFFFD/g,' ');
+ if(!/^(?:\s*\d+(?:\s*[-–]\s*\d+)?:\s*|Turn Cost:\s*)/.test(classification)||!/\s/.test(classification))return null;
  const runs=[];
  for(let i=0;i<chars.length;i++){
   const blank=/^[ \t\u00a0\uFFFD]$/.test(chars[i]),last=runs.at(-1);

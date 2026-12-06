@@ -38,6 +38,18 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual([e.attrib for e in original.iter(ns+"tspan")],
                          [e.attrib for e in root.iter(ns+"tspan")])
 
+    def test_pdf_tab_placeholders_keep_source_positions(self):
+        ns = "{http://www.w3.org/2000/svg}"
+        root = ET.fromstring('<svg xmlns="http://www.w3.org/2000/svg"><text><tspan x="1 2 3 4 5 6 7" y="10">\ufffd1:\ufffdABC</tspan></text></svg>')
+        span = root.find(".//" + ns + "tspan")
+        positions = dict(span.attrib)
+        module.normalize_pdf_placeholders(root)
+        self.assertEqual(span.text, " 1: ABC")
+        self.assertEqual(len(span.text), len(span.get("x").split()))
+        self.assertEqual(span.attrib, positions)
+        module.normalize_pdf_placeholders(root)
+        self.assertEqual(span.text, " 1: ABC")
+
     def test_unknown_font_is_not_silently_substituted(self):
         with self.assertRaisesRegex(ValueError, "Unmapped fonts"):
             module.convert_bytes(sheet())
