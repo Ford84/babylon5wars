@@ -54,3 +54,15 @@ Historical source modules, saved IDs and existing approvals remain unchanged. Fo
 npm run stage:ship -- exact-hull-id --source=/local/original.pdf --review=/local/source-review.json --apply
 ```
 This is one source review, not a separate acceptance cycle. Legacy accept/activate commands remain for historical diagnostics only. Never activate unsupported or unreviewed data.
+
+## Direct source audit (no prepared bundle)
+
+Run the read-only audit against an original SCS PDF, a ZIP archive, a directory, or multiple inputs:
+
+```sh
+pip install -r scripts/scs-requirements.txt
+npm run audit:scs -- /path/to/minbari.zip > scs-audit.json
+npm run import:ship -- --audit /path/to/earth.zip /path/to/narn.zip
+```
+
+The audit automatically loads the authoritative in-game hull records and reads the original PDF text and vector geometry. No ship.json, SVG, hand-written expectations or review receipt is needed. Match by exact original PDF SHA-256 and one-based page; unmatched records/pages are listed, not matched by guesswork. A record with no source digest needs its original identified before automatic comparison. The report gives source evidence, runtime values, matches/differences and areas needing review. Differences can represent documented service surcharges, source-specific interpretation or a genuine error; investigate before changing data. The geometry comparison validates individual coordinate candidates, not their system ownership. Complete printed hit-chart ranges are compared; labels, unclear weapon card fields, armour, arcs and special rules require source review. Scans and ambiguous text are not passes. Unmatched PDFs may be different revisions, fighters, other publications or unregistered ships; audit does not automatically import them. No gameplay simulation or 3D model needed. `--strict` fails on detected data differences or PDF read errors, not on missing coverage; never interpret a clean strict exit as full certification. The audit never writes to the game or modifies the originals.
