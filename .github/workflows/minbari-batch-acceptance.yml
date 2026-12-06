@@ -5,7 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   activation-fingerprints:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +21,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node scripts/minbari-batch-fingerprints.mjs
   candidate-artwork:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:

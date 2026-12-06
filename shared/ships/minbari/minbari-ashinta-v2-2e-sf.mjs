@@ -38,8 +38,8 @@ export default {
  "hitLocationOverrides": {"forward":{"retro_thrust":["retro_port_thrust","retro_starboard_thrust"],"fusion_cannon":["fu_1","fu_2","fu_3"],"electro_pulse_gun":["ep_12","ep_13"],"forward_structure":["forward_structure"]},"aft":{"main_thrust":["main_thrust"],"fusion_cannon":["fu_4","fu_5","fu_6","fu_7","fu_8","fu_9","fu_10","fu_11"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"side_thrust":["port_thrust","starboard_thrust"],"jump_drive":["jump_aft_centre"],"jammer":["jammer"],"sensors":["sensors"],"engine":["engine"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]}},
  "damageDiagram": {"status":"source-vector-geometry-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":474,"sourceSha256":"a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9","combatFlyerBoxes":32},
  "scsImage": "/images/ashinta-v2-schematic.svg",
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "specialNotes": ["Gravitic Drive System","Prepared parent-family model reuse; exact model appearance and tactical acceptance require review."],
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":28,"damageBoxCount":474,"mountCount":13,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-tinashi-v3-2e-sf",
@@ -47,29 +47,6 @@ export default {
  "modelUrl": "/models/ships/minbari-tinashi-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "activationEvidence": {
-  "hullId": "minbari-ashinta-v2-2e-sf",
-  "dataRevision": 1,
-  "sourceSha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
-  "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected original ratings, manoeuvre table, section hit charts, armour labels, mounts and printed Tinashi Uncommon relationship. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
-  "recordSha256": "97b43acad2730a426fd0ceaad6efdfc83d4969e60017a500e5e6913e32e4a46d",
-  "assets": {
-    "schematic": "bda24ecbf57cde71e8b7a86ae12359c02ffc171b5da022dcd8a9657687ce9954",
-    "editable": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
-    "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
-  },
-  "rulesRegression": {
-    "result": "passed",
-    "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
-  },
-  "battleAcceptance": {
-    "result": "passed",
-    "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
-  },
-  "browserAcceptance": {
-    "result": "passed",
-    "reference": "Run 47589239870, job 145891450927: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
-  }
-},
+ 
  "importContractVersion": 2
 };

@@ -1,0 +1,533 @@
+{
+  "version": 1,
+  "records": {
+    "minbari-sharlin-v3-2e-sf": {
+      "hullId": "minbari-sharlin-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "706b3262da09bef3c4af114ccb7aaf8279db8c7388af50cfb39999d33572b452",
+      "sourceReview": "Original Version 3: 2E/SF Ships of the Fleet SCS p.1, source geometry and rule review documented in docs/rules-index.md and PR #86.",
+      "recordSha256": "a57c2e47c78fbf2a7c977ce9a3fd0b3416ddafc7b34f7f6097596fd61cd9b644",
+      "assets": {
+        "schematic": "f59c9bc2aada3b91928463bd72499226c836f0f662f336f22351dfbbb6bd8c16",
+        "editable": "8c16d3ab0e43d7887eac64a3cf5e2d5dd20f33c9b10d753ffdb18f52ea9d33be",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions run 47563418233 at 6f32595: 1332/1332 tests, build and audits; run 47563418239 verified exact record and asset fingerprints with zero blockers."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Run 47563418233: complete guided battles, five-turn Minbari engagements, three-turn Centauri jammer power cycle, Fusion Cannon, EP, sustained fire and Flyer recovery."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47563418184: original live SCS and source damage markers, owner-only controls, actual textured WebGL preview at three viewport sizes. Tactical orientation and artistic appearance remain subject to manual testing."
+      }
+    },
+    "minbari-tinashi-v3-2e-sf": {
+      "hullId": "minbari-tinashi-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "072900b062d93662d9f08e6dc9a4200f55dc664907160333c3c6d10c0f756d2b",
+      "sourceReview": "Original Version 3: 2E/SF Ships of the Fleet SCS p.1, source geometry and rule review documented in docs/rules-index.md and PR #86.",
+      "recordSha256": "e6e35c0644ab282cea43ff418fa2aefc2afac6b3e3fecfa89b5ea4481f83adf3",
+      "assets": {
+        "schematic": "d6e02e2b39e56bd9fd5f273087d4f3187043b9a1edb0c37b1acd82897cb16821",
+        "editable": "10df2819a4a71dab9edd07456b9f7dc5ddb11ef63c5c55364ade4ab10bc6a50f",
+        "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions run 47563418233 at 6f32595: 1332/1332 tests, build and audits; run 47563418239 verified exact record and asset fingerprints with zero blockers."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Run 47563418233: complete guided battles, five-turn Minbari engagements, three-turn Centauri jammer power cycle, Fusion Cannon, EP, sustained fire and Flyer recovery."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47563418184: original live SCS and source damage markers, owner-only controls, actual textured WebGL preview at three viewport sizes. Tactical orientation and artistic appearance remain subject to manual testing."
+      }
+    },
+    "minbari-leshath-v2-2e-sf": {
+      "hullId": "minbari-leshath-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "b9e254d6e01587e12c2bc8183e63ed0f6eb9375169ef04faf2dda28fead216ed",
+      "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+      "recordSha256": "3825e6a61d539909cc46d4165934986014e4cf4f31f9c8c654a24c418df35d7f",
+      "assets": {
+        "schematic": "4f71b5d3a905f96e4e8345ea8e036571a55b3a45533ec67b0cf5bfc414ab5c8f",
+        "editable": "5b8b91c408e3a2fef947f112cfe4043d5278524e3c92ce37f42ea6beaf834bcc",
+        "model": "40dea5cf52a4745a1008d8937c747d7c73d75a986faa381841a6fc8f0595e761"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+      }
+    },
+    "minbari-letann-v2-2e-sf2": {
+      "hullId": "minbari-letann-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "126d9fc139eb72283549c6f910a54fd4345f8f2e5138db19db5b672344fd7579",
+      "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+      "recordSha256": "05a752626e31f5d1b4c5d9e61f90579ac116537ba824af2703afe15505ea4f8c",
+      "assets": {
+        "schematic": "733c3161e08df2ab81f4a0da0678083123a8eb7b0325f757cc7dab289f6179ec",
+        "editable": "d71b1358c4ed239f8bc5dd41ae9498c005fcef5aa72ed88d080c0eb35ab58c72",
+        "model": "f3be8ef2b5ab3de6073571508402141e41263564cff618a6f7e3f10830890244"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+      }
+    },
+    "minbari-morshin-v2-2e-sf": {
+      "hullId": "minbari-morshin-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4",
+      "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+      "recordSha256": "ee2fe1a0fe8756aef13d8aea7ff7ea7c86f6d671de1c6bef797b8dc5953b247d",
+      "assets": {
+        "schematic": "f41bfa9ced92f1871d3a5292d6a43f1721c58413f5a4664085cb1445a0b73834",
+        "editable": "7e970ca9c7beb6701fdbef8d624d8ce3a053e50c45d47af45139e34ae7af6844",
+        "model": "8f78fda6880a1ec5e7f126eca1118397b7f1d94628b24403c3d65f0dae90b9fb"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+      }
+    },
+    "minbari-shantavi-v2-2e-sf": {
+      "hullId": "minbari-shantavi-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd",
+      "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+      "recordSha256": "3e611aedd317e7ba70dc1074518c4c28972c64a5e5b1892a0bc470c6cb2c54b1",
+      "assets": {
+        "schematic": "2189c528a11c1158bbb084f051ccf93460a6e3a4f84f50c9a537a76a8e5f772f",
+        "editable": "9538d964bfe3f68c6fed0865a6c47e1182fa5c5ac9f80f5da97f151836e54551",
+        "model": "4d9c50a8485e07fce7f0a695f3adaeaee5695b2fd8911f87fc7a59be168d9440"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+      }
+    },
+    "minbari-tigara-v2-2e-sf": {
+      "hullId": "minbari-tigara-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115",
+      "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
+      "recordSha256": "d85ef9373f9cb8242291837352b7004dbcd8e04fce2ca3e245d6a6cc6252e75d",
+      "assets": {
+        "schematic": "ba86d3125804faafa264f67a0c7c1f2afc2688db9a911158223447013232140d",
+        "editable": "523e52eb7ee51a99fd61e7d75e347907fbbf6966f4cb874c14bfc4c27accd579",
+        "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
+      }
+    },
+    "minbari-ashinta-v2-2e-sf": {
+      "hullId": "minbari-ashinta-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected original ratings, manoeuvre table, section hit charts, armour labels, mounts and printed Tinashi Uncommon relationship. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+      "recordSha256": "97b43acad2730a426fd0ceaad6efdfc83d4969e60017a500e5e6913e32e4a46d",
+      "assets": {
+        "schematic": "bda24ecbf57cde71e8b7a86ae12359c02ffc171b5da022dcd8a9657687ce9954",
+        "editable": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
+        "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47589239870, job 145891450927: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+      }
+    },
+    "minbari-grey-sharlin-v2-2e-sf": {
+      "hullId": "minbari-grey-sharlin-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Unique designation. Tractor power printed as question mark; retain reviewed generic tractor policy. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+      "recordSha256": "52105f6537524cb9f46e23408c2a3fbb20a713cb316b518e65b1627851b8c359",
+      "assets": {
+        "schematic": "596a047f1505428b5fddebd46b02eca5f3820b36b9a635c47bd95d1b146be357",
+        "editable": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47589239870, job 145891450859: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+      }
+    },
+    "minbari-neshatan-v2-2e-sf": {
+      "hullId": "minbari-neshatan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, power shortage -6 and Limited Deployment 33%. Existing count-based round-up convention retained. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+      "recordSha256": "15082f3df0d0bca50bef743ac1e2c9d06eeac8cc63892321adcaf52eb58cb92f",
+      "assets": {
+        "schematic": "0f361789b99dbcef03c29110496da5e4d23e8edece8c10d196393b734496373c",
+        "editable": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
+        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47589239870, job 145891450887: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+      }
+    },
+    "minbari-rolentha-v2-2e-sf2": {
+      "hullId": "minbari-rolentha-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+      "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
+      "assets": {
+        "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
+        "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
+        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+      }
+    },
+    "minbari-sharaal-v2-2e-sf": {
+      "hullId": "minbari-sharaal-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Uncommon designation. Printed R,P Molecular Disruptor corrected to Raking by Rules Compendium PDF p83 and Kitchen Sink PDF p98 section 8.5.2; same established decision as Tigara. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+      "recordSha256": "e58584176af8b33abd9905f7d3e0a1ddb9ad09dba52750f6bef20ed5b92668a3",
+      "assets": {
+        "schematic": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+        "editable": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47589239870, job 145891450825: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+      }
+    },
+    "minbari-tigarin-v4-2e-v4": {
+      "hullId": "minbari-tigarin-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+      "sourceReview": "Original Variants 4 V4 2E/V4 p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Tigara Common designation. Aft laser mounts 5 and 6 corrected to printed armour 3 in eed9a5a. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+      "recordSha256": "26af243f899a9724c26d78cad232ec6713ee67b93f835a28602c075f94209350",
+      "assets": {
+        "schematic": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
+        "editable": "1b38ed6f8b8505bd0d15e9bbdd4c1c07ff9bacbf0710674786ec7b98af562e3d",
+        "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47589239870, job 145891450830: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+      }
+    },
+    "minbari-tradana-v1-2e-s3": {
+      "hullId": "minbari-tradana-v1-2e-s3",
+      "dataRevision": 1,
+      "sourceSha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+      "sourceReview": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+      "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
+      "assets": {
+        "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
+        "editable": "1463d4c66f2f7296c5359c6e6102d5910098502df9efab63ed5cda323cfe3fa9",
+        "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47590576728 job 145895751516: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+      }
+    },
+    "minbari-trolata-v4-2e-v4": {
+      "hullId": "minbari-trolata-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+      "sourceReview": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Corrected fingerprint verified in job 145895751273. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+      "recordSha256": "cf10bfe43fa69cd32e90da3df5b3ba5fec8c39ae4127dd5a272b5f96e0b3fbe4",
+      "assets": {
+        "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
+        "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Run 47590576728 job 145895751549: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+      }
+    },
+    "centauri-altaron-v2-2e-v4": {
+      "hullId": "centauri-altaron-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "62b2845ce95342cfda2fa18461395907ee770b1b8bf2660fb866cbb6eef926fc",
+      "assets": {
+        "schematic": "e174d3131987cdca02d1602a363b780fa28bda0e932ebf1f6e909e3948af6cd1",
+        "editable": "5f99ae80ceb8b0235fee59a37f7f2fc0337c15a46f2b2f6418524bf6d17be002",
+        "model": "43ab11c225813fd47a141b0c325e7a2b4e304994612afdac2ba9d62a148b7459"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-altaron-v2-2e-v4 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    },
+    "centauri-accelerator-primus-v1-2e-s5": {
+      "hullId": "centauri-accelerator-primus-v1-2e-s5",
+      "dataRevision": 1,
+      "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "25f2aea0b038ed4b50c0cca9c2e6ef23c59ffa3532e7f18bb6d4f6fb482fd360",
+      "assets": {
+        "schematic": "f102f88316ff52e9f99921ca3876a11a735637cae0cdc8b9073a93e3f574e92a",
+        "editable": "5f9f35e5c9634265207e23cf5c0ce4f54cd42ed242416da4e962c2ca8f14aa07",
+        "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    },
+    "centauri-emperors-transport-v2-2e-sf": {
+      "hullId": "centauri-emperors-transport-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73",
+      "sourceReview": "Official SCS reviewed in Stage 8, docs/rules-index.md; individual Specialty restriction (one per battle, Rare family limits, no escort mandate) explicitly approved by project owner 5 December 2026; not printed on SCS.",
+      "recordSha256": "f78ba6fff9990d66ce1f99aa61d82efe0b997aefbbc4ff4d0af5c1311360a287",
+      "assets": {
+        "schematic": "ddbf6ab9ff6d19c9ed5bc12293d32e1a80a9e4db5bcb266838b388e58c668df7",
+        "editable": "713c6c5efd8f5f81bdcc5145145293baa41d15fd2ae3dbe34b762497df8595e2",
+        "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "PR #83 simulator regression 47534584414 and merged rules release 47537230680; uniqueness uses existing verified fleet validator."
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376 and 47534584383, Emperor's Transport full battle, yacht lifecycle and dual C&C."
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47534584383, browser job 145719068889; SCS, yacht damage, C&C selection and model."
+      }
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2": {
+      "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472",
+      "assets": {
+        "schematic": "62a203e5d70c0e549ae32f77be10af5cd712b78930b5214082cf73d4c3d45314",
+        "editable": "8c8108f3825345237db7e3d1c5fb59ad69bc9bab45c678bbfecc7afadba86a8e",
+        "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    },
+    "centauri-primus-maximus-v2-2e-v4": {
+      "hullId": "centauri-primus-maximus-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "abb2cf47e209e6dd6e649c3de0a54e6bf60525e978f53d14b7b298efac693954",
+      "assets": {
+        "schematic": "ed849a1f426d79ae3a7bc54be424ecfbaa58d6ccfd618afd943d1367689cc58f",
+        "editable": "106bcabd46a662b4dab8be13df02996450a9b12723f7fb3ab45967a1648b4b6d",
+        "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-primus-maximus-v2-2e-v4 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    },
+    "centauri-accelerator-primus-v1-2e-s5-2206": {
+      "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "dataRevision": 1,
+      "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "859ca0cf9e8d71fcaca495f555f176d8ee2db76cd175e3ab67bda74a8ad822ff",
+      "assets": {
+        "schematic": "83be1b680c23a929c52c1a97378a8c28cc49a5d6b71deddcca42c16e0488b6fb",
+        "editable": "5a18fa0054359c7248c933c89d482e8b9dfbc8fb72133d47151d69149c924b42",
+        "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5-2206 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2-2196": {
+      "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "dataRevision": 1,
+      "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "recordSha256": "2af2d33bc8d2207fb24a0416031aefeb39a63e46ac7c05059d63c3426010fed9",
+      "assets": {
+        "schematic": "c4179250d4764f9e950c973b06f8189f458141717c3b4e481fb939fb6776ece2",
+        "editable": "46ae1e607eead1afabcb0d914af69d522b9faf5fd0681fba261e971ad3df1a26",
+        "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2-2196 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+      }
+    }
+  }
+}

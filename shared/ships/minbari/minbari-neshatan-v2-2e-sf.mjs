@@ -41,35 +41,12 @@ export default {
  "modelUrl": "/models/ships/minbari-neshatan-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "specialNotes": ["Gravitic Drive System"],
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":31,"damageBoxCount":743,"mountCount":15,"sourceReviewed":true,"readyForCombat":true},
  "powerShortage": 6,
  "limitedDeploymentPercent": 33,
- "activationEvidence": {
-  "hullId": "minbari-neshatan-v2-2e-sf",
-  "dataRevision": 1,
-  "sourceSha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
-  "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, power shortage -6 and Limited Deployment 33%. Existing count-based round-up convention retained. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
-  "recordSha256": "15082f3df0d0bca50bef743ac1e2c9d06eeac8cc63892321adcaf52eb58cb92f",
-  "assets": {
-    "schematic": "0f361789b99dbcef03c29110496da5e4d23e8edece8c10d196393b734496373c",
-    "editable": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
-    "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
-  },
-  "rulesRegression": {
-    "result": "passed",
-    "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
-  },
-  "battleAcceptance": {
-    "result": "passed",
-    "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
-  },
-  "browserAcceptance": {
-    "result": "passed",
-    "reference": "Run 47589239870, job 145891450887: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
-  }
-},
+ 
  "importContractVersion": 2
 };

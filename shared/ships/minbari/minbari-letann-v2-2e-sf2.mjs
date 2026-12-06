@@ -41,34 +41,11 @@ export default {
  "modelUrl": "/models/ships/minbari-letann-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "specialNotes": ["Tinashi Variant (Rare)","Limited Deployment (33%)","ELINT Ship","Gravitic Drive System"],
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":23,"damageBoxCount":440,"mountCount":8,"sourceReviewed":true,"readyForCombat":true,"browserVerified":true,"liveScsPending":false,"tacticalModelVerified":true},
- "activationEvidence": {
-   "hullId": "minbari-letann-v2-2e-sf2",
-   "dataRevision": 1,
-   "sourceSha256": "126d9fc139eb72283549c6f910a54fd4345f8f2e5138db19db5b672344fd7579",
-   "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
-   "recordSha256": "05a752626e31f5d1b4c5d9e61f90579ac116537ba824af2703afe15505ea4f8c",
-   "assets": {
-     "schematic": "733c3161e08df2ab81f4a0da0678083123a8eb7b0325f757cc7dab289f6179ec",
-     "editable": "d71b1358c4ed239f8bc5dd41ae9498c005fcef5aa72ed88d080c0eb35ab58c72",
-     "model": "f3be8ef2b5ab3de6073571508402141e41263564cff618a6f7e3f10830890244"
-   },
-   "rulesRegression": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
-   },
-   "battleAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
-   },
-   "browserAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
-   }
- },
+ 
  "elint": true,
  "limitedDeploymentPercent": 33,
  "variantOf": "minbari-tinashi-v3-2e-sf",

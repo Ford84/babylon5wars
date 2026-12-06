@@ -39,14 +39,12 @@ export default {
  "modelConfig": {"mapSize":18,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "hitCharts": {"forward":[[1,3,"retro_thrust"],[4,6,"assault_laser"],[7,9,"twin_array"],[10,18,"forward_structure"],[19,20,"primary"]],"aft":[[1,4,"main_thrust"],[5,6,"assault_laser"],[7,8,"twin_array"],[9,9,"jump_drive"],[10,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,6,"primary_structure"],[7,9,"side_thrust"],[10,12,"sensors"],[13,15,"engine"],[16,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "damageDiagram": {"status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":359,"smallCraftBoxes":10,"sourceSha256":"5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb"},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "agile": false,
  "graviticDrive": false,
  "specialNotes": [],
  "verification": {"sourceReviewed":true,"readyForCombat":true,"modelSharedWith":"centauri-altarian-v2-2e-sf","importerExecuted":true,"manualAcceptancePending":false,"checks":["All extracted 6.75-point squares match source PDF exactly, including shuttle and yacht tracks","Complete d20 charts and explicit existing-system candidates","Numbered mount, weapon card and damage track consistency","Source vectors visually inspected; firing arcs normalized to hex sectors","Static glyph-path and editable SVG parsed at 612×792"],"blockers":[],"valid":true,"issues":[],"warnings":[],"systemCount":23,"damageBoxCount":359,"mountCount":8},
  "hitLocationOverrides": {"forward":{"retro_thrust":["forward_port_thrust","forward_starboard_thrust"],"assault_laser":["assault_1","assault_2"],"twin_array":["twin_4","twin_5","twin_6"],"forward_structure":["forward_structure"]},"aft":{"main_thrust":["aft_port_thrust","aft_starboard_thrust"],"assault_laser":["assault_3"],"twin_array":["twin_7","twin_8"],"jump_drive":["jump_aft_centre"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"side_thrust":["port_thrust","starboard_thrust"],"sensors":["sensors"],"engine":["engine"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]}},
  "schemaVersion": 2,
- "importContractVersion": 2,
- "activationEvidence": {"hullId":"centauri-altaron-v2-2e-v4","dataRevision":1,"sourceSha256":"5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb","sourceReview":"Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.","recordSha256":"62b2845ce95342cfda2fa18461395907ee770b1b8bf2660fb866cbb6eef926fc","assets":{"schematic":"e174d3131987cdca02d1602a363b780fa28bda0e932ebf1f6e909e3948af6cd1","editable":"5f99ae80ceb8b0235fee59a37f7f2fc0337c15a46f2b2f6418524bf6d17be002","model":"43ab11c225813fd47a141b0c325e7a2b4e304994612afdac2ba9d62a148b7459"},"rulesRegression":{"result":"passed","reference":"GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"},"battleAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"},"browserAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, centauri-altaron-v2-2e-v4 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"}}
-};
+ "importContractVersion": 2};

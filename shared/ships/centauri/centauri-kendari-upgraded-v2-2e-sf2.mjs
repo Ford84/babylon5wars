@@ -39,8 +39,8 @@ export default {
  "modelConfig": {"mapSize":18,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "hitCharts": {"forward":[[1,6,"retro_thrust"],[7,8,"guardian_array"],[9,10,"twin_array"],[11,18,"forward_structure"],[19,20,"primary"]],"port":[[1,6,"side_thrust"],[7,9,"twin_array"],[10,18,"side_structure"],[19,20,"primary"]],"starboard":[[1,6,"side_thrust"],[7,9,"twin_array"],[10,18,"side_structure"],[19,20,"primary"]],"aft":[[1,6,"main_thrust"],[7,7,"twin_array"],[8,12,"jump_drive"],[13,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,10,"primary_structure"],[11,13,"sensors"],[14,15,"engine"],[16,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "damageDiagram": {"status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":417,"smallCraftBoxes":20,"sourceSha256":"d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f"},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "agile": false,
  "graviticDrive": false,
  "specialNotes": ["Restricted Deployment (10%)","ELINT Ship"],
@@ -53,6 +53,4 @@ export default {
  "servicePeriod": {"start":2193,"end":2195},
  "traits": [],
  "reuseModel": true,
- "importContractVersion": 2,
- "activationEvidence": {"hullId":"centauri-kendari-upgraded-v2-2e-sf2","dataRevision":1,"sourceSha256":"d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f","sourceReview":"Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.","recordSha256":"f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472","assets":{"schematic":"62a203e5d70c0e549ae32f77be10af5cd712b78930b5214082cf73d4c3d45314","editable":"8c8108f3825345237db7e3d1c5fb59ad69bc9bab45c678bbfecc7afadba86a8e","model":"35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"},"rulesRegression":{"result":"passed","reference":"GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"},"battleAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"},"browserAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"}}
-};
+ "importContractVersion": 2};

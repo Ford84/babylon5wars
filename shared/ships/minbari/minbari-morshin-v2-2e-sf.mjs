@@ -41,34 +41,11 @@ export default {
  "modelUrl": "/models/ships/minbari-morshin-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "specialNotes": ["Limited Deployment (33%)","Gravitic Drive System"],
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":24,"damageBoxCount":406,"mountCount":11,"sourceReviewed":true,"readyForCombat":true,"browserVerified":true,"liveScsPending":false,"tacticalModelVerified":true},
- "activationEvidence": {
-   "hullId": "minbari-morshin-v2-2e-sf",
-   "dataRevision": 1,
-   "sourceSha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4",
-   "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
-   "recordSha256": "ee2fe1a0fe8756aef13d8aea7ff7ea7c86f6d671de1c6bef797b8dc5953b247d",
-   "assets": {
-     "schematic": "f41bfa9ced92f1871d3a5292d6a43f1721c58413f5a4664085cb1445a0b73834",
-     "editable": "7e970ca9c7beb6701fdbef8d624d8ce3a053e50c45d47af45139e34ae7af6844",
-     "model": "8f78fda6880a1ec5e7f126eca1118397b7f1d94628b24403c3d65f0dae90b9fb"
-   },
-   "rulesRegression": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
-   },
-   "battleAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
-   },
-   "browserAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
-   }
- },
+ 
  "limitedDeploymentPercent": 33,
  "importContractVersion": 2
 };

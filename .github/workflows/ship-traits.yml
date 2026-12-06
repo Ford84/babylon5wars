@@ -1,16 +1,15 @@
 name: Reusable ship trait acceptance
 on:
   pull_request:
-    paths:
-      - 'shared/**'
-      - 'tests/ship-traits.test.mjs'
-      - 'ship-imports/ship.schema.json'
-      - '.github/workflows/ship-traits.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   traits:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

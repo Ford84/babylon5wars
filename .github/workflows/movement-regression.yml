@@ -5,7 +5,11 @@ on:
   pull_request:
     branches: [main]
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   movement:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
