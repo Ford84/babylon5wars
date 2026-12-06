@@ -1,7 +1,7 @@
 {
   "candidateCommit": "eed9a5a1b8f1fadd5d3ecc85f6c2baaea55c532e",
-  "fingerprintRun": 47589239870,
-  "fingerprintJob": 145891450752,
+  "fingerprintRun": 47590225235,
+  "fingerprintJob": 145894622204,
   "records": [
     {
       "id": "minbari-ashinta-v2-2e-sf",
@@ -109,15 +109,8 @@
         "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
         "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
       },
-      "blockers": [
-        {
-          "capability": "deployment",
-          "status": "missing-or-invalid",
-          "path": "variantOf",
-          "message": "Referenced hull/family not registered"
-        }
-      ],
-      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Parent not registered.",
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry.",
       "browser": {
         "result": "passed",
         "run": 47589239870,
@@ -209,18 +202,11 @@
       "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
       "assets": {
         "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
-        "editable": null,
+        "editable": "1463d4c66f2f7296c5359c6e6102d5910098502df9efab63ed5cda323cfe3fa9",
         "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
       },
-      "blockers": [
-        {
-          "capability": "deployment",
-          "status": "missing-or-invalid",
-          "path": "variantOf",
-          "message": "Referenced hull/family not registered"
-        }
-      ],
-      "sourceReviewScope": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Parent not registered.",
+      "blockers": [],
+      "sourceReviewScope": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry.",
       "browser": {
         "result": "passed",
         "run": 47589239870,
@@ -239,28 +225,20 @@
         "job": 145892489097,
         "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held",
-      "editableFingerprintStatus": "pending corrected CI"
+      "activation": "held"
     },
     {
       "id": "minbari-trolata-v4-2e-v4",
       "revision": 1,
       "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
-      "recordSha256": "f585bb2ad2bcf02d971688b7f872ca7a6ce30a75ec8cbe2a78de2ab268223666",
+      "recordSha256": null,
       "assets": {
         "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
-        "editable": null,
+        "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
         "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
       },
-      "blockers": [
-        {
-          "capability": "deployment",
-          "status": "missing-or-invalid",
-          "path": "variantOf",
-          "message": "Referenced hull/family not registered"
-        }
-      ],
-      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Parent not registered.",
+      "blockers": [],
+      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Revised record fingerprint pending.",
       "browser": {
         "result": "passed",
         "run": 47589239870,
@@ -279,8 +257,7 @@
         "job": 145892489097,
         "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held",
-      "editableFingerprintStatus": "pending corrected CI"
+      "activation": "held-corrected-hangar-rate"
     }
   ]
 }

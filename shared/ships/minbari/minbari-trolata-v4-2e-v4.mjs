@@ -27,7 +27,7 @@ export default {
  "agile": false,
  "graviticDrive": true,
  "shuttles": 0,
- "hangarRate": 2,
+ "hangarRate": 1,
  "hangar": {"fighters":0,"shuttles":0,"flyers":2},
  "combatFlyers": {"capacity":2,"combatPointsEach":70,"thrust":10,"defence":[9,7],"armour":1,"offensiveBonus":4,"initiativeBonus":10,"damageBoxesEach":16,"weapon":"Two Light Fusion Cannons","damagePerGun":"1d6+4","rangePenaltyPerHex":-2,"rateOfFire":"1 per turn"},
  "fighterComplement": [],
