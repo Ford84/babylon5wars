@@ -47,14 +47,23 @@ try{
  await page.locator('#vorchan-model-choice').selectOption('attack-cruiser-rc2');
  await modelButton.click();
  const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();
+ await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+ // Exercise the live renderer and real OrbitControls pointer capture, not an unloaded canvas.
+ const box=await canvas.boundingBox();assert.ok(box&&box.width>0&&box.height>0);
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+ await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+12,{steps:5});await page.mouse.up();
  const handle=await canvas.elementHandle();
- for(const method of ['mouse','escape']){
+ for(const method of ['mouse','escape','mouse','escape']){
   await preview.click();await dialog.waitFor();
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'true');
+  assert.equal(await canvas.isVisible(),false,'The WebGL canvas must not remain composited under the SCS');
+  assert.equal(await page.locator('.model-viewer-wrap').evaluate(el=>el.inert),true);
   if(method==='mouse'){const b=await close.boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);}
   else await page.keyboard.press('Escape');
   await dialog.waitFor({state:'detached',timeout:4000});
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'false');
+  await canvas.waitFor({state:'visible'});
+  assert.equal(await page.locator('.model-viewer-wrap').evaluate(el=>el.inert),false);
   assert.ok(await handle.evaluate(el=>el===document.querySelector('.model-showcase-canvas canvas')));
  }
  await modelButton.click();

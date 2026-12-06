@@ -64,7 +64,8 @@ function ModelViewport({ model, paused = false }) {
     host.replaceChildren(renderer.domElement);
 
     const resize = () => {
-      if (!alive) return;
+      // A hidden canvas has a zero-sized host. Retain its render buffer until resumed.
+      if (!alive || pausedRef.current) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       camera.aspect = width / height;
@@ -81,12 +82,20 @@ function ModelViewport({ model, paused = false }) {
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
+    let inputConnected = true;
     const setPaused = value => {
-      controls.enabled = !value;
       if (value) {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = null;
-      } else if (alive && frame === null) frame = requestAnimationFrame(animate);
+        controls.enabled = false;
+        // Remove OrbitControls' canvas/document listeners while the modal owns input.
+        if (inputConnected) { controls.disconnect(); inputConnected = false; }
+      } else if (alive) {
+        if (!inputConnected) { controls.connect(renderer.domElement); inputConnected = true; }
+        controls.enabled = true;
+        resize();
+        if (frame === null) frame = requestAnimationFrame(animate);
+      }
     };
     playback.current = setPaused;
     resize();
@@ -133,9 +142,9 @@ function ModelViewport({ model, paused = false }) {
   }, [model]);
 
   return (
-    <div className="model-viewer-wrap" data-model-paused={paused}>
+    <div className="model-viewer-wrap" data-model-paused={paused} style={paused?{visibility:'hidden',pointerEvents:'none'}:undefined} inert={paused?true:undefined}>
       <div className="model-viewer-status" aria-live="polite">{status}</div>
-      <div ref={mount} className="model-showcase-canvas" aria-label={`${model.label} interactive 3D preview`} />
+      <div ref={mount} className="model-showcase-canvas" style={paused?{display:'none'}:undefined} aria-label={`${model.label} interactive 3D preview`} />
     </div>
   );
 }
