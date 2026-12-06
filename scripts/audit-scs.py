@@ -40,9 +40,12 @@ def extract(text):
     for key, label in [('pivotCost','Pivot Cost'), ('rollCost','Roll Cost')]:
         field(key,label+r':\s*(\d+\s*\+\s*\d+)\s*Thrust',lambda s:[int(x) for x in s.split('+')])
         field(key,label+r':\s*(N/A|None)',lambda _:None)
+    field('class',r'Class:\s*(Capital Ship|Hvy Combat Vsl|Heavy Combat Vessel|Med Combat Vsl|Medium Combat Vessel|Lt Combat Vsl|Light Combat Vessel)',lambda s: {'capital ship':'capital','hvy combat vsl':'heavy_combat','heavy combat vessel':'heavy_combat','med combat vsl':'medium','medium combat vessel':'medium','lt combat vsl':'light_combat','light combat vessel':'light_combat'}[s.lower()])
     field('engineEfficiency',r'Engine Efficiency:\s*(\d+\s*/\s*\d+)',lambda s:dict(zip(('power','thrust'),map(int,s.split('/')))))
     for key,label in [('defence.forward','Fwd/Aft Defense'),('defence.aft','Fwd/Aft Defense'),('defence.port','Stb/Port Defense'),('defence.starboard','Stb/Port Defense')]:
         field(key,label+r':\s*(\d+)(?:\s*\(\d+\))?')
+    for key,label in [('shieldedDefence.forward','Fwd/Aft Defense'),('shieldedDefence.aft','Fwd/Aft Defense'),('shieldedDefence.port','Stb/Port Defense'),('shieldedDefence.starboard','Stb/Port Defense')]:
+        field(key,label+r':\s*\d+\s*\((\d+)\)')
     for key,label in [('turnCost','Turn Cost'),('turnDelay','Turn Delay')]:
         field(key,label+r' (\d+(?: \d+){11})',lambda s:list(map(int,s.split())))
     field('hangar.fighters',r'(\d+) Fighters')
@@ -139,13 +142,19 @@ def value_at(record, key):
     return record, True
 
 
+def chart_label(label):
+    aliases = {'primary hit':'primary','forward struct':'forward structure','aft struct':'aft structure','primary struct':'primary structure','port struct':'port structure','starboard struct':'starboard structure','port stb struct':'side structure','port stb thrust':'side thrust','port strb thrust':'side thrust','jump engine':'jump drive','c c':'command','sensor':'sensors'}
+    n=card_name(label)
+    return aliases.get(n,n)
+
+
 def compare(record, fields, squares, coordinate_ok, text):
     results = []
     for key, evidence in fields.items():
         actual, present = value_at(record,key)
         results.append({'field':key,'status':'match' if present and actual==evidence['value'] else 'difference' if present else 'missing-runtime','runtime':actual,**evidence})
     # Unreadable/unsupported source fields cannot become passes.
-    for key in ('serviceYear','combatPoints','rammingFactor','jumpDelay','initiativeBonus','extraPower','sensorStrength','engineEfficiency','accelerationCost','pivotCost','rollCost','turnCost','turnDelay','defence.forward','defence.aft','defence.port','defence.starboard','hangar.fighters','hangar.shuttles','hangar.flyers'):
+    for key in ('class','serviceYear','combatPoints','rammingFactor','jumpDelay','initiativeBonus','extraPower','sensorStrength','engineEfficiency','accelerationCost','pivotCost','rollCost','turnCost','turnDelay','defence.forward','defence.aft','defence.port','defence.starboard','hangar.fighters','hangar.shuttles','hangar.flyers'):
         _, present = value_at(record,key)
         if present and key not in fields:
             results.append({'field':key,'status':'review','reason':'No unambiguous labelled value extracted'})
@@ -164,7 +173,14 @@ def compare(record, fields, squares, coordinate_ok, text):
         runtime=record.get('hitCharts',{}).get(key)
         if runtime is None:
             chart_results.append({'section':key,'status':'review','printed':rows});continue
-        chart_results.append({'section':key,'status':'ranges-match' if [r[:2] for r in runtime]==[r[:2] for r in rows] else 'difference','printed':rows,'runtime':runtime,'labels':'review'})
+        # Source and runtime may combine equivalent adjacent intervals differently.
+        # Compare every roll, including normalized labels, rather than row count.
+        actual={i:chart_label(label) for lo,hi,label in runtime for i in range(lo,hi+1)}
+        expected={i:chart_label(label) for lo,hi,label in rows for i in range(lo,hi+1)}
+        labels=[{'roll':i,'printed':expected[i],'runtime':actual.get(i),'status':'match' if expected[i]==actual.get(i) else 'review'} for i in range(1,21)]
+        chart_results.append({'section':key,'status':'ranges-match' if set(actual)==set(expected) else 'difference','printed':rows,'runtime':runtime,'labels':labels})
+    for key in record.get('hitCharts',{}):
+        if key not in charts: chart_results.append({'section':key,'status':'review','reason':'No complete printed chart extracted'})
     return {'fields':results,'geometry':geometry,'weaponCards':compare_cards(record,printed_cards(text)),'hitCharts':chart_results,'reviewRequired':['sensor icon if unlabelled','weapon card details and mount ownership/counts','system ratings, armour and damage-cell ownership','hit-location labels and ranges','firing arcs','special rules and notes','unassigned or non-vector damage cells']}
 
 
@@ -183,7 +199,7 @@ def audit(paths, records):
                     text=page.get_text(); fields=extract(text)
                     matches=[r for r in by_hash.get(digest,[]) if r['source'].get('page')==i or (len(doc)==1 and r['source'].get('page') is None)]
                     if not matches:
-                        pages.append({'file':name,'sha256':digest,'page':i,'status':'unmatched','fields':fields,'revision':next((s.strip() for s in text.splitlines() if re.match(r'^Version\s',s,re.I)),None),'textReadable':bool(text.strip())})
+                        pages.append({'file':name,'sha256':digest,'page':i,'status':'unmatched','fields':fields,'revision':next((s.strip() for s in text.splitlines() if re.match(r'^Version\s',s,re.I)),None),'textReadable':bool(text.strip()),'weaponCards':printed_cards(text),'hitCharts':printed_charts(text)})
                         continue
                     squares=rectangles(page); ok=tuple(page.rect)==(0,0,612,792) and page.rotation==0
                     for r in matches:
@@ -191,7 +207,7 @@ def audit(paths, records):
         except Exception as e:
             errors.append({'file':name,'error':str(e)})
     compared=[p for p in pages if p['status']=='compared']
-    return {'documents':docs,'pages':len(pages),'comparedRecords':len(seen),'comparisonRows':len(compared),'fieldCounts':{s:sum(f['status']==s for p in compared for f in p['fields']) for s in ('match','difference','missing-runtime','review')},'weaponCounts':{s:sum(f['status']==s for p in compared for f in p['weaponCards']) for s in ('match','difference','missing-runtime','review')},'chartDifferences':sum(c['status']=='difference' for p in compared for c in p['hitCharts']),'unmatchedPages':sum(p['status']=='unmatched' for p in pages),'recordsWithoutSource':[{'id':r['id'],'reason':'No exact PDF/page match' if (r.get('source') or {}).get('sha256') else 'No original PDF digest recorded'} for r in records if r['id'] not in seen],'errors':errors,'results':pages}
+    return {'documents':docs,'pages':len({(p['file'],p['page']) for p in pages}),'comparedRecords':len(seen),'comparisonRows':len(compared),'fieldCounts':{s:sum(f['status']==s for p in compared for f in p['fields']) for s in ('match','difference','missing-runtime','review')},'weaponCounts':{s:sum(f['status']==s for p in compared for f in p['weaponCards']) for s in ('match','difference','missing-runtime','review')},'chartDifferences':sum(c['status']=='difference' for p in compared for c in p['hitCharts']),'unmatchedPages':sum(p['status']=='unmatched' for p in pages),'recordsWithoutSource':[{'id':r['id'],'reason':'No exact PDF/page match' if (r.get('source') or {}).get('sha256') else 'No original PDF digest recorded'} for r in records if r['id'] not in seen],'errors':errors,'results':pages}
 
 
 def main():
