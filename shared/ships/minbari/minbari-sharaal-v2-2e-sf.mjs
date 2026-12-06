@@ -42,12 +42,36 @@ export default {
  "modelUrl": "/models/ships/minbari-sharlin-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":26,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Printed Molecular Disruptor lists R,P; Kitchen Sink reviewed card uses Raking only, same correction as Tigara. Printed artwork retained; corrected display requires source review."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":38,"damageBoxCount":820,"mountCount":20,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":38,"damageBoxCount":820,"mountCount":20,"sourceReviewed":true,"readyForCombat":true},
  "powerShortage": 2,
  "variantOf": "minbari-sharlin-v3-2e-sf",
  "deployment": "Uncommon",
+ "activationEvidence": {
+  "hullId": "minbari-sharaal-v2-2e-sf",
+  "dataRevision": 1,
+  "sourceSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+  "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Uncommon designation. Printed R,P Molecular Disruptor corrected to Raking by Rules Compendium PDF p83 and Kitchen Sink PDF p98 section 8.5.2; same established decision as Tigara. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+  "recordSha256": "e58584176af8b33abd9905f7d3e0a1ddb9ad09dba52750f6bef20ed5b92668a3",
+  "assets": {
+    "schematic": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+    "editable": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+    "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47589239870, job 145891450825: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+  }
+},
  "importContractVersion": 2
 };

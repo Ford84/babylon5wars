@@ -7,9 +7,10 @@ import {showcaseSheet} from '../shared/showcase-sheets.mjs';import {validateShip
 import {newFighterFlight} from '../shared/centauri-combat-data.mjs';import {fighterFlightData,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {fighterPurchase,fleetDeploymentLimits,validateFleet} from '../shared/fleet-setup.mjs';
 const cases=[["minbari-ashinta-v2-2e-sf",28,474,13,32],["minbari-grey-sharlin-v2-2e-sf",43,943,25,64],["minbari-neshatan-v2-2e-sf",31,743,15,32],["minbari-sharaal-v2-2e-sf",38,820,20,64],["minbari-rolentha-v2-2e-sf2",28,440,13,32],["minbari-tradana-v1-2e-s3",20,257,9,32],["minbari-tigarin-v4-2e-v4",35,683,20,32],["minbari-trolata-v4-2e-v4",31,560,16,32]];
+const accepted=new Set(["minbari-ashinta-v2-2e-sf","minbari-grey-sharlin-v2-2e-sf","minbari-neshatan-v2-2e-sf","minbari-sharaal-v2-2e-sf","minbari-tigarin-v4-2e-v4"]);
 for(const [id,systems,boxes,mounts,flyers] of cases)test('Prepared original Minbari data and SCS '+id,()=>{
  const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8')),h=hullProfile(id);
- assert.ok(h);assert.equal(getBuiltinShip(id),h);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.deepEqual(bundleDifferences(raw,h),[]);
+ assert.ok(h);assert.equal(getBuiltinShip(id),h);assert.equal(h.selectable,accepted.has(id));assert.equal(h.automaticCombatReady,accepted.has(id));assert.deepEqual(bundleDifferences(raw,h),[]);
  assert.equal(h.scs.systems.length,systems);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,mounts);assert.equal(h.damageDiagram.combatFlyerBoxes,flyers);
  assert.equal(validateShipRecord(h).valid,true);const report=shipCapabilityReport(raw,{existing:HULL_PROFILES});assert.equal(report.counts.unsupported,0,JSON.stringify(report.activation.blockers));
  for(const [section,chart] of Object.entries(h.hitCharts))for(const [, ,token] of chart)if(token!=='primary')assert.ok(damageSystemCandidates(token,section,id).length,section+' '+token);
@@ -33,3 +34,6 @@ test('Tishat FCS is a separate selectable source-backed fighter record, with exi
 
 test('Tigarin aft laser armour matches the original V4 SCS',()=>{const h=hullProfile('minbari-tigarin-v4-2e-v4');for(const n of [5,6]){assert.equal(h.weaponMounts.find(m=>m.id==='nl_'+n).armour,3);assert.equal(h.scs.systems.find(m=>m.id==='nl_'+n).armour,3);}});
 test('Neshatan limited deployment applies to the entire fleet',()=>{const members=[{user_id:'p1'}],n='minbari-neshatan-v2-2e-sf',sh='minbari-sharlin-v3-2e-sf',entries=ids=>ids.map(catalogId=>({ownerId:'p1',catalogId}));assert.equal(fleetDeploymentLimits(entries([n,sh,sh]),members),true);assert.throws(()=>fleetDeploymentLimits(entries([n,n,sh]),members),/Limited Deployment/);});
+
+test('Accepted Minbari hulls are available in public fleet validation; staged families remain blocked',()=>{const members=[{user_id:'p1'},{user_id:'p2'}],opponent='minbari-sharlin-v3-2e-sf',entries=id=>[{ownerId:'p1',catalogId:id,q:4,r:4,facing:1,speed:0,fighterFlights:{}},{ownerId:'p2',catalogId:opponent,q:7,r:4,facing:4,speed:0,fighterFlights:{}}];for(const [id] of cases){if(accepted.has(id))assert.equal(validateFleet(entries(id),members,'standard','free').length,2);else assert.throws(()=>validateFleet(entries(id),members,'standard','free'),/verified ship/);}});
+test('Grey Sharlin is unique across both fleets',()=>{const id='minbari-grey-sharlin-v2-2e-sf',members=[{user_id:'p1'},{user_id:'p2'}],entries=members.map((m,i)=>({ownerId:m.user_id,catalogId:id,q:4+i*3,r:4,facing:1,speed:0,fighterFlights:{}}));assert.throws(()=>validateFleet(entries,members,'standard','free'),/Unique vessel/);});

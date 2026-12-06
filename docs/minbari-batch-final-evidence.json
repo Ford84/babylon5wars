@@ -28,11 +28,12 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-grey-sharlin-v2-2e-sf",
@@ -59,11 +60,12 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-neshatan-v2-2e-sf",
@@ -90,11 +92,12 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-rolentha-v2-2e-sf2",
@@ -128,9 +131,10 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
       "activation": "held"
     },
@@ -159,11 +163,12 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-tigarin-v4-2e-v4",
@@ -190,11 +195,12 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-tradana-v1-2e-s3",
@@ -228,9 +234,10 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
       "activation": "held"
     },
@@ -266,9 +273,10 @@
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
-        "result": "pending-corrected-rerun",
-        "run": 47589239839,
-        "scope": "1429 of 1430 passed; unrelated Nial-only fighter availability assertion failed; fixed in next commit."
+        "result": "passed",
+        "run": 47589567514,
+        "job": 145892489097,
+        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
       "activation": "held"
     }

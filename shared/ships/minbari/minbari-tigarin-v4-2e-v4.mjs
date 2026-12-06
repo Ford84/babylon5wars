@@ -38,14 +38,38 @@ export default {
  "hitLocationOverrides": {"forward":{"retro_thrust":["retro_thrust"],"neutron_laser":["nl_2","nl_3"],"fusion_cannon":["fu_7","fu_8","fu_9","fu_10"],"forward_structure":["forward_structure"]},"port":{"side_thrust":["port_thrust"],"fusion_cannon":["fu_11","fu_13","fu_14","fu_15"],"neutron_laser":["nl_1"],"side_structure":["port_structure"]},"aft":{"main_thrust":["main_thrust"],"fusion_cannon":["fu_19","fu_20"],"neutron_laser":["nl_5","nl_6"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"engine":["engine"],"jammer":["jammer"],"sensors":["sensors"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]},"starboard":{"side_thrust":["starboard_thrust"],"fusion_cannon":["fu_12","fu_16","fu_17","fu_18"],"neutron_laser":["nl_4"],"side_structure":["starboard_structure"]}},
  "damageDiagram": {"status":"source-vector-geometry-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":683,"sourceSha256":"b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8","combatFlyerBoxes":32},
  "scsImage": "/images/tigarin-v4-schematic.svg",
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Prepared parent-family model reuse; exact model appearance and tactical acceptance require review."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":35,"damageBoxCount":683,"mountCount":20,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":35,"damageBoxCount":683,"mountCount":20,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-tigara-v2-2e-sf",
  "deployment": "Common",
  "modelUrl": "/models/ships/minbari-tigara-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
+ "activationEvidence": {
+  "hullId": "minbari-tigarin-v4-2e-v4",
+  "dataRevision": 1,
+  "sourceSha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+  "sourceReview": "Original Variants 4 V4 2E/V4 p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Tigara Common designation. Aft laser mounts 5 and 6 corrected to printed armour 3 in eed9a5a. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+  "recordSha256": "26af243f899a9724c26d78cad232ec6713ee67b93f835a28602c075f94209350",
+  "assets": {
+    "schematic": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
+    "editable": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
+    "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47589239870, job 145891450830: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+  }
+},
  "importContractVersion": 2
 };
