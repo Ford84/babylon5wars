@@ -183,5 +183,13 @@ export const TACTICAL_VARIANTS=Object.freeze({
     "originalTriangles": 25000,
     "candidateTriangles": 14990,
     "reviewRun": 47511824899
+  },
+  "/models/fighters/centauri-sentri-smooth.glb.gz": {
+    "url": "/models/tactical/fighters/centauri-sentri-smooth.glb.gz",
+    "sourceSha256": "d2e16ef8a1aec37a595515705f5464bb8ff79a158f460b270ba40bddb5eefdd7",
+    "candidateSha256": "a9faf523b21e8ce95ddb830c6e3cb6c3a95e0dc5b352228470dd673c677a82fe",
+    "originalTriangles": 88072,
+    "candidateTriangles": 24997,
+    "reviewRun": 47683695916
   }
 });
