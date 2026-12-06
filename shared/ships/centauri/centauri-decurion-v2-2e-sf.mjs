@@ -5,6 +5,8 @@ export default {
  "name": "Decurion Assault Cruiser",
  "faction": "Centauri Republic",
  "class": "capital",
+ "assaultShip": true,
+ "marineComplement": 4,
  "dataRevision": 1,
  "source": {"publication":"Centauri Decurion Assault Cruiser SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri decurion assault cruiser.pdf","sha256":"ccb96841df9ea585abb4b17b8656792f772efd5579e8a34c46f581e71ed58a25"},
  "serviceYear": 2213,

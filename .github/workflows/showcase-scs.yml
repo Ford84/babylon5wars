@@ -1,14 +1,6 @@
 name: Model preview SCS coverage
+# Legacy manual diagnostic; automatic coverage lives in regression.yml.
 on:
-  pull_request:
-    paths:
-      - 'src/ShowcaseSheet.jsx'
-      - 'src/VorchanShowcase.jsx'
-      - 'shared/showcase-sheets.mjs'
-      - 'shared/ship-assets.mjs'
-      - 'tests/showcase-sheets.test.mjs'
-      - 'scripts/showcase-scs-browser.mjs'
-      - '.github/workflows/showcase-scs.yml'
   workflow_dispatch:
 permissions:
   contents: read

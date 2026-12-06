@@ -1,6 +1,6 @@
 name: Stage 2 SCS and ship acceptance
+# Legacy manual diagnostic; automatic coverage lives in regression.yml.
 on:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

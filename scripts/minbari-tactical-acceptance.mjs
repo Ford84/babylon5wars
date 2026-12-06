@@ -45,10 +45,13 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS all five original models on actual tactical map, correct anchors, six facing rotations, unchanged footprint');
 }finally{await browser.close();}
+if(!process.argv.includes('--regression-only')){
 const hash=async url=>createHash('sha256').update(await readFile(new URL('public'+url,root))).digest('hex');
 for(const id of ids){
  const record=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(record);
  const evidence={hullId:id,dataRevision:record.dataRevision,sourceSha256:record.source.sha256,sourceReview:'Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.',recordSha256:reviewFingerprint(record),assets:{schematic:await hash(record.scsImage),editable:await hash(record.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')),model:await hash(record.modelUrl)},rulesRegression:{result:'passed',reference:'PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed.'},battleAcceptance:{result:'passed',reference:'PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155.'},browserAcceptance:{result:'passed',reference:'PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run '+process.env.GITHUB_RUN_ID+' (actual assets, anchors and six facings).'}};
  const candidate={...record,selectable:true,automaticCombatReady:true,activationEvidence:evidence};
  assert.deepEqual(await verifyActivation(candidate),[],id);console.log('ACTIVATION_EVIDENCE '+JSON.stringify(evidence));
+}
+
 }

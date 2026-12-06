@@ -15,7 +15,7 @@ test('Centauri registered hulls retain their source-designated class limits in f
   'centauri-kendari-v3-2e-wcr':2,'centauri-kendari-v3-2e-wcr-1966':2,'centauri-ventrus-v1-2e-v6':2,'centauri-ventrus-v1-2e-v6-2007':2,
   'centauri-altaron-v2-2e-v4':1,'centauri-accelerator-primus-v1-2e-s5':2,'centauri-accelerator-primus-v1-2e-s5-2206':2,'centauri-kendari-upgraded-v2-2e-sf2-2196':2,
   'centauri-emperors-transport-v2-2e-sf':2,'centauri-kendari-upgraded-v2-2e-sf2':2,'centauri-primus-maximus-v2-2e-v4':2,
-  'centauri-amar-v2-2e-sf':1,'centauri-balvarin-v2-2e-sf':2,'centauri-balvarix-v2-2e-sf':2,'centauri-decurion-v2-2e-sf':2
+  'centauri-amar-v2-2e-sf':1,'centauri-balvarin-v2-2e-sf':2,'centauri-balvarix-v2-2e-sf':2,'centauri-decurion-v2-2e-sf':4
  };
  const batch={
   'centauri-altarian-v2-2e-sf':1,'centauri-altarian-magnus-v2-2e-sf':1,
@@ -31,9 +31,9 @@ test('Centauri registered hulls retain their source-designated class limits in f
   const publicHull=publicShips.find(h=>h.id===hull.id),limit=expected[hull.id];
   assert.equal(podLimit(hull),limit,hull.id);
   assert.equal(podPurchaseLimit(publicHull),limit,hull.id+' public catalogue');
-  assert.equal(hull.assaultShip===true,hull.id==='centauri-secundus-v2-2e-sf');
+  assert.equal(hull.assaultShip===true,['centauri-secundus-v2-2e-sf','centauri-decurion-v2-2e-sf'].includes(hull.id));
   assert.equal(publicHull.assaultShip===true,hull.assaultShip===true);
-  const selection=hull.hangar?.breachingPods?{dedicated:limit}:hull.assaultShip?{assault:limit}:{shuttles:Math.min(limit,hull.hangar.shuttles),fighters:Math.max(0,limit-hull.hangar.shuttles)};
+  const selection=hull.hangar?.breachingPods?{dedicated:Math.min(limit,hull.hangar.breachingPods),assault:Math.max(0,limit-hull.hangar.breachingPods)}:hull.assaultShip?{assault:limit}:{shuttles:Math.min(limit,hull.hangar.shuttles),fighters:Math.max(0,limit-hull.hangar.shuttles)};
   assert.equal(boardingPurchase(hull,selection).count,limit,hull.id);
   assert.equal(boardingPurchase(publicHull,selection).count,limit,hull.id+' public catalogue');
   assert.throws(()=>boardingPurchase(hull,hull.assaultShip?{assault:limit+1}:{shuttles:limit+1}));
@@ -41,3 +41,5 @@ test('Centauri registered hulls retain their source-designated class limits in f
  assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic').length,Object.keys(expected).length);
  assert.equal(podPurchaseLimit,podLimit);
 });
+
+test('Decurion assault cruiser has four inherent Marines and four-pod combined limit, not four dedicated slots',()=>{const h=BUILTIN_SHIP_CATALOG.find(x=>x.id==='centauri-decurion-v2-2e-sf');assert.equal(h.marineComplement,4);assert.equal(listBuiltinShips().find(x=>x.id===h.id).marineComplement,4);assert.equal(h.hangar.breachingPods,2);assert.equal(h.hangar.assaultShuttles,24);const p=boardingPurchase(h,{dedicated:2,assault:2});assert.equal(p.count,4);assert.equal(p.points,160);assert.equal(p.marineTotal,12);assert.equal(p.reserve,8);assert.equal(boardingPurchase(h,{dedicated:2,shuttles:2}).points,180);assert.equal(boardingPurchase(h,{dedicated:2,assault:2,extraMarines:7}).marineTotal,19);assert.throws(()=>boardingPurchase(h,{dedicated:3}));assert.throws(()=>boardingPurchase(h,{dedicated:2,assault:3}));assert.throws(()=>boardingPurchase(h,{dedicated:2,assault:2},0,23));assert.throws(()=>boardingPurchase(h,{extraMarines:8}));});

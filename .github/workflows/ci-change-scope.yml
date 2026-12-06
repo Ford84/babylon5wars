@@ -3,8 +3,20 @@ on:
   workflow_call:
     outputs:
       mode:
-        description: 'full, activation, or documentation; uncertainty means full'
+        description: 'full, activation, or documentation'
         value: ${{ jobs.scope.outputs.mode }}
+      route:
+        description: 'Conservative browser test routing'
+        value: ${{ jobs.scope.outputs.route }}
+      matrix:
+        description: 'Browser groups (placeholder when none)'
+        value: ${{ jobs.scope.outputs.matrix }}
+      browser:
+        description: 'Whether any browser groups are required'
+        value: ${{ jobs.scope.outputs.browser }}
+      converter:
+        description: 'Whether source converter regression is required'
+        value: ${{ jobs.scope.outputs.converter }}
 permissions:
   contents: read
 jobs:
@@ -12,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.scope.outputs.mode }}
+      route: ${{ steps.scope.outputs.route }}
+      matrix: ${{ steps.scope.outputs.matrix }}
+      browser: ${{ steps.scope.outputs.browser }}
+      converter: ${{ steps.scope.outputs.converter }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,10 +42,6 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           EVENT: ${{ github.event_name }}
         run: |
-          mode=full
-          if [ "$EVENT" = pull_request ]; then
-            mode=$(node scripts/acceptance-revision.mjs classify "$BASE") || mode=full
-          fi
-          case "$mode" in activation|documentation|full) ;; *) mode=full ;; esac
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "CI scope: $mode"
+          plan=$(node scripts/ci-plan.mjs "$BASE" "$EVENT")
+          echo "$plan"
+          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||typeof p.converter!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter].join("\n")+"\n");'

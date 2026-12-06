@@ -20,6 +20,10 @@
     "accept:ship": "node scripts/ship-promotion.mjs accept",
     "activate:ship": "node scripts/ship-promotion.mjs activate",
     "verify:promotion": "node scripts/ship-promotion.mjs verify",
+    "preflight": "node scripts/preflight.mjs",
+    "preflight:quick": "node scripts/preflight.mjs --quick",
+    "preflight:install": "node scripts/install-preflight-hook.mjs",
+    "test:browser": "node scripts/run-ci-browser.mjs",
     "test:designer": "node --test modules/starship-designer/tests/*.test.mjs",
     "test:game": "node scripts/test-game.mjs"
   },

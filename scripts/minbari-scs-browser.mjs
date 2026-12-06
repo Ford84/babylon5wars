@@ -41,15 +41,18 @@ try{
   ['minbari-leshath-v2-2e-sf','leshath','/images/leshath-v2-schematic.svg'],
   ['minbari-morshin-v2-2e-sf','morshin','/images/morshin-v2-schematic.svg'],
   ['minbari-shantavi-v2-2e-sf','shantavi','/images/shantavi-v2-schematic.svg'],
-  ['nial','nial','/images/nial-v3-schematic.svg']
+  ['nial','nial','/images/nial-v3-schematic.svg'],
+  ['tishat','tishat','/images/tishat-v2-schematic.svg']
  ]){
   await page.locator('#vorchan-model-choice').selectOption(id);
   await page.getByTestId('model-scs-preview').click();
   const dialog=page.getByRole('dialog'),svg=dialog.locator('svg.live-scs-page');
+  if(['nial','tishat'].includes(slug)){await dialog.getByRole('img',{name:(slug==='nial'?'Nial Heavy Fighter':'Tishat Medium Fighter')+' generated reference sheet'}).waitFor();await dialog.getByRole('button',{name:'View Original FCS',exact:true}).click();}
   await svg.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
   assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),sheetUrl);
   assert.equal(await svg.getAttribute('viewBox'),'0 0 612 792');
   await page.screenshot({path:'browser-screens/minbari/'+slug+'-preview-sheet.png'});
+  if(['nial','tishat'].includes(slug)){await dialog.getByRole('button',{name:'View Fighter Data',exact:true}).click();await dialog.getByRole('img',{name:(slug==='nial'?'Nial Heavy Fighter':'Tishat Medium Fighter')+' generated reference sheet'}).waitFor();}
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
   await page.getByTestId('model-3d-preview').click();
   const status=page.locator('.model-viewer-status');
@@ -88,5 +91,6 @@ try{
   await page.getByTestId('model-3d-preview').click();
   console.log('PASS '+slug+' actual WebGL viewer and original preview sheet '+JSON.stringify(details));
  }
+ await page.locator('#vorchan-model-choice').selectOption('minbari-flyer');await page.getByTestId('model-scs-preview').click();const flyer=page.getByRole('dialog');await flyer.getByRole('img',{name:'Minbari Combat Flyer control card'}).waitFor();assert.equal(await flyer.locator('[data-craft-damage-box]').count(),16);assert.equal(await flyer.locator('image').count(),0);await flyer.getByRole('button',{name:'Close',exact:true}).click();
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}

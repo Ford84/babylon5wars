@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,25);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,26);
  assert.equal(weaponBehaviour('heavy-array').armourMode,'normal');
  assert.equal(weaponBehaviour('plasma-accelerator').variableCharge,true);
  assert.equal(weaponBehaviour('plasma-stream').rakingVolleySize,5);
@@ -16,3 +16,7 @@ test('ship installations cannot mutate catalogue',()=>{
  assert.equal(shipWeapon('twin-array',8).fireControl[0],4);
  assert.equal(Object.isFrozen(WEAPON_CATALOG['twin-array'].fireControl),true);
 });
+
+import {NIAL_FLIGHT_DATA,TISHAT_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+import {COMBAT_FLYER} from '../shared/combat-flyers.mjs';
+test('Shared light fusion weapon preserves Nial, Tishat and Combat Flyer printed combat values',()=>{const w=WEAPON_CATALOG['light-fusion-cannon'];assert.equal(w.damage,'1d6+4');assert.equal(w.rangePenaltyPerHex,-2);assert.equal(w.fireControl,null);for(const f of [NIAL_FLIGHT_DATA,TISHAT_FLIGHT_DATA]){assert.equal(f.weapon.damage,w.damage);assert.equal(f.weapon.rangePenaltyPerHex,w.rangePenaltyPerHex);assert.equal(f.weapon.linked,true);assert.equal(f.weapon.weaponClass,'molecular');}assert.equal(NIAL_FLIGHT_DATA.weapon.guns,3);assert.equal(TISHAT_FLIGHT_DATA.weapon.guns,2);assert.equal(COMBAT_FLYER.weapon.damage,w.damage);assert.equal(COMBAT_FLYER.weapon.rangePenaltyPerHex,w.rangePenaltyPerHex);assert.deepEqual(COMBAT_FLYER.weapon.gunIds,[1,2]);});

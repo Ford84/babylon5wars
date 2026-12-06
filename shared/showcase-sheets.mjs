@@ -3,14 +3,16 @@ import {hullAssets,SHOWCASE_MODELS,FIGHTER_MODELS} from './ship-assets.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
+import {COMBAT_FLYER,FLYER_CANNON_ARCS,LARISI,LARISI_ARCS} from './combat-flyers.mjs';
+import {CENTAURI_BREACHING_POD} from './breaching-pod-catalog.mjs';
 
 // These are presentation aliases, never a lookup by shared mesh URL.
 const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf',
  'minbari-tigara':'minbari-tigara-v2-2e-sf','minbari-leshath':'minbari-leshath-v2-2e-sf','minbari-letann':'minbari-letann-v2-2e-sf2','minbari-shantavi':'minbari-shantavi-v2-2e-sf','minbari-morshin':'minbari-morshin-v2-2e-sf','minbari-morshin-side-fins':'minbari-morshin-v2-2e-sf','minbari-morshin-tall-fins':'minbari-morshin-v2-2e-sf'});
 const craftSources=Object.freeze({
- larisi:{url:'/images/secundus-v2-schematic.svg',source:'Secundus Assault Cruiser SCS',note:'The Larisi Assault Shuttle profile is printed on the Secundus sheet.'},
- 'minbari-flyer':{url:WHITE_STAR_SCS.scsImage,source:'White Star SCS',note:'The Minbari Combat Flyer profile is printed on the White Star sheet.'},
- scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
+ larisi:{label:LARISI.name,craft:LARISI,arcs:LARISI_ARCS,sourceLabel:'Secundus Assault Cruiser · printed Larisi datacard',originalCarrierUrl:'/images/secundus-v2-schematic.svg'},
+ scion:{label:'Scion Breaching Pod',craft:CENTAURI_BREACHING_POD,arcs:{},sourceLabel:'Decurion Assault Cruiser · printed Centauri Breaching Pod datacard',originalCarrierUrl:'/images/decurion-v2-schematic.svg'},
+ 'minbari-flyer':{label:'Minbari Combat Flyer',craft:COMBAT_FLYER,arcs:FLYER_CANNON_ARCS,sourceLabel:'Sharlin / Tinashi · printed Combat Flyers datacard'}
 });
 const minbariReferences = {
  'minbari-rolatha':'rolatha', 'minbari-tigara':'tigara', 'minbari-nial':'nial',
@@ -40,9 +42,9 @@ export function showcaseSheet(model){
  const fighter=FIGHTER_CATALOG.find(f=>f.id===(fighterIds[model.id]??model.id));
  if(fighter){
   const shared={id:fighter.id,label:model.label,fighter};
-  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,button:'Preview Original '+model.label+' SCS'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
+  return fighter.scsImage?{...shared,kind:'fighter',url:fighter.scsImage,catalogueFirst:true,button:'View '+model.label+' Data Card'}:{...shared,kind:'fighter-reference',button:'View '+model.label+' Reference Sheet'};
  }
- if(Object.hasOwn(craftSources,model.id))return {kind:'craft',id:model.id,label:model.label,...craftSources[model.id],button:'View '+model.label+' SCS Reference'};
+ if(Object.hasOwn(craftSources,id)){const card=craftSources[id];return {kind:'craft-reference',id,...card,button:'View '+card.label+' Control Card',note:'Individual craft · read-only game data, not a carrier control sheet.'};}
  return null;
 }
 export const SHOWCASE_SHEETS=Object.freeze(SHOWCASE_MODELS.filter(m=>!m.sheetPending).map(m=>showcaseSheet(m)));

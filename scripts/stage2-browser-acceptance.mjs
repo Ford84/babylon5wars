@@ -127,6 +127,7 @@ try{
   assert.equal(fighter,'tishat');
   await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('minbari');await page.locator('#vorchan-model-choice').selectOption(fighter);
   await page.getByTestId('model-scs-preview').click();const dialog=page.getByRole('dialog');
+  await dialog.getByRole('img',{name:'Tishat Medium Fighter generated reference sheet'}).waitFor();await dialog.getByRole('button',{name:'View Original FCS',exact:true}).click();
   assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),'/images/tishat-v2-schematic.svg');
   const sheet=dialog.locator('svg.live-scs-page');await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');await page.screenshot({path:dir+'/tishat-fcs.png'});await dialog.getByRole('button',{name:'Close',exact:true}).click();
