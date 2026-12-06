@@ -2,7 +2,21 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
-assert.equal(Object.keys(TACTICAL_VARIANTS).length,23);
+import {fighterModel,hullModel,SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
+// Assert the actual fixture's required variants, not the unrelated fleet-wide total.
+const sentri=fighterModel('centauri-sentri-v3-2e-sf');
+const fixtureSources=[
+ hullModel('minbari-white-star-v3-2e-sf').url,
+ hullModel('centauri-octurion-v2-2e-sf').url,
+ hullModel('centauri-amar-v2-2e-sf').url,
+ sentri.url,
+ SMALL_CRAFT_ASSETS.larisi.url
+];
+for(const source of fixtureSources){
+ assert.ok(Object.hasOwn(TACTICAL_VARIANTS,source),'Missing fixture tactical variant: '+source);
+ assert.equal(TACTICAL_VARIANTS[source].url,source.replace('/models/','/models/tactical/'));
+}
+const sentriLow=TACTICAL_VARIANTS[sentri.url].url;
 const dir='browser-screens/tactical-lod';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const white='/models/ships/minbari-white-star-textured.glb.gz',low=TACTICAL_VARIANTS[white].url;
@@ -21,7 +35,9 @@ try{
  assert.ok(initial.audit.every(x=>x.detail==='tactical'));
  assert.equal(initial.audit.find(x=>x.id==='octurion').renderedUrl,TACTICAL_VARIANTS['/models/ships/centauri-octurion-textured.glb.gz'].url);
  assert.ok(!requests.includes(white));assert.ok(!requests.some(x=>x.endsWith('.stl')));
- assert.ok(requests.includes('/models/tactical/fighters/centauri-sentri-painted.glb.gz'));
+ assert.ok(requests.includes(sentriLow),'Registered Sentri tactical asset was not requested');
+ assert.equal(initial.audit.find(x=>x.id==='fighter').renderedUrl,sentriLow,'Sentri did not instantiate its registered tactical model');
+ assert.ok(!requests.includes(sentri.url),'Full-detail fighter unexpectedly requested in reduced view');
  const handle=await page.locator('.map3d-viewport canvas').elementHandle();
  await page.getByRole('button',{name:'Find White Star A',exact:true}).click();
  for(let i=0;i<6;i++)await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();

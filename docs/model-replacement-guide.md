@@ -23,3 +23,5 @@ Use the permanent **Replace registered 3D model** workflow for replacing an exis
 Focused import checks precede, not replace, existing integrated CI. Further narrowing the shared regression gate requires separate dependency analysis and testing. No production branch protection changes.
 
 Per-model evidence is saved under `docs/model-replacements/`, and CI retains the comparison report and screenshots. Automated source/candidate comparisons are not human approval of canonical orientation or artistic accuracy. The original texture resolution is not downgraded.
+
+Tactical LOD browser acceptance must assert the actual fixture's registered tactical assets, requested/rendered URLs and level-of-detail behaviour, not a hard-coded total of optimised models or an obsolete source filename. The separate fingerprint suite continues to verify every manifest entry; dedicated fighter registry tests distinguish Sentri from Sitara.
