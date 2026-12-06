@@ -25,11 +25,13 @@ try{
    const current=await layout();assert.deepEqual(current,initial,'button placement changed for '+id);
    if(SHOWCASE_MODELS.find(m=>m.id===id)?.sheetPending){assert.ok(await page.getByTestId('model-scs-preview').isDisabled());all.push({id,sheetPending:true});continue;}
    await page.getByTestId('model-scs-preview').click();
-   const dialog=page.getByRole('dialog');await dialog.locator('svg.live-scs-page').waitFor({state:'visible'});
-   const original=dialog.getByRole('button',{name:'View Original FCS',exact:true});if(await original.count()){await dialog.getByRole('img',{name:'Nial Heavy Fighter generated reference sheet'}).waitFor();await original.click();}
+   const dialog=page.getByRole('dialog');const expected=showcaseSheet(SHOWCASE_MODELS.find(m=>m.id===id));await dialog.locator('svg.live-scs-page, .small-craft-card').first().waitFor({state:'visible'});
+   if(expected.fighter){const card=dialog.locator('[data-fighter-card="'+expected.fighter.id+'"]');await card.waitFor();assert.equal(await card.locator('[data-fighter-damage-box]').count(),expected.fighter.fighterCount*expected.fighter.structureBoxes);assert.match(await card.innerText(),new RegExp(String(expected.fighter.combatPoints)));if(expected.fighter.ammunitionWeapon)await card.getByText('Ammunition Capacity',{exact:true}).waitFor();}
+   if(expected.craft){const card=dialog.locator('[data-individual-craft-card="'+expected.craft.id+'"]');await card.waitFor();assert.equal(await card.locator('[data-craft-damage-box]').count(),expected.craft.boxes);assert.equal(await dialog.locator('svg.live-scs-page').count(),0);}
+   const original=dialog.getByRole('button',{name:'View Original FCS',exact:true});if(await original.count()){await dialog.getByRole('img',{name:expected.fighter.name+' generated reference sheet'}).waitFor();await original.click();}
    const link=dialog.getByRole('link',{name:'Open SVG',exact:true});
    if(await link.count()){const url=await link.getAttribute('href');assert.equal(url,showcaseSheet(SHOWCASE_MODELS.find(m=>m.id===id)).url,id);assert.ok((await page.request.get(new URL(url,page.url()).href)).ok(),id+' SVG unavailable');if(url.endsWith('-reference-schematic.svg'))await dialog.locator('image[href="'+url+'"]').waitFor({state:'attached'});else await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});all.push({id,url});}
-   else if(id==='minbari-flyer'){await dialog.getByRole('img',{name:'Minbari Combat Flyer control card'}).waitFor();assert.equal(await dialog.locator('[data-craft-damage-box]').count(),16);assert.equal(await dialog.locator('image').count(),0);all.push({id,craftReference:true});}
+   else if(expected.craft){await dialog.getByRole('img',{name:expected.label+' control card'}).waitFor();assert.equal(await dialog.locator('[data-craft-damage-box]').count(),expected.craft.boxes);assert.equal(await dialog.locator('image').count(),0);all.push({id,craftReference:true});}
    else{await dialog.getByText('Read-only game catalogue reference. Original printed SVG has not yet been imported.').waitFor();all.push({id,reference:true});}
    await dialog.getByRole('button',{name:'Close',exact:true}).click();
   }

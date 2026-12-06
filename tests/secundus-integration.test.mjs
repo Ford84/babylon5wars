@@ -73,7 +73,7 @@ test('actual Secundus Larisi use existing Centauri model and execute independent
  const s=battle(),carrier=s.ships[0],larisi=s.shuttles.filter(x=>x.carrierId===carrier.id&&x.craftType==='centauri-larisi-assault-shuttle'),ordinary=s.shuttles.filter(x=>x.carrierId===carrier.id&&!x.craftType);
  const a=larisi[0],b=s.shuttles.find(x=>x.carrierId==='enemy');
  assert.equal(tacticalShuttleModel(shuttleView(a)),SMALL_CRAFT_ASSETS.larisi);assert.equal(tacticalShuttleModel(shuttleView(ordinary[0])),SMALL_CRAFT_ASSETS.larisi);
- assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),null);assert.equal(tacticalShuttleModel({craftType:'lifeboat'}),null);
+ assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),SMALL_CRAFT_ASSETS.minbariFlyer);assert.equal(tacticalShuttleModel({craftType:'lifeboat'}),null);
  applyHangar(s,carrier,{launch:[a.id]});s.turn=2;Object.assign(a,{q:4,r:4,facing:1,motionFacing:1,speed:0});newShuttleMovement(a,2);
  const enemy=s.ships[1];Object.assign(enemy,{q:5,r:4,facing:4});
  const order={attackerId:a.id,targetId:enemy.id,gun:1};

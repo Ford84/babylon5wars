@@ -3,6 +3,8 @@
   "name": "Decurion Assault Cruiser",
   "faction": "Centauri Republic",
   "class": "capital",
+  "assaultShip": true,
+  "marineComplement": 4,
   "dataRevision": 1,
   "source": {
     "publication": "Centauri Decurion Assault Cruiser SCS — Ships of the Fleet",

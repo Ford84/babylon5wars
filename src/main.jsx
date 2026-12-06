@@ -68,7 +68,7 @@ function App(){
   const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut));
   return {ships,shuttles,fighterFlights,mapUnits:[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])]};
  },[detail]);
- const selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===shuttles.find(x=>x.id===selected)?.carrierId)||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
+ const selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===(shuttles.find(x=>x.id===selected)?.carrierId??(detail?.fighterFlights??[]).find(x=>x.id===selected)?.carrierId))||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
  const detachedShips=scsWindow.detached.flatMap(entry=>{const ship=ships.find(s=>s.id===entry.shipId);return ship?[{...entry,ship}]:[];});
  const scsCanFocus=s=>!previewOnly&&detail?.automated&&detail.game.status==='active'&&detail.needsAction&&['power','fire_commit'].includes(detail.game.phase_id)&&s.owner_id===user?.id&&!!s.private_state?.trial&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed&&!detail.unitPhaseLocks?.[s.id];
  const scsProps=s=>({ship:s,controlPhase:detail.game.phase_id,onFocusSystem:scsCanFocus(s)?systemId=>{setScsFocus(old=>({scope:repairScope,shipId:s.id,systemId,sequence:(old?.sequence??0)+1}));setSelected(s.id);setSCS(false);window.focus();}:undefined,shuttles:shuttles.filter(x=>x.carrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});
@@ -91,7 +91,7 @@ function App(){
     <BattleJournal key={gameId} loadOlder={before=>api('/games/'+gameId+'/events?before='+encodeURIComponent(before))} events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
-   {scs&&current&&<ShipSystems {...scsProps(current)} onClose={closeScs} windowError={scsWindow.windowError} onOpenWindow={()=>{if(scsWindow.open(current.id,current.label))closeScs();}}/>}
+   {scs&&current&&<ShipSystems key={current.id} {...scsProps(current)} onClose={closeScs} windowError={scsWindow.windowError} onOpenWindow={()=>{if(scsWindow.open(current.id,current.label))closeScs();}}/>}
    {detachedShips.map(({ship,root})=>createPortal(<ShipSystems {...scsProps(ship)} windowed onClose={()=>scsWindow.close(ship.id)} liveStatus={'Live · Turn '+detail.game.turn+' · '+(detail.phase?.label??detail.game.phase_id)+(lastBattleSync?' · Last Synced '+new Date(lastBattleSync).toLocaleTimeString():'')+' · Keep Battle Window Open'}/>,root,ship.id))}
   </>}
  </main>;
