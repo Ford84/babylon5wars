@@ -1,16 +1,15 @@
 name: Minbari tactical activation evidence
 on:
   pull_request:
-    paths:
-      - 'shared/ships/minbari/**'
-      - 'scripts/minbari-tactical-acceptance.mjs'
-      - 'tests/fixtures/minbari-tactical.*'
-      - '.github/workflows/minbari-tactical-activation.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   tactical:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

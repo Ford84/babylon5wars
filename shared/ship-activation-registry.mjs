@@ -15,7 +15,7 @@ export function projectImportedActivation(h,{activations=manifest,reviewed=evide
  const approval=reviewed.version===1&&Object.hasOwn(reviewed.records??{},h.id)?reviewed.records[h.id]:undefined;
  const {activationEvidence:ignored,...raw}=h;
  const ready=enabled&&h.importContractVersion===2;
- const next={...raw,selectable:ready,automaticCombatReady:ready,...(approval?{activationEvidence:approval}:{}),verification:{...raw.verification,readyForCombat:ready,...(ready?{sourceReviewed:true}:{})}};
+ const next={...raw,selectable:ready,automaticCombatReady:ready,...(!ready&&Object.hasOwn(raw,'completeForAutomaticCombat')?{completeForAutomaticCombat:false}:{}),...(approval?{activationEvidence:approval}:{}),verification:{...raw.verification,readyForCombat:ready,...(ready?{sourceReviewed:true}:{})}};
  return gateImportedActivation(next);
 }
 export function registryProblems(definitions,{activations=manifest,reviewed=evidence}={}){

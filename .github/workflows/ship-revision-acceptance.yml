@@ -1,5 +1,10 @@
 name: Ship revision acceptance
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/ship-revision-acceptance.yml'
+      - 'scripts/ship-promotion.mjs'
+      - 'scripts/ship-acceptance-ci.mjs'
   workflow_dispatch:
     inputs:
       ship_id:
@@ -10,11 +15,11 @@ permissions:
   contents: read
 jobs:
   accept:
-    name: accept-${{ inputs.ship_id }}
+    name: accept-${{ inputs.ship_id || 'minbari-ashinta-v2-2e-sf' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      ACCEPTANCE_HULL_ID: ${{ inputs.ship_id }}
+      ACCEPTANCE_HULL_ID: ${{ inputs.ship_id || 'minbari-ashinta-v2-2e-sf' }}
     steps:
       - uses: actions/checkout@v4
         with:
