@@ -1,7 +1,7 @@
 // Browser routing is deliberately narrower than acceptance evidence binding.
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {git,classifyChange,classifyPaths} from './acceptance-revision.mjs';
+import {git,classifyChange,classifyPaths,changedMergeGateIds} from './acceptance-revision.mjs';
 export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','api']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
 const SCS=/^public\/images\/[a-zA-Z0-9_-]+-(?:live|(?:v\d+-)?schematic)\.svg$/;
@@ -25,6 +25,7 @@ export function planRevision(base,event,options={}){
  try{
   const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD'],options).split('\0').filter(Boolean);
   const mode=classifyChange(base,'HEAD',options);
+  if(mode==='activation'&&changedMergeGateIds(base,'HEAD',options).length)return planPaths([],{forceFull:true});
   // A metadata classification whose identity check failed cannot narrow coverage.
   return planPaths(paths,{mode,forceFull:mode==='full'&&classifyPaths(paths)!=='full'});
  }catch{return planPaths([],{forceFull:true});}

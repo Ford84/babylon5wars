@@ -3,9 +3,15 @@ import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {mkdir,rename,access,writeFile} from 'node:fs/promises';
+import {changedMergeGateIds} from './acceptance-revision.mjs';
 import {BROWSER_SUITES} from './ci-browser-suites.mjs';
-const group=process.argv[2],suite=BROWSER_SUITES[group];
+const group=process.argv[2],registered=BROWSER_SUITES[group];
+const suite=registered?{...registered,cases:[...registered.cases]}:null;
 if(!suite)throw Error('Unknown browser suite: '+group);
+if(group==='ship-scs'&&process.env.CI_PR_BASE){
+ const existing=new Set(Object.values(BROWSER_SUITES).flatMap(s=>s.cases.map(c=>c.id)));
+ for(const id of changedMergeGateIds(process.env.CI_PR_BASE))if(!existing.has(id))suite.cases.push({id,script:'stage2-browser-acceptance.mjs',args:['--ship='+id]});
+}
 // Refuse to test against an unrelated running local game or existing server.
 for(const port of suite.server==='worker'?[5173,5174,5175]:[5173])await new Promise((resolve,reject)=>{const probe=createServer();probe.once('error',()=>reject(Error('Test port '+port+' is already in use; stop the local game first')));probe.listen(port,'0.0.0.0',()=>probe.close(resolve));});
 const env={...process.env,PORT:'5173'};

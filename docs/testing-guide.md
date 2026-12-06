@@ -1,4 +1,17 @@
-# Testing and deployment
+# Testing and deployment — single-pass import policy
+
+**Current policy (6 December 2026):** the consolidated Simulator regression PR workflow is the sole mandatory automated acceptance suite for ship imports. Its Consolidated merge gate must pass on the integrated revision before merge. No repeated local test suite, dedicated acceptance dispatch, separate activation PR, or post-merge activation regression is required. Full preflight and manual workflow dispatch remain optional diagnostics. Main receives changes through tested PRs; do not bypass required checks or push untested imports directly.
+
+Register the disabled source definition, perform actual source/rule and visual review, and run `npm run stage:ship -- ID --review=FILE --apply`. Commit availability and review metadata with the import. The review declaration records fingerprints, not fictitious passing results. The integrated suite exercises the enabled candidate, including guided battles, public fleet selection, and actual candidate model/SCS browser checks. Changed merge-gate declarations on metadata-only PRs also trigger full CI. Exact candidate cases are added unless already explicitly covered. Existing authenticated historical evidence is retained unchanged.
+
+Shared, unknown and substantive changes retain full regression; isolated model/SCS/card changes retain conservative browser routing. The consolidated gate requires every planned check to pass. A changed candidate needs a fresh passing gate. No additional test runs for an unchanged passing revision.
+
+The opt-in pre-commit hook now checks the staged diff and displays the test plan only. Full local preflight and the previous dedicated acceptance workflow are optional diagnostics. Cloudflare deployment status/commit is verified separately; no activation tests run after merge. The Designer module retains its independent checks. Branch protection settings have not been changed.
+
+## Historical implementation notes (superseded where inconsistent with the current policy)
+
+The following describes the previous acceptance architecture and preserves historical context; its separate promotion, mandatory preflight and post-merge testing requirements no longer apply to new imports.
+
 Install locked dependencies with npm ci --no-audit --no-fund. Use Node 22 (CI). For a focused test use node --test tests/<relevant>.test.mjs; discover actual filenames with rg --files tests before running.
 | Change | Known test files / search |
 |---|---|

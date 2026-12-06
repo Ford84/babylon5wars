@@ -20,6 +20,18 @@ export function classifyPaths(paths){if(!paths.length||paths.some(p=>!nonDepende
 export function classifyChange(base,head='HEAD',options={}){
  try{if(!sha(base))return 'full';const paths=git(['diff','--no-renames','--name-only','-z',base,head],options).split('\0').filter(Boolean);const mode=classifyPaths(paths);return mode!=='full'&&dependencyFingerprint(base,options)===dependencyFingerprint(head,options)?mode:'full';}catch{return 'full';}
 }
+// New review declarations are accepted only by the integrated PR gate.
+// Compare both metadata files so enabling a previously reviewed hull also
+// schedules the relevant candidate browser case.
+export function changedMergeGateIds(base,head='HEAD',options={}){
+ if(!sha(base))throw Error('Exact PR base required');
+ const read=(ref,path)=>JSON.parse(git(['show',ref+':'+path],options));
+ const before=read(base,'shared/ship-acceptance-evidence.json').records;
+ const after=read(head,'shared/ship-acceptance-evidence.json').records;
+ const oldEnabled=new Set(read(base,'shared/ship-activations.json').enabled);
+ const enabled=read(head,'shared/ship-activations.json').enabled;
+ return enabled.filter(id=>after[id]?.approvalMode==='consolidated-merge-gate'&&(!oldEnabled.has(id)||JSON.stringify(before[id])!==JSON.stringify(after[id])));
+}
 export function assertCleanDependencies(options={}){const changed=git(['diff','--name-only','-z','HEAD'],options).split('\0').filter(Boolean),untracked=git(['ls-files','--others','--exclude-standard','-z'],options).split('\0').filter(Boolean);if([...changed,...untracked].some(p=>!nonDependencyPath(p)))throw Error('Commit dependency changes before accepting or promoting');}
 export function verifyRevisionBinding(binding,{cwd=root,head='HEAD'}={}){
  if(!sha(binding?.testedCommit)||!(/^[a-f0-9]{64}$/.test(binding?.dependencySha256??'')))throw Error('Missing tested commit or dependency fingerprint');

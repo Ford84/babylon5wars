@@ -1,3 +1,4 @@
+import {acceptanceEvidence} from '../shared/ship-activation-registry.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {resolveShipCritical,criticalChecksForShip} from '../shared/ship-condition.mjs';
@@ -105,7 +106,7 @@ for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
- if(h.id===requestedId||h.servicePeriod||h.faction==='Minbari'||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(h.id===requestedId||acceptanceEvidence.records[h.id]?.approvalMode==='consolidated-merge-gate'||h.servicePeriod||h.faction==='Minbari'||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
  if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });
