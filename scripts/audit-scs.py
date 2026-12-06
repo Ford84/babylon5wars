@@ -130,7 +130,8 @@ def rectangles(page):
             elif item[0] == 'qu':
                 q = item[1]
                 r = q.rect
-                if abs(q.ul.y-q.ur.y)>.1 or abs(q.ul.x-q.ll.x)>.1:
+                corners={(round(v.x,2),round(v.y,2)) for v in (q.ul,q.ur,q.ll,q.lr)}
+                if len(corners)!=4 or len({x for x,y in corners})!=2 or len({y for x,y in corners})!=2:
                     continue
             else:
                 continue
