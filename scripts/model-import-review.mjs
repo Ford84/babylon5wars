@@ -29,7 +29,7 @@ export function verifyModelImports(base){
   assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
   assert.match(e.sourceSha256,hashPattern);assert.ok(Array.isArray(e.previousHashes)&&e.previousHashes.every(h=>hashPattern.test(h)));
   assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
-  assert.match(e.inputSha256,hashPattern);assert.ok(e.attribution&&e.licence&&e.redistributionConfirmed===true,url);assert.ok(SHOWCASE_MODELS.some(m=>m.url===url),'Receipt must identify a registered viewer model: '+url);
+  assert.match(e.inputSha256,hashPattern);assert.ok(SHOWCASE_MODELS.some(m=>m.url===url),'Receipt must identify a registered viewer model: '+url);
  }
  for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
  if(!base)return;

@@ -4,14 +4,11 @@ Model-only imports do not require an SCS, a playable hull, fighter mechanics or 
 
 ## New model for the viewer
 
-Provide a self-contained GLB (or gzip GLB), a stable ID, display name, faction and confirmed redistribution rights. For example:
+Provide a self-contained GLB (or gzip GLB), a stable ID, display name and faction. For example:
 
 ~~~json
 {
-  "registration": {"id":"earth-example","label":"Example Cruiser","faction":"Earth Alliance"},
-  "attribution":"Creator and source",
-  "licence":"Applicable licence",
-  "redistributionConfirmed":true
+  "registration": {"id":"earth-example","label":"Example Cruiser","faction":"Earth Alliance"}
 }
 ~~~
 
@@ -19,18 +16,17 @@ The default asset URL is /models/ships/earth-example.glb.gz; optionally supply t
 
 ## Replace an existing model
 
-Supply its current original asset URL and rights information:
+Supply its current original asset URL:
 
 ~~~json
 {
-  "target":"/models/ships/example.glb.gz",
-  "attribution":"Creator and source",
-  "licence":"Applicable licence",
-  "redistributionConfirmed":true
+  "target":"/models/ships/example.glb.gz"
 }
 ~~~
 
 The importer calculates input and previous source SHA-256 automatically. Optionally supply sha256 or previousSha256 to enforce an expected checksum. Replacement retains the registered identity and assumes the supplied model is aligned to the existing asset's facing; check orientation and shared aliases in the PR. All ships and fighters referencing that source URL receive the replacement. To change just one of several shared models, register a distinct asset and explicitly change that unit's association.
+
+Attribution, licence and redistribution declarations are optional metadata. Neither the importer nor the receipt verifier requires or checks them. Existing credits are not removed; import success is not a determination of legal rights.
 
 ## Import from local file or Dropbox
 
@@ -48,7 +44,7 @@ New models and unoptimised replacements use the original model directly; optimis
 
 Model-only PRs use basic asset, registry, receipt and model-specific checks. Do not run game mechanics, Designer mechanics, ship acceptance, a mandatory browser suite or a pre-merge production build for these changes. The exact changed-model viewer diagnostic remains available manually. A new model needs no SCS or combat activation. An existing model replacement retains the previous ship rules approvals; the receipt binds exact previous/current model bytes to the same URL. Existing optimised variants are regenerated or invalidated as appropriate during preparation.
 
-No duplicate local/remote regression, separate ship activation, or post-merge/deployment tests. The consolidated merge gate reports only the applicable fast checks. The production deploy performs its necessary build. Valid geometry, embedded dependencies, identity, rights and safe handling of old variants remain essential.
+No duplicate local/remote regression, separate ship activation, or post-merge/deployment tests. The consolidated merge gate reports only the applicable fast checks. The production deploy performs its necessary build. Valid geometry, embedded dependencies, identity and safe handling of old variants remain essential.
 
 ## Historical implementation notes
 
