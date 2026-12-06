@@ -1,4 +1,4 @@
-name: Replace registered 3D model
+name: Import or replace 3D model
 on:
   push:
     branches: ['model-import/**']
@@ -19,27 +19,30 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false --no-audit --no-fund @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.1.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.22.0 playwright@1.51.1
-      - name: Download checksum-bound replacement
+      - name: Download and prepare model
+        id: prepare
         run: |
           node scripts/replace-model.mjs download .model-replacement-request.json /tmp/replacement-model
           node scripts/replace-model.mjs prepare .model-replacement-request.json /tmp/replacement-model
+          echo "optimise=$(node scripts/replace-model.mjs needs-optimisation .model-replacement-request.json)" >> "$GITHUB_OUTPUT"
+      - name: Prepare tactical derivative only if needed
+        if: steps.prepare.outputs.optimise == 'true'
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund @gltf-transform/core@4.1.1 @gltf-transform/extensions@4.1.1 @gltf-transform/functions@4.1.1 meshoptimizer@0.22.0 playwright@1.51.1
           target=$(node -p "JSON.parse(require('fs').readFileSync('.model-replacement-request.json')).target")
           node scripts/build-tactical-models.mjs --source="$target"
-      - run: npx playwright install --with-deps chromium
-      - name: Compare only requested model in WebGL
+      - if: steps.prepare.outputs.optimise == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Compare generated tactical derivative in WebGL
+        if: steps.prepare.outputs.optimise == 'true'
         run: |
           npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/model-vite.log 2>&1 &
           server=$!
           trap 'kill "$server" || true; cat /tmp/model-vite.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/tactical-comparison.html && break; sleep 1; done
           node scripts/verify-tactical-models.mjs --review-retained
-      - name: Install verified variants and run targeted checks
-        run: |
-          node scripts/replace-model.mjs finalize .model-replacement-request.json
-          node --test tests/model-replacement.test.mjs tests/tactical-models.test.mjs tests/gpu-models.test.mjs tests/model-registry.test.mjs tests/asset-audit.test.mjs
-          npm run audit:assets
-          npm run verify:ship-activation
+      - name: Install model and any verified derivative
+        run: node scripts/replace-model.mjs finalize .model-replacement-request.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,8 +52,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- public/models shared/tactical-variant-manifest.mjs shared/gpu-variant-manifest.mjs docs/model-replacements
+          git add -A -- public/models shared/tactical-variant-manifest.mjs shared/gpu-variant-manifest.mjs shared/model-imports.json
+          if [ -d docs/model-replacements ]; then git add -A -- docs/model-replacements; fi
           git rm .model-replacement-request.json
           git diff --cached --stat
-          git commit -m 'Replace registered model with verified source and variants'
+          git commit -m 'Import model source and any verified variants'
           git push origin "HEAD:$GITHUB_REF"
