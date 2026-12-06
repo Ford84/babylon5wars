@@ -5,7 +5,7 @@
 4. Preserve gameplay, UI, saved state compatibility, ownership and hidden orders. Reuse authoritative shared mechanics and catalogues. Do not refactor unrelated code.
 5. For rules changes reopen original sources; record publication, edition/page, interpretation and tests in docs/rules-index.md. Never invent missing ship data.
 6. For new ships follow docs/ship-import-guide.md. Stage source-reviewed and visually reviewed availability in the same PR as the import; the consolidated PR gate checks actual SCS, model, battle and fleet selection. Static fallback is not proof.
-7. Route testing by actual changed domain. Only ship data imports/activation or actual gameplay/rule changes need game acceptance. Importer/CI, model-only, documentation and presentation edits use fast relevant checks without gameplay or Designer suites. Designer verification runs only for actual Designer-related changes. No repeat acceptance after merge or at deployment.
+7. Route testing by actual changed domain. Only ship data imports/activation need full ship acceptance. Gameplay/rule edits use directly relevant fast checks; full regression is optional diagnostic. Importer/CI, model-only, documentation and presentation edits use fast relevant checks without gameplay or Designer suites. Designer verification runs only for actual Designer-related changes. No repeat acceptance after merge or at deployment.
 8. Report changed files, tests, commit, deployment, blockers and decisions. Update only relevant documentation. Keep current status concise; historical results must identify the tested commit.
 9. Never expose secrets, delete production data without explicit approval, or silently weaken tests. Do not claim Work quota savings from code-size metrics alone.
 
