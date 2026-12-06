@@ -2,7 +2,7 @@ import ShowcaseSheet from './ShowcaseSheet.jsx';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection} from '../shared/ship-assets.mjs';
 import {acquireModelAsset} from './model-loaders.js';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
@@ -11,8 +11,9 @@ import {SHIP_RACES,shipRaceId,shipsForRace} from '../shared/ship-races.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 
 export {SHOWCASE_MODELS};
-function ModelViewport({ model }) {
-  const mount = useRef(null);
+function ModelViewport({ model, paused = false }) {
+  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused);
+  useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
   const [status, setStatus] = useState('Loading model…');
 
   useEffect(() => {
@@ -28,7 +29,7 @@ function ModelViewport({ model }) {
     }
 
     let alive = true;
-    let frame = 0;
+    let frame = null;
     let geometry = null, lease = null, tokenMaterial = null;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071328);
@@ -74,13 +75,22 @@ function ModelViewport({ model }) {
     observer.observe(host);
 
     const animate = () => {
-      if (!alive) return;
+      frame = null;
+      if (!alive || pausedRef.current) return;
       controls.update();
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
+    const setPaused = value => {
+      controls.enabled = !value;
+      if (value) {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+      } else if (alive && frame === null) frame = requestAnimationFrame(animate);
+    };
+    playback.current = setPaused;
     resize();
-    animate();
+    setPaused(pausedRef.current);
 
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · temporary tactical counter (3D model pending)');
@@ -108,7 +118,8 @@ function ModelViewport({ model }) {
 
     return () => {
       alive = false;
-      cancelAnimationFrame(frame);
+      if(frame !== null) cancelAnimationFrame(frame);
+      playback.current = null;
       observer.disconnect();
       controls.dispose();
       group.clear();lease?.release();geometry?.dispose();tokenMaterial?.dispose();
@@ -122,7 +133,7 @@ function ModelViewport({ model }) {
   }, [model]);
 
   return (
-    <div className="model-viewer-wrap">
+    <div className="model-viewer-wrap" data-model-paused={paused}>
       <div className="model-viewer-status" aria-live="polite">{status}</div>
       <div ref={mount} className="model-showcase-canvas" aria-label={`${model.label} interactive 3D preview`} />
     </div>
@@ -134,7 +145,7 @@ export {VORCHAN_MODELS};
 export default function VorchanShowcase({selectedModelId, onSelectedModelChange, showSelector = true} = {}) {
   const [localSelected, setLocalSelected] = useState(SHOWCASE_MODELS.some(m=>m.id===selectedModelId)?selectedModelId:VORCHAN_MODELS[0].id);
   const [race,setRace]=useState(()=>shipRaceId(SHOWCASE_MODELS.find(m=>m.id===selectedModelId))||'centauri');
-  const [open, setOpen] = useState(false),[scsOpen,setScsOpen]=useState(false);
+  const [open, setOpen] = useState(false),[scsOpen,setScsOpen]=useState(false),scsOpener=useRef(null);
   const raceModels=shipsForRace(SHOWCASE_MODELS,race);
   const model = raceModels.find(item => item.id === localSelected) || raceModels[0];
   const previewHull=hullProfile(model.id);
@@ -162,11 +173,11 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <button type="button" data-testid="model-3d-preview" aria-expanded={open} title={model.label} onClick={() => setOpen((value) => !value)}>
           {open ? 'Close 3D Viewer' : 'Preview Model'}
         </button>
-        <button type="button" className="secondary" data-testid="model-scs-preview" aria-expanded={scsOpen} disabled={!sheet} title={sheet?.button??'No control sheet available'} onClick={()=>setScsOpen(true)}>Preview SCS</button>
+        <button type="button" className="secondary" ref={scsOpener} data-testid="model-scs-preview" aria-haspopup="dialog" aria-expanded={scsOpen} disabled={!sheet} title={sheet?.button??'No control sheet available'} onClick={()=>setScsOpen(true)}>Preview SCS</button>
       </div>
-      {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} onClose={()=>setScsOpen(false)}/>}
+      {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} openerRef={scsOpener} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
-      {open && <ModelViewport key={model.id} model={model} />}
+      {open && <ModelViewport key={model.id} model={model} paused={scsOpen} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
   );

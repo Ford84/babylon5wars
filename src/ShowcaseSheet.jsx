@@ -1,4 +1,5 @@
-import React,{useState} from 'react';
+import React,{useState,useLayoutEffect,useRef} from 'react';
+import {createPortal} from 'react-dom';
 import ScsArtwork from './ScsArtwork.jsx';
 import {fighterCardStats,craftCardStats,weaponCardRows,fighterSpecialRules,fighterDamageLayout} from '../shared/small-craft-card.mjs';
 
@@ -21,12 +22,26 @@ export function FighterReference({fighter:f,hasOriginal=false}){
 export function CraftReference({craft,arcs,label,sourceLabel}){
  return <section className="small-craft-card" role="img" aria-label={label+' control card'} data-individual-craft-card={craft.id}><h3>{label}</h3><p>Individual Craft · Read-only Catalogue Reference</p><Stats rows={craftCardStats(craft)}/><Defences data={craft.defence} armour={craft.armour}/><h4>Weapons</h4><WeaponCard weapon={craft.weapon} arcs={arcs}/><h4>Individual Structure Track</h4><div className="craft-reference-damage-track">{Array.from({length:craft.boxes},(_,i)=><span data-craft-damage-box={i+1} key={i}/>)}</div><p className="hint">{sourceLabel}</p></section>;
 }
-export default function ShowcaseSheet({sheet,onClose}){
- const [original,setOriginal]=useState(!sheet.catalogueFirst);
- return <div className="scs-diagram-overlay" role="dialog" aria-modal="true" aria-label={sheet.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
-  <section className="scs-diagram-dialog live-scs"><div className="sectionhead"><h2>{sheet.label} — {sheet.fighter||sheet.craft?'Data Card':'Control Sheet'}</h2><div className="scs-header-actions">{sheet.catalogueFirst&&<button type="button" onClick={()=>setOriginal(v=>!v)}>{original?'View Fighter Data':'View Original FCS'}</button>}{sheet.url&&<a href={sheet.url} target="_blank" rel="noopener noreferrer">Open SVG</a>}{sheet.originalCarrierUrl&&<a href={sheet.originalCarrierUrl} target="_blank" rel="noopener noreferrer">View Source Carrier SCS</a>}<button onClick={onClose}>Close</button></div></div>
+export default function ShowcaseSheet({sheet,onClose,openerRef}){
+ const [original,setOriginal]=useState(!sheet.catalogueFirst),dialogRef=useRef(null),closeRef=useRef(null),backdropPress=useRef(false);
+ useLayoutEffect(()=>{
+  const dialog=dialogRef.current,doc=dialog.ownerDocument,opener=openerRef?.current??doc.activeElement;
+  const previousOverflow=doc.documentElement.style.overflow;
+  dialog.showModal();
+  doc.documentElement.style.overflow='hidden';
+  closeRef.current?.focus({preventScroll:true});
+  return ()=>{
+   if(dialog.open)dialog.close();
+   doc.documentElement.style.overflow=previousOverflow;
+   if(opener?.isConnected)opener.focus({preventScroll:true});
+  };
+ },[openerRef]);
+ return createPortal(<dialog ref={dialogRef} className="showcase-scs-modal" aria-modal="true" aria-label={sheet.label+' Ship Systems'} onCancel={e=>{e.preventDefault();onClose();}} onPointerDown={e=>{backdropPress.current=e.target===e.currentTarget;}} onPointerCancel={()=>{backdropPress.current=false;}} onClick={e=>{if(e.target===e.currentTarget&&backdropPress.current)onClose();backdropPress.current=false;}}>
+  <section className="scs-diagram-dialog live-scs"><div className="sectionhead showcase-scs-toolbar"><h2>{sheet.label} — {sheet.fighter||sheet.craft?'Data Card':'Control Sheet'}</h2><div className="scs-header-actions">{sheet.catalogueFirst&&<button type="button" onClick={()=>setOriginal(v=>!v)}>{original?'View Fighter Data':'View Original FCS'}</button>}{sheet.url&&<a href={sheet.url} target="_blank" rel="noopener noreferrer">Open SVG</a>}{sheet.originalCarrierUrl&&<a href={sheet.originalCarrierUrl} target="_blank" rel="noopener noreferrer">View Source Carrier SCS</a>}<button ref={closeRef} type="button" onClick={onClose}>Close</button></div></div>
+   <div className="showcase-scs-content">
    <p>{sheet.note??(sheet.kind==='fighter-reference'?'Read-only game catalogue reference. Original printed SVG has not yet been imported.':'Read-only Control Sheet Preview')}</p>
    {sheet.url&&original?<svg key={sheet.url} viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={sheet.label+' Control Sheet'}><ScsArtwork source={sheet.url}/></svg>:sheet.kind==='craft-reference'?<CraftReference craft={sheet.craft} arcs={sheet.arcs} label={sheet.label} sourceLabel={sheet.sourceLabel}/>:<FighterReference fighter={sheet.fighter} hasOriginal={!!sheet.url}/>}
+   </div>
   </section>
- </div>;
+ </dialog>,document.body);
 }

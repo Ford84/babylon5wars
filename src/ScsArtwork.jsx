@@ -1,4 +1,4 @@
-import React,{useEffect,useState,useRef} from 'react';
+import React,{useEffect,useState,useRef,startTransition} from 'react';
 
 // Only trusted, same-origin generated SCS assets are accepted.
 export default function ScsArtwork({source}){
@@ -13,7 +13,9 @@ export default function ScsArtwork({source}){
    try{
     const response=await fetch(url,{signal:controller.signal});
     if(!response.ok)return;
-    const xml=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
+    const text=await response.text();
+    if(!active)return;
+    const xml=new DOMParser().parseFromString(text,'image/svg+xml');
     const root=xml.documentElement;
     if(root.localName!=='svg'||root.getAttribute('viewBox')!=='0 0 612 792'||!root.querySelector('text'))return;
     const allowed=new Set(['svg','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse']);
@@ -36,7 +38,7 @@ export default function ScsArtwork({source}){
      }
      await Promise.allSettled([...fontRequests].map(f=>ownerDocument.fonts.load(f)));
     }
-    if(active)setLoaded({source,markup:root.innerHTML});
+    if(active){const markup=root.innerHTML;startTransition(()=>{if(active)setLoaded({source,markup});});}
    }catch{/* Keep original vector sheet if conversion is unavailable. */}
   })();
   return ()=>{active=false;controller.abort();};
