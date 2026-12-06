@@ -1,0 +1,74 @@
+import {chromium,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+const chrome=process.argv.includes('--chrome'),isWebKit=process.argv.includes('--webkit');
+const browser=await (isWebKit?webkit:chromium).launch({headless:!process.argv.includes('--headed'),...(chrome?{channel:'chrome'}:isWebKit?{}:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})});
+try{
+ const context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:false,isMobile:false,deviceScaleFactor:1});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:5173/');
+ await page.evaluate(()=>document.fonts.ready);
+ const preview=page.getByTestId('model-scs-preview');
+ const beforeOverflow=await page.evaluate(()=>document.documentElement.style.overflow);
+ const dialog=page.locator('dialog.showcase-scs-modal');
+ const close=dialog.getByRole('button',{name:'Close',exact:true});
+ const modelButton=page.getByTestId('model-3d-preview');
+ await page.locator('#model-race-choice').selectOption('centauri');
+ const ids=await page.locator('#vorchan-model-choice option').evaluateAll(os=>os.map(o=>o.value));
+ const cases=['attack-cruiser-rc2','sentri','larisi'].filter(id=>ids.includes(id));
+ assert.equal(cases.length,3,'Expected ship, fighter and craft preview cases');
+ for(const id of cases){
+  await page.locator('#vorchan-model-choice').selectOption(id);
+  for(const method of ['mouse','escape','keyboard','native-close','backdrop','mouse']){
+   await preview.click();
+   await dialog.waitFor({state:'visible'});
+   assert.equal(await dialog.count(),1);
+   assert.ok(await dialog.evaluate(el=>el.matches(':modal')));
+   assert.equal(await preview.getAttribute('aria-expanded'),'true');
+   await dialog.locator('.showcase-scs-content').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+   if(method==='mouse'){
+    const b=await close.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44);
+    const point={x:b.x+b.width/2,y:b.y+b.height/2};
+    assert.ok(await close.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point),'Close is obscured');
+    await page.mouse.click(point.x,point.y);
+   }else if(method==='escape')await page.keyboard.press('Escape');
+   else if(method==='keyboard'){await close.focus();await page.keyboard.press('Enter');}
+   else if(method==='native-close')await dialog.evaluate(el=>el.close());
+   else await page.mouse.click(1,1);
+   await dialog.waitFor({state:'detached',timeout:4000});
+   assert.equal(await preview.getAttribute('aria-expanded'),'false');
+   assert.equal(await page.evaluate(()=>document.querySelectorAll(':modal').length),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),beforeOverflow);
+   assert.ok(await preview.evaluate(el=>el===document.activeElement),'Focus not restored');
+   console.log('PASS desktop '+id+' '+method);
+  }
+ }
+ // Repeat with an existing WebGL viewport; closing must not recreate it.
+ await page.locator('#vorchan-model-choice').selectOption('attack-cruiser-rc2');
+ await modelButton.click();
+ const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();
+ await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+ // Exercise the live renderer and real OrbitControls pointer capture, not an unloaded canvas.
+ await canvas.scrollIntoViewIfNeeded();
+ const box=await canvas.boundingBox();assert.ok(box&&box.width>0&&box.height>0);
+ assert.ok(box.y+box.height/2>=0&&box.y+box.height/2<900,'Live canvas drag must be inside the viewport');
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+ await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+12,{steps:5});await page.mouse.up();
+ const handle=await canvas.elementHandle();
+ for(const method of ['mouse','escape','mouse','escape']){
+  await preview.click();await dialog.waitFor();
+  assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'true');
+  assert.equal(await canvas.isVisible(),false,'The WebGL canvas must not remain composited under the SCS');
+  assert.equal(await page.locator('.model-viewer-wrap').evaluate(el=>el.inert),true);
+  if(method==='mouse'){const b=await close.boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);}
+  else await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached',timeout:4000});
+  assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'false');
+  await canvas.waitFor({state:'visible'});
+  assert.equal(await page.locator('.model-viewer-wrap').evaluate(el=>el.inert),false);
+  assert.ok(await handle.evaluate(el=>el===document.querySelector('.model-showcase-canvas canvas')));
+ }
+ await modelButton.click();
+ assert.deepEqual(errors,[]);
+ console.log('PASS desktop dismissal '+(chrome?'Google Chrome':isWebKit?'WebKit':'Chromium')+' '+process.platform);
+}finally{await browser.close();}

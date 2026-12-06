@@ -23,21 +23,57 @@ export function CraftReference({craft,arcs,label,sourceLabel}){
  return <section className="small-craft-card" role="img" aria-label={label+' control card'} data-individual-craft-card={craft.id}><h3>{label}</h3><p>Individual Craft · Read-only Catalogue Reference</p><Stats rows={craftCardStats(craft)}/><Defences data={craft.defence} armour={craft.armour}/><h4>Weapons</h4><WeaponCard weapon={craft.weapon} arcs={arcs}/><h4>Individual Structure Track</h4><div className="craft-reference-damage-track">{Array.from({length:craft.boxes},(_,i)=><span data-craft-damage-box={i+1} key={i}/>)}</div><p className="hint">{sourceLabel}</p></section>;
 }
 export default function ShowcaseSheet({sheet,onClose,openerRef}){
- const [original,setOriginal]=useState(!sheet.catalogueFirst),dialogRef=useRef(null),closeRef=useRef(null),backdropPress=useRef(false);
+ const [original,setOriginal]=useState(!sheet.catalogueFirst),dialogRef=useRef(null),closeRef=useRef(null),closeCallback=useRef(onClose);
+ useLayoutEffect(()=>{closeCallback.current=onClose;},[onClose]);
  useLayoutEffect(()=>{
-  const dialog=dialogRef.current,doc=dialog.ownerDocument,opener=openerRef?.current??doc.activeElement;
-  const previousOverflow=doc.documentElement.style.overflow;
+  const dialog=dialogRef.current,button=closeRef.current,doc=dialog.ownerDocument,win=doc.defaultView;
+  const opener=openerRef?.current??doc.activeElement,previousOverflow=doc.documentElement.style.overflow;
+  let dismissed=false,backdropPress=false;
+  // Close the native top layer synchronously and synchronise owner state once.
+  const dismiss=()=>{
+   if(dismissed)return;
+   dismissed=true;
+   if(dialog.open)dialog.close();
+   closeCallback.current();
+  };
+  const closeClick=e=>{e.preventDefault();e.stopPropagation();dismiss();};
+  const cancel=e=>{e.preventDefault();e.stopPropagation();dismiss();};
+  const escape=e=>{
+   if(e.key!=='Escape'||!dialog.open||!dialog.matches(':modal'))return;
+   e.preventDefault();e.stopImmediatePropagation();dismiss();
+  };
+  const pointerDown=e=>{backdropPress=e.target===dialog;};
+  const pointerCancel=()=>{backdropPress=false;};
+  const backdropClick=e=>{
+   const outside=e.target===dialog&&backdropPress;
+   backdropPress=false;
+   if(outside){e.stopPropagation();dismiss();}
+  };
+  button.addEventListener('click',closeClick);
+  dialog.addEventListener('cancel',cancel);
+  dialog.addEventListener('close',dismiss);
+  dialog.addEventListener('pointerdown',pointerDown);
+  dialog.addEventListener('pointercancel',pointerCancel);
+  dialog.addEventListener('click',backdropClick);
+  win.addEventListener('keydown',escape,true);
   dialog.showModal();
   doc.documentElement.style.overflow='hidden';
-  closeRef.current?.focus({preventScroll:true});
+  button.focus({preventScroll:true});
   return ()=>{
+   button.removeEventListener('click',closeClick);
+   dialog.removeEventListener('cancel',cancel);
+   dialog.removeEventListener('close',dismiss);
+   dialog.removeEventListener('pointerdown',pointerDown);
+   dialog.removeEventListener('pointercancel',pointerCancel);
+   dialog.removeEventListener('click',backdropClick);
+   win.removeEventListener('keydown',escape,true);
    if(dialog.open)dialog.close();
    doc.documentElement.style.overflow=previousOverflow;
    if(opener?.isConnected)opener.focus({preventScroll:true});
   };
  },[openerRef]);
- return createPortal(<dialog ref={dialogRef} className="showcase-scs-modal" aria-modal="true" aria-label={sheet.label+' Ship Systems'} onCancel={e=>{e.preventDefault();onClose();}} onPointerDown={e=>{backdropPress.current=e.target===e.currentTarget;}} onPointerCancel={()=>{backdropPress.current=false;}} onClick={e=>{if(e.target===e.currentTarget&&backdropPress.current)onClose();backdropPress.current=false;}}>
-  <section className="scs-diagram-dialog live-scs"><div className="sectionhead showcase-scs-toolbar"><h2>{sheet.label} — {sheet.fighter||sheet.craft?'Data Card':'Control Sheet'}</h2><div className="scs-header-actions">{sheet.catalogueFirst&&<button type="button" onClick={()=>setOriginal(v=>!v)}>{original?'View Fighter Data':'View Original FCS'}</button>}{sheet.url&&<a href={sheet.url} target="_blank" rel="noopener noreferrer">Open SVG</a>}{sheet.originalCarrierUrl&&<a href={sheet.originalCarrierUrl} target="_blank" rel="noopener noreferrer">View Source Carrier SCS</a>}<button ref={closeRef} type="button" onClick={onClose}>Close</button></div></div>
+ return createPortal(<dialog ref={dialogRef} className="showcase-scs-modal" aria-modal="true" aria-label={sheet.label+' Ship Systems'}>
+  <section className="scs-diagram-dialog live-scs"><div className="sectionhead showcase-scs-toolbar"><h2>{sheet.label} — {sheet.fighter||sheet.craft?'Data Card':'Control Sheet'}</h2><div className="scs-header-actions">{sheet.catalogueFirst&&<button type="button" onClick={()=>setOriginal(v=>!v)}>{original?'View Fighter Data':'View Original FCS'}</button>}{sheet.url&&<a href={sheet.url} target="_blank" rel="noopener noreferrer">Open SVG</a>}{sheet.originalCarrierUrl&&<a href={sheet.originalCarrierUrl} target="_blank" rel="noopener noreferrer">View Source Carrier SCS</a>}<form method="dialog" style={{display:'flex',margin:0}}><button ref={closeRef} type="submit" value="close">Close</button></form></div></div>
    <div className="showcase-scs-content">
    <p>{sheet.note??(sheet.kind==='fighter-reference'?'Read-only game catalogue reference. Original printed SVG has not yet been imported.':'Read-only Control Sheet Preview')}</p>
    {sheet.url&&original?<svg key={sheet.url} viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={sheet.label+' Control Sheet'}><ScsArtwork source={sheet.url}/></svg>:sheet.kind==='craft-reference'?<CraftReference craft={sheet.craft} arcs={sheet.arcs} label={sheet.label} sourceLabel={sheet.sourceLabel}/>:<FighterReference fighter={sheet.fighter} hasOriginal={!!sheet.url}/>}
