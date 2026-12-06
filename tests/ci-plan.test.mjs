@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {GROUPS,FOCUSED_TESTS,planPaths,planRevision} from '../scripts/ci-plan.mjs';
 import {BROWSER_SUITES} from '../scripts/ci-browser-suites.mjs';
-test('only actual ship/rules changes require full ship/game acceptance',()=>{
+test('only actual ship imports require full ship acceptance',()=>{
  const fast=(paths,route,designer=false,options={})=>{const p=planPaths(paths,options);assert.equal(p.mode,'fast',JSON.stringify(paths));assert.equal(p.route,route);assert.equal(p.designer,designer);assert.equal(p.converter,false);assert.deepEqual(p.groups,[]);};
  fast(['docs/testing-guide.md'],'documentation');
  fast(['scripts/import-ship.mjs','tests/ci-plan.test.mjs'],'maintenance');
@@ -17,7 +17,7 @@ test('only actual ship/rules changes require full ship/game acceptance',()=>{
   const plan=planPaths([p,'scripts/import-ship.mjs']);assert.equal(plan.route,'ship-import');assert.deepEqual(plan.groups,GROUPS);assert.equal(plan.converter,true);assert.equal(plan.designer,false);
  }
  for(const p of ['shared/weapons/light-fusion-cannon.mjs','worker/index.mjs','package-lock.json','new/unknown']){
-  const plan=planPaths([p]);assert.equal(plan.route,'gameplay');assert.deepEqual(plan.groups,GROUPS);assert.equal(plan.converter,false);
+  fast([p],'gameplay');
  }
  assert.deepEqual(planRevision('', 'push').groups,GROUPS);
  assert.deepEqual(planRevision('bad', 'pull_request').groups,GROUPS);
