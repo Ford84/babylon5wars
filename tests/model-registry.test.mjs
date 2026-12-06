@@ -31,7 +31,7 @@ test('all active hulls and fighters have existing models; disabled deferred reco
  for(const [variant,parent] of [['centauri-darmoti-v2-2e-sf','centauri-demos-v3-2e-sf'],['centauri-altarian-magnus-v2-2e-sf','centauri-altarian-v2-2e-sf'],['centauri-elutarian-v2-2e-sf','centauri-altarian-v2-2e-sf']]){
   const v=hullModel(variant),p=hullModel(parent);assert.equal(v.url,p.url);assert.equal(v.mapSize,p.mapSize);assert.deepEqual(v.mapRotation,p.mapRotation);assert.equal(v.id,variant);
  }
- for(const [variant,parent] of [['centauri-razarik-v2-2e-sf','centauri-razik-v2-2e-sf'],['centauri-sitara-v2-2e-sf','centauri-sentri-v3-2e-sf']]){
+ for(const [variant,parent] of [['centauri-razarik-v2-2e-sf','centauri-razik-v2-2e-sf']]){
   const v=fighterModel(variant),p=fighterModel(parent);assert.equal(v.url,p.url);assert.deepEqual(v.formation,p.formation);assert.notEqual(v.id,p.id);assert.ok(SHOWCASE_MODELS.some(m=>m.id===v.id&&m.url===v.url));
  }
 });
@@ -60,3 +60,17 @@ test('Amar and Balvarin models match imported binary hashes and Balvarix shares 
 test('Amar uses user-confirmed DoubleHull source, not the RC2 variant',()=>{const h=HULL_PROFILES.find(h=>h.id==='centauri-amar-v2-2e-sf');assert.equal(h.verification.modelSource,'Centauri-Amar-DoubleHull.stl');assert.equal(h.verification.modelSourceSha256,'7a710a2ce8f037294af37d938b58b35fe21a44086e984d28c4cd3b897ddf59a4');assert.equal(h.verification.modelTriangles,40000);assert.equal(h.selectable,true);});
 
  test('only the original Morshin carrier appears in the model viewer',()=>{assert.deepEqual(SHOWCASE_MODELS.filter(m=>m.id.startsWith('minbari-morshin')).map(m=>m.url),['/models/ships/minbari-morshin-textured.glb.gz']);});
+
+test('Sentri has its own smooth model and Sitara retains original painted asset',()=>{
+ const sentri=fighterModel('centauri-sentri-v3-2e-sf'),sitara=fighterModel('centauri-sitara-v2-2e-sf');
+ assert.equal(sentri.url,'/models/fighters/centauri-sentri-smooth.glb.gz');
+ assert.equal(sitara.url,'/models/fighters/centauri-sentri-painted.glb.gz');
+ assert.notEqual(sentri.url,sitara.url);
+ for(const m of [sentri,sitara]){
+  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,4.8);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
+  assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
+ }
+ const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');
+ assert.equal(hash(sentri),'d2e16ef8a1aec37a595515705f5464bb8ff79a158f460b270ba40bddb5eefdd7','Exact supplied smooth Sentri binary required; provisional asset cannot pass');
+ assert.equal(hash(sitara),'60e017e2fd0eb6d39454f54b7518b87f383bc64138a7d56d7725265b9de8e35e','Original Sitara texture must remain unchanged');
+});

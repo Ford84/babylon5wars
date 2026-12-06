@@ -69,3 +69,6 @@ Use Node 22, Git, npm, Python with `pip install -r scripts/scs-requirements.txt`
 No tests were deleted. Historical source/model and manual visual review requirements still apply.
 
 The small-craft tactical browser test now exercises all six stored facings for every registered fighter, Flyer, Larisi and Scion; extent, anchor, mesh count and resolved asset remain invariant. This validates rotational consistency, not the actual sculpted nose direction or artistic accuracy. Local preflight snapshot behaviour is independently tested with a staged/unstaged mismatch and Git hook environment variables.
+
+### Routine model replacement
+Follow [model-replacement-guide.md](model-replacement-guide.md) for checksum-bound import, targeted mesh generation, WebGL comparison, fingerprint/activation checks and paired registry updates. Do not reuse stale GPU variants. These checks precede and do not replace the consolidated merge gate or release acceptance.

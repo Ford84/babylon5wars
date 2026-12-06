@@ -39,11 +39,14 @@ function validate(before,after){
 }
 function budget(n,path){if(n>400000)return 90000;if(n>150000)return 50000;if(n>100000)return path.includes('/shuttle/')?30000:40000;if(n>60000)return 25000;if(n>30000)return path.includes('/fighters/')?12000:18000;if(n>15000)return path.includes('/fighters/')?10000:15000;return n;}
 const reports=[],seamPass=process.argv.includes('--seam-pass');
+const selected=process.argv.find(x=>x.startsWith('--source='))?.slice(9);
+if(selected)assert.match(selected,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/i);
 const seamNames=new Set(['altarian','darkner','haven','kutai','octurion','sulust','vasachi'].map(n=>'centauri-'+n+'-textured.glb.gz'));
 const seamSimplify=seamPass?(await import('./simplify-seam-model.mjs')).simplifySeamMesh:null;
 for(const path of await walk(root)){
  if(seamPass&&!seamNames.has(path.split('/').at(-1)))continue;
  const rel=relative(root,path).split('\\').join('/'),sourceUrl='/models/'+rel,candidateUrl='/models/tactical/'+rel;
+ if(selected&&sourceUrl!==selected)continue;
  const input=await readFile(path),glb=gunzipSync(input);
  let row={sourceUrl,candidateUrl,sourceSha256:sha(input),sourceBytes:input.length,status:'held'};
  try{
@@ -78,4 +81,4 @@ for(const path of await walk(root)){
  reports.push(row);console.log(JSON.stringify(row));
  await writeFile(resolve(out,'report.json'),JSON.stringify({commit:process.env.GITHUB_SHA??null,algorithm:seamPass?'glTF Transform 4.1.1 / meshoptimizer 1.1.1 permissive attribute-aware':'glTF Transform 4.1.1 / meshoptimizer 0.22.0',visualReview:'pending',reports},null,2));
 }
-assert.ok(reports.length>0);if(seamPass)assert.equal(reports.length,7);else assert.ok(reports.some(x=>x.status==='candidate'),'No candidate produced');
+assert.ok(reports.length>0);if(selected){assert.equal(reports.length,1);assert.ok(['candidate','retained'].includes(reports[0].status),reports[0].reason);}else if(seamPass)assert.equal(reports.length,7);else assert.ok(reports.some(x=>x.status==='candidate'),'No candidate produced');
