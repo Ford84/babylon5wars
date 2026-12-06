@@ -31,13 +31,13 @@ export const shuttleInitiativeBonus=x=>armedShuttleProfile(x)?.initiativeBonus??
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}
 export function applyShuttleVolleys(craft,state,damage){
  const cap=shuttleBoxes(craft),armour=armedShuttleProfile(craft)?.armour??craft.stats?.armour??0;
- const effective=damage.matter?0:damage.plasma?Math.floor(armour/2):armour;
+ const effective=damage.matter||damage.shock?0:damage.plasma?Math.floor(armour/2):armour;
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  if(!Array.isArray(volleys)||volleys.some(n=>!Number.isInteger(n)||n<0))throw new RangeError('Invalid shuttle damage');
  let marked=state.shuttleDamage,trace=[];
  for(const amount of volleys){
   const next=Math.min(cap,marked+Math.max(0,amount-effective));
-  trace.push({systemId:'shuttle_hull',armour:damage.pulse?effective:armour,currentArmour:armour,effectiveArmour:effective,armourMode:damage.matter?'ignore':damage.plasma?'half':'normal',damageIn:amount,marked:next-marked,destroyed:next===cap});
+  trace.push({systemId:'shuttle_hull',armour:damage.pulse?effective:armour,currentArmour:armour,effectiveArmour:effective,armourMode:damage.matter||damage.shock?'ignore':damage.plasma?'half':'normal',...(damage.shock?{shock:true}:{}),damageIn:amount,marked:next-marked,destroyed:next===cap});
   marked=next;
  }
  return {state:{shuttleDamage:marked,shipDestroyed:marked===cap},trace};

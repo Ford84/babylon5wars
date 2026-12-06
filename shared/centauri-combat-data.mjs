@@ -63,8 +63,9 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false}){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null}){
  if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
+ if(typeof shock!=='boolean'||shock&&(!Number.isSafeInteger(turn)||turn<1))throw new RangeError('Invalid Shock Cannon fighter damage turn');
  const {data}=selectedFighter(flight,slot);
  if(!Object.hasOwn(data.armour,direction))throw new RangeError('invalid incoming direction');
  if(!Array.isArray(volleys)||volleys.length===0||(!linked&&volleys.length!==1))throw new RangeError('one volley or a linked group required');
@@ -76,14 +77,15 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   if(fighter.destroyed){results.push({slot,rawDamage,armourApplied:0,structureDamage:0,overkill:0,wasted:true,destroyed:true});continue;}
   const previousLoss=fighter.armourLoss?.[direction]??0;
   const currentArmour=Math.max(0,data.armour[direction]-previousLoss);
-  const armour=matter?0:plasma?Math.floor(currentArmour/2):currentArmour;
+  const armour=matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour;
   const armourLost=armourErosion?Math.min(currentArmour,Math.floor(rawDamage/5)):0;
   const armourApplied=Math.min(rawDamage,armour);
   const penetrating=rawDamage-armourApplied;
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
+  if(shock&&rawDamage>0)next={...next,fighters:next.fighters.map(f=>f.slot===slot&&!f.destroyed?{...f,shockDropoutTurn:turn}:f)};
   if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
-  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter?'ignore':plasma?'half':'normal',...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!next.fighters.find(f=>f.slot===slot).destroyed}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }
