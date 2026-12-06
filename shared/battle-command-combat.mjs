@@ -85,7 +85,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    for(const [id,m] of Object.entries(result.modifiers)){const bucket=ballisticIds.has(id)?ballisticFighterModifiers:fighterModifiers;const v=bucket[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   }
   s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic,ballisticFighterModifiers}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
- }else if(['critical-roll','critical-ok'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
+ }else if(['critical-roll','critical-ok','critical-choice'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
   if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){const events=applyDeferredStructureArmourLoss(trial(x).condition.damage).events;x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);for(const event of events)record(s,'structure_armour_reduced',{shipId:x.id,...event});record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){
   if(advanceGuidedCombat(s,playerId,command,die))resolveTier(s,die);

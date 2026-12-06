@@ -10,3 +10,6 @@ Flash resolution now accepts the source-reviewed Mag Gun's 8D10+10 only after a 
 
 ## Class-S rack candidate
 Separate finite magazine from two-turn launch readiness; shutdown and damage do not discard missiles. The Dag'Kur card explicitly prints 15 hexes for its basic missile (rather than the Compendium's generic 20); the travel limit is three times that card value, 45. Rack fire control requires guidance; the missile's innate +3 is independent of launcher guidance and replaces ship OEW. Basic ammunition only, no Earth Alliance range override or special missiles inferred. The natural-20 magazine explosion planner produces independent normal-armour raking volleys, no shield/adaptive absorption; actual guided critical phase application and destroyed-rack eligibility still require integration. Rack is staged, no activation.
+
+## Magazine critical phase candidate
+Compendium PDF p104: include damaged racks even if destroyed; unmodified natural 20 only. On acknowledgement, resolve the explosion using normal raking, internal damage, no shield/adaptive protection, with owner location rolls and defender system choices. Preserve the immutable starting damage and a replay journal in the guided critical state; passive simulation chooses its own legal system. The rack remains staged until actual Narn hull acceptance. No deployment.

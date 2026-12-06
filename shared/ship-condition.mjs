@@ -20,6 +20,7 @@ import {VORCHAN_SCS_IDENTIFICATION as SCS,VORCHAN_THRUSTER_RATINGS} from './vorc
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {initialVorchanDamage,vorchanPostTurnStructureLoss} from './vorchan-damage.mjs';
 import {weaponCritical} from './vorchan-criticals.mjs';
+import {classSMagazineExplosion,replayMagazineExplosion} from './missile-magazine.mjs';
 import {effectiveThrusterRating} from './thruster-criticals.mjs';
 import {currentThrusterRating} from './hyperspace-currents.mjs';
 export const SYSTEMS=new Map(SCS.systems.map(s=>[s.id,s]));
@@ -69,7 +70,7 @@ export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];
  const systems=new Map(hullSystems(trial.libraryId).map(system=>[system.id,system]));
- for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
+ for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys?.kind==='weapon'&&hullWeapon(trial.libraryId,systemId)?.id==='class-s-missile-rack'&&trial.ballisticLaunchers?.[systemId])checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
  for(const [systemId,l] of Object.entries(trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }
@@ -77,6 +78,12 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id),m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id)}};
+  if(check.kind==='magazine'&&roll===20){
+   const plan=classSMagazineExplosion({state:n.ballisticLaunchers[id],naturalRoll:roll,section:sys.section});
+   n.ballisticLaunchers[id]=plan.state;c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Missile Rack And Magazine Destroyed');entry.magazineExplosion=plan.explosion;
+   return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
+  }
+  if(check.kind==='magazine'&&marked>=sys.boxes)return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
   if(sys.kind==='command'&&officerRoster(hullProfile(n.libraryId)).length){const officers=officerRoster(hullProfile(n.libraryId)).filter(id=>!(n.disabledOfficers??[]).includes(id));if(officers.length&&(m>=20||check.kind==='officers')){n.disabledOfficers=[...new Set([...(n.disabledOfficers??[]),...officers])];if(m>=20)n.killedOfficers=[...new Set([...(n.killedOfficers??[]),...officers])];entry.effects.push(...officers.map(id=>id+(m>=20?' Killed':' Disabled')));}if(check.kind==='officers')return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};}
   if(sys.kind==='thruster'){
    // Ordinary damage checks and overthrust checks are independent.
@@ -146,10 +153,12 @@ export function finishShipTurn(trial,turn,die=rollDie){
  if(trial.condition.lastCriticalTurn===turn)return {trial:structuredClone(trial),results:[]};
  let n=structuredClone(trial);const results=[];
  for(const check of criticalChecksForShip(n,turn)){
-  if(check.kind!=='officers'&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
+  if(!['officers','magazine'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
-  n=resolved.trial;results.push(resolved.result);
+  n=resolved.trial;
+  if(resolved.result.magazineExplosion){const journal=[];for(;;){const replay=replayMagazineExplosion({state:n.condition.damage,explosion:resolved.result.magazineExplosion,journal});if(replay.complete){n.condition.damage=replay.state;resolved.result.magazineTrace=replay.trace;break;}const p=replay.pending;journal.push({kind:p.kind,volley:p.volley,value:p.kind==='system'?p.choices[0]:die(20)});}}
+  results.push(resolved.result);
  }
  return {trial:finishCriticalUpkeep(n,turn),results};
 }
