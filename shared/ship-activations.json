@@ -1,6 +1,13 @@
 {
   "version": 1,
   "enabled": [
+    "centauri-accelerator-primus-v1-2e-s5",
+    "centauri-accelerator-primus-v1-2e-s5-2206",
+    "centauri-altaron-v2-2e-v4",
+    "centauri-emperors-transport-v2-2e-sf",
+    "centauri-kendari-upgraded-v2-2e-sf2",
+    "centauri-kendari-upgraded-v2-2e-sf2-2196",
+    "centauri-primus-maximus-v2-2e-v4",
     "minbari-ashinta-v2-2e-sf",
     "minbari-grey-sharlin-v2-2e-sf",
     "minbari-leshath-v2-2e-sf",
