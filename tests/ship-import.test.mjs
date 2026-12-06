@@ -48,3 +48,9 @@ test('registered model reuse cannot bypass faction or family restrictions',()=>{
  assert.equal(canReuseShipModel({...variant,variantOf:'missing'},[owner]),false);
  assert.equal(canReuseShipModel({...variant,variantOf:undefined,historicalRefitOf:owner.id},[owner]),true);
 });
+
+test('3D model is optional for a complete source bundle',()=>{
+ const h=fixture();delete h.modelUrl;delete h.modelFormat;delete h.modelConfig;
+ assert.equal(prepareShip(h,[]).modelUrl,undefined);
+ assert.equal(prepareShip({...h,modelDeferred:true},[]).modelDeferred,true);
+});
