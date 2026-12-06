@@ -8,6 +8,7 @@ for(const h of playable)test('Hull acceptance: '+h.id,()=>assertHullAcceptance(h
 
 // Exercise staged hulls before allowing public fleet selection.
 const stagedMinbariIds=["minbari-ashinta-v2-2e-sf","minbari-grey-sharlin-v2-2e-sf","minbari-neshatan-v2-2e-sf","minbari-rolentha-v2-2e-sf2","minbari-sharaal-v2-2e-sf","minbari-tigarin-v4-2e-v4","minbari-tradana-v1-2e-s3","minbari-trolata-v4-2e-v4"];
+stagedMinbariIds.push(...["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"]);
 for(const id of stagedMinbariIds.filter(id=>!playable.some(h=>h.id===id)))test('New Minbari hull acceptance: '+id,()=>{
  const h=BUILTIN_SHIP_CATALOG.find(x=>x.id===id);assert.ok(h,'Imported candidate must remain registered');assertHullAcceptance(h);
 });

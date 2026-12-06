@@ -1,3 +1,4 @@
+import GravityNetActions from './GravityNetActions.jsx';
 import RepairActions from './RepairActions.jsx';
 import PodMovement from './PodMovement.jsx';
 import GrappleMovement from './GrappleMovement.jsx';
@@ -27,6 +28,7 @@ export default function BattleActions(props){
  if(detail.pods?.pending||detail.pods?.movement)return <PodMovement {...props}/>;
  if(detail.grappling?.pending||detail.grappling?.attachedMover)return <GrappleMovement {...props}/>;
  if(['boarding_approach','marine_attack'].includes(detail.game.phase_id))return <BoardingActions {...props}/>;
+ if(detail.game.phase_id==='weapon_movement')return <GravityNetActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='combat_pivot')return <CombatPivots {...props}/>;
  if(detail.game.phase_id==='close_combat_ew')return <CloseCombatEW key={detail.closeCombatOptions?.[0]?.shipId} {...props}/>;
  if(detail.game.phase_id==='fighter_orders')return <FighterOrders key={detail.game.turn} {...props}/>;

@@ -1,3 +1,4 @@
+import {commitGravityNet} from './battle-gravity-net.mjs';
 import {commitFighterBallistics} from './fighter-ballistic.mjs';
 import {podActors,commitPodAttach} from './breaching-pod-battle.mjs';
 import {commitGrapple,grappleActors} from './grappling-claw-battle.mjs';
@@ -16,6 +17,7 @@ import {activeSmallCraft,activeFighterFlights,fighterCombatPivot} from './vorcha
 import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
 import {failBattle as fail,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_COMMANDS=Object.freeze({
+ weapon_movement:(s,playerId,command,die,context)=>{if(commitGravityNet(s,playerId,command,die))context.beginFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  boarding_approach:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,openFighterOrders}=context;if(command.type==='pod-attach')commitPodAttach(s,playerId,command,die);else if(command.type==='grapple-attach')commitGrapple(s,playerId,command,die);else commitCrash(s,playerId,command,die);if(!crashActors(s).length&&!grappleActors(s).length&&!podActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;
  },

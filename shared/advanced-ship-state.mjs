@@ -1,3 +1,4 @@
+import {shockReactorCapacity} from './shock-cannon-rules.mjs';
 import {effectiveEngineHull} from './advanced-engine-module.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {reactorOverloadAllowed} from './reactor-survival.mjs';
@@ -32,6 +33,8 @@ export function generalSystemPower(hull){
  const fixed=fixedSystemPower(hull),{byMount}=dedicatedWeaponSupply(hull);
  return Object.fromEntries(Object.entries(fixed).map(([id,n])=>[id,n-(byMount[id]??0)]));
 }
+// SCS nominal general reactor output: fixed normal load plus printed surplus.
+export const shockReactorCapacityForHull=hull=>shockReactorCapacity({systemsPower:generalSystemPower(hull),extraPower:hull.extraPower+crewFor(hull).extraPower});
 export function advancedSystemConfig(hull){
  const byId=cards(hull),systems=hull.scs.systems;
  return {sustained:Object.fromEntries((hull.weaponMounts??[]).flatMap(m=>{
@@ -75,6 +78,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
 // The actual tractor cost will be determined by server geometry in Stage 11G.
 export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={}}){
  check(int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Power already committed or invalid turn');
+ if((trial.condition?.damage?.shockPowerLoss??0)>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length,'Invalid power allocation');
  check(Array.isArray(doubleArm)&&new Set(doubleArm).size===doubleArm.length&&obj(tractorReserve)&&Object.values(tractorReserve).every(int),'Invalid advanced power choices');
  check(int(extraEW),'Invalid extra EW');

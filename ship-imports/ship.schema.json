@@ -468,6 +468,13 @@
           },
           "minItems": 0,
           "description": "Flyer damage tracks"
+        },
+        "cargoFlyerTracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/track"
+          },
+          "description": "Individual source cargo flyer damage tracks"
         }
       },
       "required": [
@@ -634,6 +641,11 @@
           "type": "integer",
           "minimum": 0,
           "description": "Flyer boxes"
+        },
+        "cargoFlyerBoxes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total source cargo flyer damage boxes"
         }
       },
       "required": [
@@ -1449,6 +1461,19 @@
         "yachts": {
           "type": "integer",
           "minimum": 0
+        },
+        "cargoFlyers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Fixed printed cargo flyer complement"
+        },
+        "cargoFlyerProfile": {
+          "const": "minbari-cargo-flyer",
+          "description": "Reviewed unarmed Minbari Cargo Flyer"
+        },
+        "cargoFlyerDamageBoxes": {
+          "type": "integer",
+          "const": 16
         }
       },
       "required": [

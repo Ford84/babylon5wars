@@ -8,12 +8,12 @@ test('valid weapon derives type and mode metadata without modifying input',()=>{
  assert.deepEqual(w,before);assert.deepEqual(r.behaviour,{armourMode:'half',rakingVolleySize:5});assert.equal(r.verification.readyForCombat,false);
 });
 test('duplicate and unsupported rules rejected',()=>{
- for(const patch of [{id:'twin-array'},{class:'Antimatter'},{modes:['Pulse']},{modes:['Defensive']},{behaviours:['overheat']},{behaviours:['variable-charge']}])assert.throws(()=>prepareWeapon({...fixture(),...patch},WEAPON_CATALOG));
+ for(const patch of [{id:'twin-array'},{class:'Antimatter'},{class:'Gravitic'},{modes:['Pulse']},{modes:['Defensive']},{behaviours:['overheat']},{behaviours:['variable-charge']}])assert.throws(()=>prepareWeapon({...fixture(),...patch},WEAPON_CATALOG));
 });
 test('malformed statistics and missing provenance rejected',()=>{
  for(const patch of [{powerRequired:-1},{fireControl:[1,2]},{intercept:1},{source:null},{maximumRange:0},{firingOptions:[]},{modes:['Raking (0)']},{behaviour:{armourMode:'ignore'}}])assert.throws(()=>prepareWeapon({...fixture(),...patch}));
 });
 test('only individually reviewed source cards are promoted',()=>{
- for(const id of Object.keys(STAGED_WEAPON_CATALOG))assert.equal(Object.hasOwn(WEAPON_CATALOG,id),["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon","electro-pulse-gun","molecular-disruptor","antimatter-converter"].includes(id));
+ for(const id of Object.keys(STAGED_WEAPON_CATALOG))assert.equal(Object.hasOwn(WEAPON_CATALOG,id),["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon","electro-pulse-gun","molecular-disruptor","antimatter-converter","gravity-net","shock-cannon"].includes(id));
  assert.throws(()=>prepareWeapon({...fixture(),modes:['Sustained']},WEAPON_CATALOG),/Advanced mode imports/);
 });

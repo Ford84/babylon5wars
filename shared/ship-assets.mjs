@@ -4,6 +4,7 @@ import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {facingYawRadians} from './ship-facing.mjs';
 // Asset-local yaw corrections for the actual supplied model axes.
+export const WHITE_STAR_MODEL_URL='/models/ships/minbari-white-star-textured.glb.gz';
 // Asset-local correction; never alter a unit's stored facing or rules geometry.
 const REVERSED_HULL_ASSETS=new Set([
  '/models/vorchan/centauri-vorchan-textured.glb.gz',
@@ -11,7 +12,6 @@ const REVERSED_HULL_ASSETS=new Set([
  '/models/ships/centauri-covran-painted.glb.gz',
  '/models/ships/centauri-orto-painted.glb.gz'
 ]);
-export const WHITE_STAR_MODEL_URL='/models/ships/minbari-white-star-textured.glb.gz';
 export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze({
@@ -20,14 +20,13 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
  minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9,previewSize:28,sheetPending:true}),
  minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28,mapSize:8}),
  sentri:Object.freeze({id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-smooth.glb.gz',format:'glb-gzip'}),
- // Sitara retains the previous painted model, including its tactical and GPU variants.
  sitara:Object.freeze({id:'sitara',label:'Sitara Strike Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
  razik:Object.freeze({id:'razik',label:'Razik Light Fighter',url:'/models/fighters/centauri-razik-painted.glb.gz',format:'glb-gzip'}),
  rutarian:Object.freeze({id:'rutarian',label:'Rutarian Strike Fighter',url:'/models/fighters/centauri-rutarian-painted.glb.gz',format:'glb-gzip'})
 });
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
-export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 export function hullAssets(id){
  const hull=hullProfile(id);
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
@@ -89,6 +88,14 @@ export function matchesPreparedHullModel(ship,model){
   ship.faction===model.faction&&ship.modelUrl===model.url&&
   ship.modelFormat===model.format&&versionedHullFamily(ship.id)===model.id;
 }
+// Explicit owner-approved visual substitutes; not historical variant declarations.
+export const REVIEWED_SHARED_HULL_MODELS=Object.freeze({
+ "minbari-retlata-v2-2e-sf2": "minbari-rolentha-v2-2e-sf2",
+ "minbari-rogata-v2-2e-sf": "minbari-rolentha-v2-2e-sf2",
+ "minbari-shargoti-v2-2e-sf": "minbari-sharlin-v3-2e-sf",
+ "minbari-torotha-v2-2e-sf": "minbari-tradana-v1-2e-s3",
+ "minbari-troligan-v2-2e-sf": "minbari-trolata-v4-2e-v4"
+});
 export function canReuseShipModel(ship,existing=HULL_PROFILES){
  if(!ship?.modelUrl||!ship.faction||ship.modelFormat!=='glb-gzip')return false;
  const family=versionedHullFamily(ship.id);
@@ -96,7 +103,7 @@ export function canReuseShipModel(ship,existing=HULL_PROFILES){
  return PREPARED_SHIP_MODELS.some(m=>matchesPreparedHullModel(ship,m))||
   existing.some(h=>h.id!==ship.id&&h.faction===ship.faction&&h.modelUrl===ship.modelUrl&&
    (h.modelFormat??'glb-gzip')===ship.modelFormat&&
-   (versionedHullFamily(h.id)===family||h.id===ship.variantOf||h.id===ship.historicalRefitOf));
+   (versionedHullFamily(h.id)===family||h.id===ship.variantOf||h.id===ship.historicalRefitOf||REVIEWED_SHARED_HULL_MODELS[ship.id]===h.id));
 }
 export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
  return hulls.some(h=>h.verification?.liveScsPending!==true&&matchesPreparedHullModel(

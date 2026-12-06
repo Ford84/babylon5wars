@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {hullProfile,setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {hangarOptions,applyHangar,shuttleCombatUnit} from '../shared/vorchan-operations.mjs';
+import {CARGO_FLYER,carrierCargoFlyers,cargoFlyerTrackMarkers} from '../shared/cargo-rules.mjs';
+import {initialiseBattleCargo,reconcileBattleCargo} from '../shared/battle-cargo.mjs';
+import {tacticalShuttleModel,SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
+import {vorchanTargetingPreview} from '../shared/weapon-targeting.mjs';
+import {shuttleDamageState,applyShuttleVolleys,applyShuttleDamageState} from '../shared/flyer-shuttle.mjs';
+const rows=()=>[{id:'a',owner_id:'p1',label:'A',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'B',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+const battle=()=>createBattle(rows(),[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
+test('visiting Cargo Flyer occupies two ordinary hangar boxes and loses its cargo when destroyed there',()=>{
+ const s=battle(),ship=s.ships[0];
+ const t=ship.private_state.trial;
+ const craft={...carrierCargoFlyers(ship,{hangar:{cargoFlyers:1,cargoFlyerProfile:CARGO_FLYER.id,cargoFlyerDamageBoxes:16},scs:{systems:[{kind:'hangar',boxes:1}]}})[0],status:'deployed',cargoUnits:4};
+ s.shuttles=s.shuttles.filter(x=>x.carrierId!==ship.id);s.shuttles.push(craft);s.cargoInitialised=true;
+ const o=hangarOptions(s,ship);assert.ok(o.recover.includes(craft.id));assert.equal(o.boxWeights[craft.id],2);
+ applyHangar(s,ship,{recover:[craft.id]});assert.equal(craft.status,'aboard');
+ assert.equal(hangarOptions(s,ship).occupiedBoxes,2);
+ const max=hullProfile(t.libraryId).scs.systems.find(x=>x.id==='hangar').boxes;t.condition.damage.tracks.hangar.marked=max-1;
+ assert.equal(hangarOptions(s,ship).lossRequired,1);applyHangar(s,ship,{loss:[craft.id]});
+ assert.equal(craft.status,'destroyed');assert.equal(craft.cargoUnits,0);assert.equal(craft.cargoLost,4);
+});
+test('Cargo Flyer uses standard unarmed shuttle damage and existing Minbari model',()=>{
+ const s=battle(),ship=s.ships[0],craft=carrierCargoFlyers(ship,{hangar:{cargoFlyers:1,cargoFlyerProfile:CARGO_FLYER.id,cargoFlyerDamageBoxes:16},scs:{systems:[{kind:'hangar',boxes:1}]}})[0];
+ craft.cargoUnits=7;craft.status='deployed';s.shuttles.push(craft);s.cargoInitialised=true;
+ assert.equal(tacticalShuttleModel(craft),SMALL_CRAFT_ASSETS.minbariFlyer);
+ const hit=applyShuttleVolleys(craft,shuttleDamageState(craft),{damage:5});assert.equal(hit.state.shuttleDamage,4);
+ applyShuttleDamageState(craft,hit.state,1);reconcileBattleCargo(s);assert.equal(craft.cargoUnits,3);
+ const h={scs:{cargoFlyerTracks:[{boxes:16,damageBoxes:Array.from({length:16},(_,i)=>({id:'box'+i,rect:[i,0,i+1,1]}))}]}};
+ assert.equal(cargoFlyerTrackMarkers(h,ship.id,[craft]).length,4);
+});

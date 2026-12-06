@@ -30,7 +30,7 @@ test('type metadata distinguishes armour, overkill and interception',()=>{
 test('all existing ship cards retain interception and overkill eligibility',()=>{
  for(const w of Object.values(WEAPON_CATALOG).filter(w=>w.firingOptions)){
   const t=weaponTypeForRecord(w);
-  assert.equal(t.interceptable,w.class!=='Laser',w.id);
+  assert.equal(t.interceptable,w.class!=='Laser'&&w.id!=='gravity-net',w.id);
   assert.equal(t.overkill==='discard',w.class==='Matter',w.id);
  }
 });

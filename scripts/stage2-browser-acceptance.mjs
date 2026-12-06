@@ -1,6 +1,6 @@
+import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const base='http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html';
 const dir='browser-screens/stage2';
@@ -116,6 +116,40 @@ try{
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
   await preview.screenshot({path:dir+'/'+only+'-model.png'});
+ });
+ if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"].includes(only))await check('candidate-tactical-'+only,async()=>{
+  await page.goto(base+'?mode=candidate-tactical&ship='+encodeURIComponent(only));
+  await page.waitForFunction(id=>window.renderAudit?.some(x=>x.id===id&&x.meshCount>0),only,{timeout:120000});
+  const initial=await page.evaluate(()=>({row:window.renderAudit[0],model:window.candidateModel}));
+  assert.equal(initial.row.assetId,only);assert.equal(initial.row.renderedUrl,initial.model.url);
+  assert.ok(Number.isFinite(initial.row.extent)&&initial.row.extent>0);
+  assert.ok(close(initial.row.x,initial.row.anchor.x)&&close(initial.row.z,initial.row.anchor.z));
+  // Minbari assets use their native geometry scale, unlike normalised hulls.
+  // Measure the independent registered GLB, not the on-map audit itself.
+  const expected=await page.evaluate(async id=>{
+   const THREE=await import('/node_modules/.vite/deps/three.js').catch(()=>import('three'));
+   const {hullModel}=await import('/shared/ship-assets.mjs');
+   const {acquireModelAsset}=await import('/src/model-loaders.js');
+   const model=hullModel(id),lease=acquireModelAsset(model);
+   try{
+    const source=(await lease.ready).clone(true);
+    source.position.set(0,0,0);source.rotation.set(0,0,0);
+    source.updateMatrixWorld(true);
+    const size=new THREE.Box3().setFromObject(source).getSize(new THREE.Vector3());
+    return {nativeExtent:Math.max(size.x,size.z),scale:model.mapScale??1,mapSize:model.mapSize};
+   }finally{lease.release();}
+  },only);
+  const footprint=expected.nativeExtent*expected.scale;
+  assert.ok(Number.isFinite(footprint)&&footprint>0,'Invalid registered asset footprint');
+  assert.ok(Math.abs(initial.row.extent-footprint)<.05,'Incorrect tactical footprint: '+JSON.stringify({actual:initial.row.extent,expected:footprint,...expected}));
+  console.log('CANDIDATE_TACTICAL_FOOTPRINT '+JSON.stringify({id:only,actual:initial.row.extent,expected:footprint,...expected}));
+  for(let facing=0;facing<6;facing++){
+   await page.locator('#candidate-face-'+facing).click();
+   await page.waitForFunction(y=>Math.abs((window.renderAudit?.[0]?.yaw??999)-y)<1e-6,facingYawRadians(facing));
+   const actual=await page.evaluate(()=>window.renderAudit[0]);
+   for(const k of ['x','z','extent','renderedUrl','meshCount'])assert.equal(actual[k],initial.row[k],k);
+   if(facing===0||facing===3)await page.screenshot({path:dir+'/'+only+'-tactical-'+facing+'.png'});
+  }
  });
  if(only&&['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(only))await check('dual-command-'+only,async()=>{
   await page.goto(base+'?mode=command&ship='+encodeURIComponent(only));

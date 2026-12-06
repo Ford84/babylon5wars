@@ -1,3 +1,5 @@
+import {passiveCargoLoss} from './cargo-rules.mjs';
+import {passiveGravityNetCommand} from './battle-gravity-net.mjs';
 import {fixedEWForUnits} from './elint.mjs';
 import {hasBackupCommand,availableCommandSystems,chooseCommandSystem} from './command-systems.mjs';
 import {repairOptionsForOwner} from './battle-self-repair.mjs';
@@ -34,6 +36,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='movement'&&sourceGrapple(s,currentMover(s)?.id))command={type:'movement-done'};
   else if(s.phase==='boarding_approach')command={type:'boarding-approach-done'};
   else if(s.phase==='marine_attack'){const p=s.boardingPending,o=marineOptions(s,id)[0];command=p?{type:'boarding-security',shift:2}:o?.mission==='havoc'?{type:'marine-havoc',partyId:o.partyId}:o?.mission==='capture'?{type:'marine-capture',partyId:o.partyId}:o?.mission==='satellite-hold'?{type:'marine-hold',partyId:o.partyId}:o?.systems.length?{type:'marine-sabotage',partyId:o.partyId,systemId:o.systems[0].id}:{type:'marine-stand-down',partyId:o.partyId};}
+  else if(s.phase==='weapon_movement')command=passiveGravityNetCommand(s,id);
   else if(s.phase==='combat_pivot')command={type:'combat-pivot-done'};
   else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[]};
   else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
@@ -68,7 +71,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
   else if(s.phase==='link_unlink')command={type:'tractor-orders'};
   else if(s.phase==='adjust')command={type:'self-repair',shipId:repairOptionsForOwner(s,id)[0].shipId,allocations:[]};
-  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.bays?o.bays.flatMap(b=>b.occupants.slice(0,b.lossRequired).map(x=>x.id)):o.lossOptions.slice(0,o.lossRequired).map(x=>x.id)};}
+  else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.bays?o.bays.flatMap(b=>b.occupants.slice(0,b.lossRequired).map(x=>x.id)):passiveCargoLoss(o.lossOptions,o.lossRequired)};}
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
   else if(s.phase==='movement')command=tractorTargetLink(s,ship.id)?{type:'movement-done'}:trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
   else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}
