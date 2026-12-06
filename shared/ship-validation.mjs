@@ -1,4 +1,4 @@
-import {assaultShuttleProfileForHull,ASSAULT_FLYER} from './combat-flyers.mjs';
+import {assaultShuttleProfileForHull,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
 import {CARGO_FLYER} from './cargo-rules.mjs';
 import {shipTraitIssues} from './ship-traits.mjs';
 import {validateHangarBays} from './hangar-bays.mjs';
@@ -49,7 +49,7 @@ export function validateShipRecord(ship){
  if(ship.assaultShuttleComplement){
   const a=ship.assaultShuttleComplement,h=ship.hangar;
   const profile=assaultShuttleProfileForHull(ship);
-  if(!profile||!integer(a.capacity,1)||a.capacity!==h?.assaultShuttles||a.combatPointsEach!==profile.cost||a.damageBoxesEach!==profile.boxes||profile===ASSAULT_FLYER&&(ship.faction!=='Minbari'||a.capacity>2))bad('assaultShuttleComplement','Invalid reviewed assault shuttle complement');
+  if(!profile||!integer(a.capacity,1)||a.capacity!==h?.assaultShuttles||a.combatPointsEach!==profile.cost||a.damageBoxesEach!==profile.boxes||profile===ASSAULT_FLYER&&(ship.faction!=='Minbari'||a.capacity>2)||profile===TKHAR&&(ship.faction!=='Narn Regime'||a.capacity>12))bad('assaultShuttleComplement','Invalid reviewed assault shuttle complement');
   const group=ship.smallCraftDamageTracks??{},ordinary=array(group.ordinaryShuttles),armed=array(group.assaultShuttles);
   if(ordinary.length!==h?.shuttles||armed.length!==a.capacity)bad('smallCraftDamageTracks','Shuttle slot count mismatch');
   let n=0;
