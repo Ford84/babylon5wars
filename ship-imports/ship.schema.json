@@ -1491,6 +1491,11 @@
           "exclusiveMinimum": 0,
           "description": "Tactical scale"
         },
+        "mapScale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive multiplier for native Minbari tactical GLB scale"
+        },
         "previewSize": {
           "type": "number",
           "exclusiveMinimum": 0,
