@@ -19,7 +19,7 @@ Read only the row relevant to the task, then targeted functions and tests. Paths
 | Hull data | shared/hull-registry.mjs (HULL_PROFILES); ship-catalog.mjs; ship-validation.mjs; individual hull records | src/FleetSetup.jsx |
 | SCS | shared/scs-markers.mjs; ship-assets.mjs; scripts/import-scs.py | src/ShipSystems.jsx; src/ScsArtwork.jsx; src/ship-negative-effects.mjs; src/style.css |
 | Models | shared/ship-assets.mjs; vorchan-models.mjs | src/Map3D.jsx; src/VorchanShowcase.jsx; src/model-loaders.js |
-| Asset audit / CI | scripts/audit-assets.mjs; .github/workflows/regression.yml; package.json | — |
+| Asset audit / CI | scripts/audit-assets.mjs; scripts/ci-plan.mjs; scripts/ci-browser-suites.mjs; scripts/preflight.mjs; .github/workflows/regression.yml; package.json | — |
 Unprefixed filenames in the shared column are under shared/. Historical ship/race names do not imply exclusive applicability. Preserve existing public APIs and state compatibility.
 ## Boundaries
 - Controller orchestrates phases; command handlers validate actions; rules helpers calculate outcomes; battle-view controls information exposure.

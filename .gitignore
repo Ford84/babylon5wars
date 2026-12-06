@@ -6,3 +6,6 @@ dist/
 .wrangler/
 
 .local-dev/
+
+ci-browser-results/
+browser-screens/

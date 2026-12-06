@@ -39,3 +39,31 @@ The central activation registry and evidence store are implemented. The shared r
 On an activation-only PR, Simulator regression retains its existing job/check name and always runs the asset audit, registry/asset verifier, changed-approval CI proof, focused catalogue/fleet/fighter/API tests and production build. All eleven specialised workflows report their scope and skip expensive jobs only for the focused classification. Documentation-only changes use the same small suite; full release testing remains mandatory on main. If a required job fails, resolve the cause; do not rerun unchanged acceptance unnecessarily or bypass branch protection. Repository branch protection settings are not modified by this change. The existing Simulator regression job is the always-running gate; continue to require all applicable specialised results for full-scope changes.
 
 For the fast route, merge disabled accepted mechanical inputs first, then open the metadata-only promotion PR. A single PR still containing changes to mechanics, asset files or test harness is deliberately full scope, even if the last commit is a promotion. More granular automatic test invalidation by asset/hull/subsystem remains a potential refinement; the current fingerprint never assumes unmodelled dependencies are unaffected. The guarded commands and exact evidence review process are in [ship-import-guide.md](ship-import-guide.md). No historical test results are relabelled as new run results.
+
+## Consolidated CI (supersedes historical workflow routing above)
+
+The `Simulator regression` workflow preserves the existing `regression` job, classifies the integrated PR tree once, runs the full Node suite once for substantive changes, verifies activation evidence and builds the exact candidate. The consolidated merge gate requires the classifier, core, and every planned converter and browser group to succeed; skipping is valid only when explicitly planned. No branch protection or deployment settings are modified by this migration. Require this gate before merging, including when using repository tools that can bypass ordinary UI checks. The main branch and manual dispatch always run full acceptance. Superseded PR-triggered specialist workflows remain available for manual diagnostics, not as additional required automatic runs. Dedicated ship revision acceptance stays independent and authenticated; the broad acceptance dependency fingerprint is unchanged. Historical evidence is not regenerated from routine PR runs.
+
+Seven permanent coverage areas: core simulation (including movement and traits), ship acceptance (source converter, all playable sheets and distinct candidate/service-period checks), small craft, interface/SCS, tactical graphics, performance, API/persistence. Browser manifest splits ship acceptance into three execution groups for parallelism. Eight browser/performance groups share one plan and the real Worker groups use the same build artifact. Each test invocation retains its own results and screenshots. New factions extend the shared catalogue-driven checks, not a new race-specific workflow by default. Existing special candidate scripts remain unchanged except for the explicit tactical regression-only switch preventing new evidence claims. Model and SCS presentation cases remain human-reviewable, not proof of source fidelity.
+
+| Changed paths | Core | Browser plan |
+|---|---|---|
+| Documentation only | Focused verification + build | None |
+| Activation/evidence only | Focused verification + authenticated prior CI proof + build | None |
+| Isolated ship SVG artwork | Full | Ship sheets/candidates, small craft, interface; converter |
+| Isolated model GLB/STL assets | Full | Ship sheets/candidates, small craft, interface, tactical, performance |
+| Only approved small-craft/showcase presentation modules | Full | Ship sheets/candidates, small craft, interface |
+| Any other or mixed runtime changes; unknown paths; workflow/toolchain; main or dispatch | Full | All groups and converter |
+
+These narrow routes are presentation-only and do not narrow the acceptance evidence fingerprint. Keep conservative full testing when unsure; add new route exceptions only with dependency review and tests. Special GPU/mesh generation and dedicated activation workflows are retained. Production deployment verification remains independent; this change does not alter deployment triggers.
+
+### Local pre-commit
+
+Use Node 22, Git, npm, Python with `pip install -r scripts/scs-requirements.txt`, and Playwright Chromium system dependencies (Linux: install using `npx playwright install --with-deps chromium` in a suitable environment). Stage the intended changes, then:
+
+- `npm run preflight -- --plan` shows the staged plan without running tests.
+- `npm run preflight:quick` checks the staged diff, changed JS syntax, asset/activation checks, core tests and build. It deliberately omits converter and browser tests; it is not complete acceptance.
+- `npm run preflight` also runs the planned converter and browser tests in an isolated temporary detached Git worktree. It creates an unreferenced local snapshot object, never moves or pushes a branch, never uses production credentials or existing local battle database, and cleans up the worktree. Test output is printed; screenshots in the temporary worktree are removed on exit. Node dependencies are installed from the staged lockfile; Playwright is installed at the existing pinned version. Stop the local game server before running browsers on the fixed test ports.
+- `npm run preflight:install` opts a local clone into the version-controlled pre-commit hook. Existing custom hook paths are not overwritten; manually integrate the command instead. Connector/API commits do not execute local hooks; use integrated PR CI and verify the gate. The authenticated promotion check is CI-only unless separately run with proper credentials.
+
+No tests were deleted. Historical source/model and manual visual review requirements still apply.
