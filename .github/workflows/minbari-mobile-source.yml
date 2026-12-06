@@ -6,6 +6,7 @@ on:
       - '.github/workflows/minbari-mobile-source.yml'
       - 'scripts/prepare-minbari-mobile-source.py'
       - 'scripts/minbari-mobile-source.json'
+      - 'tests/minbari-existing-batch.test.mjs'
   workflow_dispatch:
 permissions:
   contents: write
