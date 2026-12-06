@@ -64,7 +64,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
 }
 test('authenticated staging through two turns: no manual acknowledgements, no terrain entry, persistent server dice and private EW',async()=>{
  const {get,send,call,gameId,sqlite}=await fixture();
- let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,23);assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'adjust');assert.equal(d.phases.at(-2).id,'link_unlink');
+ let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,24);assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'adjust');assert.equal(d.phases.at(-2).id,'link_unlink');
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'power'})).status,200);
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'initiative'})).status,200);
  d=await get();const target=d.ships.find(s=>s.owner_id==='p2');

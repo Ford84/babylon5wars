@@ -34,6 +34,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
   const blockers=[],weapon=hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId);
+  if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
   if(trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
   if(!trial||!hullProfile(trial.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId))blockers.push('Missing authoritative Vorchan state');

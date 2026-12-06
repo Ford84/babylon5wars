@@ -30,6 +30,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(!ship||ship.owner_id!==playerId||!hullProfile(ship.public_state?.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId)||!mount)throw new RangeError('Weapon is not on your Vorchan');
   if(ballisticProfile(mount.weaponId))throw new RangeError('Ballistic weapons must be launched before movement');
   const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(weapon);
+  if(weapon.weaponMovement)throw new RangeError('Use the dedicated Weapon-Based Movement phase');
   if(shot.gun<1||shot.gun>gunCount)throw new RangeError('Gun number outside mount');
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');

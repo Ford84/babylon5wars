@@ -1,3 +1,4 @@
+import {startGravityNet} from './battle-gravity-net.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {applyBattleElectroPulseDropouts} from './electro-pulse-resolution.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
@@ -180,6 +181,7 @@ function completeTurn(s,die=rollDie){
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
+ if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
  if(activeFighterFlights(s).length||activeCombatFlyers(s).length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
