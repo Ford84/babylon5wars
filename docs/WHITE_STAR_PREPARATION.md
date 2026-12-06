@@ -14,7 +14,7 @@ The Minbari model viewer includes the new reference-textured model. The battle c
 - Adaptive armour pool 3, maximum 1 per weapon type; agile/gravitic/atmospheric capabilities; 33% deployment limit with the printed IA-service exception.
 - Original PDF, static vector schematic, editable companion (187 text elements), damage-track audit render, `ship.json`, source weapon cards and centred, textured gzip GLB. No new font binaries are included.
 
-The game model is derived from the completed GLB, centred with a canonical -Z nose and a 14-unit maximum extent. The previously delivered GLB and Dropbox copy are unchanged. The game model has embedded colour imagery; no external texture URLs are needed.
+The original game model was derived from the completed GLB, centred with a canonical -Z nose and a 14-unit maximum extent. That is historical geometry; see the replacement model note below.
 
 ## Remaining implementation
 
@@ -34,4 +34,14 @@ Original *2nd Edition Rules Compendium*, one-based PDF pages: 22 (engine thrust/
 
 The source review and structural validation do not establish gameplay support. No White Star runtime battle state or unsupported weapon is installed.
 
-Publication optimisation: the game GLB embeds the same 4096×4096 colour atlas as quality-95 JPEG (no chroma subsampling), reducing the gzip asset below the connected GitHub upload limit. All geometry buffer bytes remain identical. The original PNG-based downloadable model is unaffected.
+Historical publication optimisation: the previous game GLB embedded a 4096×4096 colour atlas as quality-95 JPEG (no chroma subsampling). The original PNG-based downloadable model was unaffected.
+
+
+## 2K model replacement — 6 December 2026
+
+The viewer uses the supplied [Whitestar](https://sketchfab.com/3d-models/whitestar-c85790ff157e458594afab3b106f9091) by [uperesito](https://sketchfab.com/uperesito), listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution is retained in the source GLB. The supplied model's geometry and seven embedded JPEGs (largest dimension 2048 pixels), including all 15 materials, are unchanged by gzip packaging. Independent original-source redistribution permission and in-game facing/scale review remain outstanding. No gameplay or activation data changes.
+
+- Source: 42,788 triangles, 1,764,022 bytes compressed; SHA-256 `35ed03c96aef0f81fee388cd09337516eaaef6165da7474a67b2a37daa55cfb6`.
+- Tactical candidate: 18,798 triangles, 1,374,378 bytes; SHA-256 `b82ec155015e8cb26e0bee3507ba9a5b774077d5a75ec0f30c86d281633e1861`.
+- Automated [candidate review](https://github.com/Ford84/babylon5wars/actions/runs/47679974610) on integrated PR revision `eb8273e70c4cd7770a9c44d8e63d76db3133bbb2` verified unchanged textures, material bindings, model bounds and three WebGL source/candidate comparisons (minimum silhouette IoU 0.9971; maximum mean RGB difference 0.0180). This is automated mesh fidelity evidence, not human approval of canonical ship orientation.
+- The exact reviewed artifact and updated registry were committed together in `e9f8df867eb48f5991d30a1fe4d8ddb955f7e211`. The [installation run](https://github.com/Ford84/babylon5wars/actions/runs/47680557434) passed the unchanged tactical fingerprint tests. Full integrated regression and deployment must be checked separately.
