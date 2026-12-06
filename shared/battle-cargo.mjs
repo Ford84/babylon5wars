@@ -15,7 +15,7 @@ export function initialiseBattleCargo(s){
   if(cargoHolds(h).length||Object.hasOwn(manifest,ship.id))t.cargo=initialiseCargoHolds(h,t.condition.damage,manifest[ship.id]??{});
   for(const c of carrierCargoFlyers(ship,h))if(!s.shuttles.some(x=>x.id===c.id))s.shuttles.push(c);
  }
- s.cargoInitialised=true;
+ if(s.ships.some(ship=>trial(ship).cargo||s.shuttles.some(c=>isCargoFlyer(c))))s.cargoInitialised=true;
 }
 export function reconcileBattleCargo(s){
  if(!s.cargoInitialised)return;

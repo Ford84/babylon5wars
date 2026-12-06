@@ -7,7 +7,7 @@ const check=(v,m)=>{if(!v)throw new RangeError(m);};
 export const isCargoFlyer=c=>c?.craftType===CARGO_FLYER.id;
 export const cargoHolds=h=>(h?.scs?.systems??[]).filter(x=>x.kind==='cargo');
 export const nativeCargoCapacity=h=>h?.hangar?.cargoFlyers??0;
-export const cargoBayCompatible=h=>!h?.hangar?.bays?.length&&(nativeCargoCapacity(h)>0||((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2);
+export const cargoBayCompatible=h=>!h?.hangar?.bays?.length&&(nativeCargoCapacity(h)>0||(!h?.hangar?.assaultShuttles&&!h?.hangar?.flyers&&!h?.hangar?.breachingPods&&!h?.hangar?.lifeboats&&!h?.hangar?.yachts&&((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2));
 export const hangarBoxCost=(c,h)=>isCargoFlyer(c)&&!nativeCargoCapacity(h)?2:1;
 export function cargoCapacity(c){check(isCargoFlyer(c)&&int(c.damage)&&c.damage<=CARGO_FLYER.boxes,'Invalid cargo flyer damage');return c.status==='destroyed'?0:CARGO_FLYER.boxes-c.damage;}
 export function carrierCargoFlyers(ship,hull){

@@ -43,12 +43,12 @@ export function hangarOptions(s,ship){
  const fighterSlots=fighterAboard.flatMap(f=>[...fighterFlightStatus(f).activeSlots,...fighterRepairOccupants(f).map(x=>x.slot)].map(slot=>({id:f.id+':'+slot,flightId:f.id,slot,label:f.label+' · Fighter '+slot})));const prisoners=(s.shuttles??[]).filter(x=>x.status==='captured'&&x.capturedBy===ship.id);const lossOptions=[...aboard.map(x=>({id:x.id,label:x.label})),...prisoners.map(x=>({id:x.id,label:x.label})),...fighterSlots];
  const result={fighterSupport:fighterHangarOptions(s,ship,hull,!reasons.length,bays),podReload:podReloadOptions(s,ship),podReloadTurns:podReloadDuration(ship),marineLoad:marineLoadOptions(s,ship),tractorRecover:tractorCaptureOptions(s,ship).filter(x=>compatibleCargo(s.shuttles.find(c=>c.id===x.id))),fighterSlots,lossOptions,fighterAboard:fighterAboard.filter(x=>fighterFlightStatus(x).activeCount).map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount,activeSlots:fighterFlightStatus(x).activeSlots})),rejoinFlights:fighterRendezvousOptions(s,ship),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
  if(bays){Object.assign(result,carrierBayOptions(s,ship,hull,bays,result));result.lossRequired=result.bays.reduce((n,b)=>n+b.lossRequired,0);result.lossOptions=result.bays.flatMap(b=>b.occupants);}
- if(!bays){
+ if(!bays&&[...aboard,...prisoners,...recover,...result.tractorRecover.map(x=>s.shuttles.find(c=>c.id===x.id))].some(isCargoFlyer)){
   const weights=Object.fromEntries([...aboard,...prisoners,...recover,...result.tractorRecover.map(x=>s.shuttles.find(c=>c.id===x.id))].filter(Boolean).map(c=>[c.id,hangarBoxCost(c,hull)]));
   result.boxWeights=weights;result.lossOptions=result.lossOptions.map(x=>({...x,boxes:weights[x.id]??1}));
   result.occupiedBoxes=result.lossOptions.reduce((n,x)=>n+x.boxes,0);result.lossRequired=Math.max(0,result.occupiedBoxes-capacity);
  }
- result.cargo=cargoHangarView(s,ship,result.available);
+ const cargo=cargoHangarView(s,ship,result.available);if(cargo)result.cargo=cargo;
  return result;
 }
 export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
