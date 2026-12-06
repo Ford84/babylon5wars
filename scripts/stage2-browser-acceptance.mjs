@@ -103,7 +103,7 @@ try{
   await writeFile(dir+'/white-star-textures.json',JSON.stringify(report,null,2));
  });
  if(only&&!sheetOnly)await check('candidate-model-'+only,async()=>{
-  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption(only.startsWith('minbari-')?'minbari':'centauri');await page.locator('#vorchan-model-choice').selectOption(only);
+  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption(await page.evaluate(async id=>{const {shipRaceId}=await import('/shared/ship-races.mjs');const {SHOWCASE_MODELS}=await import('/shared/ship-assets.mjs');return shipRaceId(SHOWCASE_MODELS.find(m=>m.id===id));},only));await page.locator('#vorchan-model-choice').selectOption(only);
   await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();

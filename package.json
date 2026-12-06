@@ -16,7 +16,10 @@
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict",
     "profile:models": "node scripts/profile-models.mjs",
     "audit:ship-bundles": "node scripts/audit-ship-bundles.mjs",
-    "verify:ship-activation": "node scripts/verify-ship-activation.mjs"
+    "verify:ship-activation": "node scripts/verify-ship-activation.mjs",
+    "accept:ship": "node scripts/ship-promotion.mjs accept",
+    "activate:ship": "node scripts/ship-promotion.mjs activate",
+    "verify:promotion": "node scripts/ship-promotion.mjs verify"
   },
   "dependencies": {
     "react": "^19.0.0",

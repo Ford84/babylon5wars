@@ -11,3 +11,5 @@ const stagedMinbariIds=["minbari-ashinta-v2-2e-sf","minbari-grey-sharlin-v2-2e-s
 for(const id of stagedMinbariIds.filter(id=>!playable.some(h=>h.id===id)))test('New Minbari hull acceptance: '+id,()=>{
  const h=BUILTIN_SHIP_CATALOG.find(x=>x.id===id);assert.ok(h,'Imported candidate must remain registered');assertHullAcceptance(h);
 });
+
+if(process.env.ACCEPTANCE_HULL_ID)test('Requested staged hull structural acceptance: '+process.env.ACCEPTANCE_HULL_ID,()=>{const h=BUILTIN_SHIP_CATALOG.find(x=>x.id===process.env.ACCEPTANCE_HULL_ID);assert.ok(h,'Unknown requested hull');assertHullAcceptance(h);});
