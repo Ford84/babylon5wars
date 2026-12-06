@@ -31,7 +31,7 @@ export function verifyModelImports(base){
   assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
   assert.match(e.inputSha256,hashPattern);assert.ok([...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS].some(m=>m.url===url&&m.format==='glb-gzip'),'Receipt must identify a registered original model: '+url);
  }
- for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
+ for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(PREPARED_SHIP_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
  if(!base)return;
  const before=registryAt(base);
  for(const m of before.models)assert.deepEqual(data.models.find(x=>x.id===m.id),m,'Existing model registration changed; use a deliberate registry change');
