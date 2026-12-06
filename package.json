@@ -23,7 +23,9 @@
     "preflight": "node scripts/preflight.mjs",
     "preflight:quick": "node scripts/preflight.mjs --quick",
     "preflight:install": "node scripts/install-preflight-hook.mjs",
-    "test:browser": "node scripts/run-ci-browser.mjs"
+    "test:browser": "node scripts/run-ci-browser.mjs",
+    "test:designer": "node --test modules/starship-designer/tests/*.test.mjs",
+    "test:game": "node scripts/test-game.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

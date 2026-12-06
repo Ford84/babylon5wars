@@ -1,0 +1,101 @@
+{
+  "version": "0.5",
+  "status": "research transcription expansion; no revised fitted model or gameplay changes",
+  "source_archive_sha256": "403bc5ec688a0a2ca176e804d791f4add0c1adfa0eb04e2563a85177285885d8",
+  "counts": {
+    "priority_families": 8,
+    "priority_sheets": 23,
+    "new_detailed_hulls": 22,
+    "prior_registered_hulls": 33,
+    "combined_detailed_hulls": 55,
+    "new_systems": 595,
+    "new_mounts": 219,
+    "combined_detailed_systems": 1392,
+    "combined_detailed_mounts": 475,
+    "main_damage_boxes": 9255,
+    "vector_multiset_matches": 22,
+    "refit_insets": 23,
+    "separate_variants": 15,
+    "priority_comparisons": 38,
+    "net_new_comparisons": 36,
+    "combined_comparisons": 56,
+    "source_card_text_observations": 82,
+    "HRT_credited_sheets": 6
+  },
+  "files": {
+    "transcriptions-v0-5.ndjson": {
+      "git_blob_sha": "45da919adec807586ebdebe4971a5e439623791e",
+      "local_sha256": "b91650b5ce0ea70d034e391d21761b2a163422cc0c46f04b37960ddbc1d655a1",
+      "columns": [
+        "research_id",
+        "archive_member",
+        "pdf_sha256",
+        "name",
+        "family",
+        "published_cp",
+        "service_year",
+        "sensor_strength",
+        "free_thrust",
+        "fighter_capacity",
+        "ordinary_shuttles",
+        "system_count_including_weapons",
+        "total_system_boxes",
+        "weapon_groups",
+        "nonweapon_system_groups"
+      ],
+      "weapon_groups": "Semicolon-separated mount groups: mount number OR inclusive first,last; weapon code,section,armour,damage boxes. Five fields for a single mount; six for range.",
+      "nonweapon_system_groups": "Semicolon-separated kind,section,armour,damage boxes,icon rating (dash = not recorded/not applicable),quantity.",
+      "section_codes": {
+        "F": "forward",
+        "A": "aft",
+        "C": "primary",
+        "P": "port",
+        "S": "starboard"
+      },
+      "system_codes": {
+        "ST": "structure",
+        "TH": "thruster",
+        "EN": "engine",
+        "SE": "sensor",
+        "CC": "command",
+        "RE": "reactor",
+        "HA": "hangar",
+        "JU": "jump-engine",
+        "CA": "cargo"
+      },
+      "weapon_codes": {
+        "TA": "twin-array",
+        "BL": "battle-laser",
+        "MC": "matter-cannon",
+        "HP": "heavy-plasma-cannon",
+        "MP": "medium-plasma-cannon",
+        "LP": "light-plasma-cannon",
+        "IL": "imperial-laser",
+        "TL": "tactical-laser",
+        "PP": "particle-projector",
+        "LB": "light-particle-beam",
+        "AL": "assault-laser"
+      }
+    },
+    "refits-v0-5.ndjson": {
+      "git_blob_sha": "5e33ca637c4df754c0a6d8d379a00c63b3669fb1",
+      "columns": [
+        "original_hull_id",
+        "refit_year",
+        "base_year",
+        "base_cp",
+        "published_cp",
+        "weapon_count_delta",
+        "replacement_description",
+        "other_dated_changes"
+      ]
+    }
+  },
+  "limitations": [
+    "All source pages numbered 1. Vector count multisets reconcile exactly for all 22 but do not independently establish each system identity or armour.",
+    "All new weapon arcs unknown; specialist capability details and source status require review before full model fitting. Six Variants-6 sheets are Historical Repair Team credited.",
+    "The two previous partial Kutai records are superseded for unique hull counting, not additional observations. Dargan remains partial evidence outside detailed counts.",
+    "Research only; full SQLite package retains source metadata, vector coordinates, raw card texts, variant rows and reproducibility scripts. Do not import or enable these hulls as gameplay records.",
+    "No new calibration accuracy claim. Existing official CPs untouched."
+  ]
+}

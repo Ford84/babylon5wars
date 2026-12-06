@@ -8,7 +8,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true}
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:5173/');
- await page.evaluate(()=>document.fonts.ready);
+ // Wait for the stable layout after the City/Babylon5 font swap.
+ await page.getByTestId('model-3d-preview').waitFor({state:'visible'});
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
  const all=[];
  async function layout(){
   const model=page.getByTestId('model-3d-preview'),scs=page.getByTestId('model-scs-preview');

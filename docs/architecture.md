@@ -31,3 +31,6 @@ The persistence optimisation skips unchanged mirror rows, not database statement
 - Keep source-dependent racial/equipment abilities incremental; do not invent rules for an abstract interface.
 - Extend universal hull acceptance with actual full-battle scenarios and per-hull browser validation as source-backed hulls are enabled.
 - Preserve the modular Worker route boundaries and test authorization, revision and response parity before changing them.
+
+## Optional modules
+Starship Designer lives under `modules/starship-designer/` with independent version and tests. The game uses the small optional route adapter and capability flags; saved custom hull resolution and generic runtime mechanics remain core. See [module documentation](../modules/starship-designer/README.md).
