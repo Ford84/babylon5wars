@@ -27,7 +27,7 @@ export const PHASE_COMMANDS=Object.freeze({
  },
  ballistic_launch:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next,attackShips}=context;
-  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
   const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});

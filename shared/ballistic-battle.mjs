@@ -92,9 +92,9 @@ export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(tr
 export const ballisticLaunchUnits=s=>[...s.ships,...(s.fighterFlights??[]).filter(f=>f.status==='deployed')];
 export const unitLaunchOptions=(unit,units,turn,options={})=>unit.kind==='fighter-flight'?fighterBallisticOptions(units.find(x=>x.id===unit.id)??unit,units,turn):launchOptions(unit,units,turn,options);
 export function ballisticLaunchActors(s,units){
- return [...new Set(ballisticLaunchUnits(s).filter(ship=>!s.unitPhaseLocks?.[ship.id]&&unitLaunchOptions(ship,units,s.turn).length).map(ship=>ship.owner_id))];
+ return [...new Set(ballisticLaunchUnits(s).filter(ship=>!s.unitPhaseLocks?.[ship.id]&&unitLaunchOptions(ship,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length).map(ship=>ship.owner_id))];
 }
-export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn).length);}
+export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);}
 export function revealBallisticLaunches(s){
  s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
  s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):x);
