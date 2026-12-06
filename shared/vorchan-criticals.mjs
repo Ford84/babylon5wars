@@ -1,4 +1,4 @@
-import {hullSystems} from './vorchar.mjs';
+import {hullSystems,hullWeapon} from './vorchar.mjs';
 // 2nd Edition Rules Compendium, CRITICAL HITS, Basic Weapon Criticals.
 // Pure critical resolution for the Vorchan's verified weapon tracks. Other
 // system criticals must be routed through their own published charts.
@@ -12,6 +12,7 @@ export function weaponCritical({systemId,roll,marked,modifier=0,alreadyDestroyed
  if(alreadyDestroyed||marked===sys.boxes||marked===0)return {eligible:false,systemId,effects:[]};
  if(!integer(modifier))throw new RangeError('Invalid critical modifier');
  const modified=roll+marked+modifier;
+ if(hullWeapon(libraryId,systemId)?.class==='Antimatter')return {eligible:true,systemId,roll,modifier:marked+modifier,modified,effects:[...(modified>=14&&modified<=18||modified>=25?['antimatter_range_plus_3']:[]),...(modified>=19?['antimatter_x_minus_2']:[])]};
  // The printed chart omits result 13 (1–12, then 14–18). Never guess its effect.
  if(modified===13)return {eligible:true,systemId,roll,modifier:marked+modifier,modified,requiresRuleClarification:true,effects:[]};
  const range=modified>=14&&modified<=18||modified>=25;

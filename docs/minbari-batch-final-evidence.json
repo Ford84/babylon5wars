@@ -1,0 +1,263 @@
+{
+  "candidateCommit": "160c066983890b1a0b7109f6217107d25c9029af",
+  "fingerprintRun": 47590576728,
+  "fingerprintJob": 145895751273,
+  "records": [
+    {
+      "id": "minbari-ashinta-v2-2e-sf",
+      "revision": 1,
+      "sourceSha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+      "recordSha256": "97b43acad2730a426fd0ceaad6efdfc83d4969e60017a500e5e6913e32e4a46d",
+      "assets": {
+        "schematic": "bda24ecbf57cde71e8b7a86ae12359c02ffc171b5da022dcd8a9657687ce9954",
+        "editable": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
+        "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected original ratings, manoeuvre table, section hit charts, armour labels, mounts and printed Tinashi Uncommon relationship.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751650,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-grey-sharlin-v2-2e-sf",
+      "revision": 1,
+      "sourceSha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+      "recordSha256": "52105f6537524cb9f46e23408c2a3fbb20a713cb316b518e65b1627851b8c359",
+      "assets": {
+        "schematic": "596a047f1505428b5fddebd46b02eca5f3820b36b9a635c47bd95d1b146be357",
+        "editable": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Unique designation. Tractor power printed as question mark; retain reviewed generic tractor policy.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751466,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-neshatan-v2-2e-sf",
+      "revision": 1,
+      "sourceSha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+      "recordSha256": "15082f3df0d0bca50bef743ac1e2c9d06eeac8cc63892321adcaf52eb58cb92f",
+      "assets": {
+        "schematic": "0f361789b99dbcef03c29110496da5e4d23e8edece8c10d196393b734496373c",
+        "editable": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
+        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, power shortage -6 and Limited Deployment 33%. Existing count-based round-up convention retained.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751667,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-rolentha-v2-2e-sf2",
+      "revision": 1,
+      "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+      "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
+      "assets": {
+        "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
+        "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
+        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751585,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-sharaal-v2-2e-sf",
+      "revision": 1,
+      "sourceSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+      "recordSha256": "e58584176af8b33abd9905f7d3e0a1ddb9ad09dba52750f6bef20ed5b92668a3",
+      "assets": {
+        "schematic": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+        "editable": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Uncommon designation. Printed R,P Molecular Disruptor corrected to Raking by Rules Compendium PDF p83 and Kitchen Sink PDF p98 section 8.5.2; same established decision as Tigara.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751547,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-tigarin-v4-2e-v4",
+      "revision": 1,
+      "sourceSha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+      "recordSha256": "26af243f899a9724c26d78cad232ec6713ee67b93f835a28602c075f94209350",
+      "assets": {
+        "schematic": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
+        "editable": "1b38ed6f8b8505bd0d15e9bbdd4c1c07ff9bacbf0710674786ec7b98af562e3d",
+        "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Tigara Common designation. Aft laser mounts 5 and 6 corrected to printed armour 3 in eed9a5a.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751635,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-tradana-v1-2e-s3",
+      "revision": 1,
+      "sourceSha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+      "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
+      "assets": {
+        "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
+        "editable": "1463d4c66f2f7296c5359c6e6102d5910098502df9efab63ed5cda323cfe3fa9",
+        "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751516,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    },
+    {
+      "id": "minbari-trolata-v4-2e-v4",
+      "revision": 1,
+      "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+      "recordSha256": "cf10bfe43fa69cd32e90da3df5b3ba5fec8c39ae4127dd5a272b5f96e0b3fbe4",
+      "assets": {
+        "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
+        "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+      },
+      "blockers": [],
+      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Corrected fingerprint verified in job 145895751273.",
+      "browser": {
+        "result": "passed",
+        "run": 47590576728,
+        "job": 145895751549,
+        "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
+      },
+      "battle": {
+        "result": "passed",
+        "run": 47590576701,
+        "job": 145895751259,
+        "scope": "Complete guided scenario, legal shot, common hull checks."
+      },
+      "regression": {
+        "result": "passed",
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
+      },
+      "activation": "enabled-on-candidate-branch"
+    }
+  ]
+}

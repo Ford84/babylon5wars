@@ -2,12 +2,13 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 import {shipCapabilityReport} from './ship-capability-report.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const LEGACY_IMPORTED_IDS=Object.freeze(['centauri-centurion-v2-2e-sf','centauri-covran-v2-2e-sf','centauri-maximus-v2-2e-sf','centauri-altarian-v2-2e-sf','centauri-altarian-magnus-v2-2e-sf','centauri-darkner-v2-2e-sf','centauri-darmoti-v2-2e-sf','centauri-elutarian-v2-2e-sf','centauri-haven-v2-2e-sf','centauri-kutai-v2-2e-sf','centauri-octurion-v2-2e-sf','centauri-sulust-v2-2e-sf','centauri-vasachi-v2-2e-sf','centauri-kendari-v3-2e-wcr','centauri-kendari-v3-2e-wcr-1966','centauri-ventrus-v1-2e-v6','centauri-ventrus-v1-2e-v6-2007','centauri-amar-v2-2e-sf','centauri-balvarin-v2-2e-sf','centauri-balvarix-v2-2e-sf','centauri-decurion-v2-2e-sf']);
+import {LEGACY_IMPORTED_IDS,registryProblems} from '../shared/ship-activation-registry.mjs';
+export {LEGACY_IMPORTED_IDS};
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const stable=v=>Array.isArray(v)?v.map(stable):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 export function reviewFingerprint(record){
@@ -33,7 +34,7 @@ export async function verifyActivation(record,{repositoryRoot=root,existing=HULL
  return issues;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const issues=[];
+ const issues=registryProblems(IMPORTED_SHIP_DEFINITIONS).map(message=>({id:'activation-registry',message}));
  for(const h of IMPORTED_SHIP_SOURCES)for(const message of await verifyActivation(h))issues.push({id:h.id,message});
  console.log(JSON.stringify({imported:IMPORTED_SHIP_SOURCES.length,issues},null,2));
  if(issues.length)process.exitCode=1;

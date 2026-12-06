@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 import fitz
 from lxml import etree as E
+from illustration.place import place
 NS='http://www.w3.org/2000/svg'; XL='http://www.w3.org/1999/xlink'
 S=lambda t:'{'+NS+'}'+t
 DARK='#231f20'
@@ -210,7 +211,7 @@ def main():
    for refit in [False,True]:
     slug=kind+('-refit' if refit else '');v=3 if kind=='kendari' else 1
     for live in [True]:
-     path=dest/(slug+('-live.svg' if live else f'-v{v}-schematic.svg'));path.write_bytes(make(page,kind,refit,live))
+     path=dest/(slug+('-live.svg' if live else f'-v{v}-schematic.svg'));path.write_bytes(place(make(page,kind,refit,live)))
     ts=tracks(page,kind=='kendari',refit);count=sum(t['boxes'] for id,t in ts.items() if not id.startswith('shuttle_'));expected={'kendari':421,'kendari-refit':409,'ventrus':420,'ventrus-refit':422}[slug];assert count==expected,(slug,count,expected)
     b=[tuple(x['rect']) for t in ts.values() for x in t['damageBoxes']];assert len(b)==len(set(b)),slug
     data[slug]=ts;report.append({'ship':slug,'hullDamageBoxes':count,'shuttleDamageBoxes':sum(t['boxes'] for id,t in ts.items() if id.startswith('shuttle_')),'weaponMounts':sum(id.startswith('weapon_') for id in ts),'sourceSHA256':sha,'exactSourceGridExtraction':True,'refitReplacementTranslation':K_TRANS if kind=='kendari' and refit else V_TRANS if refit else []})

@@ -1,0 +1,58 @@
+name: Ship revision acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ship-revision-acceptance.yml'
+      - 'scripts/ship-promotion.mjs'
+      - 'scripts/ship-acceptance-ci.mjs'
+  workflow_dispatch:
+    inputs:
+      ship_id:
+        description: 'Exact registered v2 hull ID (disabled candidate or reviewed hull)'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  accept:
+    name: accept-${{ inputs.ship_id || 'minbari-ashinta-v2-2e-sf' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ACCEPTANCE_HULL_ID: ${{ inputs.ship_id || 'minbari-ashinta-v2-2e-sf' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Candidate regression and battle acceptance
+        run: |
+          node --input-type=module -e 'import {IMPORTED_SHIP_DEFINITIONS as h} from "./shared/imported-ships.mjs"; import {HULL_PROFILES} from "./shared/hull-registry.mjs"; import {shipCapabilityReport} from "./scripts/ship-capability-report.mjs"; const x=h.find(x=>x.id===process.env.ACCEPTANCE_HULL_ID&&x.importContractVersion===2); if(!x?.modelUrl)throw Error("Missing registered v2 hull or model"); const {importContractVersion,activationEvidence,verification,completeForAutomaticCombat,...raw}=x; const blockers=shipCapabilityReport({...raw,selectable:false,automaticCombatReady:false},{existing:HULL_PROFILES}).activation.blockers; if(blockers.length)throw Error("Unsupported candidate: "+JSON.stringify(blockers));'
+          npm run audit:assets
+          npm run verify:ship-activation
+          npm test
+          npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Candidate browser acceptance
+        run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/candidate-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/candidate-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html && break; sleep 1; done
+          node scripts/stage2-browser-acceptance.mjs --ship="$ACCEPTANCE_HULL_ID"
+      - name: Record tested revision
+        run: |
+          git rev-parse HEAD
+          node scripts/acceptance-revision.mjs fingerprint
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-acceptance
+          path: browser-screens/stage2/
+          if-no-files-found: warn

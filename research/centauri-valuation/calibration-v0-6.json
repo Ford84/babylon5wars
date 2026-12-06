@@ -1,0 +1,95 @@
+{
+  "version": "0.6",
+  "status": "exploratory research only; no official CP or gameplay overrides",
+  "inputs": {
+    "v05_commit": "96be9a6067e9745ea081325f7f1d94fe9bf3aeb9",
+    "churio_module_blob": "e597b6183ba27dce09656db8ef4c11a0313ca39f",
+    "hulls": 55,
+    "hull_families": 22,
+    "systems": 1392,
+    "mounts": 475,
+    "verified_pdf_prices": 55,
+    "historical_refit_equations": 23,
+    "historical_families": 7,
+    "detailed_variant_pairs": 33,
+    "hrt_credited_configurations": 8
+  },
+  "whole_hull_validation": {
+    "method": "leave complete hull family out, fixed regularization, common arc-free feature basis, same 55 targets except old v0.3 comparison",
+    "features": 34,
+    "matrix_rank_including_intercept": 34,
+    "class_median_mape_pct": 19.95,
+    "registered_only_arc_free_mape_pct": 11.22,
+    "expanded_unweighted_mape_pct": 10.434705565043794,
+    "expanded_unweighted_mae_cp": 58.86144090001152,
+    "within_10_pct": 60,
+    "expanded_pair_weighted_mape_pct": 11.03,
+    "expanded_without_hrt_mape_pct": 10.89,
+    "old_33_subset_expanded_unweighted_mape_pct": 10.7,
+    "old_33_subset_v03_unweighted_mape_pct": 9.999128470922255
+  },
+  "variant_validation": {
+    "n": 33,
+    "expanded_pair_weighted_mape_pct": 12.15,
+    "expanded_pair_weighted_mae_cp": 73.65,
+    "within_5_pct": 30.3,
+    "no_change_mape_pct": 13.01,
+    "registered_only_arc_free_mape_pct": 13.61,
+    "original_18_expanded_pair_weighted_mape_pct": 11.83,
+    "original_18_v03_mape_pct": 13.328147701239827
+  },
+  "historical_validation": {
+    "n": 23,
+    "features": 12,
+    "matrix_rank": 11,
+    "component_delta_mae_cp": 8.876433210344228,
+    "resulting_price_mape_pct": 1.4376798722526385,
+    "within_5_count": 22,
+    "typical_training_median_surcharge_mae_cp": 12.934782608695652,
+    "no_change_mae_cp": 27.608695652173914,
+    "without_hrt_training_mae_cp": 9.235575204318328,
+    "without_hrt_training_mape_pct": 1.4953063499448822
+  },
+  "arc_review": {
+    "candidate_vectors": 294,
+    "visually_matched_mounts": 40,
+    "remaining_mounts": 179,
+    "matched_hulls": {
+      "centaurum_upgraded": 17,
+      "plasma_kutai_gunship": 8,
+      "seltat_minesweeper": 7,
+      "talvan_upgraded": 8
+    },
+    "status": "Measured vector arcs matched to printed mount numbers; canonical gameplay normalization pending. Candidate vectors include refit inset symbols and are not verified arcs."
+  },
+  "custom_partial_estimates": {
+    "varla_prido": {
+      "published_enhancement_subtotal": 1345,
+      "expanded_model_sensitivity_cp": [
+        1474.95,
+        1497.07
+      ],
+      "unpriced": "8 dedicated power; +2 initiative; separately purchased fighters; arc effects"
+    },
+    "mograth_confederation": {
+      "published_enhancement_subtotal": 876,
+      "expanded_model_sensitivity_cp": [
+        910.22,
+        919.18
+      ],
+      "unpriced": "complete jump-engine capability, 4 dedicated power, changed turn delay and shuttle configuration; arc effects",
+      "nonnegative_expanded_models_jump_hardware_sensitivity_cp": [
+        0,
+        6.83
+      ]
+    }
+  },
+  "limitations": [
+    "Research-only; original archive fingerprints and printed prices verified, not independent full component transcription audit.",
+    "Eight HRT credited configurations included in main exploratory models; separate sensitivity excludes these from training.",
+    "Historical equations use grouped armour-change clauses, not exact system counts or standalone armour prices. All historical changes positive.",
+    "Arcs, fleet initiative and agile omitted for common feature basis; reliability and specialist systems incompletely represented.",
+    "No standalone prices identified; zero fitted coefficient does not mean free equipment. No currency purchase price conversion.",
+    "Full reproducibility scripts, data, model coefficients and cumulative SQLite available in delivered local package."
+  ]
+}

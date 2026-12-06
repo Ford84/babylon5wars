@@ -4,7 +4,7 @@ import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {reviewFingerprint} from './verify-ship-activation.mjs';
 import {shipCapabilityReport} from './ship-capability-report.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-const ids=['centauri-altaron-v2-2e-v4','centauri-accelerator-primus-v1-2e-s5','centauri-accelerator-primus-v1-2e-s5-2206','centauri-kendari-upgraded-v2-2e-sf2','centauri-kendari-upgraded-v2-2e-sf2-2196','centauri-primus-maximus-v2-2e-v4','centauri-emperors-transport-v2-2e-sf'];
+const ids=['centauri-altaron-v2-2e-v4','centauri-accelerator-primus-v1-2e-s5','centauri-accelerator-primus-v1-2e-s5-2206','centauri-kendari-upgraded-v2-2e-sf2','centauri-kendari-upgraded-v2-2e-sf2-2196','centauri-primus-maximus-v2-2e-v4','centauri-emperors-transport-v2-2e-sf','minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'];
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const id of ids){
  const h=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);

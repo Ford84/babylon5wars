@@ -1,10 +1,10 @@
 {
-  "kendari-live.svg": "3bba63e2717bebf839ca72ccf3271391b6ed75bf79f08e906f54e75096dcb0bb",
-  "kendari-refit-live.svg": "ff8ed45ba50269ec5401755e27bb5cd7c914f850b7c1ca29a0396af656c61d84",
-  "kendari-refit-v3-schematic.svg": "af9b4b989f2048e1f6107d64616eab87aa5e599e5f69f54a97e6e9d8a90d67a9",
-  "kendari-v3-schematic.svg": "6095f3ec6917d0b23d63447d58dfffd5d324294d276a9d047c703f29f651150a",
-  "ventrus-live.svg": "a98af19a7301ed4ae10531672bd0988a5d9f37b5ffbc01367438400f71d5cf2e",
-  "ventrus-refit-live.svg": "2e0f46da45ecb7ded9e211c457f2c7a939bcf486ef1f6fe2e31564895e460080",
-  "ventrus-refit-v1-schematic.svg": "43b301c02d8b4705d94074f8e469c1d387de3fd3263aad0ba64de73305861e84",
-  "ventrus-v1-schematic.svg": "6a7c836f738b8d124ffa6d55c9c4431d54b789a3ad9a2a653a8a33fd15c85813"
+  "kendari-live.svg": "9ba1fb3fb9dc6a4aad0be1e46914fce7eab218398ac48a99fdb666ba6dd61d36",
+  "kendari-refit-live.svg": "fbd247ac2387a31f1e73a10d5deabe875868d495ca5ffc4d29778c02c7ce40b4",
+  "kendari-refit-v3-schematic.svg": "2d6c3eacba7e55a836cef1b003837d08989ff22e26cbdfe07fecac139dab18e8",
+  "kendari-v3-schematic.svg": "e4c31943424f01df3c27d90a286d9113ab04493494d7822bbd1b60a4033c321e",
+  "ventrus-live.svg": "3ec714889626058540330c54005742aa5aad4f252fd5bafc13a07fdae2110842",
+  "ventrus-refit-live.svg": "2e79080c2105e8246f129c73e265b4151746357cd85531d89bea2b954b2981f4",
+  "ventrus-refit-v1-schematic.svg": "b8115a5208076d3a154290430b9145d3829813bc4e206b14e56b8f0e4d6c3fe7",
+  "ventrus-v1-schematic.svg": "cf2f8f1a6e4295486fb596418536af4e2fbcfd4efddfd108aa853bc4fa7a00e3"
 }

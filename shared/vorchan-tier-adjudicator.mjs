@@ -1,3 +1,6 @@
+import {replayFlashAttack} from './flash-damage.mjs';
+import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
+import {replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {shuttleDamageState,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -14,16 +17,26 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={}}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
  const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):s.private_state?.trial?.condition?.damage??initialVorchanDamage(s.public_state?.libraryId)))]));
- const outcomes=[],pending=[],exposures=[];
- const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+ const outcomes=[],pending=[],exposures=[],epEffects=[];
+ const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
+  if(shot.mode==='Special'){
+   const result=replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects});
+   if(result.effect)epEffects.push(result);outcomes.push({...result,trace:[]});continue;
+  }
+  if(shot.mode==='Flash'){
+   const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
+   const result=replayFlashAttack({units:ships,states,attack:shot,weapon,turn,journal:rolled.flashJournal??[],incoming:defenderChoices[shot.id]?.incoming});
+   if(!result.complete){pending.push({attackId:shot.id,...result.pending});break;}
+   Object.assign(states,result.states);exposures.push(...result.exposures);outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage.damage,flash:true,collateral:result.damage.collateral,trace:result.trace});continue;
+  }
   // Guided fire still rolls its committed attack after earlier casualties,
   // but does not generate damage dice against an eliminated target. Check
   // both ship and flight exhaustion before reading the damage journal.
@@ -36,6 +49,8 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   const sh=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId||LIB.id),mount=sh.weaponMounts.find(m=>m.id===shot.mountId),weapon=sh.weapons.find(w=>w.id===mount.weaponId);
   const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
+  const targetHull=!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)?hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId):null;
+  const deferArmour=state=>queueStructureArmourLoss(state,{weapon,attackId:shot.id,targetHull,sourceHull:sh,incoming,relative:direction.relative,sideChoice:rolled.subVolleys?.[0]?.sideChoice??choice.sideChoice});
   let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0});
   if(shot.pulseStack){
    const r=replayPulseAllocation({stack:shot.pulseStack,units:ships,states,damage:rolledDamage,assignments:rolled.pulseAssignments??[],playerId:shot.pulseStack.defenderId});
@@ -61,7 +76,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(target.kind==='shuttle'){const r=applyShuttleVolleys(target,states[target.id],rolledDamage);states[target.id]=r.state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.trace,shipDestroyed:r.state.shipDestroyed});continue;}
   if((rolledDamage.raking||rolledDamage.piercing||rolledDamage.pulse)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
-   if(rolledDamage.damage===0){outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
+   if(rolledDamage.damage===0){states[target.id]=deferArmour(state);outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
    const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[]),armourPaid=[...(rolledDamage.previousArmourPaid??[])];
    if(!Array.isArray(rolled.subVolleys)||rolled.subVolleys.length>plan.length)throw new RangeError('Recorded plasma stream sub-volleys required');
    for(let i=0;i<rolled.subVolleys.length&&!state.shipDestroyed;i++){
@@ -69,7 +84,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
     if(result.requiresChoice)throw new RangeError('Incomplete recorded raking choice');state=result.state;trace.push(...result.trace);armourPaid.push(...result.trace.map(t=>t.systemId));
    }
    if(!state.shipDestroyed&&rolled.subVolleys.length!==plan.length)throw new RangeError('Incomplete plasma stream journal');
-   states[target.id]=state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;
+   states[target.id]=deferArmour(state);outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace,shipDestroyed:state.shipDestroyed,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;
   }
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;
@@ -82,5 +97,5 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});
  }
- return {simultaneousTier:'ship',states,outcomes,pending,exposures,complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
+ return {simultaneousTier:'ship',states,outcomes,pending,exposures,...(epEffects.length?{epEffects}:{}),complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
 }

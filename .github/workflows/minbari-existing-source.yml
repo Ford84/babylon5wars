@@ -1,0 +1,58 @@
+name: Register original Minbari existing-mechanics batch
+on:
+  push:
+    branches: [minbari-existing-mechanics-batch]
+    paths: ['.github/workflows/minbari-existing-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  register:
+    if: github.ref == 'refs/heads/minbari-existing-mechanics-batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact supplied source bundles
+        run: |
+          # This public archive has an invalid TLS certificate, but no credentials
+          # are sent and every used PDF is verified against the supplied source SHA-256
+          # before parsing. Do not use insecure transport for account or secret data.
+          curl --insecure --fail --location --proto '=https' --max-time 90 'https://www.tesarta.com/b5wars/minbari.zip' -o /tmp/minbari.zip
+          pip install PyMuPDF==1.26.7
+          python scripts/prepare-minbari-existing-batch.py /tmp/minbari.zip /tmp/minbari-existing
+      - name: Universal JSON importer dry-run and registration
+        run: |
+          node scripts/import-ship.mjs /tmp/minbari-existing/ships --batch > /tmp/minbari-dry.json
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';const r=JSON.parse(readFileSync('/tmp/minbari-dry.json'));assert.equal(r.registered,8);assert.equal(r.enabled,0);for(const x of r.reports)assert.equal(x.coverage.counts.unsupported,0,JSON.stringify(x));console.log(JSON.stringify(r,null,2))"
+          node scripts/import-ship.mjs /tmp/minbari-existing/ships --batch --apply > /tmp/minbari-applied.json
+          for path in /tmp/minbari-existing/ships/*; do cp "$path/source-text.txt" "ship-imports/$(basename "$path")/source-text.txt"; done
+          node scripts/register-minbari-existing-fighter.mjs /tmp/minbari-existing/fighter-imports/tishat
+          cp /tmp/minbari-existing/audit.json docs/minbari-existing-batch-audit.json
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/minbari-existing-batch.test.mjs
+      # Verify registry append order independently of the original batch position.
+      - run: npm test
+      - run: npm run audit:assets && npm run verify:ship-activation && npm run build
+      - name: Commit generated disabled imports
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/ships shared/imported-ships.mjs shared/fighter-catalog.mjs shared/tishat-fighter-source.mjs public/images ship-imports fighter-imports docs/minbari-existing-batch-audit.json
+          git commit -m "Register eight official Minbari hulls via universal JSON importer and Tishat FCS"
+          git push origin HEAD:minbari-existing-mechanics-batch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minbari-existing-bundles
+          path: |
+            /tmp/minbari-existing/
+            /tmp/minbari-dry.json
+            /tmp/minbari-applied.json
+          if-no-files-found: ignore

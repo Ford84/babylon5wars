@@ -1,0 +1,7 @@
+# Designer consolidation — 6 December 2026
+
+Integrate PR #88 (optional module v1.10) and dependent PR #89 (race framework v2.0.1) in one v2.0.1 candidate based on main c4c5dc676c93cd6d3a31df1e91f7bc0bbf675fec. Preserve PR #81's 10 original valuation research files and research export script byte-for-byte, retaining manual export workflow; earlier v0.9 runtime code and obsolete competing CI are superseded by the current module and compatibility facades. Historical research is not newly validated pricing data. No official CP changes from the Designer integration.
+
+Resolved four overlapping paths explicitly: preserve current activation scripts plus module test commands in package.json; retain revision-based development instructions with the module row; preserve current White Star browser inventory assertions and add explicit jammer selection assertion; apply optional UI discovery/error boundary without losing recent SCS focus/reset changes in src/main.jsx. Retain PR #88's manual-only GitHub production deployment policy. Cloudflare external production configuration must be independently confirmed before release. No deployment or migration on production requested.
+
+The consolidated candidate requires new full CI, module tests, enabled/disabled browser and local Worker runtime checks. Older independent green runs do not certify the integrated revision. Keep PR #81 and #88 as historical drafts until consolidation passes; do not merge competing implementations. PR #92 pricing remains an independent PR.

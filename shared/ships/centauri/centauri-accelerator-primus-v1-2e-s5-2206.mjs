@@ -39,8 +39,8 @@ export default {
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
  "hitCharts": {"forward":[[1,3,"retro_thrust"],[4,7,"twin_array"],[8,18,"forward_structure"],[19,20,"primary"]],"port":[[1,3,"side_thrust"],[4,7,"plasma_accelerator"],[8,11,"twin_array"],[12,18,"side_structure"],[19,20,"primary"]],"starboard":[[1,3,"side_thrust"],[4,7,"plasma_accelerator"],[8,11,"twin_array"],[12,18,"side_structure"],[19,20,"primary"]],"aft":[[1,7,"main_thrust"],[8,12,"jump_drive"],[13,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,9,"primary_structure"],[10,12,"sensors"],[13,15,"engine"],[16,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "damageDiagram": {"status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":521,"smallCraftBoxes":20,"sourceSha256":"15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f"},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "agile": false,
  "graviticDrive": false,
  "specialNotes": ["Vulnerable to Criticals"],
@@ -51,6 +51,4 @@ export default {
  "historicalRefitOf": "centauri-accelerator-primus-v1-2e-s5",
  "traits": ["vulnerable-to-criticals"],
  "reuseModel": true,
- "importContractVersion": 2,
- "activationEvidence": {"hullId":"centauri-accelerator-primus-v1-2e-s5-2206","dataRevision":1,"sourceSha256":"15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f","sourceReview":"Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.","recordSha256":"859ca0cf9e8d71fcaca495f555f176d8ee2db76cd175e3ab67bda74a8ad822ff","assets":{"schematic":"83be1b680c23a929c52c1a97378a8c28cc49a5d6b71deddcca42c16e0488b6fb","editable":"5a18fa0054359c7248c933c89d482e8b9dfbc8fb72133d47151d69149c924b42","model":"5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"},"rulesRegression":{"result":"passed","reference":"GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"},"battleAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"},"browserAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5-2206 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"}}
-};
+ "importContractVersion": 2};

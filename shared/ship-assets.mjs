@@ -41,7 +41,9 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-razarik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,id:'razarik',label:'Razarik Torpedo Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,id:'sitara',label:'Sitara Strike Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
+ 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
@@ -58,11 +60,13 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
  ...[
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
   {slug:'letann',label:'Letann'}, {slug:'shantavi',label:'Shantavi'},
+  {slug:'neshatan',label:'Neshatan Gunship'}, {slug:'tradana',label:'Tradana Combat Frigate'},
+  {slug:'rolatha',label:'Rolatha Freighter'},
   {slug:'tigara',label:'Tigara Attack Cruiser'},
-  {slug:'leshath',label:'Leshath Heavy Scout',sheetPending:true},
-  {slug:'morshin',label:'Morshin Carrier (AoG Hull)',sheetPending:true},
-  {slug:'morshin-side-fins',label:'Morshin Carrier (Side Fins)',sheetPending:true},
-  {slug:'morshin-tall-fins',label:'Morshin Carrier (Tall Fins)',sheetPending:true},
+  {slug:'leshath',label:'Leshath Heavy Scout'},
+  {slug:'morshin',label:'Morshin Carrier (AoG Hull)'},
+  {slug:'morshin-side-fins',label:'Morshin Carrier (Side Fins)'},
+  {slug:'morshin-tall-fins',label:'Morshin Carrier (Tall Fins)'},
   {slug:'nial',label:'Nial Heavy Fighter',folder:'fighters'}
  ].map(({slug,label,sheetPending=false,folder='ships'})=>Object.freeze({
   id:'minbari-'+slug, label, faction:'Minbari', sheetPending,
@@ -71,11 +75,37 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
  })),
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
 ]);
+// A model is reusable only for a matching versioned hull or a declared
+// registered parent/refit with the same faction, URL and format. Source
+// review still has to establish that the declared relationship is accurate.
+export function versionedHullFamily(id){
+ return typeof id==='string'?id.match(/^(.+?)-v[1-9]\d*(?:-[a-z0-9]+)*$/)?.[1]??null:null;
+}
+export function matchesPreparedHullModel(ship,model){
+ return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&
+  ship.faction===model.faction&&ship.modelUrl===model.url&&
+  ship.modelFormat===model.format&&versionedHullFamily(ship.id)===model.id;
+}
+export function canReuseShipModel(ship,existing=HULL_PROFILES){
+ if(!ship?.modelUrl||!ship.faction||ship.modelFormat!=='glb-gzip')return false;
+ const family=versionedHullFamily(ship.id);
+ if(!family)return false;
+ return PREPARED_SHIP_MODELS.some(m=>matchesPreparedHullModel(ship,m))||
+  existing.some(h=>h.id!==ship.id&&h.faction===ship.faction&&h.modelUrl===ship.modelUrl&&
+   (h.modelFormat??'glb-gzip')===ship.modelFormat&&
+   (versionedHullFamily(h.id)===family||h.id===ship.variantOf||h.id===ship.historicalRefitOf));
+}
+export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
+ return hulls.some(h=>h.verification?.liveScsPending!==true&&matchesPreparedHullModel(
+  {...h,modelFormat:h.modelFormat??'glb-gzip'},model));
+}
 export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'})),
  { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},
- ...HULL_PROFILES.filter(h=>h.modelUrl||h.mapToken).map(h=>hullModel(h.id)),
+ ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,
- ...PREPARED_SHIP_MODELS.filter(m=>!hullProfile(m.id))
+ {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
+ {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
+ ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);

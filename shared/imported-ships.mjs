@@ -24,7 +24,23 @@ import source21 from "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2.mjs";
 import source22 from "./ships/centauri/centauri-primus-maximus-v2-2e-v4.mjs";
 import source23 from "./ships/centauri/centauri-accelerator-primus-v1-2e-s5-2206.mjs";
 import source24 from "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2-2196.mjs";
+import source25 from "./ships/minbari/minbari-sharlin-v3-2e-sf.mjs";
+import source26 from "./ships/minbari/minbari-tinashi-v3-2e-sf.mjs";
+import source27 from "./ships/minbari/minbari-leshath-v2-2e-sf.mjs";
+import source28 from "./ships/minbari/minbari-letann-v2-2e-sf2.mjs";
+import source29 from "./ships/minbari/minbari-morshin-v2-2e-sf.mjs";
+import source30 from "./ships/minbari/minbari-shantavi-v2-2e-sf.mjs";
+import source31 from "./ships/minbari/minbari-tigara-v2-2e-sf.mjs";
+import source32 from "./ships/minbari/minbari-ashinta-v2-2e-sf.mjs";
+import source33 from "./ships/minbari/minbari-grey-sharlin-v2-2e-sf.mjs";
+import source34 from "./ships/minbari/minbari-neshatan-v2-2e-sf.mjs";
+import source35 from "./ships/minbari/minbari-rolentha-v2-2e-sf2.mjs";
+import source36 from "./ships/minbari/minbari-sharaal-v2-2e-sf.mjs";
+import source37 from "./ships/minbari/minbari-tigarin-v4-2e-v4.mjs";
+import source38 from "./ships/minbari/minbari-tradana-v1-2e-s3.mjs";
+import source39 from "./ships/minbari/minbari-trolata-v4-2e-v4.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
+import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-centurion-v2-2e-sf.mjs",
   "./ships/centauri/centauri-covran-v2-2e-sf.mjs",
@@ -50,7 +66,23 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2.mjs",
   "./ships/centauri/centauri-primus-maximus-v2-2e-v4.mjs",
   "./ships/centauri/centauri-accelerator-primus-v1-2e-s5-2206.mjs",
-  "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2-2196.mjs"
+  "./ships/centauri/centauri-kendari-upgraded-v2-2e-sf2-2196.mjs",
+  "./ships/minbari/minbari-sharlin-v3-2e-sf.mjs",
+  "./ships/minbari/minbari-tinashi-v3-2e-sf.mjs",
+  "./ships/minbari/minbari-leshath-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-letann-v2-2e-sf2.mjs",
+  "./ships/minbari/minbari-morshin-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-shantavi-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-tigara-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-ashinta-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-grey-sharlin-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-neshatan-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-rolentha-v2-2e-sf2.mjs",
+  "./ships/minbari/minbari-sharaal-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-tigarin-v4-2e-v4.mjs",
+  "./ships/minbari/minbari-tradana-v1-2e-s3.mjs",
+  "./ships/minbari/minbari-trolata-v4-2e-v4.mjs"
 ]);
-export const IMPORTED_SHIP_SOURCES=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39].flat());
+export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
