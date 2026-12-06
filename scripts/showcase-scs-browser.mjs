@@ -6,16 +6,29 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const fontWarnings=[];
+page.on('console',m=>{if(/font|OTS parsing/i.test(m.text()))fontWarnings.push(m.text());});
+page.on('requestfailed',r=>{if(r.url().includes('/fonts/'))fontWarnings.push('REQUEST FAILED '+r.url()+': '+r.failure()?.errorText);});
+
 try{
  await page.goto('http://127.0.0.1:5173/');
  await page.evaluate(()=>document.fonts.ready);
  // The CSS family declaration alone does not prove the browser accepted this font.
  const heading=page.locator('h1').first();
  await heading.waitFor({state:'visible'});
+ // Report the precise sanitizer message rather than an opaque NetworkError.
  const fontReport=await heading.evaluate(async el=>{
-  const faces=await document.fonts.load('400 26px Babylon5',el.textContent);
-  return {text:el.textContent,faces:faces.map(f=>({family:f.family,status:f.status})),computed:getComputedStyle(el).fontFamily};
+  let error=null;
+  try{await document.fonts.load('400 26px Babylon5',el.textContent);}catch(e){error=String(e);}
+  const response=await fetch('/fonts/babylon5.ttf?v=aligned-1');
+  const bytes=await response.arrayBuffer();
+  const direct=new FontFace('Babylon5Diagnostic',bytes);
+  let directError=null;
+  try{await direct.load();}catch(e){directError=String(e);}
+  return {text:el.textContent,faces:[...document.fonts].map(f=>({family:f.family,status:f.status})),computed:getComputedStyle(el).fontFamily,error,http:response.status,mime:response.headers.get('content-type'),bytes:bytes.byteLength,directStatus:direct.status,directError};
  });
+ console.log('BABYLON5 FONT REPORT '+JSON.stringify({fontReport,fontWarnings}));
+ assert.equal(fontReport.error,null,JSON.stringify({fontReport,fontWarnings}));
  assert.match(fontReport.computed,/^Babylon5(?:,|$)/);
  assert.ok(fontReport.faces.some(f=>f.family==='Babylon5'&&f.status==='loaded'),JSON.stringify(fontReport));
  const cdp=await page.context().newCDPSession(page);
