@@ -47,3 +47,14 @@ test('Minbari pod resolves to its own mesh in saved craft and the Minbari viewer
  assert.ok(shipsForRace(SHOWCASE_MODELS,'minbari').includes(pod));
  assert.ok(!shipsForRace(SHOWCASE_MODELS,'centauri').includes(pod));
 });
+
+test('both breaching pods use the approved compact tactical and viewer scales',()=>{
+ for(const pod of [SMALL_CRAFT_ASSETS.scion,SMALL_CRAFT_ASSETS.minbariPod]){
+  assert.equal(pod.mapSize,6);
+  assert.equal(pod.previewSize,20);
+  const viewer=SHOWCASE_MODELS.find(m=>m.id===pod.id);
+  assert.ok(viewer);
+  assert.equal(viewer.previewSize,20);
+  assert.equal(viewer.mapSize,6);
+ }
+});

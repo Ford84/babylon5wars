@@ -17,9 +17,9 @@ const REVERSED_HULL_ASSETS=new Set([
 export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze({
- scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9}),
+ scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
- minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9,previewSize:28,sheetPending:true}),
+ minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,sheetPending:true}),
  minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28,mapSize:8}),
  sentri:Object.freeze({id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-smooth.glb.gz',format:'glb-gzip'}),
  sitara:Object.freeze({id:'sitara',label:'Sitara Strike Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
