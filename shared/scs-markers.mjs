@@ -1,3 +1,4 @@
+import {isAssaultShuttle} from './combat-flyers.mjs';
 import {isYacht} from './armed-yacht.mjs';
 import {isEliteArmedShuttle} from './elite-shuttle.mjs';
 import {isBreachingPod} from './breaching-pod-rules.mjs';
@@ -16,7 +17,7 @@ export function carrierSmallCraftMarkers(hull,carrierId,craft=[]){
   // Some source sheets print surplus shuttle tracks beyond the stated complement.
   // Preserve the original artwork, but never bind those tracks to real craft.
   if(type==='sourceOnlySurplusShuttleTracks')return track.map((b,j)=>({...b,slot:n,craftType:type,purchased:false,marked:false,replaced:false,first:j===0,status:'source-only'}));
-  const c=type==='yachts'?craft.find(x=>isYacht(x)&&x.id===carrierId+'-yacht-'+n):craft.find(x=>x.carrierId===carrierId&&(dedicated?isBreachingPod(x)&&x.podSlot==='dedicated'&&x.podSlotNumber===n:(x.slot===n||x.id===carrierId+'-shuttle-'+n)&&(armed?x.craftType==='centauri-larisi-assault-shuttle':(!x.craftType||isEliteArmedShuttle(x)))));
+  const c=type==='yachts'?craft.find(x=>isYacht(x)&&x.id===carrierId+'-yacht-'+n):craft.find(x=>x.carrierId===carrierId&&(dedicated?isBreachingPod(x)&&x.podSlot==='dedicated'&&x.podSlotNumber===n:(x.slot===n||x.id===carrierId+'-shuttle-'+n)&&(armed?isAssaultShuttle(x):(!x.craftType||isEliteArmedShuttle(x)))));
   const replacement=type!=='yachts'&&!dedicated&&craft.find(x=>isBreachingPod(x)&&x.carrierId===carrierId&&x.podSlot===(armed?'assault':'shuttles')&&x.podSlotNumber===n);
   const marked=Math.max(0,Math.min(track.length,c?.status==='destroyed'?track.length:Math.floor(c?.public_state?.damage?.shuttleDamage??c?.damage??0)));
   return track.map((b,j)=>({...b,slot:n,craftType:type,purchased:!!c&&!replacement,marked:!replacement&&j<marked,replaced:!!replacement,replacementId:replacement?.id,first:j===0,status:replacement?'replaced-by-pod':c?.status??'not-purchased',...(c?{craftId:c.id}:{})}));

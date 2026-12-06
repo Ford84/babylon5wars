@@ -1,5 +1,5 @@
 import {thresholdExplanation,boardingExplanation,boardingModifierParts,CRASH_DAMAGE_TABLE} from './roll-presentation.mjs';
-// Registered Secundus Larisi crash-landing assaults, followed by sabotage before criticals.
+// Registered racial assault-shuttle crash-landing assaults, followed by sabotage before criticals.
 // Other mission and pod tables live in boarding-rules; do not expose unsupported actions.
 import {canWreakHavoc,marineQuality,applyHavoc,rescueObjectives,satelliteEligible,captureGarrison,captureDefenderLoss,captureMorale,captureHit,transferCapturedShip} from './marine-mission-effects.mjs';
 import {vorchanHitToken} from './vorchan-damage.mjs';
@@ -8,7 +8,7 @@ import {inherentMarines,boardingModifier,missionOutcome,crashLandingGeometry,cra
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
-import {LARISI} from './combat-flyers.mjs';
+import {isAssaultShuttle,armedShuttleProfile} from './combat-flyers.mjs';
 import {rollDice} from './dice.mjs';
 const trial=x=>x.private_state.trial, hull=x=>hullProfile(trial(x).libraryId);
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
@@ -17,14 +17,14 @@ const live=(s,x)=>x&&!x.withdrawn&&!effectiveCondition(trial(x),s.turn).shipDest
 const ship=(s,id)=>s.ships.find(x=>x.id===id);
 const security=x=>officerModifiers(hull(x),officerState(trial(x),hull(x))).boardingShift;
 export const reserve=x=>trial(x).marineReserve??inherentMarines(hull(x));
-export function marineLoadOptions(s,carrier){return {reserve:reserve(carrier),eligible:(s.shuttles??[]).filter(x=>x.carrierId===carrier.id&&x.craftType===LARISI.id&&x.status==='aboard'&&!x.marineLoaded).map(x=>x.id)};}
+export function marineLoadOptions(s,carrier){return {reserve:reserve(carrier),eligible:(s.shuttles??[]).filter(x=>x.carrierId===carrier.id&&isAssaultShuttle(x)&&x.status==='aboard'&&!x.marineLoaded).map(x=>x.id)};}
 export function validateMarineLoad(s,carrier,load,launch,loss){
  const o=marineLoadOptions(s,carrier);check(Array.isArray(load)&&new Set(load).size===load.length&&load.length<=o.reserve&&load.every(id=>o.eligible.includes(id)&&launch.includes(id)&&!loss.includes(id)),'Invalid Marine loading');return load;
 }
 export function loadMarines(s,carrier,ids){if(!ids.length)return;trial(carrier).marineReserve=reserve(carrier)-ids.length;for(const id of ids){s.shuttles.find(x=>x.id===id).marineLoaded=true;event(s,'marine_loaded',{carrierId:carrier.id,craftId:id});}}
 export function crashOptions(s,ownerId){
  if(!s.operations||s.mapEnvironment==='hyperspace')return [];
- return (s.shuttles??[]).filter(x=>x.owner_id===ownerId&&x.craftType===LARISI.id&&x.marineLoaded&&x.crashAttemptTurn!==s.turn&&x.status==='deployed'&&x.movement?.turn===s.turn&&x.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===x.id)).flatMap(x=>s.ships.filter(y=>y.owner_id!==ownerId&&live(s,y)&&crashLandingGeometry(x,{...y,class:hull(y).class},{hangarIntact:effectiveCondition(trial(y),s.turn).hangarCapacity>0,hangarFacing:hull(y).hangarFacing??null})).map(y=>({craftId:x.id,craftLabel:x.label,targetId:y.id,targetLabel:y.label})));
+ return (s.shuttles??[]).filter(x=>x.owner_id===ownerId&&isAssaultShuttle(x)&&x.marineLoaded&&x.crashAttemptTurn!==s.turn&&x.status==='deployed'&&x.movement?.turn===s.turn&&x.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===x.id)).flatMap(x=>s.ships.filter(y=>y.owner_id!==ownerId&&live(s,y)&&crashLandingGeometry(x,{...y,class:hull(y).class},{hangarIntact:effectiveCondition(trial(y),s.turn).hangarCapacity>0&&hull(y).scs.systems.some(b=>b.id==='hangar'&&b.kind==='hangar'&&trial(y).condition.damage.tracks[b.id]?.marked<b.boxes),hangarFacing:hull(y).hangarFacing??null})).map(y=>({craftId:x.id,craftLabel:x.label,targetId:y.id,targetLabel:y.label})));
 }
 export function crashActors(s){return [...new Set((s.shuttles??[]).map(x=>x.owner_id))].filter(id=>!s.locks[id]&&crashOptions(s,id).length);}
 function directDamage(s,target,id,amount,ignoreArmour){
@@ -39,7 +39,7 @@ export function commitCrash(s,ownerId,command,die){
  const option=crashOptions(s,ownerId).find(o=>o.craftId===command.craftId&&o.targetId===command.targetId);
  check(command.type==='boarding-crash'&&option,'Illegal crash landing');
  const c=s.shuttles.find(x=>x.id===option.craftId),target=ship(s,option.targetId),h=hull(target),context={actorId:ownerId,unitId:c.id,targetId:target.id};
- const craft={boxes:LARISI.boxes,armour:LARISI.armour,damage:c.damage},t={class:h.class,speed:target.speed},modifier=crashLandingModifier(t);
+ const profile=armedShuttleProfile(c),craft={boxes:profile.boxes,armour:profile.armour,damage:c.damage},t={class:h.class,speed:target.speed},modifier=crashLandingModifier(t);
  const roll=rollDice(die,20,1,{...context,label:'Crash Landing Attempt',presentation:thresholdExplanation({title:'Crash Landing Results',threshold:13,comparison:'atLeast',modifier,lines:['Target Class: '+t.class.replaceAll('_',' '),'Target Speed: '+Math.abs(t.speed),'Class And Speed Modifier: '+modifier],success:'Successful Crash Landing',failure:'Crash Landing Fails'})})[0];
  const preview=crashLandingResult(craft,t,roll);
  c.crashAttemptTurn=s.turn;
@@ -48,7 +48,7 @@ export function commitCrash(s,ownerId,command,die){
  const presentation={kind:'operational',title:'Crash Landing Damage Results',modifier:damageModifier,lines:['Damage Factor: '+craft.boxes+' Structure + '+craft.armour+' Armour − '+craft.damage+' Damage = '+factor,'Base Modifier +1',...(geometry.frontFirstWithInitiative?['Front-First With Initiative +1']:[]),...(geometry.headOn?['Head-On +1']:[]),'Successful Crash Destroys The Shuttle'],rows:CRASH_DAMAGE_TABLE.map(([lo,hi,label],i)=>[lo,hi,label+' · '+Math.round(factor*[.25,.5,.75,1][i])+' Damage Before Armour'])};
  const damageRoll=rollDice(die,20,1,{...context,label:'Crash Landing Damage',presentation})[0],result=crashLandingResult(craft,t,roll,damageRoll,geometry);
  const damage=directDamage(s,target,'hangar',result.hangarDamage,false);
- c.status='destroyed';c.damage=LARISI.boxes;c.marineLoaded=false;
+ c.status='destroyed';c.damage=profile.boxes;c.marineLoaded=false;
  (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:h.scs.systems.find(x=>x.id==='hangar').section,status:'aboard',casualties:0,enteredTurn:s.turn});
  event(s,'boarding_crash_succeeded',{...option,...result,damage});
 }
