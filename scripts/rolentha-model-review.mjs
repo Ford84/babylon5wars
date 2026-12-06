@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {hullModel,SHOWCASE_MODELS,tacticalModelYaw} from '../shared/ship-assets.mjs';
-import {hullProfile} from '../shared/hull-registry.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {reviewFingerprint} from './verify-ship-activation.mjs';
 const id='minbari-rolentha-v2-2e-sf2',url='/models/ships/minbari-morshin-tall-fins-textured.glb.gz',model=hullModel(id),dir='browser-screens/rolentha-model';
@@ -44,5 +44,5 @@ try{
  }
  assert.deepEqual(errors,[]);
  console.log('PASS actual Rolentha tall-fin preview, unchanged SCS, tactical anchor and six facings');
- console.log('MODEL_REVIEW_INPUTS '+JSON.stringify({id,url,recordSha256:reviewFingerprint(hullProfile(id)),modelSha256:createHash('sha256').update(bytes).digest('hex'),visualReview:'pending',priorAcceptance:'unchanged historical evidence; not certification of this replacement'}));
+ console.log('MODEL_REVIEW_INPUTS '+JSON.stringify({id,url,recordSha256:reviewFingerprint(IMPORTED_SHIP_SOURCES.find(h=>h.id===id)),modelSha256:createHash('sha256').update(bytes).digest('hex'),visualReview:'pending',priorAcceptance:'unchanged historical evidence; not certification of this replacement'}));
 }finally{await browser.close();}
