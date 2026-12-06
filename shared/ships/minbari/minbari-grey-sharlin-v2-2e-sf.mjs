@@ -38,13 +38,40 @@ export default {
  "hitLocationOverrides": {"forward":{"retro_thrust":["retro_port_thrust","retro_starboard_thrust"],"neutron_laser":["nl_1","nl_2"],"fusion_cannon":["fu_7","fu_8","fu_9","fu_10"],"electro_pulse_gun":["ep_25"],"forward_structure":["forward_structure"]},"port":{"side_thrust":["port_thrust"],"fusion_cannon":["fu_11","fu_12","fu_13","fu_14","fu_15"],"neutron_laser":["nl_3"],"side_structure":["port_structure"]},"aft":{"main_thrust":["main_thrust"],"fusion_cannon":["fu_21","fu_22","fu_23","fu_24"],"neutron_laser":["nl_5","nl_6"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"engine":["engine"],"jump_drive":["jump_aft_centre"],"tractor":["tractor"],"jammer":["jammer"],"sensors":["sensors"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]},"starboard":{"side_thrust":["starboard_thrust"],"fusion_cannon":["fu_16","fu_17","fu_18","fu_19","fu_20"],"neutron_laser":["nl_4"],"side_structure":["starboard_structure"]}},
  "damageDiagram": {"status":"source-vector-geometry-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":943,"sourceSha256":"63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038","combatFlyerBoxes":64},
  "scsImage": "/images/grey-sharlin-v2-schematic.svg",
- "modelDeferred": true,
- "selectable": false,
- "automaticCombatReady": false,
+ "modelDeferred": false,
+ "modelUrl": "/models/ships/minbari-sharlin-textured.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":26,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System"],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":43,"damageBoxCount":943,"mountCount":25,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":43,"damageBoxCount":943,"mountCount":25,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-sharlin-v3-2e-sf",
  "deployment": "Unique",
  "uniqueVessel": true,
+ "activationEvidence": {
+  "hullId": "minbari-grey-sharlin-v2-2e-sf",
+  "dataRevision": 1,
+  "sourceSha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+  "sourceReview": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Unique designation. Tractor power printed as question mark; retain reviewed generic tractor policy. Documented in docs/minbari-batch-activation-review.md. Automated acceptance for manual gameplay testing; tactical artistic appearance not independently accepted.",
+  "recordSha256": "52105f6537524cb9f46e23408c2a3fbb20a713cb316b518e65b1627851b8c359",
+  "assets": {
+    "schematic": "596a047f1505428b5fddebd46b02eca5f3820b36b9a635c47bd95d1b146be357",
+    "editable": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
+    "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit f4a1e2a, run 47589567514: 1430/1430 tests; trait run 47589567537 passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 job 145891450662 at eed9a5a: 149/149, individually guided battles and legal attacks; repeat on public fleet path required."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47589239870, job 145891450859: editable SCS, damage coordinates, responsive layout, real textured model preview. Tactical orientation/scale subject to manual testing."
+  }
+},
  "importContractVersion": 2
 };

@@ -1,4 +1,4 @@
-// Original Minbari Tishat FCS; disabled pending fighter acceptance.
+// Original Minbari Tishat FCS; source and guided gameplay accepted for fleet selection.
 import LIGHT_FUSION_CANNON from './weapons/light-fusion-cannon.mjs';
 export const TISHAT_SOURCE=Object.freeze({...{
   "id": "minbari-tishat-v2-2e-sf",
@@ -75,6 +75,6 @@ export const TISHAT_SOURCE=Object.freeze({...{
     "sha256": "46aae29b83d1ebffb1518de53cb2ccc49fbdbc109539578d434799e7d8acc034"
   },
   "scsImage": "/images/tishat-v2-schematic.svg",
-  "selectable": false,
+  "selectable": true,
   "modelDeferred": false
 },weapon:Object.freeze({...LIGHT_FUSION_CANNON,name:'Light Fusion Cannon',weaponClass:'molecular',guns:2,linked:true,fireControl:null,interceptable:true,firingArc:'standard-fighter-forward'})});

@@ -1,0 +1,73 @@
+name: Minbari staged individual acceptance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  activation-fingerprints:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/minbari-batch-fingerprints.mjs
+  candidate-artwork:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ship: minbari-ashinta-v2-2e-sf
+            extra: ''
+          - ship: minbari-tigarin-v4-2e-v4
+            extra: ''
+          - ship: minbari-grey-sharlin-v2-2e-sf
+            extra: ''
+          - ship: minbari-neshatan-v2-2e-sf
+            extra: ''
+          - ship: minbari-rolentha-v2-2e-sf2
+            extra: ''
+          - ship: minbari-sharaal-v2-2e-sf
+            extra: ''
+          - ship: minbari-tradana-v1-2e-s3
+            extra: ''
+          - ship: minbari-trolata-v4-2e-v4
+            extra: ''
+          - ship: tishat
+            extra: --fighter=tishat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Candidate editable SCS and available model
+        env:
+          HULL: ${{ matrix.ship }}
+          EXTRA: ${{ matrix.extra }}
+        run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/candidate-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat /tmp/candidate-vite.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html && break; sleep 1; done
+          if [ "$HULL" = tishat ]; then
+            node scripts/stage2-browser-acceptance.mjs --fighter=tishat
+          else
+            node scripts/stage2-browser-acceptance.mjs --ship="$HULL" $EXTRA
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staged-${{ matrix.ship }}
+          path: browser-screens/stage2/
+          if-no-files-found: ignore

@@ -1,3 +1,4 @@
+import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {canReuseShipModel} from '../shared/ship-assets.mjs';
@@ -123,7 +124,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.marineComplement!=null)check('boarding','marineComplement',integer(h.marineComplement),'Marine complement must be a nonnegative integer');
  safe('boarding','boardingPurchase',()=>boardingPurchase(h,{}));
  safe('crew','crewQuality',()=>crewQuality(h));safe('officers','officers',()=>officerRoster(h));
- for(const k of ['variantOf','historicalRefitOf','limitedDeploymentFamily'])if(h[k]&&h[k]!==h.id)check('deployment',k,existing.some(x=>x.id===h[k]),'Referenced hull/family not registered');
+ for(const k of ['variantOf','historicalRefitOf','limitedDeploymentFamily'])if(h[k]&&h[k]!==h.id)check('deployment',k,existing.some(x=>x.id===h[k])||(k==='variantOf'&&!!reviewedVariantFamily(h)),'Referenced hull/family not registered');
  if(h.variantOf)check('deployment','variantOf',h.variantOf!==h.id,'Variant cannot reference itself');
  if(h.limitedDeploymentPercent!=null)check('deployment','limitedDeploymentPercent',integer(h.limitedDeploymentPercent,1)&&h.limitedDeploymentPercent<=100,'Deployment percentage must be 1–100');
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');

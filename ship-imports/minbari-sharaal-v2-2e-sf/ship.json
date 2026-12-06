@@ -9444,7 +9444,10 @@
     "combatFlyerBoxes": 64
   },
   "scsImage": "/images/sharaal-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
+  "modelUrl": "/models/ships/minbari-sharlin-textured.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":26,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [
