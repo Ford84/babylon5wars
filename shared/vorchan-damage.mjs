@@ -152,11 +152,11 @@ export function vorchanPostTurnStructureLoss(state){
  return next;
 }
 
-export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1}){
+export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false}){
  if(!state||state.shipDestroyed||!int(damage,1)||!int(adaptiveArmour)||![1,2].includes(armourMultiplier))throw new RangeError('Invalid Flash volley');
  const next=structuredClone(state),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,s])),s=systems.get(systemId),trace=[];
  if(!s||!next.tracks[systemId]||next.tracks[systemId].marked>=s.boxes)throw new RangeError('Flash requires a surviving physical system');
- const remaining=applyToTrack(next,systemId,damage,false,trace,systems,{adaptiveArmour,armourMultiplier});
+ const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier});
  next.destroyedSections=['forward','aft','port','starboard'].filter(section=>systems.has(section+'_structure')&&next.tracks[section+'_structure']?.marked===systems.get(section+'_structure').boxes);
  next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||next.tracks.reactor?.marked===systems.get('reactor').boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:next,trace,remaining};

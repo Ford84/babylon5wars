@@ -29,7 +29,7 @@ const xy=p=>({x:Math.sqrt(3)*(p.q+p.r/2),y:1.5*p.r});
 const directionAngle=(a,b)=>{const p=xy(a),t=xy(b);return Math.atan2(t.y-p.y,t.x-p.x)*180/Math.PI};
 const norm=a=>((a%360)+360)%360;
 const delta=(a,b)=>((a-b+540)%360)-180;
-// Facing follows movement-rules.mjs: 0 NE (+q,-r), 1 E (+q), 
+// Facing follows movement-rules.mjs: 0 NE (+q,-r), 1 E (+q),
 // 2 SE (+r), 3 SW (-q,+r), 4 W (-q), 5 NW (-r).
 export function bearingDegrees(shooter,target,{sameHexPrevious=null}={}){
  if(![shooter?.q,shooter?.r,target?.q,target?.r].every(int))throw new RangeError('Invalid hex coordinates');
@@ -133,7 +133,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
  if(modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
- if(fireControl===null)blockers.push('This weapon can only attack fighters or shuttles');
+ if(fireControl===null)blockers.push(weapon.id==='mag-gun'?'Mag Gun cannot directly target fighters or shuttles':'This weapon can only attack fighters or shuttles');
  if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))blockers.push('EP gun requires an eligible fighter or shuttle');
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
