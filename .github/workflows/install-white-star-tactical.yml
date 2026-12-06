@@ -1,0 +1,66 @@
+name: Install verified White Star tactical variant
+on:
+  push:
+    branches: [white-star-2k-model-replacement]
+    paths: ['.github/workflows/install-white-star-tactical.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  install:
+    if: github.ref == 'refs/heads/white-star-2k-model-replacement'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve exact browser-tested candidate and evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47679974610 --repo "$GITHUB_REPOSITORY" --name tactical-mesh-candidates --dir /tmp/white-star-candidate
+          gh run download 47679974610 --repo "$GITHUB_REPOSITORY" --name tactical-mesh-comparisons --dir /tmp/white-star-review
+          python3 - <<'PY'
+          import pathlib, json, hashlib, re
+          source_url = '/models/ships/minbari-white-star-textured.glb.gz'
+          source_hash = '35ed03c96aef0f81fee388cd09337516eaaef6165da7474a67b2a37daa55cfb6'
+          candidate_hash = 'b82ec155015e8cb26e0bee3507ba9a5b774077d5a75ec0f30c86d281633e1861'
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha(pathlib.Path('public'+source_url)) == source_hash
+          reports = list(pathlib.Path('/tmp/white-star-review').rglob('report.json'))
+          assert len(reports) == 1
+          report = json.loads(reports[0].read_text())
+          assert report['commit'] == 'c3e8b67f68a2ebdb489b3500e6930d93e5c524f7'
+          row, = [r for r in report['reports'] if r['sourceUrl'] == source_url]
+          assert row['sourceSha256'] == source_hash and row['candidateSha256'] == candidate_hash
+          assert row['status'] == 'candidate' and row['browserPassed'] is True
+          assert all(row[k] is True for k in ('boundsVerified','texturesByteIdentical','materialsVerified'))
+          assert row['originalTriangles'] == 42788 and row['candidateTriangles'] == 18798
+          assert len(row['views']) == 3 and all(v['silhouetteIoU'] >= .94 and v['meanRgbDifference'] <= .12 for v in row['views'])
+          files = list(pathlib.Path('/tmp/white-star-candidate').rglob('minbari-white-star-textured.glb.gz'))
+          assert len(files) == 1 and sha(files[0]) == candidate_hash
+          target = pathlib.Path('public'+row['candidateUrl'])
+          assert target.is_file()
+          assert sha(target) == '4e08ec27e851c4ce5049bbe3bd58a2bc2009447b3c20e61475ad89e6e330f67c'
+          manifest = pathlib.Path('shared/tactical-variant-manifest.mjs')
+          content = manifest.read_text()
+          pattern = r'  "' + re.escape(source_url) + r'": (\{[^{}]+\})'
+          match, = list(re.finditer(pattern, content))
+          old = json.loads(match.group(1))
+          assert old['sourceSha256'] == '3ff43bbee8fbea9dddd1a3ae3506f7733e67372553eabfc674814fd152f323c2'
+          assert old['url'] == row['candidateUrl'] and old['candidateSha256'] == sha(target)
+          new = dict(url=row['candidateUrl'],sourceSha256=source_hash,candidateSha256=candidate_hash,originalTriangles=row['originalTriangles'],candidateTriangles=row['candidateTriangles'],reviewRun=47679974610)
+          replacement = json.dumps(new,indent=2).replace('\n','\n  ')
+          manifest.write_text(content[:match.start(1)] + replacement + content[match.end(1):])
+          target.write_bytes(files[0].read_bytes())
+          assert sha(target) == candidate_hash
+          print('Verified source, exact reviewed candidate, material/texture and bounds evidence, three browser comparisons and registry update')
+          PY
+      - name: Run unchanged tactical model regression
+        run: node --test tests/tactical-models.test.mjs
+      - name: Commit paired tactical model and registry
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/tactical/ships/minbari-white-star-textured.glb.gz shared/tactical-variant-manifest.mjs
+          git rm .github/workflows/install-white-star-tactical.yml
+          git commit -m 'Install browser-tested White Star tactical variant and fingerprints'
+          git push origin HEAD:white-star-2k-model-replacement
