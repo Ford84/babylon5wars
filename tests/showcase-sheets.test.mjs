@@ -9,7 +9,7 @@ import {COMBAT_FLYER,FLYER_CANNON_ARCS} from '../shared/combat-flyers.mjs';
 test('every model viewer entry resolves its own source or explicitly labelled reference',()=>{
  for(const model of SHOWCASE_MODELS){
   const sheet=showcaseSheet(model);
-  if(model.sheetPending){assert.ok(['minbari-leshath','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id));assert.equal(sheet,null);continue;}
+  if(model.sheetPending){assert.ok(['minbari-breaching-pod','minbari-leshath','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id));assert.equal(sheet,null);continue;}
   assert.ok(sheet?.button,model.id);
   if(sheet.url){assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)),model.id);assert.ok(existsSync(new URL('../public'+sheet.url.replace(/-v\d+-schematic\.svg$/,'-live.svg'),import.meta.url)),model.id);}
   else assert.ok(['fighter-reference','craft-reference'].includes(sheet.kind),model.id);

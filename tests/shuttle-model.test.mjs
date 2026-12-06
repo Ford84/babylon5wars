@@ -38,3 +38,12 @@ test('new and legacy Centauri boarding pods use the Scion tactical model',()=>{
 });
 
 test('Minbari combat flyer uses its own textured model on the tactical map',()=>{assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),SMALL_CRAFT_ASSETS.minbariFlyer);assert.equal(SMALL_CRAFT_ASSETS.minbariFlyer.mapSize,8);assert.ok(shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id==='scion'));});
+
+test('Minbari pod resolves to its own mesh in saved craft and the Minbari viewer',()=>{
+ const pod=SMALL_CRAFT_ASSETS.minbariPod;
+ for(const craft of [{craftType:pod.id},{stats:{id:pod.id}},{public_state:{libraryId:pod.id}}]){
+  assert.equal(tacticalShuttleModel(craft),pod);
+ }
+ assert.ok(shipsForRace(SHOWCASE_MODELS,'minbari').includes(pod));
+ assert.ok(!shipsForRace(SHOWCASE_MODELS,'centauri').includes(pod));
+});
