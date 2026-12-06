@@ -1,3 +1,4 @@
+import {SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -73,7 +74,13 @@ try{
   await page.waitForFunction(()=>['pod-a','pod-b','carrier','white-star'].every(id=>window.renderAudit?.some(u=>u.id===id)),{},{timeout:60000});
   const get=()=>page.evaluate(()=>({entries:window.renderAudit,anchors:window.expectedAnchors}));
   const initial=await get(),pods=initial.entries.filter(u=>u.assetId==='scion');
-  assert.equal(pods.length,2);assert.ok(pods.every(p=>p.meshCount>0&&close(p.extent,9)&&p.q===10&&p.r===10));
+  assert.equal(pods.length,2);
+  const scion=SMALL_CRAFT_ASSETS.scion;
+  for(const p of pods){
+   assert.equal(p.url,scion.url,'Wrong registered Scion asset');
+   assert.equal(p.renderedUrl,scion.url,'Expected actual Scion model, not fallback');
+   assert.ok(p.meshCount>0&&close(p.extent,scion.mapSize)&&p.q===10&&p.r===10,'Incorrect Scion footprint or hex: '+JSON.stringify(p));
+  }
   assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
   const whiteStar=initial.entries.find(u=>u.id==='white-star');
