@@ -4,6 +4,7 @@ import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {facingYawRadians} from './ship-facing.mjs';
+import {shipDisplayName} from './ship-races.mjs';
 // Asset-local yaw corrections for the actual supplied model axes.
 export const WHITE_STAR_MODEL_URL='/models/ships/minbari-white-star-textured.glb.gz';
 // Asset-local correction; never alter a unit's stored facing or rules geometry.
@@ -52,11 +53,11 @@ export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
- if(h.modelUrl)return {id:h.id,label:h.name,faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
+ if(h.modelUrl)return {id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
  // Explicitly deferred disabled hulls must not masquerade as a textured Vorchan.
- if(h.modelDeferred===true&&h.selectable===false&&h.automaticCombatReady===false)return {id:h.id,label:h.name+' (Model Pending)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
- if(h.mapToken)return {id:h.id,label:h.name+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
- return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:h.name,faction:h.faction};
+ if(h.modelDeferred===true&&h.selectable===false&&h.automaticCombatReady===false)return {id:h.id,label:shipDisplayName(h.name)+' (Model Pending)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
+ if(h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
+ return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:shipDisplayName(h.name),faction:h.faction};
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
@@ -119,5 +120,5 @@ export const SHOWCASE_MODELS=Object.freeze([
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod,
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
- ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
+ ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-sharlin-banded'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);
