@@ -110,15 +110,6 @@ jobs:
           path: dist
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      # Temporary investigation for PR #102; remove after selecting a proven repair.
-      - name: Diagnose Babylon5 font sanitisation
-        if: matrix.group == 'ship-scs'
-        continue-on-error: true
-        run: |
-          python3 -m venv /tmp/b5-font-venv
-          /tmp/b5-font-venv/bin/pip install 'fonttools[woff]==4.63.0'
-          /tmp/b5-font-venv/bin/python scripts/diagnose-babylon5-font.py
-          node scripts/diagnose-babylon5-font.mjs
       - name: Run distinct acceptance cases
         env:
           CI_BROWSER_GROUP: ${{ matrix.group }}
