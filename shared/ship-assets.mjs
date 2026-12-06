@@ -3,16 +3,16 @@ import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {facingYawRadians} from './ship-facing.mjs';
-// Only these textured source assets have their nose pointing backwards.
+// Asset-local yaw corrections for the actual supplied model axes.
+export const WHITE_STAR_MODEL_URL='/models/ships/minbari-white-star-textured.glb.gz';
 // Asset-local correction; never alter a unit's stored facing or rules geometry.
 const REVERSED_HULL_ASSETS=new Set([
- '/models/ships/minbari-white-star-textured.glb.gz',
  '/models/vorchan/centauri-vorchan-textured.glb.gz',
  '/models/ships/centauri-primus-painted.glb.gz',
  '/models/ships/centauri-covran-painted.glb.gz',
  '/models/ships/centauri-orto-painted.glb.gz'
 ]);
-export function modelYawCorrection(model){return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
+export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze({
  scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9}),

@@ -98,11 +98,11 @@ export const TACTICAL_VARIANTS=Object.freeze({
   },
   "/models/ships/minbari-white-star-textured.glb.gz": {
     "url": "/models/tactical/ships/minbari-white-star-textured.glb.gz",
-    "sourceSha256": "3ff43bbee8fbea9dddd1a3ae3506f7733e67372553eabfc674814fd152f323c2",
-    "candidateSha256": "4e08ec27e851c4ce5049bbe3bd58a2bc2009447b3c20e61475ad89e6e330f67c",
-    "originalTriangles": 455318,
-    "candidateTriangles": 89998,
-    "reviewRun": 47508762178
+    "sourceSha256": "35ed03c96aef0f81fee388cd09337516eaaef6165da7474a67b2a37daa55cfb6",
+    "candidateSha256": "b82ec155015e8cb26e0bee3507ba9a5b774077d5a75ec0f30c86d281633e1861",
+    "originalTriangles": 42788,
+    "candidateTriangles": 18798,
+    "reviewRun": 47679974610
   },
   "/models/shuttle/centauri-larisi-rc1.glb.gz": {
     "url": "/models/tactical/shuttle/centauri-larisi-rc1.glb.gz",

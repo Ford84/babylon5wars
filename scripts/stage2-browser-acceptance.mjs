@@ -76,7 +76,11 @@ try{
   assert.equal(pods.length,2);assert.ok(pods.every(p=>p.meshCount>0&&close(p.extent,9)&&p.q===10&&p.r===10));
   assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
-  assert.equal(initial.entries.find(u=>u.id==='white-star').url,'/models/ships/minbari-white-star-textured.glb.gz');
+  const whiteStar=initial.entries.find(u=>u.id==='white-star');
+  assert.equal(whiteStar.url,'/models/ships/minbari-white-star-textured.glb.gz');
+  assert.ok(close(whiteStar.extent,14,0.05),'White Star must fit its 14-unit tactical footprint: '+JSON.stringify(whiteStar));
+  assert.ok(close(whiteStar.yaw,facingYawRadians(3)-Math.PI/2),'White Star must use the negative-X source nose correction');
+  assert.ok(close(whiteStar.x,whiteStar.anchor.x)&&close(whiteStar.z,whiteStar.anchor.z),'White Star tactical anchor shifted');
   const handle=await canvas.elementHandle();
   await page.screenshot({path:dir+'/two-pods-same-hex.png'});
   await page.locator('#move-pod').click();
@@ -90,8 +94,11 @@ try{
   await page.goto(base+'?mode=white-star');await page.waitForFunction(()=>typeof window.whiteStarTextureAudit==='function');
   const report=await page.evaluate(()=>window.whiteStarTextureAudit());
   assert.equal(report.url,'/models/ships/minbari-white-star-textured.glb.gz');
-  const has=(role,size)=>report.textures.some(t=>t.role===role&&Math.max(t.width,t.height)===size);
-  assert.ok(has('map',4096)&&has('normalMap',2048)&&has('metalnessMap',2048)&&has('roughnessMap',2048),JSON.stringify(report));
+  // The replacement is a seven-image diffuse-textured model, not the previous 4K PBR atlas.
+  // Require all decoded texture roles, dimensions and multiplicities; do not merely check one 2K image.
+  const expected=['map:512x1024','map:512x2048','map:512x1024','map:512x256','map:256x512','map:512x512','map:512x1024'].sort();
+  const actual=report.textures.map(t=>t.role+':'+t.width+'x'+t.height).sort();
+  assert.deepEqual(actual,expected,'White Star decoded texture inventory does not match supplied 2K model');
   await page.getByTestId('model-3d-preview').click();
   await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor({state:'visible'});
