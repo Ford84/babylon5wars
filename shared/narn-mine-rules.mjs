@@ -40,16 +40,18 @@ export function energyMineDamagePlan(mine,units){
 }
 // One per-mount ledger. Caller supplies surviving individual slot IDs and
 // the verified defensive aspect from the actual craft movement step.
-export function pulsarOpportunity({source,target,mountId,turn,ledger,activeSlots,stage,powered}){
+export function pulsarOpportunity({source,target,mountId,turn,ledger,activeSlots,stage,powered,rangeLoss=0,damageLoss=0}){
  check(int(turn,1,Number.MAX_SAFE_INTEGER)&&source?.owner_id&&target?.owner_id&&mountId,'Invalid pulsar opportunity');
+ check(int(rangeLoss,0,Number.MAX_SAFE_INTEGER)&&int(damageLoss,0,Number.MAX_SAFE_INTEGER),'Invalid Pulsar Mine critical state');
+ let maximumRange=PULSAR_MINE.maximumRange;for(let i=0;i<rangeLoss;i++)maximumRange=Math.round(maximumRange*.8);
  const old=ledger?.turn===turn?ledger:{turn,engaged:0,attacked:[]};
  check(int(old.engaged,0,PULSAR_MINE.maxTargetsPerTurn)&&Array.isArray(old.attacked),'Invalid pulsar ledger');
- if(stage!=='craft-movement'||!powered||source.owner_id===target.owner_id||!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)||target.status!=='deployed'||old.attacked.includes(target.id)||ballisticDistance(source,target)>PULSAR_MINE.maximumRange||old.engaged===18)return null;
+ if(stage!=='craft-movement'||!powered||source.owner_id===target.owner_id||!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)||target.status!=='deployed'||old.attacked.includes(target.id)||ballisticDistance(source,target)>maximumRange||old.engaged===18)return null;
  const slots=target.kind==='fighter-flight'?activeSlots:['craft'];
  check(Array.isArray(slots)&&slots.length<=6&&new Set(slots).size===slots.length,'Invalid active slots');
  if(!slots.length)return null;
  const count=Math.min(slots.length,18-old.engaged);
- return {turn,mountId,sourceId:source.id,actorId:source.owner_id,targetId:target.id,defenderId:target.owner_id,slots:[...slots],count,requiresDefenderSelection:count<slots.length,ledger:structuredClone(old),kind:target.kind};
+ return {turn,mountId,sourceId:source.id,actorId:source.owner_id,targetId:target.id,defenderId:target.owner_id,slots:[...slots],count,requiresDefenderSelection:count<slots.length,ledger:structuredClone(old),kind:target.kind,damageLoss};
 }
 export function resolvePulsarOpportunity({opportunity:o,selectedSlots,defence,die}){
  check(o&&Array.isArray(selectedSlots)&&selectedSlots.length===o.count&&new Set(selectedSlots).size===selectedSlots.length&&selectedSlots.every(x=>o.slots.includes(x))&&int(defence,0,100),'Invalid pulsar allocation');
@@ -57,5 +59,5 @@ export function resolvePulsarOpportunity({opportunity:o,selectedSlots,defence,di
  const targetNumber=defence+PULSAR_MINE.fireControl[2],margin=targetNumber-roll;
  const sixths=margin>=7?6:margin>=5?5:margin>=3?4:margin>=0?3:margin>=-2?2:margin>=-4?1:0;
  const hits=o.kind==='fighter-flight'?Math.floor(o.count*sixths/6+.5):margin>=0?1:0;
- return {roll,targetNumber,margin,hits,damagePerHit:PULSAR_MINE.fixedDamage,eligibleHitSlots:[...selectedSlots],ledger:{turn:o.turn,engaged:o.ledger.engaged+o.count,attacked:[...o.ledger.attacked,o.targetId]}};
+ return {roll,targetNumber,margin,hits,damagePerHit:Math.max(0,PULSAR_MINE.fixedDamage-(o.damageLoss??0)),eligibleHitSlots:[...selectedSlots],ledger:{turn:o.turn,engaged:o.ledger.engaged+o.count,attacked:[...o.ledger.attacked,o.targetId]}};
 }

@@ -19,6 +19,7 @@ export default {
   "intercept": null,
   "damage": "8",
   "rateOfFire": "1 per turn",
+  "firingOptions": [{"turns":1,"shots":1}],
   "maxTargetsPerTurn": 18,
   "movementOnly": true,
   "source": {
@@ -33,7 +34,7 @@ export default {
     "sourceReviewed": true,
     "readyForCombat": false,
     "blockedBy": [
-      "Battle command, phase integration and hull acceptance"
+      "Narn hull acceptance; movement edge-case verification"
     ]
   }
 };
