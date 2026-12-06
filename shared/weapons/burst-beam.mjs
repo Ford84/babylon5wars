@@ -1,4 +1,4 @@
-// Official AoG source card. Staged; never available for conventional fire.
+// Official AoG source card. Dedicated zero-damage Special resolution.
 export default {
   "id": "burst-beam",
   "name": "Burst Beam",
@@ -30,9 +30,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Narn hull acceptance and special weapon critical review"
-    ]
+    "reviewScope": "Source-reviewed guided Special replay; focused Thentus integration checks"
   }
 };
 export const behaviours=[];

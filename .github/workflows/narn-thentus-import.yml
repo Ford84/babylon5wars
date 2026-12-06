@@ -1,0 +1,57 @@
+name: Narn reviewed agile frigate import
+on:
+  push:
+    branches: [narn-phase-3-weapon-integration]
+    paths:
+      - '.github/workflows/narn-thentus-import.yml'
+      - 'scripts/prepare-narn-thentus-imports.py'
+permissions:
+  contents: write
+jobs:
+  reviewed-import:
+    if: github.ref == 'refs/heads/narn-phase-3-weapon-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire exact official source archive
+        run: |
+          curl --fail --location --proto '=https' --max-time 60 'https://www.tesarta.com/b5wars/narn_official.zip' -o /tmp/narn.zip || curl --fail --location --proto '=http,https' --max-time 60 'http://www.tesarta.com/b5wars/narn_official.zip' -o /tmp/narn.zip
+          echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/narn.zip' | sha256sum -c -
+          python -m pip install -r scripts/scs-requirements.txt
+          python scripts/prepare-narn-thentus-imports.py /tmp/narn.zip /tmp/narn-bundles
+      - name: Canonical importer dry run and apply
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run import:ship -- /tmp/narn-bundles --batch
+          node scripts/import-ship.mjs /tmp/narn-bundles --batch --apply | tee /tmp/narn-import-result.json
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const r=JSON.parse(readFileSync('/tmp/narn-import-result.json','utf8'));
+          assert.equal(r.registered,2);assert.equal(r.enabled,2);assert.equal(r.development,0);
+          JS
+      - name: Focused agile frigate and Burst Beam regression
+        run: |
+          cp scripts/narn-thentus-import-test.mjs.txt tests/narn-thentus-import.test.mjs
+          node --test tests/narn-*.test.mjs tests/ship-import.test.mjs tests/ship-capability-report.test.mjs tests/ship-catalog.test.mjs tests/fleet-setup.test.mjs tests/weapon-catalog.test.mjs tests/advanced-movement.test.mjs tests/advanced-movement-integration.test.mjs
+          npm run audit:assets
+          npm run verify:ship-activation
+          npm run build
+      - name: Commit reviewed importer output to draft PR
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/narn-thentus-import.yml scripts/narn-thentus-import-test.mjs.txt
+          git add shared public/images ship-imports tests/narn-thentus-import.test.mjs
+          git diff --cached --check
+          git commit -m "Import reviewed Thentus and Heavy Thentus frigates"
+          git push origin HEAD:narn-phase-3-weapon-integration
