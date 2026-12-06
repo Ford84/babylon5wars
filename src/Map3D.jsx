@@ -1,6 +1,6 @@
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
-import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw} from '../shared/ship-assets.mjs';
+import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
@@ -200,7 +200,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   }
   function createHullFactory(source,model){
     if(model.format==='stl'){const g=source.clone();g.center();g.computeVertexNormals();applyVorchanColourScheme(g);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const material=getVorchanMaterial({detailed:true});ownedGeometry.add(g);ownedMaterial.add(material);return ()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(g,material);mesh.rotation.set(...(model.mapRotation||MODEL_DEFAULTS.mapRotation));mesh.scale.setScalar((model.mapSize||14)/Math.max(size.x,size.y,size.z,1));group.add(mesh);return group;};}
-    else if(model.faction==='Minbari')return ()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;};
+    // The 2K White Star has arbitrary source units and a non-centred origin; use the normalised hull factory for all its aliases.
+    else if(model.faction==='Minbari'&&model.url!==WHITE_STAR_MODEL_URL)return ()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;};
     else {const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);if(model.mapRotation)object.rotation.set(...model.mapRotation);pivot.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid hull model bounds');pivot.position.set(-centre.x,-bounds.min.y,-centre.z);const group=new THREE.Group();group.add(pivot);group.scale.setScalar((model.mapSize||14)/extent);return ()=>group.clone(true);}
   }
   function refreshDetail(){
