@@ -1,0 +1,45 @@
+name: Stage reviewed Minbari mobile availability
+on:
+  push:
+    branches: ['ship-import/minbari-mobile-linked']
+    paths: ['.github/workflows/stage-reviewed-minbari.yml']
+permissions:
+  contents: write
+concurrency:
+  group: stage-reviewed-minbari
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/ship-import/minbari-mobile-linked'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage exact reviewed ship records
+        run: |
+          cat > /tmp/minbari-rolatha-v1-2e-rp2.json <<'REVIEW'
+          {"sourceReview":"Reopened Agents of Gaming Raiders 2, Rolotha Freighter, Version 1: 2E/RP2, page 1, from the original Minbari archive; PDF SHA-256 matches. Compared printed 180 points, year 1990, medium class, defence 13/14, engine 3/1, extra power 4, manoeuvring table, two side Fusion Cannons (+3/+3/+4), cargo holds and two cargo Flyers, armour, thruster labels and three hit tables with the archived record. Shared primary structure, weapons and cargo mapped to the appropriate forward/aft hit charts; retained printed spelling Rolotha. No source deviation authorised or needed.","visualReview":"Inspected the actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, model preview and tactical screenshots at facings 0 and 3; correct sheet and texture, visible matching damage overlays and map placement. Browser checks verified exact all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source, not claimed as visible in screenshots."}
+          REVIEW
+          npm run stage:ship -- minbari-rolatha-v1-2e-rp2 --review=/tmp/minbari-rolatha-v1-2e-rp2.json --apply
+          cat > /tmp/minbari-shaveen-v1-2e-rpp.json <<'REVIEW'
+          {"sourceReview":"Reopened Agents of Gaming Raiders 1, Shaveen Patrol Cutter, Version 1: 2E/RPP, page 1, from original Minbari archive; PDF SHA-256 matches. Compared printed 525 points, year 2254, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, six mounts and their sectors, one combat Flyer, armour and three hit tables with archived record. Confirmed Fusion Cannon +3/+3/+4 (the +3/+3/+3 belongs to Shock Cannon); owner confirmed retention of +4. Reviewed variable tractor power, jammer power 5, sensor power 3; shared primary structure and individual aft thrusters retained. No Fusion Cannon deviation from printed source.","visualReview":"Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, textured supplied Shaveen preview and tactical screenshots at facings 0 and 3. Correct sheet, damage overlays, model and map placement. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source."}
+          REVIEW
+          npm run stage:ship -- minbari-shaveen-v1-2e-rpp --review=/tmp/minbari-shaveen-v1-2e-rpp.json --apply
+          cat > /tmp/minbari-shaveen-police-leader-v3-2e-v4.json <<'REVIEW'
+          {"sourceReview":"Reopened Agents of Gaming Variants 4, Shaveen Police Leader, Version 3: 2E/V4, page 1, original Minbari archive; PDF SHA-256 matches. Compared printed 600 points, year 2254, Uncommon Shaveen variant, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, Molecular Pulsar replacing EP Gun, four Fusion Cannons (+3/+3/+4) and Shock Cannon, side-facing rear mounts, one combat Flyer, armour, and three hit tables. Retained shared primary structure, separate aft thrust tracks and printed specialist power notation.","visualReview":"Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged variant SCS, shared textured Shaveen model preview and tactical screenshots at facings 0 and 3. Correct distinct variant sheet, visible damage overlay and shared model. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source."}
+          REVIEW
+          npm run stage:ship -- minbari-shaveen-police-leader-v3-2e-v4 --review=/tmp/minbari-shaveen-police-leader-v3-2e-v4.json --apply
+      - name: Verify activation and fingerprints
+        run: npm run verify:ship-activation
+      - name: Commit activation registry and reviewed evidence together
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/ship-activations.json shared/ship-acceptance-evidence.json
+          git rm .github/workflows/stage-reviewed-minbari.yml
+          git diff --cached --stat
+          git commit -m 'Stage reviewed availability of three Minbari mobile hulls'
+          git push origin "HEAD:$GITHUB_REF"
