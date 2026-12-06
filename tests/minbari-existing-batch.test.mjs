@@ -5,7 +5,7 @@ import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';import {hullModel,SHOWCASE_MODELS,fighterModel} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {newFighterFlight} from '../shared/centauri-combat-data.mjs';import {fighterFlightData,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
-import {fighterPurchase} from '../shared/fleet-setup.mjs';
+import {fighterPurchase,fleetDeploymentLimits,validateFleet} from '../shared/fleet-setup.mjs';
 const cases=[["minbari-ashinta-v2-2e-sf",28,474,13,32],["minbari-grey-sharlin-v2-2e-sf",43,943,25,64],["minbari-neshatan-v2-2e-sf",31,743,15,32],["minbari-sharaal-v2-2e-sf",38,820,20,64],["minbari-rolentha-v2-2e-sf2",28,440,13,32],["minbari-tradana-v1-2e-s3",20,257,9,32],["minbari-tigarin-v4-2e-v4",35,683,20,32],["minbari-trolata-v4-2e-v4",31,560,16,32]];
 for(const [id,systems,boxes,mounts,flyers] of cases)test('Prepared original Minbari data and SCS '+id,()=>{
  const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8')),h=hullProfile(id);
@@ -24,9 +24,12 @@ test('Minbari service changes, shared structure, source variants and printed num
  assert.equal(grey.uniqueVessel,true);assert.equal(grey.hangar.fighters,24);
  assert.ok(trolata.specialNotes.some(x=>x.includes('duplicate printed mount numbers')));
 });
-test('Tishat FCS is a separate disabled source-backed fighter record, with existing linked Fusion weapon',()=>{
+test('Tishat FCS is a separate selectable source-backed fighter record, with existing linked Fusion weapon',()=>{
  const id='minbari-tishat-v2-2e-sf',f=fighterFlightData(id),carrier=hullProfile('minbari-sharlin-v3-2e-sf');
- assert.equal(f.selectable,false);assert.equal(f.modelDeferred,false);assert.equal(f.combatPoints,85);assert.equal(f.fullFlightCombatPoints,510);assert.equal(f.structureBoxes,9);assert.equal(f.weapon.guns,2);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);assert.deepEqual(f.specialRules,{graviticDrive:true,jammer:true});assert.equal(newFighterFlight(id).fighters.length,6);
+ assert.equal(f.selectable,true);assert.equal(f.modelDeferred,false);assert.equal(f.combatPoints,85);assert.equal(f.fullFlightCombatPoints,510);assert.equal(f.structureBoxes,9);assert.equal(f.weapon.guns,2);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);assert.deepEqual(f.specialRules,{graviticDrive:true,jammer:true});assert.equal(newFighterFlight(id).fighters.length,6);
  assert.equal(fighterModel(id).url,'/models/fighters/minbari-tishat-textured.glb.gz');assert.equal(showcaseSheet({id,label:f.name}).url,f.scsImage);
- assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===id));assert.throws(()=>fighterPurchase(carrier,{[id]:1}));
+ assert.ok(fighterOptionsForCarrier(carrier).some(x=>x.id===id));const p=fighterPurchase(carrier,{[id]:1});assert.equal(p.points,510);assert.equal(p.count,6);assert.equal(p.flights[0].flightType,id);assert.throws(()=>fighterPurchase(carrier,{[id]:5}));assert.throws(()=>fighterPurchase(hullProfile('minbari-ashinta-v2-2e-sf'),{[id]:1}));
 });
+
+test('Tigarin aft laser armour matches the original V4 SCS',()=>{const h=hullProfile('minbari-tigarin-v4-2e-v4');for(const n of [5,6]){assert.equal(h.weaponMounts.find(m=>m.id==='nl_'+n).armour,3);assert.equal(h.scs.systems.find(m=>m.id==='nl_'+n).armour,3);}});
+test('Neshatan limited deployment applies to the entire fleet',()=>{const members=[{user_id:'p1'}],n='minbari-neshatan-v2-2e-sf',sh='minbari-sharlin-v3-2e-sf',entries=ids=>ids.map(catalogId=>({ownerId:'p1',catalogId}));assert.equal(fleetDeploymentLimits(entries([n,sh,sh]),members),true);assert.throws(()=>fleetDeploymentLimits(entries([n,n,sh]),members),/Limited Deployment/);});

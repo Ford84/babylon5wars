@@ -16,7 +16,6 @@ import {variableRate} from '../shared/weapon-rate-of-fire.mjs';
 import {ballisticProfile} from '../shared/ballistic-battle.mjs';
 import {defensiveOnly} from '../shared/interception-policy.mjs';
 import {NIAL_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
-import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
 import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
 import {combatFlyerTargeting} from '../shared/flyer-fire.mjs';
 import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
@@ -313,11 +312,10 @@ for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Mi
  t.diagnostic(JSON.stringify({hull:id,steps,events:events.map(e=>[e.turn,e.type])}));
 });
 
-// A disabled fighter can be exercised using the existing internal scenario complement.
-// Public fleet purchase remains rejected until independent acceptance is recorded.
-test('Staged Tishat: guided battle launch, linked Fusion attack and recovery',t=>{
+// Exercise the actual fleet purchase path now that Tishat is selectable.
+test('Tishat: guided battle launch, linked Fusion attack and recovery',t=>{
  const id='minbari-tishat-v2-2e-sf',carrier=getBuiltinShip('minbari-sharlin-v3-2e-sf'),opponent=getBuiltinShip('minbari-tinashi-v3-2e-sf');
- const rows=[carrier,opponent].map((h,i)=>({id:i?'enemy':'carrier',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:0,...(i?{}:{fighterComplement:[newFighterFlight(id)]})}}}));
+ const rows=[carrier,opponent].map((h,i)=>({id:i?'enemy':'carrier',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:0,fighterFlights:i?{}:{[id]:1}}}}));
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
  const journal=[];const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
  assert.equal(s.fighterFlights.length,1);assert.equal(s.fighterFlights[0].flightType,id);assert.equal(s.fighterFlights[0].fighters.length,6);
