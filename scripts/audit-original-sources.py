@@ -86,7 +86,9 @@ def source_for(record,sheets):
     # No fuzzy filename or name-only identification, and no substitution of runtime metadata for source.
     sha=source.get("sha256")
     if not sha:return None,"missing-source-digest"
-    matches=[s for s in sheets if s["sha256"]==sha and s["page"]==int(source.get("page") or 1)]
+    try: page=int(source.get("page") or 1)
+    except (ValueError,TypeError):return None,"invalid-source-page"
+    matches=[s for s in sheets if s["sha256"]==sha and s["page"]==page]
     if not matches:return None,"source-bytes-unavailable"
     member=source.get("archiveMember")
     exact=[s for s in matches if s["member"]==member]
@@ -125,6 +127,13 @@ def track_rectangles(h):
             for i,v in enumerate(o):yield from walk(v,path+"."+str(i))
     yield from walk(h.get("scs",{}),"scs")
     yield from walk(h.get("smallCraftDamageTracks",{}),"smallCraftDamageTracks")
+    for i,flight in enumerate(h.get("flightTracks",[])):
+        for j,fighter in enumerate(flight.get("fighters",[])):
+            for k,r in enumerate(fighter.get("damageBoxes",[])):
+                if isinstance(r,list) and len(r)==4:yield f"flightTracks.{i}.fighters.{j}.damageBoxes.{k}",tuple(r)
+            for key in ("droppedOutRect","destroyedRect"):
+                r=fighter.get(key)
+                if isinstance(r,list) and len(r)==4:yield f"flightTracks.{i}.fighters.{j}.{key}",tuple(r)
 
 def geometry(h,page,tolerance=.35):
     original=original_rectangles(page)
@@ -146,7 +155,8 @@ def geometry(h,page,tolerance=.35):
 ALIASES={
  "medium-plasma-cannon":["Med. Plasma Cannon","Medium Plasma Cannon"],
  "light-particle-beam":["Lt Particle Beam","Lt. Particle Beam","Light Particle Beam"],
- "improved-neutron-laser":["Improved Neutron Laser","Impr. Neutron Laser","Impr Neutron Laser"],
+ "improved-neutron-laser":["Improved Neutron Laser","Impr. Neutron Laser","Impr Neutron Laser","Neutron Laser (Impr.)"],
+ "light-fusion-cannon":["Light Fusion Cannon","Lt Fusion Cannon","Lt. Fusion Cannon"],
  "sentinel-point-defence":["Sentinel Point Defense","Sentinel Point Defence","Sentinel"],
  "ultralight-particle-beam":["Ultralight Particle Beam","Ultra-Light Particle Beam","UL Particle Beam"],
 }
@@ -176,7 +186,7 @@ def weapon_candidates(wid,w,sheets):
             if inter:fields["intercept"]=int(inter[1]) if re.fullmatch(r"-\d+",inter[1]) else None
             dmg=re.search(r"^Damage:\s*(\d+d\d+(?:[+-]\d+)?)\s*$",block,re.M|re.I)
             if dmg:fields["damage"]=dmg[1].lower()
-            rate=re.search(r"^Rate of Fire:\s*1 per (?:(\d+) )?turns?\s*$",block,re.I|re.M)
+            rate=re.search(r"^Rate of Fire:\s*(?:1|Once) per (?:(\d+) )?turns?\s*$",block,re.I|re.M)
             if rate:fields["armingTurns"]=int(rate[1] or 1)
             if fields:found.append(dict(source=source_meta(sheet),fields=fields))
     return found
@@ -233,6 +243,58 @@ def audit_hull(h,sheets,args):
     row["status"]="mismatch" if any(x["status"]=="mismatch" for x in row["checks"]) or row["geometry"]["status"]=="mismatch" else "partial"
     return row
 
+
+def fighter_datacard(txt):
+    expected={}
+    for field,pattern in {
+        "combatPoints":r"^\s*Point Value:\s*(\d+)\s+each\s*$",
+        "serviceYear":r"^\s*In Service:\s*(\d+)\s*$",
+        "rammingFactor":r"^\s*Ramming Factor:\s*(\d+)\s*$",
+        "jinkingLimit":r"^\s*Jinking Limit:\s*(\d+)\s+Levels\s*$",
+        "freeThrust":r"^\s*Free Thrust:\s*(\d+)\s*$",
+        "initiativeBonus":r"^\s*Initiative Bonus:\s*([+-]?\d+)\s*$",
+        "offensiveBonus":r"^\s*Offensive Bonus:\s*([+-]?\d+)\s*$",
+        "turnCostDivisor":r"^\s*Turn Cost:\s*1/(\d+)\s+Speed\s*$",
+        "turnDelay":r"^\s*Turn Delay:\s*(\d+)\s*$",
+        "accelerationCost":r"^\s*Accel/Decel Cost:\s*(\d+)\s*Thrust\s*$",
+        "pivotCost":r"^\s*Pivot Cost:\s*(\d+)\s*Thrust\s*$",
+        "rollCost":r"^\s*Roll Cost:\s*(\d+)\s*Thrust\s*$",
+    }.items():
+        v=number(txt,pattern)
+        if v is not None:expected[field]=v
+    if "accelerationCost" in expected:expected["decelerationCost"]=expected["accelerationCost"]
+    f=number(txt,r"^\s*Fwd/Aft Defense:\s*(\d+)\s*$")
+    s=number(txt,r"^\s*Stb/Port Defense:\s*(\d+)\s*$")
+    if f is not None and s is not None:expected["defence"]=dict(forward=f,aft=f,port=s,starboard=s)
+    cls=re.search(r"^Class:\s*(Heavy|Medium|Light)\s+Fighters?\s*$",txt,re.M|re.I)
+    if cls:expected["class"]=cls[1].lower()+" fighter"
+    flights=set(re.findall(r"^Flight #(\d+)\s*$",txt,re.M))
+    if flights:expected["flightsPerPrintedSheet"]=len(flights)
+    guns=re.search(r"^Number of Guns:\s*(\d+)\s*(\(Linked\))?\s*$",txt,re.M)
+    if guns:
+        expected["weapon.guns"]=int(guns[1])
+        if guns[2]:expected["weapon.linked"]=True
+    if re.search(r"^Jammer\s*$",txt,re.M|re.I):expected["specialRules.jammer"]=True
+    if re.search(r"^Gravitic drive\s*$",txt,re.M|re.I):expected["specialRules.graviticDrive"]=True
+    return expected
+
+def audit_fighter(f,sheets,args):
+    source,reason=source_for(f,sheets)
+    row=dict(id=f["id"],identity=reason,status="unverified")
+    if source is None:return row
+    expected=fighter_datacard(source["text"])
+    row.update(source=source_meta(source),checks=compare_fields(f,expected),
+        unverifiedFields=sorted(set(["class","combatPoints","structureBoxes","armour","serviceYear","rammingFactor","jinkingLimit","freeThrust","initiativeBonus","offensiveBonus","defence","weapon.guns","weapon.linked","weapon.damage","flightLevelCombat","firingArc"])-set(expected)))
+    with open_source(args.archives,source) as d:
+        page=d[source["page"]-1];row["geometry"]=geometry(f,page)
+        if args.screens:
+            # The model viewer uses short showcase IDs for its FCS capture.
+            short=re.sub(r"^(?:minbari|centauri)-","",f["id"]).split("-v")[0]
+            screen=pathlib.Path(args.screens)/(short+"-showcase-sheet.png")
+            row["visual"]=compare_screen(page,screen,pathlib.Path(args.images)/f["id"]) if screen.is_file() else {"status":"missing-browser-capture"}
+    row["status"]="mismatch" if any(x["status"]=="mismatch" for x in row["checks"]) or row["geometry"]["status"]=="mismatch" else "partial"
+    return row
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--archives",required=True);p.add_argument("--subjects");p.add_argument("--output",required=True)
     p.add_argument("--screens");p.add_argument("--images",default="source-visual-diffs");p.add_argument("--strict",action="store_true");a=p.parse_args()
@@ -240,11 +302,7 @@ def main():
     subjects=json.loads(pathlib.Path(a.subjects).read_text()) if a.subjects else {}
     hulls=[audit_hull(h,sheets,a) for h in subjects.get("hulls",[])]
     weapons=[audit_weapon(k,w,sheets) for k,w in subjects.get("weaponCards",{}).items()]
-    fighters=[]
-    for f in subjects.get("fighters",[]):
-        source,reason=source_for(f,sheets)
-        fighters.append(dict(id=f["id"],identity=reason,source=source_meta(source) if source else None,status="review-required" if source else "unverified",
-                             unverifiedFields=["all FCS statistics","gun links","damage geometry","flight combat rules"]))
+    fighters=[audit_fighter(f,sheets,a) for f in subjects.get("fighters",[])]
     archives={}
     for s in sheets:
         x=archives.setdefault(s["archive"],dict(pages=0,documents=set(),publishedFolderPages=0,extractablePages=0))
