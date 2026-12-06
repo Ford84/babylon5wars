@@ -1,0 +1,24 @@
+name: Dispatch Rolentha revision acceptance
+on:
+  push:
+    branches: [ci/rolentha-acceptance-dispatch-34f1802]
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch the existing acceptance workflow for the exact reviewed candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: assets/rolentha-tall-fins-acceptance
+          TARGET_SHA: 34f180270aca12c818d68ee5c7cd807fab5e545c
+          SHIP_ID: minbari-rolentha-v2-2e-sf2
+        run: |
+          set -euo pipefail
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET_BRANCH" --jq .sha)"
+          test "$actual" = "$TARGET_SHA"
+          gh workflow run ship-revision-acceptance.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH" -f ship_id="$SHIP_ID"
+          echo "Dispatched existing acceptance workflow for $SHIP_ID at $TARGET_SHA"
