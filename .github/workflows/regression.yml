@@ -1,7 +1,5 @@
 name: Simulator regression
 on:
-  push:
-    branches: [main, stage7-fighter-models, kendari-gameplay-acceptance]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -35,7 +33,7 @@ jobs:
           path: model-profile.json
       - name: Verify activation registry and fingerprints
         run: npm run verify:ship-activation
-      - name: Verify changed approval against actual prior CI
+      - name: Verify changed review records and historical CI proof
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -90,6 +88,8 @@ jobs:
     if: needs.scope.outputs.browser == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
     strategy:
       fail-fast: false
       matrix:
@@ -97,6 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
