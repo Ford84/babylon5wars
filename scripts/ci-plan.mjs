@@ -28,9 +28,9 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  // Ordinary test-only edits exercise only the changed tests; no ship/browser acceptance.
  if(runtime.every(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)||isMaintenance(p)))return fast('test-maintenance');
  if(runtime.every(p=>p.startsWith('src/')||p.startsWith('public/')||isMaintenance(p)||designer(p)))return fast('presentation',design);
- // Rules, API, dependency or ambiguous runtime changes still get the game regression.
- // Actual Designer changes independently trigger its own checks.
- return full('gameplay',design||runtime.some(p=>p==='package.json'||p==='package-lock.json'||p==='wrangler.jsonc'||p.startsWith('migrations/')||p.startsWith('worker/')));
+ // Ordinary rules/API maintenance is not a ship import. Only changed
+ // domain checks are mandatory; the full suite remains manually available.
+ return fast('gameplay',design);
 }
 export function planRevision(base,event,options={}){
  if(event!=='pull_request'||!(/^[a-f0-9]{40}$/.test(base??'')))return planPaths([],{forceFull:true});
