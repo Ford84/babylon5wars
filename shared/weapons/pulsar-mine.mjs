@@ -1,4 +1,4 @@
-// Official AoG source card. Staged; never available for conventional fire.
+// Official AoG source card. Automatic craft-movement weapon, never available for conventional fire.
 export default {
   "id": "pulsar-mine",
   "name": "Pulsar Mine",
@@ -33,9 +33,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Narn hull acceptance; movement edge-case verification"
-    ]
+    "reviewScope": "Source-reviewed automatic craft movement adapter; focused GKarith integration checks"
   }
 };
 export const behaviours=[];
