@@ -8,6 +8,7 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import modelImports from '../shared/model-imports.json' with {type:'json'};
 import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
+import {SHIP_RACES} from '../shared/ship-races.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {assetManifest,validateAssetBytes} from './audit-assets.mjs';
 import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
@@ -21,6 +22,8 @@ export function validateRequest(r,{localInput=false}={}){
  const registration=r.registration;
  if(registration){
   assert.match(registration.id??'',/^[a-z0-9]+(?:-[a-z0-9]+)*$/);for(const k of ['label','faction'])assert.ok(typeof registration[k]==='string'&&registration[k].trim()&&registration[k].length<=100&&!/[\r\n]/.test(registration[k]),'Model '+k+' required');
+  const faction=SHIP_RACES.find(x=>x.faction===registration.faction||x.label===registration.faction||x.id===registration.faction)?.faction??registration.faction.trim();
+  assert.match(faction,/^[A-Za-z0-9][A-Za-z0-9 _-]*$/,'Invalid faction name');r={...r,registration:{...registration,faction}};
   if(!r.target)r={...r,target:'/models/ships/'+registration.id+'.glb.gz'};
  }
  assert.match(r.target??'',sourcePattern,'Target must be an original GLB-gzip asset URL');
@@ -74,7 +77,7 @@ function writeManifest(path,name,entries){
  writeFileSync(path,old.slice(0,index)+marker+JSON.stringify(entries,null,2)+');\n');
 }
 function registered(r){
- assert.ok(assetManifest().some(a=>a.url===r.target&&a.format==='glb-gzip'),'Target is not a registered original GLB asset');
+ assert.ok(SHOWCASE_MODELS.some(a=>a.url===r.target&&a.format==='glb-gzip'),'Target is not a registered viewer GLB asset');
  assert.ok(existsSync(local(r.target)),'Existing original missing');
 }
 function prepare(r,inputPath){
@@ -130,5 +133,5 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  else if(stage==='needs-optimisation')console.log(Boolean(r.optimise||TACTICAL_VARIANTS[r.target]));
  else if(stage==='install'){assert.ok(!r.optimise&&!TACTICAL_VARIANTS[r.target],'Existing tactical variant: use the automated preparation workflow to regenerate it safely');prepare(r,input);recordImport(r);}
  else if(stage==='finalize')finalize(r);
- else throw Error('Use download, prepare or finalize');
+ else throw Error('Use install REQUEST LOCAL_FILE, download, prepare or finalize');
 }
