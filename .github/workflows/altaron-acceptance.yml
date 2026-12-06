@@ -1,6 +1,6 @@
 name: Altaron staged hull acceptance
+# Legacy manual diagnostic; automatic coverage lives in regression.yml.
 on:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

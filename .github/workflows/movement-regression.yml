@@ -1,9 +1,7 @@
 name: Movement regression
+# Legacy manual diagnostic; automatic coverage lives in regression.yml.
 on:
-  push:
-    branches: [stage1-full-turn-multiplayer]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 jobs:
   scope:
     uses: ./.github/workflows/ci-change-scope.yml
