@@ -1,7 +1,5 @@
-// Import policy v2: source import alone is never activation. A reviewed PR may
-// propose availability, but the consolidated merge gate must pass before merge.
-// Existing reviewed hulls
-// without the policy marker retain their existing availability and save IDs.
+// New imports enable on one source review. Historical v2 evidence remains valid;
+// existing hulls without the policy marker retain availability and save IDs.
 const text=v=>typeof v==='string'&&v.trim().length>0;
 const sha=v=>typeof v==='string'&&/^[0-9a-f]{64}$/i.test(v);
 export function activationEvidenceProblems(h){
