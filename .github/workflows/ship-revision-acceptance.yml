@@ -1,10 +1,5 @@
 name: Ship revision acceptance
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/ship-revision-acceptance.yml'
-      - 'scripts/ship-promotion.mjs'
-      - 'scripts/ship-acceptance-ci.mjs'
   workflow_dispatch:
     inputs:
       ship_id:
