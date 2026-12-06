@@ -17,6 +17,7 @@ export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(fac
 export const SMALL_CRAFT_ASSETS=Object.freeze({
  scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9}),
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
+ minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:9,previewSize:28,sheetPending:true}),
  minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28,mapSize:8}),
  sentri:Object.freeze({id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
  razik:Object.freeze({id:'razik',label:'Razik Light Fighter',url:'/models/fighters/centauri-razik-painted.glb.gz',format:'glb-gzip'}),
@@ -24,7 +25,7 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
 });
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
-export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type==='minbari-combat-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 export function hullAssets(id){
  const hull=hullProfile(id);
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
@@ -104,7 +105,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
- SMALL_CRAFT_ASSETS.minbariFlyer,
+ SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod,
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
  ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
