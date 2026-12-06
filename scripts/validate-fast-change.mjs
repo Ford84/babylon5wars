@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {git} from './acceptance-revision.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
-assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay'].includes(route));
+assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
 const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD']).split('\0').filter(Boolean);
 const run=(args)=>{const r=spawnSync(process.execPath,args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,args.join(' ')+' failed');};
 for(const path of paths){
@@ -37,11 +37,30 @@ if(model||modelTool){
 }
 if(!modelFilesChanged&&paths.some(p=>p.startsWith('.github/workflows/')||p.startsWith('scripts/ci-')||p==='scripts/validate-fast-change.mjs'||p==='tests/ci-plan.test.mjs'))related.add('tests/ci-plan.test.mjs');
 if(paths.some(p=>/^(?:scripts\/(?:import-ship|ship-import-schema|ship-development|write-imported-ships|ship-capability-report|ship-promotion|ship-acceptance-ci|acceptance-revision|verify-ship-activation)|shared\/(?:ship-activation|imported-ship-serialization))/.test(p))){
- for(const name of ['acceptance-revision','ship-activation-registry','ship-capability-report','imported-ship-modules'])related.add('tests/'+name+'.test.mjs');
+ for(const name of ['acceptance-revision','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-import','ship-development'])related.add('tests/'+name+'.test.mjs');
 }
 // For gameplay changes, only directly named test files are selected, not
 // fleet-wide acceptance. Other regression remains a manual diagnostic.
-if(route==='gameplay'){
+if(route==='ship-import'){
+ // Only inspect integrated data/registration, not repeated full battles.
+ const {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIP_SOURCES}=await import('../shared/imported-ships.mjs');
+ const {registryProblems,activationManifest}=await import('../shared/ship-activation-registry.mjs');
+ const {verifyActivation}=await import('./verify-ship-activation.mjs');
+ const {git:readGit}=await import('./acceptance-revision.mjs');
+ assert.deepEqual(registryProblems(IMPORTED_SHIP_DEFINITIONS),[]);
+ const old=JSON.parse(readGit(['show',base+':shared/ship-activations.json']));
+ const oldEvidence=JSON.parse(readGit(['show',base+':shared/ship-acceptance-evidence.json'])).records;
+ for(const h of IMPORTED_SHIP_SOURCES.filter(h=>h.selectable&&h.importContractVersion===2)){
+  const changed=!old.enabled.includes(h.id)||JSON.stringify(oldEvidence[h.id])!==JSON.stringify(h.activationEvidence)||h.activationEvidence?.approvalMode==='source-reviewed';
+  if(changed)assert.deepEqual(await verifyActivation(h),[],h.id);
+  if(!old.enabled.includes(h.id))assert.equal(h.activationEvidence?.approvalMode,'source-reviewed','New imports require one source review');
+ }
+ for(const id of activationManifest.enabled)assert.ok(IMPORTED_SHIP_SOURCES.some(h=>h.id===id&&h.selectable));
+ for(const path of paths.filter(p=>/^public\/images\/.*\.svg$/.test(p)&&existsSync(p))){const {validateAssetBytes}=await import('./audit-assets.mjs');validateAssetBytes(readFileSync(path),'svg');}
+ for(const path of paths.filter(p=>/^public\/models\/.*\.glb\.gz$/.test(p)&&existsSync(p))){const {validateAssetBytes}=await import('./audit-assets.mjs');validateAssetBytes(readFileSync(path),'glb-gzip');}
+ for(const name of ['ship-import','ship-development','imported-ship-modules'])related.add('tests/'+name+'.test.mjs');
+}
+if(route==='gameplay'||route==='ship-import'){
  const tests=new Set(readdirSync('tests').filter(n=>n.endsWith('.test.mjs')));
  for(const path of paths){
   const name=path.split('/').at(-1)?.replace(/\.(?:mjs|js|cjs)$/,'');
@@ -49,6 +68,6 @@ if(route==='gameplay'){
  }
 }
 // Test-only maintenance may exercise its own changed test, never the whole suite.
-if(route==='test-maintenance'||route==='gameplay')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
+if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
 if(related.size)run(['--test',...related]);
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');
