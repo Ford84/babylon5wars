@@ -1,8 +1,15 @@
-export const SHIP_RACES=Object.freeze([
+import modelImports from './model-imports.json' with {type:'json'};
+const baseRaces=[
  Object.freeze({id:'centauri',label:'Centauri',faction:'Centauri Republic'}),
  Object.freeze({id:'minbari',label:'Minbari',faction:'Minbari'}),
  Object.freeze({id:'civilian',label:'Civilian',faction:'Civilian'})
-]);
+];
+const extraRaces=new Map();
+for(const m of modelImports.models)if(!baseRaces.some(r=>r.faction===m.faction||r.label===m.faction)){
+ const id=m.faction.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ if(id&&!baseRaces.some(r=>r.id===id)&&!extraRaces.has(id))extraRaces.set(id,Object.freeze({id,label:m.faction,faction:m.faction}));
+}
+export const SHIP_RACES=Object.freeze([...baseRaces,...extraRaces.values()]);
 export function shipRaceId(record){
  const faction=record?.faction;
  return SHIP_RACES.find(r=>r.faction===faction||r.label===faction)?.id??null;
