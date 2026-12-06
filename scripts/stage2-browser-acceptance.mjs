@@ -1,3 +1,4 @@
+import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -108,6 +109,22 @@ try{
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
   await preview.screenshot({path:dir+'/'+only+'-model.png'});
+ });
+ if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"].includes(only))await check('candidate-tactical-'+only,async()=>{
+  await page.goto(base+'?mode=candidate-tactical&ship='+encodeURIComponent(only));
+  await page.waitForFunction(id=>window.renderAudit?.some(x=>x.id===id&&x.meshCount>0),only,{timeout:120000});
+  const initial=await page.evaluate(()=>({row:window.renderAudit[0],model:window.candidateModel}));
+  assert.equal(initial.row.assetId,only);assert.equal(initial.row.renderedUrl,initial.model.url);
+  assert.ok(Number.isFinite(initial.row.extent)&&initial.row.extent>0);
+  assert.ok(close(initial.row.x,initial.row.anchor.x)&&close(initial.row.z,initial.row.anchor.z));
+  assert.ok(Math.abs(initial.row.extent-initial.model.mapSize)<.05,'Incorrect tactical footprint');
+  for(let facing=0;facing<6;facing++){
+   await page.locator('#candidate-face-'+facing).click();
+   await page.waitForFunction(y=>Math.abs((window.renderAudit?.[0]?.yaw??999)-y)<1e-6,facingYawRadians(facing));
+   const actual=await page.evaluate(()=>window.renderAudit[0]);
+   for(const k of ['x','z','extent','renderedUrl','meshCount'])assert.equal(actual[k],initial.row[k],k);
+   if(facing===0||facing===3)await page.screenshot({path:dir+'/'+only+'-tactical-'+facing+'.png'});
+  }
  });
  if(only&&['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(only))await check('dual-command-'+only,async()=>{
   await page.goto(base+'?mode=command&ship='+encodeURIComponent(only));

@@ -1,3 +1,5 @@
+import {carrierFlyers,combatFlyerCapacity} from '../../shared/flyer-shuttle.mjs';
+import {carrierCargoFlyers} from '../../shared/cargo-rules.mjs';
 import {EWActions} from '../../src/ElintActions.jsx';
 import {commandSystems,applyCommandCritical} from '../../shared/command-systems.mjs';
 import {carrierYachts} from '../../shared/armed-yacht.mjs';
@@ -35,9 +37,17 @@ function Sheet(){
  const yachts=carrierYachts({id:'acceptance',label:h.name,owner_id:'p1',q:5,r:10,facing:0},h);
  if(marked)for(const y of yachts)y.damage=y.stats.boxes;
  if(yachts.length)rects.push(...h.smallCraftDamageTracks.yachts.flat().map(b=>b.rect));
+ const mobile=["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"].includes(h.id),carrier={id:'acceptance',label:h.name,owner_id:'p1',q:5,r:10,facing:0};
+ const armed=mobile?carrierFlyers(carrier,h,combatFlyerCapacity(h)):[],cargo=mobile?carrierCargoFlyers(carrier,h):[];
+ if(marked)for(const c of [...armed,...cargo])c.damage=c.stats.boxes;
+ if(mobile){
+  for(const t of h.scs.combatFlyerTracks??[])rects.push(...t.damageBoxes.map(b=>b.rect));
+  for(const t of h.smallCraftDamageTracks?.assaultShuttles??[])rects.push(...t.map(b=>b.rect));
+  for(const t of h.scs.cargoFlyerTracks??[])rects.push(...t.damageBoxes.map(b=>b.rect));
+ }
  window.expectedRects=rects;
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
- <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={yachts} turn={1} onClose={()=>{}}/></>;
+ <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={[...yachts,...armed,...cargo]} turn={1} onClose={()=>{}}/></>;
 }
 function CommandSelection(){
  const h=hullProfile(id),[first,backup]=commandSystems(h),[destroyed,setDestroyed]=useState(false),[sent,setSent]=useState(null);
@@ -61,6 +71,12 @@ function Tactical(){
  return <><button id="move-pod" onClick={()=>setMoved(true)}>Move pod</button><output id="selected-unit">{selected}</output>
  <Map3D ships={units} selected={selected} setSelected={setSelected} preset="standard" onRenderAudit={data=>window.renderAudit=data}/></>;
 }
+function CandidateTactical(){
+ const h=hullProfile(id),[facing,setFacing]=useState(0),[selected,setSelected]=useState(id);
+ const unit={id,label:h.name,owner_id:'p1',q:10,r:10,facing,speed:0,public_state:{libraryId:id}};
+ window.candidateModel=hullModel(id);
+ return <><div style={{position:'fixed',top:0,left:0,zIndex:10000}}>{Array.from({length:6},(_,i)=><button key={i} id={'candidate-face-'+i} onClick={()=>setFacing(i)}>{i}</button>)}</div><Map3D ships={[unit]} selected={selected} setSelected={setSelected} useTacticalModels={false} useGpuCompression={false} onRenderAudit={rows=>window.renderAudit=rows}/></>;
+}
 window.whiteStarTextureAudit=async()=>{
  const asset=hullModel(whiteStar),scene=await loadModelAsset(asset),textures=[],seen=new Set();
  scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])for(const role of ['map','normalMap','metalnessMap','roughnessMap']){
@@ -68,4 +84,4 @@ window.whiteStarTextureAudit=async()=>{
  }});
  return {url:asset.url,textures};
 };
-createRoot(document.getElementById('root')).render(mode==='map'?<Tactical/>:mode==='white-star'?<VorchanShowcase selectedModelId={whiteStar}/>:mode==='command'?<CommandSelection/>:<Sheet/>);
+createRoot(document.getElementById('root')).render(mode==='candidate-tactical'?<CandidateTactical/>:mode==='map'?<Tactical/>:mode==='white-star'?<VorchanShowcase selectedModelId={whiteStar}/>:mode==='command'?<CommandSelection/>:<Sheet/>);

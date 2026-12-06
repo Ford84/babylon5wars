@@ -203,3 +203,6 @@ Cargo Flyer fixed profile, scenario-owned manifest, hold/individual-craft capaci
 
 ## Assault Flyer — draft candidate, 6 December 2026
 Torotha source-reviewed 40 CP, 16-box individual Assault Flyer; existing armed shuttle combat, dedicated complement, marine loading, crash landing, marine mission engine, SCS presentation and tactical model wired. Separate profile from 70 CP Combat Flyer and Centauri Larisi. Node unit and fixture integration tests added; full regression and actual source hull browser acceptance pending. No Torotha import or activation. Independent draft branch, shared changes need reconciliation with Gravity Net, Shock Cannon and Cargo PRs. No deployment.
+
+## Remaining mobile Minbari acceptance — 6 December 2026
+Registration commit ba0c83a03c50b8350fb04ca5c2c27c482ceb2524: all six disabled candidates and twelve source SVGs committed by run 47685609584, 1506/1506 tests, asset audit, activation validation and build passed. Added exact six-hull structural, fingerprint and browser cases, including purchased Combat/Assault and fixed Cargo Flyer damage overlays and actual tactical anchor, extent and six facings. New integrated checks and separately dispatched Ship revision acceptance plus source/visual review remain required. No evidence or activation flags changed. GitHub marked bot-triggered PR checks action_required; no bypass attempted.
