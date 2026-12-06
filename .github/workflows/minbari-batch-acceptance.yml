@@ -19,15 +19,15 @@ jobs:
           - ship: minbari-grey-sharlin-v2-2e-sf
             extra: ''
           - ship: minbari-neshatan-v2-2e-sf
-            extra: --sheet-only
+            extra: ''
           - ship: minbari-rolentha-v2-2e-sf2
-            extra: --sheet-only
+            extra: ''
           - ship: minbari-sharaal-v2-2e-sf
             extra: ''
           - ship: minbari-tradana-v1-2e-s3
-            extra: --sheet-only
+            extra: ''
           - ship: minbari-trolata-v4-2e-v4
-            extra: --sheet-only
+            extra: ''
     steps:
       - uses: actions/checkout@v4
         with:
