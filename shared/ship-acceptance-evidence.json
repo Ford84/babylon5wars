@@ -246,23 +246,30 @@
       "dataRevision": 1,
       "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
       "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
-      "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
+      "recordSha256": "f8582e9444350312e165d1acb19faf800bbeb4837c358836f9852e5679874faa",
       "assets": {
         "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
         "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
-        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+        "model": "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
       },
       "rulesRegression": {
         "result": "passed",
-        "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; 1465 automated tests, zero failures, 224 assets verified, build passed."
       },
       "battleAcceptance": {
         "result": "passed",
-        "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; Candidate regression and battle acceptance step passed. Prior individual hull battles: 47590576701."
       },
       "browserAcceptance": {
         "result": "passed",
-        "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; actual editable SCS and candidate model browser checks passed. Focused tactical model anchor and six facings: run 47664348084 job 146128799216."
+      },
+      "visualReview": "Reviewed artifact 15994205709 from successful run 47664348084: preview.png shows the textured Tall Fins model under the correct Rolentha Combat Tug label; facing-0.png and facing-3.png show the same model at its tactical location in opposite orientations. This is the user's selected presentation substitute, not a claim of official hull geometry. Integrated authenticated revision acceptance passed, run 47666677589; prior focused screenshots remain the visual review basis.",
+      "revisionEvidence": {
+        "testedCommit": "219fef25940d78cc388dd44827752f253838e67b",
+        "dependencySha256": "f239897754ccc78df04c80af6dacd67c417173e9eadb464547ef57f92355e804",
+        "runId": 47666677589,
+        "jobId": 146136131907
       }
     },
     "minbari-sharaal-v2-2e-sf": {

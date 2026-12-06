@@ -1,0 +1,39 @@
+name: Rolentha model review
+on:
+  push:
+    branches: [assets/rolentha-tall-fins]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run audit:assets
+      - run: node --test tests/minbari-existing-batch.test.mjs
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Review exact replacement model on real preview and tactical map
+        run: |
+          npx vite --host 127.0.0.1 --port 5173 --strictPort >/tmp/rolentha-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/rolentha-model-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rolentha-model-review
+          path: browser-screens/rolentha-model/
+          if-no-files-found: warn

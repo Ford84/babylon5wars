@@ -16,7 +16,7 @@ for(const [id,systems,boxes,mounts,flyers] of cases)test('Prepared original Minb
  assert.equal(validateShipRecord(h).valid,true);const report=shipCapabilityReport(raw,{existing:HULL_PROFILES});assert.equal(report.counts.unsupported,0,JSON.stringify(report.activation.blockers));
  for(const [section,chart] of Object.entries(h.hitCharts))for(const [, ,token] of chart)if(token!=='primary')assert.ok(damageSystemCandidates(token,section,id).length,section+' '+token);
  for(const url of [h.scsImage,h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')]){assert.ok(existsSync(new URL('../public'+url,import.meta.url)),url);assert.ok(readFileSync(new URL('../public'+url,import.meta.url),'utf8').includes(raw.source.sha256));}
- const asset=({'minbari-ashinta-v2-2e-sf':'tinashi','minbari-grey-sharlin-v2-2e-sf':'sharlin','minbari-sharaal-v2-2e-sf':'sharlin','minbari-neshatan-v2-2e-sf':'neshatan','minbari-rolentha-v2-2e-sf2':'rolatha','minbari-tradana-v1-2e-s3':'tradana','minbari-tigarin-v4-2e-v4':'tigara','minbari-trolata-v4-2e-v4':'neshatan'})[id];assert.ok(asset);assert.notEqual(h.modelDeferred,true);assert.equal(hullModel(id).url,'/models/ships/minbari-'+asset+'-textured.glb.gz');assert.equal(hullModel(id).format,'glb-gzip');assert.ok(existsSync(new URL('../public'+hullModel(id).url,import.meta.url)));const model=SHOWCASE_MODELS.find(x=>x.id===id);assert.ok(model);assert.equal(showcaseSheet(model).url,h.scsImage);
+ const asset=({'minbari-ashinta-v2-2e-sf':'tinashi','minbari-grey-sharlin-v2-2e-sf':'sharlin','minbari-sharaal-v2-2e-sf':'sharlin','minbari-neshatan-v2-2e-sf':'neshatan','minbari-rolentha-v2-2e-sf2':'morshin-tall-fins','minbari-tradana-v1-2e-s3':'tradana','minbari-tigarin-v4-2e-v4':'tigara','minbari-trolata-v4-2e-v4':'neshatan'})[id];assert.ok(asset);assert.notEqual(h.modelDeferred,true);assert.equal(hullModel(id).url,'/models/ships/minbari-'+asset+'-textured.glb.gz');assert.equal(hullModel(id).format,'glb-gzip');assert.ok(existsSync(new URL('../public'+hullModel(id).url,import.meta.url)));const model=SHOWCASE_MODELS.find(x=>x.id===id);assert.ok(model);assert.equal(showcaseSheet(model).url,h.scsImage);
 });
 test('Minbari service changes, shared structure, source variants and printed numbering discrepancy are retained',()=>{
  const tug=hullProfile(cases[4][0]),frigate=hullProfile(cases[5][0]),trolata=hullProfile(cases[7][0]),grey=hullProfile(cases[1][0]);
@@ -42,3 +42,17 @@ test('Grey Sharlin is unique across both fleets',()=>{const id='minbari-grey-sha
 test('Source-backed deployment-only families clear exact reviewed variant references without exposing parent ships',()=>{for(const f of DEPLOYMENT_FAMILIES){const child=hullProfile(f.child);assert.equal(hullProfile(f.id),null);assert.equal(getBuiltinShip(f.id),null);assert.equal(reviewedVariantFamily(child),f);assert.equal(reviewedVariantFamily({...child,id:'unreviewed-variant'}),null);assert.equal(reviewedVariantFamily({...child,source:{...child.source,sha256:'0'.repeat(64)}}),null);assert.equal(reviewedVariantFamily({...child,deployment:'Common'}),null);const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+f.child+'/ship.json',import.meta.url),'utf8'));assert.deepEqual(shipCapabilityReport(raw,{existing:HULL_PROFILES}).activation.blockers,[]);const members=[{user_id:'p1'}],entries=n=>Array.from({length:n},()=>({ownerId:'p1',catalogId:f.child}));assert.equal(fleetDeploymentLimits(entries(1),members),true);assert.throws(()=>fleetDeploymentLimits(entries(2),members),/variant deployment limit/i);}});
 
 test('Original Trolata hangar launches or recovers one craft per turn while storing two flyers',()=>{const h=hullProfile('minbari-trolata-v4-2e-v4');assert.equal(h.hangarRate,1);assert.equal(h.scs.systems.find(x=>x.id==='hangar').iconValue,1);assert.equal(h.hangar.flyers,2);});
+
+
+test('Rolentha uses the tall-fin alternate, retaining the Morshin carrier and Rolatha freighter models and their own sheets',()=>{
+ const tug=hullModel('minbari-rolentha-v2-2e-sf2'),carrier=hullModel('minbari-morshin-v2-2e-sf'),freighter=SHOWCASE_MODELS.find(m=>m.id==='minbari-rolatha');
+ assert.equal(tug.url,'/models/ships/minbari-morshin-tall-fins-textured.glb.gz');
+ assert.equal(carrier.url,'/models/ships/minbari-morshin-textured.glb.gz');
+ assert.equal(freighter.url,'/models/ships/minbari-rolatha-textured.glb.gz');
+ assert.equal(new Set([tug.url,carrier.url,freighter.url]).size,3);
+ assert.equal(SHOWCASE_MODELS.find(m=>m.id===tug.id).url,tug.url);
+ assert.equal(showcaseSheet(tug).url,'/images/rolentha-v2-schematic.svg');
+ assert.equal(showcaseSheet(freighter).url,'/images/rolatha-reference-schematic.svg');
+ assert.equal(tug.mapSize,20);assert.equal(tug.previewSize,28);
+ assert.deepEqual(tug.mapRotation,[0,0,0]);assert.deepEqual(tug.previewRotation,[0,0,0]);
+});
