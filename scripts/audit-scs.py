@@ -112,6 +112,11 @@ def compare_cards(record,cards):
             elif key not in w: status='missing-runtime'
             else: status='match' if w[key]==expected else 'difference'
             out.append({'weapon':w['id'],'field':key,'status':status,'value':expected,'runtime':w.get(key),'printed':c['printed']})
+    # Cards not associated with a known installed weapon may be additional weapons,
+    # shield cards or ambiguous names; preserve the printed evidence for review.
+    names={card_name(w.get('name','')) for w in record.get('weapons',[])}
+    for card in cards:
+        if card_name(card['name']) not in names: out.append({'weapon':card['name'],'status':'review','printed':card['printed'],'reason':'Printed card not associated with an installed weapon'})
     return out
 
 
@@ -178,7 +183,9 @@ def compare(record, fields, squares, coordinate_ok, text):
         actual={i:chart_label(label) for lo,hi,label in runtime for i in range(lo,hi+1)}
         expected={i:chart_label(label) for lo,hi,label in rows for i in range(lo,hi+1)}
         labels=[{'roll':i,'printed':expected[i],'runtime':actual.get(i),'status':'match' if expected[i]==actual.get(i) else 'review'} for i in range(1,21)]
-        chart_results.append({'section':key,'status':'ranges-match' if set(actual)==set(expected) else 'difference','printed':rows,'runtime':runtime,'labels':labels})
+        same_ranges=[r[:2] for r in runtime]==[r[:2] for r in rows]
+        same_labels=actual==expected
+        chart_results.append({'section':key,'status':'ranges-match' if same_ranges or same_labels else 'difference','printed':rows,'runtime':runtime,'labels':labels})
     for key in record.get('hitCharts',{}):
         if key not in charts: chart_results.append({'section':key,'status':'review','reason':'No complete printed chart extracted'})
     return {'fields':results,'geometry':geometry,'weaponCards':compare_cards(record,printed_cards(text)),'hitCharts':chart_results,'reviewRequired':['sensor icon if unlabelled','weapon card details and mount ownership/counts','system ratings, armour and damage-cell ownership','hit-location labels and ranges','firing arcs','special rules and notes','unassigned or non-vector damage cells']}
@@ -199,7 +206,7 @@ def audit(paths, records):
                     text=page.get_text(); fields=extract(text)
                     matches=[r for r in by_hash.get(digest,[]) if r['source'].get('page')==i or (len(doc)==1 and r['source'].get('page') is None)]
                     if not matches:
-                        pages.append({'file':name,'sha256':digest,'page':i,'status':'unmatched','fields':fields,'revision':next((s.strip() for s in text.splitlines() if re.match(r'^Version\s',s,re.I)),None),'textReadable':bool(text.strip()),'weaponCards':printed_cards(text),'hitCharts':printed_charts(text)})
+                        pages.append({'file':name,'sha256':digest,'page':i,'status':'unmatched','fields':fields,'revision':next((s.strip() for s in text.splitlines() if re.match(r'^Version\s',s,re.I)),None),'textReadable':bool(text.strip()),'candidateRecords':[r['id'] for r in records if (r.get('source') or {}).get('archiveMember') and (name.split(':',1)[-1].lower().endswith((r['source']['archiveMember']).lower()))],'weaponCards':printed_cards(text),'hitCharts':printed_charts(text)})
                         continue
                     squares=rectangles(page); ok=tuple(page.rect)==(0,0,612,792) and page.rotation==0
                     for r in matches:
@@ -215,6 +222,8 @@ def main():
     parser.add_argument('sources',nargs='+'); parser.add_argument('--strict',action='store_true',help='Exit nonzero for confirmed discrepancies or unreadable sources')
     args=parser.parse_args(); records=json.load(sys.stdin)
     report=audit(args.sources,records); print(json.dumps(report,indent=2))
+    if not report['documents']:
+        return 1
     if args.strict and (report['errors'] or report['fieldCounts']['difference'] or report['fieldCounts']['missing-runtime'] or report['weaponCounts']['difference'] or report['weaponCounts']['missing-runtime'] or report['chartDifferences']):
         return 1
     return 0
