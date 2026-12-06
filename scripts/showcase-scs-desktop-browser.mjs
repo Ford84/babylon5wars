@@ -49,7 +49,9 @@ try{
  const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();
  await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
  // Exercise the live renderer and real OrbitControls pointer capture, not an unloaded canvas.
+ await canvas.scrollIntoViewIfNeeded();
  const box=await canvas.boundingBox();assert.ok(box&&box.width>0&&box.height>0);
+ assert.ok(box.y+box.height/2>=0&&box.y+box.height/2<900,'Live canvas drag must be inside the viewport');
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+12,{steps:5});await page.mouse.up();
  const handle=await canvas.elementHandle();
