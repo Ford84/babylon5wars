@@ -31,6 +31,10 @@ jobs:
         with:
           name: model-profile
           path: model-profile.json
+      - name: Verify registered model imports
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/model-import-review.mjs "$BASE"
       - name: Verify activation registry and fingerprints
         run: npm run verify:ship-activation
       - name: Verify changed review records and historical CI proof
