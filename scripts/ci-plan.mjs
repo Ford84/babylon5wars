@@ -6,6 +6,7 @@ export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','sm
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
 const SCS=/^public\/images\/[a-zA-Z0-9_-]+-(?:live|(?:v\d+-)?schematic)\.svg$/;
 const MODEL=/^public\/models\/[a-zA-Z0-9_./-]+\.(?:glb(?:\.gz)?|stl)$/;
+const MODEL_METADATA=new Set(['shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs']);
 const CARD=new Set(['src/ShowcaseSheet.jsx','shared/showcase-sheets.mjs','shared/small-craft-card.mjs']);
 export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths)}={}){
  const full=()=>({mode:'full',route:'full',groups:[...GROUPS],converter:true,reason:'Shared, unknown, mixed or release inputs'});
@@ -16,7 +17,7 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths)}={}){
  // Still run EVERY unit/API test, asset/activation verification and the release build.
  const runtime=paths.filter(p=>p!=='AGENTS.md'&&p!=='README.md'&&!/^docs\/[a-zA-Z0-9_./-]+\.md$/.test(p));
  if(runtime.length&&runtime.every(p=>SCS.test(p)))return {mode,route:'scs',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:true,reason:'Isolated ship artwork'};
- if(runtime.length&&runtime.every(p=>MODEL.test(p)))return {mode,route:'model',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance'],converter:false,reason:'Isolated model assets'};
+ if(runtime.length&&runtime.some(p=>MODEL.test(p))&&runtime.every(p=>MODEL.test(p)||MODEL_METADATA.has(p)))return {mode,route:'model',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance'],converter:false,reason:'Isolated model assets'};
  if(runtime.length&&runtime.every(p=>CARD.has(p)))return {mode,route:'card',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:false,reason:'Isolated shared small craft/showcase presentation'};
  return full();
 }
