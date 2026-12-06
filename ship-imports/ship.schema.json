@@ -672,7 +672,7 @@
     },
     "modelDeferred": {
       "type": "boolean",
-      "description": "Explicitly stage without model; remain disabled"
+      "description": "Optional model is not supplied; use a tactical counter"
     },
     "reuseModel": {
       "type": "boolean",
@@ -681,7 +681,7 @@
     "mapToken": {
       "type": "string",
       "minLength": 1,
-      "description": "Existing tactical token label; token-only imports may use only a reviewed counter. Historical labels may coexist with a real model."
+      "description": "Optional tactical counter label. No model is required."
     },
     "verification": {
       "type": "object",
@@ -1490,6 +1490,11 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Tactical scale"
+        },
+        "mapScale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Positive multiplier for native Minbari tactical GLB scale"
         },
         "previewSize": {
           "type": "number",

@@ -1,3 +1,4 @@
+import {SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -73,7 +74,13 @@ try{
   await page.waitForFunction(()=>['pod-a','pod-b','carrier','white-star'].every(id=>window.renderAudit?.some(u=>u.id===id)),{},{timeout:60000});
   const get=()=>page.evaluate(()=>({entries:window.renderAudit,anchors:window.expectedAnchors}));
   const initial=await get(),pods=initial.entries.filter(u=>u.assetId==='scion');
-  assert.equal(pods.length,2);assert.ok(pods.every(p=>p.meshCount>0&&close(p.extent,9)&&p.q===10&&p.r===10));
+  assert.equal(pods.length,2);
+  const scion=SMALL_CRAFT_ASSETS.scion;
+  for(const p of pods){
+   assert.equal(p.url,scion.url,'Wrong registered Scion asset');
+   assert.equal(p.renderedUrl,scion.url,'Expected actual Scion model, not fallback');
+   assert.ok(p.meshCount>0&&close(p.extent,scion.mapSize)&&p.q===10&&p.r===10,'Incorrect Scion footprint or hex: '+JSON.stringify(p));
+  }
   assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
   const whiteStar=initial.entries.find(u=>u.id==='white-star');
@@ -117,7 +124,7 @@ try{
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
   await preview.screenshot({path:dir+'/'+only+'-model.png'});
  });
- if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"].includes(only))await check('candidate-tactical-'+only,async()=>{
+ if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf","minbari-shaveen-v1-2e-rpp","minbari-shaveen-police-leader-v3-2e-v4","minbari-rolatha-v1-2e-rp2"].includes(only))await check('candidate-tactical-'+only,async()=>{
   await page.goto(base+'?mode=candidate-tactical&ship='+encodeURIComponent(only));
   await page.waitForFunction(id=>window.renderAudit?.some(x=>x.id===id&&x.meshCount>0),only,{timeout:120000});
   const initial=await page.evaluate(()=>({row:window.renderAudit[0],model:window.candidateModel}));

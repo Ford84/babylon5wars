@@ -68,3 +68,12 @@ test('v2 prepared model reuse is recognised by importer and capability report',a
  assert.throws(()=>prepareShip(invalid,[]),/registered model/);
  assert.ok(shipCapabilityReport(invalid).activation.blockers.some(f=>f.path==='reuseModel'));
 });
+
+test('v2 recognises a positive native Minbari model scale without allowing invalid values',async()=>{
+ const {unknownCapabilityFields}=await import('../scripts/ship-capability-report.mjs');
+ const h=v2('tinashi');
+ const scaled={...h,modelConfig:{...h.modelConfig,mapScale:0.47268906}};
+ assert.equal(validateShipSchema(scaled).valid,true);
+ assert.ok(!unknownCapabilityFields(scaled).includes('ship.modelConfig.mapScale'));
+ for(const mapScale of [0,-1,'0.5'])assert.equal(validateShipSchema({...scaled,modelConfig:{...scaled.modelConfig,mapScale}}).valid,false);
+});
