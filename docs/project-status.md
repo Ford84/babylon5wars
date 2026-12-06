@@ -200,3 +200,6 @@ Source-matched Esharan card; standard weapon declarations and rate, shared guide
 
 ## Cargo operations — candidate, 6 December 2026
 Cargo Flyer fixed profile, scenario-owned manifest, hold/individual-craft capacity, one-unit-per-turn aboard transfers and printed hold rate, damage reconciliation, single-bay recovery occupancy, hangar and SCS displays, source validation, existing Minbari Flyer model reuse. Seven focused tests passed via isolated evaluation of committed rules; full CI/browser acceptance pending. No Retlata hull imported or enabled. Multi-bay weighted recovery, scenario editor, personnel transfer, ejection, optional cargo mass and objectives remain deferred. No deployment.
+
+## Assault Flyer — draft candidate, 6 December 2026
+Torotha source-reviewed 40 CP, 16-box individual Assault Flyer; existing armed shuttle combat, dedicated complement, marine loading, crash landing, marine mission engine, SCS presentation and tactical model wired. Separate profile from 70 CP Combat Flyer and Centauri Larisi. Node unit and fixture integration tests added; full regression and actual source hull browser acceptance pending. No Torotha import or activation. Independent draft branch, shared changes need reconciliation with Gravity Net, Shock Cannon and Cargo PRs. No deployment.
