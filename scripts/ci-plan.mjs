@@ -17,6 +17,7 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths)}={}){
  // Still run EVERY unit/API test, asset/activation verification and the release build.
  const runtime=paths.filter(p=>p!=='AGENTS.md'&&p!=='README.md'&&!/^docs\/[a-zA-Z0-9_./-]+\.md$/.test(p));
  if(runtime.length&&runtime.every(p=>SCS.test(p)))return {mode,route:'scs',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:true,reason:'Isolated ship artwork'};
+ if(runtime.includes('shared/model-imports.json')&&runtime.some(p=>MODEL.test(p))&&runtime.every(p=>MODEL.test(p)||MODEL_METADATA.has(p)))return {mode,route:'model-import',groups:runtime.some(p=>p.includes('variant-manifest')||p.startsWith('public/models/tactical/')||p.startsWith('public/models/compressed/'))?['ship-scs','tactical','performance']:['ship-scs'],converter:false,reason:'Registered model changes; preview exact changed sources and check changed derivatives'};
  if(runtime.length&&runtime.some(p=>MODEL.test(p))&&runtime.every(p=>MODEL.test(p)||MODEL_METADATA.has(p)))return {mode,route:'model',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance'],converter:false,reason:'Isolated model assets'};
  if(runtime.length&&runtime.every(p=>CARD.has(p)))return {mode,route:'card',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:false,reason:'Isolated shared small craft/showcase presentation'};
  return full();
