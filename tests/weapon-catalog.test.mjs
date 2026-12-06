@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,27);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,28);
  assert.equal(weaponBehaviour('heavy-array').armourMode,'normal');
  assert.equal(weaponBehaviour('plasma-accelerator').variableCharge,true);
  assert.equal(weaponBehaviour('plasma-stream').rakingVolleySize,5);
