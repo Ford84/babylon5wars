@@ -94,6 +94,7 @@ jobs:
     timeout-minutes: 40
     env:
       CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+      CI_ROUTE: ${{ needs.scope.outputs.route }}
     strategy:
       fail-fast: false
       matrix:
