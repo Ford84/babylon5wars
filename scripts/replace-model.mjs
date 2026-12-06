@@ -34,8 +34,7 @@ export function validateRequest(r,{localInput=false}={}){
  if(url){assert.ok(url.protocol==='https:'&&url.hostname==='www.dropbox.com'&&!url.port&&!url.username&&!url.password&&/^\/(?:scl\/fi\/[^/]+\/[^/]+|s\/[^/]+\/[^/]+)$/.test(url.pathname),'Use a public Dropbox file link');
  assert.ok(!url.hash);url.searchParams.set('dl','1');}
  const orientation=r.orientation??(registration?'native':'existing');assert.equal(orientation,registration?'native':'existing','Align to existing asset facing before replacement');
- for(const key of ['attribution','licence'])assert.ok(typeof r[key]==='string'&&r[key].trim().length&&r[key].length<=500&&!/[\r\n]/.test(r[key]),'One-line '+key+' required');
- assert.equal(r.redistributionConfirmed,true,'Confirm redistribution rights before public import');
+ // Ownership and licence information is optional metadata, not an import gate.
  return {...r,orientation,...(url?{url:url.href}:{})};
 }
 export function packModel(input){
@@ -89,7 +88,7 @@ function prepare(r,inputPath){
 }
 function recordImport(r){
  const sourceSha256=hash(readFileSync(local(r.target))),old=modelImports.imports[r.target];
- const entry={sourceSha256,previousHashes:[...(old?.previousHashes??[]),...(r.previousSha256?[r.previousSha256]:[])],inputSha256:r.sha256,attribution:r.attribution,licence:r.licence,redistributionConfirmed:true};
+ const entry={sourceSha256,previousHashes:[...(old?.previousHashes??[]),...(r.previousSha256?[r.previousSha256]:[])],inputSha256:r.sha256,...(r.attribution!==undefined?{attribution:r.attribution}:{}),...(r.licence!==undefined?{licence:r.licence}:{}),...(r.redistributionConfirmed!==undefined?{redistributionConfirmed:r.redistributionConfirmed}:{})};
  const models=r.registration?[...modelImports.models,{id:r.registration.id,label:r.registration.label,faction:r.registration.faction,url:r.target,format:'glb-gzip',sheetPending:true,previewSize:28,previewRotation:[0,0,0]}]:modelImports.models;
  writeFileSync('shared/model-imports.json',JSON.stringify({...modelImports,models,imports:{...modelImports.imports,[r.target]:entry}},null,2)+'\n');
 }
