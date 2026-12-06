@@ -27,6 +27,7 @@ jobs:
           unzip -q /tmp/minbari-mobile.zip -d /tmp/minbari-mobile
           gzip -dc /tmp/minbari-mobile/minbari-shaveen-v1-2e-rpp/minbari-shaveen-textured.glb.gz | sha256sum | grep '^234ed939e45d1e4be40432fe000b7313c7a29932486a7cedc1c1f7b88ec452b1 '
       - run: npm ci --no-audit --no-fund
+      - run: node --test tests/ship-import-schema.test.mjs
       - name: Validate and register in dependency order
         run: |
           for id in minbari-shaveen-v1-2e-rpp minbari-shaveen-police-leader-v3-2e-v4 minbari-rolatha-v1-2e-rp2; do
