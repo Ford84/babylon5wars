@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_BRANCH: assets/rolentha-tall-fins-acceptance
-          TARGET_SHA: 34f180270aca12c818d68ee5c7cd807fab5e545c
+          TARGET_SHA: 219fef25940d78cc388dd44827752f253838e67b
           SHIP_ID: minbari-rolentha-v2-2e-sf2
         run: |
           set -euo pipefail
