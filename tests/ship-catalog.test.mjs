@@ -7,7 +7,7 @@ test('built-in catalogue contains selectable, versioned Centauri and Minbari shi
  assert.equal(BUILTIN_SHIP_CATALOG.length,19+Number(!!getBuiltinShip('centauri-maximus-v2-2e-sf'))+10*Number(!!getBuiltinShip('centauri-altarian-v2-2e-sf'))+4+5+2+2+5+8);
  for(const id of ['minbari-leshath-v2-2e-sf','minbari-letann-v2-2e-sf2','minbari-morshin-v2-2e-sf','minbari-shantavi-v2-2e-sf','minbari-tigara-v2-2e-sf']){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}
  for(const id of ["centauri-amar-v2-2e-sf","centauri-balvarin-v2-2e-sf","centauri-balvarix-v2-2e-sf","centauri-decurion-v2-2e-sf"]){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}
- assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,53);
+ assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,56);
  const ship=getBuiltinShip('centauri-vorchan-v3-2e-sf');
  assert.ok(ship);assert.equal(ship.faction,'Centauri Republic');
  assert.equal(ship.source.revision,'Version 3: 2E/SF');

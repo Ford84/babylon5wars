@@ -42,11 +42,35 @@ export default {
  "modelUrl": "/models/ships/minbari-neshatan-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Original has duplicate printed mount numbers 7 and 8 for the two forward and two port Fusion Cannons, with no 5 or 6. Working IDs 5 and 6 distinguish the two forward physical mounts; original SVG labels retained. Requires source correction review. Troligan parent not registered."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":31,"damageBoxCount":560,"mountCount":16,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":31,"damageBoxCount":560,"mountCount":16,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-troligan-v2-2e-sf",
  "deployment": "Uncommon",
+ "activationEvidence": {
+  "hullId": "minbari-trolata-v4-2e-v4",
+  "dataRevision": 1,
+  "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+  "sourceReview": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Corrected fingerprint verified in job 145895751273. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+  "recordSha256": "cf10bfe43fa69cd32e90da3df5b3ba5fec8c39ae4127dd5a272b5f96e0b3fbe4",
+  "assets": {
+    "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
+    "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+    "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47590576728 job 145895751549: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+  }
+},
  "importContractVersion": 2
 };

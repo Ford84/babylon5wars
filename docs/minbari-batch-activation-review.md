@@ -23,3 +23,7 @@ Original Rogata, Torotha and Troligan parent SCS PDFs reopened from minbari.zip.
 ## Final source check and catalogue regressions
 
 Run 47590225235 job 145894622204 produced all eight distinct editable SVG hashes; all eight show zero capability blockers. Simulator job 145894622013 confirmed existing activation evidence, public fleet selection, uniqueness and exact source-backed family checks; 1430/1433 passed, three failures only obsolete expected playable hull count of 48 rather than 53. Updated these in e60f826. Reopened the three remaining original sheets and compared printed manoeuvre tables, hit charts, ratings, mount armour and hangar symbols. Rolentha/Tradana Minbari jammer changes confirmed; Trolata has two flyer places but printed hangar rate 1, not 2. Correct both runtime and archive records; retain printed two damage boxes and original artwork. New Trolata runtime fingerprint and gameplay checks required. No new activation claimed for this correction.
+
+## Final promotion
+
+Commit 160c066 passed all twelve workflows: simulator 1434/1434 (47590576765), gameplay 149/149 (47590576701), nine graphical jobs and eight zero-blocker fingerprints (47590576728). Trolata revised fingerprint verified after correcting the hangar rate. Rolentha, Tradana and Trolata now carry exact revision-specific activation evidence and selectable/automaticCombatReady flags. Total playable hulls 56 plus fighter catalogue options. Final promotion commit requires its own verification before merging; no production deployment claimed.

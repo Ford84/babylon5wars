@@ -1,7 +1,7 @@
 {
-  "candidateCommit": "eed9a5a1b8f1fadd5d3ecc85f6c2baaea55c532e",
-  "fingerprintRun": 47590225235,
-  "fingerprintJob": 145894622204,
+  "candidateCommit": "160c066983890b1a0b7109f6217107d25c9029af",
+  "fingerprintRun": 47590576728,
+  "fingerprintJob": 145895751273,
   "records": [
     {
       "id": "minbari-ashinta-v2-2e-sf",
@@ -17,21 +17,21 @@
       "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected original ratings, manoeuvre table, section hit charts, armour labels, mounts and printed Tinashi Uncommon relationship.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450927,
+        "run": 47590576728,
+        "job": 145895751650,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
       "activation": "enabled-on-candidate-branch"
     },
@@ -49,21 +49,21 @@
       "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Unique designation. Tractor power printed as question mark; retain reviewed generic tractor policy.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450859,
+        "run": 47590576728,
+        "job": 145895751466,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
       "activation": "enabled-on-candidate-branch"
     },
@@ -81,21 +81,21 @@
       "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, power shortage -6 and Limited Deployment 33%. Existing count-based round-up convention retained.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450887,
+        "run": 47590576728,
+        "job": 145895751667,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
       "activation": "enabled-on-candidate-branch"
     },
@@ -113,23 +113,23 @@
       "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450969,
+        "run": 47590576728,
+        "job": 145895751585,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-sharaal-v2-2e-sf",
@@ -145,21 +145,21 @@
       "sourceReviewScope": "Original Ships of the Fleet V2 2E/SF p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Sharlin Uncommon designation. Printed R,P Molecular Disruptor corrected to Raking by Rules Compendium PDF p83 and Kitchen Sink PDF p98 section 8.5.2; same established decision as Tigara.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450825,
+        "run": 47590576728,
+        "job": 145895751547,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
       "activation": "enabled-on-candidate-branch"
     },
@@ -177,21 +177,21 @@
       "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; inspected ratings, movement, hit charts, armour labels, mounts, hangar and Tigara Common designation. Aft laser mounts 5 and 6 corrected to printed armour 3 in eed9a5a.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450830,
+        "run": 47590576728,
+        "job": 145895751635,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
       "activation": "enabled-on-candidate-branch"
     },
@@ -209,55 +209,55 @@
       "sourceReviewScope": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450856,
+        "run": 47590576728,
+        "job": 145895751516,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
-      "activation": "held"
+      "activation": "enabled-on-candidate-branch"
     },
     {
       "id": "minbari-trolata-v4-2e-v4",
       "revision": 1,
       "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
-      "recordSha256": null,
+      "recordSha256": "cf10bfe43fa69cd32e90da3df5b3ba5fec8c39ae4127dd5a272b5f96e0b3fbe4",
       "assets": {
         "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
         "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
         "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
       },
       "blockers": [],
-      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Revised record fingerprint pending.",
+      "sourceReviewScope": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Corrected fingerprint verified in job 145895751273.",
       "browser": {
         "result": "passed",
-        "run": 47589239870,
-        "job": 145891450946,
+        "run": 47590576728,
+        "job": 145895751549,
         "scope": "Editable SCS, font faces, damage overlay coordinates, responsive layout and actual model preview."
       },
       "battle": {
         "result": "passed",
-        "run": 47589239851,
-        "job": 145891450662,
+        "run": 47590576701,
+        "job": 145895751259,
         "scope": "Complete guided scenario, legal shot, common hull checks."
       },
       "regression": {
         "result": "passed",
-        "run": 47589567514,
-        "job": 145892489097,
-        "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
+        "run": 47590576765,
+        "job": 145895751618,
+        "scope": "1434/1434; all twelve workflows passed"
       },
-      "activation": "held-corrected-hangar-rate"
+      "activation": "enabled-on-candidate-branch"
     }
   ]
 }

@@ -42,11 +42,35 @@ export default {
  "modelUrl": "/models/ships/minbari-rolatha-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Protectorate base 725 points; Minbari service adds 75 points, jammer primary hit on 8-9 and Rare deployment. Rogata parent not registered."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":28,"damageBoxCount":440,"mountCount":13,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":28,"damageBoxCount":440,"mountCount":13,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-rogata-v2-2e-sf",
  "deployment": "Rare",
+ "activationEvidence": {
+  "hullId": "minbari-rolentha-v2-2e-sf2",
+  "dataRevision": 1,
+  "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+  "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+  "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
+  "assets": {
+    "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
+    "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
+    "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+  }
+},
  "importContractVersion": 2
 };
