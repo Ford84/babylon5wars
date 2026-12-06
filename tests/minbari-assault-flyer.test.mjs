@@ -5,7 +5,7 @@ import {carrierFlyers,combatFlyerPurchase,combatFlyerCapacity,shuttleBoxes,shutt
 import {crashLandingResult} from '../shared/boarding-rules.mjs';
 const hull={id:'test-torotha-complement',faction:'Minbari',combatPoints:550,assaultShip:true,shuttles:0,hangar:{fighters:0,shuttles:0,assaultShuttles:2},assaultShuttleComplement:{id:'minbari-assault-flyer',capacity:2,combatPointsEach:40,damageBoxesEach:16}};
 const ship={id:'torotha-fixture',owner_id:'a',label:'Torotha fixture',q:5,r:5,facing:0,speed:0};
-const deployed=()=>({...carrierFlyers(ship,hull,1)[0],status:'deployed',movement:{turn:2,remaining:0,spent:0,complete:true}});
+const deployed=()=>({...carrierFlyers(ship,hull,1)[0],status:'deployed',movement:{turn:2,remaining:0,spent:0,complete:true,history:[]}});
 test('Torotha source card: two optional 40-point independent 16-box craft',()=>{
  assert.equal(combatFlyerCapacity(hull),2);assert.equal(combatFlyerPurchase(hull,0).totalCost,550);assert.equal(combatFlyerPurchase(hull,1).totalCost,590);assert.equal(combatFlyerPurchase(hull,2).totalCost,630);
  for(const n of [3,-1,1.5,'2'])assert.throws(()=>combatFlyerPurchase(hull,n));
