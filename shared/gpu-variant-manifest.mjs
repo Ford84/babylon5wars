@@ -326,24 +326,6 @@ export const GPU_VARIANTS=Object.freeze({
       "reviewRun": 47513311766
     }
   },
-  "/models/tactical/ships/minbari-white-star-textured.glb.gz": {
-    "mesh": {
-      "url": "/models/compressed/mesh/ships/minbari-white-star-textured.glb.gz",
-      "sha256": "77cb9df88475d576da1293c6f117c48703b113333df026551caac7f976af1344",
-      "sourceSha256": "4e08ec27e851c4ce5049bbe3bd58a2bc2009447b3c20e61475ad89e6e330f67c",
-      "triangles": 89998,
-      "bytes": 4263762,
-      "reviewRun": 47512874286
-    },
-    "gpu": {
-      "url": "/models/compressed/gpu/ships/minbari-white-star-textured.glb.gz",
-      "sha256": "bbce610a9bb2cb57b16043d775394e58d50064932e26acc0bf04bc48e9c26a9a",
-      "sourceSha256": "4e08ec27e851c4ce5049bbe3bd58a2bc2009447b3c20e61475ad89e6e330f67c",
-      "triangles": 89998,
-      "bytes": 9359146,
-      "reviewRun": 47513311766
-    }
-  },
   "/models/tactical/shuttle/centauri-larisi-rc1.glb.gz": {
     "mesh": {
       "url": "/models/compressed/mesh/shuttle/centauri-larisi-rc1.glb.gz",
