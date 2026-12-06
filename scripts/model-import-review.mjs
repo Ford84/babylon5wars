@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import data from '../shared/model-imports.json' with {type:'json'};
 import {shipRaceId} from '../shared/ship-races.mjs';
-import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
 import {git} from './acceptance-revision.mjs';
 const path='shared/model-imports.json',root=fileURLToPath(new URL('../',import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -29,7 +29,7 @@ export function verifyModelImports(base){
   assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
   assert.match(e.sourceSha256,hashPattern);assert.ok(Array.isArray(e.previousHashes)&&e.previousHashes.every(h=>hashPattern.test(h)));
   assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
-  assert.match(e.inputSha256,hashPattern);assert.ok(SHOWCASE_MODELS.some(m=>m.url===url),'Receipt must identify a registered viewer model: '+url);
+  assert.match(e.inputSha256,hashPattern);assert.ok([...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS].some(m=>m.url===url&&m.format==='glb-gzip'),'Receipt must identify a registered original model: '+url);
  }
  for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
  if(!base)return;

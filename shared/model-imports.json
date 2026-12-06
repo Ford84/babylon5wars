@@ -1,5 +1,89 @@
 {
   "version": 1,
-  "models": [],
-  "imports": {}
+  "models": [
+    {
+      "id": "minbari-sharlin-banded",
+      "label": "Sharlin (Banded Variant)",
+      "faction": "Minbari",
+      "url": "/models/ships/minbari-sharlin-banded-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "imports": {
+    "/models/ships/minbari-leshath-textured.glb.gz": {
+      "sourceSha256": "c43739470e5c4d24a1a58f487ff3ef9474ac514a65ddf6e1c5bc20be054bf58b",
+      "previousHashes": [
+        "40dea5cf52a4745a1008d8937c747d7c73d75a986faa381841a6fc8f0595e761"
+      ],
+      "inputSha256": "c43739470e5c4d24a1a58f487ff3ef9474ac514a65ddf6e1c5bc20be054bf58b"
+    },
+    "/models/ships/minbari-letann-textured.glb.gz": {
+      "sourceSha256": "3f162b364ebb2549d25c571cf5e18448c5c886a61affa677372ae250448d80bc",
+      "previousHashes": [
+        "f3be8ef2b5ab3de6073571508402141e41263564cff618a6f7e3f10830890244"
+      ],
+      "inputSha256": "3f162b364ebb2549d25c571cf5e18448c5c886a61affa677372ae250448d80bc"
+    },
+    "/models/ships/minbari-morshin-side-fins-textured.glb.gz": {
+      "sourceSha256": "bfa78c21a5e79dce4eb5aeb8be299960d541820de3e9424aa9f78f70d91a0641",
+      "previousHashes": [
+        "acd04f2e35c1932b49a889858e5a39efb9301b21743f478a3c129b9d9d2aacdb"
+      ],
+      "inputSha256": "bfa78c21a5e79dce4eb5aeb8be299960d541820de3e9424aa9f78f70d91a0641"
+    },
+    "/models/ships/minbari-morshin-tall-fins-textured.glb.gz": {
+      "sourceSha256": "dd2a500c5d8937a976a6dce62f8e72d8d8b464254e70625ffc7b6fbcd8181aff",
+      "previousHashes": [
+        "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
+      ],
+      "inputSha256": "dd2a500c5d8937a976a6dce62f8e72d8d8b464254e70625ffc7b6fbcd8181aff"
+    },
+    "/models/ships/minbari-morshin-textured.glb.gz": {
+      "sourceSha256": "9bf7654919f8800a420d1864eadb232376ab67ae7f85f3de720d91fa3bd3041f",
+      "previousHashes": [
+        "8f78fda6880a1ec5e7f126eca1118397b7f1d94628b24403c3d65f0dae90b9fb"
+      ],
+      "inputSha256": "9bf7654919f8800a420d1864eadb232376ab67ae7f85f3de720d91fa3bd3041f"
+    },
+    "/models/ships/minbari-shantavi-textured.glb.gz": {
+      "sourceSha256": "d8e516d9b2054ec3f6f6e87d3b717ee625c08fa67cb1755e53f8e1faf4720cf8",
+      "previousHashes": [
+        "4d9c50a8485e07fce7f0a695f3adaeaee5695b2fd8911f87fc7a59be168d9440"
+      ],
+      "inputSha256": "d8e516d9b2054ec3f6f6e87d3b717ee625c08fa67cb1755e53f8e1faf4720cf8"
+    },
+    "/models/ships/minbari-sharlin-banded-textured.glb.gz": {
+      "sourceSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a",
+      "previousHashes": [],
+      "inputSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a"
+    },
+    "/models/ships/minbari-sharlin-textured.glb.gz": {
+      "sourceSha256": "d5c553f2ef5bfbd2b6c768036ca9c3175a5d06acadc3a801b784fe36ee24d39d",
+      "previousHashes": [
+        "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      ],
+      "inputSha256": "d5c553f2ef5bfbd2b6c768036ca9c3175a5d06acadc3a801b784fe36ee24d39d"
+    },
+    "/models/ships/minbari-tigara-textured.glb.gz": {
+      "sourceSha256": "9082d169d8689211a4463b39359ed731f0a6ef8186fdc54a17d22516da460e24",
+      "previousHashes": [
+        "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
+      ],
+      "inputSha256": "9082d169d8689211a4463b39359ed731f0a6ef8186fdc54a17d22516da460e24"
+    },
+    "/models/ships/minbari-tinashi-textured.glb.gz": {
+      "sourceSha256": "efd8db3e787097e35845ae29a6ee06c288755b62caed9019d685ef19698f6d65",
+      "previousHashes": [
+        "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
+      ],
+      "inputSha256": "efd8db3e787097e35845ae29a6ee06c288755b62caed9019d685ef19698f6d65"
+    }
+  }
 }

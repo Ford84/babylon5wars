@@ -76,7 +76,7 @@ function writeManifest(path,name,entries){
  writeFileSync(path,old.slice(0,index)+marker+JSON.stringify(entries,null,2)+');\n');
 }
 function registered(r){
- assert.ok(SHOWCASE_MODELS.some(a=>a.url===r.target&&a.format==='glb-gzip'),'Target is not a registered viewer GLB asset');
+ assert.ok([...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS].some(a=>a.url===r.target&&a.format==='glb-gzip'),'Target is not a registered GLB asset');
  assert.ok(existsSync(local(r.target)),'Existing original missing');
 }
 function prepare(r,inputPath){

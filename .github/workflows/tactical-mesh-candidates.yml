@@ -1,12 +1,6 @@
 name: Stage 3 tactical mesh candidates
 on:
-  pull_request:
-    paths:
-      - 'scripts/build-tactical-models.mjs'
-      - 'scripts/verify-tactical-models.mjs'
-      - 'tests/fixtures/tactical-comparison.*'
-      - '.github/workflows/tactical-mesh-candidates.yml'
-      - 'public/models/**'
+  # Mesh generation is opt-in; the importer handles affected existing derivatives.
   workflow_dispatch:
 permissions:
   contents: read
