@@ -3,12 +3,14 @@ import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {mkdir,rename,access,writeFile} from 'node:fs/promises';
+import {changedModelImports} from './model-import-review.mjs';
 import {changedMergeGateIds} from './acceptance-revision.mjs';
 import {BROWSER_SUITES} from './ci-browser-suites.mjs';
 const group=process.argv[2],registered=BROWSER_SUITES[group];
 const suite=registered?{...registered,cases:[...registered.cases]}:null;
 if(!suite)throw Error('Unknown browser suite: '+group);
 if(group==='ship-scs'&&process.env.CI_PR_BASE){
+ if(changedModelImports(process.env.CI_PR_BASE).length)suite.cases.push({id:'model-imports',script:'model-import-browser.mjs',args:[]});
  const existing=new Set(Object.values(BROWSER_SUITES).flatMap(s=>s.cases.map(c=>c.id)));
  for(const id of changedMergeGateIds(process.env.CI_PR_BASE))if(!existing.has(id))suite.cases.push({id,script:'stage2-browser-acceptance.mjs',args:['--ship='+id]});
 }
