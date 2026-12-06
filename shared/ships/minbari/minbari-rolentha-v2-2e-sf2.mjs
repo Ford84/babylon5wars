@@ -39,7 +39,7 @@ export default {
  "damageDiagram": {"status":"source-vector-geometry-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":440,"sourceSha256":"616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f","combatFlyerBoxes":32},
  "scsImage": "/images/rolentha-v2-schematic.svg",
  "modelDeferred": false,
- "modelUrl": "/models/ships/minbari-rolatha-textured.glb.gz",
+ "modelUrl": "/models/ships/minbari-morshin-tall-fins-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
  "selectable": false,

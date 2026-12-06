@@ -246,11 +246,11 @@
       "dataRevision": 1,
       "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
       "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
-      "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
+      "recordSha256": "41c6357346b9205c1b05101bb1e0d27f5be1a52a30cd3af2c5099b738f07eb78",
       "assets": {
         "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
         "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
-        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
+        "model": "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
       },
       "rulesRegression": {
         "result": "passed",
@@ -262,8 +262,9 @@
       },
       "browserAcceptance": {
         "result": "passed",
-        "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview."
-      }
+        "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview. Replacement-model only: run 47664348084 job 146128799216 at 8dc5b534956f20f45a732110925442cba74dc055 passed actual textured preview, unchanged SCS identity, tactical anchor and six facing rotations. Prior SCS evidence retained; modal dismissal not certified by this model review."
+      },
+      "visualReview": "Reviewed artifact 15994205709 from successful run 47664348084: preview.png shows the textured Tall Fins model under the correct Rolentha Combat Tug label; facing-0.png and facing-3.png show the same model at its tactical location in opposite orientations. This is the user's selected presentation substitute, not a claim of official hull geometry. Final integrated authenticated revision evidence pending."
     },
     "minbari-sharaal-v2-2e-sf": {
       "hullId": "minbari-sharaal-v2-2e-sf",
