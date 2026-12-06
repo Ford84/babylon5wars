@@ -1,0 +1,43 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import data from '../shared/model-imports.json' with {type:'json'};
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {git} from './acceptance-revision.mjs';
+const path='shared/model-imports.json',root=fileURLToPath(new URL('../',import.meta.url));
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const hashPattern=/^[a-f0-9]{64}$/;
+export function priorModelHashAllowed(url,approved,current,registry=data){
+ const e=registry.imports[url];return !!e&&e.sourceSha256===current&&e.previousHashes.includes(approved);
+}
+export function changedModelImports(base,head='HEAD',options={}){
+ if(!/^[a-f0-9]{40}$/.test(base??''))throw Error('Exact PR base required');
+ const before=JSON.parse(git(['show',base+':'+path],options)),after=JSON.parse(git(['show',head+':'+path],options));
+ return Object.keys(after.imports).filter(url=>JSON.stringify(before.imports[url])!==JSON.stringify(after.imports[url]));
+}
+export function verifyModelImports(base){
+ assert.equal(data.version,1);
+ assert.equal(new Set(data.models.map(m=>m.id)).size,data.models.length);
+ for(const [url,e] of Object.entries(data.imports)){
+  assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
+  assert.match(e.sourceSha256,hashPattern);assert.ok(e.previousHashes.every(h=>hashPattern.test(h)));
+  assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
+  assert.ok(e.attribution&&e.licence&&e.redistributionConfirmed===true,url);
+ }
+ for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip');assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
+ if(!base)return;
+ const before=JSON.parse(git(['show',base+':'+path]));
+ for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(data.imports,url),'Do not discard model history: '+url);
+ for(const url of changedModelImports(base)){
+  const e=data.imports[url],old=before.imports[url];let previous=null;
+  // Binary output from git is hashed as bytes, never through UTF-8.
+  try{previous=sha(readFileAt(base,'public'+url));}catch(error){if(old)throw error;}
+  assert.deepEqual(e.previousHashes,[...(old?.previousHashes??[]),...(previous?[previous]:[])],url+' replacement history');
+  if(previous)assert.notEqual(e.sourceSha256,previous,'No model change');
+ }
+}
+import {execFileSync} from 'node:child_process';
+function readFileAt(ref,path){return execFileSync('git',['show',ref+':'+path],{cwd:root,maxBuffer:128*1024*1024});}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){verifyModelImports(process.argv[2]);console.log('Registered model receipts verified');}
