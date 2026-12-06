@@ -25,7 +25,7 @@ export function applyShockCannonHit({state,systems,selected,structure,damage,ada
  const trace=[];
  if(!structural){
   track.marked+=impact.marked;
-  if(impact.marked&&sys.kind!=='passengers'&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
+  if(impact.marked&&sys.kind!=='passengers'&&sys.kind!=='cargo'&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
   trace.push({systemId:id,armour:0,currentArmour:sys.armour,effectiveArmour:0,armourMode:'ignore',shock:true,...(adaptiveArmour?{adaptiveArmour}:{}),damageIn:damage,marked:impact.marked,damageOut:Math.max(0,damage-adaptiveArmour-impact.marked),destroyed:track.marked===sys.boxes});
  }
  if(structural||impact.structureDamage>0||!trace.length){

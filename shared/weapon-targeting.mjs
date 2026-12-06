@@ -1,3 +1,4 @@
+import {isCargoFlyer} from './cargo-rules.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
@@ -105,7 +106,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes}):{clear:false,reason:'Terrain and LOS not verified'};
- if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
+ if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
  const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;

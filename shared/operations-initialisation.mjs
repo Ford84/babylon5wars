@@ -1,3 +1,4 @@
+import {initialiseBattleCargo,reconcileBattleCargo} from './battle-cargo.mjs';
 import {carrierYachts} from './armed-yacht.mjs';
 import {hasIndependentBays,configuredCarrierHull} from './hangar-bays.mjs';
 import {initialiseCarrierBayAssignments} from './carrier-bay-operations.mjs';
@@ -24,8 +25,10 @@ export function enableOperations(s){
   for(const ship of s.ships){const hull=configuredCarrierHull(hullProfile(ship.public_state?.libraryId),ship.private_state.trial.hangarConversions);for(const f of carrierFlyers(ship,hull,ship.private_state.trial.combatFlyers??0))if(!s.shuttles.some(x=>x.id===f.id))s.shuttles.push(f);}
   s.flyerComplementInitialised=true;
  }
+ initialiseBattleCargo(s);
  s.fighterFlights??=s.ships.flatMap(ship=>(ship.private_state.trial.fighterComplement||[]).map((flight,i)=>({...structuredClone(flight),id:ship.id+'-flight-'+(i+1),kind:'fighter-flight',owner_id:ship.owner_id,carrierId:ship.id,label:fighterFlightData(flight.flightType).name+' '+(i+1),status:'aboard',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0})));
  for(const x of s.ships){const t=x.private_state.trial,hull=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions);initialiseCarrierBayAssignments(s,x,hull);t.jump??={readyTurn:1,powered:!t.powerAllocation?.reactorShutdown&&!t.powerAllocation?.deactivated?.includes('jump_aft_centre')};if(effectiveCondition(t,s.turn).shipDestroyed||!hasIndependentBays(hull)&&t.condition.damage.tracks.hangar.marked>=hullSystems(t.libraryId).find(x=>x.id==='hangar').boxes)for(const c of s.shuttles.filter(c=>c.carrierId===x.id&&c.status==='aboard')){c.status='destroyed';c.damage=shuttleBoxes(c);}}
  if(s.phase==='movement'&&!s.unitMoveOrder){s.unitMoveOrder=(s.moveOrder||s.ships.map(x=>x.owner_id)).map(id=>s.ships.find(x=>x.owner_id===id)?.id).filter(Boolean);s.unitLocks=Object.fromEntries(s.ships.filter(x=>s.locks[x.owner_id]).map(x=>[x.id,true]));}
+ reconcileBattleCargo(s);
  return s;
 }

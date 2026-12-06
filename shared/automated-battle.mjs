@@ -1,3 +1,4 @@
+import {reconcileBattleCargo} from './battle-cargo.mjs';
 import {startGravityNet} from './battle-gravity-net.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {applyBattleElectroPulseDropouts} from './electro-pulse-resolution.mjs';
@@ -78,6 +79,7 @@ function checkVictory(s,die=rollDie){
    applyCarrierEscape(s,o,o.actorId,o.count?o.craft.map(x=>x.id):[]);ship.escapeResolved=true;
   }
  }
+ if(s.operations)reconcileBattleCargo(s);
  const alive=s.ships.filter(x=>live(x,s.turn));
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
@@ -159,6 +161,7 @@ function resolveFighterShipDamage(s,choices,die=null){
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s,die=rollDie){if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
+ if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
@@ -169,6 +172,7 @@ function postTurn(s,die){
  next(s,'vortex_closure');
 }
 function completeTurn(s,die=rollDie){
+ if(s.operations)reconcileBattleCargo(s);
  if(checkVictory(s,die))return;
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  // All combat, critical checks, hangar and tractor orders have finished.
