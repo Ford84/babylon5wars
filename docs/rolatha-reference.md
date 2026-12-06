@@ -1,0 +1,7 @@
+# Rolatha Freighter SCS source correction
+
+- Source: Minbari archive, Raiders-2/minbari rolatha freighter.pdf; printed title **Minbari Rolotha Freighter**, Version 1: 2E/RP2. File SHA-256: `01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33`.
+- This is the 180-point, 1990 medium freighter, distinct from the 725-point, 2267 Rolentha Combat Tug. The model-only preview stays read-only; no combat record or activation is added.
+- The original PDF has no embedded fonts. The previous reference conversion outlined substitute fonts. A local independent Poppler conversion of the original source matched the repository's complete ordered 1,493 glyph IDs and x/y coordinates exactly (FNV-1a 0x4b397615), with all 336 distinct glyph definitions accounted for by PyMuPDF text traces. The PDF's Engravers Gothic ToUnicode map erroneously adds 32 to codes; decode the visible digits, question mark and A/B identifiers, not the extracted letters.
+- Rebuild only the glyph definitions with the installed SCS fonts. All non-text SVG bytes and glyph placement remain unchanged. Retain the original printed spelling and numeric values, including the question mark in the weapon data diamond/tractor area as printed (the weapon data card's separate diamond is 1).
+- Reproducible: `node scripts/rebuild-rolatha-reference.mjs`; focused test: `node --test tests/rolatha-reference.test.mjs`. Visual browser review remains required.
