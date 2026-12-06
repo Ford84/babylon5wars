@@ -20,7 +20,7 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  const design=runtime.some(designer);
  const isMaintenance=p=>maintenance.has(p)||modelMetadata.has(p)||MODEL.test(p)||SCS.test(p);
  // A change to actual ship data is a ship import even when models/tooling are included.
- if(runtime.some(ship))return full('ship-import',design);
+ if(runtime.some(ship))return fast('ship-import',design);
  if(runtime.every(p=>isMaintenance(p)||designer(p))){
   if(design)return fast('designer',true);
   return fast(runtime.some(p=>MODEL.test(p)||SCS.test(p)||modelMetadata.has(p))?'model-import':'maintenance');

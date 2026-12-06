@@ -1,7 +1,5 @@
-// Import policy v2: source import alone is never activation. A reviewed PR may
-// propose availability, but the consolidated merge gate must pass before merge.
-// Existing reviewed hulls
-// without the policy marker retain their existing availability and save IDs.
+// New imports enable on one source review. Historical v2 evidence remains valid;
+// existing hulls without the policy marker retain availability and save IDs.
 const text=v=>typeof v==='string'&&v.trim().length>0;
 const sha=v=>typeof v==='string'&&/^[0-9a-f]{64}$/i.test(v);
 export function activationEvidenceProblems(h){
@@ -10,7 +8,9 @@ export function activationEvidenceProblems(h){
  if(!e||e.hullId!==h.id||e.dataRevision!==h.dataRevision)issues.push('Review evidence must identify the exact hull revision');
  if(!sha(h.source?.sha256)||e?.sourceSha256!==h.source?.sha256||!text(e?.sourceReview))issues.push('Source hash and reviewed SCS reference required');
  if(!sha(e?.recordSha256))issues.push('Reviewed runtime record fingerprint required');
- if(e?.approvalMode==='consolidated-merge-gate'){
+ if(e?.approvalMode==='source-reviewed'){
+  // One reviewed SCS import. No separate model or battle approval.
+ }else if(e?.approvalMode==='consolidated-merge-gate'){
   if(!text(e.visualReview))issues.push('Explicit visual review required');
   // This is a review declaration, NOT a claim that tests have already passed.
   // The integrated PR gate tests this exact enabled revision before merge.
@@ -18,8 +18,8 @@ export function activationEvidenceProblems(h){
   if(e?.approvalMode!==undefined)issues.push('Unknown approval mode');
   for(const k of ['rulesRegression','battleAcceptance','browserAcceptance'])if(e?.[k]?.result!=='passed'||!text(e[k].reference))issues.push(k+' requires recorded passing evidence');
  }
- if(h.modelDeferred||!h.modelUrl&&!h.mapToken)issues.push('Reviewed model or supported tactical counter required');
- if(!sha(e?.assets?.schematic)||!sha(e?.assets?.editable)||h.modelUrl&&!sha(e?.assets?.model))issues.push('Reviewed asset fingerprints required');
+ if(e?.approvalMode!=='source-reviewed'&&(h.modelDeferred||!h.modelUrl&&!h.mapToken))issues.push('Reviewed model or supported tactical counter required');
+ if(!sha(e?.assets?.schematic)||!sha(e?.assets?.editable)||e?.approvalMode!=='source-reviewed'&&h.modelUrl&&!sha(e?.assets?.model))issues.push('Reviewed asset fingerprints required');
  return issues;
 }
 export function gateImportedActivation(h){

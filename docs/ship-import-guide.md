@@ -1,53 +1,56 @@
-# Ship import guide
-Stage 14 provides a bundle importer. Source transcription and gameplay approval remain manual. Start from an official SCS and record publication, revision, availability and stable ID.
-1. Inspect a similar hull record (shared/primus.mjs, mograth.mjs, mogratti.mjs, vorchar.mjs or vorchan-trial-library.mjs). Transcribe points, faction/class, defences, sensors, initiative, movement tables, hangar, systems, armour, hit charts and weapon mounts/arcs. Preserve verified damage rectangles and source revision.
-2. Reuse shared/weapon-catalog.mjs (individual definitions in shared/weapons/); only add a weapon behaviour when source requires it. Keep mount numbers unique and distinguish weapon card from mount ID.
-3. Copy `ship-imports/ship.template.json` to `ship.json`, fill verified fields using `ship-imports/ship.schema.json` (schemaVersion 2), and consult `docs/ship-schema-reference.md`. Prepare ship.json with the same data fields as a verified hull, but weapons are only {id,mounts} references. Set selectable and automaticCombatReady to false. The importer creates a hull data module and separate SCS geometry module under shared/ships/<ID prefix>/, then appends a static import to shared/imported-ships.mjs; both catalogue views derive from HULL_PROFILES; persisted weapon installations contain only id and mounts, and the runtime expands them from the authoritative catalogue. Do not enable incomplete ships.
-4. Keep original schematic at public/images/<ship>-v<number>-schematic.svg. Editable companion is <ship>-live.svg. scripts/import-scs.py requires PyMuPDF; verify actual font mapping and output against original before import. Existing successful archive import is not proof of reproducible conversion. Keep 612 x 792 coordinates, editable text, safe SVG elements and static fallback. src/ScsArtwork.jsx loads inline; src/ShipSystems.jsx overlays damage. Test that editable artwork really loads rather than silently falling back. Verify font rights before distribution.
-5. Prefer textured GLB gzip for new models. Register modelUrl, modelFormat and modelConfig on hull; shared/ship-assets.mjs resolves it. Check map/preview scale, forward orientation, centring and textures in browser. Fighter records and purchase rules live in shared/fighter-catalog.mjs; model formation in shared/ship-assets.mjs.
-6. Run asset audit, ship validation, individual guided combat and actual browser acceptance for new/changed hulls; use full regression and build as required by testing-guide.md. Confirm fleet selection and live damage alignment. Record source and verification status by revision, not only by commit.
-Never infer missing armour, arcs or damage boxes. Do not expose credentials or permanent public asset links; revoke temporary links after verified import.
+# Ship import guide — source-first, single-pass
 
-## Bundle commands
-Place ship.json, the static schematic, editable SVG and gzip GLB in one directory, with filenames matching the record's asset paths. Run `npm run import:ship -- ./bundle` to validate without writing; add `--apply` to copy assets and update the generated registry. Use a clean local checkout and review git diff before committing. The importer refuses duplicate IDs, existing asset paths unless explicitly reusing a registered identical model, unknown weapons, invalid tracks and premature activation. It does not verify source fidelity, actual textures, SVG browser safety/appearance or support for new racial mechanics. If a write fails, inspect and revert only partial import changes before retrying. Enable a ship only after source, gameplay and graphical review, in a separate reviewed promotion change. Reuse passing evidence for unchanged inputs as specified in testing-guide.md; run the activation checks on the promotion commit and respect current required CI.
+The importer registers an accurately transcribed, mechanically understood SCS. It is not a release certification programme. A 3D model is optional.
 
-The generated index contains only module references. Use scripts/write-imported-ships.mjs for new registrations; it preserves the existing module order and never regenerates existing records. Do not flatten historical family modules into the index. Edit one reviewed hull module for data corrections; keep exact SCS geometry in its companion. Existing historical family source modules remain authoritative.
+## 1. Read the source and prepare the data
+Open the original published SCS. Record its publication, printed revision, page, SHA-256 and stable ship ID. Use `ship-imports/ship.template.json` and `docs/ship-schema-reference.md`. Transcribe every relevant printed value: statistics, movement charts, power, sensors, defence, weapon cards and numbered mounts, firing arcs, system armour, damage boxes, hit charts, hangar contents and special notes. Never infer a missing value. Keep the original PDF outside Git.
 
-New bundles should use schemaVersion 2. Unversioned archives retain legacy compatibility. For a reviewed existing model set `reuseModel: true`; omit its local bytes or supply an identical file. For a deferred model use `modelDeferred: true` without modelUrl/modelFormat/mapToken. Keep both SCS SVGs. Import reports structural validity separately from unverified source/gameplay status; no automatic activation. See [follow-up register](ship-import-follow-up.md).
+## 2. Resolve mechanics
+Use the existing shared modules for weapon types, systems and rules. A new weapon using established mechanics needs only its source-backed card in `shared/weapons/` and catalogue registration. Implement genuinely new behaviour in the appropriate reusable module, with a targeted test and a source reference in `docs/rules-index.md`. Do not duplicate existing behaviour. Use `sourceMechanics` for printed requirements that are not understood by the runtime yet. Free-form specialNotes are not executable.
 
-## Stage 1 universal registration and review
-Use `npm run import:ship -- <bundle>` or `npm run import:ship -- <directory-of-bundles> --batch`; add `--apply` only after inspecting reports. Both preserve source JSON in ship-imports/<stable-id>/ship.json and register via the same exclusive-create transaction. The carrier wrapper keeps source-specific bay checks and uses the same asset planner and transaction. The original Centauri/Sitara one-off registration workflow is historical; future ship batches use the universal command, and fighters retain a separate data contract.
+Run `npm run import:ship -- ./bundle` to inspect the bundle. The capability report/implementation plan identifies unknown weapons, systems, special mechanics and invalid data. A complete but unsupported bundle can be preserved using `--development --apply` (or automatic development routing). It stays outside the playable catalogue in `ship-imports-pending/<id>/`. Resolve the requirements, refresh with `npm run import:ship -- ship-imports-pending/<id> --refresh --apply`, then review and import normally. No placeholder weapon is executable.
 
-The report classifies supported structural checks, missing/invalid data, unsupported fields/capabilities, source/gameplay unverified, and pending assets. Unknown mechanics can be staged disabled but cannot be activated. Each new imported hull receives importContractVersion 2; unversioned archives can still be inspected but v2 is required for activation. `npm run verify:ship-activation` and the npm regression suite enforce record and asset fingerprints plus source, rule, battle and browser review references. Reviewers must inspect the actual evidence: the software cannot independently authenticate a human review or infer source fidelity from a hash. Existing reviewed hull IDs are grandfathered to avoid save disruption.
+New factions must also have real fleet/race, craft and racial-mechanic support where required. Existing Centauri and Minbari imports retain their current rules. Adding a model alone does not establish faction gameplay support.
 
-All 22 historical ship.json bundles have versioned copies; their exact original bytes are retained as ship.source.v1.json. `npm run audit:ship-bundles` compares live data and tests serialization; --migration-plan reports only reviewed runtime additions. Do not overwrite an old source record with invented values. See docs/ship-archive-migration.md. A migrated archive does not itself certify model orientation, source fidelity or rules coverage.
-
-## Stage 2 continuation
-Install the pinned converter requirements in scripts/scs-requirements.txt and follow [Stage 2 acceptance](stage2-acceptance.md) for reproducible extraction, archive audits, complete battle and browser checks. Keep the original source and capability checks: automated test evidence is not a substitute for source/rules review, and generated hashes do not themselves authorise activation. Existing playable-hull regression results cannot certify a disabled newly imported hull; its exact revision and assets need separate reviewed evidence before enabling it.
-
-### Reusing a prepared model when importing its hull
-The importer also accepts `reuseModel: true` for a prepared ship model already explicitly listed in `PREPARED_SHIP_MODELS`, provided the faction, exact URL, format and hull ID family agree. This is not permission to reuse arbitrary files: the asset planner still validates the existing GLB bytes, does not overwrite them, and the importer still refuses unsupported weapons or premature activation. The model viewer suppresses the obsolete model-only entry once that hull is registered. Run `npm run import:ship -- <bundle-directory> --batch` before applying. If a weapon is unsupported, keep its source bundle outside the importable batch until the weapon mechanics and catalogue are implemented.
-
-Registered hull reuse also requires the same faction and either the same numeric-revision hull family or a declared registered `variantOf` / `historicalRefitOf` using that exact model. These relationships require source review; the validator does not establish historical fidelity. Arbitrary URL matches are not sufficient, even after a prepared model has been imported. The capability report uses the same predicate. See the JSON examples in the schema reference.
-
-## Source-first development imports
-New or unsupported capabilities now create a separate development bundle instead of discarding the source sheet. `npm run import:ship -- ./bundle --apply` automatically stages unimplemented capabilities; `--development` explicitly stages any v2 source. The original `ship.source.json` is immutable; `ship.json` is the working copy, with `verification.implementationPlan` recomputed from the current code. Both SVGs and non-reused model are copied into `ship-imports-pending/<id>/`, with a local `preview.html` showing the SCS and backlog. No placeholder weapons enter the runtime catalogue. The ordinary source converter still produces the original static/editable artwork; missing geometry, invalid tracks or missing required ratings remain errors.
-Use optional `sourceMechanics` entries (`id`, `kind` of weapon/system/mechanic, `description`, `sourceReference`, optional `printedData`) for new printed rules. Free-form specialNotes are review items, not executable rules. Implement shared weapon cards, equipment or rule modules and register reviewed capabilities in code; JSON cannot declare its own dependencies resolved. Run `npm run import:ship -- ship-imports-pending/<id> --refresh --apply` or `npm run import:ship -- --refresh-all --apply` to update the working JSON and preview as code evolves. When the plan is ready for registration, run the ordinary importer against that pending directory. It registers disabled until reviewed availability is staged in the same PR; the consolidated gate performs battle and browser acceptance. Keep the original pending archive for provenance; it is skipped by bulk refresh once registered. Source corrections must be deliberate edits to working JSON/art, not invented by the refresh process. Unknown schema fields need an explicit source correction or schema/runtime implementation before registration.
-
-## Single-pass import and activation
-
-Register the source bundle locally with the ordinary importer. Keep its raw v2 definition disabled; unsupported candidates remain disabled. Review the original SCS, rules and actual model/artwork. Prepare a JSON file with non-empty sourceReview and visualReview describing actual inspections and limitations. Stage reviewed availability in the SAME branch and PR:
+## 3. Transpose the original SCS to SVG
+Use the existing PDF converter and original vector artwork. Prepare static `<ship>-v<number>-schematic.svg` and editable `<ship>-live.svg`. The live SVG has editable text, project fonts and the original 612 × 792 coordinates. For example:
 
 ```sh
-npm run import:ship -- ./bundle --apply
-npm run stage:ship -- exact-hull-id --review=/path/to/review.json --apply
+python scripts/import-scs.py ./bundle/source.pdf ./bundle/example-live.svg --schematic ./bundle/example-v1-schematic.svg
 ```
 
-For a batch, stage each reviewed hull before opening the single PR. Staging is dry-run by default; it validates source, runtime record, separate editable and schematic artwork, model fingerprints, supported capability and review declarations. It does not run tests or claim tests passed. Existing enabled hulls can be re-reviewed when data/assets change.
+Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument exports the original PDF as paths in the same invocation. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
 
-Commit source, assets, availability and review metadata together and open one PR. The Consolidated merge gate tests the integrated enabled candidate: regression, guided battles, fleet selection, deployment restrictions, asset consistency, build, converter and planned browser checks including the candidate model/SCS case. GitHub records the actual passing result on the tested integrated revision. If anything changes before merge, the revised candidate must pass. Never merge a failed or untested revision. No separate acceptance run, promotion PR or post-merge activation tests are required. Deployment follows merge; inspect deployment status only.
+## 4. Double-check
+Compare the completed ship.json, both SVGs, and the weapon/system/rule references against the original sheet. Consult the Second Edition Rules Compendium and relevant official supplement for mechanics; use Kitchen Sink as supplementary material, identifying discrepancies. Confirm every mechanical requirement is understood, not just listed. A second source reading is required; a hash proves identity, not accuracy.
 
-The previous accept:ship, activate:ship and dedicated Ship revision acceptance workflow remain available for historical evidence and manual diagnostics, not required for new imports. Existing approvals are retained unchanged. Never manufacture test evidence or mark an unsupported candidate ready.
+Create `source-review.json` in the bundle only after the actual inspection, with:
+```json
+{
+  "sourceSha256": "the actual SHA-256 of source.pdf",
+  "sourceReview": "Describe the actual second comparison of all printed data, mounts, damage tracks, arcs, hit charts, SVG and rules, including any source-specific decisions."
+}
+```
+Do not copy the example as a completed review. The importer checks the digest against local `source.pdf` and `ship.json`. It automatically records the reviewed data and SVG fingerprints. No separate CI receipt, model review, battle certificate or promotion PR is required.
 
-### Explicit shared model approvals
-For the six remaining Minbari mobile ships, `REVIEWED_SHARED_HULL_MODELS` records the owner's approved model substitutions (Retlata/Rogata → Rolentha, Shargoti → Sharlin, Torotha → Tradana, Troligan → Trolata). Esharan uses its declared Tinashi parent. These exact-ID pairs still require matching faction, existing identical URL and format; they are visual associations, not fabricated historical refit relationships. Browser acceptance remains required.
+## 5. Import and enable
+Bundle contents: `ship.json`, `source.pdf`, `source-review.json`, static schematic SVG, live SVG, and an optional GLB gzip (or valid existing-model reuse). Set input selectable and automaticCombatReady to false; the importer enables them once all requirements and review are satisfied.
+
+```sh
+npm run import:ship -- ./bundle
+npm run import:ship -- ./bundle --apply
+```
+
+The first command is read-only; the second registers the hull and SCS modules, shared catalogue references, assets and reviewed availability together. It preserves the transcribed JSON and leaves the original PDF local. Unreviewed ready bundles cannot register; unknown mechanics remain in development. Use `--batch` for a directory of bundles, with the same review required for each ready ship. Use a clean checkout; don't run simultaneous imports. Verify the diff and open one PR.
+
+## Optional model
+Omit modelUrl/modelFormat/modelConfig when no model is available. A generic tactical token is used; the ship remains selectable and its SCS remains accessible. A later model registration/replacement is separate. If supplying a model, validate the bytes and identity, orientation, scale, and declared reuse relationship; no mandatory fleet-wide graphical test. Do not substitute the Vorchan for an unrelated model-less hull.
+
+## Testing and existing records
+Ordinary imports run only focused checks: schema, supported mechanics, source review/registration, SVG and changed assets; new/changed mechanics receive directly relevant tests. No compulsory full battles, browser suite, mutation audit or Designer suite. Full regression remains available manually for releases. Require the existing consolidated merge gate before merge; deployment only builds/deploys.
+
+Historical source modules, saved IDs and existing approvals remain unchanged. For an already registered but disabled v2 hull, the compatibility command is:
+```sh
+npm run stage:ship -- exact-hull-id --source=/local/original.pdf --review=/local/source-review.json --apply
+```
+This is one source review, not a separate acceptance cycle. Legacy accept/activate commands remain for historical diagnostics only. Never activate unsupported or unreviewed data.

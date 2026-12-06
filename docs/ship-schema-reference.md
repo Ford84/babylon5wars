@@ -70,7 +70,7 @@ Use [ship.template.json](../ship-imports/ship.template.json) as a blank transcri
 | `modelUrl` | Optional | Textured GLB gzip path |
 | `modelFormat` | Optional | Must equal `"glb-gzip"`. |
 | `modelConfig` | Optional | See modelConfig definition. |
-| `modelDeferred` | Optional | Explicitly stage without model; remain disabled |
+| `modelDeferred` | Optional | Optional model omitted; use a tactical counter |
 | `reuseModel` | Optional | Explicitly reuse a registered existing model; no overwrite |
 | `mapToken` | Optional | Existing reviewed tactical counter |
 | `verification` | Optional | Review evidence only; importer resets readiness |
@@ -83,16 +83,16 @@ Use [ship.template.json](../ship-imports/ship.template.json) as a blank transcri
 
 - Physical systems, arcs, exact rectangles, hit charts and independent hangar totals are validated by the existing shared validator as well as the schema. Structural acceptance is not source verification or proof of gameplay support.
 - Optional blocks are defined in `$defs` in the schema. Use the archived Centurion, Decurion and Command White Star as actual examples; do not copy their values into a different hull. Some historical source notes and specialised extension shapes remain permissive pending detailed capability validation. Unknown nested extension keys require review.
-- Faction/class, source-specific system kinds, legacy movement and advanced rule semantics still need independent review. No automatic activation. Unknown mechanics must be implemented and tested from the official source before the hull can be enabled.
-- New models use GLB gzip; a reviewed existing registered model can be reused with `reuseModel: true`, or a missing model explicitly deferred with `modelDeferred: true`. Neither permits activation or bypasses review. Existing runtime data is unaffected.
+- Faction/class, source-specific system kinds, legacy movement and advanced rule semantics still need independent review. Import and enable together after the single source review. Unknown mechanics must be implemented and tested from the official source before the hull can be enabled.
+- New models use GLB gzip; a reviewed existing registered model can be reused with `reuseModel: true`, or a missing model explicitly deferred with `modelDeferred: true`. Neither is an activation requirement or bypasses source review. Existing runtime data is unaffected.
 
 ## Stage 1 additions
-The capability report also validates source hash agreement, specialist ratings and references, fleet deployment parents, crew/officer vocabulary, ship/weapon geometry, and model readiness. `scs.source` may contain only the PDF SHA-256 if the complete source identity is on the hull. `testingStatus` is historical release metadata. `mapToken` labels may coexist with actual models; token-only staging remains limited to the reviewed civilian counter. The legacy Vorchan model path is only allowed with explicit registered model reuse. Other nested extension fields remain reviewable, not implicitly supported.
+The capability report also validates source hash agreement, specialist ratings and references, fleet deployment parents, crew/officer vocabulary, ship/weapon geometry, and optional model configuration. `scs.source` may contain only the PDF SHA-256 if the complete source identity is on the hull. `testingStatus` is historical release metadata. `mapToken` labels may coexist with actual models; model-less imports use generic tactical counters. The legacy Vorchan model path is only allowed with explicit registered model reuse. Other nested extension fields remain reviewable, not implicitly supported.
 
 `servicePeriod: {start, end}` is optional inclusive display/selection metadata (null end means open-ended). `serviceYear` remains the original printed class introduction date. Traits are unconditional for the selected record; never derive them from a scenario date.
 
 ## Special ship source profiles
-Legacy `historicalReliability` is accepted for archival source fidelity only and remains an activation blocker; derive separate unconditional `traits` and `servicePeriod` records before use. Typed `yachtComplement` and `fleetInitiativeBonus` now have shared mechanics. Preserve printed notes and confirm remaining source and gameplay restrictions. Specialty variants retain an individual-rule review blocker. No automatic activation.
+Legacy `historicalReliability` is accepted for archival source fidelity only and remains an activation blocker; derive separate unconditional `traits` and `servicePeriod` records before use. Typed `yachtComplement` and `fleetInitiativeBonus` now have shared mechanics. Preserve printed notes and confirm remaining source and gameplay restrictions. Specialty variants retain an individual-rule review blocker until the relevant rule is understood.
 
 ## Optional model fields for the blank template
 
@@ -114,4 +114,4 @@ For a prepared hull, add these fields to the completed v2 transcription (illustr
 }
 ```
 
-For a deferred model, use `"modelDeferred": true` and omit modelUrl, modelFormat, reuseModel and mapToken. A prepared model must match the faction, exact registered URL/format and numeric hull revision family. For a registered parent/refit, use a source-backed `variantOf` or `historicalRefitOf` pointing at the same-faction hull which owns the model. Neither path establishes source or gameplay approval.
+For a model-less ship simply omit modelUrl, modelFormat, modelConfig and reuseModel; modelDeferred is optional. The ship can be played after source review. A prepared model must match the faction, exact registered URL/format and numeric hull revision family. For a registered parent/refit, use a source-backed `variantOf` or `historicalRefitOf` pointing at the same-faction hull which owns the model. Neither path establishes source or gameplay approval.

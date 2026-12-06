@@ -1,15 +1,14 @@
-# Testing and deployment — change-specific policy
+# Testing and deployment — focused checks
 
-**Current policy (6 December 2026):** only actual ship data imports/activation require the full acceptance suite. Changing the importer or CI policy itself does not warrant running simulated battles or Designer mechanics. One integrated PR gate checks the affected domain; no repeat testing after merge or during deployment.
+**Current policy (6 December 2026):** a ship import is source transcription, reusable mechanical integration, SVG preparation and one independent source double-check. Import and enable together. A model is optional.
 
-- Ship imports: stage reviewed source/availability together in one PR. Run game regression, source converter, ship/browser acceptance and build once. Designer is not part of ship acceptance unless Designer code is changed.
-- Importer/CI maintenance: fast diff, syntax, JSON and relevant importer tests only. No install/build/browser or full game tests.
-- Model registration/replacement: fast checks for valid bytes and registry/receipt history only; no test suite for actual model imports. Standalone tactical mesh candidate generation is manual. No ownership, attribution, licence or redistribution checks. No gameplay, Designer, SCS/ship acceptance or mandatory browser suite. Existing derivative generation/comparison remains optional for new assets and necessary when replacing an existing optimised source. Model preview scripts are manual diagnostics.
-- Documentation and presentation: fast validation, no full test suite. A directly changed test file is tested on its own if applicable.
-- Actual game mechanics/API changes: fast syntax and directly matching tests only; full game/browser regression is available manually. Actual Designer changes use its separate module checks, not game acceptance. No repeated full game test suite.
-- Deployment: build and deploy; do not run npm test or activation again. Cloudflare status is separate from test success.
+- Ship data imports and source-reviewed availability: targeted source/registration, structure, capability and changed-asset checks. Test newly implemented/changed mechanics only. No mandatory complete battle, browser, converter regression or Designer suite.
+- Importer/CI maintenance: fast diff, syntax, JSON and directly relevant importer tests.
+- Model-only changes: technical asset and registry checks, no ship acceptance.
+- Other gameplay changes: directly relevant tests; full game/browser testing is a manual release diagnostic.
+- Deployment: build and deploy, without repeating acceptance.
 
-The existing required merge-gate name is retained. Do not merge a failed required check. GitHub runner startup and deployment are not instantaneous; fast PRs do not wait for game/browser/Designer suites. Branch protection settings are not changed. See ship-import-guide.md and model-replacement-guide.md for commands.
+The Consolidated merge gate retains its name and must pass. Manual workflow dispatch retains full regression; do not run it merely to import a ship. A source review declaration is not a test result. Check the actual original SCS/FCS rather than deriving an expected value from the runtime record. Existing historical approvals are retained. See [ship-import-guide.md](ship-import-guide.md).
 
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 

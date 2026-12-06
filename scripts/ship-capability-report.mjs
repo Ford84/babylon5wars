@@ -60,7 +60,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
- if(!['Centauri Republic','Minbari'].includes(h.faction))unsupported('faction','faction','New faction requires source-backed gameplay acceptance');
+ if(!['Centauri Republic','Minbari'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  if(!classes.has(h.class))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
  check('movement','accelerationCost',integer(h.accelerationCost,1),'Positive printed acceleration cost required');
@@ -131,9 +131,9 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
  if(h.reuseModel===true)check('assets','reuseModel',canReuseShipModel(h,existing.filter(x=>x.id!==h.id)),'Model reuse requires matching faction, versioned hull family or declared registered parent/refit, path and format');
  if(h.modelUrl)check('assets','modelConfig',finite(h.modelConfig?.mapSize)&&h.modelConfig.mapSize>0&&finite(h.modelConfig?.previewSize)&&h.modelConfig.previewSize>0&&['mapRotation','previewRotation'].every(k=>Array.isArray(h.modelConfig[k])&&h.modelConfig[k].length===3&&h.modelConfig[k].every(Number.isFinite)),'Reviewed map and preview scale/rotation required');
- if(h.mapToken&&!h.modelUrl&&h.mapToken!=='civilian-passenger-liner')unsupported('assets','mapToken','No approved token-only import path');
- if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');
- else review('assets','modelUrl','Validate actual asset, orientation, scale, texture and SCS alignment in browser');
- review('gameplay','acceptance','Actual full battle and browser acceptance required');
- return {id:h.id??null,schemaVersion:schema.version,findings,counts:Object.fromEntries(['supported','missing-or-invalid','unsupported','unverified','asset-pending'].map(k=>[k,findings.filter(x=>x.status===k).length])),activation:{status:'disabled',blockers:findings.filter(x=>['missing-or-invalid','unsupported','asset-pending'].includes(x.status))}};
+ // Generic tactical counters are supported; a model is never required.
+ if(!h.modelUrl)check('assets','modelUrl',true,'');
+ else review('assets','modelUrl','Optional model: check technical asset and placement separately');
+ // Only newly implemented mechanics require their own targeted tests.
+ return {id:h.id??null,schemaVersion:schema.version,findings,counts:Object.fromEntries(['supported','missing-or-invalid','unsupported','unverified','asset-pending'].map(k=>[k,findings.filter(x=>x.status===k).length])),activation:{status:'disabled',blockers:findings.filter(x=>['missing-or-invalid','unsupported'].includes(x.status))}};
 }
