@@ -9,6 +9,8 @@ import {jammerTargeting} from '../shared/jammers.mjs';
 import {weaponRangePenalty,resolveToHit} from '../shared/weapon-targeting.mjs';
 import {rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
 import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {newSentriFlight,resolveFlightAttack} from '../shared/centauri-combat-data.mjs';
+import {initialVorchanDamage,applyVorchanStandardVolley} from '../shared/vorchan-damage.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 
 // Independent transcription from supplied minbari.zip, Ships of the Fleet,
@@ -33,6 +35,18 @@ const references=[
   values:{class:'capital',serviceYear:2251,combatPoints:2300,rammingFactor:350,jumpDelay:10,initiativeBonus:1,extraPower:-6,sensorStrength:12,engineEfficiency:{power:4,thrust:1},accelerationCost:5,pivotCost:[5,5],rollCost:[5,5],turnCost:fourThirds,turnDelay:fourThirds,defence:defence(16,19),graviticDrive:true,hangarRate:2,'hangar.fighters':0,'hangar.flyers':2,limitedDeploymentPercent:33},
   mounts:[...mount(numbers(1,10),'neutron-laser',4,10),...mount(numbers(11,15),'fusion-cannon',3,8)]}
 ];
+// Printed side charts apply identically to port and starboard.
+const greySide=[[1,3,'side_thrust'],[4,8,'fusion_cannon'],[9,11,'neutron_laser'],[12,18,'side_structure'],[19,20,'primary']];
+references[1].charts={forward:[[1,3,'retro_thrust'],[4,7,'neutron_laser'],[8,11,'fusion_cannon'],[12,12,'electro_pulse_gun'],[13,18,'forward_structure'],[19,20,'primary']],port:greySide,starboard:greySide,aft:[[1,6,'main_thrust'],[7,9,'fusion_cannon'],[10,12,'neutron_laser'],[13,18,'aft_structure'],[19,20,'primary']],primary:[[1,6,'primary_structure'],[7,8,'engine'],[9,10,'jump_drive'],[11,11,'tractor'],[12,13,'jammer'],[14,15,'sensors'],[16,17,'hangar'],[18,19,'reactor'],[20,20,'command']]};
+const neshatanSide=[[1,4,'side_thrust'],[5,7,'neutron_laser'],[8,8,'fusion_cannon'],[9,18,'side_structure'],[19,20,'primary']];
+references[2].charts={forward:[[1,4,'retro_thrust'],[5,9,'neutron_laser'],[10,10,'fusion_cannon'],[11,18,'forward_structure'],[19,20,'primary']],port:neshatanSide,starboard:neshatanSide,aft:[[1,6,'main_thrust'],[7,10,'neutron_laser'],[11,12,'fusion_cannon'],[13,18,'aft_structure'],[19,20,'primary']],primary:[[1,7,'primary_structure'],[8,9,'engine'],[10,12,'jump_drive'],[13,14,'jammer'],[15,16,'sensors'],[17,17,'hangar'],[18,19,'reactor'],[20,20,'command']]};
+// Physical sections of each numbered installation, read from the original drawings.
+const sectionGroups=[
+ {forward:[1,2,3,12,13],aft:numbers(4,11)},
+ {forward:[1,2,7,8,9,10,25],port:[3,11,12,13,14,15],starboard:[4,16,17,18,19,20],aft:[5,6,21,22,23,24]},
+ {forward:[1,2,3,4,11],port:[5,12],starboard:[6,13],aft:[7,8,9,10,14,15]}
+];
+for(const [i,r] of references.entries())for(const m of r.mounts)m.section=Object.keys(sectionGroups[i]).find(k=>sectionGroups[i][k].includes(m.mountNumber));
 const at=(record,path)=>path.split('.').reduce((v,k)=>v?.[k],record);
 function compareSource(h,r){
  const mismatches=[];
@@ -42,7 +56,7 @@ function compareSource(h,r){
  check('source.archiveMember','Minbari/Ships of the Fleet/'+r.member,h?.source?.archiveMember);
  check('source.revision','Version 2: 2E/SF',h?.source?.revision);
  for(const [field,expected] of Object.entries(r.values))check(field,expected,at(h,field));
- const actual=(h?.weaponMounts??[]).map(({mountNumber,weaponId,armour,damageBoxes})=>({mountNumber,weaponId,armour,damageBoxes})).sort((a,b)=>a.mountNumber-b.mountNumber);
+ const actual=(h?.weaponMounts??[]).map(({mountNumber,weaponId,armour,damageBoxes,section})=>({mountNumber,weaponId,armour,damageBoxes,section})).sort((a,b)=>a.mountNumber-b.mountNumber);
  check('weaponMounts',r.mounts,actual);
  if(r.charts)check('hitCharts',r.charts,h?.hitCharts);
  return mismatches;
@@ -129,9 +143,33 @@ test('COMMAND: reject invalid power and EW at authoritative battle boundary',()=
  for(const c of [{type:'ew',defensive:999},{type:'ew',offensive:{a:1}},{type:'ew',offensive:{missing:1}},{type:'ew',offensive:{b:-1}}])assert.throws(()=>send(structuredClone(s),'p1',c));
  s=send(s,'p1',{type:'ew',defensive:4,offensive:{b:4}});s=send(s,'p2',{type:'ew',defensive:8});
  assert.equal(s.phase,'movement');assert.equal(s.ships[0].private_state.trial.ewAllocation.defensive,4);
+ assert.throws(()=>send(structuredClone(s),'p1',{type:'move',action:{type:'advance',hexes:999}}),'Movement cannot exceed committed speed');
+ assert.throws(()=>send(structuredClone(s),'p1',{type:'power',purchasedThrust:1}),'Power cannot be changed during movement');
+});
+test('RULE printed p40 / PDF p41: armour on the struck system AND overkill structure',()=>{
+ const state=initialVorchanDamage('minbari-ashinta-v2-2e-sf');
+ // Original SCS: forward fusion cannon 1 has 3 armour, 8 boxes;
+ // forward structure has 6 armour. 19 - 3 - 8 - 6 = 2.
+ const result=applyVorchanStandardVolley({state,damage:19,incoming:'forward',locationRoll:4,systemChoice:'fu_1'});
+ assert.equal(result.requiresChoice,false);
+ assert.equal(result.state.tracks.fu_1.marked,8);
+ assert.equal(result.state.tracks.forward_structure.marked,2);
+ assert.equal(state.tracks.fu_1.marked,0,'Original state must not mutate');
+});
+test('RULE printed p52 / PDF p53: flight-level hit fractions for every flight size and die roll',()=>{
+ const cases=[[1,6],[2,6],[3,6],[4,5],[5,5],[6,4],[7,4],[8,3],[9,3],[10,3],[11,2],[12,2],[13,1],[14,1],[15,0],[16,0],[17,0],[18,0],[19,0],[20,0]];
+ for(let count=1;count<=6;count++){
+  const flight=newSentriFlight(count);
+  for(const [roll,sixths] of cases){
+   const result=resolveFlightAttack(flight,10,roll);
+   assert.equal(result.hits,Math.round(count*sixths/6),'flight '+count+' d20 '+roll);
+   assert.equal(result.misses,count-result.hits);
+  }
+ }
 });
 test('COVERAGE: report independent source gaps without certifying them',t=>{
  const ids=new Set(references.map(r=>r.id));
- const report=HULL_PROFILES.map(h=>({id:h.id,source:ids.has(h.id)?'partial':'unverified',unverified:ids.has(h.id)?['all system tracks','all firing arcs','visual fidelity','complete rule and command coverage',...(!references.find(r=>r.id===h.id).charts?['hit charts']:[])]:['independent SCS/FCS transcription','visual fidelity','complete rule and command coverage']}));
- t.diagnostic(JSON.stringify({completeSourceAudits:0,partialSourceAudits:report.filter(r=>r.source==='partial').length,unverifiedHulls:report.filter(r=>r.source==='unverified').length,fullyAccepted:false,report}));
+ const datacards=new Set('esharan-v2-2e-sf leshath-v2-2e-sf letann-v2-2e-sf2 morshin-v2-2e-sf retlata-v2-2e-sf2 rogata-v2-2e-sf rolentha-v2-2e-sf2 shantavi-v2-2e-sf sharaal-v2-2e-sf shargoti-v2-2e-sf sharlin-v3-2e-sf tigara-v2-2e-sf tinashi-v3-2e-sf torotha-v2-2e-sf troligan-v2-2e-sf tradana-v1-2e-s3 tigarin-v4-2e-v4 trolata-v4-2e-v4'.split(' ').map(id=>'minbari-'+id));
+ const report=HULL_PROFILES.map(h=>({id:h.id,source:ids.has(h.id)?'partial-systems-and-charts':datacards.has(h.id)?'datacard-only':'unverified',unverified:ids.has(h.id)?['all system tracks','all firing arcs','visual fidelity','complete rule and command coverage',...(!references.find(r=>r.id===h.id).charts?['hit charts']:[])]:datacards.has(h.id)?['system tracks','weapon mounts and arcs','hit charts','visual fidelity','complete rule and command coverage']:['independent SCS/FCS transcription','visual fidelity','complete rule and command coverage']}));
+ t.diagnostic(JSON.stringify({completeSourceAudits:0,partialSourceAudits:report.filter(r=>r.source!=='unverified').length,unverifiedHulls:report.filter(r=>r.source==='unverified').length,fullyAccepted:false,report}));
 });
