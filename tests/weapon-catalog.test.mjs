@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,28);
+ for(const [id,card] of Object.entries(WEAPON_CATALOG)){assert.equal(card.id,id,'Catalogue key identifies its own card');assert.ok(card.name,id+' missing name');}
+ // Inventory size is not a rule. Source-specific expectations belong in reference acceptance.
  assert.equal(weaponBehaviour('heavy-array').armourMode,'normal');
  assert.equal(weaponBehaviour('plasma-accelerator').variableCharge,true);
  assert.equal(weaponBehaviour('plasma-stream').rakingVolleySize,5);
