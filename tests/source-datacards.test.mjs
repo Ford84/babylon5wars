@@ -29,16 +29,26 @@ const rows=[
 ['trolata-v4-2e-v4','Variants-4/minbari trolata armored cruiser.pdf','dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029','capital',2201,1100,260,null,[1,1],[1,1],4,[4,4],[3,3],16,16,3,0,1,0,2]
 ];
 export const datacardReferenceIds=Object.freeze(rows.map(r=>'minbari-'+r[0]));
+// These two Protectorate sheets explicitly prescribe additional points in Minbari service.
+const minbariService={'rolentha-v2-2e-sf2':75,'tradana-v1-2e-s3':50};
 const speeds=([n,d])=>Array.from({length:12},(_,i)=>Math.ceil((i+1)*n/d));
 for(const [suffix,member,sha,shipClass,year,points,ramming,jump,cost,delay,accel,pivot,roll,forward,side,efficiency,power,initiative,fighters,flyers] of rows){
  const id='minbari-'+suffix;
  test('SOURCE printed datacard: '+id,()=>{
   const h=hullProfile(id);assert.ok(h,'Source hull is absent');
-  const expected={class:shipClass,serviceYear:year,combatPoints:points,rammingFactor:ramming,turnCost:speeds(cost),turnDelay:speeds(delay),accelerationCost:accel,pivotCost:pivot,rollCost:roll,defence:{forward,aft:forward,port:side,starboard:side},engineEfficiency:{power:efficiency,thrust:1},extraPower:power,initiativeBonus:initiative,...(jump===null?{}:{jumpDelay:jump})};
+  const expected={class:shipClass,serviceYear:year,combatPoints:points+(minbariService[suffix]??0),rammingFactor:ramming,turnCost:speeds(cost),turnDelay:speeds(delay),accelerationCost:accel,pivotCost:pivot,rollCost:roll,defence:{forward,aft:forward,port:side,starboard:side},engineEfficiency:{power:efficiency,thrust:1},extraPower:power,initiativeBonus:initiative,...(jump===null?{}:{jumpDelay:jump})};
   const actual=Object.fromEntries(Object.keys(expected).map(k=>[k,h[k]]));
   assert.deepEqual(actual,expected);
   assert.equal(h.source?.sha256,sha,'Original PDF hash');assert.equal(h.source?.archiveMember,'Minbari/'+member);
   assert.equal(h.hangar?.fighters,fighters,'Printed fighter capacity');
-  if(flyers!==null)assert.equal(h.hangar?.flyers,flyers,'Printed combat flyer capacity');
+  if(suffix==='torotha-v2-2e-sf'){
+   // The printed two flyers are explicitly Assault Flyers, not Combat Flyers.
+   assert.equal(h.hangar?.assaultShuttles,2);
+   assert.equal(h.hangar?.flyers??0,0);
+   assert.equal(h.assaultShip,true);
+   assert.equal(h.assaultShuttleComplement?.capacity,2);
+   assert.equal(h.assaultShuttleComplement?.combatPointsEach,40);
+   assert.equal(h.assaultShuttleComplement?.damageBoxesEach,16);
+  }else if(flyers!==null)assert.equal(h.hangar?.flyers,flyers,'Printed combat flyer capacity');
  });
 }
