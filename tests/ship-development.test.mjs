@@ -91,3 +91,33 @@ test('known and pending imports coexist in one batch; generated statuses cannot 
   assert.equal(developmentPlan(changed,{existing:[]}).items.find(x=>x.key==='weapon:future-disruptor').status,'implementation-required');
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
+
+test('reviewed model-less import rejects changed original, enables both flags and rolls back a failed write',async()=>{
+ const tmp=await mkdtemp(resolve(tmpdir(),'b5w-reviewed-import-'));
+ try{
+  const {repo,folder,raw,review,options}=await fixture(tmp,'test-reviewed-v1');
+  delete raw.modelDeferred;await writeFile(resolve(folder,'ship.json'),JSON.stringify(raw));
+  const dry=await importShip(folder,options);assert.equal(dry.ready,false);assert.equal(dry.registered,false);
+  await assert.rejects(importShip(folder,{...options,apply:true}),/source-review/);
+  await review(folder);await writeFile(resolve(folder,'source.pdf'),'%PDF-1.4 changed');
+  await assert.rejects(importShip(folder,{...options,apply:true}),/differs/);
+  await review(folder);
+  const manifest=resolve(repo,'shared/ship-activations.json'),evidence=resolve(repo,'shared/ship-acceptance-evidence.json');
+  const before=[await readFile(manifest,'utf8'),await readFile(evidence,'utf8')];
+  await assert.rejects(importShip(folder,{...options,paths:['./ships/test/wrong.mjs'],apply:true}),/index changed/);
+  assert.deepEqual([await readFile(manifest,'utf8'),await readFile(evidence,'utf8')],before);
+  await assert.rejects(access(resolve(repo,'public/images/test-reviewed-v1-live.svg')));
+  const result=await importShip(folder,{...options,apply:true});assert.equal(result.selectable,true);assert.equal(result.modelStatus,'token');
+  const m=JSON.parse(await readFile(manifest,'utf8')),e=JSON.parse(await readFile(evidence,'utf8'));
+  const {default:definition}=await import((await import('node:url')).pathToFileURL(resolve(repo,'shared/ships/test/test-reviewed-v1.mjs')).href);
+  const {projectImportedActivation}=await import('../shared/ship-activation-registry.mjs');
+  const {verifyActivation}=await import('../scripts/verify-ship-activation.mjs');
+  const h=projectImportedActivation(definition,{activations:m,reviewed:e});
+  assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);
+  assert.deepEqual(await verifyActivation(h,{repositoryRoot:repo,existing:[]}),[]);
+  assert.ok((await verifyActivation({...h,combatPoints:h.combatPoints+1},{repositoryRoot:repo,existing:[]})).length);
+  assert.equal(e.records[h.id].assets.model,undefined);
+  assert.equal(e.records[h.id].battleAcceptance,undefined);
+  await assert.rejects(access(resolve(repo,'ship-imports',raw.id,'source.pdf')));
+ }finally{await rm(tmp,{recursive:true,force:true});}
+});
