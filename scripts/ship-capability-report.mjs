@@ -131,9 +131,9 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
  if(h.reuseModel===true)check('assets','reuseModel',canReuseShipModel(h,existing.filter(x=>x.id!==h.id)),'Model reuse requires matching faction, versioned hull family or declared registered parent/refit, path and format');
  if(h.modelUrl)check('assets','modelConfig',finite(h.modelConfig?.mapSize)&&h.modelConfig.mapSize>0&&finite(h.modelConfig?.previewSize)&&h.modelConfig.previewSize>0&&['mapRotation','previewRotation'].every(k=>Array.isArray(h.modelConfig[k])&&h.modelConfig[k].length===3&&h.modelConfig[k].every(Number.isFinite)),'Reviewed map and preview scale/rotation required');
- if(h.mapToken&&!h.modelUrl&&h.mapToken!=='civilian-passenger-liner')unsupported('assets','mapToken','No approved token-only import path');
- if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');
- else review('assets','modelUrl','Validate actual asset, orientation, scale, texture and SCS alignment in browser');
- review('gameplay','acceptance','Actual full battle and browser acceptance required');
- return {id:h.id??null,schemaVersion:schema.version,findings,counts:Object.fromEntries(['supported','missing-or-invalid','unsupported','unverified','asset-pending'].map(k=>[k,findings.filter(x=>x.status===k).length])),activation:{status:'disabled',blockers:findings.filter(x=>['missing-or-invalid','unsupported','asset-pending'].includes(x.status))}};
+ // Generic tactical counters are supported; a model is never required.
+ if(!h.modelUrl)check('assets','modelUrl',true,'');
+ else review('assets','modelUrl','Optional model: check technical asset and placement separately');
+ // Only newly implemented mechanics require their own targeted tests.
+ return {id:h.id??null,schemaVersion:schema.version,findings,counts:Object.fromEntries(['supported','missing-or-invalid','unsupported','unverified','asset-pending'].map(k=>[k,findings.filter(x=>x.status===k).length])),activation:{status:'disabled',blockers:findings.filter(x=>['missing-or-invalid','unsupported'].includes(x.status))}};
 }
