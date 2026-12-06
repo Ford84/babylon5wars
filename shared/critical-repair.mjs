@@ -19,6 +19,8 @@ function operations(sys,label,hull){
  const id=sys.id;
  const commandPath=key=>sys.kind==='command'&&hasBackupCommand(hull)?[...root,'commandSystems',id,key]:e(key);
  switch(label){
+  case 'antimatter_range_plus_3':return [flag(weapon(id,'antimatterRangeReduced'))];
+  case 'antimatter_x_minus_2':return [flag(weapon(id,'antimatterDamageReduced'))];
   case 'range_penalty_worsened':return [number(weapon(id,'rangeLoss'),1)];
   case 'damage_minus_2_per_die_minimum_1':return [number(weapon(id,'damageLoss'),2)];
   case 'Outlet Failure':return [number(thrust(id,'outletFailures'),1)];

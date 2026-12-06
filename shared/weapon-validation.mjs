@@ -10,10 +10,10 @@ export function prepareWeapon(input,existing={}){
  const w=structuredClone(input);
  check(typeof w.id==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(w.id)&&!Object.hasOwn(existing,w.id),'Invalid or duplicate weapon ID');
  check(typeof w.name==='string'&&w.name.trim().length>0,'Missing weapon name');
- const t=weaponType(w.class);check(t.status==='implemented','Unsupported ship weapon type');w.class=t.label;
+ const t=weaponType(w.class);check(t.status==='implemented'&&t.id!=='antimatter','Unsupported ship weapon type or requires individual review');w.class=t.label;
  check(Array.isArray(w.modes)&&w.modes.length>0,'Missing firing modes');
  const modes=w.modes.map(executableShipMode);
- check(!modes.some(m=>['pulse','sustained','defensive','special'].includes(m.id)),'Advanced mode imports require individual source and combat compatibility review');
+ check(!modes.some(m=>['pulse','sustained','defensive','special','flash'].includes(m.id)),'Advanced mode imports require individual source and combat compatibility review');
  w.modes=modes.map(m=>m.id==='raking'&&m.volleySize!==10?'Raking ('+m.volleySize+')':m.label);
  check(new Set(w.modes).size===w.modes.length,'Duplicate modes');
  check(modes.every(m=>m.id!=='raking'||integer(m.volleySize,1,1000)),'Invalid volley size');

@@ -17,8 +17,10 @@ try{
  await page.goto(base);
  await page.waitForFunction(()=>Array.isArray(window.playableHullIds));
  const only=process.argv.find(a=>a.startsWith('--ship='))?.slice(7);
- const hulls=only?[only]:await page.evaluate(()=>window.playableHullIds);
- assert.ok(hulls.length>0);
+ const sheetOnly=process.argv.includes('--sheet-only');
+ const fighter=process.argv.find(a=>a.startsWith('--fighter='))?.slice(10);
+ const hulls=fighter?[]:only?[only]:await page.evaluate(()=>window.playableHullIds);
+ assert.ok(hulls.length>0||fighter);
  for(const id of hulls)await check('scs-'+id,async()=>{
   await page.goto(base+'?ship='+encodeURIComponent(id));
   await page.setViewportSize({width:1280,height:900});
@@ -64,7 +66,7 @@ try{
   }
   await page.screenshot({path:dir+'/'+id+'-clean.png'});
  });
- if(!only)await check('pod-and-white-star-tactical-map',async()=>{
+ if(!only&&!fighter)await check('pod-and-white-star-tactical-map',async()=>{
   await page.goto(base+'?mode=map');
   const canvas=page.locator('.map3d-viewport canvas');await canvas.waitFor({state:'visible'});
   await page.waitForFunction(()=>['pod-a','pod-b','carrier','white-star'].every(id=>window.renderAudit?.some(u=>u.id===id)),{},{timeout:60000});
@@ -83,7 +85,7 @@ try{
   assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')),'Persistent canvas was replaced');
   await page.screenshot({path:dir+'/pod-moved.png'});
  });
- if(!only)await check('white-star-remaster',async()=>{
+ if(!only&&!fighter)await check('white-star-remaster',async()=>{
   await page.goto(base+'?mode=white-star');await page.waitForFunction(()=>typeof window.whiteStarTextureAudit==='function');
   const report=await page.evaluate(()=>window.whiteStarTextureAudit());
   assert.equal(report.url,'/models/ships/minbari-white-star-textured.glb.gz');
@@ -100,8 +102,8 @@ try{
   }
   await writeFile(dir+'/white-star-textures.json',JSON.stringify(report,null,2));
  });
- if(only)await check('candidate-model-'+only,async()=>{
-  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('centauri');await page.locator('#vorchan-model-choice').selectOption(only);
+ if(only&&!sheetOnly)await check('candidate-model-'+only,async()=>{
+  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption(await page.evaluate(async id=>{const {shipRaceId}=await import('/shared/ship-races.mjs');const {SHOWCASE_MODELS}=await import('/shared/ship-assets.mjs');return shipRaceId(SHOWCASE_MODELS.find(m=>m.id===id));},only));await page.locator('#vorchan-model-choice').selectOption(only);
   await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
@@ -120,6 +122,18 @@ try{
   const sent=JSON.parse(await page.locator('#sent-ew').innerText());assert.equal(sent.commandSystemId,ids[1]);assert.equal(sent.defensive,10);
   await page.locator('#destroy-primary').click();assert.equal(await selector.locator('option').count(),1);assert.equal(await selector.inputValue(),ids[1]);
   await page.screenshot({path:dir+'/'+only+'-command.png'});
+ });
+ if(fighter)await check('fighter-model-'+fighter,async()=>{
+  assert.equal(fighter,'tishat');
+  await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption('minbari');await page.locator('#vorchan-model-choice').selectOption(fighter);
+  await page.getByTestId('model-scs-preview').click();const dialog=page.getByRole('dialog');
+  assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),'/images/tishat-v2-schematic.svg');
+  const sheet=dialog.locator('svg.live-scs-page');await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:30000});
+  assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');await page.screenshot({path:dir+'/tishat-fcs.png'});await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+  const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor({state:'visible'});const bounds=await canvas.boundingBox();assert.ok(bounds.width>0&&bounds.height>0);
+  const details=await page.evaluate(async()=>{const {fighterModel}=await import('/shared/ship-assets.mjs');const {acquireModelAsset}=await import('/src/model-loaders.js');const model=fighterModel('minbari-tishat-v2-2e-sf'),lease=acquireModelAsset(model);try{let meshes=0,mapped=0;const scene=await lease.ready;scene.traverse(o=>{if(o.isMesh){meshes++;if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m?.map))mapped++;}});return {url:model.url,meshes,mapped};}finally{lease.release();}});
+  assert.equal(details.url,'/models/fighters/minbari-tishat-textured.glb.gz');assert.ok(details.meshes>0&&details.mapped>0);await canvas.screenshot({path:dir+'/tishat-model.png'});
  });
  await writeFile(dir+'/results.json',JSON.stringify({results,errors},null,2));
  assert.deepEqual(errors,[]);
