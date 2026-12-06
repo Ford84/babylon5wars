@@ -9,6 +9,9 @@ test('conservative routes and explicit release fallback',()=>{
  assert.deepEqual(planPaths(['public/images/ship-live.svg']).groups,['ship-scs','ship-centauri','ship-minbari','small-craft','interface']);
  assert.ok(planPaths(['public/models/ships/ship.glb.gz']).groups.includes('performance'));
  assert.equal(planPaths(['src/ShowcaseSheet.jsx']).route,'card');
+ assert.deepEqual(planPaths(['public/models/ships/new.glb.gz','shared/model-imports.json']).groups,['ship-scs']);
+ assert.deepEqual(planPaths(['public/models/ships/new.glb.gz','shared/model-imports.json','shared/tactical-variant-manifest.mjs']).groups,['ship-scs','tactical','performance']);
+ assert.deepEqual(planPaths(['public/models/ships/new.glb.gz','shared/model-imports.json','shared/hull-registry.mjs']).groups,GROUPS);
  for(const paths of [[],['shared/weapons/light-fusion-cannon.mjs'],['src/style.css'],['src/Map3D.jsx'],['public/models/ships/ship.glb.gz','shared/ship-assets.mjs'],['package-lock.json'],['worker/index.mjs'],['modules/starship-designer/core.mjs'],['.github/workflows/regression.yml'],['new/unknown'],['shared/ship-activations.json','src/ShowcaseSheet.jsx']]){
   assert.deepEqual(planPaths(paths).groups,GROUPS,JSON.stringify(paths));
   assert.equal(planPaths(paths).converter,true);
