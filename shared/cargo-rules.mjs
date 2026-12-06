@@ -1,0 +1,69 @@
+// AoG 2E Compendium Cargo Shuttles (PDF p.121), Cargo Holds (PDF p.139);
+// Retlata Transport v2 2E/SF2 p.1, Kitchen Sink §§9.6.4,10.2.
+// Integer cargo units are scenario-defined, not people or tonnes.
+export const CARGO_FLYER=Object.freeze({id:'minbari-cargo-flyer',name:'Cargo Flyer',thrust:10,boxes:16,armour:1,defence:Object.freeze({forward:9,aft:9,port:7,starboard:7}),initiativeBonus:10,turnFraction:1/3,weapon:null});
+const int=n=>Number.isSafeInteger(n)&&n>=0;
+const check=(v,m)=>{if(!v)throw new RangeError(m);};
+export const isCargoFlyer=c=>c?.craftType===CARGO_FLYER.id;
+export const cargoHolds=h=>(h?.scs?.systems??[]).filter(x=>x.kind==='cargo');
+export const nativeCargoCapacity=h=>h?.hangar?.cargoFlyers??0;
+export const cargoBayCompatible=h=>!h?.hangar?.bays?.length&&(nativeCargoCapacity(h)>0||((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2);
+export const hangarBoxCost=(c,h)=>isCargoFlyer(c)&&!nativeCargoCapacity(h)?2:1;
+export function cargoCapacity(c){check(isCargoFlyer(c)&&int(c.damage)&&c.damage<=CARGO_FLYER.boxes,'Invalid cargo flyer damage');return c.status==='destroyed'?0:CARGO_FLYER.boxes-c.damage;}
+export function carrierCargoFlyers(ship,hull){
+ const count=nativeCargoCapacity(hull);check(int(count),'Invalid cargo flyer complement');
+ if(!count)return [];
+ check(hull.hangar.cargoFlyerProfile===CARGO_FLYER.id&&hull.hangar.cargoFlyerDamageBoxes===CARGO_FLYER.boxes&&count<=hull.scs.systems.find(x=>x.kind==='hangar')?.boxes&&!hull.hangar.bays?.length,'Unreviewed cargo flyer installation');
+ return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:CARGO_FLYER.id,owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Cargo Flyer '+(i+1),stats:structuredClone(CARGO_FLYER),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
+}
+export function initialiseCargoHolds(hull,damage,manifest={}){
+ check(manifest&&typeof manifest==='object'&&!Array.isArray(manifest),'Invalid cargo manifest');
+ const holds=cargoHolds(hull),known=new Set(holds.map(x=>x.id));
+ check(Object.keys(manifest).every(id=>known.has(id)),'Unknown cargo hold in scenario');
+ return Object.fromEntries(holds.map(h=>{
+  const marked=damage.tracks[h.id]?.marked??0,units=manifest[h.id]??0;
+  check(h.verified&&int(h.boxes)&&h.boxes>0&&int(h.transferRate)&&h.transferRate>0&&int(marked)&&marked<=h.boxes&&int(units)&&units<=h.boxes-marked,'Invalid printed cargo hold or manifest');
+  return [h.id,{units,damageAccounted:marked,lost:0}];
+ }));
+}
+export function reconcileHold(hold,system,marked,destroyed=false){
+ check(int(hold.units)&&int(hold.damageAccounted)&&int(hold.lost)&&int(marked)&&marked<=system.boxes,'Invalid cargo hold state');
+ const before=Math.max(0,system.boxes-hold.damageAccounted),after=destroyed?0:system.boxes-marked;
+ // Damage destroys the equivalent fraction of the cargo then aboard.
+ // Whole scenario units: round a fractional loss upward, never create cargo on repair.
+ const lost=destroyed?hold.units:after<before?Math.min(hold.units,Math.ceil(hold.units*(before-after)/before)):0;
+ return {...hold,units:hold.units-lost,lost:hold.lost+lost,damageAccounted:marked};
+}
+export function reconcileFlyer(c){
+ if(!isCargoFlyer(c))return c;
+ const cap=cargoCapacity(c),accounted=c.cargoDamageAccounted??0,units=c.cargoUnits??0;
+ check(int(accounted)&&accounted<=CARGO_FLYER.boxes&&int(units)&&int(c.cargoLost??0),'Invalid flyer cargo state');
+ const lost=c.status==='destroyed'?units:Math.min(units,Math.max(0,c.damage-accounted));
+ return {...c,cargoUnits:Math.min(cap,units-lost),cargoLost:(c.cargoLost??0)+Math.max(lost,units-cap),cargoDamageAccounted:c.damage};
+}
+export function cargoLossValid(options,ids,required){
+ const selected=options.filter(x=>ids.includes(x.id));
+ const total=selected.reduce((n,x)=>n+(x.boxes??1),0);
+ return selected.length===ids.length&&total>=required&&selected.every(x=>total-(x.boxes??1)<required);
+}
+export function passiveCargoLoss(options,required){const ids=[];let remaining=required;for(const x of options){if(remaining<=0)break;ids.push(x.id);remaining-=x.boxes??1;}while(ids.some(id=>options.filter(x=>ids.includes(x.id)&&x.id!==id).reduce((n,x)=>n+(x.boxes??1),0)>=required)){ids.splice(ids.findIndex(id=>options.filter(x=>ids.includes(x.id)&&x.id!==id).reduce((n,x)=>n+(x.boxes??1),0)>=required),1);}return ids;}
+export function cargoTransferOptions({holds,systems,flyers,turn,available=true}){
+ if(!available)return [];
+ return flyers.filter(c=>isCargoFlyer(c)&&c.status==='aboard'&&c.recoveredTurn!==turn&&c.cargoTransferTurn!==turn).flatMap(c=>systems.flatMap(h=>{
+  const v=holds[h.id],intact=h.boxes-v.damageAccounted,used=v.transferTurn===turn?v.transferred??0:0;
+  if(!intact||used>=h.transferRate)return [];
+  return [...(v.units>0&&c.cargoUnits<cargoCapacity(c)?[{craftId:c.id,holdId:h.id,direction:'load'}]:[]),...(c.cargoUnits>0&&v.units<intact?[{craftId:c.id,holdId:h.id,direction:'unload'}]:[])];
+ }));
+}
+export function planCargoTransfers({holds,systems,flyers,turn,available=true,orders=[],launch=[],loss=[]}){
+ check(int(turn)&&turn>0&&Array.isArray(orders),'Invalid cargo orders');
+ const h=structuredClone(holds),f=structuredClone(flyers),events=[],used=new Set();
+ for(const order of orders){
+  check(order&&typeof order.craftId==='string'&&typeof order.holdId==='string'&&['load','unload'].includes(order.direction)&&!used.has(order.craftId)&&!launch.includes(order.craftId)&&!loss.includes(order.craftId),'Cargo Flyer must remain aboard for one transfer per turn');
+  check(cargoTransferOptions({holds:h,systems,flyers:f,turn,available}).some(x=>x.craftId===order.craftId&&x.holdId===order.holdId&&x.direction===order.direction),'Illegal cargo transfer or hold rate exceeded');
+  const v=h[order.holdId],c=f.find(x=>x.id===order.craftId),delta=order.direction==='load'?1:-1;
+  v.units-=delta;c.cargoUnits+=delta;v.transferred=(v.transferTurn===turn?v.transferred??0:0)+1;v.transferTurn=turn;c.cargoTransferTurn=turn;
+  used.add(c.id);events.push({craftId:c.id,holdId:order.holdId,direction:order.direction,units:1,holdUnits:v.units,flyerUnits:c.cargoUnits});
+ }
+ return {holds:h,flyers:f,events};
+}
