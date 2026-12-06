@@ -100,7 +100,7 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  const archive=resolve(repositoryRoot,'ship-imports',ship.id,'ship.json');
  plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
  if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths});
- return {id:ship.id,applied:apply,selectable:false,assets,schemaVersion:ship.schemaVersion??'legacy-unversioned',modelStatus:ship.modelDeferred?'deferred':ship.reuseModel?'reused':ship.modelUrl?'validated':'token',verification:{structural:'passed',source:'unverified',gameplay:'unverified',activation:'disabled'},coverage};
+ return {id:ship.id,applied:apply,selectable:false,assets,schemaVersion:ship.schemaVersion??'legacy-unversioned',modelStatus:ship.modelDeferred?'deferred':ship.reuseModel?'reused':ship.modelUrl?'validated':'token',verification:{structural:'passed',source:'unverified',gameplay:'unverified',activation:'disabled'},nextStep: 'After source and visual review, npm run stage:ship -- '+ship.id+' --review=FILE --apply; include in the same PR for one consolidated test run',coverage};
 }
 export async function importShipBatch(directory,{apply=false,repositoryRoot=root,existing=HULL_PROFILES,paths,development=false}={}){
  const {readdir}=await import('node:fs/promises');
@@ -118,7 +118,7 @@ export async function importShipBatch(directory,{apply=false,repositoryRoot=root
  if(!reports.length)throw Error('No ship bundles found');
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');
  if(apply)await commitShipImport(repositoryRoot,records,plan,{paths});
- return {applied:apply,registered:records.length,development:reports.filter(r=>r.development).length,enabled:0,reports};
+ return {applied:apply,registered:records.length,development:reports.filter(r=>r.development).length,enabled:0,nextStep:'Stage reviewed IDs with npm run stage:ship before opening the single import PR; do not merge a disabled candidate solely to run acceptance',reports};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{const arg=process.argv[2],apply=process.argv.includes('--apply');if(!arg)throw Error('Usage: node scripts/import-ship.mjs <bundle-directory> [--batch] [--development] [--apply] | --refresh-all [--apply] | <pending-directory> --refresh [--apply]');const result=arg==='--refresh-all'?await refreshAllDevelopment({apply}):process.argv.includes('--refresh')?await refreshDevelopment(arg,{apply}):await (process.argv.includes('--batch')?importShipBatch:importShip)(arg,{apply,development:process.argv.includes('--development')});console.log(JSON.stringify(result,null,2));}catch(e){console.error(e.message);process.exitCode=1}
