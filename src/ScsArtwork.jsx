@@ -1,4 +1,5 @@
 import React,{useEffect,useState,useRef,startTransition} from 'react';
+import {hideScsPositionedWhitespace} from './scs-positioned-text.mjs';
 
 // Only trusted, same-origin generated SCS assets are accepted.
 export default function ScsArtwork({source}){
@@ -27,6 +28,8 @@ export default function ScsArtwork({source}){
       if(/url\s*\(/i.test(attr.value)&&!/^url\(#[-\w.]+\)$/.test(attr.value))return;
      }
     }
+    // The PDF's alignment placeholders are not printable glyphs.
+    hideScsPositionedWhitespace(root);
     if(ownerDocument.fonts){
      // Preload the exact declared face, not a quoted comma-separated family list.
      const fontRequests=new Set();
