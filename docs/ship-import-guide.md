@@ -16,10 +16,10 @@ New factions must also have real fleet/race, craft and racial-mechanic support w
 Use the existing PDF converter and original vector artwork. Prepare static `<ship>-v<number>-schematic.svg` and editable `<ship>-live.svg`. The live SVG has editable text, project fonts and the original 612 × 792 coordinates. For example:
 
 ```sh
-python scripts/import-scs.py ./bundle/source.pdf ./bundle/example-live.svg
+python scripts/import-scs.py ./bundle/source.pdf ./bundle/example-live.svg --schematic ./bundle/example-v1-schematic.svg
 ```
 
-Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The static schematic can be exported from the original PDF as paths. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
+Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument exports the original PDF as paths in the same invocation. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
 
 ## 4. Double-check
 Compare the completed ship.json, both SVGs, and the weapon/system/rule references against the original sheet. Consult the Second Edition Rules Compendium and relevant official supplement for mechanics; use Kitchen Sink as supplementary material, identifying discrepancies. Confirm every mechanical requirement is understood, not just listed. A second source reading is required; a hash proves identity, not accuracy.
