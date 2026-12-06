@@ -54,3 +54,6 @@ npm run activate:ship -- --batch --apply
 ````
 
 Without `--apply`, these commands verify and report without writing. Accept records exact fingerprints and verifies the GitHub API's repository, workflow path, tested SHA, job name and required successful steps. Activation verifies evidence again, rejects dirty/stale dependencies, and changes only `shared/ship-activations.json`. Commit both JSON metadata changes together on a separate promotion PR against main containing the accepted disabled data. If the PR also contains changes to ship modules/assets or any other tracked dependency, CI uses full regression. An enabled hull needing data/asset corrections must be deliberately disabled while being re-reviewed; never reuse its stale approval. Fighter records retain their distinct purchase and acceptance contract for now.
+
+### Explicit shared model approvals
+For the six remaining Minbari mobile ships, `REVIEWED_SHARED_HULL_MODELS` records the owner's approved model substitutions (Retlata/Rogata → Rolentha, Shargoti → Sharlin, Torotha → Tradana, Troligan → Trolata). Esharan uses its declared Tinashi parent. These exact-ID pairs still require matching faction, existing identical URL and format; they are visual associations, not fabricated historical refit relationships. Browser acceptance remains required.

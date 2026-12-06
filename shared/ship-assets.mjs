@@ -87,6 +87,14 @@ export function matchesPreparedHullModel(ship,model){
   ship.faction===model.faction&&ship.modelUrl===model.url&&
   ship.modelFormat===model.format&&versionedHullFamily(ship.id)===model.id;
 }
+// Explicit owner-approved visual substitutes; not historical variant declarations.
+export const REVIEWED_SHARED_HULL_MODELS=Object.freeze({
+ "minbari-retlata-v2-2e-sf2": "minbari-rolentha-v2-2e-sf2",
+ "minbari-rogata-v2-2e-sf": "minbari-rolentha-v2-2e-sf2",
+ "minbari-shargoti-v2-2e-sf": "minbari-sharlin-v3-2e-sf",
+ "minbari-torotha-v2-2e-sf": "minbari-tradana-v1-2e-s3",
+ "minbari-troligan-v2-2e-sf": "minbari-trolata-v4-2e-v4"
+});
 export function canReuseShipModel(ship,existing=HULL_PROFILES){
  if(!ship?.modelUrl||!ship.faction||ship.modelFormat!=='glb-gzip')return false;
  const family=versionedHullFamily(ship.id);
@@ -94,7 +102,7 @@ export function canReuseShipModel(ship,existing=HULL_PROFILES){
  return PREPARED_SHIP_MODELS.some(m=>matchesPreparedHullModel(ship,m))||
   existing.some(h=>h.id!==ship.id&&h.faction===ship.faction&&h.modelUrl===ship.modelUrl&&
    (h.modelFormat??'glb-gzip')===ship.modelFormat&&
-   (versionedHullFamily(h.id)===family||h.id===ship.variantOf||h.id===ship.historicalRefitOf));
+   (versionedHullFamily(h.id)===family||h.id===ship.variantOf||h.id===ship.historicalRefitOf||REVIEWED_SHARED_HULL_MODELS[ship.id]===h.id));
 }
 export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
  return hulls.some(h=>h.verification?.liveScsPending!==true&&matchesPreparedHullModel(
