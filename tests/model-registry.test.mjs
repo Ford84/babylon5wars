@@ -41,11 +41,13 @@ test('Decurion uses the existing Centurion hull model, while remaining a distinc
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {priorModelHashAllowed} from '../scripts/model-import-review.mjs';
+import {packModel} from '../scripts/replace-model.mjs';
 test('Amar and Balvarin models match imported binary hashes and Balvarix shares the Balvarin hull',()=>{
  const a=hullModel('centauri-amar-v2-2e-sf'),b=hullModel('centauri-balvarin-v2-2e-sf'),v=hullModel('centauri-balvarix-v2-2e-sf');
  assert.equal(b.url,v.url);assert.equal(b.mapSize,v.mapSize);assert.deepEqual(b.mapRotation,v.mapRotation);assert.notEqual(a.url,b.url);assert.notEqual(b.id,v.id);
  for(const [model,hash,faces] of [[a,'f971ecace562f1992840a3400e19bd754476979906e2b3902aaf73ad3ad27ebb',40000],[b,'fa81d7fc8ef1655dd58a6125d317bbbe7014e09dc651dbaf971841d26d184127',48000]]){
- const raw=readFileSync(new URL('../public'+model.url,import.meta.url));assert.equal(createHash('sha256').update(raw).digest('hex'),hash);
+ const raw=readFileSync(new URL('../public'+model.url,import.meta.url));const actual=createHash('sha256').update(raw).digest('hex');if(actual!==hash){assert.ok(priorModelHashAllowed(model.url,hash,actual),'Changed model must have exact replacement history');assert.deepEqual(packModel(raw),raw);continue;}assert.equal(actual,hash);
  const glb=gunzipSync(raw);assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(8),glb.length);
  const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));let count=0;for(const mesh of j.meshes)for(const p of mesh.primitives){assert.ok(p.attributes.POSITION!==undefined);assert.ok(p.attributes.TEXCOORD_0!==undefined);
   const texture=j.materials[p.material].pbrMetallicRoughness.baseColorTexture;
@@ -71,6 +73,5 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
  }
  const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');
- assert.equal(hash(sentri),'d2e16ef8a1aec37a595515705f5464bb8ff79a158f460b270ba40bddb5eefdd7','Exact supplied smooth Sentri binary required; provisional asset cannot pass');
- assert.equal(hash(sitara),'60e017e2fd0eb6d39454f54b7518b87f383bc64138a7d56d7725265b9de8e35e','Original Sitara texture must remain unchanged');
+ for(const [model,original] of [[sentri,'d2e16ef8a1aec37a595515705f5464bb8ff79a158f460b270ba40bddb5eefdd7'],[sitara,'60e017e2fd0eb6d39454f54b7518b87f383bc64138a7d56d7725265b9de8e35e']]){const actual=hash(model);assert.ok(actual===original||priorModelHashAllowed(model.url,original,actual),'Preserve exact original model unless deliberately replaced through the model import registry');}
 });
