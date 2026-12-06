@@ -41,34 +41,11 @@ export default {
  "modelUrl": "/models/ships/minbari-leshath-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "specialNotes": ["Restricted Deployment (10%)","Gravitic Drive System","ELINT Ship"],
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":32,"damageBoxCount":662,"mountCount":16,"sourceReviewed":true,"readyForCombat":true,"browserVerified":true,"liveScsPending":false,"tacticalModelVerified":true},
- "activationEvidence": {
-   "hullId": "minbari-leshath-v2-2e-sf",
-   "dataRevision": 1,
-   "sourceSha256": "b9e254d6e01587e12c2bc8183e63ed0f6eb9375169ef04faf2dda28fead216ed",
-   "sourceReview": "Original Ships of the Fleet SCS p.1; second source review of printed ratings, physical damage tracks and all 60 numbered firing arcs in PR #91, docs/minbari-four-import.md.",
-   "recordSha256": "3825e6a61d539909cc46d4165934986014e4cf4f31f9c8c654a24c418df35d7f",
-   "assets": {
-     "schematic": "4f71b5d3a905f96e4e8345ea8e036571a55b3a45533ec67b0cf5bfc414ab5c8f",
-     "editable": "5b8b91c408e3a2fef947f112cfe4043d5278524e3c92ce37f42ea6beaf834bcc",
-     "model": "40dea5cf52a4745a1008d8937c747d7c73d75a986faa381841a6fc8f0595e761"
-   },
-   "rulesRegression": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230, 1390/1390 tests; 47575861182 and 47575861152 passed."
-   },
-   "battleAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861230 complete guided battles and actual converter/disruptor, fighter launch/recovery, ELINT and firing arc tests; pending hull final acceptance 47575861155."
-   },
-   "browserAcceptance": {
-     "result": "passed",
-     "reference": "PR #91 run 47575861189 all five actual WebGL previews and live SCS, plus tactical map run 47578944246 (actual assets, anchors and six facings)."
-   }
- },
+ 
  "elint": true,
  "limitedDeploymentPercent": 10,
  "importContractVersion": 2
