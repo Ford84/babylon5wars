@@ -4,6 +4,7 @@ import {crewQuality} from './crew-rules.mjs';
 import {isBallisticCraft} from './ballistic-craft-impact.mjs';
 // Server-owned ballistic launch lifecycle; source: 2E Compendium pp. 9, 35, 102, 107–108.
 // The hull registry owns mount identity and arcs; clients supply target IDs/counts only.
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticDistance,ballisticLaunchLimit} from './ballistic-weapons.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -11,7 +12,7 @@ import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
 import {jammerBlocksLink} from './advanced-defences.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=s=>s.private_state.trial;
-export const ballisticProfile=id=>id===BALLISTIC_TORPEDO.id?BALLISTIC_TORPEDO:null;
+export const ballisticProfile=shipBallisticProfile;
 export const ballisticMounts=hull=>(hull?.weaponMounts??[]).filter(m=>ballisticProfile(m.weaponId));
 export function launcherProfile(mount,t){
  const base=ballisticProfile(mount.weaponId);

@@ -9,7 +9,8 @@ import {shuttleDamageState,applyShuttleDamageState} from './flyer-shuttle.mjs';
 import {stampFighterDamage} from './fighter-combat.mjs';
 // Authoritative ballistic ship tier, resolved before conventional ship fire.
 // Ballistic and conventional defensive allocations share the same reserve pool.
-import {BALLISTIC_TORPEDO,ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
 import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
@@ -25,7 +26,7 @@ export function incomingBallisticShips(s,units,playerId){
  return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
   const current=units.find(u=>u.id===salvo.sourceId),source=lightTorpedoSalvo(salvo)?{...(current??salvo.sourceSnapshot),ballisticOtherFire:Object.values(s.fighterOrders??{}).flat().some(o=>o.attackerId===salvo.sourceId)}:current,target=units.find(u=>u.id===salvo.targetId);
   if(!source||!target||(!target.private_state?.trial&&!isBallisticCraft(target))||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
-  const impact=ballisticImpact(salvo,target,{...BALLISTIC_TORPEDO,maximumTravelRange:salvo.maximumTravelRange??25});
+  const impact=ballisticImpact(salvo,target,ballisticSalvoProfile(salvo));
   if(!impact.eligible)return [];
   const origin=ballisticOriginSource(salvo,source,target,s.lastHexEntry??{});
   const aspect=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
@@ -97,7 +98,7 @@ function filterAfterBallistics(s){
 // launched remain simultaneous even if their source is destroyed in the tier.
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
- 
+
  if(!s.ballisticTier){
   const entries=incomingBallisticShips(s,units),attacks=[];
   for(const e of entries){

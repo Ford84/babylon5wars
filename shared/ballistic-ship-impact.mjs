@@ -14,7 +14,8 @@ import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
 const fail=m=>{throw new RangeError(m);};
-const profile=s=>({...BALLISTIC_TORPEDO,maximumTravelRange:s.maximumTravelRange??BALLISTIC_TORPEDO.maximumTravelRange});
+import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
+const profile=ballisticSalvoProfile;
 export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  const origin={...source,...salvo.origin,id:JSON.stringify(['ballistic-origin',salvo.sourceId,salvo.mountId]),sameHexPrevious:{}};
  if(target.q===origin.q&&target.r===origin.r){
@@ -36,7 +37,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?BALLISTIC_TORPEDO.fireControl[targetFireControlIndex(th.class)]:0;
+ const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
