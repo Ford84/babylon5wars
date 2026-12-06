@@ -16,12 +16,23 @@ export function assertHullAcceptance(record){
  const expected=systems.filter(s=>s.verified&&Number.isInteger(s.boxes)&&s.boxes>=0&&Number.isInteger(s.armour)&&s.armour>=0).map(s=>s.id).sort();
  assert.deepEqual(Object.keys(fresh.damage.tracks).sort(),expected);
  for(const id of expected)assert.equal(fresh.damage.tracks[id].marked,0);
- const track=systems.find(s=>s.boxes>0&&Object.hasOwn(fresh.damage.tracks,s.id));
- assert.ok(track,'At least one damage track');
- fresh.damage.tracks[track.id].marked=track.boxes;
- assert.equal(second.damage.tracks[track.id].marked,0,'Independent damage state');
- const condition=effectiveCondition({libraryId:h.id,condition:fresh},1);
- assert.ok(condition.destroyedSystems.includes(track.id),'Damage is reflected in effective condition');
+ const tracks=systems.filter(s=>s.boxes>0&&Object.hasOwn(fresh.damage.tracks,s.id));
+ assert.ok(tracks.length,'At least one damage track');
+ // Exercise both boundaries independently for EVERY verified system.
+ // This is runtime consistency, not a substitute for printed box counts.
+ for(const track of tracks){
+  const damaged=newCondition(h.id);
+  damaged.damage.tracks[track.id].marked=track.boxes-1;
+  assert.ok(!effectiveCondition({libraryId:h.id,condition:damaged},1).destroyedSystems.includes(track.id),track.id+' destroyed one box too early');
+  damaged.damage.tracks[track.id].marked=track.boxes;
+  const condition=effectiveCondition({libraryId:h.id,condition:damaged},1);
+  assert.ok(condition.destroyedSystems.includes(track.id),track.id+' survived full damage');
+  assert.equal(second.damage.tracks[track.id].marked,0,'Independent damage state: '+track.id);
+  if(track.id==='engine')assert.equal(condition.freeThrust,0,'Destroyed engine supplies no thrust');
+  if(track.id==='sensors')assert.equal(condition.sensorStrength,0,'Destroyed sensors supply no EW');
+  if(track.id==='reactor')assert.equal(condition.powerOff,true,'Destroyed reactor provides no power');
+  if(track.kind==='thruster')assert.equal(condition.thrusterRatings[track.id],0,'Destroyed thruster supplies no thrust');
+ }
  const history=initialWeaponHistory(1,h.id);
  assert.equal(new Set(h.weaponMounts.map(m=>m.id)).size,h.weaponMounts.length);
  for(const m of h.weaponMounts){
