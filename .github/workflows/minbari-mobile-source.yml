@@ -26,7 +26,18 @@ jobs:
         run: |
           # Prior Minbari archive import uses this public mirror. No credentials
           # are sent to it. Every individual PDF is SHA-256 pinned before parsing.
-          curl --insecure --fail --location --proto '=https' --max-time 120 'https://www.tesarta.com/b5wars/minbari.zip' -o /tmp/minbari.zip
+          # Reject HTML/redirect landing pages and only use an actual ZIP.
+          recovered=0
+          for url in 'https://tesarta.com/b5wars/minbari.zip' 'https://www.tesarta.com/b5wars/minbari.zip'; do
+            if curl --insecure --fail --location --proto '=https' --max-time 60 "$url" -o /tmp/minbari.zip && python -c 'import zipfile; assert zipfile.is_zipfile("/tmp/minbari.zip")'; then
+              recovered=1
+              break
+            fi
+          done
+          if [ "$recovered" -ne 1 ]; then
+            echo 'Original public archive is unavailable; use the locally prepared candidate bundles with the standard importer.'
+            exit 1
+          fi
           pip install PyMuPDF==1.26.7
           python scripts/prepare-minbari-mobile-source.py /tmp/minbari.zip /tmp/mobile-source
       - name: Register disabled candidates via universal importer
