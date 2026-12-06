@@ -1,3 +1,4 @@
+import {cargoFlyerTrackMarkers,isCargoFlyer} from '../shared/cargo-rules.mjs';
 import {isYacht,YACHT} from '../shared/armed-yacht.mjs';
 import {configuredCarrierHull,hasIndependentBays} from '../shared/hangar-bays.mjs';
 import {isEliteArmedShuttle} from '../shared/elite-shuttle.mjs';
@@ -30,7 +31,7 @@ import {labelSystem} from '../shared/ship-condition.mjs';
 export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],turn,tractorLinks=[],preview=false,onOpenWindow,windowed=false,windowError='',liveStatus='',repairOption,repairDraft={},onRepairAdjust,onRepairReset,repairSend,repairBusy=false,repairError='',controlPhase='',onFocusSystem}){
  const libraryId=ship.public_state?.libraryId;
  const damage=ship.public_state?.damage||ship.private_state?.trial?.condition?.damage;
- const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,yachts=shuttles.filter(isYacht),flyers=shuttles.filter(x=>isCombatFlyer(x)&&!isEliteArmedShuttle(x)&&!isYacht(x)),ordinary=shuttles.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&!isBreachingPod(x)),pods=shuttles.filter(isBreachingPod);
+ const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,yachts=shuttles.filter(isYacht),flyers=shuttles.filter(x=>isCombatFlyer(x)&&!isEliteArmedShuttle(x)&&!isYacht(x)),ordinary=shuttles.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&!isBreachingPod(x)&&!isCargoFlyer(x)),pods=shuttles.filter(isBreachingPod);
  const hull=hullProfile(libraryId),crew=crewFor(hull),officerTrial=own??{condition:{damage}},officers=activeOfficers(hull,officerState(officerTrial,hull)),movement=hull&&enhancementMovementHull(hull,officerTrial),def=crewDefence(hull),upgraded=hull?.weaponMounts.filter(m=>advancedDefensiveTargeting(hull,m.id))??[];
  const configured=configuredCarrierHull(hull,own?.hangarConversions??ship.public_state?.hangarConversions),craftMarkers=carrierSmallCraftMarkers(hull,ship.id,shuttles);
  const conversions=own?.hangarConversions??ship.public_state?.hangarConversions??{};

@@ -14,7 +14,7 @@ export function carrierCargoFlyers(ship,hull){
  const count=nativeCargoCapacity(hull);check(int(count),'Invalid cargo flyer complement');
  if(!count)return [];
  check(hull.hangar.cargoFlyerProfile===CARGO_FLYER.id&&hull.hangar.cargoFlyerDamageBoxes===CARGO_FLYER.boxes&&count<=hull.scs.systems.find(x=>x.kind==='hangar')?.boxes&&!hull.hangar.bays?.length,'Unreviewed cargo flyer installation');
- return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:CARGO_FLYER.id,owner_id:ship.owner_id,carrierId:ship.id,label:ship.label+' · Cargo Flyer '+(i+1),stats:structuredClone(CARGO_FLYER),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
+ return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:CARGO_FLYER.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · Cargo Flyer '+(i+1),stats:structuredClone(CARGO_FLYER),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
 }
 export function initialiseCargoHolds(hull,damage,manifest={}){
  check(manifest&&typeof manifest==='object'&&!Array.isArray(manifest),'Invalid cargo manifest');
@@ -67,3 +67,5 @@ export function planCargoTransfers({holds,systems,flyers,turn,available=true,ord
  }
  return {holds:h,flyers:f,events};
 }
+
+export function cargoFlyerTrackMarkers(hull,carrierId,craft=[]){return (hull?.scs?.cargoFlyerTracks??[]).flatMap((track,i)=>{const c=craft.find(x=>isCargoFlyer(x)&&x.id===carrierId+'-cargo-flyer-'+(i+1));const marked=c?.status==='destroyed'?track.boxes:c?.public_state?.damage?.shuttleDamage??c?.damage??0;return track.damageBoxes.slice(0,Math.max(0,Math.min(track.boxes,marked))).map(b=>({...b,slot:i+1}));});}
