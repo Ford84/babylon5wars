@@ -45,14 +45,15 @@ test('Original Trolata hangar launches or recovers one craft per turn while stor
 
 
 test('Rolentha uses the tall-fin alternate, retaining the Morshin carrier and Rolatha freighter models and their own sheets',()=>{
- const tug=hullModel('minbari-rolentha-v2-2e-sf2'),carrier=hullModel('minbari-morshin-v2-2e-sf'),freighter=SHOWCASE_MODELS.find(m=>m.id==='minbari-rolatha');
+ const tug=hullModel('minbari-rolentha-v2-2e-sf2'),carrier=hullModel('minbari-morshin-v2-2e-sf'),freighter=hullModel('minbari-rolatha-v1-2e-rp2');
+ assert.ok(freighter);assert.equal(SHOWCASE_MODELS.filter(m=>m.id===freighter.id).length,1);assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='minbari-rolatha'),'Prepared model-only entry must be superseded by the registered hull');
  assert.equal(tug.url,'/models/ships/minbari-morshin-tall-fins-textured.glb.gz');
  assert.equal(carrier.url,'/models/ships/minbari-morshin-textured.glb.gz');
  assert.equal(freighter.url,'/models/ships/minbari-rolatha-textured.glb.gz');
  assert.equal(new Set([tug.url,carrier.url,freighter.url]).size,3);
  assert.equal(SHOWCASE_MODELS.find(m=>m.id===tug.id).url,tug.url);
  assert.equal(showcaseSheet(tug).url,'/images/rolentha-v2-schematic.svg');
- assert.equal(showcaseSheet(freighter).url,'/images/rolatha-reference-schematic.svg');
+ assert.equal(showcaseSheet(freighter).url,'/images/rolotha-v1-schematic.svg');
  assert.equal(tug.mapSize,20);assert.equal(tug.previewSize,28);
  assert.deepEqual(tug.mapRotation,[0,0,0]);assert.deepEqual(tug.previewRotation,[0,0,0]);
 });

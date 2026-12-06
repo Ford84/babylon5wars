@@ -23,13 +23,13 @@ test('only actual ship imports require full ship acceptance',()=>{
  assert.deepEqual(planRevision('bad', 'pull_request').groups,GROUPS);
  assert.deepEqual(planPaths(['docs/testing-guide.md'],{forceFull:true}).groups,GROUPS);
 });
-test('all distinct legacy browser cases are registered exactly once, with original period checks',()=>{
+test('all distinct legacy and new browser cases are registered exactly once, with original period checks',()=>{
  assert.deepEqual(Object.keys(BROWSER_SUITES),GROUPS);
  const cases=Object.values(BROWSER_SUITES).flatMap(s=>s.cases);
  assert.equal(new Set(cases.map(c=>JSON.stringify([c.script,c.args]))).size,cases.length);
  assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
- assert.equal(cases.filter(c=>c.script==='stage2-browser-acceptance.mjs').length,23);
- for(const id of ["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"])assert.ok(BROWSER_SUITES['ship-minbari'].cases.some(c=>c.id===id&&c.args.includes('--ship='+id)),id+' missing independent browser case');
+ assert.equal(cases.filter(c=>c.script==='stage2-browser-acceptance.mjs').length,26);
+ for(const id of ["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf","minbari-shaveen-v1-2e-rpp","minbari-shaveen-police-leader-v3-2e-v4","minbari-rolatha-v1-2e-rp2"])assert.ok(BROWSER_SUITES['ship-minbari'].cases.some(c=>c.id===id&&c.args.includes('--ship='+id)),id+' missing independent browser case');
  for(const c of cases)assert.ok(existsSync(new URL('../scripts/'+c.script,import.meta.url)),c.script);
  for(const f of FOCUSED_TESTS)assert.ok(existsSync(new URL('../'+f,import.meta.url)),f);
  for(const [id,period] of [['centauri-accelerator-primus-v1-2e-s5','2090-2205'],['centauri-accelerator-primus-v1-2e-s5-2206','2206+'],['centauri-kendari-upgraded-v2-2e-sf2','2193-2195'],['centauri-kendari-upgraded-v2-2e-sf2-2196','2196+']])assert.ok(cases.some(c=>c.id===id&&c.args.includes('--period='+period)));
