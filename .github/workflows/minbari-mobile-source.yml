@@ -1,0 +1,62 @@
+name: Register remaining mobile Minbari source candidates
+on:
+  push:
+    branches: [minbari-mobile-fleet-integration]
+    paths:
+      - '.github/workflows/minbari-mobile-source.yml'
+      - 'scripts/prepare-minbari-mobile-source.py'
+      - 'scripts/minbari-mobile-source.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  register:
+    if: github.ref == 'refs/heads/minbari-mobile-fleet-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact public source PDFs
+        run: |
+          # Prior Minbari archive import uses this public mirror. No credentials
+          # are sent to it. Every individual PDF is SHA-256 pinned before parsing.
+          curl --insecure --fail --location --proto '=https' --max-time 120 'https://www.tesarta.com/b5wars/minbari.zip' -o /tmp/minbari.zip
+          pip install PyMuPDF==1.26.7
+          python scripts/prepare-minbari-mobile-source.py /tmp/minbari.zip /tmp/mobile-source
+      - name: Register disabled candidates via universal importer
+        run: |
+          mkdir -p /tmp/mobile-reports
+          for id in esharan-v2-2e-sf rogata-v2-2e-sf retlata-v2-2e-sf2 shargoti-v2-2e-sf torotha-v2-2e-sf troligan-v2-2e-sf; do
+            path=/tmp/mobile-source/ships/minbari-$id
+            node scripts/import-ship.mjs "$path" > "/tmp/mobile-reports/$id-dry.json"
+            cat "/tmp/mobile-reports/$id-dry.json"
+            node scripts/import-ship.mjs "$path" --apply > "/tmp/mobile-reports/$id-applied.json"
+            cat "/tmp/mobile-reports/$id-applied.json"
+            test -f "ship-imports/minbari-$id/ship.json"
+            cp "$path/source-text.txt" "ship-imports/minbari-$id/source-text.txt"
+          done
+          cp /tmp/mobile-source/audit.json docs/minbari-mobile-source-audit.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run audit:assets && npm run verify:ship-activation && npm test && npm run build
+      - name: Commit only reviewed disabled source registrations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/ships shared/imported-ships.mjs public/images ship-imports docs/minbari-mobile-source-audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Register six original Minbari mobile hulls disabled pending acceptance"
+          git push origin HEAD:minbari-mobile-fleet-integration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minbari-mobile-source-bundles
+          path: |
+            /tmp/mobile-source/
+            /tmp/mobile-reports/
+          if-no-files-found: ignore

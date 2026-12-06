@@ -1,0 +1,176 @@
+[
+  {
+    "slug": "esharan",
+    "name": "Esharan Anti-Fighter Frigate",
+    "revision": "SF",
+    "member": "Ships of the Fleet/minbari esharan anti-fighter frigate.pdf",
+    "cls": "H",
+    "stats": "2063 800 190 12 7 4 12 3 3 3 3 1/1 2/3 14 17 6 6 2",
+    "model": "minbari-tinashi-textured",
+    "size": 20,
+    "sha": "17ffd85e16e211857b5b1f468a06b7d17ebca6cce8b46df43dfb604253522d2a",
+    "systems": "5 retro_port_thrust thruster forward 4 4;6 retro_starboard_thrust thruster forward 4 4;7 forward_structure structure forward 6 -;8 port_thrust thruster primary 4 4;9 starboard_thrust thruster primary 4 4;10 sensors sensor primary 5 12;11 primary_structure structure primary 6 -;12 reactor reactor primary 5 -;13 jump_aft_centre jump-engine primary 5 3;14+15 hangar hangar primary 4 6;18 engine engine primary 6 10;19 command command primary 6 -;22 jammer jammer primary 4 5;23 aft_structure structure aft 4 -;28 main_thrust thruster aft 4 10",
+    "mounts": "0 nl 1 forward 4 F;1 fu 2 forward 3 PF;2 fu 3 forward 3 SF;24 fu 4 aft 3 PF;25 fu 5 aft 3 SF;27 fu 6 aft 3 A;26 fu 7 aft 3 A;21 sh 8 aft 4 PF;20 sh 9 aft 4 SF;3 ep 10 forward 2 PF;4 ep 11 forward 2 SF;29 ep 12 aft 4 PA;30 ep 13 aft 4 SA",
+    "craft": [
+      16,
+      17
+    ],
+    "charts": {
+      "forward": "3:retro_thrust 5:neutron_laser 8:fusion_cannon 10:electro_pulse_gun 18:forward_structure 20:primary",
+      "aft": "6:main_thrust 8:electro_pulse_gun 10:shock_cannon 13:fusion_cannon 18:aft_structure 20:primary",
+      "primary": "7:primary_structure 9:side_thrust 10:jump_drive 12:jammer 14:sensors 16:engine 17:hangar 19:reactor 20:command"
+    },
+    "options": {
+      "variantOf": "minbari-tinashi-v3-2e-sf",
+      "deployment": "Rare"
+    },
+    "boxes": 474,
+    "craftType": "combat"
+  },
+  {
+    "slug": "rogata",
+    "name": "Rogata Tug",
+    "revision": "SF",
+    "member": "Ships of the Fleet/minbari rogata tug.pdf",
+    "cls": "H",
+    "stats": "2105 650 120 - 5 12 8 3 3 4 3 4/3 4/3 17 17 2 0 2",
+    "model": "minbari-morshin-tall-fins-textured",
+    "size": 20,
+    "sha": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+    "systems": "0 retro_thrust thruster forward 4 8;4 forward_structure structure forward 5 -;5 tractor_forward_port tractor forward 4 -;6 tractor_forward_starboard tractor forward 4 -;9 hangar hangar primary 4 2;10 primary_structure structure primary 5 -;11 reactor reactor primary 5 -;12 sensors sensor primary 5 8;15 port_thrust thruster primary 4 6;16 starboard_thrust thruster primary 4 6;17 engine engine primary 5 14;18 command command primary 5 -;21 jammer jammer primary 4 5;24 aft_structure structure aft 5 -;25 tractor_aft_port tractor aft 4 -;26 tractor_aft_starboard tractor aft 4 -;29 main_thrust thruster aft 4 14",
+    "mounts": "7 gn 1 primary 4 PF;8 gn 2 primary 4 SF;1 fu 3 forward 3 F;2 fu 4 forward 3 F;14 fu 5 primary 3 P;13 fu 6 primary 3 S;22 fu 7 aft 3 F;23 fu 8 aft 3 F;27 fu 9 aft 3 A;28 fu 10 aft 3 A;3 ep 11 forward 2 F",
+    "craft": [
+      19,
+      20
+    ],
+    "charts": {
+      "forward": "4:retro_thrust 6:fusion_cannon 8:tractor 10:electro_pulse_gun 18:forward_structure 20:primary",
+      "aft": "6:main_thrust 8:fusion_cannon 10:tractor 18:aft_structure 20:primary",
+      "primary": "7:primary_structure 8:fusion_cannon 9:gravity_net 11:side_thrust 13:jammer 15:sensors 16:engine 17:hangar 19:reactor 20:command"
+    },
+    "options": {},
+    "boxes": 436,
+    "craftType": "combat"
+  },
+  {
+    "slug": "retlata",
+    "name": "Retlata Transport",
+    "revision": "SF2",
+    "member": "Ships of the Fleet/minbari retlata transport.pdf",
+    "cls": "H",
+    "stats": "2006 600 120 - 3 2 8 3 3 4 3 4/3 4/3 17 17 2 0 4",
+    "model": "minbari-morshin-tall-fins-textured",
+    "size": 20,
+    "sha": "e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d",
+    "systems": "0 retro_thrust thruster forward 4 8;8 forward_structure structure forward 5 -;12 cargo_a cargo primary 3 5;11 cargo_b cargo primary 3 5;13 hangar hangar primary 4 2;14 tractor tractor primary 4 -;15 primary_structure structure primary 5 -;16 reactor reactor primary 5 -;17 sensors sensor primary 5 8;20 port_thrust thruster primary 4 6;21 starboard_thrust thruster primary 4 6;22 engine engine primary 5 14;23 command command primary 5 -;24 jammer jammer primary 4 5;27 cargo_c cargo aft 3 4;28 cargo_d cargo aft 3 4;29 aft_structure structure aft 5 -;32 main_thrust thruster aft 4 14",
+    "mounts": "1 fu 1 forward 3 F;2 fu 2 forward 3 F;9 fu 3 forward 3 PF;10 fu 4 forward 3 SF;19 fu 5 primary 3 P;18 fu 6 primary 3 S;25 fu 7 aft 3 F;26 fu 8 aft 3 F;30 fu 9 aft 3 A;31 fu 10 aft 3 A;7 ep 11 forward 2 F",
+    "craft": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "charts": {
+      "forward": "4:retro_thrust 8:fusion_cannon 10:electro_pulse_gun 18:forward_structure 20:primary",
+      "aft": "6:main_thrust 8:fusion_cannon 12:cargo 18:aft_structure 20:primary",
+      "primary": "5:primary_structure 6:tractor 7:fusion_cannon 9:cargo_side 11:side_thrust 13:jammer 15:sensors 16:engine 17:hangar 19:reactor 20:command"
+    },
+    "options": {
+      "variantOf": "minbari-rogata-v2-2e-sf",
+      "deployment": "Common"
+    },
+    "boxes": 518,
+    "craftType": "cargo"
+  },
+  {
+    "slug": "shargoti",
+    "name": "Shargoti Battlecruiser",
+    "revision": "SF",
+    "member": "Ships of the Fleet/minbari shargoti heavy battlecruiser.pdf",
+    "cls": "C",
+    "stats": "2112 2500 500 10 1 0 13 5 6 5 5 3/2 4/3 16 20 12 24 6",
+    "model": "minbari-sharlin-textured",
+    "size": 26,
+    "sha": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
+    "systems": "13 retro_port_thrust thruster forward 4 5;14 retro_starboard_thrust thruster forward 4 5;15 forward_structure structure forward 6 -;18 port_structure structure port 6 -;19 starboard_structure structure starboard 6 -;20 reactor reactor primary 6 -;21 jump_aft_centre jump-engine primary 6 4;25 sensors sensor primary 6 13;29 engine engine primary 6 16;30 hangar hangar primary 6 12;31 primary_structure structure primary 7 -;36 port_thrust thruster port 4 7;37 starboard_thrust thruster starboard 4 7;38 tractor tractor primary 6 -;39 jammer jammer primary 6 5;40 command command primary 7 -;45 aft_structure structure aft 6 -;54 main_thrust thruster aft 4 16",
+    "mounts": "7 nl 1 forward 4 F;8 nl 2 forward 4 F;10 nl 3 port 4 F;9 nl 4 starboard 4 F;47 nl 5 aft 4 A;46 nl 6 aft 4 A;12 gn 7 port 4 PF;11 gn 8 starboard 4 SF;2 fu 9 forward 3 F;3 fu 10 forward 3 F;4 fu 11 forward 3 F;5 fu 12 forward 3 F;6 fu 13 forward 3 F;16 fu 14 forward 3 SF;22 fu 15 port 3 PF;23 fu 16 port 3 PF;24 fu 17 port 3 PF;32 fu 18 port 3 PA;33 fu 19 port 3 PA;26 fu 20 starboard 3 SF;27 fu 21 starboard 3 SF;28 fu 22 starboard 3 SF;34 fu 23 starboard 3 SA;35 fu 24 starboard 3 SA;41 fu 25 aft 3 A;42 fu 26 aft 3 A;50 fu 27 aft 3 A;43 fu 28 aft 3 A;44 fu 29 aft 3 A;51 fu 30 aft 3 A;0 ep 31 forward 2 F;1 ep 32 forward 2 F;17 fu 33 forward 3 PF",
+    "craft": [
+      48,
+      49,
+      52,
+      53,
+      55,
+      56
+    ],
+    "charts": {
+      "forward": "3:retro_thrust 7:neutron_laser 11:fusion_cannon 13:electro_pulse_gun 18:forward_structure 20:primary",
+      "port": "3:side_thrust 8:fusion_cannon 11:neutron_laser 12:gravity_net 18:side_structure 20:primary",
+      "starboard": "3:side_thrust 8:fusion_cannon 11:neutron_laser 12:gravity_net 18:side_structure 20:primary",
+      "aft": "6:main_thrust 10:fusion_cannon 12:neutron_laser 18:aft_structure 20:primary",
+      "primary": "6:primary_structure 8:engine 10:jump_drive 11:tractor 13:jammer 15:sensors 17:hangar 19:reactor 20:command"
+    },
+    "options": {
+      "limitedDeploymentPercent": 10,
+      "specialNotes": [
+        "Original SCS prints fusion mount number 11 twice. Internal 33 distinguishes the second physical mount; original artwork retains both 11s. Restricted Deployment (10%) requires independent source-rule review."
+      ]
+    },
+    "boxes": 1090,
+    "craftType": "combat"
+  },
+  {
+    "slug": "torotha",
+    "name": "Torotha Assault Frigate",
+    "revision": "SF",
+    "member": "Ships of the Fleet/minbari torotha assault frigate.pdf",
+    "cls": "M",
+    "stats": "2006 550 70 - 13 0 9 2 3 2 2 2/3 2/3 15 15 1 0 2",
+    "model": "minbari-tradana-textured",
+    "size": 18,
+    "sha": "d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44",
+    "systems": "0 retro_thrust thruster forward 4 5;6 port_thrust thruster primary 4 4;7 starboard_thrust thruster primary 4 4;8 sensors sensor primary 5 9;9 primary_structure structure primary 6 -;10 reactor reactor primary 5 -;11 hangar hangar primary 5 1;12 engine engine primary 5 8;13 jammer jammer primary 4 5;14 command command primary 6 -;17 main_thrust thruster aft 4 8",
+    "mounts": "2 md 1 forward 3 PF;1 md 2 forward 3 SF;4 fu 3 forward 3 PF;5 fu 4 forward 3 SF;15 fu 5 aft 3 A;16 fu 6 aft 3 A;3 ep 7 forward 2 F",
+    "craft": [
+      18,
+      19
+    ],
+    "charts": {
+      "forward": "6:retro_thrust 9:molecular_disruptor 11:fusion_cannon 13:electro_pulse_gun 17:primary_structure 20:primary",
+      "aft": "7:main_thrust 10:fusion_cannon 17:primary_structure 20:primary",
+      "primary": "8:side_thrust 10:jammer 13:sensors 16:engine 17:hangar 19:reactor 20:command"
+    },
+    "options": {
+      "atmosphericCapable": true,
+      "assaultShip": true
+    },
+    "boxes": 238,
+    "craftType": "assault"
+  },
+  {
+    "slug": "troligan",
+    "name": "Troligan Armoured Cruiser",
+    "revision": "SF",
+    "member": "Ships of the Fleet/minbari troligan armored cruiser.pdf",
+    "cls": "C",
+    "stats": "2166 950 260 - 1 0 10 3 4 4 3 1/1 1/1 16 16 1 0 2",
+    "model": "minbari-neshatan-textured",
+    "size": 22,
+    "sha": "42668ddc61f29181aed1fcc8982eaaba07ea464a1dc80562a0704cde56e9677d",
+    "systems": "2 retro_thrust thruster forward 6 5;5 forward_structure structure forward 7 -;8 port_structure structure port 7 -;9 starboard_structure structure starboard 7 -;10+15 reactor reactor primary 7 -;13 engine engine primary 7 9;14 sensors sensor primary 7 10;16 command command primary 8 -;19 primary_structure structure primary 8 -;20 port_thrust thruster port 6 4;21 starboard_thrust thruster starboard 6 4;22 hangar hangar primary 7 1;23 jammer jammer primary 8 5;24 aft_structure structure aft 7 -;29 main_thrust thruster aft 6 9",
+    "mounts": "0 gn 1 forward 5 F;1 gn 2 forward 5 F;6 gn 3 port 5 PF;7 gn 4 starboard 5 SF;27 gn 5 aft 6 A;28 gn 6 aft 6 A;3 fu 7 forward 3 F;4 fu 8 forward 3 F;11 fu 9 port 3 PF;17 fu 10 port 3 PA;12 fu 11 starboard 3 SF;18 fu 12 starboard 3 SA;25 fu 13 aft 3 A;26 fu 14 aft 3 A",
+    "craft": [
+      30,
+      31
+    ],
+    "charts": {
+      "forward": "4:retro_thrust 6:gravity_net 8:fusion_cannon 18:forward_structure 20:primary",
+      "port": "4:side_thrust 6:gravity_net 9:fusion_cannon 18:side_structure 20:primary",
+      "starboard": "4:side_thrust 6:gravity_net 9:fusion_cannon 18:side_structure 20:primary",
+      "aft": "6:main_thrust 8:gravity_net 10:fusion_cannon 18:aft_structure 20:primary",
+      "primary": "10:primary_structure 12:engine 14:jammer 16:sensors 17:hangar 19:reactor 20:command"
+    },
+    "options": {},
+    "boxes": 542,
+    "craftType": "combat"
+  }
+]
