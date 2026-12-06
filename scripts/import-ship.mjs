@@ -2,7 +2,9 @@ import {needsDevelopment,validateDevelopmentSource,developmentFiles,developmentP
 import {shipCapabilityReport} from './ship-capability-report.mjs';
 import {validateImportVersion} from './ship-import-schema.mjs';
 import {appendImportedShips} from './write-imported-ships.mjs';
-import {readFile,open,unlink,mkdir,access} from 'node:fs/promises';
+import {readFile,open,unlink,mkdir,access,writeFile,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {sourceReviewFingerprint} from './verify-ship-activation.mjs';
 import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
@@ -40,7 +42,8 @@ export function prepareShip(input,existing=HULL_PROFILES){
 function validateShipModel(ship,existing){
  if(ship.modelDeferred===true){if(ship.modelUrl||ship.modelFormat||ship.reuseModel||ship.mapToken)throw Error('Deferred model cannot also specify an asset or token');return ship;}
  if(ship.reuseModel===true&&!canReuseShipModel(ship,existing))throw Error('Reuse requires a registered model path and format with matching faction and versioned hull family, or a declared registered parent/refit');
- if(ship.mapToken==='civilian-passenger-liner'&&!ship.modelUrl&&!ship.modelFormat){/* explicitly supported tactical counter */}else if((!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')&&!(ship.reuseModel===true&&ship.modelUrl==='/models/vorchan/centauri-vorchan-textured.glb.gz'))||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
+ if(!ship.modelUrl&&!ship.modelFormat&&!ship.reuseModel)return ship; // Generic counter; no model needed.
+ if((!/^\/models\/ships\/[a-z0-9-]+\.glb\.gz$/.test(ship.modelUrl||'')&&!(ship.reuseModel===true&&ship.modelUrl==='/models/vorchan/centauri-vorchan-textured.glb.gz'))||ship.modelFormat!=='glb-gzip')throw Error('Expected textured GLB gzip model path');
  for(const k of ['mapSize','previewSize'])if(!Number.isFinite(ship.modelConfig?.[k])||ship.modelConfig[k]<=0)throw Error('Invalid '+k);
  for(const k of ['mapRotation','previewRotation'])if(!Array.isArray(ship.modelConfig?.[k])||ship.modelConfig[k].length!==3||!ship.modelConfig[k].every(Number.isFinite))throw Error('Invalid '+k);
  return ship;
@@ -66,18 +69,48 @@ export async function planShipAssets(ship,{repositoryRoot=root,sourceFor,develop
 }
 export async function assertNewDestination(dest){try{await access(dest);throw Error('Destination already exists: '+dest);}catch(e){if(e.code!=='ENOENT')throw e;}}
 export async function planExtraCopy(from,dest){await assertNewDestination(dest);return {dest,bytes:await readFile(from)};}
-export async function commitShipImport(repositoryRoot,records,plan,{paths}={}){
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+// Source review is an inspection declaration, not a simulated test result.
+// The original PDF remains local; its digest is verified before registration.
+export async function readReviewedSource(ship,directory,plan,{apply=false}={}){
+ const file=resolve(directory,'source-review.json');let review;
+ try{review=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT'&&!apply)return null;if(e.code==='ENOENT')throw Error('Compare the original SCS with ship.json and both SVGs; then provide source-review.json');throw e;}
+ if(typeof review.sourceReview!=='string'||!review.sourceReview.trim()||review.sourceSha256!==ship.source?.sha256)throw Error('Review must describe the actual source comparison and identify the original PDF digest');
+ const pdf=await readFile(resolve(directory,'source.pdf'));
+ if(pdf.subarray(0,5).toString()!=='%PDF-'||sha(pdf)!==ship.source.sha256)throw Error('Original source.pdf differs from recorded SCS digest');
+ const editable=ship.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+ const assetHash=url=>{const found=plan.find(p=>basename(p.dest)===basename(url));if(!found)throw Error('Missing reviewed sheet '+url);return sha(found.bytes);};
+ return {approvalMode:'source-reviewed',hullId:ship.id,dataRevision:ship.dataRevision,sourceSha256:ship.source.sha256,sourceReview:review.sourceReview.trim(),recordSha256:sourceReviewFingerprint(ship),assets:{schematic:assetHash(ship.scsImage),editable:assetHash(editable)}};
+}
+async function reviewUpdates(repositoryRoot,reviews){
+ if(!reviews.length)return [];
+ const manifest=resolve(repositoryRoot,'shared/ship-activations.json'),evidence=resolve(repositoryRoot,'shared/ship-acceptance-evidence.json');
+ const beforeManifest=await readFile(manifest),beforeEvidence=await readFile(evidence),m=JSON.parse(beforeManifest),e=JSON.parse(beforeEvidence);
+ if(m.version!==1||e.version!==1||!Array.isArray(m.enabled)||!e.records)throw Error('Invalid existing availability registry');
+ for(const r of reviews){if(m.enabled.includes(r.hullId)||Object.hasOwn(e.records,r.hullId))throw Error('Review already exists: '+r.hullId);m.enabled.push(r.hullId);e.records[r.hullId]=r;}
+ m.enabled.sort();
+ return [[evidence,beforeEvidence,e],[manifest,beforeManifest,m]].map(([dest,before,value])=>({dest,before,bytes:Buffer.from(JSON.stringify(value,null,2)+'\n')}));
+}
+export async function commitShipImport(repositoryRoot,records,plan,{paths,reviews=[]}={}){
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');
- const created=[];
+ const created=[],updated=[];
+ const updates=await reviewUpdates(repositoryRoot,reviews);
  try{
   for(const {dest,bytes} of plan){
    await mkdir(dirname(dest),{recursive:true});
    const file=await open(dest,'wx');created.push(dest);
    try{await file.writeFile(bytes);}finally{await file.close();}
   }
+  for(const u of updates){
+   if(!(await readFile(u.dest)).equals(u.before))throw Error('Concurrent registry edit: '+u.dest);
+   const tmp=u.dest+'.import-new';await writeFile(tmp,u.bytes,{flag:'wx'});
+   try{await rename(tmp,u.dest);}catch(e){await unlink(tmp).catch(()=>{});throw e;}
+   updated.push(u);
+  }
   const clean=records.map(({reuseModel,...record})=>record);
   if(clean.length)await appendImportedShips(repositoryRoot,clean,paths?{paths}:{});
  }catch(error){
+  for(const u of updated.reverse())await writeFile(u.dest,u.before);
   for(const dest of created.reverse())await unlink(dest).catch(()=>{});
   throw error;
  }
@@ -94,31 +127,36 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  const raw=JSON.parse(await readFile(resolve(directory,'ship.json'),'utf8'));
  if(development||needsDevelopment(raw,{existing})){const pending=await planDevelopmentBundle(raw,directory,{repositoryRoot,existing});if(apply)await commitShipImport(repositoryRoot,[],pending.files,{paths});return {...pending.report,applied:apply};}
  const ship=prepareShip(raw,existing),coverage=shipCapabilityReport(raw,{existing});
+ if(coverage.activation.blockers.length)throw Error('Unresolved source or mechanics: '+JSON.stringify(coverage.activation.blockers));
  const {assets,plan}=await planShipAssets(ship,{repositoryRoot,sourceFor:url=>resolve(directory,basename(url))});
  // Preserve the exact source JSON in the repository, not a reconstruction from
  // the expanded runtime weapons. Source extras can be retained independently.
  const archive=resolve(repositoryRoot,'ship-imports',ship.id,'ship.json');
  plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
- if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths});
- return {id:ship.id,applied:apply,selectable:false,assets,schemaVersion:ship.schemaVersion??'legacy-unversioned',modelStatus:ship.modelDeferred?'deferred':ship.reuseModel?'reused':ship.modelUrl?'validated':'token',verification:{structural:'passed',source:'unverified',gameplay:'unverified',activation:'disabled'},nextStep: 'After source and visual review, npm run stage:ship -- '+ship.id+' --review=FILE --apply; include in the same PR for one consolidated test run',coverage};
+ const review=await readReviewedSource(ship,directory,plan,{apply});
+ if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths,reviews:[review]});
+ return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',coverage};
 }
 export async function importShipBatch(directory,{apply=false,repositoryRoot=root,existing=HULL_PROFILES,paths,development=false}={}){
  const {readdir}=await import('node:fs/promises');
- const records=[],plan=[],reports=[];
+ const records=[],plan=[],reports=[],reviews=[];
  for(const entry of (await readdir(directory,{withFileTypes:true})).filter(x=>x.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))){
   const folder=resolve(directory,entry.name),file=resolve(folder,'ship.json');
   let raw;try{raw=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT')continue;throw e;}
   const prior=[...existing,...records];
   if(development||needsDevelopment(raw,{existing:prior})){const pending=await planDevelopmentBundle(raw,folder,{repositoryRoot,existing:prior});plan.push(...pending.files);reports.push(pending.report);continue;}
-  const ship=prepareShip(raw,prior);
+  const ship=prepareShip(raw,prior),coverage=shipCapabilityReport(raw,{existing:prior});
+  if(coverage.activation.blockers.length)throw Error('Unresolved source or mechanics: '+JSON.stringify(coverage.activation.blockers));
   const prepared=await planShipAssets(ship,{repositoryRoot,sourceFor:url=>resolve(folder,basename(url))});
   plan.push(...prepared.plan,await planExtraCopy(file,resolve(repositoryRoot,'ship-imports',ship.id,'ship.json')));
-  records.push(ship);reports.push({id:ship.id,assets:prepared.assets,coverage:shipCapabilityReport(raw,{existing:prior})});
+  const review=await readReviewedSource(ship,folder,prepared.plan,{apply});
+  if(review)reviews.push(review);
+  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,coverage});
  }
  if(!reports.length)throw Error('No ship bundles found');
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');
- if(apply)await commitShipImport(repositoryRoot,records,plan,{paths});
- return {applied:apply,registered:records.length,development:reports.filter(r=>r.development).length,enabled:0,nextStep:'Stage reviewed IDs with npm run stage:ship before opening the single import PR; do not merge a disabled candidate solely to run acceptance',reports};
+ if(apply)await commitShipImport(repositoryRoot,records,plan,{paths,reviews});
+ return {applied:apply,registered:apply?records.length:0,ready:reviews.length,development:reports.filter(r=>r.development).length,enabled:apply?reviews.length:0,nextStep:'Review each ready source bundle and apply once; unsupported mechanics stay in development.',reports};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{const arg=process.argv[2],apply=process.argv.includes('--apply');if(!arg)throw Error('Usage: node scripts/import-ship.mjs <bundle-directory> [--batch] [--development] [--apply] | --refresh-all [--apply] | <pending-directory> --refresh [--apply]');const result=arg==='--refresh-all'?await refreshAllDevelopment({apply}):process.argv.includes('--refresh')?await refreshDevelopment(arg,{apply}):await (process.argv.includes('--batch')?importShipBatch:importShip)(arg,{apply,development:process.argv.includes('--development')});console.log(JSON.stringify(result,null,2));}catch(e){console.error(e.message);process.exitCode=1}
