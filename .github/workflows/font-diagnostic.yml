@@ -1,0 +1,35 @@
+name: Isolated Babylon5 font diagnostic
+on:
+  push:
+    branches: [font-diagnostic/cmap]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  font:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare original glyphs and metrics and prepare alternate candidates
+        run: |
+          git show 90d53ab86471cbfe908dbb446aa75c76d4bfbc7d:public/fonts/babylon5.ttf > "$RUNNER_TEMP/original.ttf"
+          python -m pip install 'fonttools[woff]==4.63.0'
+          python scripts/font-diagnostic-equivalence.py "$RUNNER_TEMP/original.ttf" public/fonts/babylon5.ttf "$RUNNER_TEMP/font-candidates"
+      - name: Install only the browser diagnostic dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/font-probe" --no-save --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/font-probe/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Test actual heading and candidate fonts in both engines
+        run: |
+          cp scripts/font-diagnostic-render.mjs "$RUNNER_TEMP/font-probe/probe.mjs"
+          node "$RUNNER_TEMP/font-probe/probe.mjs" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/font-candidates"
