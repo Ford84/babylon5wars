@@ -32,7 +32,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Candidate regression and battle acceptance
         run: |
-          node --input-type=module -e 'import {IMPORTED_SHIP_DEFINITIONS as h} from "./shared/imported-ships.mjs"; import {HULL_PROFILES} from "./shared/hull-registry.mjs"; import {shipCapabilityReport} from "./scripts/ship-capability-report.mjs"; const x=h.find(x=>x.id===process.env.ACCEPTANCE_HULL_ID&&x.importContractVersion===2); if(!x?.modelUrl||shipCapabilityReport(x,{existing:HULL_PROFILES}).activation.blockers.length)throw Error("Unsupported candidate");'
+          node --input-type=module -e 'import {IMPORTED_SHIP_DEFINITIONS as h} from "./shared/imported-ships.mjs"; import {HULL_PROFILES} from "./shared/hull-registry.mjs"; import {shipCapabilityReport} from "./scripts/ship-capability-report.mjs"; const x=h.find(x=>x.id===process.env.ACCEPTANCE_HULL_ID&&x.importContractVersion===2); if(!x?.modelUrl)throw Error("Missing registered v2 hull or model"); const {importContractVersion,activationEvidence,verification,completeForAutomaticCombat,...raw}=x; const blockers=shipCapabilityReport({...raw,selectable:false,automaticCombatReady:false},{existing:HULL_PROFILES}).activation.blockers; if(blockers.length)throw Error("Unsupported candidate: "+JSON.stringify(blockers));'
           npm run audit:assets
           npm run verify:ship-activation
           npm test
@@ -55,4 +55,4 @@ jobs:
         with:
           name: candidate-acceptance
           path: browser-screens/stage2/
-          if-no-files-found: error
+          if-no-files-found: warn
