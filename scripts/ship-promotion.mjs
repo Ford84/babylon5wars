@@ -40,6 +40,7 @@ export async function verifyMergeGateEvidence(id,e){
 }
 async function stage(id,options){
  const h=find(id),review=JSON.parse(await readFile(options.review,'utf8'));
+ const original=await readFile(options.source);if(original.subarray(0,5).toString()!=='%PDF-'||createHash('sha256').update(original).digest('hex')!==h.source.sha256)throw Error('Original SCS differs from recorded source');
  if(!requireReview(review.sourceReview)||review.sourceSha256!==h.source.sha256)throw Error('Review JSON needs sourceReview and matching original sourceSha256');
  const editable=h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');if(editable===h.scsImage)throw Error('Distinct editable SCS required');
  const e={approvalMode:'source-reviewed',hullId:id,dataRevision:h.dataRevision,sourceSha256:h.source.sha256,sourceReview:review.sourceReview,recordSha256:sourceReviewFingerprint(h),assets:{schematic:await hash(h.scsImage),editable:await hash(editable)}};
@@ -77,5 +78,5 @@ export async function verifyPromotionDiff(base){
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [cmd,...args]=process.argv.slice(2),options=Object.fromEntries(args.filter(x=>x.startsWith('--')).map(x=>{const [k,...v]=x.slice(2).split('=');return [k,v.length?v.join('='):true];}));const ids=args.filter(x=>!x.startsWith('--'));
- if(cmd==='stage'&&ids.length===1)await stage(ids[0],options);else if(cmd==='accept'&&ids.length===1)await accept(ids[0],options);else if(cmd==='activate')await activate(options.batch?Object.keys(acceptanceEvidence.records).filter(id=>!activationManifest.enabled.includes(id)):ids,options);else if(cmd==='verify'&&ids.length===1)await verifyPromotionDiff(ids[0]);else throw Error('stage ID --review=FILE [--apply]; accept ID --commit=SHA --run=ID --review=FILE [--apply]; activate ID... or --batch [--apply]; verify BASE_SHA');
+ if(cmd==='stage'&&ids.length===1)await stage(ids[0],options);else if(cmd==='accept'&&ids.length===1)await accept(ids[0],options);else if(cmd==='activate')await activate(options.batch?Object.keys(acceptanceEvidence.records).filter(id=>!activationManifest.enabled.includes(id)):ids,options);else if(cmd==='verify'&&ids.length===1)await verifyPromotionDiff(ids[0]);else throw Error('stage ID --review=FILE --source=PDF [--apply]; accept ID --commit=SHA --run=ID --review=FILE [--apply]; activate ID... or --batch [--apply]; verify BASE_SHA');
 }
