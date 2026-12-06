@@ -73,7 +73,16 @@ try{
  const ship=page.locator('.ship-status-grid button').filter({hasText:/White Star/}).first();
  await ship.click();await fitSheet('06-live-scs-mobile');
  const dialog=page.getByRole('dialog');
- await dialog.getByText('Combat Flyers (2/2 Purchased)',{exact:true}).waitFor();
+ const complement=dialog.locator('details.small-craft-complement');
+ const flyerSummary=complement.getByText('Combat Flyers (2/2 Purchased)',{exact:true});
+ assert.equal(await complement.getAttribute('open'),null,'Small craft complement should start collapsed');
+ assert.equal(await flyerSummary.isVisible(),false);
+ await complement.locator(':scope > summary').click();
+ assert.equal(await complement.getAttribute('open'),'');
+ await flyerSummary.waitFor({state:'visible'});
+ assert.equal(await complement.locator('.shuttle-damage-track:visible').count(),2,'Both purchased Flyers have visible live damage tracks');
+ await complement.locator(':scope > summary').click();
+ assert.equal(await flyerSummary.isVisible(),false);
  await dialog.getByText('Advanced Defensive Systems',{exact:true}).waitFor();
  await dialog.getByRole('button',{name:'Close',exact:true}).click();
  await page.getByRole('checkbox',{name:/Double Arm Improved Neutron Laser/i}).waitFor();
