@@ -254,17 +254,23 @@
       },
       "rulesRegression": {
         "result": "passed",
-        "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; 1465 automated tests, zero failures, 224 assets verified, build passed."
       },
       "battleAcceptance": {
         "result": "passed",
-        "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; Candidate regression and battle acceptance step passed. Prior individual hull battles: 47590576701."
       },
       "browserAcceptance": {
         "result": "passed",
-        "reference": "Run 47590576728 job 145895751585: editable SCS, damage coordinates, responsive layout and actual textured model preview. Replacement-model only: run 47664348084 job 146128799216 at 8dc5b534956f20f45a732110925442cba74dc055 passed actual textured preview, unchanged SCS identity, tactical anchor and six facing rotations. Prior SCS evidence retained; modal dismissal not certified by this model review."
+        "reference": "Ship revision acceptance run 47666677589, job 146136131907, commit 219fef25940d78cc388dd44827752f253838e67b; actual editable SCS and candidate model browser checks passed. Focused tactical model anchor and six facings: run 47664348084 job 146128799216."
       },
-      "visualReview": "Reviewed artifact 15994205709 from successful run 47664348084: preview.png shows the textured Tall Fins model under the correct Rolentha Combat Tug label; facing-0.png and facing-3.png show the same model at its tactical location in opposite orientations. This is the user's selected presentation substitute, not a claim of official hull geometry. Final integrated authenticated revision evidence pending."
+      "visualReview": "Reviewed artifact 15994205709 from successful run 47664348084: preview.png shows the textured Tall Fins model under the correct Rolentha Combat Tug label; facing-0.png and facing-3.png show the same model at its tactical location in opposite orientations. This is the user's selected presentation substitute, not a claim of official hull geometry. Integrated authenticated revision acceptance passed, run 47666677589; prior focused screenshots remain the visual review basis.",
+      "revisionEvidence": {
+        "testedCommit": "219fef25940d78cc388dd44827752f253838e67b",
+        "dependencySha256": "f239897754ccc78df04c80af6dacd67c417173e9eadb464547ef57f92355e804",
+        "runId": 47666677589,
+        "jobId": 146136131907
+      }
     },
     "minbari-sharaal-v2-2e-sf": {
       "hullId": "minbari-sharaal-v2-2e-sf",
