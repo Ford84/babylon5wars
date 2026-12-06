@@ -13,7 +13,7 @@ const craftSources=Object.freeze({
  scion:{url:'/images/decurion-v2-schematic.svg',source:'Decurion Assault Cruiser SCS',note:'The Centauri Breaching Pod profile is printed on the Decurion sheet.'}
 });
 const minbariReferences = {
- 'minbari-tigara':'tigara', 'minbari-nial':'nial',
+ 'minbari-rolatha':'rolatha', 'minbari-tigara':'tigara', 'minbari-nial':'nial',
  'minbari-sharlin':'sharlin', 'minbari-tinashi':'tinashi'
 
 };
