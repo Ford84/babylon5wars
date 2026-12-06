@@ -1,7 +1,10 @@
+import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
+import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
 import {crewQuality} from '../shared/crew-rules.mjs';
 import {officerRoster} from '../shared/officer-rules.mjs';
@@ -16,7 +19,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const kinds=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','grappling-claw']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','grappling-claw']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -47,6 +50,10 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const issue of shipTraitIssues(raw))unsupported('traits',issue.path,issue.message);
  for(const trait of SHIP_TRAITS.filter(t=>Array.isArray(raw.traits)&&raw.traits.includes(t)))check('traits','traits.'+trait,true,'');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ for(const rule of list(raw.sourceMechanics)){
+  const known=rule.kind==='weapon'?!!WEAPON_CATALOG[rule.id]?.firingOptions:rule.kind==='system'?IMPORT_SYSTEM_KINDS.has(rule.id):reviewedShipMechanic(rule.id);
+  if(known)check('mechanics','sourceMechanics.'+rule.id,true,'');else unsupported('mechanics','sourceMechanics.'+rule.id,rule.description+' — '+rule.sourceReference);
+ }
  try{const result=validateShipRecord(h);for(const i of [...result.issues,...result.warnings])add('structural','missing-or-invalid',i.path,i.message);}catch(e){add('structural','missing-or-invalid','ship',e.message);}
  const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
  const ofKind=k=>systems.filter(s=>s.kind===k);
@@ -70,7 +77,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const k of ['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
  for(const s of systems){
   const p='scs.systems.'+s.id;
-  if(!kinds.has(s.kind))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
+  if(!IMPORT_SYSTEM_KINDS.has(s.kind))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
   check('geometry',p+'.section',sections.has(s.section),'System section missing from SCS');
   if(['engine','thruster'].includes(s.kind))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
   if(s.kind==='sensor')check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');
@@ -84,7 +91,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('jump','jumpDelay',h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
-  if(!Object.hasOwn(WEAPON_CATALOG,w?.id??''))unsupported('weapons','weapons.'+w?.id,'Weapon absent from shared catalogue');
+  if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');
   else safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
  }
  for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');
@@ -117,10 +124,11 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.marineComplement!=null)check('boarding','marineComplement',integer(h.marineComplement),'Marine complement must be a nonnegative integer');
  safe('boarding','boardingPurchase',()=>boardingPurchase(h,{}));
  safe('crew','crewQuality',()=>crewQuality(h));safe('officers','officers',()=>officerRoster(h));
- for(const k of ['variantOf','historicalRefitOf','limitedDeploymentFamily'])if(h[k]&&h[k]!==h.id)check('deployment',k,existing.some(x=>x.id===h[k]),'Referenced hull/family not registered');
+ for(const k of ['variantOf','historicalRefitOf','limitedDeploymentFamily'])if(h[k]&&h[k]!==h.id)check('deployment',k,existing.some(x=>x.id===h[k])||(k==='variantOf'&&!!reviewedVariantFamily(h)),'Referenced hull/family not registered');
  if(h.variantOf)check('deployment','variantOf',h.variantOf!==h.id,'Variant cannot reference itself');
  if(h.limitedDeploymentPercent!=null)check('deployment','limitedDeploymentPercent',integer(h.limitedDeploymentPercent,1)&&h.limitedDeploymentPercent<=100,'Deployment percentage must be 1–100');
  if(h.limitedDeploymentException!=null&&h.limitedDeploymentException!=='Interstellar Alliance service')unsupported('deployment','limitedDeploymentException','Exception has no reviewed rule mapping');
+ if(h.reuseModel===true)check('assets','reuseModel',canReuseShipModel(h,existing.filter(x=>x.id!==h.id)),'Model reuse requires matching faction, versioned hull family or declared registered parent/refit, path and format');
  if(h.modelUrl)check('assets','modelConfig',finite(h.modelConfig?.mapSize)&&h.modelConfig.mapSize>0&&finite(h.modelConfig?.previewSize)&&h.modelConfig.previewSize>0&&['mapRotation','previewRotation'].every(k=>Array.isArray(h.modelConfig[k])&&h.modelConfig[k].length===3&&h.modelConfig[k].every(Number.isFinite)),'Reviewed map and preview scale/rotation required');
  if(h.mapToken&&!h.modelUrl&&h.mapToken!=='civilian-passenger-liner')unsupported('assets','mapToken','No approved token-only import path');
  if(h.modelDeferred||!h.modelUrl&&!h.mapToken)add('assets','asset-pending','modelUrl','No reviewed model provided');

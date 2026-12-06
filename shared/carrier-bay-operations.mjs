@@ -39,7 +39,7 @@ export function carrierBayOptions(s,ship,hull,bays,o){
 }
 export function validateCarrierBayOrders(hull,o,orders){
  if(!o.bays)return null;
- const {loss,launch,launchFighters,recover,tractorRecover,recoverFighters,recoveryBays={}}=orders;
+ const {loss,launch,launchFighters,launchFighterSlots,recover,tractorRecover,recoverFighters,recoveryBays={}}=orders;
  const incomingIds=[...recover,...tractorRecover,...recoverFighters];
  if(!recoveryBays||typeof recoveryBays!=='object'||Array.isArray(recoveryBays)||Object.keys(recoveryBays).some(id=>!incomingIds.includes(id)))fail('Invalid hangar recovery destinations');
  const incoming=incomingIds.map(id=>{
@@ -47,7 +47,7 @@ export function validateCarrierBayOrders(hull,o,orders){
   if(!candidate||!o.recoveryBays[id]?.includes(bayId))fail('Choose a compatible available bay for '+id);
   return {...candidate,bayId};
  });
- const departures=[...launch,...o.fighterSlots.filter(x=>launchFighters.includes(x.flightId)&&!loss.includes(x.id)).map(x=>x.id)];
+ const departures=[...launch,...(launchFighterSlots??o.fighterSlots.filter(x=>launchFighters.includes(x.flightId)&&!loss.includes(x.id)).map(x=>x.id))];
  // A flight undergoing dropout repair cannot launch as a whole.
  for(const flightId of launchFighters){
   const count=o.fighterAboard.find(f=>f.id===flightId)?.count;

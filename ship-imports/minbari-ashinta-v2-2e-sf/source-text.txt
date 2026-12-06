@@ -1,0 +1,155 @@
+FORWARD HITS
+	 1-3:	 Retro Thrust
+	 4-8:	 Fusion Cannon
+	 9-10:	 EP Gun
+	11-18: 	Forward Struct
+	19-20:	PRIMARY Hit
+AFT HITS
+	 1-6:	 Main Thrust
+	 7-12:	 Fusion Cannon
+	13-18:	Aft Struct
+	19-20:	PRIMARY Hit
+PRIMARY HITS
+	 1-7:	 Primary Struct
+	 8-9:	 Port/Stb Thrust
+	 10:	 Jump Engine
+	11-12:	Jammer
+	13-14:	Sensors
+	15-16:	Engine
+	
+17:	 Hangar
+	18-19:	Reactor
+	 20:	 C & C
+6
+6
+6
+5
+6
+12
+10
+5
+4
+4
+2
+4
+3
+2
+2
+4
+4
+4
+5
+3
+Minbari Ashinta Close Escort
+MANEUVERING
+Turn Cost:	 1 x Speed
+Turn Delay: 2/3 Speed
+Accel/Decel Cost: 3 Thrust
+Pivot Cost: 3+3 Thrust
+Roll Cost: 3+3 Thrust
+SPECS
+Class: Hvy Combat Vsl
+In Service: 2066
+Point Value: 850
+Ramming Factor: 190
+Jump Delay: 12 Turns
+Name:  ______________ Counter:   ____________
+WEAPON DATA
+TM &  C  2000 WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
+4
+4
+10
+FORWARD
+2
+12
+3
+13
+COMBAT STATS
+Fwd/Aft Defense: 14
+Stb/Port Defense: 17
+Engine Efficiency: 3/1
+Extra Power: +8
+Initiative Bonus: +7
+3
+1
+4
+4
+4
+4
+HANGAR
+0 Fighters
+2 Flyers
+AFT
+PRIMARY
+Thruster
+C & C
+Sensors
+Engine
+Jump Engine
+Reactor
+Hangar
+Fusion Cannon
+EP Gun
+Jammer
+ICON RECOGNITION
+3
+9
+7
+3
+3
+5
+3
+3
+8
+3
+3
+3
+4
+10
+11
+6
+3
+4
+5
+Speed        1   2   3   4   5   6   7   8   9  10  11  12
+Turn Cost    1   2   3   4   5   6   7   8   9  10  11  12
+Turn Delay   1   2   2   3   4   4   5   6   6   7   8   8
+COMBAT FLYERS
+Cost: 70       Defense: 9/7
+Thrust: 10    Offense: +4
+Armor: 1      Initiative: +10
+Two Light Fusion Cannons:
+Rate of Fire: 1 per turn
+Range Penalty: -2 per hex
+Damage: 1d6+4 per gun
+Firing Arcs: #1       #2 
+SPECIAL NOTES
+Gravitic Drive System
+SENSOR DATA
+Defensive EW
+Target #1
+Target #2
+Target #3
+Target #4
+Target #5
+Target #6
+3
+Electro-Pulse Gun
+Class: Electromagnetic
+Effect: Forces dropout
+Range Penalty: -3 per hex
+Fire Control: --/--/+3
+Intercept Rating: n/a
+Rate of Fire: 1 per 2 turns
+Version 2: 2E/SF
+Tinashi Variant (Uncommon)
+1
+Fusion Cannon
+Class: Molecular
+Mode: Standard
+Damage: 1d10+9
+Range Penalty: -1 per hex
+Fire Control: +3/+3/+4
+Intercept Rating: -2
+Rate of Fire: 1 per turn

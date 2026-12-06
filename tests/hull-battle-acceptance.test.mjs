@@ -1,3 +1,5 @@
+import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
 import {resolveShipCritical,criticalChecksForShip} from '../shared/ship-condition.mjs';
 import {defenceRange} from '../shared/advanced-defences.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
@@ -54,8 +56,12 @@ test('Universal complete battle inventory is nonempty',()=>assert.ok(playable.le
 const candidate=BUILTIN_SHIP_CATALOG.find(h=>h.id==='centauri-altaron-v2-2e-v4');
 const stagedHistorical=BUILTIN_SHIP_CATALOG.filter(h=>h.servicePeriod&&['centauri-accelerator-primus-v1-2e-s5','centauri-kendari-upgraded-v2-2e-sf2'].some(id=>h.id===id||h.historicalRefitOf===id)&&!playable.includes(h));
 const stagedCommand=BUILTIN_SHIP_CATALOG.filter(h=>['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id)&&!playable.includes(h));
-const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'].includes(h.id)&&!playable.includes(h));
-for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari])test('Complete guided battle acceptance: '+h.id,t=>{
+const stagedMinbari=BUILTIN_SHIP_CATALOG.filter(h=>['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf','minbari-letann-v2-2e-sf2','minbari-shantavi-v2-2e-sf','minbari-morshin-v2-2e-sf','minbari-leshath-v2-2e-sf','minbari-tigara-v2-2e-sf',"minbari-ashinta-v2-2e-sf","minbari-grey-sharlin-v2-2e-sf","minbari-neshatan-v2-2e-sf","minbari-sharaal-v2-2e-sf","minbari-rolentha-v2-2e-sf2","minbari-tradana-v1-2e-s3","minbari-tigarin-v4-2e-v4","minbari-trolata-v4-2e-v4"].includes(h.id)&&!playable.includes(h));
+const requestedId=process.env.ACCEPTANCE_HULL_ID;
+const requestedHull=requestedId?BUILTIN_SHIP_CATALOG.find(h=>h.id===requestedId):null;
+if(requestedId)assert.ok(requestedHull,'Unknown requested acceptance hull '+requestedId);
+const acceptanceHulls=[...new Map([...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari,...(requestedHull?[requestedHull]:[])].map(h=>[h.id,h])).values()];
+for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t=>{
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
@@ -73,7 +79,11 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  });
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
  const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0;
- const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
+ const die=(sides,context)=>{
+  const r=s.resolution,p=r?.flashPending;
+  if(sides===20&&r?.stage==='flash_roll'&&p?.chart){const target=s.fireSnapshot.find(x=>x.id===p.targetId),profile=hullProfile(target.public_state.libraryId),damage=r.states[p.targetId];const row=profile.hitCharts[p.chart].find(([, ,token])=>token!=='primary'&&damageSystemCandidates(token,p.chart,profile.id).some(id=>damage.tracks[id]?.marked<profile.scs.systems.find(x=>x.id===id)?.boxes));if(row)return row[0];}
+  return sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p2'?12:8):sides===20?1:Math.min(sides,2);
+ };
  while(s.status==='active'&&steps++<1500){
   const actor=requiredActors(s)[0];assert.ok(actor,'No required actor');
   const view=battleView(s,actor),other=actor==='p1'?'p2':'p1';
@@ -95,7 +105,7 @@ for(const h of [...playable,...(candidate&&!playable.includes(candidate)?[candid
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
- if(h.servicePeriod||['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'].includes(h.id)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(h.id===requestedId||h.servicePeriod||h.faction==='Minbari'||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
  if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });
@@ -304,4 +314,30 @@ for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Mi
  assert.deepEqual(events.map(e=>[e.turn,e.type]),[[1,'shuttle_launched'],[2,'shuttle_recovered'],[3,'shuttle_launched']]);
  assert.equal(s.shuttles.find(x=>x.id===craftId).status,'deployed');
  t.diagnostic(JSON.stringify({hull:id,steps,events:events.map(e=>[e.turn,e.type])}));
+});
+
+// Exercise the actual fleet purchase path now that Tishat is selectable.
+test('Tishat: guided battle launch, linked Fusion attack and recovery',t=>{
+ const id='minbari-tishat-v2-2e-sf',carrier=getBuiltinShip('minbari-sharlin-v3-2e-sf'),opponent=getBuiltinShip('minbari-tinashi-v3-2e-sf');
+ const rows=[carrier,opponent].map((h,i)=>({id:i?'enemy':'carrier',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:0,fighterFlights:i?{}:{[id]:1}}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
+ const journal=[];const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
+ assert.equal(s.fighterFlights.length,1);assert.equal(s.fighterFlights[0].flightType,id);assert.equal(s.fighterFlights[0].fighters.length,6);
+ while(s.status==='active'&&s.turn<=2&&steps++<600){
+  const actor=requiredActors(s)[0],view=battleView(s,actor),ship=s.ships.find(x=>x.owner_id===actor);assert.ok(actor&&view.needsAction);
+  let action=legalDefault(s,actor,view);
+  if(actor==='p1'&&s.phase==='hangar'){
+   const o=view.hangars[ship.id];
+   if(s.turn===1){assert.equal(o.fighterAboard.length,1);action={...action,launchFighters:[o.fighterAboard[0].id]};}
+   if(s.turn===2){const eligible=o.fighterSupport.recover;assert.equal(eligible.length,6);action={...action,recoverFighters:eligible.map(x=>x.id)};}
+  }
+  if(actor==='p1'&&s.phase==='fighter_orders'&&s.turn===2){const flight=activeFighterFlights(s).find(f=>f.flightType===id),enemy=s.ships.find(x=>x.id==='enemy');assert.ok(flight);assert.ok(fighterShipPreview(flight,enemy,{turn:s.turn}).allowed);action={...action,orders:[{attackerId:flight.id,targetId:enemy.id}]};}
+  try{s=executeBattle(roundTrip(s),actor,action,die);}catch(error){throw Error('Tishat turn '+s.turn+' '+s.phase+' '+JSON.stringify(action),{cause:error});}
+  journal.push(...s.journal);
+ }
+ assert.equal(s.turn,3);assert.ok(steps<600);
+ assert.ok(journal.some(e=>e.type==='fighter_flight_launched'&&e.count===6));
+ const attacks=journal.filter(e=>e.type==='fighter_ship_attacks').flatMap(e=>e.attacks);const attack=attacks.find(a=>a.flight?.flightType===id);assert.ok(attack,'Actual Tishat attack');assert.ok(attack.result.hits>0);assert.equal(attack.result.gunHits,attack.result.hits*2);assert.ok(attack.shots.every(g=>g.volleys.length===2&&g.volleys[0].locationRoll===g.volleys[1].locationRoll&&g.volleys.every(v=>v.damage===6)));
+ assert.ok(journal.some(e=>e.type==='fighters_recovered'&&e.count===6));assert.equal(s.fighterFlights.filter(f=>f.flightType===id&&f.status==='aboard').reduce((n,f)=>n+f.fighters.length,0),6);
+ t.diagnostic(JSON.stringify({steps,hits:attack.result.hits,gunHits:attack.result.gunHits,recovered:6}));
 });

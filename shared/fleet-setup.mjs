@@ -1,3 +1,4 @@
+import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {RAZARIK_FLIGHT_DATA} from './fighter-catalog.mjs';
@@ -54,7 +55,7 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,
   // so a single rare ship can be selected for a standalone test battle.
-  validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??parent);
+  validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??deploymentFamily(parent)?.name??parent);
   const group=h=>h.limitedDeploymentFamily??h.id;
   for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[group(x),x])).values()){
    const limit=h.limitedDeploymentPercent;

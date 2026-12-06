@@ -5,7 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   baseline:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -31,6 +35,8 @@ jobs:
           path: browser-screens/stage3/
           if-no-files-found: ignore
   worker:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

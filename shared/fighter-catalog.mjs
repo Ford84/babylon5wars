@@ -48,7 +48,9 @@ export const RUTARIAN_FLIGHT_DATA={
 export const RAZARIK_FLIGHT_DATA={...RAZIK_FLIGHT_DATA,id:'centauri-razarik-v2-2e-sf',name:'Razarik Torpedo Fighter',combatPoints:35,fullFlightCombatPoints:210,freeThrust:12,offensiveBonus:4,deployment:'Rare',variantOf:RAZIK_FLIGHT_DATA.id,selectable:true,ammunitionWeapon:LIGHT_BALLISTIC_TORPEDO};
 export {NIAL_SOURCE as NIAL_FLIGHT_DATA} from './nial-fighter-source.mjs';
 import {NIAL_SOURCE} from './nial-fighter-source.mjs';
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE]);
+import {TISHAT_SOURCE} from './tishat-fighter-source.mjs';
+export {TISHAT_SOURCE as TISHAT_FLIGHT_DATA};
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){

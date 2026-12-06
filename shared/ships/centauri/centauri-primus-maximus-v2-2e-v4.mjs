@@ -39,8 +39,8 @@ export default {
  "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
  "hitCharts": {"forward":[[1,3,"retro_thrust"],[4,5,"battle_laser"],[6,7,"twin_array"],[8,18,"forward_structure"],[19,20,"primary"]],"port":[[1,3,"side_thrust"],[4,7,"battle_laser"],[8,11,"twin_array"],[12,18,"side_structure"],[19,20,"primary"]],"starboard":[[1,3,"side_thrust"],[4,7,"battle_laser"],[8,11,"twin_array"],[12,18,"side_structure"],[19,20,"primary"]],"aft":[[1,7,"main_thrust"],[8,12,"jump_drive"],[13,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,9,"primary_structure"],[10,12,"sensors"],[13,15,"engine"],[16,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "damageDiagram": {"status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":515,"smallCraftBoxes":20,"sourceSha256":"e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac"},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "agile": false,
  "graviticDrive": false,
  "specialNotes": ["Adds +1 initiative bonus to all Centauri ships in the scenario","Two C&C systems"],
@@ -48,6 +48,4 @@ export default {
  "fleetInitiativeBonus": 1,
  "hitLocationOverrides": {"forward":{"retro_thrust":["forward_port_thrust","forward_starboard_thrust"],"battle_laser":["laser_1","laser_2"],"twin_array":["twin_7","twin_8"],"forward_structure":["forward_structure"]},"port":{"side_thrust":["port_thrust"],"battle_laser":["laser_3","laser_4"],"twin_array":["twin_9","twin_10"],"side_structure":["port_structure"]},"starboard":{"side_thrust":["starboard_thrust"],"battle_laser":["laser_5","laser_6"],"twin_array":["twin_11","twin_12"],"side_structure":["starboard_structure"]},"aft":{"main_thrust":["aft_port_outer_thrust","aft_starboard_outer_thrust","aft_port_thrust","aft_starboard_thrust"],"jump_drive":["jump_aft_centre"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"sensors":["sensors"],"engine":["engine"],"hangar":["hangar"],"reactor":["reactor"],"command":["command_secondary","command"]}},
  "schemaVersion": 2,
- "importContractVersion": 2,
- "activationEvidence": {"hullId":"centauri-primus-maximus-v2-2e-v4","dataRevision":1,"sourceSha256":"e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac","sourceReview":"Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.","recordSha256":"abb2cf47e209e6dd6e649c3de0a54e6bf60525e978f53d14b7b298efac693954","assets":{"schematic":"ed849a1f426d79ae3a7bc54be424ecfbaa58d6ccfd618afd943d1367689cc58f","editable":"106bcabd46a662b4dab8be13df02996450a9b12723f7fb3ab45967a1648b4b6d","model":"5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"},"rulesRegression":{"result":"passed","reference":"GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"},"battleAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"},"browserAcceptance":{"result":"passed","reference":"Pending hull final acceptance 47533119376, centauri-primus-maximus-v2-2e-v4 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"}}
-};
+ "importContractVersion": 2};

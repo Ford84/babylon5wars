@@ -1,23 +1,15 @@
 name: Minbari live SCS acceptance
 on:
   pull_request:
-    paths:
-      - 'shared/ships/minbari/**'
-      - 'shared/nial-fighter-source.mjs'
-      - 'src/ShipSystems.jsx'
-      - 'src/ScsComponentControls.jsx'
-      - 'src/main.jsx'
-      - 'src/BattleActions.jsx'
-      - 'src/WeaponActions.jsx'
-      - 'src/PowerActions.jsx'
-      - 'scripts/minbari-scs-browser.mjs'
-      - 'tests/fixtures/minbari-scs-fixture.*'
-      - '.github/workflows/minbari-scs.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   browser:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_BEHAVIOURS,composeWeaponBehaviours,hasWeaponBehaviour} from '../shared/weapon-behaviours.mjs';
 import {weaponRecord} from '../shared/weapon-catalog.mjs';
-test('eighteen special behaviours registered',()=>{
- assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,18);
+test('nineteen special behaviours registered',()=>{
+ assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,19);
  assert.ok(Object.values(WEAPON_BEHAVIOURS).every(Object.isFrozen));
 });
 test('behaviours compose independently of weapon identity',()=>{
  assert.deepEqual(composeWeaponBehaviours(['variable-charge','armour-erosion']),{variableCharge:true,armourErosion:true});
+ assert.deepEqual(composeWeaponBehaviours(['deferred-structure-armour-reduction']),{deferredStructureArmourReduction:true});
  assert.deepEqual(composeWeaponBehaviours(),{});
 });
 test('unsupported and invalid behaviour assignments fail closed',()=>{

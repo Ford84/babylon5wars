@@ -23,7 +23,7 @@ test('blank template cannot be imported and unversioned archives remain compatib
  assert.equal(validateImportVersion({...source('centurion'),schemaVersion:999}).valid,false);
 });
 test('v2 general importer supports explicit reuse and deferred model without activation',()=>{
- const h=v2('centurion'),registered=[{id:'different-id',modelUrl:h.modelUrl,modelFormat:h.modelFormat}];
+ const h=v2('centurion'),registered=[{id:'centauri-centurion-v1-2e-sf',faction:h.faction,modelUrl:h.modelUrl,modelFormat:h.modelFormat}];
  assert.throws(()=>prepareShip({...h,reuseModel:true},[]),/registered model/);
  assert.equal(prepareShip({...h,reuseModel:true},registered).selectable,false);
  const {modelUrl,modelFormat,modelConfig,...rest}=h;
@@ -54,4 +54,17 @@ test('special ship source fields are typed; registered mechanics require indepen
   assert.ok(result.issues.some(i=>i.path.startsWith('ship.'+key)));
  }
  assert.equal(validateShipSchema({...v2('centurion'),specialNote:['typo']}).valid,false);
+});
+
+test('v2 prepared model reuse is recognised by importer and capability report',async()=>{
+ const {shipCapabilityReport}=await import('../scripts/ship-capability-report.mjs');
+ // Synthetic test fixture based on the archived Tinashi data, not a source
+ // transcription or registration of the Letann itself.
+ const h={...v2('tinashi'),id:'minbari-letann-v2-2e-sf2',modelUrl:'/models/ships/minbari-letann-textured.glb.gz',modelDeferred:false,reuseModel:true};
+ assert.equal(validateShipSchema(h).valid,true);
+ assert.equal(prepareShip(h,[]).automaticCombatReady,false);
+ assert.ok(shipCapabilityReport(h).findings.some(f=>f.path==='reuseModel'&&f.status==='supported'));
+ const invalid={...h,id:'minbari-letann-vfake'};
+ assert.throws(()=>prepareShip(invalid,[]),/registered model/);
+ assert.ok(shipCapabilityReport(invalid).activation.blockers.some(f=>f.path==='reuseModel'));
 });

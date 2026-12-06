@@ -1,0 +1,10 @@
+# Existing-mechanics Minbari batch
+Original `minbari.zip` member hashes are pinned in scripts/minbari-existing-batch.json and checked by the reproducible generator. The eight hulls use the universal v2 JSON importer, the Tishat uses its separate fighter contract. The source PDF artwork, all vector damage tracks and printed mount arcs are kept; actual source geometry is not replaced by a parent template. No new gameplay mechanics are introduced.
+- Ashinta and Tigarin reuse their registered parent-family models, subject to visual review.
+- Grey Sharlin, Neshatan, Sharaal, Rolentha, Tradana and Trolata have deferred models, as does Tishat. Disabled records do not acquire fallback Vorchan models.
+- Rolentha and Tradana are specifically Minbari-service records (800 and 575 points with jammer, Rare); the original Protectorate prices and conditional jammer notation are preserved in source notes. Their parent families Rogata and Torotha and Trolata's Troligan parent are not yet registered. Do not enable these before reviewing the family relationship.
+- Sharaal shares the corrected Raking-only Molecular Disruptor card; the printed R,P discrepancy remains flagged in original artwork. Trolata's source duplicates labels 7 and 8 on forward and port Fusion Cannon installations. Working IDs 5,6 distinguish the forward pair; the original source artwork remains unchanged until explicit source correction review.
+- Tigarin has 306 slightly larger structural cells as well as 409 standard cells; all 715 original cells are transcribed.
+- Tishat has 48 printed 9-box fighters, eight flights; the original sheet also includes 96 status squares. Its two linked Light Fusion Cannons, gravitic drive and jammer reuse the Nial rules.
+- Static SVG uses the original PDF's outline conversion; editable SVG uses installed game font roles. Exact font fidelity and live alignment still require browser visual review.
+- All import and acceptance flags remain disabled; activation requires independent source, rule, full battle, browser and asset evidence.

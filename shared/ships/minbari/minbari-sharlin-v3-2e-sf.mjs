@@ -42,32 +42,9 @@ export default {
  "modelFormat": "glb-gzip",
  "modelDeferred": false,
  "modelConfig": {"mapSize":26,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": true,
- "automaticCombatReady": true,
+ "selectable": false,
+ "automaticCombatReady": false,
  "verification": {"sourceReviewed":true,"numericArcsVerified":true,"readyForCombat":true,"browserVerified":true,"sourceReviewScope":"Original Version 3: 2E/SF SCS p.1; damage tracks, power marks, mount arcs, hit charts, movement and craft complement. Automated mechanics and preview accepted for manual gameplay testing; tactical model orientation and scale remain subject to manual review.","liveScsPending":false,"liveScsSource":"Original 612 × 792 PDF page; PyMuPDF 1.26.7 editable font conversion, original outline reference, exact JSON cells. Live SCS browser acceptance passed."},
- "activationEvidence": {
-  "hullId": "minbari-sharlin-v3-2e-sf",
-  "dataRevision": 1,
-  "sourceSha256": "706b3262da09bef3c4af114ccb7aaf8279db8c7388af50cfb39999d33572b452",
-  "sourceReview": "Original Version 3: 2E/SF Ships of the Fleet SCS p.1, source geometry and rule review documented in docs/rules-index.md and PR #86.",
-  "recordSha256": "a57c2e47c78fbf2a7c977ce9a3fd0b3416ddafc7b34f7f6097596fd61cd9b644",
-  "assets": {
-    "schematic": "f59c9bc2aada3b91928463bd72499226c836f0f662f336f22351dfbbb6bd8c16",
-    "editable": "8c16d3ab0e43d7887eac64a3cf5e2d5dd20f33c9b10d753ffdb18f52ea9d33be",
-    "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
-  },
-  "rulesRegression": {
-    "result": "passed",
-    "reference": "GitHub Actions run 47563418233 at 6f32595: 1332/1332 tests, build and audits; run 47563418239 verified exact record and asset fingerprints with zero blockers."
-  },
-  "battleAcceptance": {
-    "result": "passed",
-    "reference": "Run 47563418233: complete guided battles, five-turn Minbari engagements, three-turn Centauri jammer power cycle, Fusion Cannon, EP, sustained fire and Flyer recovery."
-  },
-  "browserAcceptance": {
-    "result": "passed",
-    "reference": "Run 47563418184: original live SCS and source damage markers, owner-only controls, actual textured WebGL preview at three viewport sizes. Tactical orientation and artistic appearance remain subject to manual testing."
-  }
-},
+ 
  "importContractVersion": 2
 };

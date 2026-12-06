@@ -1,0 +1,35 @@
+name: CI change scope
+on:
+  workflow_call:
+    outputs:
+      mode:
+        description: 'full, activation, or documentation; uncertainty means full'
+        value: ${{ jobs.scope.outputs.mode }}
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Classify integrated tree against exact PR base
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          mode=full
+          if [ "$EVENT" = pull_request ]; then
+            mode=$(node scripts/acceptance-revision.mjs classify "$BASE") || mode=full
+          fi
+          case "$mode" in activation|documentation|full) ;; *) mode=full ;; esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "CI scope: $mode"

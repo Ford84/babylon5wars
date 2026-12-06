@@ -1,12 +1,14 @@
+import {EXPECTED_PLAYABLE_IDS} from '../shared/ship-activation-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SHIP_CATALOG,getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
 import {auditVorchanIdentification} from '../shared/vorchan-scs-identification.mjs';
 
 test('built-in catalogue contains selectable, versioned Centauri and Minbari ships',()=>{
- assert.equal(BUILTIN_SHIP_CATALOG.length,19+Number(!!getBuiltinShip('centauri-maximus-v2-2e-sf'))+10*Number(!!getBuiltinShip('centauri-altarian-v2-2e-sf'))+4+5+2+2);
+ assert.equal(new Set(BUILTIN_SHIP_CATALOG.map(h=>h.id)).size,BUILTIN_SHIP_CATALOG.length);
+ for(const id of ['minbari-leshath-v2-2e-sf','minbari-letann-v2-2e-sf2','minbari-morshin-v2-2e-sf','minbari-shantavi-v2-2e-sf','minbari-tigara-v2-2e-sf']){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}
  for(const id of ["centauri-amar-v2-2e-sf","centauri-balvarin-v2-2e-sf","centauri-balvarix-v2-2e-sf","centauri-decurion-v2-2e-sf"]){const h=getBuiltinShip(id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}
- assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length,43);
+ assert.deepEqual(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).map(h=>h.id).sort(),EXPECTED_PLAYABLE_IDS);
  const ship=getBuiltinShip('centauri-vorchan-v3-2e-sf');
  assert.ok(ship);assert.equal(ship.faction,'Centauri Republic');
  assert.equal(ship.source.revision,'Version 3: 2E/SF');

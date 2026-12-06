@@ -1,3 +1,4 @@
+import {EXPECTED_PLAYABLE_IDS} from '../shared/ship-activation-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
@@ -14,7 +15,7 @@ test('generated index preserves source order, unique IDs and weapon installation
  assert.deepEqual(IMPORTED_SHIPS.map(h=>h.id),IMPORTED_SHIP_SOURCES.map(h=>h.id));
  for(const h of IMPORTED_SHIP_SOURCES)for(const w of h.weapons)assert.deepEqual(Object.keys(w).sort(),['id','mounts']);
  assert.deepEqual(HULL_PROFILES.map(h=>h.id),BUILTIN_SHIP_CATALOG.map(h=>h.id));
- assert.equal(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady).length,43);
+ assert.deepEqual(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady).map(h=>h.id).sort(),EXPECTED_PLAYABLE_IDS);
 });
 test('append creates only new data and geometry modules and preserves historical family',async()=>{
  const root=await mkdtemp(join(tmpdir(),'b5w-import-'));

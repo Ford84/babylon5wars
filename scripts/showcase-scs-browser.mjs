@@ -8,6 +8,7 @@ const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:5173/');
+ await page.evaluate(()=>document.fonts.ready);
  const all=[];
  async function layout(){
   const model=page.getByTestId('model-3d-preview'),scs=page.getByTestId('model-scs-preview');
