@@ -1,0 +1,39 @@
+// Official AoG source card. Staged; never available for conventional fire.
+export default {
+  "id": "energy-mine",
+  "name": "Energy Mine",
+  "class": "Ballistic",
+  "modes": [
+    "Flash"
+  ],
+  "powerRequired": 4,
+  "armingTurns": 2,
+  "minimumRange": 1,
+  "maximumRange": 50,
+  "centreDamage": 30,
+  "adjacentDamage": 10,
+  "baseHitNumber": 15,
+  "rangePenaltyPerHex": 0,
+  "fireControl": null,
+  "intercept": null,
+  "damage": "30/10",
+  "rateOfFire": "1 per 2 turns",
+  "proximity": true,
+  "source": {
+    "publication": "Agents of Gaming — Ships of the Fleet",
+    "revision": "2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+    "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+    "reference": "Weapon Data; Compendium PDF pp104,109"
+  },
+  "verification": {
+    "sourceReviewed": true,
+    "readyForCombat": false,
+    "blockedBy": [
+      "Battle command, phase integration and hull acceptance"
+    ]
+  }
+};
+export const behaviours=[];
+export const modeOverrides={};

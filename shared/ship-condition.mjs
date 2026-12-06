@@ -21,6 +21,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {initialVorchanDamage,vorchanPostTurnStructureLoss} from './vorchan-damage.mjs';
 import {weaponCritical} from './vorchan-criticals.mjs';
 import {classSMagazineExplosion,replayMagazineExplosion} from './missile-magazine.mjs';
+import {burstPowerConstraints,burstCriticalModifier} from './burst-beam-rules.mjs';
 import {effectiveThrusterRating} from './thruster-criticals.mjs';
 import {currentThrusterRating} from './hyperspace-currents.mjs';
 export const SYSTEMS=new Map(SCS.systems.map(s=>[s.id,s]));
@@ -41,15 +42,15 @@ export function effectiveCondition(trial,turn){
  const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
  const commandDisabled=(command?command.disabled:dead('command')||e.disabledTurn===turn)||satelliteOffline(trial,turn);
- const shockPowerLoss=d.shockPowerLoss??0,capacity=shockPowerLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
- const reactorLoss=shockPowerLoss?Math.min(capacity,e.reactorLoss+shockPowerLoss):e.reactorLoss,shockReactorDrained=shockPowerLoss>0&&reactorLoss>=capacity;
+ const burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss,shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
+ const baseLoss=specialLoss?Math.min(capacity,e.reactorLoss+specialLoss):e.reactorLoss,reactorLoss=baseLoss+burst.brownout,shockReactorDrained=specialLoss>0&&baseLoss>=capacity;
  const powerOff=shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,
  sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
- reactorLoss,...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
+ reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
  fireModifier:-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),
@@ -76,8 +77,8 @@ export function criticalChecksForShip(trial,turn){
 }
 export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
- const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id),m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
- const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id)}};
+ const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
+ const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {})}};
   if(check.kind==='magazine'&&roll===20){
    const plan=classSMagazineExplosion({state:n.ballisticLaunchers[id],naturalRoll:roll,section:sys.section});
    n.ballisticLaunchers[id]=plan.state;c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Missile Rack And Magazine Destroyed');entry.magazineExplosion=plan.explosion;

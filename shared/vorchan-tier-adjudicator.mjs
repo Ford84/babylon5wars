@@ -33,7 +33,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   if(shot.mode==='Flash'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
-   const result=replayFlashAttack({units:ships,states,attack:shot,weapon,turn,journal:rolled.flashJournal??[],incoming:defenderChoices[shot.id]?.incoming});
+   const result=replayFlashAttack({units:ships,states,attack:shot,weapon,turn,journal:rolled.flashJournal??[],incoming:defenderChoices[shot.id]?.incoming,damageDice:rolled.damageDice??[]});
    if(!result.complete){pending.push({attackId:shot.id,...result.pending});break;}
    Object.assign(states,result.states);exposures.push(...result.exposures);outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage.damage,flash:true,collateral:result.damage.collateral,trace:result.trace});continue;
   }

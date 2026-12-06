@@ -2,6 +2,7 @@ import {criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
 import {hullSystems,hullProfile} from './vorchar.mjs';
 import {criticalChecksForShip,resolveShipCritical,projectTrial} from './ship-condition.mjs';
 import {replayMagazineExplosion} from './missile-magazine.mjs';
+import {burstCriticalModifier} from './burst-beam-rules.mjs';
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const shipFor=(s,r)=>s.ships.find(x=>x.id===r.check.shipId);
 const reviewer=(s,r)=>r.rollerId===s.passivePlayerId?s.ships.find(x=>x.owner_id!==s.passivePlayerId).owner_id:r.rollerId;
@@ -48,4 +49,4 @@ function advanceMagazine(s){
  const trial=structuredClone(r.magazineBase);trial.condition.damage=replay.state;ship.private_state.trial=projectTrial(trial,s.turn);
  r.result.magazineTrace=replay.trace;s.criticalResults.push({shipId:ship.id,...r.result});record(s,'magazine_explosion_resolved',{shipId:ship.id,explosion:r.result.magazineExplosion,trace:replay.trace});return next(s);
 }
-export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId)};return {...(r.magazinePending?{magazinePending:r.magazinePending}:{}),modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}
+export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId),...(check.kind!=='overthrust'&&burstCriticalModifier(t,s.turn,check.systemId)?{burst:burstCriticalModifier(t,s.turn,check.systemId)}:{})};return {...(r.magazinePending?{magazinePending:r.magazinePending}:{}),modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}
