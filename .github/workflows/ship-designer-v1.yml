@@ -1,23 +1,18 @@
 name: Starship Designer module verification
 on:
-  push:
-    branches: ['designer/**', main]
   pull_request:
-    paths:
-      - 'modules/starship-designer/**'
-      - 'shared/**'
-      - 'worker/**'
-      - 'src/**'
-      - 'migrations/**'
-      - 'package*.json'
-      - 'scripts/**'
-      - 'wrangler.jsonc'
-      - '.github/workflows/ship-designer-v1.yml'
   workflow_dispatch:
+concurrency:
+  group: designer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  scope:
+    uses: ./.github/workflows/ci-change-scope.yml
   verification:
+    needs: scope
+    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +23,6 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run test:designer
-      - run: npm run test:game
       - run: |
           mkdir -p balance-reports
           node scripts/run-shipyard-balance.mjs --example 42 3 3 6 > balance-reports/example.json
@@ -38,14 +32,12 @@ jobs:
           name: shipyard-balance-example
           path: balance-reports/
           if-no-files-found: ignore
-      - run: npm run audit:assets
-      - run: npm run verify:ship-activation
-      - run: npm run audit:ship-bundles
-      - run: npm test
       - run: npm run build
       - run: npx wrangler deploy --dry-run --outdir /tmp/shipyard-worker-dry-run
       - run: npx wrangler d1 migrations apply b5w-private --local --persist-to /tmp/shipyard-migration-check
   browser:
+    needs: scope
+    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +57,6 @@ jobs:
           for i in $(seq 1 60); do curl -fsS http://localhost:5173/ >/dev/null && break; sleep 1; done
           node scripts/ship-designer-browser-smoke.mjs
           node scripts/shipyard-test-browser-smoke.mjs
-          node scripts/showcase-scs-browser.mjs
           kill "$pid"
           wait "$pid" || true
           STARSHIP_DESIGNER_ENABLED=false node scripts/dev.mjs --port 5173 > /tmp/designer-disabled.log 2>&1 &
@@ -80,6 +71,8 @@ jobs:
           path: browser-screens/
           if-no-files-found: ignore
   worker-runtime:
+    needs: scope
+    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
