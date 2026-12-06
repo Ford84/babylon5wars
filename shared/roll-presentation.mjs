@@ -46,6 +46,7 @@ export function damageCalculation(result){
   const notes=[];
   if(result.plasma)notes.push('Plasma: Half Current Armour, Rounded Down');
   if(result.matter)notes.push('Matter: Ignores Armour; Excess Damage Discarded');
+  if(result.shock)notes.push('Shock Cannon: Ignores Ordinary Armour; Structure And Overkill Drain 1 Power Per 4 Damage; Surviving Fighters Automatically Drop Out');
   if(result.plasmaStream)notes.push('Plasma Stream: Each Full 5-Point Volley Reduces Armour Permanently By 1');
   else if(result.raking)notes.push('Raking: '+result.raking+'-Point Volleys; Armour Paid Once Per System Per Shot');
   if(result.piercing)notes.push('Piercing: Damage Divided Between Applicable Sections; Excess Damage Discarded');
@@ -59,7 +60,7 @@ export function damageCalculation(result){
   const steps=[],rating=t.effectiveArmour??t.armourApplied??t.armour;
   if(Number.isFinite(rating)){
    const base=Number.isFinite(t.currentArmour)&&t.currentArmour!==rating?' (Current '+t.currentArmour+' → '+rating+')':'';
-   const why=t.armourMode==='half'?' · Plasma':t.armourMode==='ignore'?' · Matter':t.armourMode==='already-paid'?' · Already Paid':'';
+   const why=t.armourMode==='half'?' · Plasma':t.armourMode==='ignore'?(t.shock?' · Shock Cannon':' · Matter'):t.armourMode==='already-paid'?' · Already Paid':'';
    steps.push('Armour '+rating+base+why);
   }
   if(t.adaptiveArmour)steps.push('Adaptive Armour '+t.adaptiveArmour);
@@ -67,6 +68,8 @@ export function damageCalculation(result){
   if(Number.isFinite(amount))steps.push(amount+' Damage In');
   if(Number.isFinite(marked))steps.push(marked+' Boxes Marked');
   if(t.damageOut>0)steps.push(t.damageOut+' Damage Passed On');
+  if(t.convertedStructureDamage!==undefined)steps.push('Structure Damage Converted: '+t.convertedStructureDamage+' ÷ 4 (Round Down)','Permanent Power Loss: '+t.powerLost+' · Total Shock Loss: '+t.totalPowerLoss,...(t.reactorDrained?['Reactor Drained: Shutdown, Not Detonation']:[]));
+  if(t.forcedDropout)steps.push('Surviving Fighter Automatically Drops Out');
   if(t.overkill>0)steps.push(t.overkill+' Excess Damage');
   if(t.armourLost)steps.push('Armour Permanently Reduced By '+t.armourLost+(Number.isFinite(t.remainingArmour)?'; Now '+t.remainingArmour:''));
   if(t.destroyed)steps.push('Destroyed');

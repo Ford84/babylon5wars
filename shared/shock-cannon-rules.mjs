@@ -26,12 +26,12 @@ export function applyShockCannonHit({state,systems,selected,structure,damage,ada
  if(!structural){
   track.marked+=impact.marked;
   if(impact.marked&&sys.kind!=='passengers'&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
-  trace.push({systemId:id,armour:0,currentArmour:sys.armour,effectiveArmour:0,armourMode:'ignore',...(adaptiveArmour?{adaptiveArmour}:{}),damageIn:damage,marked:impact.marked,damageOut:Math.max(0,damage-adaptiveArmour-impact.marked),destroyed:track.marked===sys.boxes});
+  trace.push({systemId:id,armour:0,currentArmour:sys.armour,effectiveArmour:0,armourMode:'ignore',shock:true,...(adaptiveArmour?{adaptiveArmour}:{}),damageIn:damage,marked:impact.marked,damageOut:Math.max(0,damage-adaptiveArmour-impact.marked),destroyed:track.marked===sys.boxes});
  }
  if(structural||impact.structureDamage>0||!trace.length){
   const structuralId=structural?id:structure,st=byId.get(structuralId);
   if(!st||st.kind!=='structure'||!next.tracks[structuralId])throw new RangeError('Unverified Shock Cannon structure');
-  trace.push({systemId:structuralId,armour:0,currentArmour:st.armour,effectiveArmour:0,armourMode:'ignore',...(adaptiveArmour?{adaptiveArmour}:{}),damageIn:structural?damage:Math.max(0,damage-adaptiveArmour-impact.marked),marked:0,damageOut:0,convertedStructureDamage:impact.structureDamage,powerLost:impact.powerLost,totalPowerLoss:impact.totalPowerLoss,reactorDrained:impact.reactorDrained,destroyed:false});
+  trace.push({systemId:structuralId,armour:0,currentArmour:st.armour,effectiveArmour:0,armourMode:'ignore',shock:true,...(adaptiveArmour?{adaptiveArmour}:{}),damageIn:structural?damage:Math.max(0,damage-adaptiveArmour-impact.marked),marked:0,damageOut:0,convertedStructureDamage:impact.structureDamage,powerLost:impact.powerLost,totalPowerLoss:impact.totalPowerLoss,reactorDrained:impact.reactorDrained,destroyed:false});
  }
  if(impact.powerLost||next.shockPowerLoss!==undefined)next.shockPowerLoss=impact.totalPowerLoss;
  return {state:next,trace,...impact};
