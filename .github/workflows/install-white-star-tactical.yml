@@ -28,7 +28,7 @@ jobs:
           reports = list(pathlib.Path('/tmp/white-star-review').rglob('report.json'))
           assert len(reports) == 1
           report = json.loads(reports[0].read_text())
-          assert report['commit'] == 'c3e8b67f68a2ebdb489b3500e6930d93e5c524f7'
+          assert report['commit'] == 'eb8273e70c4cd7770a9c44d8e63d76db3133bbb2'
           row, = [r for r in report['reports'] if r['sourceUrl'] == source_url]
           assert row['sourceSha256'] == source_hash and row['candidateSha256'] == candidate_hash
           assert row['status'] == 'candidate' and row['browserPassed'] is True
