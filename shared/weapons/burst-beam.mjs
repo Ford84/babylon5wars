@@ -18,6 +18,7 @@ export default {
   "intercept": null,
   "damage": "None",
   "rateOfFire": "1 per turn",
+  "firingOptions": [{"turns":1,"shots":1}],
   "source": {
     "publication": "Agents of Gaming — Ships of the Fleet",
     "revision": "2: 2E/SF",
@@ -30,7 +31,7 @@ export default {
     "sourceReviewed": true,
     "readyForCombat": false,
     "blockedBy": [
-      "Battle command, phase integration and hull acceptance"
+      "Narn hull acceptance and special weapon critical review"
     ]
   }
 };

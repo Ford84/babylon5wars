@@ -1,3 +1,4 @@
+import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
@@ -41,6 +42,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
+   if(isBurstBeam(weapon)&&!burstTargetEligible(target))throw new RangeError('Burst Beam requires an eligible ship or fighter');
    if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))throw new RangeError('EP gun requires an eligible fighter or shuttle');
    if(podCollateralHost(ship,target,ships)&&!conventionalCollateralSupported(mode))throw new RangeError('This firing mode requires further attached-pod collateral rules');
    if(!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role,target}))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');

@@ -1,3 +1,4 @@
+import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
@@ -134,6 +135,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
  if(modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
  if(fireControl===null)blockers.push(weapon.id==='mag-gun'?'Mag Gun cannot directly target fighters or shuttles':'This weapon can only attack fighters or shuttles');
+ if(isBurstBeam(weapon)&&!burstTargetEligible(target))blockers.push('Burst Beam requires an eligible ship or fighter');
  if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))blockers.push('EP gun requires an eligible fighter or shuttle');
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');

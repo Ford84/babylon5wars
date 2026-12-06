@@ -1,3 +1,4 @@
+import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {replayFlashAttack} from './flash-damage.mjs';
 import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {replayElectroPulseHit} from './electro-pulse-resolution.mjs';
@@ -28,6 +29,12 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
   if(shot.mode==='Special'){
+   const h=hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
+   if(isBurstBeam(weapon)){
+    const r=replayBurstBeamHit({source:shooter,target,state:states[target.id],attack:shot,turn,journal:rolled.burstJournal??[],effects:epEffects,incoming:defenderChoices[shot.id]?.incoming});
+    if(!r.complete){pending.push({attackId:shot.id,type:'burst',...r.pending});break;}
+    states[target.id]=r.state;if(r.dropout)epEffects.push(r.dropout);outcomes.push({...r.result,trace:[]});continue;
+   }
    const result=replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects});
    if(result.effect)epEffects.push(result);outcomes.push({...result,trace:[]});continue;
   }
