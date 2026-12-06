@@ -60,6 +60,8 @@ import source57 from "./ships/narn/narn-trann-v2-2e-sf.mjs";
 import source58 from "./ships/narn/narn-tnarr-v2-2e-sf2.mjs";
 import source59 from "./ships/narn/narn-katoc-v2-2e-sf.mjs";
 import source60 from "./ships/narn/narn-katan-v2-2e-v4.mjs";
+import source61 from "./ships/narn/narn-thentus-v2-2e-sf.mjs";
+import source62 from "./ships/narn/narn-heavy-thentus-v2-2e-sf2.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -123,8 +125,10 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/narn/narn-trann-v2-2e-sf.mjs",
   "./ships/narn/narn-tnarr-v2-2e-sf2.mjs",
   "./ships/narn/narn-katoc-v2-2e-sf.mjs",
-  "./ships/narn/narn-katan-v2-2e-v4.mjs"
+  "./ships/narn/narn-katan-v2-2e-v4.mjs",
+  "./ships/narn/narn-thentus-v2-2e-sf.mjs",
+  "./ships/narn/narn-heavy-thentus-v2-2e-sf2.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
