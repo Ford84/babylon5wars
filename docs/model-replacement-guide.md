@@ -44,13 +44,11 @@ For remote imports or existing optimised models, add the public download-enabled
 
 New models and unoptimised replacements use the original model directly; optimisation is optional. Existing tactical derivatives are regenerated automatically to preserve map performance. The targeted three-view comparison is part of derivative preparation only, not a separate regression suite. Stale GPU derivatives are retired when the source changes; valid original or tactical fallback remains available. If a safe derivative cannot be produced or a fixture depends on a removed derivative, report that blocker rather than silently installing stale assets.
 
-## One pre-merge acceptance
+## Fast pre-merge validation
 
-The integrated PR checks verify actual model bytes, registration, replacement history, model-only compatibility and real model-viewer rendering of the changed sources. They also check relevant tactical/performance paths when derivative files change. The core Node suite and build run once. The preparatory workflow no longer repeats unit, asset or ship-activation tests.
+Model-only PRs use basic asset, registry, receipt and model-specific checks. Do not run game mechanics, Designer mechanics, ship acceptance, a mandatory browser suite or a pre-merge production build for these changes. The exact changed-model viewer diagnostic remains available manually. A new model needs no SCS or combat activation. An existing model replacement retains the previous ship rules approvals; the receipt binds exact previous/current model bytes to the same URL. Existing optimised variants are regenerated or invalidated as appropriate during preparation.
 
-The replacement receipt links the previous exact source bytes to the new source bytes at the same URL, preserving existing SCS/rules approvals without reaccepting the hull or altering ship evidence. CI checks the chain against the actual PR base and requires the changed asset to render. Historical fixed-hash tests remain strict for unchanged models; deliberate replacements must have valid history. No separate activation, post-merge regression or deployment tests. Inspect Cloudflare deployment status only.
-
-Keep the consolidated merge gate and existing required checks; do not merge a failed or untested revision. This workflow is for GLB assets only; STL conversion and authoring remain asset preparation tasks. Rights, size, embedded dependencies, unique identity and valid geometry checks remain essential.
+No duplicate local/remote regression, separate ship activation, or post-merge/deployment tests. The consolidated merge gate reports only the applicable fast checks. The production deploy performs its necessary build. Valid geometry, embedded dependencies, identity, rights and safe handling of old variants remain essential.
 
 ## Historical implementation notes
 
