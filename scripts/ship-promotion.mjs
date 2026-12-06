@@ -21,6 +21,30 @@ export async function verifyPromotionEvidence(id,e,{authenticate=githubAcceptanc
  if(!candidate.automaticCombatReady)throw Error('Activation gate rejected '+id);
  const issues=await verifyActivation(candidate);if(issues.length)throw Error(id+': '+issues.join('; '));return true;
 }
+// Prepare reviewed availability in the same PR as the source and assets.
+// The record is a declaration of reviewed inputs; CI success is recorded by
+// GitHub's required consolidated merge gate, never manufactured in JSON.
+export async function verifyMergeGateEvidence(id,e){
+ const h=find(id);
+ if(e?.approvalMode!=='consolidated-merge-gate'||!requireReview(e.sourceReview)||!requireReview(e.visualReview))throw Error('Explicit source and visual review required for '+id);
+ if(!h.modelUrl)throw Error('Dedicated textured model required for merge-gate acceptance');
+ const candidate=projectImportedActivation(h,{activations:{version:1,enabled:[id]},reviewed:{version:1,records:{[id]:e}}});
+ if(!candidate.automaticCombatReady)throw Error('Activation gate rejected '+id);
+ const issues=await verifyActivation(candidate);if(issues.length)throw Error(id+': '+issues.join('; '));
+ return true;
+}
+async function stage(id,options){
+ const h=find(id),review=JSON.parse(await readFile(options.review,'utf8'));
+ if(!requireReview(review.sourceReview)||!requireReview(review.visualReview))throw Error('Review JSON needs actual sourceReview and visualReview');
+ const editable=h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');if(editable===h.scsImage||!h.modelUrl)throw Error('Distinct editable SCS and textured model required');
+ const e={approvalMode:'consolidated-merge-gate',hullId:id,dataRevision:h.dataRevision,sourceSha256:h.source.sha256,sourceReview:review.sourceReview,visualReview:review.visualReview,recordSha256:reviewFingerprint(h),assets:{schematic:await hash(h.scsImage),editable:await hash(editable),model:await hash(h.modelUrl)}};
+ await verifyMergeGateEvidence(id,e);
+ const reviewed={...acceptanceEvidence,records:{...acceptanceEvidence.records,[id]:e}};
+ const activations={version:1,enabled:[...new Set([...activationManifest.enabled,id])].sort()};
+ const issues=registryProblems(IMPORTED_SHIP_DEFINITIONS,{activations,reviewed});if(issues.length)throw Error(issues.join('; '));
+ if(options.apply){await save(evidencePath,reviewed);try{await save(manifestPath,activations);}catch(error){await save(evidencePath,acceptanceEvidence);throw error;}}
+ console.log(JSON.stringify({id,staged:!!options.apply,approvalMode:e.approvalMode,tests:'required on integrated pull request; not yet certified'},null,2));
+}
 async function accept(id,options){
  assertCleanDependencies();const h=find(id);if(activationManifest.enabled.includes(id))throw Error('Already enabled; use explicit re-review process for existing ships');
  const commit=options.commit,runId=Number(options.run),review=JSON.parse(await readFile(options.review,'utf8'));
@@ -42,11 +66,11 @@ const migrationBase='536904833c6f343754207d3a068cc93f1e18223a';
 export async function verifyPromotionDiff(base){
  if(!/^[a-f0-9]{40}$/.test(base??''))throw Error('Exact base commit required');
  let previous,oldEvidence;try{previous=JSON.parse(git(['show',base+':'+manifestPath]));oldEvidence=JSON.parse(git(['show',base+':'+evidencePath]));}catch(error){if(base!==migrationBase)throw error;const oldDefinitions=git(['show',base+':shared/imported-ships.mjs']);const paths=[...oldDefinitions.matchAll(/import source\d+ from "(\.\/ships\/[^"\n]+)";/g)].map(m=>'shared/'+m[1].slice(2));const legacyEvidence={};for(const path of paths){const source=git(['show',base+':'+path]);const start=source.indexOf('"activationEvidence"');if(start<0)continue;const open=source.indexOf('{',start);let depth=0,quoted=false,escape=false;for(let i=open;i<source.length;i++){const c=source[i];if(quoted){if(escape)escape=false;else if(c==='\\')escape=true;else if(c==='"')quoted=false;continue;}if(c==='"')quoted=true;else if(c==='{')depth++;else if(c==='}'&&!--depth){const e=JSON.parse(source.slice(open,i+1));legacyEvidence[e.hullId]=e;break;}}}previous={enabled:Object.keys(legacyEvidence)};oldEvidence={records:legacyEvidence};if(JSON.stringify([...previous.enabled].sort())!==JSON.stringify([...activationManifest.enabled].sort()))throw Error('Migration must preserve the exact approved hull inventory');}
- const before=new Set(previous.enabled);for(const [id,e] of Object.entries(acceptanceEvidence.records))if(!oldEvidence.records[id]||JSON.stringify(oldEvidence.records[id])!==JSON.stringify(e)||activationManifest.enabled.includes(id)&&!before.has(id))await verifyPromotionEvidence(id,e);
+ const before=new Set(previous.enabled);for(const [id,e] of Object.entries(acceptanceEvidence.records))if(!oldEvidence.records[id]||JSON.stringify(oldEvidence.records[id])!==JSON.stringify(e)||activationManifest.enabled.includes(id)&&!before.has(id))await (e.approvalMode==='consolidated-merge-gate'?verifyMergeGateEvidence(id,e):verifyPromotionEvidence(id,e));
  for(const id of activationManifest.enabled)if(!Object.hasOwn(acceptanceEvidence.records,id))throw Error('Missing evidence '+id);
- console.log('Promotion evidence verified for changed approvals; unchanged historical approvals retained');
+ console.log('Changed review records validated; merge-gated records require the current PR tests. Historical approvals retained');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [cmd,...args]=process.argv.slice(2),options=Object.fromEntries(args.filter(x=>x.startsWith('--')).map(x=>{const [k,...v]=x.slice(2).split('=');return [k,v.length?v.join('='):true];}));const ids=args.filter(x=>!x.startsWith('--'));
- if(cmd==='accept'&&ids.length===1)await accept(ids[0],options);else if(cmd==='activate')await activate(options.batch?Object.keys(acceptanceEvidence.records).filter(id=>!activationManifest.enabled.includes(id)):ids,options);else if(cmd==='verify'&&ids.length===1)await verifyPromotionDiff(ids[0]);else throw Error('accept ID --commit=SHA --run=ID --review=FILE [--apply]; activate ID... or --batch [--apply]; verify BASE_SHA');
+ if(cmd==='stage'&&ids.length===1)await stage(ids[0],options);else if(cmd==='accept'&&ids.length===1)await accept(ids[0],options);else if(cmd==='activate')await activate(options.batch?Object.keys(acceptanceEvidence.records).filter(id=>!activationManifest.enabled.includes(id)):ids,options);else if(cmd==='verify'&&ids.length===1)await verifyPromotionDiff(ids[0]);else throw Error('stage ID --review=FILE [--apply]; accept ID --commit=SHA --run=ID --review=FILE [--apply]; activate ID... or --batch [--apply]; verify BASE_SHA');
 }
