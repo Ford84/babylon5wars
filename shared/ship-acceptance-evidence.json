@@ -763,6 +763,30 @@
         "editable": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
         "model": "41e9a8c1b57186db068f2f49927abd55b4790405553bd696bc2a926586a4d0b3"
       }
+    },
+    "narn-rongoth-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-rongoth-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "3c4528883aa493f8dc2a3965e19d5c801efd9af6a09726524f6c1ab54887d318",
+      "sourceReview": "Reopened the original Version 2: 2E/SF Rongoth Destroyer page, compared printed points, year, class, movement rows, defence, engine efficiency, signed power, initiative, hangar, hit charts and all eight numbered mounts with the draft. Compared armour circles, system icons and damage rows on the rendered PDF; verified 317 ship cells and 16 shuttle cells against actual PDF vector fills. Shuttle ratings are thrust 4, armour 1, defence 10/12, 8 boxes each. Arcs use normalised hex sectors from the original arc glyphs. Original vector-derived artwork retains the original 612 x 792 page and editable text; outlined artwork was rendered against source. Weapon cards use the original printed power, pulse/plasma/Twin Array rules and the existing catalogue. No model required. No live gameplay acceptance asserted.",
+      "recordSha256": "6b70326cec24b9478f14b43e75bd5383a2b135e5fb85b61723abc5ab827bbbf0",
+      "assets": {
+        "schematic": "3385adb0a9b5cc2860020c9ef877553759d93465e0078b0b3af7a869781ec148",
+        "editable": "072f45b90444970c58280cc99d7787e74afb3321258e5d2c60df7faee15dacf0"
+      }
+    },
+    "narn-rothan-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-rothan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
+      "sourceReview": "Reopened the original Version 2: 2E/SF Rothan Plasma Destroyer page, compared printed points, year, class, movement rows, defence, engine efficiency, signed power, initiative, hangar, hit charts and all eight numbered mounts with the draft. Compared armour circles, system icons and damage rows on the rendered PDF; verified 321 ship cells and 16 shuttle cells against actual PDF vector fills. Shuttle ratings are thrust 4, armour 1, defence 10/12, 8 boxes each. Arcs use normalised hex sectors from the original arc glyphs. Original vector-derived artwork retains the original 612 x 792 page and editable text; outlined artwork was rendered against source. Weapon cards use the original printed power, pulse/plasma/Twin Array rules and the existing catalogue. No model required. No live gameplay acceptance asserted. Printed Common Rongoth variant and Power Shortage -2 preserved.",
+      "recordSha256": "7c18f6bc406e9b244913f9716e8b4dce99692292fe147e27fb562d057711e5f2",
+      "assets": {
+        "schematic": "e64f7a78de9897ad677c1a01adbc76db5db2cac65ecd85e11e7a76df9535ca4f",
+        "editable": "8ff50ec9ac4598261c32b8d7dd6439f183468aad9f606933ec91cb42003c9d2e"
+      }
     }
   }
 }
