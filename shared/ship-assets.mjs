@@ -42,6 +42,7 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-razarik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,id:'razarik',label:'Razarik Torpedo Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,id:'sitara',label:'Sitara Strike Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -59,6 +60,8 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
  ...[
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
   {slug:'letann',label:'Letann'}, {slug:'shantavi',label:'Shantavi'},
+  {slug:'neshatan',label:'Neshatan Gunship'}, {slug:'tradana',label:'Tradana Combat Frigate'},
+  {slug:'rolatha',label:'Rolatha Freighter'},
   {slug:'tigara',label:'Tigara Attack Cruiser'},
   {slug:'leshath',label:'Leshath Heavy Scout'},
   {slug:'morshin',label:'Morshin Carrier (AoG Hull)'},
@@ -102,6 +105,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer,
+ {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
  ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);

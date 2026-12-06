@@ -8225,7 +8225,10 @@
     "combatFlyerBoxes": 32
   },
   "scsImage": "/images/neshatan-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelUrl": "/models/ships/minbari-neshatan-textured.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
+ "reuseModel": true,
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [
