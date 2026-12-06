@@ -1,5 +1,6 @@
 // Use the actual game registry as the comparison subject, not a prepared fixture.
 import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 export function runSourceAudit(args,{profiles=HULL_PROFILES}={}){
@@ -12,4 +13,4 @@ export function runSourceAudit(args,{profiles=HULL_PROFILES}={}){
  if(result.stdout)process.stdout.write(result.stdout);
  return result.status??1;
 }
-if(process.argv[1]&&fileURLToPath(import.meta.url)===fileURLToPath(new URL('file:'+process.argv[1])))process.exitCode=runSourceAudit(process.argv.slice(2));
+if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1]))process.exitCode=runSourceAudit(process.argv.slice(2));
