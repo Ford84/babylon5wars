@@ -1,0 +1,42 @@
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {mkdir,rename,access,writeFile} from 'node:fs/promises';
+import {BROWSER_SUITES} from './ci-browser-suites.mjs';
+const group=process.argv[2],suite=BROWSER_SUITES[group];
+if(!suite)throw Error('Unknown browser suite: '+group);
+const env={...process.env,PORT:'5173'};
+const run=(file,args=[])=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,[file,...args],{env,stdio:'inherit'});p.on('error',reject);p.on('exit',(code,signal)=>code===0?resolve():reject(Error(file+' exited '+(signal??code))));});
+const url='http://127.0.0.1:5173'+(suite.server==='worker'?'/api/health':'/');
+const server=spawn(process.execPath,suite.server==='worker'?['scripts/dev.mjs','--port','5173']:['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5173','--strictPort'],{env,stdio:'inherit'});
+let serverError;server.on('error',e=>{serverError=e;});
+const closed=once(server,'close').catch(()=>{});
+const stop=()=>server.kill();
+process.on('SIGINT',stop);process.on('SIGTERM',stop);
+const root='ci-browser-results/'+group,results=[];
+await mkdir(root,{recursive:true});
+try{
+ let ready=false;
+ for(let i=0;i<60;i++){
+  if(serverError||server.exitCode!==null)throw serverError??Error('Local test server exited');
+  try{const r=await fetch(url,{signal:AbortSignal.timeout(1000)});if(r.ok){ready=true;break;}}catch{}
+  await sleep(1000);
+ }
+ if(!ready)throw Error('Local test server did not become ready: '+url);
+ for(const test of suite.cases){
+  const dir=root+'/'+test.id;
+  await mkdir(dir,{recursive:true});
+  let error=null;
+  try{await run('scripts/'+test.script,test.args);}catch(e){error=String(e);console.error(error);}
+  // The established scripts write to browser-screens/. Move the output per case
+  // rather than losing the results.json or screenshots from earlier cases.
+  try{await access('browser-screens');await rename('browser-screens',dir+'/browser-screens');}catch(e){if(e.code!=='ENOENT')throw e;}
+  results.push({id:test.id,script:test.script,args:test.args,passed:!error,...(error?{error}:{})});
+  await writeFile(root+'/results.json',JSON.stringify(results,null,2));
+ }
+ if(results.length!==suite.cases.length||results.some(x=>!x.passed))throw Error('Browser suite failed: '+group);
+ console.log('PASS '+group+' ('+results.length+' distinct browser/performance cases)');
+}finally{
+ stop();await Promise.race([closed,sleep(5000)]);if(server.exitCode===null&&server.signalCode===null)server.kill('SIGKILL');
+ process.off('SIGINT',stop);process.off('SIGTERM',stop);
+}
