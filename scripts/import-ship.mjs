@@ -19,7 +19,7 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  const ship=structuredClone(input);
  if(!ship||typeof ship!=='object'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ship.id||''))throw Error('Invalid ship ID');
  if(existing.some(h=>h.id===ship.id))throw Error('Duplicate ship ID: '+ship.id);
- if(ship.selectable!==false||ship.automaticCombatReady!==false)throw Error('New imports must remain disabled pending source and gameplay review');
+ if(ship.selectable!==false||ship.automaticCombatReady!==false)throw Error('Input flags must remain disabled until source review is complete');
  if(!Array.isArray(ship.weapons))throw Error('Missing weapon list');
  ship.weapons=ship.weapons.map(w=>{
   if(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions)throw Error('Unsupported ship weapon: '+w.id);
@@ -73,6 +73,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Source review is an inspection declaration, not a simulated test result.
 // The original PDF remains local; its digest is verified before registration.
 export async function readReviewedSource(ship,directory,plan,{apply=false}={}){
+ if(ship.schemaVersion!==2)throw Error('Reviewed imports require schemaVersion 2');
  const file=resolve(directory,'source-review.json');let review;
  try{review=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT'&&!apply)return null;if(e.code==='ENOENT')throw Error('Compare the original SCS with ship.json and both SVGs; then provide source-review.json');throw e;}
  if(typeof review.sourceReview!=='string'||!review.sourceReview.trim()||review.sourceSha256!==ship.source?.sha256)throw Error('Review must describe the actual source comparison and identify the original PDF digest');
@@ -135,7 +136,7 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
  const review=await readReviewedSource(ship,directory,plan,{apply});
  if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths,reviews:[review]});
- return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',coverage};
+ return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
 }
 export async function importShipBatch(directory,{apply=false,repositoryRoot=root,existing=HULL_PROFILES,paths,development=false}={}){
  const {readdir}=await import('node:fs/promises');
@@ -151,7 +152,7 @@ export async function importShipBatch(directory,{apply=false,repositoryRoot=root
   plan.push(...prepared.plan,await planExtraCopy(file,resolve(repositoryRoot,'ship-imports',ship.id,'ship.json')));
   const review=await readReviewedSource(ship,folder,prepared.plan,{apply});
   if(review)reviews.push(review);
-  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,coverage});
+  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,mechanics:'supported'});
  }
  if(!reports.length)throw Error('No ship bundles found');
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');
