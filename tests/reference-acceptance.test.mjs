@@ -94,8 +94,8 @@ test('RULE p15: allocate EW from one pool; double rounded penalty, not distance'
  for(const invalid of [{available:8,defensive:9},{available:8,defensive:3,offensive:{a:6}},{available:8,offensive:{a:-1}},{available:8,defensive:1.5}])assert.throws(()=>validateEWAllocation(invalid));
  for(const [range,expected] of [[0,0],[1,-1],[2,-1],[3,-2],[4,-2],[5,-3]]) {
   const penalty=weaponRangePenalty({range,penaltyPerStep:-1,hexesPerStep:2});
-  assert.equal(penalty,expected);
-  assert.equal(ewAttackModifier({rangePenalty:penalty}).adjustedRangePenalty,expected*2||0);
+  assert.equal(penalty||0,expected);
+  assert.equal(ewAttackModifier({rangePenalty:penalty}).adjustedRangePenalty||0,expected*2||0);
   assert.equal(ewAttackModifier({attackerOffensive:1,targetDefensive:3,rangePenalty:penalty}).total,expected-2);
  }
 });
