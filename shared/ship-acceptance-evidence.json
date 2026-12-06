@@ -535,6 +535,192 @@
         "result": "passed",
         "reference": "Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2-2196 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
       }
+    },
+    "minbari-esharan-v2-2e-sf": {
+      "hullId": "minbari-esharan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "17ffd85e16e211857b5b1f468a06b7d17ebca6cce8b46df43dfb604253522d2a",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari esharan anti-fighter frigate.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 800 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 506 distinct source 6.75-point vector damage squares (474 hull, 32 craft), consistent with registered counts and browser coordinate checks; 13 distinct registered mounts. Rare Tinashi variant; six fighters and two Combat Flyers; two Shock Cannons. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690495324: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Tinashi (inferred variant reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "34fb18398d48c4efd8cfaffd1053811d589c7b02672d829dea2f44d2a45bdb6d",
+      "assets": {
+        "schematic": "d976442425b0dd378fae201e1ff1351541e87df96528f16f5319da6930c1e7a6",
+        "editable": "1cdd23c7334240d22180e5e0f683398e2aea1467266d0d3b216ae32acceffd7e",
+        "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690495324, job 146211617376, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690495324, job 146211617376, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690495324, job 146211617376, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690495324,
+        "jobId": 146211617376
+      }
+    },
+    "minbari-retlata-v2-2e-sf2": {
+      "hullId": "minbari-retlata-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari retlata transport.pdf, Version 2: 2E/SF2, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 600 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 582 distinct source 6.75-point vector damage squares (518 hull, 64 craft), consistent with registered counts and browser coordinate checks; 11 distinct registered mounts. Common Rogata variant; four Cargo Flyers and four cargo holds totalling 110 boxes; no fighter complement. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690520391: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Rolentha (inferred Rogata-family reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "28ea269ee3a366aed2913640b39c1324b1c96e3e0f80ddd54143ace9aeb8095a",
+      "assets": {
+        "schematic": "27ce8598e151536c07763e34f40f80c58c59be0514bd3677aa730171a4299b82",
+        "editable": "783a13d34eb0b08c6be691c78ebdf67b9c45ef105f23a1ab83a9a4988c3ca244",
+        "model": "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690520391, job 146211696344, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690520391, job 146211696344, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690520391, job 146211696344, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690520391,
+        "jobId": 146211696344
+      }
+    },
+    "minbari-rogata-v2-2e-sf": {
+      "hullId": "minbari-rogata-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari rogata tug.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 650 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 468 distinct source 6.75-point vector damage squares (436 hull, 32 craft), consistent with registered counts and browser coordinate checks; 11 distinct registered mounts. Two Gravity Nets, four tractor systems and two Combat Flyers. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690541953: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Rolentha Combat Tug (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "aa5887d1d3ca353f34b2cbc8206d8176ac51a3d3acdd4fd5492ee30bf70190b2",
+      "assets": {
+        "schematic": "f4c1883987a32e75999770c77bbe66a0ad75b96514d9d92c3fd66b20e0da4105",
+        "editable": "b4e31f3f355ec73a5d79d394bf2aa9b80627df405db125dcbded4855827f6e15",
+        "model": "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690541953,
+        "jobId": 146211768549
+      }
+    },
+    "minbari-shargoti-v2-2e-sf": {
+      "hullId": "minbari-shargoti-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari shargoti heavy battlecruiser.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 2500 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 1186 distinct source 6.75-point vector damage squares (1090 hull, 96 craft), consistent with registered counts and browser coordinate checks; 33 distinct registered mounts. Capital ship, printed 10% restricted deployment, 24 fighters and six Combat Flyers; two Gravity Nets, six Neutron Lasers; second printed mount 11 disambiguated as internal mount 33, original artwork unchanged. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690561194: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Sharlin (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "3058e474cf49ed1822f1f5dcb27a2b3f50a5515d5dc63e675a212bd7308fe8a8",
+      "assets": {
+        "schematic": "8d1c6789c771af5be883b3e6597eea2c5871ef1ce439dbfc809cd2632acaa6e5",
+        "editable": "1e14d021fed7047d2d8bd900b7b731a81d230195441244256460fa8a7dff151f",
+        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690561194,
+        "jobId": 146211834008
+      }
+    },
+    "minbari-torotha-v2-2e-sf": {
+      "hullId": "minbari-torotha-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari torotha assault frigate.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 550 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 270 distinct source 6.75-point vector damage squares (238 hull, 32 craft), consistent with registered counts and browser coordinate checks; 7 distinct registered mounts. Medium atmospheric-capable assault frigate, two Molecular Disruptors, two 40 CP Assault Flyers with 16 boxes each. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690580613: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Tradana (inferred reuse; native footprint is large for a medium ship), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "dcf42bd04cbcdc926743f93285158245d645778b730ace9bcd559eaf4e6f8a79",
+      "assets": {
+        "schematic": "ff93929b85f7c9a15c4ba149d8a8de7a71be92d8afa42d9db86b02d9464a0657",
+        "editable": "987585ae1bc3a264bc0a54ab10cfe81a6ec2fd00cccdef32818be4dedf852bcf",
+        "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690580613,
+        "jobId": 146211898292
+      }
+    },
+    "minbari-troligan-v2-2e-sf": {
+      "hullId": "minbari-troligan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "42668ddc61f29181aed1fcc8982eaaba07ea464a1dc80562a0704cde56e9677d",
+      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari troligan armored cruiser.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 950 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 574 distinct source 6.75-point vector damage squares (542 hull, 32 craft), consistent with registered counts and browser coordinate checks; 14 distinct registered mounts. Capital ship, six Gravity Nets, eight Fusion Cannons and two Combat Flyers. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
+      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690600047: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Trolata (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
+      "recordSha256": "54620c3e1bd34e7958bd61cc074aa0485b1fa700f637c7c412b87b03d8cf6306",
+      "assets": {
+        "schematic": "9de21df0d58704f83f4e2c9be646008e864a71e5d92f075a481a4398d0ff8731",
+        "editable": "1bbc33c2fc4403165470291091278a654f7819d91229d4a7f0cbe04e68b2216f",
+        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+      },
+      "rulesRegression": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "battleAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "browserAcceptance": {
+        "result": "passed",
+        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
+      },
+      "revisionEvidence": {
+        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
+        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
+        "runId": 47690600047,
+        "jobId": 146211958765
+      }
     }
   }
 }
