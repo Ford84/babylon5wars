@@ -7,7 +7,7 @@ export const BROWSER_SUITES=Object.freeze({
  'ship-centauri':{server:'vite',cases:[ship('centauri-altaron-v2-2e-v4'),ship('centauri-emperors-transport-v2-2e-sf'),ship('centauri-primus-maximus-v2-2e-v4'),ship('centauri-accelerator-primus-v1-2e-s5','2090-2205'),ship('centauri-accelerator-primus-v1-2e-s5-2206','2206+'),ship('centauri-kendari-upgraded-v2-2e-sf2','2193-2195'),ship('centauri-kendari-upgraded-v2-2e-sf2-2196','2196+')]},
  'ship-minbari':{server:'vite',cases:['ashinta-v2-2e-sf','grey-sharlin-v2-2e-sf','neshatan-v2-2e-sf','rolentha-v2-2e-sf2','sharaal-v2-2e-sf','tigarin-v4-2e-v4','tradana-v1-2e-s3','trolata-v4-2e-v4'].map(x=>ship('minbari-'+x)).concat(c('stage2-browser-acceptance.mjs',['--fighter=tishat'],'tishat'))},
  'small-craft':{server:'worker',cases:[c('secundus-shuttle-browser-smoke.mjs'),c('breaching-pod-browser-smoke.mjs'),c('white-star-browser-smoke.mjs'),c('churio-boarding-browser-acceptance.mjs'),c('carrier-browser-acceptance.mjs')]},
- interface:{server:'worker',cases:[c('babylon5-font-browser.mjs'),c('self-repair-browser-smoke.mjs'),c('churio-browser-smoke.mjs'),c('map-environment-browser-smoke.mjs')]},
+ interface:{server:'worker',cases:[c('babylon5-font-browser.mjs'),c('showcase-scs-desktop-browser.mjs'),c('self-repair-browser-smoke.mjs'),c('churio-browser-smoke.mjs'),c('map-environment-browser-smoke.mjs')]},
  tactical:{server:'vite',cases:[c('minbari-tactical-acceptance.mjs',['--regression-only']),c('small-craft-tactical-browser.mjs'),c('tactical-lod-browser.mjs')]},
  performance:{server:'vite',cases:[c('stage3-fleet-performance.mjs'),c('stage3-worker-performance.mjs')]},
  api:{server:'worker',cases:[c('solo-circle-browser-smoke.mjs'),c('lobby-preview-browser-smoke.mjs'),c('hyperspace-current-browser-smoke.mjs')]}
