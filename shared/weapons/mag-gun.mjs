@@ -30,9 +30,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Mag Gun small-craft targeting and flash collateral acceptance"
-    ]
+    "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks"
   },
   "firingOptions": [
     {

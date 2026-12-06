@@ -49,4 +49,4 @@ test('forced power-off cannot release brownout power into thrust; pre-existing d
  const already=trial();already.powerAllocation.deactivated=[id];
  assert.equal(hit(already,id).effect.brownout,0);
 });
-test('all three non-conventional cards remain staged',()=>{for(const id of ['energy-mine','pulsar-mine','burst-beam']){assert.ok(STAGED_WEAPON_CATALOG[id]);assert.equal(Object.hasOwn(WEAPON_CATALOG,id),false);}});
+test('all three non-conventional cards remain staged',()=>{for(const id of ['energy-mine','pulsar-mine','burst-beam']){assert.ok(STAGED_WEAPON_CATALOG[id]);assert.equal(Object.hasOwn(WEAPON_CATALOG,id),id==='energy-mine');}});

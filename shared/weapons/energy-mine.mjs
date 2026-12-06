@@ -14,11 +14,12 @@ const record={
   "adjacentDamage": 10,
   "baseHitNumber": 15,
   "rangePenaltyPerHex": 0,
-  "fireControl": null,
+  "fireControl": [null, null, null],
   "intercept": null,
   "damage": "30/10",
   "rateOfFire": "1 per 2 turns",
   "proximity": true,
+  "firingOptions": [{"shots":1,"turns":2,"fixedDamage":30}],
   "source": {
     "publication": "Agents of Gaming — Ships of the Fleet",
     "revision": "2: 2E/SF",
@@ -30,12 +31,10 @@ const record={
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Narn hull acceptance; terrain and mine-specific critical review"
-    ]
+    "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks"
   }
 };
 export default record;
 export const ballisticProfile=Object.freeze({...record,generated:true,capacity:1,maximumLaunchRange:50,maximumTravelRange:50});
 export const behaviours=[];
-export const modeOverrides={};
+export const modeOverrides={interceptable:false};

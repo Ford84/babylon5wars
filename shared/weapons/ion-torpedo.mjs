@@ -43,9 +43,7 @@ const record={
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Hull/flight integration, UI and battle acceptance"
-    ]
+    "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks"
   }
 };
 export default record;

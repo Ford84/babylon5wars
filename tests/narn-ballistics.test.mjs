@@ -54,6 +54,6 @@ test('authoritative launcher phase accepts reviewed ion profile and keeps it sta
  const r=commitShipBallistics(a,[a,t],1,[{mountId:mount.id,salvos:orders}],{hull});
  assert.equal(r.salvos[0].maximumTravelRange,50);
  assert.equal(powerBallisticLaunchers(r.trial,hull,2,{deactivated:[],reactorShutdown:false}).ballisticLaunchers[mount.id].stored,0);
- assert.equal(Object.hasOwn(WEAPON_CATALOG,p.id),false);
+ assert.equal(Object.hasOwn(WEAPON_CATALOG,p.id),true);
  assert.equal(STAGED_WEAPON_CATALOG[p.id].verification.readyForCombat,false);
 });

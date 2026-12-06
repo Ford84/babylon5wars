@@ -34,6 +34,6 @@ test('laser and fighter cards are separate and Mag Gun remains staged',()=>{
  const frazi=fighterWeapon('paired-particle-gun',2,true),gorith=fighterWeapon('fighter-light-particle-beam',2,true);
  assert.equal(frazi.guns,2);assert.equal(frazi.linked,true);
  assert.equal(rollFighterWeaponDamage(frazi,()=>6),11);assert.equal(rollFighterWeaponDamage(gorith,()=>6),9);
- assert.equal(Object.hasOwn(WEAPON_CATALOG,'mag-gun'),false);
+ assert.equal(Object.hasOwn(WEAPON_CATALOG,'mag-gun'),true);
  assert.equal(STAGED_WEAPON_CATALOG['mag-gun'].verification.readyForCombat,false);
 });
