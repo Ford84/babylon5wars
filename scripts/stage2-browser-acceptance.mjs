@@ -117,7 +117,7 @@ try{
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
   await preview.screenshot({path:dir+'/'+only+'-model.png'});
  });
- if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf"].includes(only))await check('candidate-tactical-'+only,async()=>{
+ if(only&&!sheetOnly&&["minbari-esharan-v2-2e-sf","minbari-retlata-v2-2e-sf2","minbari-rogata-v2-2e-sf","minbari-shargoti-v2-2e-sf","minbari-torotha-v2-2e-sf","minbari-troligan-v2-2e-sf","minbari-shaveen-v1-2e-rpp","minbari-shaveen-police-leader-v3-2e-v4","minbari-rolatha-v1-2e-rp2"].includes(only))await check('candidate-tactical-'+only,async()=>{
   await page.goto(base+'?mode=candidate-tactical&ship='+encodeURIComponent(only));
   await page.waitForFunction(id=>window.renderAudit?.some(x=>x.id===id&&x.meshCount>0),only,{timeout:120000});
   const initial=await page.evaluate(()=>({row:window.renderAudit[0],model:window.candidateModel}));
