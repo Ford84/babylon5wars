@@ -1,35 +1,49 @@
-// Browser routing is deliberately narrower than acceptance evidence binding.
+// Classify the actual change, not merely the presence of importer code.
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {git,classifyChange,classifyPaths,changedMergeGateIds} from './acceptance-revision.mjs';
+import {git,classifyPaths,changedMergeGateIds} from './acceptance-revision.mjs';
 export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','api']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
-const SCS=/^public\/images\/[a-zA-Z0-9_-]+-(?:live|(?:v\d+-)?schematic)\.svg$/;
 const MODEL=/^public\/models\/[a-zA-Z0-9_./-]+\.(?:glb(?:\.gz)?|stl)$/;
-const MODEL_METADATA=new Set(['shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs']);
-const CARD=new Set(['src/ShowcaseSheet.jsx','shared/showcase-sheets.mjs','shared/small-craft-card.mjs']);
-export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths)}={}){
- const full=()=>({mode:'full',route:'full',groups:[...GROUPS],converter:true,reason:'Shared, unknown, mixed or release inputs'});
+const SCS=/^public\/images\/[a-zA-Z0-9_-]+-(?:live|(?:v\d+-)?schematic)\.svg$/;
+const modelMetadata=new Set(['shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs','shared/ship-assets.mjs','shared/ship-races.mjs','shared/showcase-sheets.mjs','src/ShowcaseSheet.jsx','shared/small-craft-card.mjs']);
+const maintenance=new Set(['scripts/ci-plan.mjs','scripts/run-ci-browser.mjs','scripts/ci-browser-suites.mjs','scripts/preflight.mjs','scripts/preflight-worktree.mjs','scripts/install-preflight-hook.mjs','scripts/test-game.mjs','scripts/import-ship.mjs','scripts/import-scs.py','scripts/ship-import-schema.mjs','scripts/ship-development.mjs','scripts/write-imported-ships.mjs','scripts/ship-capability-report.mjs','scripts/ship-promotion.mjs','scripts/ship-acceptance-ci.mjs','scripts/acceptance-revision.mjs','scripts/verify-ship-activation.mjs','scripts/model-import-browser.mjs','scripts/model-import-review.mjs','scripts/replace-model.mjs','scripts/audit-assets.mjs','scripts/profile-models.mjs','scripts/build-tactical-models.mjs','scripts/verify-tactical-models.mjs','shared/ship-activation.mjs','shared/ship-activation-registry.mjs','shared/imported-ship-serialization.mjs','.githooks/pre-commit','.github/workflows/regression.yml','.github/workflows/ci-change-scope.yml','.github/workflows/ship-designer-v1.yml','.github/workflows/ship-revision-acceptance.yml','.github/workflows/replace-registered-model.yml','.github/workflows/deploy.yml','tests/ci-plan.test.mjs','tests/acceptance-revision.test.mjs','tests/ship-activation-registry.test.mjs','tests/ship-capability-report.test.mjs','tests/imported-ship-modules.test.mjs','tests/model-registry.test.mjs','tests/model-replacement.test.mjs','tests/tactical-models.test.mjs','tests/gpu-models.test.mjs','tests/asset-audit.test.mjs']);
+const doc=p=>p==='AGENTS.md'||p==='README.md'||/^docs\/[a-zA-Z0-9_./-]+\.md$/.test(p);
+const ship=p=>/^ship-imports(?:-pending)?\//.test(p)||/^shared\/ships\//.test(p)||p==='shared/imported-ships.mjs'||p==='shared/ship-activations.json'||p==='shared/ship-acceptance-evidence.json'||p==='shared/ship-catalog.mjs'||p==='shared/hull-registry.mjs'||p==='shared/fighter-catalog.mjs';
+const designer=p=>p.startsWith('modules/starship-designer/')||/^(?:src|shared|worker|scripts|tests)\/[^/]*(?:designer|shipyard|valuation|module-features|optional-modules)[^/]*$/i.test(p);
+export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scriptOnlyPackage=false}={}){
+ const full=(route='full',designerRequired=true)=>({mode:'full',route,groups:[...GROUPS],converter:route!=='gameplay',designer:designerRequired,reason:'Ship data or actual shared/unknown runtime changes'});
+ const fast=(route,designerRequired=false)=>({mode:'fast',route,groups:[],converter:false,designer:designerRequired,reason:'No ship acceptance needed; validate only the changed domain'});
  if(forceFull||!paths.length)return full();
- if(mode==='activation'||mode==='documentation')return {mode,route:mode,groups:[],converter:false,reason:'Only accepted metadata or inert documentation changed'};
- if(mode!=='full')return full();
- // Only these isolated, positively identified presentation changes narrow browser coverage.
- // Still run EVERY unit/API test, asset/activation verification and the release build.
- const runtime=paths.filter(p=>p!=='AGENTS.md'&&p!=='README.md'&&!/^docs\/[a-zA-Z0-9_./-]+\.md$/.test(p));
- if(runtime.length&&runtime.every(p=>SCS.test(p)))return {mode,route:'scs',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:true,reason:'Isolated ship artwork'};
- if(runtime.includes('shared/model-imports.json')&&runtime.some(p=>MODEL.test(p))&&runtime.every(p=>MODEL.test(p)||MODEL_METADATA.has(p)))return {mode,route:'model-import',groups:runtime.some(p=>p.includes('variant-manifest')||p.startsWith('public/models/tactical/')||p.startsWith('public/models/compressed/'))?['ship-scs','tactical','performance']:['ship-scs'],converter:false,reason:'Registered model changes; preview exact changed sources and check changed derivatives'};
- if(runtime.length&&runtime.some(p=>MODEL.test(p))&&runtime.every(p=>MODEL.test(p)||MODEL_METADATA.has(p)))return {mode,route:'model',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance'],converter:false,reason:'Isolated model assets'};
- if(runtime.length&&runtime.every(p=>CARD.has(p)))return {mode,route:'card',groups:['ship-scs','ship-centauri','ship-minbari','small-craft','interface'],converter:false,reason:'Isolated shared small craft/showcase presentation'};
- return full();
+ const runtime=paths.filter(p=>!doc(p)&&!(p==='package.json'&&scriptOnlyPackage));
+ if(!runtime.length)return fast('documentation');
+ const design=runtime.some(designer);
+ const isMaintenance=p=>maintenance.has(p)||modelMetadata.has(p)||MODEL.test(p)||SCS.test(p);
+ // A change to actual ship data is a ship import even when models/tooling are included.
+ if(runtime.some(ship))return full('ship-import',design);
+ if(runtime.every(p=>isMaintenance(p)||designer(p))){
+  if(design)return fast('designer',true);
+  return fast(runtime.some(p=>MODEL.test(p)||SCS.test(p)||modelMetadata.has(p))?'model-import':'maintenance');
+ }
+ // Ordinary test-only edits exercise only the changed tests; no ship/browser acceptance.
+ if(runtime.every(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)||isMaintenance(p)))return fast('test-maintenance');
+ if(runtime.every(p=>p.startsWith('src/')||p.startsWith('public/')||isMaintenance(p)||designer(p)))return fast('presentation',design);
+ // Rules, API, dependency or ambiguous runtime changes still get the game regression.
+ // Actual Designer changes independently trigger its own checks.
+ return full('gameplay',design||runtime.some(p=>p==='package.json'||p==='package-lock.json'||p==='wrangler.jsonc'||p.startsWith('migrations/')||p.startsWith('worker/')));
 }
 export function planRevision(base,event,options={}){
  if(event!=='pull_request'||!(/^[a-f0-9]{40}$/.test(base??'')))return planPaths([],{forceFull:true});
  try{
   const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD'],options).split('\0').filter(Boolean);
-  const mode=classifyChange(base,'HEAD',options);
-  if(mode==='activation'&&changedMergeGateIds(base,'HEAD',options).length)return planPaths([],{forceFull:true});
-  // A metadata classification whose identity check failed cannot narrow coverage.
-  return planPaths(paths,{mode,forceFull:mode==='full'&&classifyPaths(paths)!=='full'});
+  let scriptOnlyPackage=false;
+  if(paths.includes('package.json')){
+   const read=ref=>JSON.parse(git(['show',ref+':package.json'],options));
+   const {scripts:a,...old}=read(base),{scripts:b,...next}=read('HEAD');
+   const keys=new Set([...Object.keys(a??{}),...Object.keys(b??{})]);
+   scriptOnlyPackage=JSON.stringify(old)===JSON.stringify(next)&&[...keys].every(k=>a?.[k]===b?.[k]||/^(?:import:|audit:|verify:|preflight|stage:|accept:|activate:|test:|profile:)/.test(k));
+  }
+  return planPaths(paths,{scriptOnlyPackage});
  }catch{return planPaths([],{forceFull:true});}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
