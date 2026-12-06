@@ -11,7 +11,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,9 +27,12 @@ jobs:
           trap 'kill "$server" || true; cat /tmp/minbari.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ && break; sleep 1; done
           node scripts/minbari-scs-browser.mjs
+          node scripts/small-craft-tactical-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: minbari-live-scs
-          path: browser-screens/minbari/
+          path: |
+            browser-screens/minbari/
+            browser-screens/small-craft/
           if-no-files-found: ignore

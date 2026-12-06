@@ -91,7 +91,7 @@ function App(){
     <BattleJournal key={gameId} loadOlder={before=>api('/games/'+gameId+'/events?before='+encodeURIComponent(before))} events={events} ships={[...ships,...shuttles,...fighterFlights]} members={detail.members}/>
    </aside></div>
    {initiativeOpen&&<InitiativeDialog key={gameId+':'+detail.game.turn} detail={detail} userId={user?.id} send={send} busy={busy} error={error} onClose={()=>setInitiativeOpen(false)}/>}
-   {scs&&current&&<ShipSystems {...scsProps(current)} onClose={closeScs} windowError={scsWindow.windowError} onOpenWindow={()=>{if(scsWindow.open(current.id,current.label))closeScs();}}/>}
+   {scs&&current&&<ShipSystems key={current.id} {...scsProps(current)} onClose={closeScs} windowError={scsWindow.windowError} onOpenWindow={()=>{if(scsWindow.open(current.id,current.label))closeScs();}}/>}
    {detachedShips.map(({ship,root})=>createPortal(<ShipSystems {...scsProps(ship)} windowed onClose={()=>scsWindow.close(ship.id)} liveStatus={'Live · Turn '+detail.game.turn+' · '+(detail.phase?.label??detail.game.phase_id)+(lastBattleSync?' · Last Synced '+new Date(lastBattleSync).toLocaleTimeString():'')+' · Keep Battle Window Open'}/>,root,ship.id))}
   </>}
  </main>;
