@@ -14,7 +14,7 @@ const rows=[
 ['letann-v2-2e-sf2','Ships of the Fleet/minbari letann scout.pdf','126d9fc139eb72283549c6f910a54fd4345f8f2e5138db19db5b672344fd7579','heavy_combat',2020,900,190,12,[1,1],[2,3],3,[3,3],[3,3],14,17,3,6,7,0,2],
 ['morshin-v2-2e-sf','Ships of the Fleet/minbari morshin carrier.pdf','0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4','heavy_combat',2022,650,130,null,[3,4],[2,3],3,[2,2],[3,3],14,16,3,2,7,48,2],
 ['retlata-v2-2e-sf2','Ships of the Fleet/minbari retlata transport.pdf','e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d','heavy_combat',2006,600,120,null,[4,3],[4,3],3,[4,4],[3,3],17,17,3,2,3,0,null],
-['rogata-v2-2e-sf','Ships of the Fleet/minbari rogata tug.pdf','b938ac917396046b239d9799b28b0bfa4cd729c4ab17a7237f','heavy_combat',2105,650,120,null,[4,3],[4,3],3,[4,4],[3,3],17,17,3,12,5,0,2],
+['rogata-v2-2e-sf','Ships of the Fleet/minbari rogata tug.pdf','b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f','heavy_combat',2105,650,120,null,[4,3],[4,3],3,[4,4],[3,3],17,17,3,12,5,0,2],
 ['rolentha-v2-2e-sf2','Ships of the Fleet/minbari rolentha combat tug.pdf','616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f','heavy_combat',2267,725,120,null,[4,3],[4,3],3,[4,4],[3,3],17,17,3,0,5,0,2],
 ['shantavi-v2-2e-sf','Ships of the Fleet/minbari shantavi heavy battle frigate.pdf','1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd','heavy_combat',2259,950,190,12,[1,1],[2,3],3,[3,3],[3,3],14,17,3,6,7,0,2],
 ['sharaal-v2-2e-sf','Ships of the Fleet/minbari sharaal war cruiser.pdf','6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33','capital',1999,1600,430,12,[4,3],[1,1],5,[5,5],[4,4],15,19,4,-2,1,24,4],
