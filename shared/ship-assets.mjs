@@ -1,3 +1,4 @@
+import modelImports from './model-imports.json' with {type:'json'};
 import {TEST_POD} from './breaching-pod-rules.mjs';
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
@@ -59,6 +60,7 @@ export function hullModel(id){
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
+ ...modelImports.models.map(m=>Object.freeze({...m,format:'glb-gzip',sheetPending:true})),
  ...[
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
   {slug:'letann',label:'Letann'}, {slug:'shantavi',label:'Shantavi'},

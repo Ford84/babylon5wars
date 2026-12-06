@@ -1,28 +1,56 @@
-# Routine model replacement
+# Register or replace a 3D model
 
-Use the permanent **Replace registered 3D model** workflow for replacing an existing textured GLB. Do not create another one-off workflow. New ship registration and reviewed availability are submitted in the same import PR.
+Model-only imports do not require an SCS, a playable hull, fighter mechanics or an activation PR. Use the same permanent **Import or replace 3D model** workflow for both operations. Source models stay at full quality; existing IDs, shared aliases, facing corrections and gameplay records are not changed by a replacement.
 
-1. Prepare a self-contained GLB or gzip GLB; preserve geometry and textures, confirm rights and attribution. Inspect all shared-model aliases and align the nose to the existing asset and its registered yaw correction. The game already centres and scales models at runtime; never infer nose direction from bounds alone.
-2. Upload to Dropbox Babylon 5 Wars/Asset Imports; obtain a public download-enabled link and SHA-256 of both the uploaded file and existing GitHub source. The public link will appear in branch history; never supply private links.
-3. Create a fresh branch from main named `model-import/<unique-name>`. Commit only `.model-replacement-request.json` (example placeholders below).
+## New model for the viewer
+
+Provide a self-contained GLB (or gzip GLB), a stable ID, display name, faction and confirmed redistribution rights. For example:
+
 ~~~json
 {
-  "target": "/models/ships/example.glb.gz",
-  "url": "https://www.dropbox.com/scl/fi/ID/example.glb?rlkey=KEY&dl=0",
-  "sha256": "<64 lowercase hex characters for uploaded bytes>",
-  "previousSha256": "<64 lowercase hex characters for current source>",
-  "orientation": "existing",
-  "attribution": "Creator and original source URL",
-  "licence": "Applicable licence and URL",
-  "redistributionConfirmed": true
+  "registration": {"id":"earth-example","label":"Example Cruiser","faction":"Earth Alliance"},
+  "attribution":"Creator and source",
+  "licence":"Applicable licence",
+  "redistributionConfirmed":true
 }
 ~~~
-4. The branch push starts the workflow. It checks the exact old and new hashes, validates self-contained GLB, wraps losslessly in gzip if needed, generates only the requested tactical model and compares three WebGL views. It retains a model already below the simplification budget; unsafe simplification fails closed. It updates only the affected tactical entry and retires obsolete GPU encodings, falling back to the new reviewed tactical mesh until GPU optimisation is separately regenerated. It runs unchanged fingerprint tests, asset audit and activation verification, then commits source, variants, registry and evidence together, removing the request. No direct main push or rules/activation change.
-5. Verify the successful workflow and branch head; open the PR **after** the automated commit so normal PR checks start. Review actual game facing, anchor, scale, screenshots, aliases and rights. Require the consolidated merge gate before merge/deployment. If approved v2 hull asset fingerprints change, activation verification deliberately blocks: stage a fresh reviewed declaration in the same model PR and require the consolidated gate rather than editing hashes alone. If the import fails, inspect logs and correct the request; no candidate commit is made.
 
-Asset conversion and inspection prepare the candidate; the consolidated PR gate is the sole mandatory automated acceptance suite. Further narrowing the shared regression gate requires separate dependency analysis and testing. No production branch protection changes.
+The default asset URL is /models/ships/earth-example.glb.gz; optionally supply target to choose a ships, fighters or shuttle folder. New factions automatically appear in the model race selector. Models are marked sheetPending and can later be reused by a matching ship import; registering one does not make it selectable in a battle.
 
-Per-model evidence is saved under `docs/model-replacements/`, and CI retains the comparison report and screenshots. Automated source/candidate comparisons are not human approval of canonical orientation or artistic accuracy. The original texture resolution is not downgraded.
+## Replace an existing model
+
+Supply its current original asset URL and rights information:
+
+~~~json
+{
+  "target":"/models/ships/example.glb.gz",
+  "attribution":"Creator and source",
+  "licence":"Applicable licence",
+  "redistributionConfirmed":true
+}
+~~~
+
+The importer calculates input and previous source SHA-256 automatically. Optionally supply sha256 or previousSha256 to enforce an expected checksum. Replacement retains the registered identity and assumes the supplied model is aligned to the existing asset's facing; check orientation and shared aliases in the PR. All ships and fighters referencing that source URL receive the replacement. To change just one of several shared models, register a distinct asset and explicitly change that unit's association.
+
+## Import from local file or Dropbox
+
+For a local new model or a replacement without an existing tactical derivative, save the request JSON outside the repository and run:
+
+~~~sh
+npm run import:model -- /path/to/request.json /path/to/model.glb
+~~~
+
+For remote imports or existing optimised models, add the public download-enabled Dropbox URL as url to the request, create a model-import/<name> branch from main and commit .model-replacement-request.json. The existing workflow downloads, validates and packs the asset automatically. It commits the original and registry receipt to the branch, then removes the request. Open the PR after that commit.
+
+New models and unoptimised replacements use the original model directly; optimisation is optional. Existing tactical derivatives are regenerated automatically to preserve map performance. The targeted three-view comparison is part of derivative preparation only, not a separate regression suite. Stale GPU derivatives are retired when the source changes; valid original or tactical fallback remains available. If a safe derivative cannot be produced or a fixture depends on a removed derivative, report that blocker rather than silently installing stale assets.
+
+## Fast pre-merge validation
+
+Model-only PRs use basic asset, registry, receipt and model-specific checks. Do not run game mechanics, Designer mechanics, ship acceptance, a mandatory browser suite or a pre-merge production build for these changes. The exact changed-model viewer diagnostic remains available manually. A new model needs no SCS or combat activation. An existing model replacement retains the previous ship rules approvals; the receipt binds exact previous/current model bytes to the same URL. Existing optimised variants are regenerated or invalidated as appropriate during preparation.
+
+No duplicate local/remote regression, separate ship activation, or post-merge/deployment tests. The consolidated merge gate reports only the applicable fast checks. The production deploy performs its necessary build. Valid geometry, embedded dependencies, identity, rights and safe handling of old variants remain essential.
+
+## Historical implementation notes
 
 Tactical LOD browser acceptance must assert the actual fixture's registered tactical assets, requested/rendered URLs and level-of-detail behaviour, not a hard-coded total of optimised models or an obsolete source filename. The separate fingerprint suite continues to verify every manifest entry; dedicated fighter registry tests distinguish Sentri from Sitara.
 

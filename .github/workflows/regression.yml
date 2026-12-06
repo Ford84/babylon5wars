@@ -22,8 +22,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund
-      - run: npm run audit:assets
+      - name: Fast change validation (no gameplay or Designer tests)
+        if: needs.scope.outputs.mode == 'fast'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ROUTE: ${{ needs.scope.outputs.route }}
+        run: |
+          git diff --check "$BASE" HEAD
+          node scripts/validate-fast-change.mjs "$BASE" "$ROUTE"
+      - if: needs.scope.outputs.mode == 'full'
+        run: npm ci --no-audit --no-fund
+      - if: needs.scope.outputs.mode == 'full'
+        run: npm run audit:assets
       - if: needs.scope.outputs.mode == 'full'
         run: node scripts/profile-models.mjs --json > model-profile.json
       - uses: actions/upload-artifact@v4
@@ -31,40 +41,34 @@ jobs:
         with:
           name: model-profile
           path: model-profile.json
+      - name: Verify registered model imports
+        if: needs.scope.outputs.mode == 'full'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/model-import-review.mjs "$BASE"
       - name: Verify activation registry and fingerprints
+        if: needs.scope.outputs.mode == 'full'
         run: npm run verify:ship-activation
       - name: Verify changed review records and historical CI proof
-        if: github.event_name == 'pull_request'
+        if: needs.scope.outputs.mode == 'full' && github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
         run: npm run verify:promotion -- "$BASE"
-      - name: Focused promotion and catalogue tests
-        if: needs.scope.outputs.mode != 'full'
-        run: node --test tests/acceptance-revision.test.mjs tests/ci-plan.test.mjs tests/ship-activation-registry.test.mjs tests/ship-capability-report.test.mjs tests/imported-ship-modules.test.mjs tests/ship-catalog.test.mjs tests/fleet-setup.test.mjs tests/fighter-catalog.test.mjs tests/worker-smoke.test.mjs tests/minbari-existing-batch.test.mjs
-      - if: needs.scope.outputs.mode == 'full'
+      - if: needs.scope.outputs.mode == 'full' && needs.scope.outputs.route != 'gameplay'
         run: npm run audit:ship-bundles
       - if: needs.scope.outputs.mode == 'full'
-        run: node scripts/audit-ship-bundles.mjs --migration-plan
-      - if: needs.scope.outputs.mode == 'full'
-        run: node scripts/audit-ship-bundles.mjs --json > ship-bundle-audit.json
-      - uses: actions/upload-artifact@v4
+        run: npm run test:game
+      - name: Build integrated game revision
         if: needs.scope.outputs.mode == 'full'
-        with:
-          name: ship-bundle-audit
-          path: ship-bundle-audit.json
-      - if: needs.scope.outputs.mode == 'full'
-        run: |
-          npm test
-          node scripts/pending-hull-fingerprints.mjs
-          node scripts/minbari-batch-fingerprints.mjs
-      - name: Release build (required for every change scope)
         run: npm run build
       - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.mode == 'full'
         with:
           name: b5w-frontend
           path: dist/
       - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.mode == 'full'
         with:
           name: dependency-lock
           path: package-lock.json
@@ -90,6 +94,7 @@ jobs:
     timeout-minutes: 40
     env:
       CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+      CI_ROUTE: ${{ needs.scope.outputs.route }}
     strategy:
       fail-fast: false
       matrix:

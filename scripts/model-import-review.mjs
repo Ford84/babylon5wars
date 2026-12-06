@@ -1,0 +1,50 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import data from '../shared/model-imports.json' with {type:'json'};
+import {shipRaceId} from '../shared/ship-races.mjs';
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {git} from './acceptance-revision.mjs';
+const path='shared/model-imports.json',root=fileURLToPath(new URL('../',import.meta.url));
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+function registryAt(ref,options={}){
+ const exists=git(['ls-tree','--name-only',ref,'--',path],options).trim();
+ return exists?JSON.parse(git(['show',ref+':'+path],options)):{version:1,models:[],imports:{}};
+}
+const hashPattern=/^[a-f0-9]{64}$/;
+export function priorModelHashAllowed(url,approved,current,registry=data){
+ const e=registry.imports[url];return !!e&&e.sourceSha256===current&&Array.isArray(e.previousHashes)&&e.previousHashes.includes(approved);
+}
+export function changedModelImports(base,head='HEAD',options={}){
+ if(!/^[a-f0-9]{40}$/.test(base??''))throw Error('Exact PR base required');
+ const before=registryAt(base,options),after=registryAt(head,options);
+ return Object.keys(after.imports).filter(url=>JSON.stringify(before.imports[url])!==JSON.stringify(after.imports[url]));
+}
+export function verifyModelImports(base){
+ assert.equal(data.version,1);
+ assert.equal(new Set(data.models.map(m=>m.id)).size,data.models.length);
+ for(const [url,e] of Object.entries(data.imports)){
+  assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
+  assert.match(e.sourceSha256,hashPattern);assert.ok(Array.isArray(e.previousHashes)&&e.previousHashes.every(h=>hashPattern.test(h)));
+  assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
+  assert.match(e.inputSha256,hashPattern);assert.ok(e.attribution&&e.licence&&e.redistributionConfirmed===true,url);assert.ok(SHOWCASE_MODELS.some(m=>m.url===url),'Receipt must identify a registered viewer model: '+url);
+ }
+ for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
+ if(!base)return;
+ const before=registryAt(base);
+ for(const m of before.models)assert.deepEqual(data.models.find(x=>x.id===m.id),m,'Existing model registration changed; use a deliberate registry change');
+ for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(data.imports,url),'Do not discard model history: '+url);
+ for(const url of changedModelImports(base)){
+  const e=data.imports[url],old=before.imports[url];let previous=null;
+  // Binary output from git is hashed as bytes, never through UTF-8.
+  if(git(['ls-tree','--name-only',base,'--','public'+url]).trim())previous=sha(readFileAt(base,'public'+url));else assert.ok(!old,'Previous model missing');
+  assert.deepEqual(e.previousHashes,[...(old?.previousHashes??[]),...(previous?[previous]:[])],url+' replacement history');
+  if(previous)assert.notEqual(e.sourceSha256,previous,'No model change');
+  assert.ok(git(['diff','--name-only',base,'HEAD','--','public'+url]).trim(),'Receipt must accompany changed model bytes');
+ }
+}
+import {execFileSync} from 'node:child_process';
+function readFileAt(ref,path){return execFileSync('git',['show',ref+':'+path],{cwd:root,maxBuffer:128*1024*1024});}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){verifyModelImports(process.argv[2]);console.log('Registered model receipts verified');}

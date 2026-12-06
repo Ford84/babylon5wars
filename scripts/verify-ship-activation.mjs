@@ -1,3 +1,4 @@
+import {priorModelHashAllowed} from './model-import-review.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -29,7 +30,7 @@ export async function verifyActivation(record,{repositoryRoot=root,existing=HULL
  const assets={schematic:record.scsImage,editable:record.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),...(record.modelUrl?{model:record.modelUrl}:{})};
  for(const [key,url] of Object.entries(assets)){
   if(typeof url!=='string'||!/^\/(images|models)\/[a-z0-9/.-]+$/.test(url)||url.includes('..')){issues.push('Invalid reviewed asset '+key);continue;}
-  try{if(activationEvidence?.assets?.[key]!==hash(await readFile(resolve(repositoryRoot,'public'+url))))issues.push('Reviewed asset fingerprint differs: '+key);}catch(e){issues.push('Missing reviewed asset '+key);}
+  try{const current=hash(await readFile(resolve(repositoryRoot,'public'+url)));if(activationEvidence?.assets?.[key]!==current&&!(key==='model'&&priorModelHashAllowed(url,activationEvidence?.assets?.model,current)))issues.push('Reviewed asset fingerprint differs: '+key);}catch(e){issues.push('Missing reviewed asset '+key);}
  }
  return issues;
 }

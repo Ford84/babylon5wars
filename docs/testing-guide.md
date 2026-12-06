@@ -1,12 +1,15 @@
-# Testing and deployment — single-pass import policy
+# Testing and deployment — change-specific policy
 
-**Current policy (6 December 2026):** the consolidated Simulator regression PR workflow is the sole mandatory automated acceptance suite for ship imports. Its Consolidated merge gate must pass on the integrated revision before merge. No repeated local test suite, dedicated acceptance dispatch, separate activation PR, or post-merge activation regression is required. Full preflight and manual workflow dispatch remain optional diagnostics. Main receives changes through tested PRs; do not bypass required checks or push untested imports directly.
+**Current policy (6 December 2026):** only actual ship data imports/activation require the full acceptance suite. Changing the importer or CI policy itself does not warrant running simulated battles or Designer mechanics. One integrated PR gate checks the affected domain; no repeat testing after merge or during deployment.
 
-Register the disabled source definition, perform actual source/rule and visual review, and run `npm run stage:ship -- ID --review=FILE --apply`. Commit availability and review metadata with the import. The review declaration records fingerprints, not fictitious passing results. The integrated suite exercises the enabled candidate, including guided battles, public fleet selection, and actual candidate model/SCS browser checks. Changed merge-gate declarations on metadata-only PRs also trigger full CI. Exact candidate cases are added unless already explicitly covered. Existing authenticated historical evidence is retained unchanged.
+- Ship imports: stage reviewed source/availability together in one PR. Run game regression, source converter, ship/browser acceptance and build once. Designer is not part of ship acceptance unless Designer code is changed.
+- Importer/CI maintenance: fast diff, syntax, JSON and relevant importer tests only. No install/build/browser or full game tests.
+- Model registration/replacement: fast checks for valid bytes, registry/receipt history, and relevant asset tests. No gameplay, Designer, SCS/ship acceptance or mandatory browser suite. Existing derivative generation/comparison remains optional for new assets and necessary when replacing an existing optimised source. Model preview scripts are manual diagnostics.
+- Documentation and presentation: fast validation, no full test suite. A directly changed test file is tested on its own if applicable.
+- Actual game mechanics/API changes: fast syntax and directly matching tests only; full game/browser regression is available manually. Actual Designer changes use its separate module checks, not game acceptance. No repeated full game test suite.
+- Deployment: build and deploy; do not run npm test or activation again. Cloudflare status is separate from test success.
 
-Shared, unknown and substantive changes retain full regression; isolated model/SCS/card changes retain conservative browser routing. The consolidated gate requires every planned check to pass. A changed candidate needs a fresh passing gate. No additional test runs for an unchanged passing revision.
-
-The opt-in pre-commit hook now checks the staged diff and displays the test plan only. Full local preflight and the previous dedicated acceptance workflow are optional diagnostics. Cloudflare deployment status/commit is verified separately; no activation tests run after merge. The Designer module retains its independent checks. Branch protection settings have not been changed.
+The existing required merge-gate name is retained. Do not merge a failed required check. GitHub runner startup and deployment are not instantaneous; fast PRs do not wait for game/browser/Designer suites. Branch protection settings are not changed. See ship-import-guide.md and model-replacement-guide.md for commands.
 
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 

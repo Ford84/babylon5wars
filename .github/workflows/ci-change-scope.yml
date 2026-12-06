@@ -3,7 +3,7 @@ on:
   workflow_call:
     outputs:
       mode:
-        description: 'full, activation, or documentation'
+        description: 'full or fast'
         value: ${{ jobs.scope.outputs.mode }}
       route:
         description: 'Conservative browser test routing'
@@ -14,6 +14,9 @@ on:
       browser:
         description: 'Whether any browser groups are required'
         value: ${{ jobs.scope.outputs.browser }}
+      designer:
+        description: 'Whether Designer-specific verification is needed'
+        value: ${{ jobs.scope.outputs.designer }}
       converter:
         description: 'Whether source converter regression is required'
         value: ${{ jobs.scope.outputs.converter }}
@@ -28,6 +31,7 @@ jobs:
       matrix: ${{ steps.scope.outputs.matrix }}
       browser: ${{ steps.scope.outputs.browser }}
       converter: ${{ steps.scope.outputs.converter }}
+      designer: ${{ steps.scope.outputs.designer }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,4 +48,4 @@ jobs:
         run: |
           plan=$(node scripts/ci-plan.mjs "$BASE" "$EVENT")
           echo "$plan"
-          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||typeof p.converter!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter].join("\n")+"\n");'
+          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","fast","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||typeof p.converter!=="boolean"||typeof p.designer!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter,"designer="+p.designer].join("\n")+"\n");'

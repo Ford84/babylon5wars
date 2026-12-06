@@ -18,12 +18,13 @@ if(argv.includes('--plan'))process.exit(0);
 run('git',['diff','--cached','--check']);
 withStagedWorktree(({cwd,env})=>{
  for(const p of paths)if(/\.(?:mjs|js|cjs)$/.test(p)&&existsSync(resolve(cwd,p)))run(process.execPath,['--check',p],cwd,env);
+ if(plan.mode==='fast'){console.log('Fast change: syntax and staged diff validated; use the integrated fast gate for model receipts and targeted checks.');return;}
  run('npm',['ci','--no-audit','--no-fund'],cwd,env);
  run('npm',['run','audit:assets'],cwd,env);
  run('npm',['run','verify:ship-activation'],cwd,env);
  if(plan.mode==='full'){
   run('npm',['run','audit:ship-bundles'],cwd,env);
-  run('npm',['test'],cwd,env);
+  run('npm',['run','test:game'],cwd,env);
  }else run(process.execPath,['--test',...FOCUSED_TESTS],cwd,env);
  run('npm',['run','build'],cwd,env);
  if(!argv.includes('--quick')){

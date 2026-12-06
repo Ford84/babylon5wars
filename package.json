@@ -11,6 +11,7 @@
     "db:remote": "wrangler d1 migrations apply b5w-private --remote",
     "scenario": "node scripts/run-scenario.mjs",
     "import:weapon": "node scripts/import-weapon.mjs",
+    "import:model": "node scripts/replace-model.mjs install",
     "import:ship": "node scripts/import-ship.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict",

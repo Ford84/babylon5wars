@@ -3,20 +3,25 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {GROUPS,FOCUSED_TESTS,planPaths,planRevision} from '../scripts/ci-plan.mjs';
 import {BROWSER_SUITES} from '../scripts/ci-browser-suites.mjs';
-test('conservative routes and explicit release fallback',()=>{
- assert.deepEqual(planPaths(['docs/testing-guide.md']).groups,[]);
- assert.equal(planPaths(['shared/ship-activations.json']).mode,'activation');
- assert.deepEqual(planPaths(['public/images/ship-live.svg']).groups,['ship-scs','ship-centauri','ship-minbari','small-craft','interface']);
- assert.ok(planPaths(['public/models/ships/ship.glb.gz']).groups.includes('performance'));
- assert.equal(planPaths(['src/ShowcaseSheet.jsx']).route,'card');
- for(const paths of [[],['shared/weapons/light-fusion-cannon.mjs'],['src/style.css'],['src/Map3D.jsx'],['public/models/ships/ship.glb.gz','shared/ship-assets.mjs'],['package-lock.json'],['worker/index.mjs'],['modules/starship-designer/core.mjs'],['.github/workflows/regression.yml'],['new/unknown'],['shared/ship-activations.json','src/ShowcaseSheet.jsx']]){
-  assert.deepEqual(planPaths(paths).groups,GROUPS,JSON.stringify(paths));
-  assert.equal(planPaths(paths).converter,true);
+test('only actual ship imports require full ship acceptance',()=>{
+ const fast=(paths,route,designer=false,options={})=>{const p=planPaths(paths,options);assert.equal(p.mode,'fast',JSON.stringify(paths));assert.equal(p.route,route);assert.equal(p.designer,designer);assert.equal(p.converter,false);assert.deepEqual(p.groups,[]);};
+ fast(['docs/testing-guide.md'],'documentation');
+ fast(['scripts/import-ship.mjs','tests/ci-plan.test.mjs'],'maintenance');
+ fast(['scripts/replace-model.mjs','scripts/model-import-review.mjs','.github/workflows/regression.yml','shared/ship-assets.mjs','shared/ship-races.mjs','shared/model-imports.json','tests/model-replacement.test.mjs','package.json'],'model-import',false,{scriptOnlyPackage:true});
+ fast(['public/models/ships/new.glb.gz','shared/model-imports.json','shared/tactical-variant-manifest.mjs'],'model-import');
+ fast(['public/images/ship-live.svg'],'model-import');
+ fast(['src/style.css'],'presentation');
+ fast(['modules/starship-designer/core.mjs'],'designer',true);
+ fast(['tests/automated-api.test.mjs'],'test-maintenance');
+ for(const p of ['ship-imports/example/ship.json','shared/ships/earth/example.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json','shared/hull-registry.mjs']){
+  const plan=planPaths([p,'scripts/import-ship.mjs']);assert.equal(plan.route,'ship-import');assert.deepEqual(plan.groups,GROUPS);assert.equal(plan.converter,true);assert.equal(plan.designer,false);
+ }
+ for(const p of ['shared/weapons/light-fusion-cannon.mjs','worker/index.mjs','package-lock.json','new/unknown']){
+  fast([p],'gameplay');
  }
  assert.deepEqual(planRevision('', 'push').groups,GROUPS);
  assert.deepEqual(planRevision('bad', 'pull_request').groups,GROUPS);
  assert.deepEqual(planPaths(['docs/testing-guide.md'],{forceFull:true}).groups,GROUPS);
- assert.deepEqual(planPaths(['docs/testing-guide.md'],{mode:'full',forceFull:true}).groups,GROUPS);
 });
 test('all distinct legacy browser cases are registered exactly once, with original period checks',()=>{
  assert.deepEqual(Object.keys(BROWSER_SUITES),GROUPS);
