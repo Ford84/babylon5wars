@@ -117,7 +117,25 @@ try{
   assert.equal(initial.row.assetId,only);assert.equal(initial.row.renderedUrl,initial.model.url);
   assert.ok(Number.isFinite(initial.row.extent)&&initial.row.extent>0);
   assert.ok(close(initial.row.x,initial.row.anchor.x)&&close(initial.row.z,initial.row.anchor.z));
-  assert.ok(Math.abs(initial.row.extent-initial.model.mapSize)<.05,'Incorrect tactical footprint');
+  // Minbari assets use their native geometry scale, unlike normalised hulls.
+  // Measure the independent registered GLB, not the on-map audit itself.
+  const expected=await page.evaluate(async id=>{
+   const THREE=await import('/node_modules/.vite/deps/three.js').catch(()=>import('three'));
+   const {hullModel}=await import('/shared/ship-assets.mjs');
+   const {acquireModelAsset}=await import('/src/model-loaders.js');
+   const model=hullModel(id),lease=acquireModelAsset(model);
+   try{
+    const source=(await lease.ready).clone(true);
+    source.position.set(0,0,0);source.rotation.set(0,0,0);
+    source.updateMatrixWorld(true);
+    const size=new THREE.Box3().setFromObject(source).getSize(new THREE.Vector3());
+    return {nativeExtent:Math.max(size.x,size.z),scale:model.mapScale??1,mapSize:model.mapSize};
+   }finally{lease.release();}
+  },only);
+  const footprint=expected.nativeExtent*expected.scale;
+  assert.ok(Number.isFinite(footprint)&&footprint>0,'Invalid registered asset footprint');
+  assert.ok(Math.abs(initial.row.extent-footprint)<.05,'Incorrect tactical footprint: '+JSON.stringify({actual:initial.row.extent,expected:footprint,...expected}));
+  console.log('CANDIDATE_TACTICAL_FOOTPRINT '+JSON.stringify({id:only,actual:initial.row.extent,expected:footprint,...expected}));
   for(let facing=0;facing<6;facing++){
    await page.locator('#candidate-face-'+facing).click();
    await page.waitForFunction(y=>Math.abs((window.renderAudit?.[0]?.yaw??999)-y)<1e-6,facingYawRadians(facing));
