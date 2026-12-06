@@ -1,0 +1,62 @@
+[
+  {
+    "id": "minbari-esharan-v2-2e-sf",
+    "sourceSha256": "17ffd85e16e211857b5b1f468a06b7d17ebca6cce8b46df43dfb604253522d2a",
+    "shipBoxes": 474,
+    "craftBoxes": 32,
+    "systems": 28,
+    "weaponMounts": 13,
+    "model": "/models/ships/minbari-tinashi-textured.glb.gz",
+    "acceptance": "pending"
+  },
+  {
+    "id": "minbari-rogata-v2-2e-sf",
+    "sourceSha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+    "shipBoxes": 436,
+    "craftBoxes": 32,
+    "systems": 28,
+    "weaponMounts": 11,
+    "model": "/models/ships/minbari-morshin-tall-fins-textured.glb.gz",
+    "acceptance": "pending"
+  },
+  {
+    "id": "minbari-retlata-v2-2e-sf2",
+    "sourceSha256": "e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d",
+    "shipBoxes": 518,
+    "craftBoxes": 64,
+    "systems": 29,
+    "weaponMounts": 11,
+    "model": "/models/ships/minbari-morshin-tall-fins-textured.glb.gz",
+    "acceptance": "pending"
+  },
+  {
+    "id": "minbari-shargoti-v2-2e-sf",
+    "sourceSha256": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
+    "shipBoxes": 1090,
+    "craftBoxes": 96,
+    "systems": 51,
+    "weaponMounts": 33,
+    "model": "/models/ships/minbari-sharlin-textured.glb.gz",
+    "acceptance": "pending"
+  },
+  {
+    "id": "minbari-torotha-v2-2e-sf",
+    "sourceSha256": "d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44",
+    "shipBoxes": 238,
+    "craftBoxes": 32,
+    "systems": 18,
+    "weaponMounts": 7,
+    "model": "/models/ships/minbari-tradana-textured.glb.gz",
+    "acceptance": "pending"
+  },
+  {
+    "id": "minbari-troligan-v2-2e-sf",
+    "sourceSha256": "42668ddc61f29181aed1fcc8982eaaba07ea464a1dc80562a0704cde56e9677d",
+    "shipBoxes": 542,
+    "craftBoxes": 32,
+    "systems": 29,
+    "weaponMounts": 14,
+    "model": "/models/ships/minbari-neshatan-textured.glb.gz",
+    "acceptance": "pending"
+  }
+]

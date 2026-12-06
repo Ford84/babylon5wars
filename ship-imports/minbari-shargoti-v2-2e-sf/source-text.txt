@@ -1,0 +1,229 @@
+3
+Electro-Pulse Gun
+Class: Electromagnetic
+Effect: Forces dropout
+Range Penalty: -3 per hex
+Fire Control: --/--/+3
+Intercept Rating: n/a
+Rate of Fire: 1 per 2 turns
+FORWARD HITS
+	 1-3:	 Retro Thrust
+	 4-7:	 Neutron Laser
+	 8-11:	 Fusion Cannon
+	12-13:	EP Gun
+	14-18: 	Forward Struct
+	19-20:	PRIMARY Hit
+SIDE HITS
+	 1-3:	 Port/Stb Thrust
+	 4-8:	 Fusion Cannon
+	 9-11:	 Neutron Laser
+	 12:	 Gravity Net
+	13-18:	Port/Stb Struct
+	19-20:	PRIMARY Hit
+AFT HITS
+	 1-6:	 Main Thrust
+	 7-10:	 Fusion Cannon
+	11-12:	Neutron Laser
+	13-18:	Aft Struct
+	19-20:	PRIMARY Hit
+PRIMARY HITS
+	 1-6:	 Primary Struct
+	 7-8:	 Engine
+	 9-10:	 Jump Engine
+	 11:	 Tractor Beam
+	12-13:	Jammer
+	14-15:	Sensors
+	16-17:	Hangar
+	18-19:	Reactor
+	 20:	 C & C
+7
+6
+6
+7
+6
+6
+16
+13
+6
+4
+6
+12
+4
+4
+5
+5
+4
+6
+6
+4
+Minbari Shargoti Battlecruiser
+MANEUVERING
+Turn Cost:	 3/2 Speed
+Turn Delay: 4/3 Speed
+Accel/Decel Cost: 6 Thrust
+Pivot Cost: 5+5 Thrust
+Roll Cost: 5+5 Thrust
+SPECS
+Class: Capital Ship
+In Service: 2112
+Point Value: 2500
+Ramming Factor: 500
+Jump Delay: 10 Turns
+Name:  ______________ Counter:   ____________
+WEAPON DATA
+TM &  C  2000 WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
+6
+4
+16
+FORWARD
+11
+1
+2
+12
+13
+COMBAT STATS
+Fwd/Aft Defense: 16
+Stb/Port Defense: 20
+Engine Efficiency: 5/1
+Extra Power: 0
+Initiative Bonus: +1
+3
+4
+7
+4
+7
+HANGAR
+24 Fighters
+6 Flyers
+AFT
+PRIMARY
+PORT
+6
+STARBD
+Thruster
+C & C
+Sensors
+Engine
+Jump Engine
+Reactor
+Hangar
+Neutron Laser
+Gravity Net
+Fusion Cannon
+EP Gun
+ICON RECOGNITION
+10
+3
+17
+3
+3
+16
+3
+15
+19
+18
+3
+3
+22
+3
+21
+3
+20
+24
+23
+3
+3
+3
+4
+3
+26
+3
+3
+14
+3
+9
+3
+4
+3
+4
+4
+4
+8
+4
+7
+11
+3
+4
+6
+4
+5
+25
+3
+27
+3
+30
+3
+28
+3
+29
+3
+Jammer
+Tractor Beam
+6
+5
+?
+Speed        1   2   3   4   5   6   7   8   9  10  11  12
+Turn Cost    2   3   5   6   8   9  11  12  14  15  17  18
+Turn Delay   2   3   4   6   7   8  10  11  12  14  15  16
+COMBAT FLYERS
+Cost: 70       Defense: 9/7
+Thrust: 10    Offense: +4
+Armor: 1      Initiative: +10
+Two Light Fusion Cannons:
+Recharge Delay: None
+Range Penalty: -2 per hex
+Damage: 1d6+4 per gun
+Firing Arcs: #1       #2 
+SPECIAL NOTES
+Restricted Deployment (10%)
+Gravitic Drive System
+SENSOR DATA
+Defensive EW
+Target #1
+Target #2
+Target #3
+Target #4
+Target #5
+Target #6
+2
+32
+2
+31
+Version 2: 2E/SF
+5
+Gravity Net
+Class: Gravitic
+Effect: Moves target 1d6 hexes
+Range Penalty: -1 per hex
+Fire Control: +3/+2/+1
+Intercept Rating: n/a
+Rate of Fire: 1 per 2 turns
+6
+Neutron Laser
+Class: Laser
+Modes: R, P, S
+Damage: 4d10+15
+Range Penalty: -1 per 4 hexes
+Fire Control: +4/+4/+1
+Intercept Rating: n/a
+Rate of Fire: 1 per 3 turns
+1
+Fusion Cannon
+Class: Molecular
+Mode: Standard
+Damage: 1d10+9
+Range Penalty: -1 per hex
+Fire Control: +3/+3/+4
+Intercept Rating: -2
+Rate of Fire: 1 per turn
