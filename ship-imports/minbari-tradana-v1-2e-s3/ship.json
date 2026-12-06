@@ -3431,7 +3431,10 @@
     "combatFlyerBoxes": 32
   },
   "scsImage": "/images/tradana-v1-schematic.svg",
-  "modelDeferred": true,
+  "modelUrl": "/models/ships/minbari-tradana-textured.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":18,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
+ "reuseModel": true,
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [

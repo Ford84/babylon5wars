@@ -14,7 +14,7 @@ for(const [id,systems,boxes,mounts,flyers] of cases)test('Prepared original Minb
  assert.equal(validateShipRecord(h).valid,true);const report=shipCapabilityReport(raw,{existing:HULL_PROFILES});assert.equal(report.counts.unsupported,0,JSON.stringify(report.activation.blockers));
  for(const [section,chart] of Object.entries(h.hitCharts))for(const [, ,token] of chart)if(token!=='primary')assert.ok(damageSystemCandidates(token,section,id).length,section+' '+token);
  for(const url of [h.scsImage,h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')]){assert.ok(existsSync(new URL('../public'+url,import.meta.url)),url);assert.ok(readFileSync(new URL('../public'+url,import.meta.url),'utf8').includes(raw.source.sha256));}
- if(h.modelDeferred)assert.equal(hullModel(id).format,'token');else{assert.equal(hullModel(id).url,hullModel(h.variantOf).url);const model=SHOWCASE_MODELS.find(x=>x.id===id);assert.equal(showcaseSheet(model).url,h.scsImage);}
+ if(h.modelDeferred)assert.equal(hullModel(id).format,'token');else{if(['minbari-neshatan-v2-2e-sf','minbari-tradana-v1-2e-s3'].includes(id))assert.equal(hullModel(id).url,'/models/ships/'+id.split('-v')[0]+'-textured.glb.gz');else assert.equal(hullModel(id).url,hullModel(h.variantOf).url);const model=SHOWCASE_MODELS.find(x=>x.id===id);assert.equal(showcaseSheet(model).url,h.scsImage);}
 });
 test('Minbari service changes, shared structure, source variants and printed numbering discrepancy are retained',()=>{
  const tug=hullProfile(cases[4][0]),frigate=hullProfile(cases[5][0]),trolata=hullProfile(cases[7][0]),grey=hullProfile(cases[1][0]);
@@ -26,7 +26,7 @@ test('Minbari service changes, shared structure, source variants and printed num
 });
 test('Tishat FCS is a separate disabled source-backed fighter record, with existing linked Fusion weapon',()=>{
  const id='minbari-tishat-v2-2e-sf',f=fighterFlightData(id),carrier=hullProfile('minbari-sharlin-v3-2e-sf');
- assert.equal(f.selectable,false);assert.equal(f.modelDeferred,true);assert.equal(f.combatPoints,85);assert.equal(f.fullFlightCombatPoints,510);assert.equal(f.structureBoxes,9);assert.equal(f.weapon.guns,2);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);assert.deepEqual(f.specialRules,{graviticDrive:true,jammer:true});assert.equal(newFighterFlight(id).fighters.length,6);
- assert.equal(fighterModel(id).format,'token');assert.equal(showcaseSheet({id,label:f.name}).url,f.scsImage);
+ assert.equal(f.selectable,false);assert.equal(f.modelDeferred,false);assert.equal(f.combatPoints,85);assert.equal(f.fullFlightCombatPoints,510);assert.equal(f.structureBoxes,9);assert.equal(f.weapon.guns,2);assert.equal(f.weapon.damage,'1d6+4');assert.equal(f.weapon.linked,true);assert.deepEqual(f.specialRules,{graviticDrive:true,jammer:true});assert.equal(newFighterFlight(id).fighters.length,6);
+ assert.equal(fighterModel(id).url,'/models/fighters/minbari-tishat-textured.glb.gz');assert.equal(showcaseSheet({id,label:f.name}).url,f.scsImage);
  assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===id));assert.throws(()=>fighterPurchase(carrier,{[id]:1}));
 });
