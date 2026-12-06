@@ -1,12 +1,12 @@
 # Testing and deployment — change-specific policy
 
-**Current policy (6 December 2026):** only actual ship data imports/activation or relevant game-rule changes require game acceptance. Changing the importer or CI policy itself does not warrant running simulated battles or Designer mechanics. One integrated PR gate checks the affected domain; no repeat testing after merge or during deployment.
+**Current policy (6 December 2026):** only actual ship data imports/activation require the full acceptance suite. Changing the importer or CI policy itself does not warrant running simulated battles or Designer mechanics. One integrated PR gate checks the affected domain; no repeat testing after merge or during deployment.
 
 - Ship imports: stage reviewed source/availability together in one PR. Run game regression, source converter, ship/browser acceptance and build once. Designer is not part of ship acceptance unless Designer code is changed.
 - Importer/CI maintenance: fast diff, syntax, JSON and relevant importer tests only. No install/build/browser or full game tests.
 - Model registration/replacement: fast checks for valid bytes, registry/receipt history, and relevant asset tests. No gameplay, Designer, SCS/ship acceptance or mandatory browser suite. Existing derivative generation/comparison remains optional for new assets and necessary when replacing an existing optimised source. Model preview scripts are manual diagnostics.
 - Documentation and presentation: fast validation, no full test suite. A directly changed test file is tested on its own if applicable.
-- Actual game mechanics/API changes: game regression and related browser coverage, not the source converter; Designer tests only if relevant code/dependencies change. Actual Designer changes use its separate module checks; no repeated full game test suite.
+- Actual game mechanics/API changes: fast syntax and directly matching tests only; full game/browser regression is available manually. Actual Designer changes use its separate module checks, not game acceptance. No repeated full game test suite.
 - Deployment: build and deploy; do not run npm test or activation again. Cloudflare status is separate from test success.
 
 The existing required merge-gate name is retained. Do not merge a failed required check. GitHub runner startup and deployment are not instantaneous; fast PRs do not wait for game/browser/Designer suites. Branch protection settings are not changed. See ship-import-guide.md and model-replacement-guide.md for commands.
