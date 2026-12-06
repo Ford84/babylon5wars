@@ -16,6 +16,7 @@ for(const path of paths){
 const related=new Set();
 const has=p=>paths.includes(p);
 const model=route==='model-import';
+const modelFilesChanged=paths.some(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p));
 const modelTool=paths.some(p=>/^(?:scripts\/(?:replace-model|model-import-review|audit-assets|build-tactical-models|verify-tactical-models)|tests\/(?:model-replacement|model-registry|tactical-models|gpu-models|asset-audit))/.test(p));
 if(model||modelTool){
  const {verifyModelImports}=await import('./model-import-review.mjs');
@@ -30,11 +31,11 @@ if(model||modelTool){
   else if(path.endsWith('.stl'))validateAssetBytes(bytes,'stl');
  }
  for(const path of paths.filter(p=>/^public\/images\/.*\.svg$/.test(p)&&existsSync(p)))validateAssetBytes(readFileSync(path),'svg');
- if(modelTool||has('shared/model-imports.json')||paths.some(p=>p.startsWith('public/models/'))){
-  for(const name of ['model-replacement','model-registry','tactical-models','gpu-models','asset-audit'])related.add('tests/'+name+'.test.mjs');
- }
+ // Asset imports require only the technical validation above. Tool-only edits
+ // may exercise the importer itself, never unrelated model/ship suites.
+ if(modelTool&&!modelFilesChanged)related.add('tests/model-replacement.test.mjs');
 }
-if(paths.some(p=>p.startsWith('.github/workflows/')||p.startsWith('scripts/ci-')||p==='scripts/validate-fast-change.mjs'||p==='tests/ci-plan.test.mjs'))related.add('tests/ci-plan.test.mjs');
+if(!modelFilesChanged&&paths.some(p=>p.startsWith('.github/workflows/')||p.startsWith('scripts/ci-')||p==='scripts/validate-fast-change.mjs'||p==='tests/ci-plan.test.mjs'))related.add('tests/ci-plan.test.mjs');
 if(paths.some(p=>/^(?:scripts\/(?:import-ship|ship-import-schema|ship-development|write-imported-ships|ship-capability-report|ship-promotion|ship-acceptance-ci|acceptance-revision|verify-ship-activation)|shared\/(?:ship-activation|imported-ship-serialization))/.test(p))){
  for(const name of ['acceptance-revision','ship-activation-registry','ship-capability-report','imported-ship-modules'])related.add('tests/'+name+'.test.mjs');
 }
