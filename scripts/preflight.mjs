@@ -1,9 +1,9 @@
 // Validate the exact staged tree in an isolated detached worktree, before the
 // real commit. No branch updates, production access or existing local DB use.
 import {execFileSync,spawnSync} from 'node:child_process';
-import {mkdtempSync,rmSync,existsSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {existsSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {withStagedWorktree} from './preflight-worktree.mjs';
 import {planPaths,FOCUSED_TESTS} from './ci-plan.mjs';
 const argv=process.argv.slice(2);
 if(argv.some(x=>!['--quick','--plan'].includes(x)))throw Error('Use --quick (no browser) or --plan');
@@ -16,13 +16,7 @@ const plan=planPaths(paths);
 console.log('Staged preflight: '+JSON.stringify(plan,null,2));
 if(argv.includes('--plan'))process.exit(0);
 run('git',['diff','--cached','--check']);
-const temp=mkdtempSync(join(tmpdir(),'b5w-preflight-')),cwd=join(temp,'checkout');
-let added=false;
-try{
- const tree=git(['write-tree']);
- const snapshot=git(['-c','commit.gpgSign=false','commit-tree',tree,'-p','HEAD','-m','Local staged preflight snapshot']);
- run('git',['worktree','add','--detach',cwd,snapshot]);added=true;
- const env={...process.env,GITHUB_SHA:snapshot};
+withStagedWorktree(({cwd,env})=>{
  for(const p of paths)if(/\.(?:mjs|js|cjs)$/.test(p)&&existsSync(resolve(cwd,p)))run(process.execPath,['--check',p],cwd,env);
  run('npm',['ci','--no-audit','--no-fund'],cwd,env);
  run('npm',['run','audit:assets'],cwd,env);
@@ -41,6 +35,4 @@ try{
   }
  }else console.log('Quick preflight: converter/browser checks deliberately omitted; not full acceptance.');
  console.log('PASS staged preflight. Authenticated promotion proof and integrated PR/release CI remain mandatory.');
-}finally{
- try{if(added)run('git',['worktree','remove','--force',cwd]);}finally{rmSync(temp,{recursive:true,force:true});}
-}
+},{cwd:root});

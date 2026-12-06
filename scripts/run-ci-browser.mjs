@@ -1,10 +1,13 @@
 import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {mkdir,rename,access,writeFile} from 'node:fs/promises';
 import {BROWSER_SUITES} from './ci-browser-suites.mjs';
 const group=process.argv[2],suite=BROWSER_SUITES[group];
 if(!suite)throw Error('Unknown browser suite: '+group);
+// Refuse to test against an unrelated running local game or existing server.
+for(const port of suite.server==='worker'?[5173,5174,5175]:[5173])await new Promise((resolve,reject)=>{const probe=createServer();probe.once('error',()=>reject(Error('Test port '+port+' is already in use; stop the local game first')));probe.listen(port,'0.0.0.0',()=>probe.close(resolve));});
 const env={...process.env,PORT:'5173'};
 const run=(file,args=[])=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,[file,...args],{env,stdio:'inherit'});p.on('error',reject);p.on('exit',(code,signal)=>code===0?resolve():reject(Error(file+' exited '+(signal??code))));});
 const url='http://127.0.0.1:5173'+(suite.server==='worker'?'/api/health':'/');

@@ -67,3 +67,5 @@ Use Node 22, Git, npm, Python with `pip install -r scripts/scs-requirements.txt`
 - `npm run preflight:install` opts a local clone into the version-controlled pre-commit hook. Existing custom hook paths are not overwritten; manually integrate the command instead. Connector/API commits do not execute local hooks; use integrated PR CI and verify the gate. The authenticated promotion check is CI-only unless separately run with proper credentials.
 
 No tests were deleted. Historical source/model and manual visual review requirements still apply.
+
+The small-craft tactical browser test now exercises all six stored facings for every registered fighter, Flyer, Larisi and Scion; extent, anchor, mesh count and resolved asset remain invariant. This validates rotational consistency, not the actual sculpted nose direction or artistic accuracy. Local preflight snapshot behaviour is independently tested with a staged/unstaged mismatch and Git hook environment variables.
