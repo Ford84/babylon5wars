@@ -1,16 +1,16 @@
 import {newSentriFlight,fighterFlightStatus,resolveFighterVolleys} from '../shared/centauri-combat-data.mjs';
 import {prepareFighterExchange,advanceFighterExchange,fighterExchangePrompt,finishFighterExchange} from '../shared/fighter-combat.mjs';
 import assert from 'node:assert/strict';
-import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {finishShipTurn} from '../shared/ship-condition.mjs';
-export function runScenario(id){
+export function runScenario(id,{observe=null}={}){
  const trace=[];
  let s=createBattle([{id:'a',owner_id:'p1',label:'Alpha',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'Beta',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}})),[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
  function send(actor,command,values=[]){
   const dice=[];let i=0;
   const entry={actor,command,turn:s.turn,phase:s.phase,dice};trace.push(entry);
-  try{s=executeBattle(s,actor,command,sides=>{const value=values[i++]??5;if(value<1||value>sides)throw Error('Invalid scripted die');dice.push({sides,value});return value;});entry.after={turn:s.turn,phase:s.phase};}catch(e){throw Error(JSON.stringify({id,trace,error:e.message}),{cause:e});}
+  try{const before=observe?structuredClone(s):null;s=executeBattle(s,actor,command,sides=>{const value=values[i++]??5;if(value<1||value>sides)throw Error('Invalid scripted die');dice.push({sides,value});return value;});entry.after={turn:s.turn,phase:s.phase};if(observe)observe({before,after:s,actor,command,dice,views:['p1','p2'].map(p=>[p,battleView(s,p)])});}catch(e){throw Error(JSON.stringify({id,trace,error:e.message}),{cause:e});}
  }
  const ready=()=>{for(const p of ['p1','p2'])send(p,{type:'power'});send('p1',{type:'initiative'},[2]);send('p2',{type:'initiative'},[7]);for(const p of ['p1','p2'])send(p,{type:'ew',offensive:{[p==='p1'?'b':'a']:8}});for(const p of s.moveOrder)send(p,{type:'movement-done'});assert.equal(s.phase,'fire_commit');};
  const fire=(p,shots,values)=>send(p,{type:'fire',fire:{shots}},values);
