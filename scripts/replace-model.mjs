@@ -6,6 +6,9 @@ import {gunzipSync,gzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import modelImports from '../shared/model-imports.json' with {type:'json'};
+import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {assetManifest,validateAssetBytes} from './audit-assets.mjs';
 import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
 import {GPU_VARIANTS} from '../shared/gpu-variant-manifest.mjs';
@@ -13,18 +16,24 @@ const MAX=25*1024*1024, hash=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
 const sourcePattern=/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/i;
 const local=url=>'public'+url;
-export function validateRequest(r){
+export function validateRequest(r,{localInput=false}={}){
  assert.ok(r&&Object.getPrototypeOf(r)===Object.prototype);
+ const registration=r.registration;
+ if(registration){
+  assert.match(registration.id??'',/^[a-z0-9]+(?:-[a-z0-9]+)*$/);for(const k of ['label','faction'])assert.ok(typeof registration[k]==='string'&&registration[k].trim()&&registration[k].length<=100&&!/[\r\n]/.test(registration[k]),'Model '+k+' required');
+  if(!r.target)r={...r,target:'/models/ships/'+registration.id+'.glb.gz'};
+ }
  assert.match(r.target??'',sourcePattern,'Target must be an original GLB-gzip asset URL');
- assert.match(r.sha256??'',hex,'Expected input SHA-256 required');
- assert.match(r.previousSha256??'',hex,'Expected existing source SHA-256 required');
- const url=new URL(r.url);
- assert.ok(url.protocol==='https:'&&url.hostname==='www.dropbox.com'&&!url.port&&!url.username&&!url.password&&/^\/(?:scl\/fi\/[^/]+\/[^/]+|s\/[^/]+\/[^/]+)$/.test(url.pathname),'Use a public Dropbox file link');
- assert.ok(!url.hash);url.searchParams.set('dl','1');
- assert.equal(r.orientation,'existing','Align to existing asset facing before import');
+ if(r.sha256!==undefined)assert.match(r.sha256,hex,'Invalid input SHA-256');
+ if(r.previousSha256!==undefined)assert.match(r.previousSha256,hex,'Invalid existing SHA-256');
+ if(registration)assert.ok(r.previousSha256===undefined,'New registration cannot replace an existing asset');
+ const url=localInput?null:new URL(r.url);
+ if(url){assert.ok(url.protocol==='https:'&&url.hostname==='www.dropbox.com'&&!url.port&&!url.username&&!url.password&&/^\/(?:scl\/fi\/[^/]+\/[^/]+|s\/[^/]+\/[^/]+)$/.test(url.pathname),'Use a public Dropbox file link');
+ assert.ok(!url.hash);url.searchParams.set('dl','1');}
+ const orientation=r.orientation??(registration?'native':'existing');assert.equal(orientation,registration?'native':'existing','Align to existing asset facing before replacement');
  for(const key of ['attribution','licence'])assert.ok(typeof r[key]==='string'&&r[key].trim().length&&r[key].length<=500&&!/[\r\n]/.test(r[key]),'One-line '+key+' required');
  assert.equal(r.redistributionConfirmed,true,'Confirm redistribution rights before public import');
- return {...r,url:url.href};
+ return {...r,orientation,...(url?{url:url.href}:{})};
 }
 export function packModel(input){
  assert.ok(input.length>20&&input.length<=MAX,'Invalid input size');
@@ -69,14 +78,21 @@ function registered(r){
  assert.ok(existsSync(local(r.target)),'Existing original missing');
 }
 function prepare(r,inputPath){
- registered(r);
- assert.equal(hash(readFileSync(local(r.target))),r.previousSha256,'Existing source changed since request');
- const input=readFileSync(inputPath);assert.equal(hash(input),r.sha256,'Downloaded bytes mismatch');
+ if(r.registration){assert.ok(!existsSync(local(r.target))&&!assetManifest().some(a=>a.url===r.target),'Registration target already exists');assert.ok(![...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS,...HULL_PROFILES].some(m=>m.id===r.registration.id),'Model ID already exists');}
+ else {registered(r);const previous=hash(readFileSync(local(r.target)));if(r.previousSha256!==undefined)assert.equal(previous,r.previousSha256,'Existing source changed since request');r.previousSha256=previous;}
+ const input=readFileSync(inputPath),inputHash=hash(input);if(r.sha256!==undefined)assert.equal(inputHash,r.sha256,'Downloaded bytes mismatch');r.sha256=inputHash;
  const packed=packModel(input);assert.notEqual(hash(packed),r.previousSha256,'No model change');
- writeFileSync(local(r.target),packed);console.log(JSON.stringify({target:r.target,sha256:hash(packed),bytes:packed.length}));
+ mkdirSync(dirname(local(r.target)),{recursive:true});writeFileSync(local(r.target),packed);console.log(JSON.stringify({target:r.target,sha256:hash(packed),bytes:packed.length}));return r;
+}
+function recordImport(r){
+ const sourceSha256=hash(readFileSync(local(r.target))),old=modelImports.imports[r.target];
+ const entry={sourceSha256,previousHashes:[...(old?.previousHashes??[]),...(r.previousSha256?[r.previousSha256]:[])],inputSha256:r.sha256,attribution:r.attribution,licence:r.licence,redistributionConfirmed:true};
+ const models=r.registration?[...modelImports.models,{id:r.registration.id,label:r.registration.label,faction:r.registration.faction,url:r.target,format:'glb-gzip',sheetPending:true,previewSize:28,previewRotation:[0,0,0]}]:modelImports.models;
+ writeFileSync('shared/model-imports.json',JSON.stringify({...modelImports,models,imports:{...modelImports.imports,[r.target]:entry}},null,2)+'\n');
 }
 function finalize(r){
- registered(r);
+ if(!r.registration)registered(r);
+ if(!r.optimise&&!TACTICAL_VARIANTS[r.target]){recordImport(r);return;}
  const report=JSON.parse(readFileSync('tactical-candidates/report.json','utf8'));
  assert.equal(report.commit,process.env.GITHUB_SHA,'Report must be from exact import revision');
  assert.equal(report.reports.length,1);
@@ -103,14 +119,16 @@ function finalize(r){
  mkdirSync(dirname(doc),{recursive:true});
  const info={asset:r.target,attribution:r.attribution,licence:r.licence,sourceSha256:sourceHash,originalTriangles:row.originalTriangles,tactical:entry,retiredGpu:!!oldGpu,reviewedRevision:report.commit,reviewRun:Number(process.env.GITHUB_RUN_ID),views:row.views};
  writeFileSync(doc,'# Model replacement evidence\n\nAutomated comparison; actual game facing, scale, appearance and shared-model aliases require PR review. No ship mechanics or activation evidence changed.\n\n~~~json\n'+JSON.stringify(info,null,2)+'\n~~~\n');
- console.log(JSON.stringify(info));
+ console.log(JSON.stringify(info));recordImport(r);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const [stage,path,input]=process.argv.slice(2),r=validateRequest(JSON.parse(readFileSync(path,'utf8')));
+ const [stage,path,input]=process.argv.slice(2),r=validateRequest(JSON.parse(readFileSync(path,'utf8')),{localInput:stage==='install'});
  if(stage==='download'){
   const res=spawnSync('curl',['--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--max-filesize',String(MAX),'--silent','--show-error','--output',input,r.url],{stdio:'inherit'});
   assert.equal(res.status,0,'Dropbox download failed');
- }else if(stage==='prepare')prepare(r,input);
+ }else if(stage==='prepare'){prepare(r,input);writeFileSync(path,JSON.stringify(r,null,2)+'\n');}
+ else if(stage==='needs-optimisation')console.log(Boolean(r.optimise||TACTICAL_VARIANTS[r.target]));
+ else if(stage==='install'){assert.ok(!r.optimise&&!TACTICAL_VARIANTS[r.target],'Existing tactical variant: use the automated preparation workflow to regenerate it safely');prepare(r,input);recordImport(r);}
  else if(stage==='finalize')finalize(r);
  else throw Error('Use download, prepare or finalize');
 }
