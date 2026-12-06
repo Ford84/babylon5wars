@@ -54,11 +54,12 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
   const l=t.ballisticLaunchers?.[m.id];
   if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t);
+  if(p.magazine&&l.chargedTurns!==p.armingTurns)return [];
   const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&(u.private_state?.trial||isBallisticCraft(u)&&u.status==='deployed')&&alive(u,turn)).flatMap(target=>{
    const g=launchGeometry(ship,target,m,turn,blockingHexes),distance=ballisticDistance(ship,target),limit=ballisticLaunchLimit(p,g.jammed);
    return g.arcAllowed&&g.losClear&&distance<=limit?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit}]:[];
   });
-  return targets.length?[{mountId:m.id,name:p.name,stored:l.stored,capacity:p.capacity,targets}]:[];
+  return targets.length?[{mountId:m.id,name:p.name,stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
  });
 }
 // Secret per-ship atomic commitment. Reveal only when every eligible ship has locked.

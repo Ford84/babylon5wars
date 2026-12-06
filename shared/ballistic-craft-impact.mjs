@@ -26,10 +26,10 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
  const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
- const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
+ const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn),missile=ballisticSalvoProfile(salvo).missileAttackBonus??0;
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
  const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
- const targetNumber=defence+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+ew.ownOffensive+ew.offensive+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const targetNumber=defence+missile+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
  return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }
