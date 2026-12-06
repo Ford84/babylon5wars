@@ -57,7 +57,7 @@ export default {
   "recordSha256": "e58584176af8b33abd9905f7d3e0a1ddb9ad09dba52750f6bef20ed5b92668a3",
   "assets": {
     "schematic": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
-    "editable": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+    "editable": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
     "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
   },
   "rulesRegression": {

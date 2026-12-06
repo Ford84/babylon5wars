@@ -10,7 +10,7 @@
       "recordSha256": "97b43acad2730a426fd0ceaad6efdfc83d4969e60017a500e5e6913e32e4a46d",
       "assets": {
         "schematic": "bda24ecbf57cde71e8b7a86ae12359c02ffc171b5da022dcd8a9657687ce9954",
-        "editable": "bda24ecbf57cde71e8b7a86ae12359c02ffc171b5da022dcd8a9657687ce9954",
+        "editable": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
         "model": "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
       },
       "blockers": [],
@@ -42,7 +42,7 @@
       "recordSha256": "52105f6537524cb9f46e23408c2a3fbb20a713cb316b518e65b1627851b8c359",
       "assets": {
         "schematic": "596a047f1505428b5fddebd46b02eca5f3820b36b9a635c47bd95d1b146be357",
-        "editable": "596a047f1505428b5fddebd46b02eca5f3820b36b9a635c47bd95d1b146be357",
+        "editable": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
         "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
       },
       "blockers": [],
@@ -74,7 +74,7 @@
       "recordSha256": "15082f3df0d0bca50bef743ac1e2c9d06eeac8cc63892321adcaf52eb58cb92f",
       "assets": {
         "schematic": "0f361789b99dbcef03c29110496da5e4d23e8edece8c10d196393b734496373c",
-        "editable": "0f361789b99dbcef03c29110496da5e4d23e8edece8c10d196393b734496373c",
+        "editable": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
         "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
       },
       "blockers": [],
@@ -106,7 +106,7 @@
       "recordSha256": "f7c9d3685a8336c9c280a8e95e60dbd90652b984b9ebb4ceef01402c95fb48bb",
       "assets": {
         "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
-        "editable": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
+        "editable": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
         "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
       },
       "blockers": [
@@ -145,7 +145,7 @@
       "recordSha256": "e58584176af8b33abd9905f7d3e0a1ddb9ad09dba52750f6bef20ed5b92668a3",
       "assets": {
         "schematic": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
-        "editable": "7014fd900463cba1e735bd2c921922856959ab04cac7935680eb60237783c2c1",
+        "editable": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
         "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
       },
       "blockers": [],
@@ -177,7 +177,7 @@
       "recordSha256": "26af243f899a9724c26d78cad232ec6713ee67b93f835a28602c075f94209350",
       "assets": {
         "schematic": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
-        "editable": "a1d0b19da26ec1ec8c13003e0e907db7457271988d56639b170b2333d433978f",
+        "editable": "1b38ed6f8b8505bd0d15e9bbdd4c1c07ff9bacbf0710674786ec7b98af562e3d",
         "model": "50dd6d52aa40e79b2e99a97fedb37f34483fbb48cc2c8db0090425df5ab5f91d"
       },
       "blockers": [],
@@ -209,7 +209,7 @@
       "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
       "assets": {
         "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
-        "editable": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
+        "editable": null,
         "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
       },
       "blockers": [
@@ -239,7 +239,8 @@
         "job": 145892489097,
         "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "held",
+      "editableFingerprintStatus": "pending corrected CI"
     },
     {
       "id": "minbari-trolata-v4-2e-v4",
@@ -248,7 +249,7 @@
       "recordSha256": "f585bb2ad2bcf02d971688b7f872ca7a6ce30a75ec8cbe2a78de2ab268223666",
       "assets": {
         "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
-        "editable": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
+        "editable": null,
         "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
       },
       "blockers": [
@@ -278,7 +279,8 @@
         "job": 145892489097,
         "scope": "1430/1430 tests; reusable trait acceptance run 47589567537 passed."
       },
-      "activation": "held"
+      "activation": "held",
+      "editableFingerprintStatus": "pending corrected CI"
     }
   ]
 }
