@@ -8,6 +8,10 @@ Shared, unknown and substantive changes retain full regression; isolated model/S
 
 The opt-in pre-commit hook now checks the staged diff and displays the test plan only. Full local preflight and the previous dedicated acceptance workflow are optional diagnostics. Cloudflare deployment status/commit is verified separately; no activation tests run after merge. The Designer module retains its independent checks. Branch protection settings have not been changed.
 
+## Model-only changes
+
+Register or replace assets using the model import registry and automatic receipt. New model-only registrations require no SCS or ship activation. Model-only PRs run the core suite/build once and exact changed model viewer checks; tactical/performance browser groups are added only when derivative files change. Shared gameplay changes still use full regression. Existing reviewed ship data and SCS approvals remain valid for a model-only replacement whose exact previous and new bytes are verified against the integrated PR base. Tactical derivative generation and comparison are asset preparation, not an additional regression suite. See model-replacement-guide.md.
+
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 
 The following describes the previous acceptance architecture and preserves historical context; its separate promotion, mandatory preflight and post-merge testing requirements no longer apply to new imports.
