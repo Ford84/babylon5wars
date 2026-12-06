@@ -99,3 +99,25 @@ The small-craft tactical browser test now exercises all six stored facings for e
 
 ### Routine model replacement
 Follow [model-replacement-guide.md](model-replacement-guide.md) for checksum-bound import, targeted mesh generation, WebGL comparison, fingerprint/activation checks and paired registry updates. Do not reuse stale GPU variants. These checks precede and do not replace the consolidated merge gate or release acceptance.
+
+## Independent source, transition and graphical audit
+
+Regression is not a statement of fidelity to the printed game. The source must be independently read and matched by original PDF SHA-256 and page. A source candidate, ambiguous card, unmatched damage rectangle, missing field or unregistered faction is **unverified**, not a pass. Shared weapon statistics from an independently published Earth or Narn sheet do not prove Centauri installation power, arcs or variant values. Record printed-versus-rules exceptions explicitly (e.g. Molecular Disruptor Piercing). Do not make expected values from game data.
+
+The focused Node suite now includes `tests/reference-acceptance.test.mjs`, `tests/source-datacards.test.mjs`, `tests/source-expanded.test.mjs` and `tests/battle-state-audit.test.mjs`. The transition observer independently computes resource conservation, axial movement, initiative, hit arithmetic, damage arithmetic and hidden-order boundaries from before/after states, dice and both player views. A test scenario must run through the real dispatcher; an unsupported journal event is reported, not certified. Coverage of all special rules and all phases is not yet complete.
+
+Run the original-archive and manual graphical audits using an isolated checkout (original PDFs stay outside Git):
+
+```sh
+node scripts/export-audit-subjects.mjs > audit-subjects.json
+python scripts/audit-original-sources.py --subjects audit-subjects.json --archives /path/to/original-zips --output source-audit.json
+node --test tests/reference-acceptance.test.mjs tests/source-datacards.test.mjs tests/source-expanded.test.mjs tests/battle-state-audit.test.mjs
+node scripts/test-acceptance-mutations.mjs
+# With Vite running locally, capture real browser images and tactical facings.
+node scripts/source-visual-browser.mjs
+python scripts/audit-original-sources.py --subjects audit-subjects.json --archives /path/to/original-zips --screens browser-screens/source-visual --output source-visual-audit.json
+```
+
+The archive audit inventories every supplied PDF; extracts unambiguous printed fields; compares square geometry directly to the original vector PDF; compares actual SCS/FCS browser screenshots to original rasterisations; and enumerates weapon card candidates/conflicts. Install PyMuPDF and Pillow. The archive and screenshot reports distinguish match, mismatch, partial, review-required, and missing-source cases; `--strict` cannot certify incomplete coverage. A numeric screenshot difference is review evidence, not a fidelity verdict. Font changes, blank pages, scans, absolute model orientation and artistic texture/silhouette fidelity require independent visual review. Model aliases, fallback models and intentionally shared variant models must be reviewed as such. The mutation runner requires a passing baseline and an assertion failure after a single deliberate engine fault; crashes and broken test setup are inconclusive.
+
+Run the full source/visual audit for source acceptance milestones and archive imports, not every routine model-only change. Existing merge gate rules remain unchanged. Do not commit generated screenshots, proprietary source PDFs, or raw audit subject dumps. Current work is an expansion of the audit framework, not certification of every faction, weapon or rule.
