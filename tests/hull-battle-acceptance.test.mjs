@@ -311,3 +311,29 @@ for(const id of ['minbari-sharlin-v3-2e-sf','minbari-tinashi-v3-2e-sf'])test('Mi
  assert.equal(s.shuttles.find(x=>x.id===craftId).status,'deployed');
  t.diagnostic(JSON.stringify({hull:id,steps,events:events.map(e=>[e.turn,e.type])}));
 });
+
+// Exercise the actual fleet purchase path now that Tishat is selectable.
+test('Tishat: guided battle launch, linked Fusion attack and recovery',t=>{
+ const id='minbari-tishat-v2-2e-sf',carrier=getBuiltinShip('minbari-sharlin-v3-2e-sf'),opponent=getBuiltinShip('minbari-tinashi-v3-2e-sf');
+ const rows=[carrier,opponent].map((h,i)=>({id:i?'enemy':'carrier',label:h.name,owner_id:players[i].user_id,q:i?7:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,combatFlyers:0,fighterFlights:i?{}:{[id]:1}}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2}),steps=0;
+ const journal=[];const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?(context.actorId==='p1'?2:18):sides===20?1:Math.min(sides,2);
+ assert.equal(s.fighterFlights.length,1);assert.equal(s.fighterFlights[0].flightType,id);assert.equal(s.fighterFlights[0].fighters.length,6);
+ while(s.status==='active'&&s.turn<=2&&steps++<600){
+  const actor=requiredActors(s)[0],view=battleView(s,actor),ship=s.ships.find(x=>x.owner_id===actor);assert.ok(actor&&view.needsAction);
+  let action=legalDefault(s,actor,view);
+  if(actor==='p1'&&s.phase==='hangar'){
+   const o=view.hangars[ship.id];
+   if(s.turn===1){assert.equal(o.fighterAboard.length,1);action={...action,launchFighters:[o.fighterAboard[0].id]};}
+   if(s.turn===2){const eligible=o.fighterSupport.recover;assert.equal(eligible.length,6);action={...action,recoverFighters:eligible.map(x=>x.id)};}
+  }
+  if(actor==='p1'&&s.phase==='fighter_orders'&&s.turn===2){const flight=activeFighterFlights(s).find(f=>f.flightType===id),enemy=s.ships.find(x=>x.id==='enemy');assert.ok(flight);assert.ok(fighterShipPreview(flight,enemy,{turn:s.turn}).allowed);action={...action,orders:[{attackerId:flight.id,targetId:enemy.id}]};}
+  try{s=executeBattle(roundTrip(s),actor,action,die);}catch(error){throw Error('Tishat turn '+s.turn+' '+s.phase+' '+JSON.stringify(action),{cause:error});}
+  journal.push(...s.journal);
+ }
+ assert.equal(s.turn,3);assert.ok(steps<600);
+ assert.ok(journal.some(e=>e.type==='fighter_flight_launched'&&e.count===6));
+ const attacks=journal.filter(e=>e.type==='fighter_ship_attacks').flatMap(e=>e.attacks);const attack=attacks.find(a=>a.flight?.flightType===id);assert.ok(attack,'Actual Tishat attack');assert.ok(attack.result.hits>0);assert.equal(attack.result.gunHits,attack.result.hits*2);assert.ok(attack.shots.every(g=>g.volleys.length===2&&g.volleys[0].locationRoll===g.volleys[1].locationRoll&&g.volleys.every(v=>v.damage===6)));
+ assert.ok(journal.some(e=>e.type==='fighters_recovered'&&e.count===6));assert.equal(s.fighterFlights.filter(f=>f.flightType===id&&f.status==='aboard').reduce((n,f)=>n+f.fighters.length,0),6);
+ t.diagnostic(JSON.stringify({steps,hits:attack.result.hits,gunHits:attack.result.gunHits,recovered:6}));
+});

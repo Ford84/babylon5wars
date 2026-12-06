@@ -41,12 +41,36 @@ export default {
  "modelUrl": "/models/ships/minbari-tradana-textured.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":18,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
- "selectable": false,
- "automaticCombatReady": false,
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Protectorate base 525 points; Minbari service adds 50 points, jammer primary hit on 9-10, Rare deployment. Medium ship has one shared Structure track. Torotha parent not registered.","Atmospheric Capable"],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":20,"damageBoxCount":257,"mountCount":9,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":20,"damageBoxCount":257,"mountCount":9,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-torotha-v2-2e-sf",
  "deployment": "Rare",
  "atmosphericCapable": true,
+ "activationEvidence": {
+  "hullId": "minbari-tradana-v1-2e-s3",
+  "dataRevision": 1,
+  "sourceSha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+  "sourceReview": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+  "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
+  "assets": {
+    "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
+    "editable": "1463d4c66f2f7296c5359c6e6102d5910098502df9efab63ed5cda323cfe3fa9",
+    "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47590576728 job 145895751516: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+  }
+},
  "importContractVersion": 2
 };

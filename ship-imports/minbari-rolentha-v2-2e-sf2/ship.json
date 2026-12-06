@@ -5311,7 +5311,10 @@
     "combatFlyerBoxes": 32
   },
   "scsImage": "/images/rolentha-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
+  "modelUrl": "/models/ships/minbari-rolatha-textured.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":20,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [

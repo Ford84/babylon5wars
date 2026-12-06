@@ -27,7 +27,7 @@ export default {
  "agile": false,
  "graviticDrive": true,
  "shuttles": 0,
- "hangarRate": 2,
+ "hangarRate": 1,
  "hangar": {"fighters":0,"shuttles":0,"flyers":2},
  "combatFlyers": {"capacity":2,"combatPointsEach":70,"thrust":10,"defence":[9,7],"armour":1,"offensiveBonus":4,"initiativeBonus":10,"damageBoxesEach":16,"weapon":"Two Light Fusion Cannons","damagePerGun":"1d6+4","rangePenaltyPerHex":-2,"rateOfFire":"1 per turn"},
  "fighterComplement": [],
@@ -38,12 +38,39 @@ export default {
  "hitLocationOverrides": {"forward":{"retro_thrust":["retro_thrust"],"neutron_laser":["nl_1","nl_2"],"fusion_cannon":["fu_5","fu_6"],"forward_structure":["forward_structure"]},"port":{"side_thrust":["port_thrust"],"antimatter_converter":["ac_3"],"fusion_cannon":["fu_7","fu_8"],"side_structure":["port_structure"]},"aft":{"main_thrust":["main_thrust"],"fusion_cannon":["fu_11","fu_12","fu_13","fu_14","fu_15","fu_16"],"aft_structure":["aft_structure"]},"primary":{"primary_structure":["primary_structure"],"engine":["engine"],"jammer":["jammer"],"sensors":["sensors"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]},"starboard":{"side_thrust":["starboard_thrust"],"antimatter_converter":["ac_4"],"fusion_cannon":["fu_9","fu_10"],"side_structure":["starboard_structure"]}},
  "damageDiagram": {"status":"source-vector-geometry-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":560,"sourceSha256":"dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029","combatFlyerBoxes":32},
  "scsImage": "/images/trolata-v4-schematic.svg",
- "modelDeferred": true,
- "selectable": false,
- "automaticCombatReady": false,
+ "modelDeferred": false,
+ "modelUrl": "/models/ships/minbari-neshatan-textured.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":22,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
+ "selectable": true,
+ "automaticCombatReady": true,
  "specialNotes": ["Gravitic Drive System","Original has duplicate printed mount numbers 7 and 8 for the two forward and two port Fusion Cannons, with no 5 or 6. Working IDs 5 and 6 distinguish the two forward physical mounts; original SVG labels retained. Requires source correction review. Troligan parent not registered."],
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":31,"damageBoxCount":560,"mountCount":16,"sourceReviewed":false,"readyForCombat":false},
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":31,"damageBoxCount":560,"mountCount":16,"sourceReviewed":true,"readyForCombat":true},
  "variantOf": "minbari-troligan-v2-2e-sf",
  "deployment": "Uncommon",
+ "activationEvidence": {
+  "hullId": "minbari-trolata-v4-2e-v4",
+  "dataRevision": 1,
+  "sourceSha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+  "sourceReview": "Original Variants 4 V4 2E/V4 p1; Troligan Uncommon. Printed duplicate 7/8 and absent 5/6 are retained in artwork; runtime physical IDs disambiguated. Historical parent registered in deployment-only family registry. Original printed hangar icon 1 (two flyer capacity), corrected both source geometry metadata and runtime rate. Corrected fingerprint verified in job 145895751273. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+  "recordSha256": "cf10bfe43fa69cd32e90da3df5b3ba5fec8c39ae4127dd5a272b5f96e0b3fbe4",
+  "assets": {
+    "schematic": "1e44bf5408597da02410772499c22ad94fd1466ed20457cdd44b06ae909b9fe6",
+    "editable": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+    "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
+  },
+  "rulesRegression": {
+    "result": "passed",
+    "reference": "PR #96 commit 160c066, run 47590576765 job 145895751618: 1434/1434; all 12 workflows passed."
+  },
+  "battleAcceptance": {
+    "result": "passed",
+    "reference": "Stage 2 run 47590576701 job 145895751259: 149/149 guided gameplay tests, including individual hull battles."
+  },
+  "browserAcceptance": {
+    "result": "passed",
+    "reference": "Run 47590576728 job 145895751549: editable SCS, damage coordinates, responsive layout and actual textured model preview."
+  }
+},
  "importContractVersion": 2
 };
