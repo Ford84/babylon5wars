@@ -25,7 +25,7 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
 });
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
-export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 export function hullAssets(id){
  const hull=hullProfile(id);
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
