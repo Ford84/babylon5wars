@@ -847,6 +847,42 @@
         "schematic": "4f82a24f2d4f61cab6f9df1ea8fcc692ecc8e1ec1588a4b04fede302f4db5a12",
         "editable": "61e43b29f00c6a78ca5987facb8108dd0f2026f920e8010d1af7eb44b8e3d6ec"
       }
+    },
+    "narn-tloth-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tloth-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d3a76c4040dd9b2abe0263ff883e164d2487222195d319b0f26958dc8421aca3",
+      "sourceReview": "Original Version 3: 2E/SF T'Loth Assault Cruiser reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 535 hull and 112 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 12 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Twelve T'Khar assault shuttles (30 CP, 7 thrust, 2 armour, 9/9 defence, +2 offence, +9 initiative, eight boxes, one 1d6+5 particle gun). Four inherent Marines and assault designation from Compendium Purchasing Breaching Pods and Marines; shuttle ramming 8+2 from Kitchen Sink 9.6.",
+      "recordSha256": "02527ed961cf5bcfa21ff7df74030a6a0447bbe7c76a9d1a55620f5f848b8559",
+      "assets": {
+        "schematic": "d9dca2fc74c858f2caa5b19cb18088e363830f7a53f2929b243769ef804dccd0",
+        "editable": "5c67cca2b845f1e73f51897dd46e6f5a41e016ce78b2c5f12316a72942a194d2"
+      }
+    },
+    "narn-trann-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-trann-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "45d3614e3eadb45a520a392b4f6857821b89cd7f241f64197e9a674a39f8b6b9",
+      "sourceReview": "Original Version 2: 2E/SF T'Rann Heavy Carrier reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 530 hull and 16 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 24 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Printed T'Loth variant (Uncommon) retained.",
+      "recordSha256": "226861b87a100b8ef7d55b7c19e9d57dc78703ee9dfebc8e6c00a800e7fa9cb6",
+      "assets": {
+        "schematic": "e32fff3687d41eb0b6c5143cc1aba0d6313a69e2b86ea03aff4b7389a7a69625",
+        "editable": "5a16f1278ae8c10970a070303a2bd0f194b84216d6299584b595aabaa1f2bf45"
+      }
+    },
+    "narn-tnarr-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tnarr-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "b09680a64c2cfd8b6eb8ce649b7361059fedcbea5576367aa3123fb03c188772",
+      "sourceReview": "Original Version 2: 2E/SF2 T'Narr Early Cruiser reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 527 hull and 16 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 12 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Printed T'Loth variant (Common) retained.",
+      "recordSha256": "2b8f00a2c9f1d95013da510a651e1c99de0ab052be8c0db9b8627b21a0ac00d5",
+      "assets": {
+        "schematic": "813656aefa7952b6720ceec92d84fc0ce4068e21f29245e9ced27a90600e6425",
+        "editable": "b86bca74322923e290cccb10c4976791389b1961f152557b816091fe6ba4f85c"
+      }
     }
   }
 }
