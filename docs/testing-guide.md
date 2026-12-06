@@ -11,6 +11,17 @@
 
 The existing required merge-gate name is retained. Do not merge a failed required check. GitHub runner startup and deployment are not instantaneous; fast PRs do not wait for game/browser/Designer suites. Branch protection settings are not changed. See ship-import-guide.md and model-replacement-guide.md for commands.
 
+## Source-grounded acceptance (6 December 2026)
+
+A green regression suite is not certification of rules accuracy. Distinguish runtime consistency, source fidelity, behaviour verified against independent rule expectations, and unresolved coverage. Never derive the expected source values from the runtime record being tested.
+
+- `tests/source-datacards.test.mjs`: independently transcribed original Minbari PDF datacards, including source hashes, movement, defence, initiative, points and capacity. The Rolentha and Tradana Minbari service surcharges and the Torotha Assault Flyer classification are explicit source exceptions, not runtime-derived adjustments.
+- `tests/reference-acceptance.test.mjs`: deeper source checks for three hulls, published rule examples and calculated boundary cases, invalid battle commands, deliberate source-data corruption, and a report of partial/unverified hull coverage.
+- Hull acceptance checks damage boundaries and effects across every system rather than a sample system. These remain runtime consistency tests, not independent source certification.
+- Run the independent reference checks with `node --test tests/reference-acceptance.test.mjs tests/source-datacards.test.mjs`. Both are included in the existing full game test suite for ship imports.
+
+When a discrepancy appears, inspect the original SCS/rulebook and establish whether it is a runtime fault, transcription fault, rule interpretation or documented variant. Change an expectation only with independent source evidence; retain negative and boundary tests. Do not equate missing source evidence with success. The first reference corpus covers 21 Minbari datacards, three deeper hull audits and selected mechanics; remaining hulls, full system/arc geometry, independent visual comparisons, comprehensive phase/state auditing and engine mutation testing remain outstanding. A passing reference test only validates its explicit coverage.
+
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 
 The following describes the previous acceptance architecture and preserves historical context; its separate promotion, mandatory preflight and post-merge testing requirements no longer apply to new imports.
