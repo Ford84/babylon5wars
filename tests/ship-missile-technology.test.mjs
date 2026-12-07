@@ -56,3 +56,16 @@ test('live launcher consumes selected type, rejects unimplemented payloads, pres
  const rapid=newBallisticLauncher({profile:CLASS_B_MISSILE_RACK});assert.equal(rapid.stored,60);
  assert.equal(newBallisticLauncher({profile:CLASS_A_MISSILE_RACK}).missileCounts.A,20);
 });
+
+import {purchaseShipMissiles,publicShipMissileSalvo} from '../shared/ship-missile-technology.mjs';
+test('purchase validation uses physical mount IDs and charges each individual replacement',()=>{
+ const h={faction:'Earth Alliance',weaponMounts:[{id:'w1',weaponId:S},{id:'w2',weaponId:B}]};
+ assert.equal(purchaseShipMissiles(h,{w1:{H:2,L:3}}).points,26);
+ assert.deepEqual(purchaseShipMissiles(h,{w1:{}}).magazines,{w1:{},w2:{B:60}});
+ assert.throws(()=>purchaseShipMissiles(h,{bad:{B:1}}));assert.throws(()=>purchaseShipMissiles(h,{w1:{M:1}}));assert.throws(()=>purchaseShipMissiles({...h,faction:'Narn Regime'},{w1:{H:1}}));
+});
+test('missile announcements do not expose type or travel limit, misses stay secret',()=>{
+ const s={id:'shot',weaponId:L,missileType:'H',ammunitionId:'ship-missile-H',maximumTravelRange:40,count:1,targetId:'target',resolved:true};
+ const p=publicShipMissileSalvo(s);assert.equal(p.missileType,undefined);assert.equal(p.ammunitionId,undefined);assert.equal(p.maximumTravelRange,undefined);assert.equal(p.weaponId,L);assert.equal(p.targetId,'target');
+ assert.equal(publicShipMissileSalvo(s,{owner:true}).missileType,'H');assert.equal(publicShipMissileSalvo({...s,missileRevealed:true}).missileType,'H');assert.equal(publicShipMissileSalvo(s,{scenarioOver:true}).missileType,'H');
+});

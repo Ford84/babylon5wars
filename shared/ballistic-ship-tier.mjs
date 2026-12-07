@@ -109,7 +109,8 @@ export function resolveBallisticShipTier(s,units,die){
    const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
-  record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber}))});
+  for(const a of attacks)if(a.result.hits>0&&a.salvo.missileType){const original=s.ballisticSalvos.find(x=>x.id===a.salvo.id);if(original)original.missileRevealed=true;}
+  record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
  }
  const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();
  for(let i=0;i<tier.attacks.length;i++){

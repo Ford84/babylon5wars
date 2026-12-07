@@ -218,3 +218,6 @@ Hyperion Theta v3 2E/SF and Oracle Gamma v2 2E/SF original SCS p1. Compendium PD
 
 ## EA Atlas Stage 4A/B
 See docs/earth-alliance-atlas-stage4ab.md and tests/earth-atlas-rules.test.mjs. Register Prototype, Mk-II and Heavy Battery in shared weapon catalogue; Poseidon source permits Mk-II + heavy. Atlas-specific Oracle primary-only EW boost, secondary lost with forward structure; named Thunderbolt carrier restrictions; Badger 25% limit and forward tail-gunner guidance. Remaining gaps are documented; no hull activation or deployment.
+
+## EA Stage 4C ship missiles
+See docs/earth-alliance-missile-stage4c.md. Compendium PDF pp103–107; original SCSs. Typed B/H/A/L purchase and launch, L/B/A launcher catalogue entries, magazine strength and critical thresholds. F/P/X/M/C and reload transfer foundation remain gated pending integration. Tests: tests/ship-missile-technology.test.mjs; tests/narn-missile-rack.test.mjs.
