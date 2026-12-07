@@ -1,3 +1,4 @@
+import {isStarbase,baseBearingSections} from './starbase-rules.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -58,7 +59,7 @@ export function prepareBallisticShipAttack(args,die){
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.
-export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null}={}){
+export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
  let current=structuredClone(state);
  const trace=[],exposures=[];
@@ -70,9 +71,17 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
   const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
-  const targetHull=hullProfile(current.libraryId),automaticSide=side&&targetHull?.class!=='capital'&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
-  const sideChoice=automaticSide??c.sideChoice??null;
-  const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId});
+  const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&targetHull?.class!=='capital'&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  let sideChoice=automaticSide??c.sideChoice??null;
+  if(isStarbase(targetHull)){
+   const sections=baseBearingSections(targetHull,relative),saved=a.baseSection??(sections.includes(baseSection)?baseSection:null);
+   if(saved&&c.sideChoice&&c.sideChoice!==saved)fail('All hits from the same ballistic attack must use its selected base section');
+   sideChoice=saved??c.sideChoice??(sections.length===1?sections[0]:null);
+   if(sideChoice===null)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'hitChart',choices:sections}};
+   if(!sections.includes(sideChoice))fail('Ballistic shot cannot hit a non-facing base section');
+   a.baseSection=sideChoice;
+  }
+  const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId,baseBearing:relative});
   if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
