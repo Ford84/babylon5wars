@@ -1,3 +1,5 @@
+import {recordHarmHit,multiwarheadCount} from './ship-missile-technology.mjs';
+import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
@@ -23,7 +25,7 @@ const gunKey=x=>[x.shipId,x.mountId,x.gun].join(':');
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const active=(s,t)=>s&&!s.withdrawn&&(isBallisticCraft(s)?s.status==='deployed'&&(s.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0):!effectiveCondition(trial(s),t).shipDestroyed);
 export function incomingBallisticShips(s,units,playerId){
- return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.proximity&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
+ return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.proximity&&!a.cancelled&&!a.resolved).flatMap(a=>{if(a.missileType!=='M')return expandBallisticSalvo(a);const target=units.find(u=>u.id===a.targetId);if(target?.kind!=='fighter-flight')return [];return expandBallisticSalvo({...a,count:multiwarheadCount(a,fighterFlightStatus(target).activeCount)}).filter(x=>x.count>0);}).flatMap(salvo=>{
   const current=units.find(u=>u.id===salvo.sourceId),source=lightTorpedoSalvo(salvo)?{...(current??salvo.sourceSnapshot),ballisticOtherFire:Object.values(s.fighterOrders??{}).flat().some(o=>o.attackerId===salvo.sourceId&&!(o.weaponId==='tail'&&fighterFlightData((current??salvo.sourceSnapshot).flightType).tailWeapon))}:current,target=units.find(u=>u.id===salvo.targetId);
   if(!source||!target||(!target.private_state?.trial&&!isBallisticCraft(target))||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
   const impact=ballisticImpact(salvo,target,ballisticSalvoProfile(salvo));
@@ -108,6 +110,7 @@ export function resolveBallisticShipTier(s,units,die){
    attacks.push(prepare({aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)},die));
    const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
+  for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
   s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   for(const a of attacks)if(a.result.hits>0&&a.salvo.missileType){const original=s.ballisticSalvos.find(x=>x.id===a.salvo.id);if(original)original.missileRevealed=true;}
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
@@ -118,11 +121,12 @@ export function resolveBallisticShipTier(s,units,die){
   const options={die,choices:tier.choices[a.salvo.id]??{}};
   const r=a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
-  tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
+  tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{})});exposures.push(...r.exposures);
   if(!r.complete){s.ballisticPending=r.pending;return false;}
  }
  for(const x of s.ships){
-  const t=trial(x);t.condition.damage=states[x.id];
+  let t=trial(x);t.condition.damage=states[x.id];
+  for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.harmRoll))t=recordHarmHit(t,s.turn,a.harmRoll);
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
   x.private_state.trial=projectTrial(t,s.turn);
  }

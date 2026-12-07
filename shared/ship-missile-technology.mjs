@@ -9,8 +9,8 @@ export const SHIP_MISSILE_TYPES=freeze({
  A:warhead('A','Anti-Fighter Missile',4,15,15,2231,{fighterModifier:3}),
  L:warhead('L','Long-Range Missile',6,15,30,2225),
  P:warhead('P','Piercing Missile',16,30,20,2244,{damageMode:'Piercing',pendingImpact:true}),
- X:warhead('X','HARM Missile',6,0,30,2248,{magazineStrength:20,shipOnly:true,pendingImpact:true}),
- M:warhead('M','Multiwarhead Missile',24,10,15,2256,{spaces:2,magazineStrength:60,submunitions:6,flightOnly:true,pendingImpact:true}),
+ X:warhead('X','HARM Missile',6,0,30,2248,{magazineStrength:20,shipOnly:true}),
+ M:warhead('M','Multiwarhead Missile',24,10,15,2256,{spaces:2,magazineStrength:60,submunitions:6,flightOnly:true}),
  C:warhead('C','Chaff Missile',4,0,20,2230,{magazineStrength:0,fireModifier:-3,pendingImpact:true})
 });
 const rack=(id,capacity,armingTurns,rangeBonus,criticalMin,defaultType='B',extra={})=>freeze({id,capacity,armingTurns,rangeBonus,criticalMin,defaultType,...extra});
@@ -118,4 +118,19 @@ export function publicShipMissileSalvo(salvo,{owner=false,scenarioOver=false}={}
  if(!salvo.missileType||owner||scenarioOver||salvo.missileRevealed||salvo.missileType==='M')return salvo;
  const {missileType,ammunitionId,maximumTravelRange,missileRevealed,...publicFields}=salvo;
  return {...publicFields,name:'Missile'};
+}
+
+export function harmAttackModifier(salvo,target,turn){
+ if(salvo.missileType!=='X')return 0;
+ const ew=target.private_state?.trial?.ewAllocation??target.public_state?.ew;
+ return ew?.turn===turn?Math.max(0,ew.offensive?.[salvo.sourceId]??0):0;
+}
+export function harmLossForTurn(trial,turn){return trial?.harmSensorLoss?.turn===turn?Math.max(0,trial.harmSensorLoss.loss):0;}
+export function recordHarmHit(trial,turn,roll){
+ check(Number.isInteger(turn)&&turn>=1&&Number.isInteger(roll)&&roll>=1&&roll<=6,'Invalid HARM hit');
+ return {...trial,harmSensorLoss:{turn:turn+1,loss:harmLossForTurn(trial,turn+1)+roll}};
+}
+export function multiwarheadCount(salvo,activeCount){
+ check(integer(activeCount),'Invalid fighter complement');
+ return salvo.missileType==='M'?Math.min(6,activeCount,salvo.submunitionCount??6):salvo.count;
 }

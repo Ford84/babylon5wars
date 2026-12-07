@@ -1,3 +1,4 @@
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack,purchaseShipMissiles,publicShipMissileSalvo} from './ship-missile-technology.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
@@ -89,7 +90,7 @@ export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(tr
   if(declared?.targetHex!=null)fail('Only proximity weapons may target a hex');
   const targetIds=new Set(o.targets.map(t=>t.id));
   const r=commitBallisticLaunch({state:launchers[m.id],profile,turn,source:ship,mountId:m.id,orders:orders.find(x=>x.mountId===m.id)?.salvos??[],targets:units.filter(u=>targetIds.has(u.id)),geometry:(s,t)=>launchGeometry(s,t,m,turn,blockingHexes)});
-  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,maximumTravelRange:s.maximumTravelRange??profile.maximumTravelRange,...(crewQuality(hull)==='standard'?{}:{crewQuality:crewQuality(hull)}),damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
+  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,...(s.missileType==='M'?{submunitionCount:Math.min(6,fighterFlightStatus(units.find(u=>u.id===s.targetId)).activeCount)}:{}),maximumTravelRange:s.maximumTravelRange??profile.maximumTravelRange,...(crewQuality(hull)==='standard'?{}:{crewQuality:crewQuality(hull)}),damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
  }
  return {trial:{...trial(ship),ballisticLaunchers:launchers},salvos};
 }

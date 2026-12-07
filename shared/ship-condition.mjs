@@ -1,3 +1,4 @@
+import {harmLossForTurn} from './ship-missile-technology.mjs';
 import {SHIP_MISSILE_RACKS,magazineExplosionPlan} from './ship-missile-technology.mjs';
 import {hasMultipleSensors,sensorArrayStates,sensorPool} from './sensor-arrays.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -50,7 +51,7 @@ export function effectiveCondition(trial,turn){
  const powerOff=shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const multi=hasMultipleSensors(hull),sensorArrays=multi?sensorArrayStates(hull,trial,{destroyedSystems:destroyed,deactivated:trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[],crewBonus:crew.sensorStrength}):null;
- const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors;
+ const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn);
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(engine?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,

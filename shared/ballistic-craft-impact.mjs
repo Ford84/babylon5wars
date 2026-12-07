@@ -13,8 +13,9 @@ import {jammerBlocksLink} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
 export function expandBallisticSalvo(s){
+ if(s.count===0)return [];
  if(s.targetKind!=='fighter-flight'||s.mode!=='normal'||s.count===1)return [s];
- return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true}));
+ return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true,...(s.missileType==='M'?{submunition:i+1}:{})}));
 }
 export function ballisticGuidance(source,target,turn){
  const c=effectiveCondition(source.private_state.trial,turn);

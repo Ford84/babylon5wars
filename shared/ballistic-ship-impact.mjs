@@ -1,3 +1,4 @@
+import {harmAttackModifier} from './ship-missile-technology.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -46,7 +47,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
  const interceptorWeb=interceptorWebForAttack({attacker:origin,target,turn});
- const breakdown={baseDefence,...(interceptorWeb?{interceptorWeb}:{}),...(!missile&&havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,...(missile?{missileOffensive:missile}:{}),offensiveEW:light?guide:!missile&&guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:!missile&&!light&&guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
+ const breakdown={baseDefence,...(salvo.missileType==='X'?{harmLock: harmAttackModifier(salvo,target,turn)}:{}),...(interceptorWeb?{interceptorWeb}:{}),...(!missile&&havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,...(missile?{missileOffensive:missile}:{}),offensiveEW:light?guide:!missile&&guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:!missile&&!light&&guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }
@@ -61,6 +62,8 @@ export function prepareBallisticShipAttack(args,die){
 // guided damage engine, retain dice if the defender must choose a section or system.
 export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
+ // HARM is a non-damaging sensor effect; never roll a hit location.
+ if(s.missileType==='X')return {attack:a,state:structuredClone(state),trace:[],exposures:[],complete:true,pending:null};
  let current=structuredClone(state);
  const trace=[],exposures=[];
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};

@@ -62,10 +62,25 @@ test('purchase validation uses physical mount IDs and charges each individual re
  const h={faction:'Earth Alliance',weaponMounts:[{id:'w1',weaponId:S},{id:'w2',weaponId:B}]};
  assert.equal(purchaseShipMissiles(h,{w1:{H:2,L:3}}).points,26);
  assert.deepEqual(purchaseShipMissiles(h,{w1:{}}).magazines,{w1:{},w2:{B:60}});
- assert.throws(()=>purchaseShipMissiles(h,{bad:{B:1}}));assert.throws(()=>purchaseShipMissiles(h,{w1:{M:1}}));assert.throws(()=>purchaseShipMissiles({...h,faction:'Narn Regime'},{w1:{H:1}}));
+ assert.throws(()=>purchaseShipMissiles(h,{bad:{B:1}}));assert.equal(purchaseShipMissiles(h,{w1:{M:1}}).points,24);assert.throws(()=>purchaseShipMissiles({...h,faction:'Narn Regime'},{w1:{H:1}}));
 });
 test('missile announcements do not expose type or travel limit, misses stay secret',()=>{
  const s={id:'shot',weaponId:L,missileType:'H',ammunitionId:'ship-missile-H',maximumTravelRange:40,count:1,targetId:'target',resolved:true};
  const p=publicShipMissileSalvo(s);assert.equal(p.missileType,undefined);assert.equal(p.ammunitionId,undefined);assert.equal(p.maximumTravelRange,undefined);assert.equal(p.weaponId,L);assert.equal(p.targetId,'target');
  assert.equal(publicShipMissileSalvo(s,{owner:true}).missileType,'H');assert.equal(publicShipMissileSalvo({...s,missileRevealed:true}).missileType,'H');assert.equal(publicShipMissileSalvo(s,{scenarioOver:true}).missileType,'H');
+});
+
+import {harmAttackModifier,harmLossForTurn,recordHarmHit,multiwarheadCount} from '../shared/ship-missile-technology.mjs';
+import {expandBallisticSalvo} from '../shared/ballistic-craft-impact.mjs';
+test('HARM is next-turn-only, cumulative and tracks the target lock on the launching ship',()=>{
+ const target={private_state:{trial:{ewAllocation:{turn:2,offensive:{source:4,other:8}}}}},salvo={sourceId:'source',missileType:'X'};
+ assert.equal(harmAttackModifier(salvo,target,2),4);assert.equal(harmAttackModifier(salvo,target,3),0);
+ const t=recordHarmHit(recordHarmHit({},2,5),2,6);assert.equal(harmLossForTurn(t,2),0);assert.equal(harmLossForTurn(t,3),11);assert.equal(harmLossForTurn(t,4),0);
+ assert.equal(recordHarmHit(t,3,2).harmSensorLoss.loss,2);
+});
+test('multiwarhead consumes two spaces but expands into independent public attacks capped by surviving fighters',()=>{
+ const s={id:'m',missileType:'M',mode:'normal',count:1,targetKind:'fighter-flight',submunitionCount:4};
+ assert.equal(multiwarheadCount(s,6),4);assert.equal(multiwarheadCount(s,2),2);
+ const shots=expandBallisticSalvo({...s,count:multiwarheadCount(s,3)});assert.equal(shots.length,3);assert.equal(new Set(shots.map(x=>x.id)).size,3);assert.ok(shots.every(x=>x.count===1&&x.parentId==='m'));
+ assert.equal(publicShipMissileSalvo(s).missileType,'M');
 });
