@@ -2845,74 +2845,10 @@
     {
       "id": "class-s-missile-magazines",
       "kind": "mechanic",
-      "description": "Eight independent 20-round magazines, 1 launch per 2 turns, rack +3/+3/+3 FC, basic missile standard damage 20, range 15, no interception as a weapon. Preserve per-rack ammunition tracks; implement ship missile type selection and lifecycle before activation.",
+      "description": "Eight independent 20-round Class-S racks; one Basic Missile per two turns, printed 15-hex launch range, 45-hex travel range, +3 missile offensive rating and +3 rack fire control when guided, fixed 20 damage, magazine critical and physical ammunition tracks. Specialist warheads and partial initial loads are not selectable.",
       "sourceReference": "DagKur 2E/S9 p.1; Kitchen Sink 8.11.3.1 and 8.11.4"
     }
   ],
-  "verification": {
-    "sourceReviewed": false,
-    "readyForCombat": false,
-    "implementationPlan": {
-      "version": 1,
-      "shipId": "narn-dagkur-v1-2e-s9",
-      "status": "blocked",
-      "items": [
-        {
-          "key": "mechanic:class-s-missile-magazines",
-          "kind": "mechanic",
-          "id": "class-s-missile-magazines",
-          "status": "implementation-required",
-          "message": "Eight independent 20-round magazines, 1 launch per 2 turns, rack +3/+3/+3 FC, basic missile standard damage 20, range 15, no interception as a weapon. Preserve per-rack ammunition tracks; implement ship missile type selection and lifecycle before activation.",
-          "affected": [],
-          "sourceReference": "DagKur 2E/S9 p.1; Kitchen Sink 8.11.3.1 and 8.11.4"
-        },
-        {
-          "key": "source:ship.specialNotes",
-          "kind": "source",
-          "id": "ship.specialNotes",
-          "status": "review-required",
-          "message": "Review printed special rules for any unimplemented mechanics",
-          "affected": [],
-          "sourceReference": "Dag'Kur Early Missile Frigate — Ship of the Month"
-        },
-        {
-          "key": "source:source",
-          "kind": "source",
-          "id": "source",
-          "status": "review-required",
-          "message": "Original sheet transcription and rule references require human/source review",
-          "affected": [],
-          "sourceReference": "Dag'Kur Early Missile Frigate — Ship of the Month"
-        },
-        {
-          "key": "weapon:class-s-missile-rack",
-          "kind": "weapon",
-          "id": "class-s-missile-rack",
-          "status": "implementation-required",
-          "message": "Promote source-reviewed weapon only after implementing its blocked mechanics",
-          "affected": [
-            "w_01",
-            "w_02",
-            "w_03",
-            "w_04",
-            "w_05",
-            "w_06",
-            "w_07",
-            "w_08"
-          ],
-          "sourceReference": "Dag'Kur Early Missile Frigate — Ship of the Month"
-        }
-      ],
-      "counts": {
-        "implementation-required": 2,
-        "source-correction-required": 0,
-        "asset-required": 0,
-        "review-required": 2,
-        "resolved": 0
-      }
-    },
-    "originalSourceSha256": "c4949ea531af3fd4464ba9e74dcf3b8d7b11436cf0e3eeaed73a265e1694a9b2"
-  },
   "missileMagazines": [
     {
       "mountId": "w_01",
@@ -4402,5 +4338,8 @@
         }
       ]
     }
-  ]
+  ],
+  "variantOf": "narn-dagkar-v2-2e-sf",
+  "deployment": "Common",
+  "modelDeferred": true
 }

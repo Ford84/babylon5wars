@@ -1351,6 +1351,18 @@
         "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
         "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
       }
+    },
+    "narn-dagkur-v1-2e-s9": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dagkur-v1-2e-s9",
+      "dataRevision": 1,
+      "sourceSha256": "f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8",
+      "sourceReview": "Original Dag'Kur Version 1: 2E/S9 p.1 reopened and rendered; 725 CP, 2218, Medium Ship, defence 14 all aspects, initiative +12, printed manoeuvring table, 33% limited deployment and Common Dag'Kar variant, eight 6-box forward Class-S racks and 20 missiles per rack, separate 222 physical boxes and 16 shuttle boxes. Basic Missile 20 Standard damage, range 15, no defensive interception rating, +3/+3/+3 rack fire control, one missile per two turns. Regenerated source geometry and both SVGs match staged assets, and 160 independent ammunition rectangles match source. Compendium PDF pp.102–104 confirms +3 missile guidance, 45 travel, finite ammunition and natural-20 magazine critical. Full basic loadout only. Browser font fidelity, specialist ammunition and optional 3D model remain separate work.",
+      "recordSha256": "5f8de9452e3ab3e55011c5864c76c93e819873e7869fd4073146b37fc6e5c088",
+      "assets": {
+        "schematic": "1f045f898fa42a9ee6c3849f054dc6b83a142328092543945cde1f50920809ed",
+        "editable": "21d08960af205d4e214bf8036a325291da520cddcddf64bea8192a8783ce475b"
+      }
     }
   }
 }

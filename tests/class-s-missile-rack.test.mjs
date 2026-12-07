@@ -5,7 +5,7 @@ import {CLASS_S_MISSILE_RACK as p} from '../shared/ballistic-profiles.mjs';
 import {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticImpact,rollBallisticDamage} from '../shared/ballistic-weapons.mjs';
 import {classSMagazineExplosion} from '../shared/missile-magazine.mjs';
 import {validateMissileMagazineTracks,missileMagazineMarkers} from '../shared/missile-magazine-tracks.mjs';
-const dir='ship-imports-pending/narn-dagkur-v1-2e-s9/';
+const dir='ship-imports/narn-dagkur-v1-2e-s9/';
 const read=name=>JSON.parse(readFileSync(dir+name,'utf8'));
 const source={id:'a',owner_id:'one',q:0,r:0};
 const target={id:'b',owner_id:'two',q:15,r:0};
