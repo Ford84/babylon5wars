@@ -23,7 +23,7 @@ async function proposal(req,{revisionRequired}){
 export async function shipyardRoute({req,db,path,user}){
  const root='/api/shipyard';if(path!==root&&!path.startsWith(root+'/'))return null;
  const owner=user.id;
- if(path===root+'/models'&&req.method==='GET')return json(shipyardModels());
+ if(path===root+'/models'&&req.method==='GET'){try{return json(shipyardModels(new URL(req.url).searchParams.get('race')??undefined));}catch(e){return fail(e.message,400);}}
  if(path===root&&req.method==='GET'){
   const rows=await db.prepare('SELECT '+fields+' FROM shipyard_revisions s WHERE owner_id=? AND revision=(SELECT MAX(t.revision) FROM shipyard_revisions t WHERE t.owner_id=s.owner_id AND t.design_id=s.design_id) ORDER BY created_at DESC,design_id LIMIT 50').bind(owner).all();
   return json(rows.results.map(summary));
