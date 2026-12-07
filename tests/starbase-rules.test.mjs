@@ -327,3 +327,15 @@ for(const h of bases)test(h.name+': actual guided stationary battle with pre-fir
  assert.ok(shots>0,'No legal starbase weapon tested');assert.ok(events.some(e=>e.type==='weapons_fired'));
  const base=s.ships.find(u=>u.id==='base');assert.equal(base.q,14);assert.equal(base.r,13);assert.equal(base.speed,0);assert.equal(base.facing,s.turn-1);
 });
+
+import {createGravityNetBattle} from '../shared/battle-gravity-net.mjs';
+test('Enormous LOS applies to Gravity Net target selection before movement',()=>{
+ const {source,target,turn}=combatFixture();
+ source.hullClass='medium';target.hullClass='enormous';target.stable=true;
+ const behind={...structuredClone(source),id:'behind',label:'Behind Base',owner_id:'p2',q:4,r:6};
+ const s={ships:[source,target,behind],turn};
+ const gravity=createGravityNetBattle({units:s=>s.ships,hull:u=>u.id==='a'?{weaponMounts:[{id:'gravity_net',weaponId:'gravity-net',mountNumber:1}]}:null,readiness:()=>({ready:true}),arc:()=>({allowed:true}),aspect:()=>({direction:'forward'})});
+ assert.deepEqual(gravity.options(s,'p1'),[]);
+ target.private_state.trial.condition.damage.shipDestroyed=true;
+ assert.deepEqual(gravity.options(s,'p1')[0].targets.map(t=>t.id),['behind']);
+});
