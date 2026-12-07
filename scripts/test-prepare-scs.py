@@ -1,0 +1,61 @@
+"""Test bulk source preparation and fail-closed draft separation."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+import fitz
+
+spec=importlib.util.spec_from_file_location('prepare_scs',Path(__file__).with_name('prepare-scs.py'))
+prep=importlib.util.module_from_spec(spec);spec.loader.exec_module(prep)
+
+class PreparationTests(unittest.TestCase):
+    def test_split_chart_and_no_guessed_roll(self):
+        def line(t,x,y):return {'text':t,'rect':[x,y,x+len(t)*3,y+6]}
+        items=[line('FORWARD HITS',20,100),line('1-5:',23,110),line('Retro Thrust',45,110),line('6-20:',23,118),line('Structure',45,118)]
+        self.assertEqual(prep.chart_candidates(items)['forward']['rows'],[[1,5,'Retro Thrust'],[6,20,'Structure']])
+        self.assertEqual(prep.chart_candidates(items[:-1])['forward']['method'],'incomplete-or-ambiguous')
+        self.assertNotEqual(prep.chart_candidates(items+[line('Other',90,110)])['forward']['method'],'positioned-text')
+
+    def test_groups_and_reference_candidates(self):
+        rs=[(10,10,16,16),(16,10,22,16),(50,50,56,56)]
+        gs=prep.groups(rs);self.assertEqual([len(g) for g in gs],[2,1])
+        self.assertEqual(prep.footprint(gs[0]),prep.footprint([[100,100,106,106],[106,100,112,106]]))
+        matches=prep.classify(gs[0],[],[{'hull':'reference','system':'engine','kind':'engine','weaponId':None,'shape':prep.footprint(gs[0]),'outline':set()}])
+        self.assertEqual(matches[0]['kind'],'engine')
+        self.assertEqual(matches[0]['outlineSimilarity'],0)
+
+    def test_bulk_archive_skips_registered_and_preserves_unreviewed_drafts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def make(points):
+                with fitz.open() as d:
+                    p=d.new_page(width=612,height=792)
+                    p.insert_text((30,30),'Point Value: '+str(points)+'\nRamming Value: 100\nFwd/Aft Def: 11\nTurn Cost: 2/3 Speed')
+                    p.draw_rect(fitz.Rect(100,100,106,106));p.draw_rect(fitz.Rect(106,100,112,106))
+                    return d.tobytes()
+            old,new=make(300),make(350);digest=hashlib.sha256(old).hexdigest()
+            with zipfile.ZipFile(root/'ships.zip','w') as z:
+                z.writestr('reference.pdf',old);z.writestr('candidate.pdf',new);z.writestr('duplicate.pdf',new)
+            h={'id':'reference','source':{'sha256':digest,'page':1},'selectable':True,'automaticCombatReady':True,'scs':{'systems':[{'id':'engine','kind':'engine','verified':True,'damageBoxes':[{'rect':[100,100,106,106]},{'rect':[106,100,112,106]}]}]}}
+            report=prep.prepare([root/'ships.zip'],root/'output',[h],[])
+            self.assertEqual(len(report['registered']),1);self.assertEqual(len(report['drafts']),1);self.assertEqual(len(report['duplicates']),1)
+            self.assertFalse(report['errors']);self.assertEqual(report['referenceTemplates'],1)
+            f=root/'output'/hashlib.sha256(new).hexdigest();d=json.loads((f/'ship-draft.json').read_text())
+            self.assertEqual(d['record']['combatPoints'],350);self.assertEqual(d['record']['rammingFactor'],100)
+            self.assertEqual(d['record']['turnCostRatio'],{'numerator':2,'denominator':3})
+            self.assertFalse(d['record']['selectable']);self.assertFalse(d['record']['automaticCombatReady'])
+            self.assertEqual(d['systemCandidates'][0]['referenceMatches'][0]['kind'],'engine')
+            self.assertFalse(d['systemCandidates'][0]['verified'])
+            self.assertFalse((f/'ship.json').exists());self.assertFalse((f/'source-review.json').exists())
+            self.assertEqual((f/'source.pdf').read_bytes(),new)
+            with self.assertRaises(FileExistsError):prep.prepare([root/'ships.zip'],root/'output',[h],[])
+
+    def test_weapon_candidates_never_silently_override(self):
+        cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
+        r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
+        self.assertEqual(r[0]['registeredId'],'light-particle-beam');self.assertEqual(r[0]['status'],'review-difference')
+
+if __name__=='__main__':unittest.main()

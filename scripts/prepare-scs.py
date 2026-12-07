@@ -1,0 +1,297 @@
+"""Prepare reviewable, non-executable SCS drafts from original vector PDFs.
+
+Use the actual registered hulls and weapon catalogue as reference evidence.
+Never write ship.json, a source-review receipt, or activation data.
+"""
+import argparse
+from collections import defaultdict
+from fractions import Fraction
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+import re
+import sys
+import fitz
+
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), Path(__file__).with_name(name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit = sibling('audit-scs')
+converter = sibling('import-scs')
+
+
+def lines(page):
+    return [{'text': ''.join(s['text'] for s in line['spans']).strip(),
+             'rect': [round(v, 3) for v in line['bbox']]}
+            for b in page.get_text('dict')['blocks'] for line in b.get('lines', [])
+            if line.get('spans')]
+
+
+def chart_candidates(items):
+    """Join split columns by baseline; require exact d20 coverage, no guessed rolls."""
+    headings = [x for x in items if re.fullmatch(r'(FORWARD|AFT|PRIMARY|SIDE|PORT|STARBOARD) HITS', x['text'], re.I)]
+    result = {}
+    for h in headings:
+        x, y, _, bottom = h['rect']
+        stop = min((o['rect'][1] for o in headings if o['rect'][1] > y + 3 and abs(o['rect'][0] - x) < 20), default=y+140)
+        ranges = []
+        for t in items:
+            a,b,c,d = t['rect']
+            if not (y+3 < b < stop and x-3 <= a <= x+36):
+                continue
+            m = re.fullmatch(r'(\d+)(?:\s*-\s*(\d+))?:\s*(.*?)', t['text'])
+            if not m:
+                continue
+            lo, hi, label = int(m[1]), int(m[2] or m[1]), m[3]
+            evidence = [t]
+            if not label:
+                labels = [o for o in items if o is not t and c-1 <= o['rect'][0] <= x+110 and abs(o['rect'][1]-b) <= 1.5
+                          and not re.match(r'^\d+(?:\s*-\s*\d+)?:', o['text']) and o['text']]
+                if len(labels) != 1:
+                    continue
+                label = labels[0]['text']; evidence += labels
+            ranges.append((b, [lo, hi, label], evidence))
+        ranges.sort(key=lambda r:r[0])
+        rows = [r[1] for r in ranges]
+        # Stop after the first complete chart; unrelated blocks below are not rows.
+        prefix = []
+        for row in rows:
+            if row[0] != (prefix[-1][1]+1 if prefix else 1) or not row[0] <= row[1] <= 20:
+                break
+            prefix.append(row)
+            if row[1] == 20:
+                break
+        key = h['text'].split()[0].lower()
+        if prefix and prefix[-1][1] == 20 and key not in result:
+            result[key] = {'rows':prefix, 'method':'positioned-text', 'evidence':[r[2] for r in ranges[:len(prefix)]]}
+        else:
+            result[key] = {'rows':prefix, 'method':'incomplete-or-ambiguous', 'evidence':[r[2] for r in ranges]}
+    return result
+
+
+def fields_from_page(page, items):
+    text = page.get_text()
+    fields = audit.extract(text)
+    # Source text aliases and line-based evidence; conflicting refit values are never collapsed.
+    for key, pattern in [('rammingFactor',r'Ramming (?:Value|Factor):\s*(\d+)'),
+                         ('extraPower',r'(?:Extra Power|Extra Deficit|Power Shortage):\s*([+-]?\d+)'),
+                         ('defence.forward',r'Fwd/Aft Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?'),
+                         ('defence.port',r'Stb/Port Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?')]:
+        found = [(int(m[1]), t) for t in items if (m:=re.fullmatch(pattern,t['text'],re.I))]
+        if found and len({v for v,t in found}) == 1:
+            fields[key]={'value':found[0][0],'printed':found[0][1]['text'],'rect':found[0][1]['rect']}
+    for src,dst in [('defence.forward','defence.aft'),('defence.port','defence.starboard')]:
+        if src in fields and dst not in fields:
+            fields[dst]=dict(fields[src])
+    for key,label in [('turnCost','Turn Cost'),('turnDelay','Turn Delay')]:
+        found=[]
+        for t in items:
+            m=re.fullmatch(label+r':\s*(\d+(?:\s*/\s*\d+)?)\s*(?:x\s*)?Speed',t['text'],re.I)
+            if m:
+                try: found.append((Fraction(m[1].replace(' ','')),t))
+                except ZeroDivisionError: pass
+        if found and len({v for v,t in found})==1:
+            ratio,t=found[0]
+            fields[key+'Ratio']={'value':{'numerator':ratio.numerator,'denominator':ratio.denominator},'printed':t['text'],'rect':t['rect']}
+    return fields
+
+
+def groups(squares):
+    """Connected edge-adjacent equal-size vector cells, not assumed system ownership."""
+    buckets=defaultdict(list)
+    for i,r in enumerate(squares):
+        buckets[(math.floor(r[0]/12),math.floor(r[1]/12))].append(i)
+    parent=list(range(len(squares)))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]];i=parent[i]
+        return i
+    for i,(x,y,X,Y) in enumerate(squares):
+        a,b=math.floor(x/12),math.floor(y/12)
+        for da in (-1,0,1):
+            for db in (-1,0,1):
+                for j in buckets.get((a+da,b+db),[]):
+                    if j>=i: continue
+                    u,v,U,V=squares[j]
+                    if abs((X-x)-(U-u))>.2 or abs((Y-y)-(V-v))>.2: continue
+                    horizontal=abs(y-v)<=.25 and (abs(X-u)<=.25 or abs(U-x)<=.25)
+                    vertical=abs(x-u)<=.25 and (abs(Y-v)<=.25 or abs(V-y)<=.25)
+                    if horizontal or vertical: parent[root(i)]=root(j)
+    result=defaultdict(list)
+    for i,r in enumerate(squares):result[root(i)].append(list(r))
+    return sorted((sorted(rs,key=lambda r:(round(r[1],1),r[0])) for rs in result.values()),key=lambda rs:(rs[0][1],rs[0][0]))
+
+
+def bounds(rs):
+    return [min(r[0] for r in rs),min(r[1] for r in rs),max(r[2] for r in rs),max(r[3] for r in rs)]
+
+
+def footprint(rs):
+    x,y,_,_=bounds(rs); w=rs[0][2]-rs[0][0]; h=rs[0][3]-rs[0][1]
+    if w<=0 or h<=0: return ()
+    return tuple(sorted((round((r[0]-x)/w,1),round((r[1]-y)/h,1),round((r[2]-r[0])/w,1),round((r[3]-r[1])/h,1)) for r in rs))
+
+
+def outline_signature(drawings, rs):
+    """Translation-relative nearby vector primitives; only evidence, not a classifier verdict."""
+    x,y,X,Y=bounds(rs); scale=rs[0][2]-rs[0][0]
+    if scale<=0:return set()
+    sig=set()
+    for d in drawings:
+        r=d['rect']
+        if not (x-2.5*scale<=r.x0 and y-4*scale<=r.y0 and r.x1<=X+2.5*scale and r.y1<=Y+4*scale):continue
+        # Ignore cell squares themselves. Keep outline geometry and path types.
+        if abs(r.width-scale)<.2 and abs(r.height-scale)<.2:continue
+        if r.width<.3 and r.height<.3:continue
+        sig.add((tuple(sorted(i[0] for i in d['items'])),*(round(v,1) for v in ((r.x0-x)/scale,(r.y0-y)/scale,(r.x1-x)/scale,(r.y1-y)/scale)),bool(d.get('fill'))))
+    return sig
+
+
+def build_templates(page, profiles):
+    squares=audit.rectangles(page); drawings=page.get_drawings(); out=[]
+    for h in profiles:
+        for s in h.get('scs',{}).get('systems',[]):
+            if s.get('verified') is not True:continue
+            rs=[b['rect'] for b in s.get('damageBoxes',[]) if len(b.get('rect',[]))==4]
+            if not rs or any(not any(max(abs(a-b) for a,b in zip(r,q))<=.35 for q in squares) for r in rs):continue
+            out.append({'hull':h['id'],'system':s['id'],'kind':s['kind'],'weaponId':s.get('weaponCardId'),
+                        'shape':footprint(rs),'outline':outline_signature(drawings,rs)})
+    return out
+
+
+def classify(rs, drawings, templates):
+    shape=footprint(rs); sig=outline_signature(drawings,rs); ranked=[]
+    for t in templates:
+        if shape!=t['shape']:continue
+        union=sig|t['outline']
+        similarity=round(len(sig&t['outline'])/len(union),3) if union else 0
+        ranked.append({'hull':t['hull'],'system':t['system'],'kind':t['kind'],'weaponId':t['weaponId'],'outlineSimilarity':similarity})
+    return sorted(ranked,key=lambda t:(-t['outlineSimilarity'],t['hull'],t['system']))[:8]
+
+
+def arc_candidates(drawings):
+    """Recognise dark vector wedges; quantise only near exact 30-degree lanes."""
+    out=[]
+    def angle(center,p):return math.degrees(math.atan2(p.x-center.x,center.y-p.y))%360
+    for g in drawings:
+        it=g['items'];f=g.get('fill');r=g['rect']
+        if not f or max(f)>.25 or not (4<r.width<30 and 4<r.height<30):continue
+        if len(it)<3 or it[0][0]!='l' or it[-1][0]!='l' or any(t[0]!='c' for t in it[1:-1]):continue
+        center=it[0][1]
+        if center.distance_to(it[-1][2])>.25:continue
+        a,b=angle(center,it[0][2]),angle(center,it[-1][1])
+        if min(abs(a-round(a/30)*30),360-abs(a-round(a/30)*30))>2 or abs(b-round(b/30)*30)>2:continue
+        a,b=round(a/30)*30%360,round(b/30)*30%360
+        mid=angle(center,it[1][-1]);span=(b-a)%360
+        if (mid-a)%360>span+2:a,b=b,a;span=(b-a)%360
+        if span not in (60,90,120,150,180,210,240,270,300):continue
+        out.append({'center':[round(center.x,3),round(center.y,3)],'start':a,'end':b,'coverageDegrees':span,'verified':False})
+    return out
+
+
+def weapon_matches(cards, catalog):
+    result=[]
+    aliases={'lt particle beam':'light particle beam','lt particle cannon':'light particle cannon','hvy plasma cannon':'heavy plasma cannon','med plasma cannon':'medium plasma cannon','lt plasma cannon':'light plasma cannon','std particle beam':'standard particle beam'}
+    def norm(s):
+        n=audit.card_name(s);return aliases.get(n,n)
+    for card in cards:
+        matches=[w for w in catalog if norm(w['name'])==norm(card['name'])]
+        match=matches[0] if len(matches)==1 else None
+        diffs=[{'field':k,'printed':v,'registered':match.get(k)} for k,v in card['fields'].items() if match and k in match and v!=match[k]]
+        result.append({'printed':card,'registeredId':match['id'] if match else None,'differences':diffs,'status':'review-difference' if diffs else 'candidate' if match else 'unresolved'})
+    return result
+
+
+def prepare(paths, output, profiles, catalog, font_map=None):
+    output=Path(output)
+    output.mkdir(parents=True,exist_ok=False)
+    known=defaultdict(list)
+    for h in profiles:
+        sha=h.get('source',{}).get('sha256')
+        if sha:known[sha].append(h)
+    docs=[];seen=set();templates=[];summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[]}
+    # A two-pass archive process enables reference matching regardless of archive order.
+    for name,data in audit.documents(paths):
+        digest=hashlib.sha256(data).hexdigest()
+        if digest in seen:
+            summary['duplicates'].append({'file':name,'sha256':digest});continue
+        seen.add(digest)
+        try:
+            with fitz.open(stream=data,filetype='pdf') as doc:
+                if len(doc)!=1 or tuple(doc[0].rect)!=(0,0,612,792) or doc[0].rotation:
+                    summary['errors'].append({'file':name,'reason':'Unsupported multi-page or non-standard SCS layout'});continue
+                if digest in known:
+                    templates.extend(build_templates(doc[0],[h for h in known[digest] if h.get('source',{}).get('page',1)==1 and h.get('selectable') and h.get('automaticCombatReady')]))
+                    summary['registered'].append({'file':name,'sha256':digest,'ids':[h['id'] for h in known[digest]]});continue
+                docs.append((name,digest,data))
+        except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
+    # Index templates by grid footprint; avoid scanning the full library for every group.
+    by_shape=defaultdict(list)
+    for t in templates:by_shape[t['shape']].append(t)
+    for name,digest,data in docs:
+        folder=output/digest
+        try:
+            folder.mkdir()
+            (folder/'source.pdf').write_bytes(data)
+            with fitz.open(stream=data,filetype='pdf') as doc:
+                page=doc[0]; items=lines(page);fields=fields_from_page(page,items)
+                charts=chart_candidates(items);drawings=page.get_drawings()
+                gs=[]
+                for i,rs in enumerate(groups(audit.rectangles(page)),1):
+                    x,y,X,Y=bounds(rs)
+                    nearby=[t for t in items if x-18<=t['rect'][0]<=X+18 and y-30<=t['rect'][1]<=Y+30 and len(t['text'])<=24]
+                    gs.append({'candidateId':'grid-'+str(i),'rect':bounds(rs),'cells':rs,'nearbyText':nearby,
+                               'referenceMatches':classify(rs,drawings,by_shape.get(footprint(rs),[])),'verified':False})
+                arcs=arc_candidates(drawings)
+                # Keep all source text/coordinates, including notes, refits and unusual labels.
+                refit=[t for t in items if re.search(r'\b(refit|replace|upgrade|shaded|hatched|variant|limited deployment|unique|unreliable|rare|uncommon)\b',t['text'],re.I)]
+                cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                partial={'schemaVersion':2,'selectable':False,'automaticCombatReady':False}
+                for key,e in fields.items():
+                    obj=partial
+                    parts=key.split('.')
+                    for part in parts[:-1]:obj=obj.setdefault(part,{})
+                    obj[parts[-1]]=e['value']
+                revision=next((t['text'] for t in items if re.match(r'^Version\s',t['text'],re.I)),None)
+                partial['source']={'sha256':digest,'page':1,'archiveMember':name.split(':',1)[-1],**({'revision':revision} if revision else {})}
+                review=['Identity, publication and revision','System group ownership, section, armour, power and ratings','Weapon mount numbering, card power, counts and arc assignments (including shared/full-circle arcs)','Complete chart labels and runtime mappings','Small-craft tracks and independent hangars','All special notes, deployment and historical refits','Unextracted or conflicting statistics','Static/editable artwork alignment and independent source comparison']
+                if not items:review.append('No readable vector text; inspect original manually')
+                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'weaponCardCandidates':cards,'systemCandidates':gs,'arcCandidates':arcs,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
+                # Overlay is for reviewing candidate groups, not asserting their ownership.
+                for g in gs:
+                    box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
+                    page.insert_text((box.x0,max(5,box.y0-2)),g['candidateId'],fontsize=5,color=(0,.4,0),overlay=True)
+                page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(folder/'review-overlay.png')
+            try:
+                svg,report=converter.convert_bytes(data,font_map)
+                (folder/'draft-live.svg').write_bytes(svg)
+                with fitz.open(stream=data,filetype='pdf') as doc:(folder/'draft-schematic.svg').write_text(doc[0].get_svg_image(text_as_path=True),encoding='utf8')
+                draft['conversion']=report
+            except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
+            (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
+            summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
+                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'arcs':len(arcs),
+                'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
+        except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
+    summary.update({'referenceTemplates':len(templates),'status':'drafts-only','nextStep':'Resolve each review item, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
+    (output/'preparation-report.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf8')
+    return summary
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('sources',nargs='+');p.add_argument('--output',required=True);p.add_argument('--font-map')
+    a=p.parse_args();data=json.load(sys.stdin)
+    report=prepare(a.sources,a.output,data['profiles'],data['weapons'],json.loads(Path(a.font_map).read_text()) if a.font_map else None)
+    print(json.dumps({**report,'drafts':len(report['drafts']),'registered':len(report['registered']),'duplicates':len(report['duplicates'])},indent=2))
+    return 1 if report['errors'] else 0
+
+
+if __name__=='__main__':sys.exit(main())

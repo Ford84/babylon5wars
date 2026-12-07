@@ -2,6 +2,17 @@
 
 The importer registers an accurately transcribed, mechanically understood SCS. It is not a release certification programme. A 3D model is optional.
 
+## 0. Bulk preparation directly from original sources
+
+```sh
+pip install -r scripts/scs-requirements.txt
+npm run import:ship -- --prepare /path/to/centauri_official.zip --output /tmp/centauri-drafts
+```
+
+Pass one or more PDFs, ZIP archives or directories. The destination must be new. An optional `--font-map FILE` uses the converter's reviewed font mapping rules. No `--apply` is allowed. The preparation pass reads actual game hulls and executable weapon records, skips exact registered source digests, and learns candidate grid/outline templates from verified systems in registered originals present in the supplied archives. Include the complete faction archive, not only unregistered sheets, for reference coverage. It groups adjacent damage cells, ranks same-footprint system candidates using nearby vector outlines, extracts printed card matches, datacard values and position-aware d20 chart rows, identifies vector arc wedges and refit/availability evidence, and generates draft SVGs and numbered review overlays. Original PDF, positioned text, extracted evidence and unresolved fields stay together in a digest-named folder.
+
+`preparation-report.json` is the archive-wide queue; each `ship-draft.json` has a partial disabled record and review evidence. Grid shape matches are suggestions, not verified ownership; shared arcs, full-circle arcs, ambiguous labels, armour, ratings, historical transformations, section assignment, small-craft and unsupported source rules still need review. Font or page-layout problems are reported instead of silently substituting data. The output deliberately does not contain `ship.json` or `source-review.json`, so a draft cannot be registered by the existing importer. Complete those files and name the artwork to the final ID after comparison, then run the existing batch import once. No automatic activation or changes to runtime rules.
+
 ## 1. Read the source and prepare the data
 Open the original published SCS. Record its publication, printed revision, page, SHA-256 and stable ship ID. Use `ship-imports/ship.template.json` and `docs/ship-schema-reference.md`. Transcribe every relevant printed value: statistics, movement charts, power, sensors, defence, weapon cards and numbered mounts, firing arcs, system armour, damage boxes, hit charts, hangar contents and special notes. Never infer a missing value. Keep the original PDF outside Git.
 
