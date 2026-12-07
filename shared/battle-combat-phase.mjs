@@ -38,6 +38,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   record(s,'css_public_fire',{attacks:s.attacks});
  }
  const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{});
+ const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  tier.privateChoices=adjudication.privateChoices;
  s.pending=adjudication.pending.map(x=>({...x,targetId:tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
  if(!adjudication.complete)return;
@@ -55,13 +56,15 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
    commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
   }
   if(t.chameleon){
-   const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>({turn:s.turn,attack:a.cssComparison.actual,dice:tier.privateJournal[a.id]??null,choices:tier.privateChoices[a.id]??null,outcome:adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id)??null}));
+   const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>{
+    const actual=a.cssComparison.actual,d=tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
+    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice]}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
+   });
    t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
   }
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;
- const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
  delete s.cssShipTier;s.pending=[];s.damageRolled=true;
