@@ -23,12 +23,12 @@ import {failBattle as fail,recordBattleEvent as log} from './battle-state-access
 export function hangarOptions(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),m=t.movement?.state||{};
  const hull=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions),independent=hasIndependentBays(hull);
- const capacity=independent?e.hangarCapacity:e.destroyedSystems.includes('hangar')?0:Math.max(0,hullSystems(t.libraryId).find(x=>x.id==='hangar').boxes-t.condition.damage.tracks.hangar.marked);
+ const hangar=hullSystems(t.libraryId).find(x=>x.id==='hangar'),capacity=independent?e.hangarCapacity:!hangar||e.destroyedSystems.includes('hangar')?0:Math.max(0,hangar.boxes-(t.condition.damage.tracks.hangar?.marked??0));
  const aboard=(s.shuttles||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
  if(e.powerOff||t.jump?.maintaining||!independent&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
- if(!capacity)reasons.push('Hangar Destroyed');
+ if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
  const baseRate=damagedHangarRate(hull?.hangarRate??2,t.condition.effects.hangarCollapse),quality=crewQuality(hull);
  const complement=(s.shuttles??[]).filter(x=>x.carrierId===ship.id&&['aboard','deployed'].includes(x.status)).length+(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&['aboard','deployed'].includes(f.status)).reduce((n,f)=>n+fighterFlightStatus(f).activeCount,0);

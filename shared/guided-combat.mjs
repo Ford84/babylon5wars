@@ -1,3 +1,4 @@
+import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {flashDamage,replayFlashAttack} from './flash-damage.mjs';
@@ -96,6 +97,7 @@ function prepareSystem(s){
  const systems=new Map(hullSystems(r.states[r.attack.targetId].libraryId).map(system=>[system.id,system]));
  let candidates=damageSystemCandidates(r.token,section,r.states[r.attack.targetId].libraryId).filter(id=>r.states[r.attack.targetId].tracks[id]?.marked<systems.get(id)?.boxes);
  if(section==='primary'&&r.token==='side_thrust'&&['port','starboard'].includes(r.incoming))candidates=candidates.filter(id=>id===(r.incoming==='port'?'port_thrust':'starboard_thrust'));
+ candidates=lcvFacingHitCandidates({hull:hullProfile(r.states[r.attack.targetId].libraryId),candidates,attacker:s.fireSnapshot.find(x=>x.id===r.attack.shipId),target:s.fireSnapshot.find(x=>x.id===r.attack.targetId)});
  r.candidates=candidates;r.selected=candidates[0]||null;
  if(candidates.length>1){r.stage='system_choice';r.actorId=owner(s,r.attack.targetId);}else if(r.raking)applyRake(s);else{r.stage='damage_roll';r.actorId=owner(s,r.attack.shipId);}
 }

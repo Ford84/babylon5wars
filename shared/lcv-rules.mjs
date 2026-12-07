@@ -16,3 +16,11 @@ export function validateLcvDriveAllocation(h,allocation,cost){
  return true;
 }
 export const lcvCalledShotAllowed=system=>system?.kind==='weapon';
+
+ // Apply facing priority only to eligible surviving mounts. If none bears,
+ // retain the surviving options; a destroyed bearing mount is not a candidate.
+export function lcvBearingPriority(hull,candidates,bearingIds){
+ if(!isLightCombatVessel(hull))return candidates;
+ const preferred=candidates.filter(id=>bearingIds.includes(id));
+ return preferred.length?preferred:candidates;
+}
