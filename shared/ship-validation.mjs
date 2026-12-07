@@ -14,7 +14,8 @@ export function validateShipRecord(ship){
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- for(const k of ['combatPoints','sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
+ if(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true)bad('combatPoints','Zero requires explicitly provisional unknown printed valuation');
+ for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
  for(const k of ['turnCost','turnDelay'])if(!Array.isArray(ship[k])||ship[k].length!==12||ship[k].some(v=>!integer(v)))bad(k,'Expected twelve nonnegative speed entries');

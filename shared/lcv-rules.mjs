@@ -3,11 +3,11 @@ import {isLightCombatVessel} from './reactor-survival.mjs';
 export {isLightCombatVessel};
 export const engineSystem=h=>h?.scs?.systems.find(s=>s.kind===(isLightCombatVessel(h)?'drive':'engine'));
 export const sensorSystem=h=>h?.scs?.systems.find(s=>s.kind===(isLightCombatVessel(h)?'control':'sensor'));
-export function validateLcvEW({available,offensive,defensive=0,closeCombat=0,other=0}){
+export function validateLcvEW({available,offensive,defensive=0,closeCombat=0,other=0,offensiveCap=available}){
  const vals=Object.values(offensive??{});
- if(![available,defensive,closeCombat,other,...vals].every(n=>Number.isSafeInteger(n)&&n>=0))throw new RangeError('Invalid LCV EW allocation');
+ if(![available,offensiveCap,defensive,closeCombat,other,...vals].every(n=>Number.isSafeInteger(n)&&n>=0))throw new RangeError('Invalid LCV EW allocation');
  const attack=vals.reduce((a,b)=>a+b,0);
- if(attack+defensive+closeCombat+other>available||attack<Math.max(0,available-2)||defensive+closeCombat+other>2)throw new RangeError('LCV must allocate all but two EW points offensively');
+ if(attack+defensive+closeCombat+other>available||attack<Math.min(offensiveCap,Math.max(0,available-2))||defensive+closeCombat+other>2)throw new RangeError('LCV must allocate all but two EW points offensively');
  return true;
 }
 export function validateLcvDriveAllocation(h,allocation,cost){
