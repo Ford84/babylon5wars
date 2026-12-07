@@ -1,0 +1,106 @@
+name: Centauri fourth reviewed bundle import
+on:
+  push:
+    branches: [centauri-phase2-fourth-import]
+    paths: [.github/workflows/centauri-phase2-fourth-transfer.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify pinned baseline and reviewed package
+        env:
+          BUNDLE_URL: 'https://www.dropbox.com/scl/fi/l4kj39e6lkeoq3sxn4ga6/centauri-phase2-fourth-batch-reviewed.zip?rlkey=y082q7mbof999nb68qlmub50d&dl=1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "798ee4bd8606042b488f81b2dd05800cb58bf9fa"
+          curl --fail --location --retry 2 --silent --show-error "$BUNDLE_URL" -o "$RUNNER_TEMP/centauri.zip"
+          echo "0e0bdff8e8eba9c8d627064ee766ed7c6ad47dbaae0aae67c82aa99c51cf33fa  $RUNNER_TEMP/centauri.zip" | sha256sum -c -
+          python - <<'PY'
+          import os, pathlib, json, hashlib, zipfile, stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          ids=["centauri-varilon-v1-2e-v6","centauri-varilon-v1-2e-v6-2005","centauri-privateer-pillum-v1-2e-v6"]
+          with zipfile.ZipFile(root/'centauri.zip') as z:
+              names=z.namelist()
+              expected={'README.txt','source-validation.json','manifest.json'}
+              for n,i in enumerate(ids,1):
+                  expected.update(f'reviewed-bundles/{n:02d}-{i}/{p}' for p in ['ship.json','source.pdf','source-review.json',i+'-live.svg',i+'-v1-schematic.svg'])
+                  expected.add(f'review-evidence/{i}/review-overlay.png')
+              assert len(names)==21 and len(set(names))==21 and set(names)==expected
+              assert all(not stat.S_ISLNK(x.external_attr>>16) for x in z.infolist())
+              manifest=json.loads(z.read('manifest.json'))
+              assert set(manifest)==expected-{'manifest.json'}
+              assert all(hashlib.sha256(z.read(p)).hexdigest()==h for p,h in manifest.items())
+              for n,i in enumerate(ids,1):
+                  d=f'reviewed-bundles/{n:02d}-{i}/'
+                  h=json.loads(z.read(d+'ship.json'))
+                  r=json.loads(z.read(d+'source-review.json'))
+                  assert h['id']==i and h['selectable'] is False and h['automaticCombatReady'] is False
+                  assert hashlib.sha256(z.read(d+'source.pdf')).hexdigest()==h['source']['sha256']==r['sourceSha256']
+                  assert r['sourceReview'].strip()
+                  if n<=2: assert h['variantOf']=='centauri-balciron-v3-2e-wcr'
+                  if n==2: assert h['historicalRefitOf']==ids[0]
+              z.extractall(root/'centauri-import')
+          print('Verified 20 manifest entries and three source reviews')
+          PY
+          node --input-type=module -e 'import assert from "node:assert/strict";import {HULL_PROFILES} from "./shared/hull-registry.mjs";assert.ok(HULL_PROFILES.some(h=>h.id==="centauri-balciron-v3-2e-wcr"&&h.selectable));'
+      - name: Dry run reviewed ship importer
+        run: |
+          set -euo pipefail
+          node scripts/import-ship.mjs "$RUNNER_TEMP/centauri-import/reviewed-bundles" --batch | tee "$RUNNER_TEMP/dry.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/dry.json"));assert.equal(r.ready,3);assert.equal(r.development,0);assert.equal(r.registered,0);assert.ok(r.reports.every(x=>x.ready&&!x.selectable));'
+      - name: Register and enable reviewed ships
+        run: |
+          set -euo pipefail
+          node scripts/import-ship.mjs "$RUNNER_TEMP/centauri-import/reviewed-bundles" --batch --apply | tee "$RUNNER_TEMP/apply.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/apply.json"));assert.equal(r.registered,3);assert.equal(r.enabled,3);assert.equal(r.development,0);'
+      - name: Verify exact registration and source round trip
+        run: |
+          set -euo pipefail
+          npm run verify:ship-activation
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {HULL_PROFILES} from './shared/hull-registry.mjs';
+          import {shipCapabilityReport} from './scripts/ship-capability-report.mjs';
+          import {bundleDifferences,verifySerializedRoundTrip} from './scripts/audit-ship-bundles.mjs';
+          for(const id of ["centauri-varilon-v1-2e-v6","centauri-varilon-v1-2e-v6-2005","centauri-privateer-pillum-v1-2e-v6"]){
+            const h=HULL_PROFILES.find(x=>x.id===id);
+            assert.ok(h?.selectable&&h.automaticCombatReady,id);
+            const raw=JSON.parse(readFileSync('ship-imports/'+id+'/ship.json','utf8'));
+            assert.deepEqual(bundleDifferences(raw,h),[],id);
+            assert.ok(await verifySerializedRoundTrip(raw),id);
+            assert.deepEqual(shipCapabilityReport(raw,{existing:HULL_PROFILES}).activation.blockers,[],id);
+            for(const key of ['variantOf','historicalRefitOf']) if(raw[key]) assert.ok(HULL_PROFILES.some(x=>x.id===raw[key]&&x.selectable),id+' '+key);
+            console.log('Verified active and exact source round trip:',id);
+          }
+          JS
+          node --test tests/ship-import.test.mjs tests/ship-development.test.mjs tests/imported-ship-modules.test.mjs tests/ship-activation-registry.test.mjs tests/ship-capability-report.test.mjs tests/acceptance-revision.test.mjs
+      - name: Commit only importer output to review branch
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/centauri-phase2-fourth-transfer.yml
+          git add --all
+          python - <<'PY'
+          import subprocess
+          ids=["centauri-varilon-v1-2e-v6","centauri-varilon-v1-2e-v6-2005","centauri-privateer-pillum-v1-2e-v6"]
+          expected={'shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json'}
+          for i in ids:
+              expected.update([f'shared/ships/centauri/{i}.mjs',f'shared/ships/centauri/{i}-scs.mjs',f'ship-imports/{i}/ship.json',f'public/images/{i}-live.svg',f'public/images/{i}-v1-schematic.svg'])
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only','HEAD^'],text=True).splitlines())
+          assert actual==expected,(actual-expected,expected-actual)
+          print('Verified exactly',len(expected),'intended output files')
+          PY
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import three source-reviewed Centauri configurations'
+          git push origin HEAD:refs/heads/centauri-phase2-fourth-import
