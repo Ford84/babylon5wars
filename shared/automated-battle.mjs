@@ -1,3 +1,4 @@
+import {hullProfile} from './hull-registry.mjs';
 import {finishShipMissileTransfers} from './ship-missile-technology.mjs';
 import {reconcileBattleCargo} from './battle-cargo.mjs';
 import {startGravityNet} from './battle-gravity-net.mjs';
