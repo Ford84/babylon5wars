@@ -20,6 +20,7 @@ jobs:
       - name: Verify fixed-rate attacks, replay and existing variable-rate fire
         run: node --test tests/narn-fixed-rate-pulse.test.mjs tests/advanced-fire-resolution.test.mjs tests/ship-damage-dice.test.mjs tests/weapon-resolution.test.mjs
       - name: Run every registered Narn guided battle
-        run: node --test --test-name-pattern='Complete guided battle acceptance: narn-' tests/hull-battle-acceptance.test.mjs
+        run: |
+          node --test --test-name-pattern='Complete guided battle acceptance: narn-' tests/hull-battle-acceptance.test.mjs
       - run: npm run verify:ship-activation
       - run: npm run build
