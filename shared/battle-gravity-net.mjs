@@ -1,3 +1,4 @@
+import {stableStarbase} from './starbase-rules.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // 2E Compendium p.93; Kitchen Sink §8.8.2 and Appendix A p.286.
 // Weapon-Based Movement: after normal movement and before combat pivots.
@@ -33,7 +34,7 @@ function defaultUnits(s){
   return {...x,libraryId:x.public_state?.libraryId,hullClass:fighter?'fighter':shuttle?'shuttle':hull?.class,
    graviticDrive:!!(hull?.graviticDrive||special?.graviticDrive||carrierHull?.faction==='Minbari'),
    magnetoGraviticDrive:!!(hull?.magnetoGraviticDrive||special?.magnetoGraviticDrive),
-   stable:hull?.class==='base'&&x.stable!==false||x.stable===true,
+   stable:stableStarbase(hull,x)||hull?.class==='base'&&x.stable!==false||x.stable===true,
    sameHexPrevious:s.approaches?.[x.id]??{}};
  });
 }
