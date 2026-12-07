@@ -54,8 +54,8 @@ export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',form
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  if(h.modelUrl)return {id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
- // Explicitly deferred disabled hulls must not masquerade as a textured Vorchan.
- if(h.modelDeferred===true&&h.selectable===false&&h.automaticCombatReady===false)return {id:h.id,label:shipDisplayName(h.name)+' (Model Pending)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
+ // Model-less imported hulls use a genuine generic tactical token, even when playable.
+ if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
  if(h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
  return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:shipDisplayName(h.name),faction:h.faction};
 }
@@ -115,7 +115,7 @@ export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
 export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'})),
  { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},
- ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
+ ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod,
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},

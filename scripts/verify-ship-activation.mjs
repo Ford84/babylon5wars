@@ -12,6 +12,11 @@ import {LEGACY_IMPORTED_IDS,registryProblems} from '../shared/ship-activation-re
 export {LEGACY_IMPORTED_IDS};
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const stable=v=>Array.isArray(v)?v.map(stable):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+export function sourceReviewFingerprint(record){
+ // Model changes do not change the printed SCS or its mechanics.
+ const {modelUrl,modelFormat,modelConfig,modelDeferred,mapToken,reuseModel,...source}=record;
+ return reviewFingerprint({...source,weapons:source.weapons.map(w=>({id:w.id,mounts:w.mounts}))});
+}
 export function reviewFingerprint(record){
  const {activationEvidence,verification,selectable,automaticCombatReady,completeForAutomaticCombat,...payload}=record;
  return hash(JSON.stringify(stable(payload)));
@@ -26,8 +31,9 @@ export async function verifyActivation(record,{repositoryRoot=root,existing=HULL
  const {activationEvidence,importContractVersion,verification,completeForAutomaticCombat,...raw}=record;
  const coverage=shipCapabilityReport({...raw,selectable:false,automaticCombatReady:false},{existing});
  issues.push(...coverage.activation.blockers.map(x=>x.path+': '+x.message));
- if(activationEvidence?.recordSha256!==reviewFingerprint(record))issues.push('Reviewed record fingerprint does not match');
- const assets={schematic:record.scsImage,editable:record.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),...(record.modelUrl?{model:record.modelUrl}:{})};
+ const sourceOnly=activationEvidence?.approvalMode==='source-reviewed';
+ if(activationEvidence?.recordSha256!==(sourceOnly?sourceReviewFingerprint(record):reviewFingerprint(record)))issues.push('Reviewed record fingerprint does not match');
+ const assets={schematic:record.scsImage,editable:record.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),...(!sourceOnly&&record.modelUrl?{model:record.modelUrl}:{})};
  for(const [key,url] of Object.entries(assets)){
   if(typeof url!=='string'||!/^\/(images|models)\/[a-z0-9/.-]+$/.test(url)||url.includes('..')){issues.push('Invalid reviewed asset '+key);continue;}
   try{const current=hash(await readFile(resolve(repositoryRoot,'public'+url)));if(activationEvidence?.assets?.[key]!==current&&!(key==='model'&&priorModelHashAllowed(url,activationEvidence?.assets?.model,current)))issues.push('Reviewed asset fingerprint differs: '+key);}catch(e){issues.push('Missing reviewed asset '+key);}

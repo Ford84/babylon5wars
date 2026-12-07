@@ -78,8 +78,18 @@ def convert_bytes(pdf, font_map=None):
               "visual_acceptance": "pending"}
     return result, report
 
-def convert(source, destination, report_path=None, font_map=None):
-    data, report = convert_bytes(pathlib.Path(source).read_bytes(), font_map)
+def convert(source, destination, report_path=None, font_map=None, schematic=None):
+    pdf = pathlib.Path(source).read_bytes()
+    data, report = convert_bytes(pdf, font_map)
+    # Original path-based companion and editable SVG from the same PDF.
+    if schematic:
+        if pathlib.Path(schematic).resolve() == pathlib.Path(destination).resolve():
+            raise ValueError('Static and editable SVG paths must be distinct')
+        with fitz.open(stream=pdf, filetype='pdf') as doc:
+            static = doc[0].get_svg_image(text_as_path=True).encode('utf-8')
+        output_static = pathlib.Path(schematic)
+        output_static.parent.mkdir(parents=True, exist_ok=True)
+        output_static.write_bytes(static)
     output = pathlib.Path(destination)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(data)
@@ -94,7 +104,8 @@ if __name__ == "__main__":
     parser.add_argument("source")
     parser.add_argument("destination")
     parser.add_argument("--report")
+    parser.add_argument("--schematic", help="Optional original path-based SVG companion")
     parser.add_argument("--font-map", help="Reviewed JSON object mapping additional PDF font families to installed CSS faces")
     args = parser.parse_args()
     convert(args.source, args.destination, args.report,
-            json.loads(pathlib.Path(args.font_map).read_text(encoding="utf-8")) if args.font_map else None)
+            json.loads(pathlib.Path(args.font_map).read_text(encoding="utf-8")) if args.font_map else None, args.schematic)
