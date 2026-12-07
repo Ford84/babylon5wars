@@ -91,6 +91,46 @@ class PreparationTests(unittest.TestCase):
             self.assertFalse((folder/'ship.json').exists())
             self.assertFalse((folder/'source-review.json').exists())
 
+    def test_labelled_outline_owns_staggered_cells_and_excludes_strays(self):
+        c=prep.components
+        def outline(x,y,scale,seq):
+            pts=[fitz.Point(x+a*scale,y+b*scale) for a,b in
+                 [(0,0),(2,2),(10,2),(12,0),(12,10),(9,13),(3,13),(0,10),(0,0)]]
+            return {'rect':fitz.Rect(x,y,x+12*scale,y+13*scale),
+                    'items':[('l',a,b) for a,b in zip(pts,pts[1:])],
+                    'fill':(1,1,1),'seqno':seq}
+        legend=outline(20,100,1,1)
+        icon=outline(200,250,3,2)
+        frame={'rect':fitz.Rect(15,85,115,145),'items':[],
+               'fill':None,'seqno':0}
+        items=[{'text':'ICON RECOGNITION','rect':[18,88,100,98]},
+               {'text':'Thruster','rect':[43,102,82,110]}]
+        cells=[(213,259,219,265),(210,265,216,271),(216,265,222,271),(400,400,406,406)]
+        self.assertEqual(c.signature(legend),c.signature(icon))
+        found,rest=c.component_candidates([frame,legend,icon],cells,items)
+        self.assertEqual(len(found),1)
+        self.assertEqual(found[0]['kind'],'thruster')
+        self.assertEqual(len(found[0]['cells']),3)
+        self.assertFalse(found[0]['verified'])
+        self.assertEqual(rest,[cells[-1]])
+        # A source outline without a label must not invent a component type.
+        found,rest=c.component_candidates([icon],cells,[])
+        self.assertFalse(found)
+        self.assertEqual(rest,cells)
+
+    def test_exact_source_component_audit_flags_kind_difference(self):
+        c=prep.components
+        cells=[[10,10,16,16],[16,10,22,16]]
+        found=[{'cells':cells,'kind':'sensor','labels':['sensors'],
+                'evidence':'local-legend','verified':False}]
+        profiles=[{'id':'reference','scs':{'systems':[
+            {'id':'engine','kind':'engine','verified':True,
+             'damageBoxes':[{'rect':r} for r in cells]}]}}]
+        r=c.compare_components(found,profiles)
+        self.assertEqual(r[0]['status'],'review-kind-difference')
+        self.assertEqual(r[0]['sourceKindCandidate'],'sensor')
+        self.assertEqual(profiles[0]['scs']['systems'][0]['kind'],'engine')
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
