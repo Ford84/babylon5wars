@@ -8,7 +8,7 @@ import fitz
 def classify(page):
     text=page.get_text()
     # Carrier hangar labels are insufficient: require fighter-specific stats and tracks.
-    return bool(re.search(r'Flight\s+Level\s+Combat',text,re.I) and re.search(r'(?:Ftr|Fighter|Flight)\s*#\s*\d+',text,re.I) and re.search(r'Jinking\s+Limit:',text,re.I) and re.search(r'Free\s+Thrust:',text,re.I))
+    return bool(re.search(r'Flight\s+Level\s+Combat',text,re.I) and (re.search(r'(?:Ftr|Fighter|Flight)\s*#\s*\d+',text,re.I) or (re.search(r'Dropped Out',text,re.I) and re.search(r'Ftr Destroyed',text,re.I))) and re.search(r'Jinking\s+Limit:',text,re.I) and re.search(r'Free\s+Thrust:',text,re.I))
 
 
 def centre(r):
@@ -22,7 +22,7 @@ def labels(page,phrase,textpage=None):
 def fields(text):
     result={};conflicts={}
     specs={
-        'class':r'Class:\s*((?:(?:Super[- ]Heavy|Heavy|Medium|Med\.?|Light|Lt\.?)\s+(?:Fighters?|Ftrs?\.?)|Shuttles?))',
+        'class':r'Class:\s*((?:(?:Super[- ](?:Heavy|Hvy\.?)|Heavy|Medium|Med\.?|Light|Lt\.?)\s+(?:Fighters?|Ftrs?\.?)|Shuttles?))',
         'serviceYear':r'In[- ]Service(?: Date)?:\s*(\d{4})',
         'serviceEra':r'In[- ]Service(?: Date)?:\s*(Ancient|Primordial)',
         'combatPoints':r'Point Value:\s*(\d+)\s*each',
@@ -46,6 +46,14 @@ def fields(text):
         elif vals:conflicts[k]=[t for _,t in found]
     for a,b in [('defence.forward','defence.aft'),('defence.port','defence.starboard'),('accelerationCost','decelerationCost')]:
         if a in result:result[b]=dict(result[a])
+    # Parenthetical defences can be configuration-dependent: retain the pair,
+    # without assuming which value is unshielded or which equipment applies.
+    for direction,label in [('forward','Fwd/Aft'),('port','Stb/Port')]:
+        pairs=re.findall(r'(?im)^\s*'+label+r' Defen[cs]e:\s*(\d+)\s*\((\d+)\)[^\S\n]*$',text)
+        if len(set(pairs))==1:
+            result['alternativeDefence.'+direction]={'value':[int(v) for v in pairs[0]],'printed':pairs}
+            result.pop('defence.'+direction,None)
+            result.pop('defence.'+('aft' if direction=='forward' else 'starboard'),None)
     # A bare points value is evidence, not a guessed per-fighter cost.
     bare=re.findall(r'(?im)^\s*Point Value:[ \t]*(\d+)[ \t]*$',text)
     if len(set(bare))==1:result['unqualifiedPointValue']={'value':int(bare[0]),'printed':bare}
@@ -148,7 +156,7 @@ def arc_diagrams(drawings):
 
 def weapon_cards(text):
     rows=[l.strip().replace('\x03','') for l in text.splitlines() if l.strip()];out=[]
-    keys=r'Number of Guns|Class|Damage|Range Penalty|Max(?:imum)? Range|Fire Control|Rate of Fire|Intercept Rating|Ammunition|Cost'
+    keys=r'Number of Guns|Class|Damage|Range Penalty|Max(?:imum)? Range|Range|Fire Control|Rate of Fire|Intercept Rating|Ammunition|Missiles|Hit on|Cost'
     field=re.compile(r'^('+keys+r'):\s*(.+)$',re.I)
     for i,t in enumerate(rows[:-1]):
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 .\-/()&']{2,65}",t) or re.match(r'^(?:WEAPON DATA|SPECS|COMBAT STATS|SPECIAL NOTES|MANEUVERING|Flight|Ftr|Fighter|ARMOR|ARMOUR|Version|Initiative|Speed|Thrust Used|Jinking|Notes|Dropped Out)',t,re.I):continue
@@ -158,8 +166,14 @@ def weapon_cards(text):
             m=field.fullmatch(row)
             if not m:break
             values[m[1].lower()].append(m[2])
-        if 'damage' not in values or not ('number of guns' in values or 'class' in values):continue
-        out.append({'name':t,'printedFields':dict(values),'verified':False})
+        if 'damage' not in values or not ('number of guns' in values or 'class' in values or 'missiles' in values):continue
+        card={'name':t,'printedFields':dict(values),'verified':False}
+        guns=values.get('number of guns',[])
+        if len(guns)==1 and (m:=re.fullmatch(r'(\d+)\s*(?:\((Linked)\))?',guns[0],re.I)):
+            card['gunCountCandidate']=int(m[1])
+            if m[2]:card['linkedCandidate']=True
+            elif int(m[1])==1:card['linkedCandidate']=False
+        out.append(card)
     return out
 
 
@@ -168,7 +182,11 @@ def analyse(page,cells):
     counts=Counter(len(t['damageCells']) for t in tracks);combat=[]
     for m in re.finditer(r'(?im)^\s*(\d+(?:\s*-\s*\d+|\s+or more)?)\s+(above|below)\s*=\s*(\d+(?:/\d+)?|All)\s+Hit[s]?\s*$',text):
         combat.append({'relative':m[1]+' '+m[2],'fraction':m[3].lower(),'printed':m[0].strip()})
-    return {'fieldEvidence':stats,'conflictingFields':conflicts,'armourCandidates':armour(page,drawings),'fighterTracks':tracks,'printedFlights':flights,'trackCoverage':coverage,'structureBoxCounts':dict(counts),'flightLevelCombat':combat,'flightLevelCombatProhibited':bool(re.search(r'Do not use flight level\s+combat',text,re.I)),'weaponCardCandidates':weapon_cards(text),'fighterArcDiagrams':arc_diagrams(drawings),'positionedText':[{'text':''.join(s['text'] for s in l['spans']),'rect':list(l['bbox'])} for b in page.get_text('dict')['blocks'] for l in b.get('lines',[])],'verified':False}
+    cards=weapon_cards(text);arcs=arc_diagrams(drawings)
+    # When multiple weapons or diagrams are printed, their association remains
+    # unresolved. No angle or runtime firing-arc type is inferred from a mask.
+    if len(cards)==len(arcs)==1:cards[0]['arcDiagramCandidateIndex']=0
+    return {'fieldEvidence':stats,'conflictingFields':conflicts,'armourCandidates':armour(page,drawings),'fighterTracks':tracks,'printedFlights':flights,'trackCoverage':coverage,'structureBoxCounts':dict(counts),'flightLevelCombat':combat,'flightLevelCombatProhibited':bool(re.search(r'Do not use flight level\s+combat',text,re.I)),'weaponCardCandidates':cards,'fighterArcDiagrams':arcs,'positionedText':[{'text':''.join(s['text'] for s in l['spans']),'rect':list(l['bbox'])} for b in page.get_text('dict')['blocks'] for l in b.get('lines',[])],'verified':False}
 
 
 def compare(report,profiles):
