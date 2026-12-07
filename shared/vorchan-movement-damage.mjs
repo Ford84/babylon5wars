@@ -1,3 +1,5 @@
+import {hullProfile} from './hull-registry.mjs';
+import {reactorDestroysHull} from './reactor-survival.mjs';
 import {hullSystems} from './vorchar.mjs';
 // Damage bridge for the trial Vorchan. This is intentionally strict: damage-box
 // values are accepted only after external SCS adjudication. No fabricated tracks.
@@ -28,6 +30,6 @@ export function assertVorchanMovementDamageConsistent(trial){
   const track=hullSystems(trial.libraryId).find(s=>s.id===id);
   if(!track?.verified||!whole(marked)||marked>track.boxes)throw new RangeError('Unverified SCS system damage: '+id);
  }
- if((trial.destroyedSystems??[]).includes('reactor'))throw new RangeError('Reactor destroyed');
+ if((trial.destroyedSystems??[]).includes('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId)))throw new RangeError('Reactor destroyed');
  return true;
 }

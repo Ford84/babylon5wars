@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
@@ -90,7 +91,7 @@ export function weaponRangePenalty({range,penaltyPerStep,hexesPerStep=1}){
 }
 export function targetFireControlIndex(hullClass){
  if(['capital','heavy_combat','base'].includes(hullClass))return 0;
- if(['medium','light_combat'].includes(hullClass))return 1;
+ if(hullClass==='medium'||isLightCombatVessel({class:hullClass}))return 1;
  if(['fighter','shuttle'].includes(hullClass))return 2;
  throw new RangeError('Unverified target hull class');
 }

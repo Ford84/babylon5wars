@@ -10,7 +10,7 @@ function next(s){
  const r=s.criticalResolution;
  while(++r.index<r.queue.length){
   const check=r.queue[r.index],ship=s.ships.find(x=>x.id===check.shipId),marked=ship.private_state.trial.condition.damage.tracks[check.systemId].marked;
-  if(!['officers','magazine'].includes(check.kind)&&marked>=hullSystems(ship.private_state.trial.libraryId).find(system=>system.id===check.systemId).boxes)continue;
+  if(!['officers','magazine','control-destroyed'].includes(check.kind)&&marked>=hullSystems(ship.private_state.trial.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   Object.assign(r,{check:{...check,marked,modifier:marked+check.excess},stage:'critical_roll',rollerId:ship.owner_id,actorId:ship.owner_id,roll:null,secondaryRoll:null,result:null,requiresSecondary:false,magazinePending:null,magazineJournal:null,magazineBase:null});return false;
  }
  s.criticalResolution=null;return true;

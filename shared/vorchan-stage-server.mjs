@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from './lcv-rules.mjs';
 import {boardContains} from './battle-setup.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
@@ -75,7 +76,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const rating=id=>dead.has(id)?0:currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn);
   const side=sideIds.reduce((n,id)=>n+rating(id)*2,0);
   const main=mainIds.reduce((n,id)=>n+rating(id)*2,0);
-  const physicalMaximum=Math.min(side,Math.ceil(needed/2)) + Math.min(main,Math.ceil(needed/2));
+  const physicalMaximum=isLightCombatVessel(hull)?limits.availableThrust:Math.min(side,Math.ceil(needed/2)) + Math.min(main,Math.ceil(needed/2));
   if(!power.engineDestroyed&&needed<=limits.availableThrust&&physicalMaximum>=needed)throw new RangeError('Voluntary extended-turn cancellation prohibited');
   next={...old,extendedTurn:null,started:true,version:old.version+1,history:[...old.history,{type:'extended-cancel',reason:'verified physical thrust shortfall',forfeitedThrust:ext.initialThrust}]};
  }else if(action.type==='extended-start'){
@@ -133,6 +134,14 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const allocation=action.thrusters??{};
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||Object.values(allocation).reduce((a,b)=>a+b,0)!==manoeuvreCost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
  validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId,graviticDrive:hull.graviticDrive});
+ // A combined drive channels all generated thrust without directional ratings or overthrust.
+ if(isLightCombatVessel(hull)){
+  const previousEngineSpent=trial.movement?.turn===turn?(trial.movement.engineThrustSpent??old.thrustSpent):0;
+  const engineThrustSpent=previousEngineSpent+manoeuvreCost;
+  if(engineThrustSpent>limits.availableThrust)throw new RangeError('Insufficient drive thrust');
+  const updatedTrial={...trial,movement:{turn,purchasedThrust:nextPurchase,powerSpent:committed?.thrustPower??nextPurchase*hull.engineEfficiency.power,state:next,engineThrustSpent,thrusterLedger:{},pendingOverthrustChecks:[]}};
+  return {nextShip:{q:next.q,r:next.r,facing:next.facing,speed:next.speed},nextPrivateState:{...privateState,trial:updatedTrial},movement:next,spent:next.thrustSpent,engineThrustSpent,powerSpent:updatedTrial.movement.powerSpent};
+ }
  const previousLedger=(trial.movement?.turn===turn?trial.movement.thrusterLedger:null);
  const criticalEffects=trial.thrusterCriticalEffects??{};
  assertVorchanMovementDamageConsistent(trial);

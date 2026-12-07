@@ -1,3 +1,4 @@
+import {isLightCombatVessel,validateLcvEW} from './lcv-rules.mjs';
 import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
 import {commitAdaptiveDecision} from './advanced-defences.mjs';
 import {elintBudget,validateElint,fixedEWForUnits,selectDisruption} from './elint.mjs';
@@ -22,6 +23,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),reserved=command.closeCombatReserve??0,spent=defensive+attack+elintBudget(elint)+reserved;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attack>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
+  if(isLightCombatVessel(hull))validateLcvEW({available,offensive,defensive,closeCombat:reserved,other:elintBudget(elint)});
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set(ewTargets.map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[,v])=>n+v,0);

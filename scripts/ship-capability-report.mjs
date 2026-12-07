@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
@@ -19,7 +20,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','cargo','grappling-claw']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','cargo','grappling-claw','control','drive']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -74,13 +75,13 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const k of ['pivotCost','rollCost'])check('movement',k,h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
  check('power','extraPower',Number.isSafeInteger(h.extraPower),'Printed signed extra power required');
  check('hull','initiativeBonus',Number.isSafeInteger(h.initiativeBonus),'Printed initiative modifier required');
- for(const k of ['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
+ for(const k of isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
  for(const s of systems){
   const p='scs.systems.'+s.id;
-  if(!IMPORT_SYSTEM_KINDS.has(s.kind))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
+  if(!IMPORT_SYSTEM_KINDS.has(s.kind)||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
   check('geometry',p+'.section',sections.has(s.section),'System section missing from SCS');
-  if(['engine','thruster'].includes(s.kind))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
-  if(s.kind==='sensor')check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');
+  if(['engine','thruster','drive'].includes(s.kind))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
+  if(['sensor','control'].includes(s.kind))check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');
   if(s.powerRequired!=null)check('power',p+'.powerRequired',integer(s.powerRequired),'Invalid printed power');
   if(s.kind==='shield'){check('defence',p+'.shieldFactor',integer(s.shieldFactor,1),'Positive shield strength required');check('defence',p+'.arc',verifiedArc(s.arc),'Verified shield arc required');}
   if(s.kind==='self-repair'){check('repair',p+'.repairRate',integer(s.repairRate??s.iconValue,1),'Printed repair rating required');check('repair',p+'.scenarioRepairLimitPerIntactBox',integer(s.scenarioRepairLimitPerIntactBox,1),'Verified lifetime budget required');}
