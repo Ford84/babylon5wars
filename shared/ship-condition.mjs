@@ -80,7 +80,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {})}};
-  if(check.kind==='magazine'&&roll===20){
+  if(check.kind==='magazine'&&roll===20&&(n.ballisticLaunchers[id]?.stored??0)>0){
    const plan=classSMagazineExplosion({state:n.ballisticLaunchers[id],naturalRoll:roll,section:sys.section});
    n.ballisticLaunchers[id]=plan.state;c.damage.tracks[id].marked=sys.boxes;entry.effects.push('Missile Rack And Magazine Destroyed');entry.magazineExplosion=plan.explosion;
    return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
