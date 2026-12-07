@@ -7,8 +7,8 @@ export function validateMissileMagazineTracks(hull){
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!Array.isArray(tracks)){bad('missileMagazines','Expected printed magazine tracks');return issues;}
  const expected=(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine);
- const mounts=new Set(),ids=new Set(),rects=new Set((hull.scs?.systems??[]).flatMap(s=>(s.damageBoxes??[]).map(b=>b.rect.join(','))));
- for(const slots of Object.values(hull.smallCraftDamageTracks??{}))for(const track of slots)for(const b of track)rects.add(b.rect.join(','));
+ const mounts=new Set(),ids=new Set(),rects=new Set((hull.scs?.systems??[]).flatMap(s=>(Array.isArray(s.damageBoxes)?s.damageBoxes:[]).filter(b=>Array.isArray(b?.rect)).map(b=>b.rect.join(','))));
+ for(const slots of Object.values(hull.smallCraftDamageTracks??{}))if(Array.isArray(slots))for(const track of slots)if(Array.isArray(track))for(const b of track)if(Array.isArray(b?.rect))rects.add(b.rect.join(','));
  for(const t of tracks){
   const path='missileMagazines.'+t?.mountId,m=expected.find(x=>x.id===t?.mountId),p=shipBallisticProfile(m?.weaponId);
   if(!m||mounts.has(t?.mountId)||t.capacity!==p?.capacity||!Array.isArray(t.rectangles)||t.rectangles.length!==t.capacity){bad(path,'Magazine must match one installed finite-ammunition rack and its printed capacity');continue;}
