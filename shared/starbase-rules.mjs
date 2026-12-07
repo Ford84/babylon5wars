@@ -1,0 +1,150 @@
+// B5W 2E Rules Compendium PDF pp115–117; Kitchen Sink §§9.4.1–9.4.8.
+// Base rules are selected by reviewed physical section data, never faction or size.
+const data=(h,id)=>h?.sourceMechanics?.find(m=>m.id===id)?.printedData;
+const fail=m=>{throw new RangeError(m)};
+const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
+const mod=n=>((n%360)+360)%360;
+export const isStarbase=h=>!!data(h,'base-section-arcs')?.sections;
+export const baseSections=h=>Object.keys(data(h,'base-section-arcs')?.sections??{});
+const systems=h=>h?.scs?.systems??[];
+const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
+const megas=(h,s)=>data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[];
+export function damageCellCapacity(h,s,box){return isStarbase(h)&&megas(h,s).includes(box.id)?10:1;}
+export function systemDamageCapacity(h,s){
+ if(!s)return 0;
+ return s.boxes+(isStarbase(h)?9*megas(h,s).length:0);
+}
+// Mark complete ten-point cells first, ordinary boxes next; use an explicit
+// partial megabox when the remaining ordinary cells cannot represent the total.
+export function weightedDamageMarkers(h,s,marked){
+ if(!integer(marked)||marked>systemDamageCapacity(h,s))fail('Invalid damage total');
+ const large=new Set(megas(h,s)),big=s.damageBoxes.filter(b=>large.has(b.id)),small=s.damageBoxes.filter(b=>!large.has(b.id)),out=[];
+ const add=(b,n,capacity)=>{if(n)out.push({...b,systemId:s.id,markedDamagePoints:n,damageCapacity:capacity});};
+ for(const b of big)if(marked>=10){add(b,10,10);marked-=10;}
+ for(const b of small)if(marked){add(b,1,1);marked--;}
+ for(const b of big)if(marked&&!out.some(x=>x.id===b.id)){const n=Math.min(10,marked);add(b,n,10);marked-=n;}
+ if(marked)fail('Damage exceeds source cells');return out;
+}
+export function validateStarbaseLayout(h){
+ if(!isStarbase(h))fail('Reviewed base layout required');
+ const sections=baseSections(h),s=systems(h),meta=data(h,'base-megabox-damage'),reactors=data(h,'base-reactor-network')?.reactors;
+ if(sections.length<3||!sections.includes('primary')||!Array.isArray(reactors)||!meta||meta.megaboxValue!==10)fail('Incomplete source base mechanics');
+ if(s.some(x=>!sections.includes(x.section)||['engine','drive','thruster'].includes(x.kind)))fail('Unreviewed base system or mobile drive');
+ for(const sec of sections){
+  const a=sectionData(h)[sec],st=s.filter(x=>x.kind==='structure'&&x.section===sec),rs=s.filter(x=>x.kind==='reactor'&&x.section===sec);
+  if(![a.arcStart,a.arcEnd].every(x=>Number.isFinite(x)&&x>=0&&x<=360)||a.arcStart===a.arcEnd||!integer(a.armour)||st.length!==1||rs.length!==1||st[0].id!==sec+'_structure'||!reactors.includes(rs[0].id))fail('Invalid physical section '+sec);
+  if(!Array.isArray(h.hitCharts?.[sec])||!h.hitLocationOverrides?.[sec])fail('Missing printed hit chart '+sec);
+  if(s.some(x=>x.section===sec&&x.armour!==(x.kind==='shield'?0:a.armour)))fail('Section armour mismatch '+sec);
+ }
+ if(reactors.length!==sections.length||new Set(reactors).size!==reactors.length)fail('Invalid reactor list');
+ for(const [id,ids] of Object.entries(meta.megaboxIdsBySystem??{})){
+  const st=s.find(x=>x.id===id&&x.kind==='structure');
+  if(!st||!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(k=>!st.damageBoxes.some(b=>b.id===k)))fail('Invalid megabox source IDs');
+ }
+ if(s.reduce((n,x)=>n+x.boxes,0)!==meta.physicalBoxes||s.reduce((n,x)=>n+systemDamageCapacity(h,x),0)!==meta.damagePoints)fail('Source cell totals differ');
+ for(const m of h.weaponMounts??[]){
+  const a=sectionData(h)[m.section],width=a&&((a.arcEnd-a.arcStart===360)?360:mod(a.arcEnd-a.arcStart));
+  if(!a||!m.arc?.verified||m.arc.start!==a.arcStart||m.arc.end!==a.arcEnd||m.arc.coverageDegrees!==width)fail('Mount arc differs from its base section');
+ }
+ return true;
+}
+export function baseBearingSections(h,bearing){
+ if(!isStarbase(h)||!Number.isFinite(bearing))fail('Verified incoming bearing required');
+ const eligible=baseSections(h).filter(sec=>sec!=='primary').filter(sec=>{
+  const {arcStart,arcEnd}=sectionData(h)[sec],width=arcEnd-arcStart===360?360:mod(arcEnd-arcStart);
+  return mod(bearing-arcStart)<=width+1e-8||mod(arcStart-bearing)<1e-8;
+ });return eligible.length?eligible:['primary'];
+}
+// Same attacking unit, target and turn share ONE normal section choice.
+// Callers must use a fresh ledger for each turn, not each weapon/tier.
+export function chooseBaseSection({hull,bearing,attackerId,targetId,turn,ledger={},selection}){
+ if(!attackerId||!targetId||!integer(turn,1))fail('Invalid section choice identity');
+ const choices=baseBearingSections(hull,bearing),key=JSON.stringify([turn,attackerId,targetId]),old=ledger[key];
+ if(old!==undefined){if(!choices.includes(old)||selection!==undefined&&selection!==old)fail('All normal fire from one attacker uses the same base section');return {section:old,choices,ledger};}
+ if(selection===undefined&&choices.length>1)return {requiresChoice:true,choices,ledger};
+ const section=selection??choices[0];if(!choices.includes(section))fail('Section does not face the incoming shot');
+ return {section,choices,ledger:{...ledger,[key]:section}};
+}
+export function baseOppositeSections(h,section){
+ const sides=baseSections(h).filter(s=>s!=='primary'),centre=s=>{const a=sectionData(h)[s];return mod(a.arcStart+mod(a.arcEnd-a.arcStart)/2);};
+ if(!sides.includes(section))fail('Piercing requires a physical facing side');
+ const opposite=mod(centre(section)+180),ordered=sides.filter(s=>s!==section).map(s=>({s,a:centre(s)})).sort((a,b)=>a.a-b.a);
+ const exact=ordered.find(x=>Math.min(mod(x.a-opposite),mod(opposite-x.a))<1e-8);
+ if(exact)return [exact.s];
+ const before=[...ordered].reverse().find(x=>x.a<opposite)??ordered.at(-1),after=ordered.find(x=>x.a>opposite)??ordered[0];
+ return [...new Set([before.s,after.s])];
+}
+export function basePiercingSections(h,section,oppositeChoice){
+ const choices=baseOppositeSections(h,section);
+ if(oppositeChoice===undefined&&choices.length>1)return {requiresChoice:true,choices};
+ const opposite=oppositeChoice??choices[0];if(!choices.includes(opposite))fail('Invalid opposite section');
+ return {sections:[section,'primary',opposite]};
+}
+export function baseCalledShot(h,bearing,section,systemId=null){
+ if(!baseBearingSections(h,bearing).includes(section))fail('Called section does not face incoming fire');
+ if(systemId!==null&&!systems(h).some(s=>s.id===systemId&&s.section===section))fail('Called system is not in selected section');
+ return {section,systemId,hitModifier:systemId===null?-8:-16};
+}
+export function baseDestroyedSections(h,damage){
+ return baseSections(h).filter(sec=>sec!=='primary'&&systems(h).some(s=>s.section===sec&&s.kind==='structure'&&(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(h,s)));
+}
+// Reactors destroy their own section only. The primary structure is the
+// sole base-destruction condition; primary reactor explosion destroys it.
+export function destroyBaseSection(h,damage,section){
+ if(!baseSections(h).includes(section))fail('Unknown base section');
+ const next=structuredClone(damage);
+ for(const s of systems(h).filter(s=>s.section===section)){
+  if(!next.tracks[s.id])fail('Missing physical damage track');
+  next.tracks[s.id].marked=systemDamageCapacity(h,s);
+ }
+ next.destroyedSections=baseDestroyedSections(h,next);
+ next.sectionsLost=[...new Set([...(next.sectionsLost??[]),...next.destroyedSections])];
+ next.shipDestroyed=!!next.shipDestroyed||section==='primary';return next;
+}
+export function reconcileBaseReactorDestruction(h,damage){
+ if(!isStarbase(h))return damage;
+ let next=damage;
+ for(const s of systems(h).filter(s=>s.kind==='reactor'))if((next.tracks[s.id]?.marked??0)>=s.boxes)next=destroyBaseSection(h,next,s.section);
+ return next;
+}
+export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previous={}}){
+ const s=systems(hull).find(x=>x.id===systemId&&x.kind==='reactor');
+ if(!isStarbase(hull)||!s||!integer(roll,1)||roll>20||!integer(marked)||marked>s.boxes||!Number.isInteger(modifier))fail('Invalid base reactor critical');
+ const damageModifier=hull.class==='enormous'?Math.floor(marked/2):marked,total=roll+damageModifier+modifier;
+ const loss=total<11?0:total<15?2:total<19?4:total<27?8:10;
+ return {section:s.section,total,damageModifier,powerLoss:(previous.powerLoss??0)+loss,isolated:!!previous.isolated||roll===20,containmentBreach:!!previous.containmentBreach||total>=27,loss};
+}
+// Installed normal demand defines each zero-surplus source reactor's nominal
+// supply. Any future base with printed extra power must supply an explicit
+// section-level allocation; no invented division of a global rating.
+export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={}}){
+ validateStarbaseLayout(hull);
+ const sections=baseSections(hull);
+ if(!Object.values(systemPower).every(n=>integer(n))||Object.keys(systemPower).some(id=>!systems(hull).some(s=>s.id===id)))fail('Invalid installed system power');
+ if([...Object.keys(extraDemand),...Object.keys(extraSupply)].some(sec=>!sections.includes(sec))||![...Object.values(extraDemand),...Object.values(extraSupply)].every(n=>integer(n)))fail('Invalid section power allocation');
+ if(Object.values(extraSupply).reduce((n,v)=>n+v,0)!==hull.extraPower)fail('Printed extra power requires explicit per-section allocation');
+ const rows=sections.map(section=>{
+  const list=systems(hull).filter(s=>s.section===section),r=list.find(s=>s.kind==='reactor'),e=reactors[r.id]??{},dead=list.some(s=>s.id===r.id&&(damage.tracks[s.id]?.marked??0)>=s.boxes);
+  const intact=s=>(damage.tracks[s.id]?.marked??0)<systemDamageCapacity(hull,s),normal=list.reduce((n,s)=>n+(systemPower[s.id]??0),0);
+  const demand=list.reduce((n,s)=>n+(intact(s)&&!deactivated.includes(s.id)?systemPower[s.id]??0:0),0)+(extraDemand[section]??0);
+  const supply=dead?0:Math.max(0,normal+(extraSupply[section]??0)-(e.powerLoss??0));
+  const isolated=dead||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
+  return {section,reactorId:r.id,normal,supply,demand,isolated,destroyed:dead,balance:supply-demand};
+ });
+ const transferable=rows.filter(r=>!r.isolated),pool=transferable.reduce((n,r)=>n+r.balance,0);
+ const shortage=rows.filter(r=>r.isolated).reduce((n,r)=>n+Math.max(0,-r.balance),0)+Math.max(0,-pool);
+ return {sections:rows,pooledBalance:pool,shortage,valid:shortage===0};
+}
+export function validateBaseDeployment(h,speed,rotation='fixed'){
+ if(!isStarbase(h))return;
+ if(speed!==0||!['fixed','clockwise','anticlockwise'].includes(rotation))fail('Base requires speed zero and a fixed scenario rotation direction');
+}
+export function rotateStarbase(h,ship,turn){
+ if(!isStarbase(h))fail('Expected base');
+ const rotation=ship.baseRotation??'fixed';validateBaseDeployment(h,ship.speed,rotation);
+ if(!integer(turn,1)||!integer(ship.facing)||ship.facing>5)fail('Invalid base orientation');
+ if(ship.baseRotatedTurn===turn||rotation==='fixed')return {...ship};
+ return {...ship,facing:(ship.facing+(rotation==='clockwise'?1:5))%6,baseRotatedTurn:turn};
+}
+export const stableStarbase=(h,unit)=>isStarbase(h)&&unit?.stable!==false;
+export function baseBallisticLaunchRange(h,unit,profile){return stableStarbase(h,unit)?profile.distanceRange:profile.launchRange;}
