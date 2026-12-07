@@ -1,3 +1,4 @@
+import {isStarbase,chooseBaseSection,basePiercingSections,systemDamageCapacity} from './starbase-rules.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
@@ -28,7 +29,7 @@ function nextAttack(s){
  const r=s.resolution;r.index++;
  if(r.index>=r.queue.length){record(s,'combat_dice',{rolls:s.dice});s.resolution=null;s.damageRolled=true;return true;}
  const shot=r.queue[r.index];
- Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
+ Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,awaitingBaseOpposite:false,baseOpposite:undefined,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
  const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
  if(shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state.libraryId,shot.mountId))){
   const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[]);
@@ -43,6 +44,14 @@ export function beginGuidedCombat(s,ships){
  s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
  s.resolution={queue,index:-1,epEffects:[],states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
+// Use the same defender-selected facing section across every ordinary attack
+// and volley by one attacking unit this turn, including a subsequent tier.
+function prepareBaseSection(s,source,target,direction,selection=undefined){
+ const r=s.resolution,h=hullProfile(target.public_state.libraryId);
+ const c=chooseBaseSection({hull:h,bearing:direction.relative,attackerId:source.id,targetId:target.id,turn:s.turn,ledger:s.baseSectionChoices??{},selection});
+ if(c.requiresChoice){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=c.choices;return false;}
+ s.baseSectionChoices=c.ledger;r.sideChoice=c.section;return true;
+}
 function prepareLocation(s){
  const r=s.resolution,source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));r.incoming=direction.requiresChoice?directions[source.id+':'+target.id]:direction.direction;
@@ -51,6 +60,7 @@ function prepareLocation(s){
  if(target.kind==='fighter-flight'){r.candidates=fighterFlightStatus(r.states[target.id]).activeSlots;r.stage='fighter_slot_choice';r.actorId=target.owner_id;return;}
  if(target.kind!=='shuttle'&&(['Pulse','Sustained'].includes(r.attack.mode)||['raking','piercing'].includes(shipModeOrNull(r.attack.mode)?.resolution))){r.raking=true;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(target.kind==='shuttle'){r.chart=null;r.stage='damage_roll';r.actorId=source.owner_id;return;}
+ if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction))prepareChart(s);return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital'&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);
@@ -60,6 +70,7 @@ function prepareRakeLocation(s){
  const part=r.beamPlan[r.rakeIndex];
  if(r.damage.piercing&&(!part.damage||r.states[target.id].sectionsLost?.includes(part.chart))){r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  if(part.chart){r.chart=part.chart;r.stage='location_roll';r.actorId=source.owner_id;return;}
+ if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction))prepareChart(s);return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital'&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);
@@ -68,15 +79,20 @@ function prepareBeamPlan(s){
  const r=s.resolution,target=s.fireSnapshot.find(x=>x.id===r.attack.targetId),source=s.fireSnapshot.find(x=>x.id===r.attack.shipId),id=target.public_state.libraryId;
  if(r.damage.piercing){
   const direction=r.attack.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
+  if(isStarbase(hullProfile(id))){
+   if(!prepareBaseSection(s,source,target,direction)){r.awaitingPlan=true;return;}
+   const opposite=basePiercingSections(hullProfile(id),r.sideChoice,r.baseOpposite);
+   if(opposite.requiresChoice){r.awaitingBaseOpposite=true;r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=opposite.choices;return;}
+  }
   if(hullProfile(id).class==='heavy_combat'&&['port','starboard'].includes(r.incoming)&&!r.sideChoice){
    const beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
    if(beam){r.awaitingPlan=true;r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
    r.sideChoice=direction.relative<90||direction.relative>270?'forward':'aft';
   }
-  const sections=piercingSections(id,r.incoming,r.sideChoice),remainder=r.damage.damage%sections.length;
+  const sections=piercingSections(id,r.incoming,r.sideChoice,r.baseOpposite),remainder=r.damage.damage%sections.length;
   if(r.piercingExtras.length<remainder){r.stage='piercing_choice';r.actorId=target.owner_id;r.candidates=sections.filter(x=>!r.piercingExtras.includes(x));return;}
  }
- r.beamPlan=beamPlan(r.damage,id,r.incoming,r.sideChoice,r.piercingExtras);r.armourPaid=[...(r.damage.previousArmourPaid??[])];const d=diceFor(s);d.piercingExtras=[...r.piercingExtras];d.piercingSide=r.sideChoice;prepareRakeLocation(s);
+ r.beamPlan=beamPlan(r.damage,id,r.incoming,r.sideChoice,r.piercingExtras,r.baseOpposite);r.armourPaid=[...(r.damage.previousArmourPaid??[])];const d=diceFor(s);d.piercingExtras=[...r.piercingExtras];d.piercingSide=r.sideChoice;if(r.baseOpposite!==undefined)d.baseOpposite=r.baseOpposite;prepareRakeLocation(s);
 }
 function applyRake(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),location=r.subVolleys[r.rakeIndex];
@@ -95,7 +111,7 @@ function prepareChart(s){
 function prepareSystem(s){
  const r=s.resolution,section=r.chart;
  const systems=new Map(hullSystems(r.states[r.attack.targetId].libraryId).map(system=>[system.id,system]));
- let candidates=damageSystemCandidates(r.token,section,r.states[r.attack.targetId].libraryId).filter(id=>r.states[r.attack.targetId].tracks[id]?.marked<systems.get(id)?.boxes);
+ let candidates=damageSystemCandidates(r.token,section,r.states[r.attack.targetId].libraryId).filter(id=>r.states[r.attack.targetId].tracks[id]?.marked<systemDamageCapacity(hullProfile(r.states[r.attack.targetId].libraryId),systems.get(id)));
  if(section==='primary'&&r.token==='side_thrust'&&['port','starboard'].includes(r.incoming))candidates=candidates.filter(id=>id===(r.incoming==='port'?'port_thrust':'starboard_thrust'));
  candidates=lcvFacingHitCandidates({hull:hullProfile(r.states[r.attack.targetId].libraryId),candidates,attacker:s.fireSnapshot.find(x=>x.id===r.attack.shipId),target:s.fireSnapshot.find(x=>x.id===r.attack.targetId)});
  r.candidates=candidates;r.selected=candidates[0]||null;
@@ -183,7 +199,13 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }
   if(r.stage==='fighter_slot_choice'){if(!r.candidates.includes(command.value))fail('Choose an eligible fighter');r.selected=command.value;s.choices[a.id].fighterSlot=command.value;r.stage='damage_roll';r.actorId=owner(s,a.shipId);record(s,'defender_choice',{attackId:a.id,value:command.value});return false;}
   if(!['hull_choice','system_choice','piercing_choice'].includes(r.stage)||!r.candidates.includes(command.value))fail('Choose an eligible hit location');
-  if(r.stage==='piercing_choice'){r.piercingExtras.push(command.value);prepareBeamPlan(s);}else if(r.stage==='hull_choice'){r.sideChoice=command.value;if(r.awaitingPlan){r.awaitingPlan=false;prepareBeamPlan(s);}else prepareChart(s);}else{r.selected=command.value;s.choices[a.id].systemChoice=command.value;if(r.raking)applyRake(s);else{r.stage='damage_roll';r.actorId=owner(s,a.shipId);}}
+  if(r.stage==='piercing_choice'){r.piercingExtras.push(command.value);prepareBeamPlan(s);}else if(r.stage==='hull_choice'){
+   const target=s.fireSnapshot.find(x=>x.id===a.targetId),source=s.fireSnapshot.find(x=>x.id===a.shipId);
+   if(isStarbase(hullProfile(target.public_state?.libraryId))){
+    if(r.awaitingBaseOpposite){r.awaitingBaseOpposite=false;r.baseOpposite=command.value;prepareBeamPlan(s);}
+    else{const direction=a.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});if(!prepareBaseSection(s,source,target,direction,command.value))fail('Missing base section selection');if(r.awaitingPlan){r.awaitingPlan=false;prepareBeamPlan(s);}else prepareChart(s);}
+   }else{r.sideChoice=command.value;if(r.awaitingPlan){r.awaitingPlan=false;prepareBeamPlan(s);}else prepareChart(s);}
+  }else{r.selected=command.value;s.choices[a.id].systemChoice=command.value;if(r.raking)applyRake(s);else{r.stage='damage_roll';r.actorId=owner(s,a.shipId);}}
   record(s,'defender_choice',{attackId:a.id,value:command.value});
  }else fail('Invalid combat action');
  return false;
