@@ -278,7 +278,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
       "archiveMember": "Ships of the Fleet/earth thunderbolt.pdf",
       "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773"
     },
-    "selectable": false,
+    "selectable": true,
     "sourceEquipment": {
       "missile": {
         "name": "Basic Fighter Missile",
@@ -296,11 +296,10 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "blockedBy": [
-        "Optional navigator purchase and guidance"
-      ]
+      "blockedBy": []
     }
   },
+  navigatorOption:Object.freeze({points:10,initiativeBonus:1,missileGuidance:true}),
   ammunitionWeapon:basicFighterMissileInstallation(6),
   weapon:fighterWeapon('gatling-pulse-cannon',1,false,{firingArc:'standard-fighter-forward'}),
   flightLevelCombat:flightChart.map(row=>({...row}))

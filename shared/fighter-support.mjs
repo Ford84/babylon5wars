@@ -1,11 +1,12 @@
 import {detachDerelictFighter} from './recovery-objects.mjs';
 // Kitchen Sink 7.5: optional flight criticals; damage and pilot status persist.
+import {navigatorBonus} from './fighter-navigators.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {scopedDice} from './dice.mjs';
 export const survivingFighter=(x,d)=>!x.destroyed&&!x.droppedOut&&x.damage<d.structureBoxes;
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
- return {...d,freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
+ return {...d,initiativeBonus:d.initiativeBonus+navigatorBonus(f,d),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);

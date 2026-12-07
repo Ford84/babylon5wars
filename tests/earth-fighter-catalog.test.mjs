@@ -14,9 +14,9 @@ test('all six original EA sources have exact stats, revision and unique source d
  for(const f of EARTH_FIGHTER_SOURCES){assert.match(f.source.sha256,/^[a-f0-9]{64}$/);assert.equal(f.faction,'Earth Alliance');assert.equal(f.class,'heavy fighter');assert.equal(f.fullFlightCombatPoints,f.combatPoints*6);assert.equal(f.armour.port,2);assert.equal(f.armour.starboard,2);}
 });
 test('only supported fighters are offered, purchased and looked up by runtime',()=>{
- assert.equal(EARTH_FIGHTER_CATALOG.length,3);assert.equal(EARTH_STAGED_FIGHTERS.length,3);
+ assert.equal(EARTH_FIGHTER_CATALOG.length,4);assert.equal(EARTH_STAGED_FIGHTERS.length,2);
  assert.deepEqual(fighterOptionsForCarrier(carrier),EARTH_FIGHTER_CATALOG);
- const purchase=fighterPurchase(carrier,Object.fromEntries(EARTH_FIGHTER_CATALOG.map(f=>[f.id,1])));
+ const purchase=fighterPurchase(carrier,Object.fromEntries(EARTH_FIGHTER_CATALOG.slice(0,3).map(f=>[f.id,1])));
  assert.equal(purchase.count,18);assert.equal(purchase.points,936);
  assert.equal(purchase.flights.length,3);
  for(const f of EARTH_STAGED_FIGHTERS){assert.equal(f.selectable,false);assert.ok(f.verification.blockedBy.length);assert.throws(()=>fighterFlightData(f.id),RangeError);assert.throws(()=>fighterPurchase(carrier,{[f.id]:1}),RangeError);}
@@ -25,7 +25,7 @@ test('only supported fighters are offered, purchased and looked up by runtime',(
  assert.deepEqual(fighterOptionsForCarrier({...carrier,hangar:{fighters:18,allowedFighterIds:[EARTH_FIGHTER_CATALOG[2].id]}}),[EARTH_FIGHTER_CATALOG[2]]);
 });
 test('all conventional Starfuries reuse linked Standard damage and fighter defensive fire',()=>{
- for(const f of EARTH_FIGHTER_CATALOG){
+ for(const f of EARTH_FIGHTER_CATALOG.slice(0,3)){
   const flight={...newFighterFlight(f.id),kind:'fighter-flight',status:'deployed',id:f.id};
   assert.equal(f.weapon.guns,2);assert.equal(f.weapon.linked,true);assert.equal(f.weapon.damageMode,'standard');assert.equal(f.weapon.fireControl,null);assert.equal(f.weapon.rangePenaltyPerHex,-2);
   assert.equal(rollFighterWeaponDamage(f.weapon,()=>6),10);
@@ -37,7 +37,7 @@ test('all conventional Starfuries reuse linked Standard damage and fighter defen
  const g=weaponRecord('gatling-pulse-cannon');assert.equal(g.interceptRating,-2);assert.equal(g.damageMode,'standard');assert.equal(rollFighterWeaponDamage(g,()=>6),18);
 });
 test('unsupported printed equipment retained as non-executable source data',()=>{
- const [badger,thunderbolt,gamma]=EARTH_STAGED_FIGHTERS;
+ const [badger,gamma]=EARTH_STAGED_FIGHTERS;const thunderbolt=EARTH_FIGHTER_CATALOG.find(f=>f.navigatorOption);
  assert.equal(badger.sourceEquipment.tailGun.linked,false);assert.equal(badger.sourceEquipment.missile.capacity,8);
  assert.equal(thunderbolt.sourceEquipment.missile.capacity,6);assert.deepEqual(thunderbolt.sourceEquipment.navigator,{points:10,initiativeBonus:1,missileGuidance:true});
  assert.equal(gamma.sourceEquipment.missile.dogfight,true);assert.equal(gamma.sourceEquipment.missile.capacity,4);assert.equal(gamma.sourceEquipment.economicCostBonus,4);

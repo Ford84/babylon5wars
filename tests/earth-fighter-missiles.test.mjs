@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {BASIC_FIGHTER_MISSILE as missile,basicFighterMissileInstallation,equipPurchasedFighterAmmunition,carrierFighterAmmunition,spendFighterAmmunition,ammunitionReloadOptions,reloadFighterAmmunition,fighterMissileLoss} from '../shared/fighter-ammunition.mjs';
 import {fighterBallisticProfile,ballisticSalvoProfile} from '../shared/ballistic-profiles.mjs';
 import {ballisticImpact,ballisticLaunchLimit,ballisticInterception,rollBallisticDamage,rollBallisticShipSalvo} from '../shared/ballistic-weapons.mjs';
-import {EARTH_STAGED_FIGHTERS} from '../shared/fighter-catalog.mjs';
-const ship={faction:'Earth Alliance'},[badger,thunderbolt]=EARTH_STAGED_FIGHTERS;
+import {EARTH_FIGHTER_SOURCES} from '../shared/fighter-catalog.mjs';
+const ship={faction:'Earth Alliance'},[badger,thunderbolt]=EARTH_FIGHTER_SOURCES.slice(3,5);
 test('official basic missile and installation ratings',()=>{
  assert.equal(fighterBallisticProfile(missile.id),missile);
  assert.deepEqual([missile.points,missile.fixedDamage,missile.range,missile.maximumTravelRange,missile.missileAttackBonus,missile.launchRate,missile.reloadRate],[8,10,10,30,3,2,1]);

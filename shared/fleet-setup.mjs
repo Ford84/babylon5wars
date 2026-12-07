@@ -2,6 +2,7 @@ import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
+import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
@@ -14,10 +15,11 @@ import {FIGHTER_CATALOG,fighterOptionsForCarrier} from './fighter-catalog.mjs';
 export {fighterOptionsForCarrier};
 export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 export function fighterPurchase(ship,selection={},ammo={}){
- if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  const finish=(count,points,flights)=>{
   const equipped=equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter:ammo.loadedPerFighter,reserve:ammo.reserve??0,lookup:fighterFlightData});
-  return {...equipped,count,points:points+equipped.points};
+  const navigatorPoints=purchaseFighterNavigators(equipped.flights,ammo.navigator,fighterFlightData);
+  return {...equipped,count,points:points+equipped.points+navigatorPoints};
  };
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
