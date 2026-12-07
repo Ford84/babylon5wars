@@ -35,3 +35,41 @@ test('one loaded missile lost per qualifying volley and one reload per full turn
  assert.throws(()=>reloadFighterAmmunition(flight,p,2,[{slot:1,count:2}],2));
  const r=reloadFighterAmmunition(flight,p,2,[{slot:1,count:1}],2);assert.equal(r.stock,1);assert.equal(r.flight.fighters[0].ammunition[p.id],1);assert.throws(()=>reloadFighterAmmunition(r.flight,p,1,[{slot:1,count:1}],2));
 });
+
+import {fighterBallisticOptionsForInstallation,commitFighterBallisticsForInstallation,lightTorpedoGuidance} from '../shared/fighter-ballistic.mjs';
+import {RAZARIK_FLIGHT_DATA as R} from '../shared/fighter-catalog.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+import {ballisticShipPreview} from '../shared/ballistic-ship-impact.mjs';
+import {initialiseBattle} from '../shared/battle-initialisation.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {PRIMUS} from '../shared/primus.mjs';
+// Use an existing selectable flight identity for geometry and EW lookups;
+// supply the reviewed Earth missile installation directly to the pure launch
+// adapter. This is deliberately not an activation of the staged Thunderbolt.
+test('independent Basic Fighter Missile launch uses shared movement geometry and allocation',()=>{
+ const data={...R,ammunitionWeapon:thunderbolt.ammunitionWeapon};
+ const f={...newFighterFlight(R.id),id:'f',owner_id:'a',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:0};
+ for(const x of f.fighters)x.ammunition={[missile.id]:6};
+ const t={id:'t',owner_id:'b',q:10,r:-10,facing:3},u={...t,id:'u',q:9,r:-9},far={...t,id:'far',q:11,r:-11},units=[f,t,u,far];
+ const o=fighterBallisticOptionsForInstallation(f,units,1,data)[0];
+ assert.equal(o.stored,12);assert.equal(o.targets.some(t=>t.id==='far'),false);
+ const orders=[{mountId:missile.id,salvos:[{targetId:t.id,count:7},{targetId:u.id,count:5}]}];
+ const result=commitFighterBallisticsForInstallation(f,units,1,orders,data);
+ assert.equal(result.salvos.length,12);assert.ok(result.salvos.every(s=>s.count===1&&s.maximumTravelRange===30&&s.weaponId===missile.id));
+ assert.equal(new Set(result.salvos.map(s=>s.id)).size,12);assert.equal(result.salvos.filter(s=>s.targetId===t.id).length,7);
+ assert.ok(result.flight.fighters.every(x=>x.ammunition[missile.id]===4));
+ assert.equal(f.fighters[0].ammunition[missile.id],6);
+ assert.deepEqual(fighterBallisticOptionsForInstallation(result.flight,units,1,data),[]);
+ assert.throws(()=>commitFighterBallisticsForInstallation(f,units,1,[{mountId:missile.id,salvos:[{targetId:t.id,count:13}]}],data));
+});
+test('missile intrinsic +3 remains when fighter guidance is lost',()=>{
+ const row=(id,owner,q,r,facing)=>({id,owner_id:owner,label:id,q,r,facing,speed:0,private_state:{trial:{...newVorchanTrialState(id,owner,q,r,facing),libraryId:PRIMUS.id,shipDataRevision:PRIMUS.dataRevision}}});
+ const s=initialiseBattle([row('carrier','a',4,8,0),row('target','b',5,7,3)],[{user_id:'a'},{user_id:'b'}],'standard',{operations:true});
+ const target=s.ships[1],f={...newFighterFlight(R.id),id:'f',owner_id:'a',kind:'fighter-flight',status:'deployed',q:4,r:8,facing:0};
+ target.private_state.trial.ewAllocation={defensive:4,offensive:{}};
+ const salvo={id:'m',weaponId:missile.id,sourceId:f.id,ownerId:f.owner_id,targetId:target.id,targetKind:'ship',origin:{q:4,r:8},count:1,mode:'normal',maximumTravelRange:30};
+ const preview=source=>ballisticShipPreview({salvo,source,target,units:[source,target],turn:1});
+ assert.equal(lightTorpedoGuidance(f,target,1),R.offensiveBonus);
+ const guided=preview(f),unguided=preview({...f,ballisticOtherFire:true});
+ assert.equal(guided.ready,true);assert.equal(unguided.ready,true);assert.equal(guided.breakdown.missileOffensive,3);assert.equal(unguided.breakdown.missileOffensive,3);assert.equal(guided.breakdown.offensiveEW,R.offensiveBonus);assert.equal(unguided.breakdown.offensiveEW,0);assert.equal(unguided.breakdown.defensiveEW,-4);
+});
