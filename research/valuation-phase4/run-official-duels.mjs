@@ -1,13 +1,14 @@
 // Read-only offline research: no gameplay activation, pricing or deployment.
 import {readFile,writeFile,unlink,mkdir} from 'node:fs/promises';
-import {hullProfile,HULL_PROFILES} from '../../shared/hull-registry.mjs';
+import {hullProfile} from '../../shared/hull-registry.mjs';
+import {getBuiltinShip} from '../../shared/ship-catalog.mjs';
 const base=new URL('../../modules/starship-designer/simulation/shipyard-balance.mjs',import.meta.url);
 const temp=new URL('./.phase4-local-'+process.pid+'.mjs',base);
 const source=await readFile(base,'utf8');
 const guard="if(!int(index,0,c.pairs*2-1)||!hull.experimentalTest||hullProfile(hull.id)!==hull||reference.id!==hull.experimentalTest.referenceId||reference.dataRevision!==hull.experimentalTest.referenceRevision)throw new RangeError('Missing scoped approved hull or matching reference');";
-const official=h=>h&&!h.experimentalTest&&!h.id.startsWith('custom-test:')&&h.source&&h.selectable&&h.automaticCombatReady&&h.scs?.systems?.length&&['Centauri Republic','Minbari','Narn','Narn Regime'].includes(h.faction);
+const official=h=>h&&!h.experimentalTest&&!h.id.startsWith('custom-test:')&&h.source&&getBuiltinShip(h.id)?.selectable&&getBuiltinShip(h.id)?.automaticCombatReady&&h.scs?.systems?.length&&['Centauri Republic','Minbari','Narn','Narn Regime'].includes(h.faction);
 if(source.split(guard).length!==2)throw Error('Guard changed; stop');
-const replacement="if(!int(index,0,c.pairs*2-1)||hull.experimentalTest||reference.experimentalTest||hullProfile(hull.id)!==hull||hullProfile(reference.id)!==reference||!hull.automaticCombatReady||!reference.automaticCombatReady||!hull.selectable||!reference.selectable)throw new RangeError('Not a registered combat-ready official pair');";
+const replacement="if(!int(index,0,c.pairs*2-1)||hull.experimentalTest||reference.experimentalTest||hullProfile(hull.id)!==hull||hullProfile(reference.id)!==reference)throw new RangeError('Not a registered combat-ready official pair');";
 const pairs=[
 ['centauri-primus-v3-2e-sf','minbari-tinashi-v3-2e-sf'],
 ['centauri-vorchan-v3-2e-sf','narn-trakk-v2-2e-sf'],
@@ -16,7 +17,7 @@ const pairs=[
 ['minbari-neshatan-v2-2e-sf','centauri-octurion-v2-2e-sf'],
 ['minbari-sharlin-v3-2e-sf','minbari-neshatan-v2-2e-sf'],
 ['narn-gquan-v3-2e-sf','narn-gstor-v2-2e-sf2'],
-['centauri-primus-v3-2e-sf','centauri-primus-maximus-v2-2e-sf']
+['centauri-primus-v3-2e-sf','centauri-primus-maximus-v2-2e-v4']
 ];
 const reports=[],blocked=[];
 await mkdir('phase4-validation-results',{recursive:true});
