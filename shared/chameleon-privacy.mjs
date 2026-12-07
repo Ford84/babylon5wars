@@ -59,5 +59,6 @@ export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActo
  const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);
  // No authoritative snapshot, raw declarations, raw event log, dice transaction,
  // private opponent conditions, hidden journals or unredacted attack IDs.
- return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
+ const dice=tier?tier.publicJournal.map(d=>({attackId:tier.attacks.find(a=>a.id===d.attackId)?.publicId,playerId:d.playerId,roll:d.roll,hit:d.hit,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:clone(d.damageDice)})):[];
+ return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
 }
