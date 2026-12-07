@@ -1,3 +1,4 @@
+import {enormousBlockingHexes} from './weapon-targeting.mjs';
 import {applySatellitePivot,satellitePivotOptions} from './orbital-satellite.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -80,7 +81,7 @@ export const PHASE_COMMANDS=Object.freeze({
  fighter_orders:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next}=context;
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)});
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
   const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,orders:command.flyerOrders??[]});
   if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
