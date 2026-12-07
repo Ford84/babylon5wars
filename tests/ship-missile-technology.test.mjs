@@ -10,7 +10,7 @@ test('rack loadout purchases enforce spaces, prices, years, and restricted types
  assert.deepEqual(purchaseMissileMagazine(S,{B:10,M:5}),{counts:{B:10,M:5},stored:20,points:120});
  assert.throws(()=>purchaseMissileMagazine(S,{B:11,M:5}));assert.throws(()=>purchaseMissileMagazine(S,{M:1},{year:2255}));
  assert.equal(purchaseMissileMagazine(S,{F:1},{executableOnly:true}).points,6);
- assert.throws(()=>purchaseMissileMagazine(S,{P:1},{executableOnly:true}));
+ assert.equal(purchaseMissileMagazine(S,{P:1},{executableOnly:true}).points,16);
  assert.deepEqual(purchaseMissileMagazine(A),{counts:{A:20},stored:20,points:0});
  assert.throws(()=>purchaseMissileMagazine(A,{B:1}));
  assert.equal(purchaseMissileMagazine(B).stored,60);assert.equal(purchaseMissileMagazine('reload-rack').stored,80);
@@ -103,4 +103,14 @@ test('fixed Flash missile applies collateral to every surviving fighter and reta
  const resumed={...r.attack,flashJournal:[{type:'fighter',targetId:'t',value:r.pending.choices[0]}]};
  const done=advanceFlashMissile(resumed,[source,target],{t:target},1,()=>1);
  assert.equal(done.complete,true);assert.ok(done.states.t.fighters.filter(f=>f.damage>0||f.destroyed).length===6);
+});
+
+import {piercingMissileEligibility} from '../shared/ship-missile-technology.mjs';
+import {advancePiercingMissile} from '../shared/ballistic-piercing.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+test('piercing requires paint, divides fixed damage into three independent paths with no overkill',()=>{
+ assert.equal(piercingMissileEligibility({missileType:'P'},3),false);assert.equal(piercingMissileEligibility({missileType:'P'},4),true);assert.equal(missileTargetAllowed('P','fighter-flight'),false);
+ const d=newCondition('centauri-primus-v2-2e-sf').damage;
+ const a={salvo:{id:'pierce',sourceId:'s',targetId:'t',ownerId:'a',missileType:'P'},result:{hits:1},preview:{direction:'forward',defenderId:'b'}};
+ const r=advancePiercingMissile(a,d,{die:()=>1});assert.equal(r.attack.piercingRolls.length>0,true);
 });

@@ -8,7 +8,7 @@ export const SHIP_MISSILE_TYPES=freeze({
  H:warhead('H','Heavy Missile',4,30,10,2225,{fighterModifier:-3}),
  A:warhead('A','Anti-Fighter Missile',4,15,15,2231,{fighterModifier:3}),
  L:warhead('L','Long-Range Missile',6,15,30,2225),
- P:warhead('P','Piercing Missile',16,30,20,2244,{damageMode:'Piercing',pendingImpact:true}),
+ P:warhead('P','Piercing Missile',16,30,20,2244,{damageMode:'Piercing',shipOnly:true}),
  X:warhead('X','HARM Missile',6,0,30,2248,{magazineStrength:20,shipOnly:true}),
  M:warhead('M','Multiwarhead Missile',24,10,15,2256,{spaces:2,magazineStrength:60,submunitions:6,flightOnly:true}),
  C:warhead('C','Chaff Missile',4,0,20,2230,{magazineStrength:0,fireModifier:-3})
@@ -169,3 +169,8 @@ export function finishShipMissileTransfers(hull,trial,turn,destroyed=[]){
  return {...r,trial:{...trial,ballisticLaunchers:r.inventory,missileTransfers:[]}};
 }
 export const missileTransferBlocks=(trial,mountId,turn)=>(trial.missileTransfers??[]).some(p=>p.turn===turn&&p.launcherId===mountId);
+
+// The missile description specifies Piercing but no exception to the general
+// 4 OEW paint and -4 rule. Apply those at impact without granting ship EW as
+// a missile attack bonus. Fixed warheads roll no damage dice (no per-die loss).
+export function piercingMissileEligibility(salvo,offensiveEW){return salvo.missileType!=='P'||offensiveEW>=4;}

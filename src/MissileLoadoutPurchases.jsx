@@ -4,9 +4,9 @@ export default function MissileLoadoutPurchases({ship,loadout={},onChange}){
  if(ship?.faction!=='Earth Alliance')return null;
  const mounts=ship.weaponMounts.filter(m=>['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack'].includes(m.weaponId));
  if(!mounts.length)return null;
- return <details><summary>Ship Missile Loadouts</summary><p>Basic rounds are included. Special types replace magazine space and add combat points. Unsupported special payloads are not yet offered.</p>{mounts.map(m=>{
+ return <details><summary>Ship Missile Loadouts</summary><p>Basic rounds are included. Special types replace magazine space and add combat points. Piercing missiles require four offensive EW against their target at impact.</p>{mounts.map(m=>{
  const rack=SHIP_MISSILE_RACKS[m.weaponId],current=loadout[m.id]??{[rack.defaultType]:rack.capacity};
- const codes=rack.onlyType?[rack.onlyType]:['B','F','H','A','L','X','M','C'];
+ const codes=rack.onlyType?[rack.onlyType]:['B','F','H','A','L','P','X','M','C'];
  const change=(code,count)=>{
  const next={...current,[code]:count};
  if(code!==rack.defaultType){const excess=Math.max(0,magazineSpaces(next)-rack.capacity);next[rack.defaultType]=Math.max(0,(next[rack.defaultType]??0)-excess);}
