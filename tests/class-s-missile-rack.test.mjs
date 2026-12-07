@@ -42,7 +42,8 @@ test('natural 20 magazine critical uses remaining warheads even on a destroyed r
  assert.equal(classSMagazineExplosion({state:{...state,stored:0},naturalRoll:20,section:'forward'}).explosion,null);
 });
 test('all eight Dagkur magazine tracks validate against printed coordinates, owner state only',()=>{
- const h={...read('ship.source.json'),missileMagazines:read('ammunition-source.json').tracks};
+ const h=read('ship.json');
+ assert.deepEqual(h.missileMagazines,read('ammunition-source.json').tracks);
  assert.equal(h.missileMagazines.length,8);
  assert.deepEqual(validateMissileMagazineTracks(h),[]);
  const launchers=Object.fromEntries(h.missileMagazines.map(t=>[t.mountId,newBallisticLauncher({profile:p})]));
