@@ -100,7 +100,7 @@ export function targetFireControlIndex(hullClass){
 // The initial supported subset is direct standard-damage ship fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!isStarbase(h)||mode!=='Standard'||weapon?.weaponMovement||weapon?.id==='shock-cannon'||!weapon?.firingOptions?.some(o=>o.damageDice)||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!isStarbase(h)||mode!=='Standard'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>o.damageDice)||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
