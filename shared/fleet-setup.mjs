@@ -36,6 +36,7 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  const groups=fighters.flights.map((f,i)=>({id:'flight-'+i,craft:f.fighters.map(x=>({id:'flight-'+i+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))}));
  const add=(kind,count,podSlot)=>{for(let i=0;i<count;i++){const id=kind+'-'+(podSlot??'')+'-'+i;groups.push({id,craft:[{id,kind,podSlot}]});}};
  add('shuttle',(hull.hangar.shuttles??0)-boarding.shuttles);
+ add('cargoFlyer',hull.hangar.cargoFlyers??0);
  add('assaultShuttle',flyers.count);
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);

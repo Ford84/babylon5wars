@@ -2,7 +2,7 @@
 // Explicit SCS bays are independent. Legacy ships use their existing single-bay path.
 import {damagedHangarRate,hangarOperationTurns} from './hangar-duration.mjs';
 import {crewQuality,crewHangarRate} from './crew-rules.mjs';
-const types=['fighters','shuttles','assaultShuttles','breachingPods'];
+const types=['fighters','shuttles','assaultShuttles','breachingPods','cargoFlyers'];
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const fail=m=>{throw new RangeError(m);};
 export const hasIndependentBays=h=>Array.isArray(h?.hangar?.bays)&&h.hangar.bays.length>0;
@@ -60,6 +60,7 @@ export function bayAcceptsFighter(h,b,f){
  return true;
 }
 function permitted(h,b,c,k){
+ if(c.kind==='cargoFlyer')return k==='cargoFlyers'&&(!c.craftType||c.craftType===h.hangar?.cargoFlyerProfile);
  if(c.kind==='fighter')return k==='fighters'&&bayAcceptsFighter(h,b,{id:c.flightType,class:c.fighterClass});
  if(c.kind==='assaultShuttle')return k==='assaultShuttles';
  if(c.kind==='pod')return k==='breachingPods'||k===(c.podSlot==='assault'?'assaultShuttles':c.podSlot);

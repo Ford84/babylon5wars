@@ -98,6 +98,7 @@ import source95 from "./ships/narn/narn-dtarn-attack-v4-2e-v4.mjs";
 import source96 from "./ships/narn/narn-privateer-lshon-v1-2e-rp2.mjs";
 import source97 from "./ships/narn/narn-privateer-lshon-pulse-v1-2e-rp2.mjs";
 import source98 from "./ships/narn/narn-dagkur-v1-2e-s9.mjs";
+import source99 from "./ships/narn/narn-privateer-tlaca-v1-2e-rp2.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -199,8 +200,9 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/narn/narn-dtarn-attack-v4-2e-v4.mjs",
   "./ships/narn/narn-privateer-lshon-v1-2e-rp2.mjs",
   "./ships/narn/narn-privateer-lshon-pulse-v1-2e-rp2.mjs",
-  "./ships/narn/narn-dagkur-v1-2e-s9.mjs"
+  "./ships/narn/narn-dagkur-v1-2e-s9.mjs",
+  "./ships/narn/narn-privateer-tlaca-v1-2e-rp2.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

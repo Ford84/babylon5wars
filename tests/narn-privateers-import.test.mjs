@@ -15,12 +15,16 @@ test('Privateer Lkarus source-reviewed modern pulse refit is registered',()=>{
  assert.deepEqual(vorchanHitToken({incoming:'aft',locationRoll:8,libraryId:id}).candidates,['jump_aft_centre']);
  assert.equal(fighterOptionsForCarrier(h).length,2);
 });
-test('TLaca preserves independent bays but cannot be selected before mixed cargo support',()=>{
- const id='narn-privateer-tlaca-v1-2e-rp2',h=read(id);assert.equal(hullProfile(id),null);
- assert.equal(h.damageDiagram.totalBoxes,151);assert.equal(h.hangar.fighters,12);assert.equal(h.hangar.shuttles,1);
- assert.deepEqual(h.hangar.bays.map(b=>[b.capacity,b.launchRate]),[[1,1],[12,6]]);
- assert.equal(h.sourceMechanics[0].id,'cargo-shuttle-independent-bay');assert.equal(h.verification.implementationPlan.status,'blocked');
- assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+test('TLaca registered with original independent cargo and fighter bays',()=>{
+  const id='narn-privateer-tlaca-v1-2e-rp2',h=hullProfile(id);
+  const source=JSON.parse(readFileSync('ship-imports/'+id+'/ship.source.json','utf8'));
+  assert.ok(h?.selectable&&h.automaticCombatReady);assert.ok(validateShipRecord(h).valid);
+  assert.equal(h.damageDiagram.totalBoxes,151);assert.equal(h.hangar.fighters,12);assert.equal(h.hangar.shuttles,0);assert.equal(h.hangar.cargoFlyers,1);
+  assert.deepEqual(h.hangar.bays.map(b=>[b.capacity,b.launchRate]),[[1,1],[12,6]]);
+  assert.deepEqual(h.scs.systems,source.scs.systems);
+  assert.deepEqual(h.scs.cargoFlyerTracks[0].damageBoxes,source.smallCraftDamageTracks.ordinaryShuttles[0]);
+  assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:10,libraryId:id}).candidates,['hangar']);
+  assert.deepEqual(vorchanHitToken({incoming:'aft',locationRoll:7,libraryId:id}).candidates,['hangar_pod']);
 });
 test('Six gunboat configurations are registered with combined systems',()=>{
  for(const [id,cp,boxes] of [['narn-privateer-lshon-v1-2e-rp2',120,58],['narn-privateer-lshon-pulse-v1-2e-rp2',150,63],['narn-dtarn-plasma-v4-2e-v4',175,80],['narn-dtarn-escort-v4-2e-v4',200,85],['narn-dtarn-pulse-v4-2e-v4',225,81],['narn-dtarn-attack-v4-2e-v4',225,85]]){
