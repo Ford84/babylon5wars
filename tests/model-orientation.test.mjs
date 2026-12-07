@@ -4,7 +4,7 @@ import {hullModel,SHOWCASE_MODELS,FIGHTER_MODELS,SMALL_CRAFT_ASSETS,modelYawCorr
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 const reversed=['centauri-accelerator-primus-v1-2e-s5','centauri-accelerator-primus-v1-2e-s5-2206','centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4','centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf','centauri-primus-v3-2e-sf','centauri-primus-varla-prido','centauri-covran-v2-2e-sf','centauri-secundus-v2-2e-sf','centauri-demos-v3-2e-sf','centauri-darmoti-v2-2e-sf','civilian-passenger-liner-v1-2e-rpp'];
-const whiteStars=['minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf'];
+const whiteStars=['minbari-black-star-ii-v1-2e-g','minbari-white-star-command-v2-2e-sf','minbari-white-star-scout-v15-r1','minbari-white-star-v3-2e-sf'];
 test('only affected model assets, including shared Primus/Secundus, get a half-turn correction',()=>{
  assert.deepEqual(HULL_PROFILES.filter(h=>modelYawCorrection(hullModel(h.id))===Math.PI).map(h=>h.id).sort(),reversed.slice().sort());
  for(const h of HULL_PROFILES)for(let facing=0;facing<6;facing++){
