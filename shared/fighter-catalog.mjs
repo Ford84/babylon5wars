@@ -1,3 +1,4 @@
+import {earthFighterCompatible} from './earth-fleet-restrictions.mjs';
 import {EARTH_FIGHTER_CATALOG} from './earth-fighter-source.mjs';
 export {EARTH_FIGHTER_SOURCES,EARTH_FIGHTER_CATALOG,EARTH_STAGED_FIGHTERS} from './earth-fighter-source.mjs';
 import {hasIndependentBays,bayAcceptsFighter} from './hangar-bays.mjs';
@@ -75,7 +76,7 @@ export function fighterFlightData(id){
 }
 export function fighterAllowedInHangar(ship,f){
  const h=ship?.hangar;
- return !!(h?.fighters&&f&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
+ return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 export function fighterOptionsForCarrier(ship){
  if(!(ship?.hangar?.fighters>=6))return [];

@@ -1,4 +1,4 @@
-import {hasMultipleSensors,sensorArrayStates,strongestSensor} from '../shared/sensor-arrays.mjs';
+import {hasMultipleSensors,sensorArrayStates,boostableSensor} from '../shared/sensor-arrays.mjs';
 import {effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
 import {crewFor} from '../shared/crew-rules.mjs';
 import {jumpDeactivationStatus} from '../shared/jump-power.mjs';
@@ -19,7 +19,7 @@ export function Power({t,ship,turn,send,busy,detail}){
  const [guardianModes,setGuardianModes]=useState(()=>Object.fromEntries(guardians.map(m=>{const mode=guardianModeForMount(t,m.id);return [m.id,mode.pendingMode||mode.mode];})));
  const modes=Object.fromEntries(guardians.map(m=>[m.id,guardianPowerMode(t,turn,guardianModes[m.id],m.id,hull.weapons.find(w=>w.id===m.weaponId))]));
  const inactive=[...new Set([...deactivated,...Object.keys(specialist.sustained).filter(id=>sustained[id]?.cooldownTurn===turn&&!e.destroyedSystems.includes(id)),...guardians.filter(m=>modes[m.id].mode==='switching').map(m=>m.id)])],powerPerThrust=hull.engineEfficiency.power/hull.engineEfficiency.thrust;
- const crew=crewFor(hull),basePower=hull.extraPower+crew.extraPower,multi=hasMultipleSensors(hull),arrays=multi?sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated:inactive,crewBonus:crew.sensorStrength}):[],boost=strongestSensor(arrays),baseSensors=multi?(boost?.original??0):hull.sensorStrength+crew.sensorStrength;
+ const crew=crewFor(hull),basePower=hull.extraPower+crew.extraPower,multi=hasMultipleSensors(hull),arrays=multi?sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated:inactive,crewBonus:crew.sensorStrength}):[],boost=boostableSensor(hull,arrays),baseSensors=multi?(boost?.original??0):hull.sensorStrength+crew.sensorStrength;
  const available=t.jump?.maintaining?0:Math.max(0,basePower-e.reactorLoss+inactive.reduce((n,id)=>n+systemPower[id],0));
  const forced=basePower-e.reactorLoss+inactive.reduce((n,id)=>n+systemPower[id],0)<0,off=shutdown||forced||e.shockReactorDrained||e.destroyedSystems.includes('reactor');
  const reserved=off||t.jump?.maintaining?{}:Object.fromEntries(tractors.map(x=>[x.id,Math.max(0,Number(tractorReserve[x.id]??0))]));
