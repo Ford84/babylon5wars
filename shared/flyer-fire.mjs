@@ -8,7 +8,7 @@ import {armedShuttleProfile,armedShuttleArcs,armedShuttleName,flyerAttackPreview
 import {isCombatFlyer,shuttleDefence} from './flyer-shuttle.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
-import {checkMountArc,facingDirections,lineOfSight} from './weapon-targeting.mjs';
+import {checkMountArc,facingDirections,lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 import {defenceState,jammerAgainst,shieldForAttack} from './advanced-defences.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
@@ -37,7 +37,7 @@ export function validateCombatFlyerOrders({flyers,targets,playerId,turn,orders})
   check(a&&b&&armedShuttleProfile(a)?.weapon.gunIds.includes(o.gun),'Invalid Flyer cannon or target');
 
   const id=flyerAttackId(a.id,turn,o.gun);
-  check(!seen.has(id)&&combatFlyerTargeting(a,b,{gun:o.gun,turn}).allowed,'Duplicate or illegal Flyer shot');
+  check(!seen.has(id)&&combatFlyerTargeting(a,b,{gun:o.gun,turn,blockingHexes:enormousBlockingHexes(targets)}).allowed,'Duplicate or illegal Flyer shot');
   seen.add(id);return {attackerId:a.id,targetId:b.id,gun:o.gun};
  });
 }
