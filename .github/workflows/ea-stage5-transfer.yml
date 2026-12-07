@@ -1,0 +1,74 @@
+name: Verify and register reviewed EA Stage 5 capital ships
+on:
+  push:
+    branches: [ea-stage5-registration-transfer]
+    paths: ['.github/workflows/ea-stage5-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble exact reviewed importer output
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat transfer/ea-stage5/part-{1,2,3,4}.bin >/tmp/ea-stage5-registration.zip
+          echo '459e12b25eb3ffb985b3b95c39a254683bc779ab800534952f2d694d4a7013d2  /tmp/ea-stage5-registration.zip' | sha256sum -c -
+          git checkout --detach 4adb676b135ca7308b8d699d85f7cf655637d785
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          base='4adb676b135ca7308b8d699d85f7cf655637d785'
+          ids=['earth-hyperion-v3-2e-sf','earth-nova-v3-2e-sf','earth-omega-v3-2e-sf','earth-oracle-v2-2e-sf','earth-orestes-v2-2e-sf']
+          allowed={'shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json','tests/earth-capital-stage5.test.mjs'}
+          for i in ids:
+              n=i.split('-')[1];v=i.split('-')[2]
+              allowed.update({f'shared/ships/earth/{i}.mjs',f'shared/ships/earth/{i}-scs.mjs',f'ship-imports/{i}/ship.json',f'public/images/earth-{n}-{v}-schematic.svg',f'public/images/earth-{n}-live.svg'})
+          with zipfile.ZipFile('/tmp/ea-stage5-registration.zip') as z:
+              assert len(z.namelist())==31 and len(set(z.namelist()))==31
+              m=json.loads(z.read('stage5-registration-manifest.json'))
+              assert m['base']==base and m['registration']['registered']==5 and m['registration']['enabled']==5 and m['registration']['development']==0
+              assert {f['path'] for f in m['files']}==allowed
+              assert set(z.namelist())==allowed|{'README.txt','stage5-registration-manifest.json'}
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);b=z.read(f['path'])
+                  assert len(b)==f['size'] and hashlib.sha256(b).hexdigest()==f['sha256'],p
+                  old=hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+                  assert old==f['previousSha256'],f'Base mismatch: {p}'
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(f['path']))
+          print('Verified exact local canonical importer output, 29 files, original PDFs excluded.')
+          PY
+          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/earth ship-imports/earth-* public/images/earth-* tests/earth-capital-stage5.test.mjs
+          git diff --cached --check
+      - name: Full-repository targeted mechanics and importer checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-earth-stage4-hulls.mjs
+          node --test tests/earth-*.test.mjs tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/ship-import-schema.test.mjs tests/ship-import.test.mjs tests/ship-import-transaction.test.mjs tests/assemble-scs-bundles.test.mjs | tee /tmp/ea-stage5-tests.log
+          npm run verify:ship-activation
+          npm run audit:assets
+      - name: Commit exact registered files to isolated candidate only
+        shell: bash
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Register five source-reviewed EA capital ships with canonical importer"
+          git log -1 --format='candidate=%H parent=%P'
+          test -z "$(git ls-remote --heads origin refs/heads/ea-stage5-capital-candidate)"
+          git push origin HEAD:refs/heads/ea-stage5-capital-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea-stage5-targeted-results
+          path: /tmp/ea-stage5-tests.log
+          if-no-files-found: warn
