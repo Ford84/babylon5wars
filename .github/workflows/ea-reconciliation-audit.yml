@@ -14,6 +14,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Reconcile exact EA and main snapshots without moving either ref
         shell: bash
         run: |
@@ -29,10 +32,32 @@ jobs:
           git diff --name-only --diff-filter=U > /tmp/ea-reconciliation/unresolved-paths.txt
           if test -s /tmp/ea-reconciliation/unresolved-paths.txt; then
             echo 'Partial candidate only; unresolved semantic conflicts remain.'
+            exit 1
           else
             git diff --cached --check
             echo 'All text conflicts resolved; runtime and consolidated merge gate still required.'
           fi
+      - name: Check integrated JavaScript syntax
+        run: |
+          git diff --cached --name-only -z --diff-filter=ACM | xargs -0 -r -I '{}' sh -c 'case "$1" in *.mjs|*.js|*.cjs) node --check "$1";; esac' _ '{}'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Combined regression, activation checks and build
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/ea-reconciliation
+          fail=0
+          for task in 'npm run test:game' 'npm run verify:ship-activation' 'npm run audit:assets' 'npm run build'; do
+            name=$(echo "$task" | tr ' :' '__')
+            echo "=== $task ==="
+            bash -c "$task" > "/tmp/ea-reconciliation/$name.log" 2>&1
+            status=$?
+            tail -n 35 "/tmp/ea-reconciliation/$name.log"
+            echo "$task: $status" | tee -a /tmp/ea-reconciliation/test-summary.txt
+            if [ "$status" != 0 ]; then fail=1; fi
+          done
+          exit "$fail"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
