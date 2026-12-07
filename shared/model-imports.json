@@ -112,6 +112,48 @@
         0,
         0
       ]
+    },
+    {
+      "id": "earth-omega",
+      "label": "Omega Destroyer",
+      "faction": "Earth Alliance",
+      "url": "/models/ships/earth-omega.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "earth-starfury",
+      "label": "SA-23 Starfury (Aurora)",
+      "faction": "Earth Alliance",
+      "url": "/models/fighters/earth-starfury.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "earth-badger",
+      "label": "Badger Heavy Fighter",
+      "faction": "Earth Alliance",
+      "url": "/models/fighters/earth-badger.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -217,6 +259,23 @@
       "sourceSha256": "de1758d2753dfa15acfa18dc8d73cc6b4954a8fb53a72b72ce6093e6d5508961",
       "previousHashes": [],
       "inputSha256": "de1758d2753dfa15acfa18dc8d73cc6b4954a8fb53a72b72ce6093e6d5508961"
+    },
+    "/models/ships/earth-omega.glb.gz": {
+      "sourceSha256": "ee9a74135499419cdd9e65b4179ed1cf6ebb6c6d0027a139deaf429f99ef8580",
+      "previousHashes": [],
+      "inputSha256": "ee9a74135499419cdd9e65b4179ed1cf6ebb6c6d0027a139deaf429f99ef8580"
+    },
+    "/models/fighters/earth-starfury.glb.gz": {
+      "sourceSha256": "45f8f841b96de333c42c0d714587844547edc6143711fa20e5eb19e458e5a52c",
+      "previousHashes": [],
+      "inputSha256": "45f8f841b96de333c42c0d714587844547edc6143711fa20e5eb19e458e5a52c"
+    },
+    "/models/fighters/earth-badger.glb.gz": {
+      "sourceSha256": "559d10bf1e9d19f25309c9c70e3a0394b10913d38cfd4373a79f79b3b72e864e",
+      "previousHashes": [],
+      "inputSha256": "559d10bf1e9d19f25309c9c70e3a0394b10913d38cfd4373a79f79b3b72e864e",
+      "attribution": "EAS Badger by Chris Clark (https://sketchfab.com/Dalekseth); https://sketchfab.com/3d-models/eas-badger-5b143079f74e4722a654b9dd798ca24a",
+      "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
     }
   }
 }
