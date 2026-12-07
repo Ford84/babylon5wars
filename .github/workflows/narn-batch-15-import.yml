@@ -21,13 +21,10 @@ jobs:
           node-version: '22'
       - name: Fetch exact reviewed handoff
         env:
-          BUNDLE_URL: ${{ secrets.NARN_BATCH_15_BUNDLE_URL }}
+          BUNDLE_URL: 'https://www.dropbox.com/scl/fi/smm40ob1mx3bsu8qqpy98/Narn-Batch-15-Generated.zip?rlkey=yic33pu7c7dl3pev9s70hn5th&dl=1'
         run: |
           set -euo pipefail
-          if [ -z "$BUNDLE_URL" ]; then
-            echo "::error::Set repository Actions secret NARN_BATCH_15_BUNDLE_URL to the direct Dropbox download URL, then rerun this job."
-            exit 1
-          fi
+          # One-time ingestion of the user-provided public archive. Never a runtime dependency.
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 "$BUNDLE_URL" -o /tmp/narn-batch-15.zip
           echo 'a23ff63af6f98e8d93c3906d54f767ff4baaaced90432c13bdaf382327a8426d  /tmp/narn-batch-15.zip' | sha256sum -c
           mkdir -p /tmp/narn-batch-15
@@ -35,6 +32,20 @@ jobs:
           cat > /tmp/narn-batch-15/01-lkarus/source-review.json <<'JSON'
           {"sourceSha256":"82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4","sourceReview":"Independently reopened original 2E/RPP2 p1 and compared printed stats, all hit chart ranges, all ten numbered weapons, system armour and ratings, 496 hull cells and 16 shuttle cells with the coordinate-overlay and both rendered SVG companions. Static sheet matches original printed geometry and labels; editable sheet preserves geometry and positioned source glyphs with existing game font mappings. Generic fallback renderer has encoded numerals/title spacing issues; actual in-game font display remains unverified. Existing heavy/medium plasma and light particle cards match printed damage, fire control, interception, range and charge; 20-box cargo hold rate 2, primary jump engine power 3, six fighters, two shuttles, no model required. This is source review, not gameplay or browser acceptance."}
           JSON
+      - name: Transfer actual generated game files into Git
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for folder in 00-dagkur 01-lkarus; do
+            mkdir -p "ship-imports-incoming/narn-batch-15/$folder"
+            cp /tmp/narn-batch-15/"$folder"/*.json /tmp/narn-batch-15/"$folder"/*.svg "ship-imports-incoming/narn-batch-15/$folder/"
+          done
+          git add -- ship-imports-incoming/narn-batch-15
+          if ! git diff --cached --quiet; then
+            git commit -m 'Transfer actual Batch 15 JSON and vector SCS files into repository'
+            git push origin "HEAD:$GITHUB_REF"
+          fi
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Canonical importer dry run
@@ -95,6 +106,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- shared ship-imports/narn-lkarus-v1-2e-rpp2 ship-imports-pending/narn-dagkur-v1-2e-s9 public/images/narn-lkarus-live.svg public/images/narn-lkarus-v1-schematic.svg tests/narn-sotm-import.test.mjs
           if git diff --cached --name-only | grep -Ei '\.(pdf|zip)$'; then exit 1; fi
+          git rm -r -- ship-imports-incoming/narn-batch-15
+          git rm -- .github/workflows/narn-batch-15-import.yml
           git diff --cached --stat
           git commit -m 'Import reviewed SOTM Lkarus and preserve pending Dagkur'
           git push origin "HEAD:$GITHUB_REF"
