@@ -8,7 +8,7 @@ import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage} from './ballistic-weapons.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {facingDirections,targetFireControlIndex} from './weapon-targeting.mjs';
+import {facingDirections,targetFireControlIndex,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink} from './advanced-defences.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
@@ -38,7 +38,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
+ const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
