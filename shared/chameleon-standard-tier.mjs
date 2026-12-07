@@ -5,7 +5,8 @@ import {attackId,resolveVorchanShipFire} from './weapon-resolution.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
 import {shipDamageDice} from './ship-damage-dice.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
-import {cssOf,queueCSSStandardHidden,feedCSSPublicDice,finishCSSStandardHidden} from './chameleon-combat.mjs';
+import {cssOf,queueCSSStandardHidden,feedCSSPublicDice,finishCSSStandardHidden,chameleonCombatTarget} from './chameleon-combat.mjs';
+import {prepareCSSBeamJournal,cssBeamMode} from './chameleon-beam-journal.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=u=>u.private_state.trial;
@@ -16,7 +17,7 @@ const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shi
 export function assertCSSStandardTier(s,units){
  if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
  if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&['fighter-flight','shuttle','combat-flyer'].includes(u.kind))))fail('CSS ship fire against small craft is not enabled');
- if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&((a.mode??'Standard')!=='Standard'||a.calledShot||a.targetIds)))fail('CSS specialist-fire orchestration is not enabled');
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&(!['Standard','Raking','Piercing','Pulse'].includes(a.mode??'Standard')||a.calledShot||a.targetIds)))fail('CSS specialist-fire orchestration is not enabled');
 }
 // Generate the normal, visible attack rolls and apparent damage dice in order.
 // Hidden-only hits borrow subsequent compatible public dice from this tape.
@@ -46,7 +47,7 @@ export function prepareCSSStandardTier(s,units,die){
   const journal={...base,hit:apparent.hit,damageDice:[]};
   if(apparent.hit){
    const visibleDie=sides=>{const value=rollDice(die,sides,1,{actorId:base.playerId,unitId:a.shipId,targetId:a.targetId,label:'Weapon Damage'})[0];publicTape.push({turn:s.turn,sides,value});return value;};
-   journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);
+   if(!cssBeamMode(a)){journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);}
    Object.assign(journal,shipDamageDice(weaponFor(snapshot,a),apparent,visibleDie));
   }
   publicJournal.push(journal);
@@ -58,6 +59,10 @@ export function prepareCSSStandardTier(s,units,die){
  const usedByTarget=new Map();
  for(const a of result.results.filter(x=>x.cssComparison?.hiddenOnly)){
   const target=snapshot.find(u=>u.id===a.targetId),used=usedByTarget.get(a.targetId)??new Set();usedByTarget.set(a.targetId,used);
+  if(cssBeamMode(a)){
+   const privateDie=sides=>{const i=publicTape.findIndex((d,i)=>i>=hiddenStarts.get(a.id)&&!used.has(i)&&d.sides===sides);if(i>=0){used.add(i);return publicTape[i].value;}return rollDice(die,sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Adjudication'})[0];};
+   privateJournal[a.id]={attackId:a.id,...shipDamageDice(weaponFor(snapshot,a),a.cssComparison.actual,privateDie)};continue;
+  }
   let css=queueCSSStandardHidden({...cssOf(target),hiddenDamage:[]},a.cssComparison,weaponFor(snapshot,a),s.turn);
   for(let i=hiddenStarts.get(a.id);i<publicTape.length;i++){
    if(used.has(i))continue;
@@ -76,17 +81,39 @@ export function prepareCSSStandardTier(s,units,die){
   const source=snapshot.find(u=>u.id===a.shipId),target=snapshot.find(u=>u.id===a.targetId),d=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
   choices[a.id]={incoming:d.requiresChoice?directions[source.id+':'+target.id]:d.direction};
  }
- return {turn:s.turn,snapshot,attacks:result.results,publicJournal,privateJournal,choices,privateChoices:{},publicTape};
+ return {turn:s.turn,snapshot,attacks:result.results,publicJournal,privateJournal,choices,privateChoices:{},publicTape,hiddenStarts:Object.fromEntries(hiddenStarts),hiddenUsed:Object.fromEntries([...usedByTarget].map(([id,set])=>[id,[...set]])),beamJournals:{}};
 }
 // Replay from the immutable tier snapshot. Public defender choices pause the
 // ordinary workflow; private choices use the owning player's predeclared
 // preference order, or a deterministic digital-umpire fallback. This avoids
 // exposing a private hit through an extra required action.
-export function replayCSSStandardTier(tier,publicChoices={}){
+export function replayCSSStandardTier(tier,publicChoices={},die=null){
  const choices=clone(tier.choices),privateChoices=clone(tier.privateChoices);
  for(const [id,v] of Object.entries(publicChoices))choices[id]={...choices[id],...v};
  for(const [id,v] of Object.entries(choices))privateChoices[id]={incoming:v.incoming,...privateChoices[id]};
- const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices};
+ const cssBeamJournal=({shot,source,target,realDamage,publicJournal,privateJournal,incoming})=>{
+  tier.beamJournals??={};const cached=tier.beamJournals[shot.id];
+  if(cached)return cached;
+  if(!die)fail('CSS beam journal requires server dice port');
+  const pair=shot.cssComparison,css=cssOf(target),shown=pair?.apparent??shot,visibleLocations=[];
+  const publicDie=sides=>{const value=rollDice(die,sides,1,{actorId:source.owner_id,unitId:source.id,targetId:target.id,label:'Beam Hit Location'})[0];visibleLocations.push({sides,value});return value;};
+  const publicTarget=pair?chameleonCombatTarget(target):target;
+  const pub=prepareCSSBeamJournal({shot:shown,source,target:publicTarget,state:pair?css.apparentDamage:realDamage,journal:publicJournal,incoming,die:publicDie});
+  let priv=privateJournal;
+  if(pair?.actualHit){
+   let cursor=0;const used=new Set(tier.hiddenUsed?.[target.id]??[]);
+   const privateDie=sides=>{
+    const same=visibleLocations[cursor];if(same?.sides===sides){cursor++;return same.value;}
+    const i=tier.publicTape.findIndex((d,i)=>i>=(tier.hiddenStarts?.[shot.id]??tier.publicTape.length)&&!used.has(i)&&d.sides===sides);
+    if(i>=0){used.add(i);return tier.publicTape[i].value;}
+    return rollDice(die,sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Beam Location'})[0];
+   };
+   priv=prepareCSSBeamJournal({shot:pair.actual,source,target,state:realDamage,journal:privateJournal,incoming,die:privateDie,preferences:css.defenderPreferences??[]});
+   tier.hiddenUsed??={};tier.hiddenUsed[target.id]=[...used];
+  }
+  return tier.beamJournals[shot.id]={publicJournal:pub,privateJournal:priv};
+ };
+ const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal};
  for(let i=0;i<=tier.attacks.length*3;i++){
   const r=adjudicateVorchanShipTier(args);
   if(r.complete)return {...r,privateChoices};
