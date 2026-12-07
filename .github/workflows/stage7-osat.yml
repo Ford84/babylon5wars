@@ -1,0 +1,69 @@
+name: Stage 7 satellite source import
+on:
+  push:
+    branches: [stage7-orbital-satellites]
+    paths:
+      - '.github/workflows/stage7-osat.yml'
+      - 'scripts/prepare-osat-stage7.py'
+      - 'shared/**'
+      - 'tests/**'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce original source bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/osat
+          download() {
+            local filename="$1"
+            for root in https://www.tesarta.com/b5wars http://www.tesarta.com/b5wars http://tesarta.com/b5wars; do
+              if curl --fail --location --retry 1 --connect-timeout 10 --max-time 90 "$root/$filename" -o "/tmp/osat/$filename" && unzip -tq "/tmp/osat/$filename" >/dev/null; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          download narn_official.zip
+          echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/osat/narn_official.zip' | sha256sum -c
+          args=()
+          if download centauri_official.zip; then args+=("centauri=/tmp/osat/centauri_official.zip"); else echo '::warning::Centauri original archive unavailable'; fi
+          if download minbari.zip; then args+=("minbari=/tmp/osat/minbari.zip"); else echo '::warning::Minbari original archive unavailable'; fi
+          python -m pip install -r scripts/scs-requirements.txt
+          python scripts/prepare-osat-stage7.py /tmp/osat/bundles /tmp/osat/narn_official.zip "${args[@]}"
+      - name: Canonical import and rule checks
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run import:ship -- /tmp/osat/bundles --batch
+          npm run import:ship -- /tmp/osat/bundles --batch --apply
+          cp ship-imports-pending/narn-tgan-v2-2e-sf/ship.source.json ship-imports/narn-tgan-v2-2e-sf/ship.source.json
+          git rm -r ship-imports-pending/narn-tgan-v2-2e-sf
+          node --test tests/orbital-satellite.test.mjs tests/narn-stationary-import.test.mjs
+          node --test --test-name-pattern='Complete guided battle acceptance: (narn-tgan|centauri-phalanx|minbari-sheganna)' tests/hull-battle-acceptance.test.mjs
+          npm run verify:ship-activation
+          npm run build
+      - name: Commit reviewed records only after validation
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/stage7-osat.yml
+          git add shared ship-imports public/images
+          git diff --cached --check
+          git diff --cached --name-only --diff-filter=ACM | grep -E '\.(pdf|zip)$' && exit 1 || true
+          git commit -m 'Register verified orbital satellite source bundles'
+          git push origin HEAD:stage7-orbital-satellites
