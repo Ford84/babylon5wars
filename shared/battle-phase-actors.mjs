@@ -1,6 +1,3 @@
-import {satellitePivotOptions} from './orbital-satellite.mjs';
-import {hullProfile} from './hull-registry.mjs';
-import {effectiveCondition} from './ship-condition.mjs';
 import {gravityNetActors} from './battle-gravity-net.mjs';
 import {repairActors} from './battle-self-repair.mjs';
 import {podActors} from './breaching-pod-battle.mjs';
