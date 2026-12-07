@@ -147,4 +147,4 @@ export function rotateStarbase(h,ship,turn){
  return {...ship,facing:(ship.facing+(rotation==='clockwise'?1:5))%6,baseRotatedTurn:turn};
 }
 export const stableStarbase=(h,unit)=>isStarbase(h)&&unit?.stable!==false;
-export function baseBallisticLaunchRange(h,unit,profile){return stableStarbase(h,unit)?profile.distanceRange:profile.launchRange;}
+export function baseBallisticLaunchRange(h,unit,profile){return stableStarbase(h,unit)?profile.maximumTravelRange:profile.maximumLaunchRange;}
