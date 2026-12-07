@@ -11,7 +11,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 // W4: deterministic, replayable Vorchan ship-weapon attack resolution.
 // B5W 2E Combat Sequence: ship tier is simultaneous; damage is a separate step.
 // This module never changes ship damage or invents defensive interception dice.
-import {vorchanTargetingPreview,resolveToHit} from './weapon-targeting.mjs';
+import {vorchanTargetingPreview,resolveToHit,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
@@ -22,6 +22,7 @@ export function initialWeaponHistory(turn=1,libraryId=LIB.id){
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
+ blockingHexes=[...blockingHexes,...enormousBlockingHexes(ships)];
  const byId=new Map(ships.map(s=>[s.id,s]));
  const defenceMap=new Map(defences.flatMap(d=>(d.defence?.assignments||[]).map(a=>[a.attackId,a])));
  const shieldChoices=Object.assign({},...defences.map(d=>d.shieldChoices??{}));
