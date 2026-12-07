@@ -154,3 +154,12 @@ export function baseSectionPowerDemand(hull,{ewPower=0,doubleMountPower={},tract
  const out={primary:ewPower};for(const [id,power] of [...Object.entries(doubleMountPower),...Object.entries(tractorReserve)]){const s=systems(hull).find(s=>s.id===id);if(!s||!integer(power))fail('Unknown section power consumer');out[s.section]=(out[s.section]??0)+power;}return out;
 }
 export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){return systems(hull).filter(s=>s.kind==='sensor'&&!destroyed.includes(s.id)&&!deactivated.includes(s.id)).reduce((n,s)=>n+Math.max(0,(s.sensorStrength??s.iconValue??0)-(trial.condition?.effects?.baseSensorLoss?.[s.id]??0)),0);}
+
+// A called system destroyed by an earlier simultaneous shot reverts to
+// a random location in the called section, retaining the to-hit penalty.
+export function baseCalledSystemLocation(hull,damage,calledShot){
+ if(!isStarbase(hull)||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
+ const s=systems(hull).find(x=>x.id===calledShot.systemId&&x.section===calledShot.section);
+ if(!s||s.kind==='structure'||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ return {section:s.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
+}
