@@ -6,10 +6,10 @@ import {refreshGrapples} from './grappling-claw-battle.mjs';
 
 import {activeSmallCraft} from './vorchan-operations.mjs';
 
-export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}){
+export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat}){
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active';step++){
-  if(s.carrierEscape||s.ballisticPending||s.energyMinePending||s.pulsarPending||s.grapplePending||s.podPending)break;
+  if(s.carrierEscape||s.ballisticPending||s.energyMinePending||s.pulsarPending||s.collisionPending||s.grapplePending||s.podPending)break;
   refreshPods(s);refreshGrapples(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
@@ -18,7 +18,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
   }
   if(phase==='power'&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
   const advance=phaseRule(phase)?.automatic;
-  if(advance&&advance(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,combat}))changed=true;
+  if(advance&&advance(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat}))changed=true;
   if(!changed||s.combatStarted)break;
  }
 }

@@ -1,3 +1,4 @@
+import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -74,14 +75,24 @@ export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
 export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;const blocked=podFireBlock(shooter,target,{collateralSupported:args.collateralSupported===true||!!hullProfile(shooter.libraryId??shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId)&&!['shuttle','fighter-flight','combat-flyer'].includes(shooter.kind)});if(blocked)return {...p,allowed:false,reason:blocked};if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const intersects=(a,b,c,d)=>{const e=1e-9;const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ((ab1>=-e&&ab2<=e||ab1<=e&&ab2>=-e)&&(cd1>=-e&&cd2<=e||cd1<=e&&cd2>=-e));};
-export function lineOfSight({shooter,target,blockingHexes=[]}){
+// Compendium PDF p115: enormous units (not fixed jump gates) block LOS.
+// Only surviving intervening units count; endpoint hexes are handled by
+// same-hex aspect rules rather than masking a legal target.
+export function enormousUnit(u){
+ const h=hullProfile(u?.libraryId??u?.public_state?.libraryId??u?.private_state?.trial?.libraryId);
+ return h?.class==='enormous'&&h.specialRules?.blocksLineOfSight!==false;
+}
+export function enormousBlockingHexes(units=[]){
+ return units.filter(u=>enormousUnit(u)&&!u.withdrawn&&!u.destroyed&&!u.public_state?.condition?.shipDestroyed&&!u.private_state?.trial?.condition?.damage?.shipDestroyed).map(u=>({q:u.q,r:u.r,unitId:u.id}));
+}
+export function lineOfSight({shooter,target,blockingHexes=[],units=[]}){
  if(!Array.isArray(blockingHexes))throw new RangeError('Invalid terrain');
  const a=xy(shooter),b=xy(target);
- for(const h of blockingHexes){
+ for(const h of [...blockingHexes,...enormousBlockingHexes(units)].sort((x,y)=>hexDistance(shooter,x)-hexDistance(shooter,y))){
   if(!int(h.q)||!int(h.r))throw new RangeError('Invalid terrain hex');
   if(h.q===shooter.q&&h.r===shooter.r||h.q===target.q&&h.r===target.r)continue;
   const p=xy(h),vertices=Array.from({length:6},(_,i)=>({x:p.x+Math.cos((60*i+90)*RAD),y:p.y+Math.sin((60*i+90)*RAD)}));
-  if(vertices.some((v,i)=>intersects(a,b,v,vertices[(i+1)%6])))return {clear:false,blockedBy:{q:h.q,r:h.r}};
+  if(vertices.some((v,i)=>intersects(a,b,v,vertices[(i+1)%6])))return {clear:false,blockedBy:{q:h.q,r:h.r,...(h.unitId?{unitId:h.unitId}:{})},...(h.unitId?{reason:'Line of sight blocked by enormous unit'}:{})};
  }
  return {clear:true};
 }
@@ -90,12 +101,38 @@ export function weaponRangePenalty({range,penaltyPerStep,hexesPerStep=1}){
  return Math.ceil(range/hexesPerStep)*penaltyPerStep || 0;
 }
 export function targetFireControlIndex(hullClass){
- if(['capital','heavy_combat','base'].includes(hullClass))return 0;
+ if(['capital','heavy_combat','base','enormous'].includes(hullClass))return 0;
  if(['medium','osat','orbital_satellite'].includes(hullClass)||isLightCombatVessel({class:hullClass}))return 1;
  if(['fighter','shuttle'].includes(hullClass))return 2;
  throw new RangeError('Unverified target hull class');
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+// Compendium Called Shots (printed p47) and Bases (PDF p116).
+// Direct standard-damage and individual pulse volleys; no ballistic or area fire.
+export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
+ const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
+ if(!isStarbase(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:o.damageDice)||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ const bearing=facingDirections(shooter,target,{sameHexPrevious});
+ if(!Number.isFinite(bearing.relative))return [];
+ const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
+ const alive=s=>(damage?.tracks?.[s.id]?.marked??0)<systemDamageCapacity(h,s);
+ const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
+  {section,systemId:null,hitModifier:-8},
+  ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
+ ]);
+ if(!facing.includes('primary'))options.push(...h.scs.systems.filter(s=>alive(s)&&basePrimaryWeaponInArc(h,bearing.relative,s.id)).map(s=>({section:'primary',systemId:s.id,hitModifier:-16})));
+ return options;
+}
+export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
+ if(!isStarbase(hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)))throw new RangeError('Called shots are not enabled for non-base targets');
+ if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
+ const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
+ const candidate=allowDestroyed?{...target,private_state:undefined,public_state:{...target.public_state,damage:undefined}}:target;
+ const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious});
+ const result=options.find(o=>o.section===calledShot.section&&o.systemId===(calledShot.systemId??null));
+ if(!result)throw new RangeError('Called shot requires a facing base section, eligible system and standard damage weapon');
+ return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
+}
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -107,7 +144,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
- const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes}):{clear:false,reason:'Terrain and LOS not verified'};
+ const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
  const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
@@ -125,7 +162,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const shieldModifier=-(shield?.strength??0);
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
- const extra=otherModifiers.reduce((n,m)=>n+m.value,0);
+ const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});
+ const extra=otherModifiers.reduce((n,m)=>n+m.value,0)+(called?.hitModifier??0);
  const fighterJinking=fighter&&useJammer?0:rawJinking;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
@@ -141,6 +179,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(called?{calledShot:called.hitModifier,calledSection:called.section,calledSystem:called.systemId}:{}),...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}

@@ -1,3 +1,5 @@
+import {commitEnormousEW,enormousEWActors} from './enormous-ew.mjs';
+import {enormousBlockingHexes} from './weapon-targeting.mjs';
 import {applySatellitePivot,satellitePivotOptions} from './orbital-satellite.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -21,6 +23,7 @@ import {activeSmallCraft,activeFighterFlights,fighterCombatPivot} from './vorcha
 import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
 import {failBattle as fail,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_COMMANDS=Object.freeze({
+ enormous_ew:(s,playerId,command,die,context)=>{if(command.type!=='enormous-ew')fail('Choose whether to redirect blocked offensive EW');commitEnormousEW(s,playerId,command.redirects??[]);if(!enormousEWActors(s).length)context.openFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  weapon_movement:(s,playerId,command,die,context)=>{if(commitGravityNet(s,playerId,command,die))context.beginFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  boarding_approach:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,openFighterOrders}=context;if(command.type==='pod-attach')commitPodAttach(s,playerId,command,die);else if(command.type==='grapple-attach')commitGrapple(s,playerId,command,die);else commitCrash(s,playerId,command,die);if(!crashActors(s).length&&!grappleActors(s).length&&!podActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;
@@ -80,7 +83,7 @@ export const PHASE_COMMANDS=Object.freeze({
  fighter_orders:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next}=context;
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary'}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)});
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
   const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,orders:command.flyerOrders??[]});
   if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');

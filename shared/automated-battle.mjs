@@ -1,3 +1,7 @@
+import {startEnormousCollisions} from './enormous-collision.mjs';
+import {enormousEWActors} from './enormous-ew.mjs';
+import {isStarbase,rotateStarbase} from './starbase-rules.mjs';
+import {hullProfile as baseHull} from './hull-registry.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {refreshSatelliteControl,satellitePivotOptions} from './orbital-satellite.mjs';
 import {reconcileBattleCargo} from './battle-cargo.mjs';
@@ -61,7 +65,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
 }
@@ -131,6 +135,7 @@ function endTurn(s,die){
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
    s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts,shieldChoices},die);
+   s.fighterShipTier.baseSectionChoices=structuredClone(s.baseSectionChoices??{});
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    for(const o of flyerOrders){
     const flyer=flyers.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
@@ -153,7 +158,7 @@ function endTurn(s,die){
 function resolveFighterShipDamage(s,choices,die=null){
  const previousAttack=s.fighterShipTier.attackIndex,previousGroup=s.fighterShipTier.groupIndex;
  const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries(s.ships.map(x=>[x.id,trial(x).condition.damage])),choices,die);
- s.fighterShipTier=r.tier;
+ s.fighterShipTier=r.tier;s.baseSectionChoices=r.tier.baseSectionChoices??s.baseSectionChoices??{};
  for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];for(const result of r.log.filter(x=>x.targetId===ship.id))for(const e of result.exposures??[])applyExposure(t,{...e,turn:s.turn});ship.private_state.trial=projectTrial(t,s.turn);}
  record(s,'fighter_ship_damage',{outcomes:r.log});
  s.fighterShipPending=r.pending;s.fighterShipChoices=r.pending&&r.tier.attackIndex===previousAttack&&r.tier.groupIndex===previousGroup?choices:{};
@@ -181,7 +186,7 @@ function completeTurn(s,die=rollDie){
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- s.turn++;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
@@ -189,6 +194,10 @@ function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,en
 function beginFighterOrders(s){
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
+ for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){
+  const rotated=rotateStarbase(baseHull(trial(ship).libraryId),ship,s.turn);
+  if(rotated.baseRotatedTurn===s.turn&&ship.baseRotatedTurn!==s.turn){const before=ship.facing;ship.facing=rotated.facing;ship.baseRotatedTurn=s.turn;const m=trial(ship).movement?.state;if(m)Object.assign(m,{facing:ship.facing,motionFacing:ship.facing});s.journal.push({turn:s.turn,phase:'combat_pivot',type:'starbase_rotated',shipId:ship.id,before,facing:ship.facing,direction:ship.baseRotation});}
+ }
  s.osatPivotOwners=[...new Set(satellitePivotOptions(s,hullProfile,effectiveCondition).map(x=>x.ownerId))];
  if(activeFighterFlights(s).length||activeCombatFlyers(s).length||s.osatPivotOwners.length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
@@ -196,12 +205,14 @@ function beginFighterOrders(s){
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
 function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length);}
 function openFighterOrders(s){
+ if(s.enormousEWTurn!==s.turn){s.enormousEWTurn=s.turn;s.locks={};if(enormousEWActors(s).length){next(s,'enormous_ew');return;}}
  if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};
  if(ccewEligible(s).length){s.closeCombatEW={};next(s,'close_combat_ew');return;}
  startFighterDeclarations(s);
 }
 function startFighterDeclarations(s){
+ if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
  const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
  if(![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
  s.fighterOrders={};s.fighterExchange=null;next(s,'fighter_orders');
@@ -212,7 +223,7 @@ function finishFighterCombat(s,die){
  for(const f of result.shuttles??[]){const existing=s.shuttles.find(x=>x.id===f.id);Object.assign(existing,f);}
  record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterCollateralAttacks=s.fighterExchange.collateralAttacks??[];s.fighterExchange=null;endTurn(s,die);
 }
-function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,combat});}
+function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
 function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}));}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only the server sets passivePlayerId, when creating an explicit solo test.

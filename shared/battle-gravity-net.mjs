@@ -1,3 +1,4 @@
+import {stableStarbase} from './starbase-rules.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // 2E Compendium p.93; Kitchen Sink §8.8.2 and Appendix A p.286.
 // Weapon-Based Movement: after normal movement and before combat pivots.
@@ -33,7 +34,7 @@ function defaultUnits(s){
   return {...x,libraryId:x.public_state?.libraryId,hullClass:fighter?'fighter':shuttle?'shuttle':hull?.class,
    graviticDrive:!!(hull?.graviticDrive||special?.graviticDrive||carrierHull?.faction==='Minbari'),
    magnetoGraviticDrive:!!(hull?.magnetoGraviticDrive||special?.magnetoGraviticDrive),
-   stable:hull?.class==='base'&&x.stable!==false||x.stable===true,
+   stable:stableStarbase(hull,x)||hull?.class==='base'&&x.stable!==false||x.stable===true,
    sameHexPrevious:s.approaches?.[x.id]??{}};
  });
 }
@@ -42,7 +43,7 @@ function defaultPreview(s,source,target,mount,direction,shieldId,units){
  const attackerEW=t.ewAllocation?.offensive?.[target.kind==='shuttle'?target.carrierId+'-shuttle-flight':target.id]??0;
  const targetEW=['fighter-flight','shuttle'].includes(target.kind)?0:trial(target).ewAllocation?.defensive??0;
  const args={shooter:source,target,mountId:mount.id,mode:'Special',turn:s.turn,defenderDirection:direction,selectedShieldId:shieldId,
-  sameHexPrevious:source.sameHexPrevious?.[target.id]??null,blockingHexes:obstacles(s),verifiedTerrain:true,
+  sameHexPrevious:source.sameHexPrevious?.[target.id]??null,blockingHexes:obstacles(s),units,verifiedTerrain:true,
   rangePenaltyAdjustment:e.weapons?.[mount.id]?.rangeLoss??0,attackerOffensiveEW:attackerEW,targetDefensiveEW:targetEW,
   otherModifiers:e.fireModifier?[{value:e.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[]};
  const p=vorchanTargetingPreview(args);
@@ -60,7 +61,7 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
      // Linked bodies require separate mass/link adjudication; do not split them.
      if(!gravityNetEligible(source,target)||target.gravityNetTurn===s.turn||linked(s,target.id)||target.podAttachment)return false;
      const a=arc({shooter:source,target,arc:mount.arc,sameHexPrevious:source.sameHexPrevious?.[target.id]});
-     if(!a.allowed||!los({shooter:source,target,blockingHexes:obstacles(s)}).clear)return false;
+     if(!a.allowed||!los({shooter:source,target,blockingHexes:obstacles(s),units:all}).clear)return false;
      const d=aspect(source,target);return !!(d.direction||d.choices?.length);
     }).map(t=>({id:t.id,label:t.label??t.id,ownerId:t.owner_id,q:t.q,r:t.r}));
     if(targets.length)out.push({sourceId:source.id,sourceLabel:source.label??source.id,mountId:mount.id,mountNumber:mount.mountNumber,targets});
@@ -128,7 +129,7 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
       contains:p=>boardContains(MAP_PRESETS[s.mapPreset],p),
       clearHex:p=>!obstacles(s).some(h=>same(p,h))&&!all.some(u=>u.id!==target.id&&['enormous','base'].includes(u.hullClass)&&same(u,p)),
       arcAllows:(h,p)=>same(h.source,p)||pathArc({shooter:h.source,target:{...p,id:target.id},arc:hull(h.source).weaponMounts.find(m=>m.id===h.mountId).arc}).allowed,
-      visible:(h,p)=>los({shooter:h.source,target:p,blockingHexes:obstacles(s)}).clear});
+      visible:(h,p)=>los({shooter:h.source,target:p,blockingHexes:obstacles(s),units:all}).clear});
      g.pending={kind:'destination',actorId:remaining.teamId,targetId:target.id,targetLabel:target.label??target.id,distance,roll,choices};
      record(s,'gravity_net_distance',{targetId:target.id,actorId:remaining.teamId,roll,hitCount:n,combiningBonus:groups.length===1?n-1:0,resisted:!!(target.graviticDrive||target.magnetoGraviticDrive),distance});
      return false;

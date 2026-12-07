@@ -1,3 +1,4 @@
+import {isStarbase,validateStarbaseLayout} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
@@ -63,20 +64,22 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
  if(!['Centauri Republic','Minbari','Narn Regime'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
- if(!classes.has(h.class))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
+ const base=isStarbase(h);
+ if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
+ if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
- check('movement','accelerationCost',isOrbitalSatellite(h)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
+ check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
  for(const k of ['turnCost','turnDelay']){
   const r=h[k+'Ratio'],div=h[k+'Divisor'],values=h[k];
   check('movement',k,Array.isArray(values)&&values.length===12&&values.every(n=>integer(n)),'Twelve printed speed values required');
   if(r!=null)check('movement',k+'Ratio',integer(r.numerator)&&integer(r.denominator,1),'Invalid printed turn ratio');
   if(div!=null)check('movement',k+'Divisor',finite(div)&&div>0,'Invalid printed turn divisor');
-  if(r==null&&div==null)review('movement',k,'Confirm high-speed extrapolation rule against printed table');
+  if(!base&&r==null&&div==null)review('movement',k,'Confirm high-speed extrapolation rule against printed table');
  }
  for(const k of ['pivotCost','rollCost'])check('movement',k,h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
  check('power','extraPower',Number.isSafeInteger(h.extraPower),'Printed signed extra power required');
  check('hull','initiativeBonus',Number.isSafeInteger(h.initiativeBonus),'Printed initiative modifier required');
- for(const k of isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
+ for(const k of base?['reactor','command','sensor','structure']:isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine','reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(!IMPORT_SYSTEM_KINDS.has(s.kind)||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);

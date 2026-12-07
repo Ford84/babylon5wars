@@ -1699,6 +1699,30 @@
         "schematic": "45e6f89eb63fccdbfbc0b2c8605fa736415281510232872a812ec0b1cf181fa2",
         "editable": "934610f903a26d6648eb1b4b66f3c2e98ccbb1dd81a37058056486cba9888dbd"
       }
+    },
+    "narn-jadul-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-jadul-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "87c8e445bbb1e4f84d2d4d3916d3b1ca89fea1d9e826f1c423fc1d62e23e57e8",
+      "sourceReview": "Second inspection of original 2E/SF p1 from the project Narn archive: service 2242, 1500 points, ramming 520, sensor total 8, defence 20, no printed manoeuvres or engine, zero surplus. Compared numbered weapon mounts, inherited section armour, arc glyphs, primary and side d20 charts, 21 mounts, 671 physical cells / 878 weighted points, separate reactor and C&C/sensor tracks, 18 fighter spaces and 3 shuttles with their printed bays and shuttle tracks. Reproduced identical pending JSON, static and editable SVG from the byte-matched original with pinned converter; checked 612x792 coordinates and live text. Shared weapon cards checked against SCS damage, power, rate, FC, interception and range; Ja'Stat pulse cards use existing pulse resolution despite printed Class Pulse / Mode Standard. Compendium PDF pp48,115–117 and Kitchen Sink 9.4 support implemented base geometry, stationary rotation, section damage and local reactor rules. No model required; generic tactical token. Original PDFs excluded from Git.",
+      "recordSha256": "24c0c05379f3483b5b1ffa13ef980d5a5e8d119de3196dbe171960b11adf0cae",
+      "assets": {
+        "schematic": "c3c3d658c0fa9446824e09a50f0b50a66da32c3740b169c0ad4d711006c4e23d",
+        "editable": "a4ae3319ff481dbc5a3cf352f3b403e5b06bf13c8518342c0ad72671a7e044aa"
+      }
+    },
+    "narn-jastat-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-jastat-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+      "sourceReview": "Second inspection of original 2E/SF p1 from the project Narn archive: service 2243, 5000 points, ramming 650, sensor total 16, defence 20, no printed manoeuvres or engine, zero surplus. Compared numbered weapon mounts, inherited section armour, arc glyphs, primary and side d20 charts, 47 mounts, 1160 physical cells / 1448 weighted points, separate reactor and C&C/sensor tracks, 30 fighter spaces and 5 shuttles with their printed bays and shuttle tracks. Reproduced identical pending JSON, static and editable SVG from the byte-matched original with pinned converter; checked 612x792 coordinates and live text. Shared weapon cards checked against SCS damage, power, rate, FC, interception and range; Ja'Stat pulse cards use existing pulse resolution despite printed Class Pulse / Mode Standard. Compendium PDF pp48,115–117 and Kitchen Sink 9.4 support implemented base geometry, stationary rotation, section damage and local reactor rules. No model required; generic tactical token. Original PDFs excluded from Git.",
+      "recordSha256": "4689e0ab8754af71f9a5aa17cd03ff86a7fb44fd6dc26c55617011c0cc5c020f",
+      "assets": {
+        "schematic": "78b81040a626372caf355b915257071a93e108968d760c09f269ed8617bd9e6d",
+        "editable": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3"
+      }
     }
   }
 }

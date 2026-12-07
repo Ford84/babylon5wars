@@ -7,6 +7,26 @@ export const SHIP_MECHANIC_REGISTRY=Object.freeze({
     "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
     "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
   },
+  "base-megabox-damage": {
+    "implementation": "shared/starbase-rules.mjs; shared/vorchan-damage.mjs; shared/scs-markers.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p116; original Ja'Dul and Ja'Stat 2E/SF p1. Exact weighted boxes."
+  },
+  "base-section-arcs": {
+    "implementation": "shared/starbase-rules.mjs; shared/weapon-targeting.mjs; shared/guided-combat.mjs; shared/vorchan-tier-adjudicator.mjs; shared/ballistic-ship-impact.mjs; shared/fighter-ship-tier.mjs; shared/flash-damage.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp48,115–117. Physical section choice, piercing, direct and pulse called shots, cross-tier allocation."
+  },
+  "base-reactor-network": {
+    "implementation": "shared/starbase-rules.mjs; shared/advanced-ship-state.mjs; shared/ship-condition.mjs; shared/vorchan-damage.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p117. Zero-surplus section power network, reactor criticals and local destruction, separate sensors."
+  },
+  "base-stability-rotation": {
+    "implementation": "shared/starbase-rules.mjs; shared/battle-initialisation.mjs; shared/battle-initiative.mjs; shared/enormous-collision.mjs; shared/enormous-ew.mjs; shared/weapon-targeting.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp115–117,145–146. Fixed or declared rotation; stable platform; enormous LOS, collisions and proximity."
+  },
   "osat-pivot": {
     "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
     "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",

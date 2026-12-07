@@ -34,16 +34,17 @@ export function resolveEnergyMineTier(s,units){
 }
 function initialiseArea(s,mine,units){
  const snapshot=units.filter(u=>alive(u,s.turn)||u.id===mine.sourceId);
- const eligible=snapshot.filter(u=>alive(u,s.turn)).map(u=>({...u,enormous:!!trial(u)&&['enormous','base'].includes(hullProfile(trial(u).libraryId)?.class)}));
+ const eligible=snapshot.filter(u=>alive(u,s.turn)).map(u=>({...u,enormous:!!trial(u)&&hullProfile(trial(u).libraryId)?.class==='enormous'}));
  const areaPlan=energyMineDamagePlan(mine,eligible);
- s.energyMineTier={mineId:mine.id,units:structuredClone(snapshot),areaPlan,states:Object.fromEntries(snapshot.map(u=>[u.id,structuredClone(u.kind==='fighter-flight'?u:craft(u)?shuttleDamageState(u):trial(u).condition.damage)])),journal:[],trace:[]};
+ s.energyMineTier={mineId:mine.id,units:structuredClone(snapshot),areaPlan,baseSectionInitial:structuredClone(s.baseSectionChoices??{}),states:Object.fromEntries(snapshot.map(u=>[u.id,structuredClone(u.kind==='fighter-flight'?u:craft(u)?shuttleDamageState(u):trial(u).condition.damage)])),journal:[],trace:[]};
 }
 function finishArea(s,mine){
  const t=s.energyMineTier;
  if(!t.areaPlan.length){setPending(s,mine,'result',mine.ownerId,{trace:[],recipients:[]});return;}
- const result=replayFlashAttack({units:t.units,states:t.states,attack:{id:mine.id,shipId:mine.sourceId,targetId:t.areaPlan[0].targetId,mountId:mine.mountId},weapon:ENERGY_MINE,turn:s.turn,journal:t.journal,areaPlan:t.areaPlan});
+ const result=replayFlashAttack({units:t.units,states:t.states,attack:{id:mine.id,shipId:mine.sourceId,targetId:t.areaPlan[0].targetId,mountId:mine.mountId},weapon:ENERGY_MINE,turn:s.turn,journal:t.journal,areaPlan:t.areaPlan,baseSectionLedger:t.baseSectionInitial??{}});
  t.trace=result.trace;
  if(!result.complete){const p=result.pending;setPending(s,mine,p.type==='location'?'location':'choice',p.actorId,{...p,kind:p.type,id:mine.id,recipients:t.areaPlan,trace:t.trace});return;}
+ s.baseSectionChoices=result.baseSectionLedger;
  for(const ship of s.ships){const d=result.states[ship.id];if(!d)continue;const x=trial(ship);x.condition.damage=d;for(const e of result.exposures.filter(e=>e.targetId===ship.id))applyExposure(x,{...e,turn:s.turn});ship.private_state.trial=projectTrial(x,s.turn);}
  for(const x of s.fighterFlights??[])if(result.states[x.id])Object.assign(x,stampFighterDamage(x,result.states[x.id],s.turn));
  for(const x of s.shuttles??[])if(result.states[x.id])applyShuttleDamageState(x,result.states[x.id],s.turn);

@@ -1,3 +1,4 @@
+import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite,satelliteReleased} from './orbital-satellite.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {grappleMovementProfile} from './grappling-claw-rules.mjs';
@@ -64,7 +65,7 @@ export function tractorOptions(s,playerId){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
    if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){
-    if(b.id===a.id||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
+    if(b.id===a.id||isStarbase(hull(b))||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
     try{
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.

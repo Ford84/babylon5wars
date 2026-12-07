@@ -1,3 +1,5 @@
+import {baseBallisticLaunchRange,isStarbase} from './starbase-rules.mjs';
+import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -11,7 +13,7 @@ import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticDistance,ballisticLaunchLimit} from './ballistic-weapons.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
+import {checkMountArc,lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {jammerBlocksLink} from './advanced-defences.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=s=>s.private_state.trial;
@@ -23,7 +25,7 @@ export function launcherProfile(mount,t){
  // Compendium basic weapon criticals: reduce maximum range by 20% per range critical, rounding half up.
  const loss=t.condition?.effects?.weapons?.[mount.id]?.rangeLoss??0;
  const reduce=n=>{for(let i=0;i<loss;i++)n=Math.round(n*.8);return n;};
- return {...base,maximumLaunchRange:reduce(base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
+ const hull=baseHullProfile(t.libraryId);return {...base,maximumLaunchRange:reduce(isStarbase(hull)?baseBallisticLaunchRange(hull,t,base):base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
 }
 export function initialiseBallisticLaunchers(hull){
  return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId)})]));
@@ -50,6 +52,7 @@ function alive(u,turn){
  return true;
 }
 export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[],map=null}={}){
+ blockingHexes=[...blockingHexes,...enormousBlockingHexes(units)];
  ship=units.find(u=>u.id===ship.id)??ship;
  const t=trial(ship),c=effectiveCondition(t,turn);
  if(!alive(ship,turn)||c.powerOff||c.commandDisabled||c.satelliteWeaponsLocked||trial(ship).capturedWeaponsLocked)return [];
@@ -70,7 +73,8 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
 export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[],map=null}={}){
  if(!Array.isArray(orders))fail('Ballistic orders must be an array');
  ship=units.find(u=>u.id===ship.id)??ship;
- const available=launchOptions(ship,units,turn,{hull,blockingHexes,map}),seen=new Set();
+ const available=launchOptions(ship,units,turn,{hull,blockingHexes,map});
+ blockingHexes=[...blockingHexes,...enormousBlockingHexes(units)];const seen=new Set();
  for(const o of orders)if(!o||!available.some(m=>m.mountId===o.mountId)||seen.has(o.mountId)||!Array.isArray(o.salvos))fail('Invalid or repeated launcher order');else seen.add(o.mountId);
  const launchers=structuredClone(trial(ship).ballisticLaunchers??{}),salvos=[];
  for(const o of available){

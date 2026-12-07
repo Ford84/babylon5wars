@@ -1,3 +1,5 @@
+import {isStarbase,chooseBaseSection} from './starbase-rules.mjs';
+import {hullProfile} from './hull-registry.mjs';
 import {scopedDice} from './dice.mjs';
 import {vorchanHitToken} from './vorchan-damage.mjs';
 import {laterTierShieldChoice} from './advanced-defences.mjs';
@@ -17,7 +19,7 @@ export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],int
   if(!preview.ready){skipped.push({...order,reason:'Target unavailable or aspect unresolved'});continue;}
   attacks.push({...prepareFighterShipAttack(flight,target,options,die),attackerId:flight.id,defenderId:target.owner_id});
  }
- return {attacks,skipped,attackIndex:0,groupIndex:0};
+ return {attacks,skipped,turn,attackIndex:0,groupIndex:0};
 }
 export function advanceFighterShipTier(tier,states,choices={},die=null){
  const next=structuredClone(tier),damage=structuredClone(states),log=[];
@@ -25,9 +27,14 @@ export function advanceFighterShipTier(tier,states,choices={},die=null){
   const a=next.attacks[next.attackIndex],state=damage[a.targetId];
   if(!state)throw new RangeError('Missing target damage state');
   if(state.shipDestroyed||next.groupIndex>=a.shots.length){next.attackIndex++;next.groupIndex=0;continue;}
-  const group=a.shots[next.groupIndex],first=group.volleys[0];
+  const group=a.shots[next.groupIndex],first=group.volleys[0],hull=hullProfile(state.libraryId);
+  if(isStarbase(hull)){
+   const selected=chooseBaseSection({hull,bearing:a.preview.incoming.relative,attackerId:a.attackerId,targetId:a.targetId,turn:next.turn??1,ledger:next.baseSectionChoices??{},selection:choices.sideChoice??undefined,allowDifferentBearing:true});
+   if(selected.requiresChoice)return {tier:next,states:damage,log,pending:{requiresChoice:true,choiceType:'hitChart',choices:selected.choices,actorId:a.defenderId,targetId:a.targetId}};
+   next.baseSectionChoices=selected.ledger;choices={...choices,sideChoice:selected.section};
+  }
   if(die?.interactive&&first.primaryRoll==null){
-   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId});
+   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId,baseBearing:a.preview.incoming.relative});
    if(hit.choiceType==='primaryRoll'||!hit.requiresChoice&&state.sectionsLost?.includes(hit.section)){
     const primary=scopedDice(die,{actorId:a.flight?.owner_id??a.flyer?.owner_id,unitId:a.attackerId,targetId:a.targetId,label:'Primary Hit Location'})(20);
     for(const volley of group.volleys)volley.primaryRoll=primary;
