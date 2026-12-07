@@ -1,3 +1,4 @@
+import {isStarbase,validateBaseDeployment} from './starbase-rules.mjs';
 import {initialiseAblatedArmour} from './ablated-armour.mjs';
 import {rollDie} from './dice.mjs';
 import {initialiseRecoveryObjects} from './recovery-objects.mjs';
@@ -26,9 +27,10 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
+  if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??'fixed');if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighters.count,flyers.count);
   validateFleetHangarAllocation(hull,{...fighters,flights:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)},flyers,boarding);
-  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
@@ -36,7 +38,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const [mountId,guns] of Object.entries(n.weaponReadiness)){const mount=hull.weaponMounts.find(m=>m.id===mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId),charge=Math.max(3,...weapon.firingOptions.map(o=>o.turns));for(const h of Object.values(guns)){h.lastFiredTurn=1-charge;h.lastActivatedTurn=2-charge;}}
-  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
+  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,...(isStarbase(hull)?{baseRotation:n.baseRotation,stable:true}:{}),public_state:{libraryId:hull.id,trial:true,combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
  });
  const battle={interactiveDice,passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal,scenario:structuredClone(scenario)};if(operations){enableOperations(battle);initialiseRecoveryObjects(battle,scenario.recoveryObjects??[]);}return battle;
 }
