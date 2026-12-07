@@ -12,9 +12,9 @@ jobs:
       matrix:
         include:
           - label: baseline-main
-            ref: 4f52cc541808e202810ba83adcd75ce8b9687207
+            ref: d589bcb9085f7043fa70c5a79827fd8645a8bb09
           - label: ea-candidate
-            ref: 3aac395eab2ed3a1aff288ce6f2157eca582aeca
+            ref: 30573c9becb47199a64946b95acc49776b469c7e
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
