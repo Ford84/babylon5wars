@@ -1,4 +1,6 @@
 import {isStarbase,baseCalledSystemLocation,baseCalledSection,chooseBaseSection} from './starbase-rules.mjs';
+import {replayCSSShipAttack,cssOf} from './chameleon-combat.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {replayFlashAttack} from './flash-damage.mjs';
 import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -19,16 +21,29 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={}}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
  const states=Object.fromEntries(ships.map(s=>[s.id,structuredClone(initialDamage[s.id]||(s.kind==='fighter-flight'?s:s.kind==='shuttle'?shuttleDamageState(s):s.private_state?.trial?.condition?.damage??initialVorchanDamage(s.public_state?.libraryId)))]));
  const outcomes=[],pending=[],exposures=[],epEffects=[];let ledger=structuredClone(baseSectionLedger);
- const shots=attacks.filter(a=>a.hit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
+ const cssStates={},cssPublicOutcomes=[],cssPrivateOutcomes=[];
+ const cssActive=ships.some(u=>chameleonDisguised(cssOf(u)));
+ if(cssActive&&!cssTrackReplay&&attacks.some(a=>a.mode==='Flash'||a.mode==='Special'||a.collateralFor))throw new RangeError('CSS area and specialist damage require independent adjudication');
+ if(cssActive&&!cssTrackReplay&&attacks.some(a=>chameleonDisguised(cssOf(byId.get(a.targetId)))&&!a.cssComparison))throw new RangeError('Missing dual CSS attack comparison');
+ const shots=attacks.filter(a=>a.hit===true||a.cssComparison?.apparentHit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId),rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
+  if(shot.cssComparison){
+   const css=cssStates[target.id]??cssOf(target),unit={...target,private_state:{trial:{...target.private_state.trial,chameleon:css}}};
+   const privateJournal=cssDamageJournal[shot.id]??(shot.mode==='Standard'&&shot.cssComparison.apparentHit&&shot.cssComparison.actualHit?rolled:null);
+   const r=replayCSSShipAttack({unit,ships,pair:shot.cssComparison,realDamage:states[target.id],publicJournal:rolled,privateJournal,publicChoices:defenderChoices[shot.id]??{},privateChoices:cssDefenderChoices[shot.id]??{},turn,adjudicate:args=>adjudicateVorchanShipTier({...args,cssTrackReplay:true})});
+   if(!r.complete){pending.push(...(r.publicPending??[]),...(r.privatePending??[]).map(x=>({...x,privateCSS:true})));break;}
+   states[target.id]=r.realDamage;cssStates[target.id]=r.css;
+   cssPublicOutcomes.push({attackId:shot.id,targetId:target.id,...r.publicResult});cssPrivateOutcomes.push({attackId:shot.id,targetId:target.id,...r.privateResult});
+   outcomes.push(...r.privateResult.outcomes);exposures.push(...r.privateResult.exposures);continue;
+  }
   if(shot.mode==='Special'){
    const h=hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
    if(isBurstBeam(weapon)){
@@ -122,5 +137,5 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});
  }
- return {simultaneousTier:'ship',states,outcomes,pending,exposures,baseSectionLedger:ledger,...(epEffects.length?{epEffects}:{}),complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
+ return {simultaneousTier:'ship',states,outcomes,pending,exposures,...(cssActive&&!cssTrackReplay?{cssStates,cssPublicOutcomes,cssPrivateOutcomes}:{}),baseSectionLedger:ledger,...(epEffects.length?{epEffects}:{}),complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
 }
