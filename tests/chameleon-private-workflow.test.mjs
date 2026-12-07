@@ -60,6 +60,7 @@ test('inspection and export select viewer-specific hull/SCS, no raw snapshot or 
  assert.equal(JSON.stringify(own).includes('private-tape'),false);
  assert.deepEqual(await (await request('p1','export')).json(),enemy);
  assert.equal((await request('p1','ship-image')).status,409);
+ assert.equal((await request('not-a-member')).status,403);
  assert.equal((await request('p2','battle-command','POST')).status,409);
  s.ships[1].private_state.trial.chameleon=revealChameleon(s.ships[1].private_state.trial.chameleon,'proximity',1);
  assert.equal((await (await request('p1')).json()).ships[1].public_state.libraryId,real.id);
