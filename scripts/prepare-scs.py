@@ -25,6 +25,7 @@ def sibling(name):
 
 audit = sibling('audit-scs')
 converter = sibling('import-scs')
+components = sibling('scs-components')
 
 
 def lines(page):
@@ -245,7 +246,9 @@ def prepare(paths, output, profiles, catalog, font_map=None):
     for h in profiles:
         sha=h.get('source',{}).get('sha256')
         if sha:known[sha].append(h)
-    docs=[];seen=set();templates=[];summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[]}
+    docs=[];known_docs=[];seen=set();templates=[];legend_templates=defaultdict(set)
+    weapon_names={components.normal_name(w['name']) for w in catalog if w.get('name')}
+    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[]}
     # A two-pass archive process enables reference matching regardless of archive order.
     for name,data in audit.documents(paths):
         digest=hashlib.sha256(data).hexdigest()
@@ -272,11 +275,29 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                     summary['layoutReview'].append({'file':name,'sha256':digest,'directory':digest,'pages':len(pages),
                                                     'reason':report['reason']})
                     continue
+                page=doc[0]
+                weapon_names.update(components.normal_name(c['name']) for c in audit.printed_cards(page.get_text()) if re.search(r'[A-Za-z]',c['name']))
+                for key,labels in components.legend_templates(lines(page),page.get_drawings(),weapon_names).items():
+                    legend_templates[key].update(labels)
                 if digest in known:
+                    known_docs.append((name,digest,data))
                     templates.extend(build_templates(doc[0],[h for h in known[digest] if h.get('source',{}).get('page',1)==1 and h.get('selectable') and h.get('automaticCombatReady')]))
                     summary['registered'].append({'file':name,'sha256':digest,'ids':[h['id'] for h in known[digest]]});continue
                 docs.append((name,digest,data))
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
+    # Reconcile source names after inventory, independent of archive member order.
+    for key,labels in legend_templates.items():
+        legend_templates[key]={(('weapon' if k=='unclassified' and n in weapon_names else k),n) for k,n in labels}
+    def identify(page,items,drawings):
+        found,remaining=components.component_candidates(drawings,audit.rectangles(page),items,legend_templates,weapon_names)
+        structures,remaining=components.structure_candidates(drawings,items,groups(remaining))
+        return found+structures,remaining
+    for name,digest,data in known_docs:
+        try:
+            with fitz.open(stream=data,filetype='pdf') as doc:
+                page=doc[0];found,_=identify(page,lines(page),page.get_drawings())
+                summary['registeredComponentAudit'].append({'file':name,'sha256':digest,'comparisons':components.compare_components(found,known[digest])})
+        except Exception as e:summary['errors'].append({'file':name,'reason':'Component audit: '+str(e)})
     # Index templates by grid footprint; avoid scanning the full library for every group.
     by_shape=defaultdict(list)
     for t in templates:by_shape[t['shape']].append(t)
@@ -289,11 +310,16 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 page=doc[0]; items=lines(page);fields=fields_from_page(page,items)
                 charts=chart_candidates(items);drawings=page.get_drawings()
                 gs=[]
-                for i,rs in enumerate(groups(audit.rectangles(page)),1):
+                identified,remaining=identify(page,items,drawings)
+                entries=[(c['cells'],c) for c in identified]+[(rs,None) for rs in remaining]
+                entries.sort(key=lambda pair:(bounds(pair[0])[1],bounds(pair[0])[0]))
+                for i,(rs,component) in enumerate(entries,1):
                     x,y,X,Y=bounds(rs)
                     nearby=[t for t in items if x-18<=t['rect'][0]<=X+18 and y-30<=t['rect'][1]<=Y+30 and len(t['text'])<=24]
+                    refs=classify(rs,drawings,by_shape.get(footprint(rs),[]))
                     gs.append({'candidateId':'grid-'+str(i),'rect':bounds(rs),'cells':rs,'nearbyText':nearby,
-                               'referenceMatches':classify(rs,drawings,by_shape.get(footprint(rs),[])),'verified':False})
+                               'referenceMatches':refs,'verified':False,
+                               'componentIdentification':{k:v for k,v in component.items() if k!='cells'} if component else None})
                 arcs=arc_candidates(drawings)
                 # Keep all source text/coordinates, including notes, refits and unusual labels.
                 refit=[t for t in items if re.search(r'\b(refit|replace|upgrade|shaded|hatched|variant|limited deployment|unique|unreliable|rare|uncommon)\b',t['text'],re.I)]
@@ -312,7 +338,9 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 # Overlay is for reviewing candidate groups, not asserting their ownership.
                 for g in gs:
                     box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
-                    page.insert_text((box.x0,max(5,box.y0-2)),g['candidateId'],fontsize=5,color=(0,.4,0),overlay=True)
+                    identification=g['componentIdentification']
+                    label=g['candidateId']+(' '+identification['kind'] if identification else ' unresolved')
+                    page.insert_text((box.x0,max(5,box.y0-2)),label,fontsize=5,color=(0,.4,0),overlay=True)
                 page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(folder/'review-overlay.png')
             try:
                 svg,report=converter.convert_bytes(data,font_map)
@@ -322,10 +350,10 @@ def prepare(paths, output, profiles, catalog, font_map=None):
             except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
             (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
             summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
-                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'arcs':len(arcs),
+                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'unresolvedGroups':len(remaining),'arcs':len(arcs),
                 'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
-    summary.update({'referenceTemplates':len(templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
+    summary.update({'referenceTemplates':len(templates),'legendSignatures':len(legend_templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
     (output/'preparation-report.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf8')
     return summary
 
