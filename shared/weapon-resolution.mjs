@@ -51,6 +51,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   }catch(err){blockers.push(err.message);}}
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
+  if(condition?.satelliteWeaponsLocked)blockers.push('Satellite towed, stabilising or deactivated');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');
   if(condition?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
