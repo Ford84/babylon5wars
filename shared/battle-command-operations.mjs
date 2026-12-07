@@ -1,3 +1,4 @@
+import {hullProfile} from './hull-registry.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {currentMover,applyHangar,openJumpPoint,enterJump,vortexClosure} from './vorchan-operations.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
