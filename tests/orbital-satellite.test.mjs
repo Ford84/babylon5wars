@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {isOrbitalSatellite,validateSatelliteDeployment,satellitePivotLimit,applySatellitePivot,satelliteWeaponsLocked,refreshSatelliteControl,satelliteReleased,satellitePivotOptions} from '../shared/orbital-satellite.mjs';
+import {newCondition,effectiveCondition,criticalChecksForShip} from '../shared/ship-condition.mjs';
+import {targetFireControlIndex} from '../shared/weapon-targeting.mjs';
+import {vorchanPowerBudget} from '../shared/vorchan-power-economy.mjs';
+const ids=['narn-tgan-v2-2e-sf','centauri-phalanx-v2-2e-sf','minbari-sheganna-v2-2e-sf'];
+const fixture=(id,mode='planetary')=>({id:'osat',owner_id:'p1',label:'Satellite',q:5,r:5,speed:0,facing:0,private_state:{trial:{libraryId:id,condition:newCondition(id),satelliteControl:mode}}});
+for(const id of ids)test('Reviewed satellite mechanics: '+id,()=>{
+ const h=hullProfile(id);if(id!==ids[0]&&!h)return;assert.ok(h?.selectable&&h.automaticCombatReady);assert.ok(isOrbitalSatellite(h));assert.equal(h.unmanned,true);
+ assert.equal(targetFireControlIndex(h.class),targetFireControlIndex('medium'));
+ assert.throws(()=>validateSatelliteDeployment(h,1,'planetary'),/speed zero/);
+ assert.throws(()=>validateSatelliteDeployment(h,0,'invented'),/control/);
+ const u=fixture(id),t=u.private_state.trial,p=h.scs.systems.find(s=>s.kind==='thruster');
+ assert.equal(effectiveCondition(t,1).freeThrust,0);
+ assert.throws(()=>vorchanPowerBudget({trial:t,turn:1,purchasedThrust:1}),/thrust/i);
+ assert.equal(satellitePivotLimit(h,t,1),3);
+ t.condition.damage.tracks[p.id].marked=Math.floor(p.boxes/2);assert.equal(satellitePivotLimit(h,t,1),3);
+ t.condition.damage.tracks[p.id].marked=Math.floor(p.boxes/2)+1;assert.equal(satellitePivotLimit(h,t,1),1);
+ t.condition.damage.criticalCandidates=[p.id];assert.ok(!criticalChecksForShip(t,1).some(c=>c.systemId===p.id));
+ assert.throws(()=>applySatellitePivot(h,u,1,2),/facing/);
+ const pivot=applySatellitePivot(h,u,1,5);assert.equal(u.facing,5);assert.equal(u.q,5);assert.equal(u.r,5);assert.equal(pivot.thrustSpent,0);assert.equal(effectiveCondition(t,1).fireModifier,-1);assert.equal(satellitePivotLimit(h,t,1),0);
+ assert.equal(satellitePivotLimit(h,t,2),1);
+ t.condition.damage.tracks[p.id].marked=p.boxes;assert.equal(satellitePivotLimit(h,t,2),0);
+ t.condition.damage.tracks[p.id].marked=0;t.osatTowed=true;assert.ok(satelliteWeaponsLocked(t,2));assert.equal(satellitePivotLimit(h,t,2),0);
+ u.speed=3;satelliteReleased(u,2);assert.equal(u.speed,0);assert.equal(satelliteWeaponsLocked(t,3),true);assert.equal(satelliteWeaponsLocked(t,4),false);assert.equal(satellitePivotLimit(h,t,4),3);
+});
+test('Unmanned command loss is permanent and planetary control is independent of fleet ships',()=>{
+ const u=fixture(ids[0],'open-space'),t=u.private_state.trial;
+ const s={turn:1,phase:'power',ships:[u],journal:[],scenario:{}};
+ refreshSatelliteControl(s,hullProfile,effectiveCondition);assert.ok(t.osatControlLost);assert.equal(s.journal[0].type,'satellite_deactivated');assert.equal(satelliteWeaponsLocked(t,1),true);assert.equal(satellitePivotOptions(s,hullProfile,effectiveCondition).length,0);assert.equal(effectiveCondition(t,1).shipDestroyed,false);
+ const p=fixture(ids[0]);s.ships=[p];refreshSatelliteControl(s,hullProfile,effectiveCondition);assert.equal(satellitePivotOptions(s,hullProfile,effectiveCondition).length,1);
+ s.scenario.planetaryControlLostOwners=['p1'];refreshSatelliteControl(s,hullProfile,effectiveCondition);assert.ok(p.private_state.trial.osatControlLost);
+});
