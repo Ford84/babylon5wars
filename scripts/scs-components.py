@@ -147,32 +147,44 @@ def circle_values(drawings, items):
     return out
 
 
-def point_inside(point, drawing):
-    """Ray casting on the original vector boundary; sample curves conservatively."""
-    vertices=[]
+def polygons(drawing):
+    """Flatten filled vector subpaths once; PDF fill implicitly closes each path."""
+    paths=[];vertices=[];last=None
     for t in drawing['items']:
+        if t[0] not in ('l','c'):
+            return []
+        if last is not None and last.distance_to(t[1])>.35:
+            if len(vertices)>=3:paths.append(vertices+[last])
+            vertices=[]
         if t[0]=='l':vertices.append(t[1])
-        elif t[0]=='c':
+        else:
             a,b,c,d=t[1:]
             for i in range(8):
                 u=i/8;v=1-u
                 vertices.append(a*(v**3)+b*(3*v*v*u)+c*(3*v*u*u)+d*(u**3))
-        else:return False
+        last=t[-1]
+    if len(vertices)>=3:paths.append(vertices+[last])
+    return paths
+
+
+def point_inside(point,paths):
     x,y=point;inside=False
-    for a,b in zip(vertices,vertices[1:]+vertices[:1]):
-        if (a.y>y)!=(b.y>y) and x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x:inside=not inside
+    for vertices in paths:
+        for a,b in zip(vertices,vertices[1:]+vertices[:1]):
+            if (a.y>y)!=(b.y>y) and x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x:inside=not inside
     return inside
 
 
 def structure_candidates(drawings, items, residual_groups):
     """Find unoutlined, armoured hull grids. These are review candidates, not verified systems."""
-    hulls=[d for d in drawings if d.get('fill') is not None and .2<min(d['fill'])<=max(d['fill'])<.95 and d['rect'].width>120 and d['rect'].height>180 and d['rect'].get_area()>25000 and len(d['items'])>=8 and signature(d)]
-    if len(hulls)!=1:return [],residual_groups
-    hull=hulls[0];circles=circle_values(drawings,items);result=[];rest=[]
+    hulls=[d for d in drawings if d.get('fill') is not None and .2<min(d['fill'])<=max(d['fill'])<.95 and d['rect'].width>120 and d['rect'].height>180 and d['rect'].get_area()>25000 and max(d['fill'])-min(d['fill'])<.15 and len(d['items'])>=8]
+    hull_paths=[polygons(d) for d in hulls]
+    if not any(hull_paths):return [],residual_groups
+    circles=circle_values(drawings,items);result=[];rest=[]
     for cells in residual_groups:
         r=fitz.Rect(min(c[0] for c in cells),min(c[1] for c in cells),max(c[2] for c in cells),max(c[3] for c in cells))
-        if len(cells)<8 or not all(point_inside(((c[0]+c[2])/2,(c[1]+c[3])/2),hull) for c in cells):rest.append(cells);continue
-        enclosing=[d for d in drawings if d is not hull and d['rect'].contains(r) and d['rect'].get_area()>r.get_area()*1.06 and d['rect'].width<160 and d['rect'].height<160 and d.get('fill') is not None]
+        if len(cells)<8 or not all(any(point_inside(((c[0]+c[2])/2,(c[1]+c[3])/2),paths) for paths in hull_paths) for c in cells):rest.append(cells);continue
+        enclosing=[d for d in drawings if d not in hulls and d['rect'].contains(r) and d['rect'].get_area()>r.get_area()*1.06 and d['rect'].width<160 and d['rect'].height<160 and d.get('fill') is not None]
         if enclosing:rest.append(cells);continue
         options=[]
         for a in circles:
