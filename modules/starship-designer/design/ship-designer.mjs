@@ -78,6 +78,8 @@ function addSystem(h,op,index){
  if(rest.length||!sourceId||!systemId)fail('Invalid system template');
  const profile=raceForHull(h),source=verifiedBase(sourceId,profile.id).hull,s=clone(findSystem(source,systemId));
  if(s.verified!==true||!profile.systemTemplateKinds.includes(s.kind))fail('Unsupported system template');
+ if(profile.id==='minbari'&&['jammer','tractor'].includes(s.kind)&&(!Number.isFinite(s.powerRequired)||s.powerRequired<0))fail('Specialist template requires recorded nominal power');
+ if(profile.id==='minbari'&&s.kind==='jammer'&&h.scs.systems.some(x=>x.kind==='jammer'))fail('Multiple jammers require specialist review');
  const section=checkSection(op.section??s.section);
  if(!h.scs.sections?.includes(section)&&!h.scs.systems.some(x=>x.section===section))fail('Section not on this design');
  if(s.kind==='jump-engine'){
@@ -131,8 +133,10 @@ export function materialiseDraft(d){
  const {hull:base,profile}=resolveReference(d.baseId,d.raceId),h=clone(base);requireRaceCapability(profile,'construction');
  h.id='valuation-draft-'+base.id;h.name=d.name;h.selectable=false;h.automaticCombatReady=false;h.completeForAutomaticCombat=false;h.verification={sourceReviewed:false,readyForCombat:false,valuationDraft:true};delete h.combatPoints;delete h.hitCharts;delete h.damageDiagram;delete h.scsImage;delete h.source;delete h.scs.source;
  const unresolved=new Set();
+ if(profile.id==='minbari'&&(d.enhancements.length||d.allowUnofficial))fail('Minbari optional enhancement eligibility requires source review');
  for(const [i,op] of d.operations.entries()){
   if(!op||typeof op!=='object')fail('Invalid design operation');
+  if(profile.id==='minbari'&&(op.field==='dedicatedPower'||op.type==='edit-hull'&&['elint','agile'].includes(op.field)))fail('Minbari specialist capability or dedicated supply requires separate source review');
   if(op.type==='edit-system'){editSystem(h,op);unresolved.add('Changed system geometry, armour and power budget require SCS design review');}
   else if(op.type==='edit-hull'){editHull(h,op);unresolved.add('Changed hull characteristics require engineering and rules review');}
   else if(op.type==='add-mount'||op.type==='replace-mount'){draftMount(h,op,i,op.type==='replace-mount');unresolved.add('New weapon placement, firing arcs, power budget and hit charts require review');}

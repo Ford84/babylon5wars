@@ -68,7 +68,9 @@ export function engineeringReview({design,base,draft,scenario={}}){
  const referenceThrust=Object.fromEntries(sections.map(k=>[k,sum(base.scs.systems.filter(s=>s.kind==='thruster'&&s.section===k).map(s=>s.iconValue+crew.thrusterRating))]));
  if(!equal(thrustBySection,referenceThrust))review('Movement','thruster-direction','Section totals are indicative, not verified individual thrust directions or turn allocation.');
  const movement={freeThrust,ratio,thrustBySection,accelerationCost,maxPurchasedThrust:budget&&!budget.reactorShutdown&&ratio?.power>0?Math.floor((budget.unusedPower+budget.thrustPower)*ratio.thrust/ratio.power):null,nominalSpeedChange:accelerationCost>0?Math.floor(freeThrust/accelerationCost):null,turnCost:design.turnCost,turnDelay:design.turnDelay,pivotCost:design.pivotCost,rollCost:design.rollCost};
- const h=design.hangar??{},bays=hangarBayDefinitions(design),capacity=sum(systems.filter(s=>s.kind==='hangar').map(s=>s.boxes)),slots=sum(craftTypes.map(k=>h[k]??0));
+ const h=design.hangar??{},bays=hangarBayDefinitions(design),capacity=sum(systems.filter(s=>s.kind==='hangar').map(s=>s.boxes)),slots=sum(craftTypes.map(k=>h[k]??0))+(profile.id==='minbari'?(h.flyers??0):0);
+ if(profile.id==='minbari'&&h.flyers){if(!isInt(h.flyers)||h.flyers!==design.combatFlyers?.capacity)block('Hangar','flyer-capacity','Flyer capacity must match recorded craft profile');review('Hangar','flyer-reservation','Combat flyer slots reserved; purchase, servicing and launch allocation are not part of this draft review.');}
+ if(profile.id==='minbari')review('Specialist','minbari-construction','Gravitic manoeuvres, jammer placement and specialist weapon effects require source-backed design approval; no custom activation.');
  for(const i of validateHangarBays(design))block('Hangar','bay-mismatch',i.path+': '+i.message);
  if(craftTypes.some(k=>!isInt(h[k]??0)))block('Hangar','invalid-capacity','Invalid typed small-craft capacity');
  if(slots>capacity)block('Hangar','physical-capacity','Declared '+slots+' craft slots exceed '+capacity+' physical hangar boxes.');

@@ -61,11 +61,11 @@ import {engineeringReview} from '../engineering/ship-engineering-review.mjs';
 test('race profiles isolate references, technology, valuation and approval availability',()=>{
  const c=getRaceProfile('centauri'),m=getRaceProfile('minbari');
  assert.deepEqual(designerRaces().map(r=>r.id),['centauri','minbari']);
- assert.equal(c.valuation.id,'centauri-v0.8');assert.equal(m.valuation,null);assert.equal(m.approval,null);
- for(const capability of Object.keys(m.capabilities))assert.throws(()=>requireRaceCapability(m,capability),/unavailable/);
+ assert.equal(c.valuation.id,'centauri-v0.8');assert.equal(m.valuation.id,'minbari-reference-research-v1');assert.equal(m.approval,null);
+ for(const capability of Object.keys(m.capabilities))if(capability==='experimentalCombat')assert.throws(()=>requireRaceCapability(m,capability),/unavailable/);else assert.equal(requireRaceCapability(m,capability),m);
  assert.deepEqual(designerBases('centauri'),designerBases());assert.equal(designerBases('centauri').length,33);
  assert.deepEqual(weaponTemplates('centauri'),weaponTemplates());assert.deepEqual(systemTemplates('centauri'),systemTemplates());
- for(const list of [designerBases,weaponTemplates,systemTemplates,shipyardModels])assert.deepEqual(list('minbari'),[]);
+ assert.equal(designerBases('minbari').length,24);for(const list of [weaponTemplates,systemTemplates,shipyardModels])assert.ok(list('minbari').length>0);
  assert.throws(()=>designerBases('unknown'),/Unknown designer race/);
  assert.throws(()=>{c.weaponIds.push('foreign');},TypeError);
  assert.equal(raceForHull({faction:'Centauri'}),c);assert.equal(raceForHull({faction:'Centauri Republic'}),c);
@@ -81,7 +81,7 @@ test('legacy schema-one drafts and explicit Centauri drafts retain the same quot
 });
 test('unsupported race and forged donor, valuation, engineering and snapshot requests fail closed',()=>{
  const minbari='minbari-white-star-v3-2e-sf',d=draft(),{design,base}=materialiseDraft(d);
- assert.throws(()=>newDraft(minbari),/Minbari.*unavailable/);
+ assert.throws(()=>newDraft(minbari),/No reconciled published base/);
  assert.throws(()=>newDraft(id,'minbari'),/Race mismatch/);
  assert.throws(()=>materialiseDraft({...d,raceId:'minbari'}),/Race mismatch/);
  assert.throws(()=>materialiseDraft({...d,raceId:null}),/Unknown designer race/);

@@ -8,7 +8,7 @@ test('research racial inventories reconcile all references and do not grant cons
  const p=['C','M','N'].map(researchTechnologyProfile);
  assert.deepEqual(p.map(x=>x.referenceCount),[33,27,21]);
  for(const x of p){assert.deepEqual(x.blocked,[]);assert.equal(x.constructionApproved,false);assert.equal(x.gameplayApproved,false);assert.ok(x.weaponIds.length);}
- assert.equal(getRaceProfile('minbari').capabilities.construction,'research-pending');
+ assert.equal(getRaceProfile('minbari').capabilities.experimentalCombat,'research-pending');
  console.log('SPECIALIST_PROFILES '+JSON.stringify(p.map(({race,referenceCount,classes,weaponIds,specialistCounts})=>({race,referenceCount,classes:classes.length,weaponTypes:weaponIds.length,specialistCounts}))));
 });
 test('all six specialist domains have source-backed comparisons; no total price or original mutation',()=>{
