@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p phase4-validation-results
           set -o pipefail
-          node --test tests/{advanced-movement-integration,movement-executor,movement-rules,jammers,elint,narn-energy-mine-battle,narn-ballistics,ballistic-battle,ballistic-craft-impact,narn-pulsar-battle,narn-burst-replay,fighter-hangar,fighter-combat,fighter-ew,minbari-fighter-rules,gravity-net-phase,guided-criticals,damage-plan,ship-damage-dice,sustained-fire,white-star-pulse-battle,thrust-power}.test.mjs modules/starship-designer/tests/shipyard-balance.test.mjs | tee phase4-validation-results/mechanics.tap
+          node --test tests/{advanced-movement-integration,movement-executor,movement-rules,jammers,elint,narn-energy-mine-battle,narn-ballistics,ballistic-battle,ballistic-craft-impact,narn-pulsar-battle,narn-burst-replay,fighter-hangar,fighter-combat,fighter-ew,minbari-fighter-rules,gravity-net-phase,guided-criticals,damage-plan,ship-damage-dice,sustained-fire,white-star-pulse-battle,thrust-power,narn-fixed-pulse-replay,minbari-stage9-capital-engine}.test.mjs modules/starship-designer/tests/shipyard-balance.test.mjs | tee phase4-validation-results/mechanics.tap
       - uses: actions/upload-artifact@v4
         if: always()
         with:
