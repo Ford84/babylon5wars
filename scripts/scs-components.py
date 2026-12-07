@@ -239,3 +239,105 @@ def shuttle_track_candidates(drawings,items,residual_groups):
             used.add(i)
             found.append({'kind':'shuttle','cells':g,'printedComplement':printed,'hangarRect':list(frame),'verified':False})
     return found,[g for i,g in enumerate(residual_groups) if i not in used]
+
+
+def numeric_symbols(drawings, items):
+    """Read numbered armour circles and power diamonds, not plain mount labels."""
+    result={}
+    numbers=[t for t in items if re.fullmatch(r'\d{1,3}',t['text'].strip())]
+    for d in drawings:
+        r=d['rect']; it=d['items']
+        if not (6<=r.width<=25 and abs(r.width-r.height)<.6 and len(it)==4):continue
+        if all(t[0]=='c' for t in it) and it[0][1].distance_to(it[-1][-1])<.4:
+            role='armour'
+        elif all(t[0]=='l' for t in it) and it[0][1].distance_to(it[-1][-1])<.4:
+            expected=[(r.x0,(r.y0+r.y1)/2),(r.x1,(r.y0+r.y1)/2),((r.x0+r.x1)/2,r.y0),((r.x0+r.x1)/2,r.y1)]
+            if not all(any(t[1].distance_to(fitz.Point(q))<.4 for t in it) for q in expected):continue
+            role='powerRequired'
+        else:continue
+        matches=[t for t in numbers if r.contains(center(t['rect']))]
+        if len(matches)!=1:continue
+        t=matches[0];key=(role,tuple(round(v,2) for v in r),t['text'])
+        result[key]={'field':role,'value':int(t['text']),'rect':list(r),'printed':t,'method':'numbered-circle' if role=='armour' else 'numbered-diamond'}
+    return list(result.values())
+
+
+def center(rect):
+    r=fitz.Rect(rect)
+    return fitz.Point((r.x0+r.x1)/2,(r.y0+r.y1)/2)
+
+
+def edge_gap(symbol,rect):
+    """Distance to an icon edge, with centre projected onto that edge."""
+    s=fitz.Rect(symbol);r=fitz.Rect(rect);p=center(s)
+    if r.contains(p):return math.inf
+    distances=[]
+    if r.x0-1<=p.x<=r.x1+1:distances.extend((r.y0-s.y1,s.y0-r.y1))
+    if r.y0-1<=p.y<=r.y1+1:distances.extend((r.x0-s.x1,s.x0-r.x1))
+    return min((max(0,v) for v in distances if v>=-min(3,s.width/4)),default=math.inf)
+
+
+def weapon_power_cards(drawings,items,symbols):
+    """Associate diamonds with a uniquely bounded weapon card and printed heading."""
+    result=[]
+    for t in items:
+        if not re.fullmatch(r'Class:\s*[A-Za-z]+',t['text'],re.I):continue
+        x,y,_,_=t['rect']
+        headings=[h for h in items if abs(h['rect'][0]-x)<=3 and 2<=y-h['rect'][1]<=18 and re.fullmatch(r'[A-Za-z][A-Za-z0-9 /()\-]{1,60}',h['text']) and normal_name(h['text'])!='weapon data']
+        if len(headings)!=1:continue
+        h=headings[0]
+        frames=[d['rect'] for d in drawings if 40<=d['rect'].width<=180 and 22<=d['rect'].height<=160 and d['rect'].contains(center(h['rect'])) and d['rect'].contains(center(t['rect'])) and abs(d['rect'].y0-h['rect'][1])<=5 and d['rect'].y1>t['rect'][3]+10]
+        if not frames:continue
+        frame=min(frames,key=lambda r:r.get_area())
+        if not any(frame.contains(center(q['rect'])) and re.match(r'^(?:Damage|Effect|Rate of Fire|Fire Control):',q['text'],re.I) for q in items):continue
+        diamonds=[v for v in symbols if v['field']=='powerRequired' and frame.contains(fitz.Rect(v['rect']))]
+        if len(diamonds)==1:result.append({'name':normal_name(h['text']),'heading':h,'cardRect':list(frame),'power':diamonds[0]})
+    return result
+
+
+def component_values(drawings,items,candidates):
+    """Attach candidate values using source geometry; no missing value defaults."""
+    symbols=numeric_symbols(drawings,items);cards=weapon_power_cards(drawings,items,symbols)
+    card_symbols={tuple(c['power']['rect']) for c in cards}
+    numbers=[t for t in items if re.fullmatch(r'\d{1,3}',t['text'].strip()) and not any(fitz.Rect(s['rect']).contains(center(t['rect'])) for s in symbols)]
+    out=[{'values':{},'unresolved':[]} for c in candidates]
+    # Require unique closest owner, and one symbol of a given type per owner.
+    assignments=defaultdict(list)
+    for s in symbols:
+        if tuple(s['rect']) in card_symbols:continue
+        scored=[]
+        for i,c in enumerate(candidates):
+            if s['field']=='powerRequired' and c['kind'] in ('weapon','structure','thruster','hangar','reactor'):continue
+            gap=edge_gap(s['rect'],c['rect'])
+            if gap<=15:scored.append((gap,i))
+        scored.sort()
+        if scored and (len(scored)==1 or scored[1][0]-scored[0][0]>1):assignments[(scored[0][1],s['field'])].append(s)
+    for (i,field),ss in assignments.items():
+        if len(ss)==1:out[i]['values'][field]=ss[0]
+        else:out[i]['unresolved'].append({'field':field,'reason':'multiple adjacent symbols','evidence':ss})
+    for i,c in enumerate(candidates):
+        values=out[i]['values'];review=out[i]['unresolved'];kind=c['kind'];r=fitz.Rect(c['rect'])
+        if kind=='structure' and 'armourCandidate' in c:
+            a=c['armourCandidate']
+            # Do not bypass exclusive symbol ownership with an independent guess.
+            if 'armour' in values and values['armour']['value']!=a['value']:
+                review.append({'field':'armour','reason':'structure evidence conflict','evidence':[values.pop('armour'),a]})
+        if kind=='weapon':
+            matched=[card for card in cards if card['name'] in c['labels']]
+            if len(matched)==1:values['powerRequired']={**matched[0]['power'],'method':'printed-weapon-card','card':matched[0]['heading'],'cardRect':matched[0]['cardRect']}
+            elif matched:review.append({'field':'powerRequired','reason':'multiple printed weapon cards','evidence':matched})
+        if kind in ('thruster','engine','sensor','hangar'):
+            areas=[r]
+            if kind=='sensor':
+                # The rating is in the distinctive dish adjoining the damage-grid body.
+                areas=[d['rect'] for d in drawings if d.get('fill') is not None and 3<=d['rect'].height<=40 and abs(d['rect'].x0-r.x0)<.5 and abs(d['rect'].x1-r.x1)<.5 and abs(d['rect'].y1-r.y0)<.5 and signature(d,closed=False) and any(t[0]=='c' for t in d['items'])]
+            matches=[t for t in numbers if any(a.contains(center(t['rect'])) for a in areas) and not any(fitz.Rect(cell).contains(center(t['rect'])) for cell in c['cells'])]
+            if len(matches)==1:
+                t=matches[0];values['iconValue']={'field':'iconValue','value':int(t['text']),'printed':t,'method':'sensor-dish' if kind=='sensor' else 'inside-component-outside-damage-grid','meaning':{'thruster':'thrust-rating','engine':'free-thrust','sensor':'sensor-strength','hangar':'launch-rate'}[kind]}
+            elif matches:review.append({'field':'iconValue','reason':'multiple printed numbers','evidence':matches})
+        expected=['armour']
+        if kind in ('weapon','sensor','jump-engine'):expected.append('powerRequired')
+        if kind in ('thruster','engine','sensor','hangar'):expected.append('iconValue')
+        for field in expected:
+            if field not in values and not any(q['field']==field for q in review):review.append({'field':field,'reason':'no unique source-backed value'})
+    return out
