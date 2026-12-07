@@ -14,7 +14,8 @@ const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shi
 // Until the guided, grouped and specialist tier adapters share this workflow,
 // do not silently resolve those weapons as conventional single volleys.
 export function assertCSSStandardTier(s,units){
- if(units.some(u=>['fighter-flight','shuttle','combat-flyer'].includes(u.kind))||(s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.fighterOrders??{}).flat().length||Object.values(s.flyerOrders??{}).flat().length)fail('CSS grouped and small-craft orchestration is not enabled');
+ if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&['fighter-flight','shuttle','combat-flyer'].includes(u.kind))))fail('CSS ship fire against small craft is not enabled');
  if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&((a.mode??'Standard')!=='Standard'||a.calledShot||a.targetIds)))fail('CSS specialist-fire orchestration is not enabled');
 }
 // Generate the normal, visible attack rolls and apparent damage dice in order.
@@ -34,7 +35,9 @@ export function prepareCSSStandardTier(s,units,die){
   rolls.push({attackId:id,playerId:a.playerId,roll});publicTape.push({turn:s.turn,sides:20,value:roll});
   hiddenStarts.set(id,publicTape.length);
  }
- const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,compareChameleon:true});
+ const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers??{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
+ const fighterAttacks=[...new Map(s.defences.flatMap(d=>d.fighterAttacks??[]).map(a=>[a.id,a])).values()].map(a=>({...a,direction:directions[a.source.id+':'+a.target.id]??a.direction}));
+ const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,fighterAttacks,fighterModifiers,compareChameleon:true});
  if(!result.complete)fail('CSS standard fire validation failed: '+result.results.flatMap(a=>a.blockers).join('; '));
  if(result.results.some(a=>a.collateralFor))fail('CSS collateral fire is not enabled');
  result.results.forEach((a,i)=>{a.publicId='css-'+s.turn+'-'+(i+1);});
