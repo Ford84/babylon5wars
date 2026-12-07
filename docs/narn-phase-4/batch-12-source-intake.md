@@ -7,7 +7,7 @@ Reviewed original supplied archive PDFs (rendered page 1 and extracted text), 7 
 | Archive member (under Narn (official)/) | Revision | SHA-256 |
 | --- | --- | --- |
 | Raiders-2/Narn Privateer L'karus Raider Cruiser.pdf | 1: 2E/RP2 | 4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3 |
-| Raiders-2/Narn Privateer L'Shon class gunboats.pdf | 1: 2E/RP2 | ea7bc6117f4e5644472475152ab9a1e96fa54867890cfefc06005d59e66ef88 |
+| Raiders-2/Narn Privateer L'Shon class gunboats.pdf | 1: 2E/RP2 | ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88 |
 | Raiders-2/Narn Privateer T'Laca Light Carrier.pdf | 1: 2E/RP2 | 6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73 |
 | Variants-4/narn d'tarn light gunboats.pdf | 4: 2E/V4 | 7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1 |
 

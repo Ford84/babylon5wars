@@ -36,7 +36,7 @@ def chart(pairs):
 files={
  'karus':("Raiders-2/Narn Privateer L'karus Raider Cruiser.pdf",'4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3',1,'RP2'),
  'laca':("Raiders-2/Narn Privateer T'Laca Light Carrier.pdf",'6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73',1,'RP2'),
- 'shon':("Raiders-2/Narn Privateer L'Shon class gunboats.pdf",'ea7bc6117f4e5644472475152ab9a1e96fa54867890cfefc06005d59e66ef88',1,'RP2'),
+ 'shon':("Raiders-2/Narn Privateer L'Shon class gunboats.pdf",'ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88',1,'RP2'),
  'tarn':("Variants-4/narn d'tarn light gunboats.pdf",'7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1',4,'V4')}
 specs=[
  ('privateer-lkarus','karus',"Privateer L'karus Raider Cruiser",2231,450,475),
