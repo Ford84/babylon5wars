@@ -1,0 +1,92 @@
+name: Dagkur Class-S missile registration
+on:
+  push:
+    branches: [narn-stage3-dagkur]
+    paths:
+      - '.github/workflows/narn-dagkur-stage3.yml'
+      - 'scripts/prepare-narn-dagkur-stage3.py'
+      - 'tests/narn-dagkur-integration.test.mjs'
+      - 'shared/**'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire pinned original archive and reproduce source bundle
+        run: |
+          set -euo pipefail
+          verified=0
+          for attempt in 1 2 3; do
+            for url in 'https://www.tesarta.com/b5wars/narn_official.zip' 'http://www.tesarta.com/b5wars/narn_official.zip' 'http://tesarta.com/b5wars/narn_official.zip'; do
+              if curl --fail --location --proto '=http,https' --max-time 30 "$url" -o /tmp/narn.zip && echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/narn.zip' | sha256sum -c -; then
+                verified=1
+                break 2
+              fi
+            done
+          done
+          test "$verified" = 1
+          python -m pip install -r scripts/scs-requirements.txt
+          python scripts/prepare-narn-sotm-imports.py /tmp/narn.zip /tmp/narn-sotm
+          python scripts/prepare-narn-dagkur-stage3.py /tmp/narn-sotm/00-dagkur /tmp/dagkur
+      - name: Canonical registration of basic missile Dagkur
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          node scripts/import-ship.mjs /tmp/dagkur
+          node scripts/import-ship.mjs /tmp/dagkur --apply | tee /tmp/dagkur-import.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+          const result=JSON.parse(readFileSync('/tmp/dagkur-import.json','utf8'));
+          assert.equal(result.registered,true);assert.equal(result.selectable,true);assert.equal(result.ready,true);
+          const id='narn-dagkur-v1-2e-s9',src='ship-imports-pending/'+id,dst='ship-imports/'+id;
+          for(const f of ['ship.source.json','ammunition-source.json'])copyFileSync(src+'/'+f,dst+'/'+f);
+          const p='tests/narn-sotm-import.test.mjs',s=readFileSync(p,'utf8'),i=s.indexOf("test('Dagkur stays");
+          assert.ok(i>0);
+          writeFileSync(p,s.slice(0,i)+`test('Dagkur registered with original eight independent magazines',()=>{
+            const id='narn-dagkur-v1-2e-s9',dir='ship-imports/'+id,h=hullProfile(id);
+            const a=JSON.parse(readFileSync(dir+'/ammunition-source.json','utf8'));
+            assert.ok(h?.selectable&&h.automaticCombatReady);assert.ok(validateShipRecord(h).valid);
+            assert.equal(h.combatPoints,725);assert.equal(h.serviceYear,2218);assert.equal(h.damageDiagram.totalBoxes,222);
+            assert.equal(h.weaponMounts.length,8);assert.equal(h.limitedDeploymentPercent,33);
+            assert.equal(h.variantOf,'narn-dagkar-v2-2e-sf');assert.equal(h.deployment,'Common');
+            assert.equal(a.sourceSha256,h.source.sha256);assert.deepEqual(h.missileMagazines,a.tracks);
+            assert.equal(a.tracks.length,8);assert.equal(new Set(a.tracks.map(t=>t.mountId)).size,8);
+            assert.ok(a.tracks.every(t=>t.capacity===20&&t.rectangles.length===20));
+            assert.equal(new Set(a.tracks.flatMap(t=>t.rectangles.map(b=>b.rect.join(',')))).size,160);
+            assert.equal(vorchanHitToken({incoming:'forward',locationRoll:5,libraryId:id}).candidates.length,8);
+          });
+          `);
+          const t='tests/class-s-missile-rack.test.mjs';
+          writeFileSync(t,readFileSync(t,'utf8').replace("ship-imports-pending/narn-dagkur-v1-2e-s9/","ship-imports/narn-dagkur-v1-2e-s9/"));
+          JS
+      - name: Verify existing missile engine and real Dagkur guided combat
+        run: |
+          set -euo pipefail
+          node --test tests/narn-missile-rack.test.mjs tests/class-s-missile-rack.test.mjs tests/narn-dagkur-integration.test.mjs tests/narn-sotm-import.test.mjs tests/narn-ballistics.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-integration.test.mjs tests/weapon-catalog.test.mjs tests/weapon-behaviours.test.mjs
+          node --test --test-name-pattern='Complete guided battle acceptance: narn-dagkur-' tests/hull-battle-acceptance.test.mjs
+          npm run verify:ship-activation
+          npm run build
+      - name: Commit verified registration and retire development record
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r ship-imports-pending/narn-dagkur-v1-2e-s9
+          git rm .github/workflows/narn-dagkur-stage3.yml
+          git add shared ship-imports public/images tests/narn-sotm-import.test.mjs tests/class-s-missile-rack.test.mjs
+          git diff --cached --check
+          if git diff --cached --name-only --diff-filter=ACM | grep -Ei '\.(pdf|zip)$'; then exit 1; fi
+          git commit -m 'Register source-reviewed Dagkur with existing Class-S basic missile mechanics'
+          git push origin HEAD:narn-stage3-dagkur
