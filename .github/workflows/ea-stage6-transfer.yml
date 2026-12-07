@@ -1,0 +1,62 @@
+name: Verify EA Stage 6 reviewed registrations
+on:
+  push:
+    branches: [ea-stage6-transfer]
+    paths: ['.github/workflows/ea-stage6-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact reviewed files
+        run: |
+          cat transfer/ea6/part-{1,2,3,4}.bin >/tmp/ea6.zip
+          echo '0777efc07cfdf2fa4d345d7af7740f2e18e45643b310697b39f563f049d79472  /tmp/ea6.zip' | sha256sum -c -
+          git checkout --detach 64f2dfc813d6cca79ea85157e5b7c1ce91b62258
+          python - <<'PY'
+          import pathlib,zipfile,json,hashlib
+          ids=['earth-artemis-escort-frigate-v2-2e-sf','earth-cronos-attack-frigate-v2-2e-sf2','earth-hyperion-rail-cruiser-v2-2e-sf','earth-tethys-laser-boat-v2-2e-sf','earth-tethys-police-leader-v2-2e-sf']
+          allowed={'shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json','tests/earth-stage6-variants.test.mjs','tests/earth-capital-stage5.test.mjs'}
+          for i in ids:
+              stem=i.split('-v2-')[0]
+              allowed.update({f'shared/ships/earth/{i}.mjs',f'shared/ships/earth/{i}-scs.mjs',f'ship-imports/{i}/ship.json',f'public/images/{stem}-v2-schematic.svg',f'public/images/{stem}-live.svg'})
+          with zipfile.ZipFile('/tmp/ea6.zip') as z:
+              m=json.loads(z.read('manifest.json'))
+              assert m['base']=='64f2dfc813d6cca79ea85157e5b7c1ce91b62258' and set(m['ids'])==set(ids)
+              assert m['registration']['registered']==m['registration']['enabled']==5 and m['registration']['development']==0
+              assert set(z.namelist())==allowed|{'manifest.json'} and len(z.namelist())==31
+              assert {f['path'] for f in m['files']}==allowed
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);b=z.read(f['path'])
+                  assert len(b)==f['size'] and hashlib.sha256(b).hexdigest()==f['sha256'],p
+                  assert (hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None)==f['previousSha256'],p
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(f['path']))
+          PY
+          git add shared ship-imports public/images tests
+          git diff --cached --check
+      - name: EA mechanics and importer checks
+        run: |
+          set -o pipefail
+          node --test tests/earth-*.test.mjs tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/ship-import-schema.test.mjs tests/ship-import.test.mjs tests/ship-import-transaction.test.mjs tests/assemble-scs-bundles.test.mjs | tee /tmp/ea6-tests.log
+          npm run verify:ship-activation
+          npm run audit:assets
+      - name: Commit candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Register five source-reviewed EA Stage 6 variants"
+          git push origin HEAD:refs/heads/ea-stage6-registered
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea6-test-results
+          path: /tmp/ea6-tests.log
+          if-no-files-found: ignore
