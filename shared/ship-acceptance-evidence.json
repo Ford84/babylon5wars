@@ -1459,6 +1459,126 @@
         "schematic": "e703ebc9f7affa219a98c8b83e586a6edb40dc8d314c2e16afde43e08c1c2a3e",
         "editable": "df6a70ff136174c6df8c14aa4d92d71b73c81df1280c733223ea4f236da7eb1b"
       }
+    },
+    "centauri-javelin-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-javelin-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000040 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Cargo A transfer rate 1 and separate quarters retained; three Twin Arrays have 240-degree arcs. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "a430f1c5e74d28f8aa1d16143314de5c53bd5394af65daf3071552a5b43edb12",
+      "assets": {
+        "schematic": "0c1d7e99858d19fb529ec4fe1438df540c6959eb860a3ff804ce66e03924cec2",
+        "editable": "181f5ecfca3b1e45c1e4f7783e2e78e605ca696d11910537be14ee9afbbd8be0"
+      }
+    },
+    "centauri-jenas-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-jenas-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "e0de0c7fa9964fb294353e4cf98d259bb9e0ac1470de683e6b41e679bd3f520d",
+      "assets": {
+        "schematic": "3978c0390e1116a943db9890d6c6be4ab429c4551a3a435797689edfc0ba786c",
+        "editable": "4073b8de3691a25530013e84c7d9f0cc8df536376ded5964836d17c5f483c806"
+      }
+    },
+    "centauri-lupa-escort-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lupa-escort-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "6a54d03ce26a0045946248fbfccf52a3e6b5603691d72b5d596d50af79effbe0",
+      "assets": {
+        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
+        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+      }
+    },
+    "centauri-lupa-matter-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lupa-matter-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "5782ae04f31afbcf6d8ef40841ceb15444b9b529a8c084b55923b4eb50e45106",
+      "assets": {
+        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
+        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+      }
+    },
+    "centauri-lupa-particle-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lupa-particle-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "892ca41a9a3bb0d875a333f970bcbfee61b5fa54a90b1886a6bc68c9219a4bb9",
+      "assets": {
+        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
+        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+      }
+    },
+    "centauri-lupa-plasma-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lupa-plasma-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000047 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "4ba5d99cb71e9049c5c5aa44b8da9811218189beb823e3ceff99d9dfafaabbce",
+      "assets": {
+        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
+        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+      }
+    },
+    "centauri-plasma-kutai-v1-2e-s5": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-plasma-kutai-v1-2e-s5",
+      "dataRevision": 1,
+      "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "89b6f27f4d02ae190ade1a2a526863106e3bfa957c095e522f0b29879a761ceb",
+      "assets": {
+        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
+        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
+      }
+    },
+    "centauri-plasma-kutai-v1-2e-s5-2206": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "dataRevision": 1,
+      "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "aa8037262e4b41a359a214e56a7a4a1a134c0f8d02cafa14a9dc6c7e91e88135",
+      "assets": {
+        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
+        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
+      }
+    },
+    "centauri-privateer-mogortha-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-privateer-mogortha-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000039 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Centauri Privateer identity retained within Centauri Republic faction; Plasma Accelerator uses existing three arming options. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "91a19bbe533ef6681b73836445f5c26d6cf6139a6516880e8964012966f433c8",
+      "assets": {
+        "schematic": "131ed92b8d1d24f32ea66d484aa9c492a83c4fcbb11266b7d3a01b45d280af47",
+        "editable": "164b0ba2acb174246d0faadfd3cc988f2f2399f165c0623caf07edad4f3b53b1"
+      }
+    },
+    "centauri-tatros-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-tatros-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Common Jenas variant; shared forward arc for mounts 1–2, defensive-only Sentinels 4–5. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "recordSha256": "974b10a083962c7612d1c09a73d8fb4a8d9bf0f5f01a0ec322e0b2204ed8f084",
+      "assets": {
+        "schematic": "ee2609ee848e68042568847c19c19c689f911dd497c74083ecceef18dc97a6e4",
+        "editable": "5ed15ef44de1929f38cf12f45fea7d31f4758b505b3957fdab88a9a4700653e9"
+      }
     }
   }
 }
