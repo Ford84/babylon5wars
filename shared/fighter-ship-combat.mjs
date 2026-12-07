@@ -1,4 +1,6 @@
 import {fighterAttackCalculation} from './roll-presentation.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSFighterAttack} from './chameleon-combat.mjs';
+import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
@@ -45,6 +47,7 @@ export function fighterShipInterception({flight,ship,options,declarations,defenc
 }
 // Compendium: Flight Level Combat Resolution; one roll per grouped weapon attack.
 export function prepareFighterShipAttack(flight,ship,options,die){
+ if(chameleonDisguised(cssOf(ship)))throw new RangeError('CSS fighter attack requires a private dual-group journal');
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
  const {weapon}=preview;
@@ -63,6 +66,32 @@ export function prepareFighterShipAttack(flight,ship,options,die){
   return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,scopedDice(die,{...context,label:'Fighter Weapon Damage',formula:weapon.damage})),locationRoll,primaryRoll}))};
  });
  return {attackId:attack.id,preview,presentation,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
+}
+// Opt-in server/research adapter; the live fighter tier remains gated.
+export function compareFighterShipCSS(flight,ship,options,roll,interception=0){
+ if(!chameleonDisguised(cssOf(ship)))throw new RangeError('No active CSS disguise');
+ const actualPreview=fighterShipPreview(flight,ship,options);
+ const apparentPreview=fighterShipPreview(flight,chameleonCombatTarget(ship),{...options,selectedShieldId:null});
+ return {...compareCSSFighterAttack({flight,roll,actualPreview,apparentPreview,interception}),actualPreview,apparentPreview};
+}
+export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={}}){
+ const css=cssOf(ship);
+ if(!chameleonDisguised(css))throw new RangeError('No active CSS disguise');
+ const replay=(state,preview,groups,choices,hits)=>{
+  if(groups.length!==hits&&!state.shipDestroyed)return {complete:false,pending:{type:'group-dice',required:hits,recorded:groups.length}};
+  let current=structuredClone(state);const results=[];
+  for(let i=0;i<hits&&!current.shipDestroyed;i++){
+   const r=applyFighterShipGroup(current,preview,groups[i],choices[i]??{});
+   if(r.requiresChoice)return {complete:false,pending:{...r,hitIndex:i}};
+   current=r.state;results.push(r);
+  }
+  return {complete:true,state:current,results};
+ };
+ const apparent=replay(css.apparentDamage,comparison.apparentPreview,publicGroups,publicChoices,comparison.apparent.hits);
+ if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
+ const actual=replay(realDamage,comparison.actualPreview,privateGroups,privateChoices,comparison.actual.hits);
+ if(!actual.complete)return {complete:false,privatePending:actual.pending};
+ return {complete:true,css:commitApparentDamage(css,apparent.state),realDamage:actual.state,publicResult:{hits:comparison.apparent.hits,results:apparent.results},privateResult:{hits:comparison.actual.hits,results:actual.results}};
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
