@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {priorModelHashAllowed} from '../scripts/model-import-review.mjs';
+import {PREPARED_SHIP_MODELS,SHOWCASE_MODELS,withShadowCruiserSize,glbPreviewExtent} from '../shared/ship-assets.mjs';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -41,3 +42,19 @@ test('only exact browser-reviewed candidate can replace tactical fingerprint',()
 
 test('minimal registration derives target, accepts local source and never invents a playable hull',()=>{const request={registration:{id:'earth-example-model',label:'Example model',faction:'Earth Alliance'}};const r=validateRequest(request,{localInput:true});assert.equal(r.target,'/models/ships/earth-example-model.glb.gz');assert.equal(r.orientation,'native');assert.equal(r.sha256,undefined);assert.throws(()=>validateRequest({...request,registration:{...request.registration,id:'../escape'}},{localInput:true}));const cwd=mkdtempSync(join(tmpdir(),'b5w-model-import-'));try{mkdirSync(join(cwd,'shared'));writeFileSync(join(cwd,'request.json'),JSON.stringify(request));writeFileSync(join(cwd,'source.glb'),glb());const run=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/replace-model.mjs',import.meta.url)),'install','request.json','source.glb'],{cwd,encoding:'utf8'});assert.equal(run.status,0,run.stderr);const registry=JSON.parse(readFileSync(join(cwd,'shared/model-imports.json'),'utf8'));assert.equal(registry.models.at(-1).id,r.registration.id);assert.equal(registry.models.at(-1).sheetPending,true);assert.equal(registry.imports[r.target].sourceSha256,createHash('sha256').update(readFileSync(join(cwd,'public'+r.target))).digest('hex'));assert.deepEqual(registry.imports[r.target].previousHashes,[]);for(const key of ['attribution','licence','redistributionConfirmed'])assert.ok(!Object.hasOwn(registry.imports[r.target],key));assert.deepEqual(gunzipSync(readFileSync(join(cwd,'public'+r.target))),glb());}finally{rmSync(cwd,{recursive:true,force:true});}});
 test('replacement history is model-specific and cannot excuse mismatched current bytes',()=>{const old='c'.repeat(64),current='d'.repeat(64),registry={imports:{[source]:{sourceSha256:current,previousHashes:[old]}}};assert.equal(priorModelHashAllowed(source,old,current,registry),true);assert.equal(priorModelHashAllowed(source,old,sha,registry),false);assert.equal(priorModelHashAllowed(source,sha,current,registry),false);assert.equal(priorModelHashAllowed('/models/other.glb.gz',old,current,registry),false);});
+
+test('Shadow patrol, standard and battle cruisers retain 70:100:150 display sizes in the viewer and tactical configuration',()=>{
+ const specifications=[['shadow-patrol-cruiser',9.8,19.6],['shadow-cruiser',14,28],['shadow-battle-cruiser',21,42]];
+ for(const [id,mapSize,previewSize] of specifications){
+  const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===id);
+  assert.ok(asset,id);assert.ok(viewer,id);
+  for(const model of [asset,viewer,withShadowCruiserSize({id:id+'-future-variant',url:asset.url,mapSize:99,previewSize:99,mapRotation:[0,1,0]})]){
+   assert.equal(model.mapSize,mapSize);assert.equal(model.previewSize,previewSize);
+   for(const extent of [0.5,10,100]){
+    assert.ok(Math.abs(extent*(model.previewSize/glbPreviewExtent(model,{x:extent,y:extent/2,z:extent/3}))-previewSize)<1e-9);
+   }
+  }
+ }
+ const other={url:'/models/ships/shadow-double-cruiser.glb.gz',mapSize:18,previewSize:28};
+ assert.equal(withShadowCruiserSize(other),other);assert.equal(glbPreviewExtent(other,{x:.5,y:.2,z:.3}),1);
+});
