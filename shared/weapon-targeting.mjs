@@ -87,7 +87,7 @@ export function lineOfSight({shooter,target,blockingHexes=[]}){
 }
 export function weaponRangePenalty({range,penaltyPerStep,hexesPerStep=1}){
  if(!int(range)||range<0||!int(penaltyPerStep)||penaltyPerStep>0||!int(hexesPerStep)||hexesPerStep<1)throw new RangeError('Invalid range penalty');
- return Math.ceil(range/hexesPerStep)*penaltyPerStep;
+ return Math.ceil(range/hexesPerStep)*penaltyPerStep || 0;
 }
 export function targetFireControlIndex(hullClass){
  if(['capital','heavy_combat','base'].includes(hullClass))return 0;
