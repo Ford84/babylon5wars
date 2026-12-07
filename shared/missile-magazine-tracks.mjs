@@ -3,7 +3,7 @@
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
 export function validateMissileMagazineTracks(hull){
  const tracks=hull?.missileMagazines;
- if(tracks===undefined)return [];
+ if(tracks===undefined)return (hull?.weaponMounts??[]).some(m=>shipBallisticProfile(m.weaponId)?.magazine)?[{path:'missileMagazines',message:'Installed missile racks require printed ammunition tracks'}]:[];
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!Array.isArray(tracks)){bad('missileMagazines','Expected printed magazine tracks');return issues;}
  const expected=(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine);
