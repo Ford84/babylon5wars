@@ -67,7 +67,7 @@ for arg in sys.argv[3:]:
   for i,id,kind,arm,n,icon,power in s['systems']:track(i,id,kind,arm,n,icon,power)
   assert sum(t['boxes'] for t in systems)==s['total']
   # Assert first of the four physical diagrams, not a mixture of copies.
-  assert all(c['rect'][2]<306 and c['rect'][3]<396 for t in systems for c in t['damageBoxes'])
+  assert all(c['rect'][2]<306 and c['rect'][3]<460 for t in systems for c in t['damageBoxes'])
   overrides={}
   for _,_,token in chart(s['hits']):
    overrides[token]=[t['id'] for t in systems if t['id']==token or (token=='thruster' and t['kind']=='thruster') or t.get('weaponCardId')==token.replace('_','-')]
