@@ -1,0 +1,68 @@
+name: Reconcile Narn fleet for release
+on:
+  push:
+    branches: [narn-batch-9-shokar-cutters]
+    paths: ['.github/workflows/narn-release-reconcile.yml']
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preserve main missile behaviour and reconcile fleet catalogues
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git merge --no-ff --no-commit origin/main || test -f "$(git rev-parse --git-path MERGE_HEAD)"
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {serializeImportedShipIndex} from './shared/imported-ship-serialization.mjs';
+          const git=(...a)=>execFileSync('git',a,{encoding:'utf8'});
+          const conflicts=git('diff','--name-only','--diff-filter=U').trim().split('\n').filter(Boolean);
+          assert.deepEqual(conflicts.filter(p=>!['shared/fighter-catalog.mjs','shared/imported-ships.mjs'].includes(p)),[]);
+          const base=git('merge-base','HEAD','origin/main').trim();
+          const read=(ref,p)=>git('show',ref+':'+p);
+          const versions=p=>[base,'HEAD','origin/main'].map(ref=>read(ref,p));
+          const union=(o,a,b)=>{assert.ok(o.every(x=>a.includes(x)&&b.includes(x)));return [...new Set([...a,...b])];};
+          const write=(p,s)=>{writeFileSync(p,s);git('add','--',p);};
+          const p='shared/imported-ships.mjs',texts=versions(p);
+          const paths=texts.map(s=>[...s.matchAll(/^import source\d+ from ("[^"]+");$/gm)].map(m=>JSON.parse(m[1])));
+          texts.forEach((s,i)=>assert.equal(s,serializeImportedShipIndex(paths[i])));
+          write(p,serializeImportedShipIndex(union(...paths)));
+          const f='shared/fighter-catalog.mjs',[o,a,b]=versions(f);
+          const line=s=>s.match(/^export const FIGHTER_CATALOG=.*$/m)[0];
+          const imp="import {TARZA_SOURCE} from './tarza-fighter-source.mjs';",exp='export {TARZA_SOURCE as TARZA_FLIGHT_DATA};';
+          assert.equal(a.replace(imp+'\n','').replace(exp+'\n','').replace(line(a),line(o)),o);
+          assert.equal(line(a),line(o).replace('FRAZI_FLIGHT_DATA]);','FRAZI_FLIGHT_DATA,TARZA_SOURCE]);'));
+          assert.ok(line(b).includes('TISHANN_SOURCE'));
+          write(f,b.replace(line(b),imp+'\n'+exp+'\n'+line(b).replace('FRAZI_FLIGHT_DATA]);','FRAZI_FLIGHT_DATA,TARZA_SOURCE]);')));
+          // Keep the existing magazine critical semantics and other Narn changes.
+          const mag='shared/missile-magazine.mjs';
+          write(mag,read('origin/main',mag));
+          const cond='shared/ship-condition.mjs',s=read('HEAD',cond);
+          assert.equal(read(base,cond),read('origin/main',cond));
+          write(cond,s.replace("(trial.ballisticLaunchers?.[systemId]?.stored??0)>0","trial.ballisticLaunchers?.[systemId]").replace("if(check.kind==='magazine'&&roll===20&&(n.ballisticLaunchers[id]?.stored??0)>0){","if(check.kind==='magazine'&&roll===20){"));
+          // Retain only new SCS coverage, reuse the main missile tests.
+          const t='tests/class-s-missile-rack.test.mjs',old=read('HEAD',t),start=old.indexOf("test('all eight Dagkur");
+          assert.ok(start>0);
+          const helpers=old.slice(0,old.indexOf("test('Dagkur basic missile"));
+          write(t,helpers+old.slice(start));
+          JS
+          git diff --cached --check
+          npm ci --no-audit --no-fund
+          node --test tests/narn-missile-rack.test.mjs tests/class-s-missile-rack.test.mjs tests/narn-sotm-import.test.mjs tests/narn-shokar-import.test.mjs tests/narn-bintak-import.test.mjs tests/narn-civilian-import.test.mjs tests/narn-privateers-import.test.mjs
+          npm run verify:ship-activation
+          npm run build
+          git rm .github/workflows/narn-release-reconcile.yml .github/workflows/missile-regression-restart.yml
+          git commit -m 'Reconcile Narn fleet with latest main and reuse existing missile mechanics'
+          git push origin "HEAD:$GITHUB_REF"
