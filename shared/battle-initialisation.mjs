@@ -39,8 +39,8 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   if(t.chameleon!==undefined)fail('Pre-existing Chameleon battle state is not a setup order');
   const css=prepareChameleonTrial(hull,t.chameleonDisguiseHullId,hullProfile,id=>newCondition(id).damage);
-  if(css)n.chameleon=css;
-  delete n.chameleonDisguiseHullId;
+  if(css)n.chameleon={...css,...(Array.isArray(t.chameleonDefenderPreferences)?{defenderPreferences:[...t.chameleonDefenderPreferences]}:{})};
+  delete n.chameleonDisguiseHullId;delete n.chameleonDefenderPreferences;
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
