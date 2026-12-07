@@ -44,10 +44,27 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/(prepare-scs\.(mjs|py)|test-prepare-scs\.py|scs-components\.py|scs-arcs\.py|scs-sections\.py|scs-refits\.py|scs-fighters\.py|audit-scs\.py|import-scs\.py)$'; then
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/(prepare-scs\.(mjs|py)|test-prepare-scs\.py|scs-components\.py|scs-arcs\.py|scs-sections\.py|scs-refits\.py|scs-fighters\.py|scs-archive-inventory\.py|audit-scs\.py|import-scs\.py)$'; then
             python -m pip install -r scripts/scs-requirements.txt
             python scripts/test-prepare-scs.py
           fi
+      - name: Package reproducible offline SCS validation kit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/validate-scs-archives\.mjs$'; then
+            mkdir -p "$RUNNER_TEMP/scs-validation-kit"
+            git archive --format=tar.gz --output="$RUNNER_TEMP/scs-validation-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json
+            git rev-parse HEAD > "$RUNNER_TEMP/scs-validation-kit/revision.txt"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: scs-validation-kit
+          path: ${{ runner.temp }}/scs-validation-kit/
+          if-no-files-found: ignore
+          retention-days: 1
       - if: needs.scope.outputs.mode == 'full'
         run: npm ci --no-audit --no-fund
       - if: needs.scope.outputs.mode == 'full'

@@ -41,8 +41,8 @@ if(paths.some(p=>/^(?:scripts\/(?:import-ship|ship-import-schema|ship-developmen
 }
 // Source preparation and registration must retain their end-to-end transaction
 // tests even on importer-only fast PRs. Full mode still runs the full suite.
-if(paths.some(p=>/^scripts\/(?:import-ship\.mjs|prepare-scs\.(?:mjs|py)|assemble-scs-bundles\.mjs|scs-(?:components|arcs|sections|refits|fighters)\.py|ship-import-schema\.mjs|write-imported-ships\.mjs|verify-ship-activation\.mjs)$/.test(p)||/^tests\/(?:assemble-scs-bundles\.test\.mjs|ship-import-fixtures\.mjs|ship-import-transaction\.test\.mjs|minbari-four-staged-import\.test\.mjs)$/.test(p))||route==='ship-import'){
- for(const name of ['ship-import-transaction','minbari-four-staged-import','assemble-scs-bundles'])related.add('tests/'+name+'.test.mjs');
+if(paths.some(p=>/^scripts\/(?:import-ship\.mjs|prepare-scs\.(?:mjs|py)|assemble-scs-bundles\.mjs|validate-scs-archives\.mjs|scs-archive-inventory\.py|scs-archive-manifest\.json|scs-(?:components|arcs|sections|refits|fighters)\.py|ship-import-schema\.mjs|write-imported-ships\.mjs|verify-ship-activation\.mjs)$/.test(p)||/^tests\/(?:assemble-scs-bundles\.test\.mjs|validate-scs-archives\.test\.mjs|ship-import-fixtures\.mjs|ship-import-transaction\.test\.mjs|minbari-four-staged-import\.test\.mjs)$/.test(p))||route==='ship-import'){
+ for(const name of ['ship-import-transaction','minbari-four-staged-import','assemble-scs-bundles','validate-scs-archives'])related.add('tests/'+name+'.test.mjs');
 }
 // For gameplay changes, only directly named test files are selected, not
 // fleet-wide acceptance. Other regression remains a manual diagnostic.
