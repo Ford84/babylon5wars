@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 import zipfile
 import fitz
@@ -434,6 +435,34 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn('freeThrust',fields)
         self.assertIn('freeThrust',conflicts)
         self.assertEqual(fields['turnDelayPrinted']['value'],'1/4 Speed')
+
+    def test_cli_assembles_review_candidate_without_importable_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with fitz.open() as d:
+                p=d.new_page(width=612,height=792)
+                p.insert_text((220,55),'Synthetic Test Cruiser',fontsize=19)
+                p.insert_text((220,30),'Version 1: 2E/SF',fontsize=7)
+                p.insert_text((25,100),'Class: Capital Ship\nPoint Value: 350\nExtra Power: 0',fontsize=8)
+                p.draw_rect(fitz.Rect(100,180,106,186))
+                data=d.tobytes()
+            source=root/'source.pdf';source.write_bytes(data)
+            repo=Path(__file__).resolve().parent.parent
+            command=['node','scripts/import-ship.mjs','--prepare',str(source),'--output',str(root/'out')]
+            run=subprocess.run(command,cwd=repo,check=True,capture_output=True,text=True)
+            report=json.loads(run.stdout)
+            self.assertEqual(report['assembly']['ships'],1)
+            self.assertEqual(report['assembly']['registrationAllowed'],0)
+            folder=root/'out'/hashlib.sha256(data).hexdigest()
+            candidate=json.loads((folder/'bundle-candidate.json').read_text())
+            self.assertEqual(candidate['candidate']['combatPoints'],350)
+            self.assertEqual(candidate['candidate']['extraPower'],0)
+            self.assertFalse(candidate['registrationAllowed'])
+            self.assertFalse(candidate['candidate']['selectable'])
+            self.assertFalse(candidate['schemaValidation']['valid'])
+            self.assertFalse(list((root/'out').rglob('ship.json')))
+            self.assertFalse(list((root/'out').rglob('source-review.json')))
+            self.assertEqual((folder/'source.pdf').read_bytes(),data)
 
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]

@@ -51,6 +51,7 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  const record={schemaVersion:2,source,selectable:false,automaticCombatReady:false},identity=printedIdentity(draft.positionedText);
  if(identity.title)record.name=identity.title.text.trim();
  if(!source.revision&&identity.revision)source.revision=identity.revision.text.trim();
+ if(source.revision&&identity.revision&&source.revision!==identity.revision.text.trim()){add('identity-conflict','source.revision','Conflicting printed revision evidence');delete source.revision;}
  add('source-review','source','Independent comparison of the original PDF, all data, both SVGs and rules is mandatory; no review receipt is generated.');
  add('identity','ship','Assign final stable hull/system IDs, printed name, faction, publication, data revision and artwork filenames during source review.');
  for(const [k,e] of Object.entries(draft.fieldEvidence??{})){
@@ -95,7 +96,7 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  // have been identified; an unknown group might be an additional installation.
  for(const [kind,path] of [['sensor','sensorStrength'],['hangar','hangarRate']]){
   const matches=systems.filter(s=>s.kind===kind);
-  if(matches.length===1&&integer(matches[0].iconValue)&&!unresolved.length)mergeDerived(record,path,matches[0].iconValue,review);
+  if(matches.length===1&&integer(matches[0].iconValue)&&systems.length===groups.length)mergeDerived(record,path,matches[0].iconValue,review);
   else if(matches.length||kind==='sensor')add('aggregate-review',path,'Confirm all installations and their printed aggregate rating');
  }
  if(integer(record.hangar?.shuttles))record.shuttles=record.hangar.shuttles;
