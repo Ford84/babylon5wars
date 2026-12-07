@@ -148,7 +148,7 @@ with zipfile.ZipFile(archive) as z:
       ids=[s['id'] for s in systems if s['kind']==('sensor' if token=='sensors' else token) and s['section']==physical_section]
      elif token=='thruster':ids=['pivot_thruster']
      elif any(s['id']==token for s in systems):ids=[token]
-     else:ids=[s['id'] for s in systems if s.get('weaponCardId')==token.replace('_','-') and s['section']==sec]
+     else:ids=[s['id'] for s in systems if s.get('weaponCardId')==token.replace('_','-') and s['section']==physical_section]
      assert ids and set(ids)<=set(x['id'] for x in systems),(name,sec,token,ids)
      overrides[sec][token]=ids
    sourceRef=f'{name} Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8'
