@@ -41,7 +41,7 @@ function nextAttack(s){
 export function beginGuidedCombat(s,ships){
  const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||attackId(a).localeCompare(attackId(b)));
  if(!queue.length)return false;
- s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
+ s.baseSectionInitial=structuredClone(s.baseSectionChoices??{});s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
  s.resolution={queue,index:-1,epEffects:[],states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
 // Use the same defender-selected facing section across every ordinary attack
@@ -49,7 +49,7 @@ export function beginGuidedCombat(s,ships){
 function prepareBaseSection(s,source,target,direction,selection=undefined){
  const r=s.resolution,h=hullProfile(target.public_state.libraryId);
  if(r.attack.calledShot){r.sideChoice=r.attack.calledShot.section;return true;}
- const c=chooseBaseSection({hull:h,bearing:direction.relative,attackerId:source.id,targetId:target.id,turn:s.turn,ledger:s.baseSectionChoices??{},selection});
+ const c=chooseBaseSection({hull:h,bearing:direction.relative,attackerId:source.id,targetId:target.id,turn:s.turn,ledger:s.baseSectionChoices??{},selection,allowDifferentBearing:true});
  if(c.requiresChoice){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=c.choices;return false;}
  s.baseSectionChoices=c.ledger;r.sideChoice=c.section;return true;
 }
@@ -180,7 +180,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
   record(s,'combat_result_acknowledged',{attackId:a.id,stage:r.stage});
-  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);if(a.mode==='Flash'){r.flashBase=structuredClone(r.states);d.flashJournal=[];const source=s.fireSnapshot.find(x=>x.id===a.shipId),weapon=hullWeapon(source.public_state.libraryId,a.mountId);if(weapon.firingOptions.some(o=>o.accuracyDamage))return advanceFlashPrompt(s);r.stage='damage_roll';r.actorId=source.owner_id;return false;}if(a.mode==='Special'){const source=s.fireSnapshot.find(x=>x.id===a.shipId);if(isBurstBeam(hullWeapon(source.public_state.libraryId,a.mountId))){d.burstJournal=[];return advanceBurstPrompt(s);}if(electroPulseCriticalCount(source,a.mountId))r.stage='ep_effect_roll';else finishEpHit(s);}else prepareLocation(s);}
+  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);if(a.mode==='Flash'){r.flashBase=structuredClone(r.states);r.flashBaseLedger=structuredClone(s.baseSectionChoices??{});d.flashJournal=[];const source=s.fireSnapshot.find(x=>x.id===a.shipId),weapon=hullWeapon(source.public_state.libraryId,a.mountId);if(weapon.firingOptions.some(o=>o.accuracyDamage))return advanceFlashPrompt(s);r.stage='damage_roll';r.actorId=source.owner_id;return false;}if(a.mode==='Special'){const source=s.fireSnapshot.find(x=>x.id===a.shipId);if(isBurstBeam(hullWeapon(source.public_state.libraryId,a.mountId))){d.burstJournal=[];return advanceBurstPrompt(s);}if(electroPulseCriticalCount(source,a.mountId))r.stage='ep_effect_roll';else finishEpHit(s);}else prepareLocation(s);}
   else if(r.stage==='flash_roll_result')return advanceFlashPrompt(s);
   else if(r.stage==='flash_result')return nextAttack(s);
   else if(r.stage==='ep_result'||r.stage==='burst_result')return nextAttack(s);
@@ -218,9 +218,9 @@ export function advanceGuidedCombat(s,playerId,command,die){
 function advanceFlashPrompt(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),weapon=hullWeapon(source.public_state.libraryId,a.mountId),directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
  const incoming=directions[source.id+':'+target.id];s.choices[a.id]={incoming};
- const result=replayFlashAttack({units:s.fireSnapshot,states:r.flashBase,attack:a,weapon,turn:s.turn,journal:d.flashJournal,incoming,damageDice:d.damageDice});
+ const result=replayFlashAttack({units:s.fireSnapshot,states:r.flashBase,attack:a,weapon,turn:s.turn,journal:d.flashJournal,incoming,damageDice:d.damageDice,baseSectionLedger:r.flashBaseLedger??{}});
  r.states=result.states;r.trace=result.trace;r.damage=result.damage;r.flashPending=result.pending;r.candidates=result.pending?.choices??[];
- if(result.complete){r.stage='flash_result';r.actorId=source.owner_id;record(s,'flash_damage_resolved',{attackId:a.id,damage:r.damage,trace:r.trace});emit(s);return false;}
+ if(result.complete){s.baseSectionChoices=result.baseSectionLedger;r.stage='flash_result';r.actorId=source.owner_id;record(s,'flash_damage_resolved',{attackId:a.id,damage:r.damage,trace:r.trace});emit(s);return false;}
  r.actorId=result.pending.actorId;r.stage=result.pending.type==='location'?'flash_roll':'flash_choice';return false;
 }
 function advanceBurstPrompt(s){
