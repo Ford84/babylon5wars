@@ -1723,6 +1723,42 @@
         "schematic": "78b81040a626372caf355b915257071a93e108968d760c09f269ed8617bd9e6d",
         "editable": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3"
       }
+    },
+    "centauri-varilon-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-varilon-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 1985 configuration 345 CP, retro and centre main armour 3. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
+      "recordSha256": "a439a3e0bce6107cac79df20e02f93769ff7032d44c4dc59725e1c8a8289a1a9",
+      "assets": {
+        "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
+        "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
+      }
+    },
+    "centauri-varilon-v1-2e-v6-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-varilon-v1-2e-v6-2005",
+      "dataRevision": 1,
+      "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 2005 refit 350 CP, retro and centre main armour 4. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
+      "recordSha256": "bdee42423ef5a5ded0a31df31895f0e615bd0f51686432ecda953f6538d84e16",
+      "assets": {
+        "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
+        "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
+      }
+    },
+    "centauri-privateer-pillum-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-privateer-pillum-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 412 original vector damage rectangles accounted for; maximum coordinate error 0.0000049 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. 400 CP, 1972, limited deployment 33%, 12 fighters, one shuttle, independent cargo A/B rate 1, jump engine 3 power and 40 turns. No extra command benefit printed; no invented command ability. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
+      "recordSha256": "26c3edecf75e4750d2add2427fa5a73a5f119311e4d7c8c7fd8a06afa184f879",
+      "assets": {
+        "schematic": "999c0f7dfe3933e0a6c26dad1c440f66d4945440e9dd2180e636acef4efd0169",
+        "editable": "a53821158b7ec5eefc14f308c5e32f6d285d8500c9ba73b4a22af9533eb8e508"
+      }
     }
   }
 }
