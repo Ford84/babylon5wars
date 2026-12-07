@@ -1,4 +1,4 @@
-import {isStarbase,baseBearingSections} from './starbase-rules.mjs';
+import {isStarbase,baseBearingSections,chooseBaseSection} from './starbase-rules.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -59,10 +59,10 @@ export function prepareBallisticShipAttack(args,die){
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.
-export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null}={}){
+export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null,baseSectionLedger={},turn=attack.salvo.turn??1}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
  let current=structuredClone(state);
- const trace=[],exposures=[];
+ const trace=[],exposures=[];let ledger=structuredClone(baseSectionLedger);
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
  for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
   let v=a.volleys[i];if(!v){
@@ -76,10 +76,11 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   if(isStarbase(targetHull)){
    const sections=baseBearingSections(targetHull,relative),saved=a.baseSection??(sections.includes(baseSection)?baseSection:null);
    if(saved&&c.sideChoice&&c.sideChoice!==saved)fail('All hits from the same ballistic attack must use its selected base section');
-   sideChoice=saved??c.sideChoice??(sections.length===1?sections[0]:null);
-   if(sideChoice===null)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'hitChart',choices:sections}};
+   const picked=chooseBaseSection({hull:targetHull,bearing:relative,attackerId:s.sourceId,targetId:s.targetId,turn,ledger,selection:saved??c.sideChoice??undefined,allowDifferentBearing:true});
+   sideChoice=picked.section??null;
+   if(picked.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'hitChart',choices:picked.choices},baseSectionLedger:ledger};
    if(!sections.includes(sideChoice))fail('Ballistic shot cannot hit a non-facing base section');
-   a.baseSection=sideChoice;
+   a.baseSection=sideChoice;ledger=picked.ledger;
   }
   const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId,baseBearing:relative});
   if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
@@ -87,9 +88,9 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
   const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
-  if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices}};
+  if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});
  }
- return {attack:a,state:current,trace,exposures,complete:true,pending:null};
+ return {attack:a,state:current,trace,exposures,complete:true,pending:null,baseSectionLedger:ledger};
 }
