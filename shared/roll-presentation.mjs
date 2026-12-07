@@ -17,6 +17,7 @@ export function attackCalculation(attack){
  if(b.fighterJinking)add('Target Jinking '+signed(b.fighterJinking),b.fighterJinking);
  if(b.stealthModifier)add('Stealth '+signed(b.stealthModifier),b.stealthModifier);
  if(b.havocBonus)add('Boarding Lock-On '+signed(b.havocBonus),b.havocBonus);
+ if(b.interceptorWeb)add('Interceptor Energy Web '+signed(b.interceptorWeb),b.interceptorWeb);
  if(b.shieldModifier)add('Shield '+signed(b.shieldModifier),b.shieldModifier);
  if(b.modeModifier)add(`${attack.mode||'Piercing'} ${signed(b.modeModifier)}`,b.modeModifier);
  if(b.extra)add(`Condition / Other ${signed(b.extra)}`,b.extra);
@@ -108,6 +109,7 @@ export function fighterAttackCalculation(p,intercept={total:0}){
   if(p.stealthModifier)add('Stealth',p.stealthModifier);
   if(p.havocBonus)add('Boarding Lock-On',p.havocBonus);
  }
+ if(p.interceptorWeb)add('Interceptor Energy Web',p.interceptorWeb);
  if(p.shieldModifier)add('Shield',p.shieldModifier);
  if(intercept?.total)add('Interception',intercept.total);
  return steps;

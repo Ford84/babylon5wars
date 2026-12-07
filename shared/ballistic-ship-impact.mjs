@@ -9,7 +9,7 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {facingDirections,targetFireControlIndex} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
-import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink} from './advanced-defences.mjs';
+import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack} from './advanced-defences.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
@@ -45,7 +45,8 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
- const breakdown={baseDefence,...(!missile&&havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,...(missile?{missileOffensive:missile}:{}),offensiveEW:light?guide:!missile&&guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:!missile&&!light&&guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
+ const interceptorWeb=interceptorWebForAttack({attacker:origin,target,turn});
+ const breakdown={baseDefence,...(interceptorWeb?{interceptorWeb}:{}),...(!missile&&havocLockOn(target,turn,guidance&&ew.ownOffensive>0&&!jammerBlocksLink(source,target,turn))?{havocBonus:havocLockOn(target,turn,true)}:{}),fireControl,...(missile?{missileOffensive:missile}:{}),offensiveEW:light?guide:!missile&&guidance?ew.ownOffensive:0,defensiveEW:-defensiveEW,elintOffensive:!missile&&!light&&guidance?ew.offensive:0,elintDefensive:-ew.defensive,condition:guidance?condition.fireModifier:0,stealth,shield:-(shield.shield?.strength??0),interception:interception.total+fighterModifier};
  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  return {ready:true,impact,origin,incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }

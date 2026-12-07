@@ -2,7 +2,7 @@ import {fighterAttackCalculation} from './roll-presentation.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
-import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage} from './advanced-defences.mjs';
+import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
@@ -31,8 +31,8 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- const havocBonus=havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0);
- return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier:null};
+ const havocBonus=havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
+ return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
