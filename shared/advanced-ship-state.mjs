@@ -1,3 +1,4 @@
+import {isStarbase} from './starbase-rules.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacity} from './shock-cannon-rules.mjs';
 import {effectiveEngineHull} from './advanced-engine-module.mjs';
@@ -69,6 +70,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower].every(int),'Invalid power demand');
  check(typeof shutdown==='boolean'&&typeof maintainingJump==='boolean','Invalid power state');
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
+ if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
