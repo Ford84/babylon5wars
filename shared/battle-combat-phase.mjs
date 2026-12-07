@@ -17,13 +17,58 @@ import {facingDirections} from './weapon-targeting.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
 import {activeFighterFlights,activeShuttles} from './vorchan-operations.mjs';
 import {projectTrial} from './ship-condition.mjs';
-import {hasBattleChameleon} from './battle-chameleon.mjs';
+import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {prepareCSSStandardTier,replayCSSStandardTier} from './chameleon-standard-tier.mjs';
+import {cssPublicAttack,cssPublicOutcome} from './chameleon-privacy.mjs';
 const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
+// This restricted conventional-fire route is exercised by server-side tests.
+ // CSS remains barred from public Worker battles until every phase is safe.
+function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
+ if(!s.cssShipTier){
+  s.cssShipTier=prepareCSSStandardTier(s,attackShips(s),die);
+  s.combatStarted=true;
+  s.fireSnapshot=s.cssShipTier.snapshot;
+  // Public-facing summaries use the apparent hit only. The snapshot and dual
+  // journals are authoritative private data, never serialized by a view.
+  s.dice=s.cssShipTier.publicJournal.map(d=>({attackId:d.attackId,playerId:d.playerId,roll:d.roll,hit:d.hit,damageDice:[...d.damageDice],locationRoll:d.locationRoll,primaryRoll:d.primaryRoll}));
+  s.attacks=s.cssShipTier.attacks.map(a=>cssPublicAttack(a,s.cssShipTier.snapshot,hullProfile));
+  record(s,'css_public_fire',{attacks:s.attacks});
+ }
+ const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{});
+ tier.privateChoices=adjudication.privateChoices;
+ s.pending=adjudication.pending.map(x=>({...x,targetId:tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
+ if(!adjudication.complete)return;
+ // Commit only after both damage tracks and every ordinary defender choice
+ // are resolved, preserving the simultaneous tier's original firing snapshot.
+ for(const ship of s.ships){
+  const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];
+  if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];
+  for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
+  const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
+  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of tier.attacks.filter(x=>x.shipId===ship.id)){
+   const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId);
+   const out=adjudication.outcomes.find(x=>x.attackId===a.id);
+   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
+  }
+  if(t.chameleon){
+   const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>({turn:s.turn,attack:a.cssComparison.actual,dice:tier.privateJournal[a.id]??null,choices:tier.privateChoices[a.id]??null,outcome:adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id)??null}));
+   t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
+  }
+  ship.private_state.trial=projectTrial(t,s.turn);
+ }
+ s.baseSectionChoices=adjudication.baseSectionLedger;
+ const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(cssPublicOutcome);
+ record(s,'css_public_damage',{outcomes:publicOutcomes});
+ delete s.cssShipTier;s.pending=[];s.damageRolled=true;
+ refreshBattleChameleons(s,effectiveCondition);endTurn(s,die);
+}
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
- if(hasBattleChameleon(s))fail('Chameleon combat tiers are not yet integrated');
+ if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
@@ -31,7 +76,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
- if(hasBattleChameleon(s))fail('Chameleon combat tiers are not yet integrated');
+ if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
  const ships=attackShips(s);
  if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId)))&&beginGuidedCombat(s,ships))return;
  if(s.resolution)return;
