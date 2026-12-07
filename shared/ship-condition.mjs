@@ -1,4 +1,4 @@
-import {isStarbase,systemDamageCapacity,baseReactorCritical} from './starbase-rules.mjs';
+import {isStarbase,systemDamageCapacity,baseReactorCritical,baseSensorStrength} from './starbase-rules.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
 import {hasBackupCommand,commandEffects,applyCommandCritical} from './command-systems.mjs';
 import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
@@ -51,7 +51,7 @@ export function effectiveCondition(trial,turn){
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:isStarbase(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(engine?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,
- sensorStrength:dead(sensor?.id??'sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
+ sensorStrength:isStarbase(hull)?commandDisabled||powerOff?0:Math.max(0,baseSensorStrength(hull,trial,destroyed,trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[])+crew.sensorStrength-(command?.sensorLoss??0)-havoc.sensors):dead(sensor?.id??'sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
  reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
  fireModifier:-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
@@ -116,7 +116,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    if(m>=15&&m<=20||m>=28){e.engineLoss+=2;entry.effects.push('Free Thrust Reduced By 2');}
    if(m>=21){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}
   }else if(sys.kind==='sensor'||sys.kind==='control'&&check.kind!=='control-destroyed'){
-   const loss=m<15?0:m<19?1:m<23?2:m<27?3:4;e.sensorLoss+=loss;if(loss)entry.effects.push('Sensor Output Reduced By '+loss);
+   const loss=m<15?0:m<19?1:m<23?2:m<27?3:4;if(isStarbase(hullProfile(trial.libraryId))){e.baseSensorLoss??={};e.baseSensorLoss[id]=(e.baseSensorLoss[id]??0)+loss;}else e.sensorLoss+=loss;if(loss)entry.effects.push('Sensor Output Reduced By '+loss);
   }else if(sys.kind==='reactor'&&isStarbase(hullProfile(trial.libraryId))){
    e.baseReactors??={};const crit=baseReactorCritical({hull:hullProfile(trial.libraryId),systemId:id,roll,marked,modifier:enhancement,previous:e.baseReactors[id]});e.baseReactors[id]=crit;entry.modifier=crit.damageModifier+enhancement;entry.total=crit.total;entry.modifierBreakdown.marked=crit.damageModifier;entry.effects=[...(crit.loss?['Section Reactor Power Reduced By '+crit.loss]:[]),...(roll===20?['Reactor Isolated']:[]),...(crit.containmentBreach?['Section Containment Breach']:[])];
   }else if(sys.kind==='reactor'){
