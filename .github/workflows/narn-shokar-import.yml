@@ -23,8 +23,17 @@ jobs:
           python-version: '3.12'
       - name: Acquire exact official source archive
         run: |
-          curl --fail --location --proto '=https' --max-time 60 'https://www.tesarta.com/b5wars/narn_official.zip' -o /tmp/narn.zip || curl --fail --location --proto '=http,https' --max-time 60 'http://www.tesarta.com/b5wars/narn_official.zip' -o /tmp/narn.zip
-          echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/narn.zip' | sha256sum -c -
+          # Mirror may intermittently return an HTML landing page. Only parse the exact pinned archive.
+          verified=0
+          for attempt in 1 2 3; do
+            for url in 'https://www.tesarta.com/b5wars/narn_official.zip' 'http://www.tesarta.com/b5wars/narn_official.zip' 'http://tesarta.com/b5wars/narn_official.zip'; do
+              if curl --fail --location --proto '=http,https' --max-time 30 "$url" -o /tmp/narn.zip && echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/narn.zip' | sha256sum -c -; then
+                verified=1
+                break 2
+              fi
+            done
+          done
+          test "$verified" = 1
           python -m pip install -r scripts/scs-requirements.txt
           python scripts/prepare-narn-shokar-imports.py /tmp/narn.zip /tmp/narn-bundles
       - name: Canonical importer dry run and apply
