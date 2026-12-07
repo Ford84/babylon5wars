@@ -372,3 +372,19 @@ test('Called pulse weapons resolve against the selected system until destroyed, 
  const bad=structuredClone(s.dice);bad[0].subVolleys[0].locationRoll=1;
  assert.throws(()=>adjudicateVorchanShipTier({turn,ships:[source,target],attacks:s.attacks,rollJournal:bad,defenderChoices:s.choices}),/Invalid called pulse location journal/);
 });
+
+
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {prepareShip} from '../scripts/import-ship.mjs';
+import {developmentPlan} from '../scripts/ship-development.mjs';
+test('Original starbase bundles pass the importer capability gate but still require actual source review',()=>{
+ for(const key of ['jadul','jastat']){
+  const h=source(key),report=shipCapabilityReport(h);
+  assert.deepEqual(report.activation.blockers,[],h.id);
+  assert.equal(developmentPlan(h).status,'ready-for-registration');
+  const prepared=prepareShip(h,[]);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.verification.sourceReviewed,false);
+  const invalid=structuredClone(h);invalid.accelerationCost=1;assert.ok(shipCapabilityReport(invalid).activation.blockers.some(i=>i.path.includes('movement')||i.path==='accelerationCost'));
+  const corrupt=structuredClone(h);corrupt.hitLocationOverrides.forward.reactor=['reactor'];assert.ok(shipCapabilityReport(corrupt).activation.blockers.some(i=>i.path==='baseLayout'));
+  const unclassified=structuredClone(h);unclassified.sourceMechanics=unclassified.sourceMechanics.filter(m=>m.id!=='base-section-arcs');assert.ok(shipCapabilityReport(unclassified).activation.blockers.some(i=>i.path==='class'));
+ }
+});

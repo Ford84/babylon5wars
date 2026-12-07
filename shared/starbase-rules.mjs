@@ -26,14 +26,15 @@ export function weightedDamageMarkers(h,s,marked){
  if(marked)fail('Damage exceeds source cells');return out;
 }
 export function validateStarbaseLayout(h){
- if(!isStarbase(h))fail('Reviewed base layout required');
+ if(!isStarbase(h)||h.class!=='enormous')fail('Reviewed enormous base layout required');
  const sections=baseSections(h),s=systems(h),meta=data(h,'base-megabox-damage'),reactors=data(h,'base-reactor-network')?.reactors;
- if(sections.length<3||!sections.includes('primary')||!Array.isArray(reactors)||!meta||meta.megaboxValue!==10)fail('Incomplete source base mechanics');
+ if(sections.length<3||!sections.includes('primary')||!['stationary-platform','base-stability-rotation','base-reactor-network','base-megabox-damage'].every(id=>h.sourceMechanics?.some(m=>m.id===id))||!Array.isArray(reactors)||!meta||meta.megaboxValue!==10)fail('Incomplete source base mechanics');
  if(s.some(x=>!sections.includes(x.section)||['engine','drive','thruster'].includes(x.kind)))fail('Unreviewed base system or mobile drive');
  for(const sec of sections){
   const a=sectionData(h)[sec],st=s.filter(x=>x.kind==='structure'&&x.section===sec),rs=s.filter(x=>x.kind==='reactor'&&x.section===sec);
   if(![a.arcStart,a.arcEnd].every(x=>Number.isFinite(x)&&x>=0&&x<=360)||a.arcStart===a.arcEnd||!integer(a.armour)||st.length!==1||rs.length!==1||st[0].id!==sec+'_structure'||!reactors.includes(rs[0].id))fail('Invalid physical section '+sec);
   if(!Array.isArray(h.hitCharts?.[sec])||!h.hitLocationOverrides?.[sec])fail('Missing printed hit chart '+sec);
+  for(const row of h.hitCharts[sec]){if(row[2]==='primary'&&sec!=='primary')continue;const ids=h.hitLocationOverrides[sec][row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!s.some(x=>x.id===id&&x.section===sec)))fail('Invalid physical hit chart '+sec+': '+row[2]);}
   if(s.some(x=>x.section===sec&&x.armour!==(x.kind==='shield'?0:a.armour)))fail('Section armour mismatch '+sec);
  }
  if(reactors.length!==sections.length||new Set(reactors).size!==reactors.length)fail('Invalid reactor list');
