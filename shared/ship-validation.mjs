@@ -1,6 +1,9 @@
+import {isStarbase,validateStarbaseLayout} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
+import {validateMissileMagazineTracks} from './missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {assaultShuttleProfileForHull,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
-import {CARGO_FLYER} from './cargo-rules.mjs';
+import {cargoCraftProfile} from './cargo-rules.mjs';
 import {shipTraitIssues} from './ship-traits.mjs';
 import {validateHangarBays} from './hangar-bays.mjs';
 import {verifiedClaw} from './grappling-claw-rules.mjs';
@@ -14,7 +17,8 @@ export function validateShipRecord(ship){
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- for(const k of ['combatPoints','sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
+ if(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true)bad('combatPoints','Zero requires explicitly provisional unknown printed valuation');
+ for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
  for(const k of ['turnCost','turnDelay'])if(!Array.isArray(ship[k])||ship[k].length!==12||ship[k].some(v=>!integer(v)))bad(k,'Expected twelve nonnegative speed entries');
@@ -34,8 +38,19 @@ export function validateShipRecord(ship){
  for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length)bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
  for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360)bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
- const lcv=isLightCombatVessel(ship);
- for(const section of lcv?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ const lcv=isLightCombatVessel(ship),osat=isOrbitalSatellite(ship),base=isStarbase(ship);
+ if(base){try{validateStarbaseLayout(ship);}catch(e){bad('baseLayout',e.message);}
+  if(ship.accelerationCost!==0||ship.initiativeBonus!==0||ship.pivotCost!==null||ship.rollCost!==null||ship.jumpDelay!==null||ship.turnCost?.some(Boolean)||ship.turnDelay?.some(Boolean)||ship.extraPower!==0)bad('movement','Reviewed stationary zero-surplus base has no conventional manoeuvring or initiative');
+  if(!systems.some(s=>s.kind==='command'&&s.section==='primary')||!systems.some(s=>s.kind==='sensor'&&s.section==='primary')||systems.some(s=>s.kind==='jump-engine'))bad('scs.systems','Base requires primary command and sensors and no jump engine');
+ }
+ if(osat){
+  if(ship.unmanned!==true)bad('unmanned','Reviewed unmanned satellite required');
+  if(ship.accelerationCost!==0||ship.pivotCost!==null||ship.rollCost!==null||ship.jumpDelay!==null||ship.turnCost?.some(Boolean)||ship.turnDelay?.some(Boolean))bad('movement','Orbital satellite has no conventional manoeuvring');
+  if(systems.some(s=>s.section!=='primary'||['engine','command','drive','control','hangar','jump-engine'].includes(s.kind))||['thruster','sensor','reactor','structure'].some(k=>systems.filter(s=>s.kind===k).length!==1)||systems.find(s=>s.kind==='thruster')?.iconValue!==undefined)bad('scs.systems','Satellite requires primary-only physical systems and one unrated pivot suite');
+  if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','Satellite requires one primary chart');
+  for(const row of ship.hitCharts?.primary??[]){const ids=ship.hitLocationOverrides?.primary?.[row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!systems.some(s=>s.id===id)))bad('hitLocationOverrides.primary.'+row[2],'Satellite requires real physical systems');}
+ }
+ for(const section of lcv||osat?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
  if(lcv){
   if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','LCV requires one chart without primary rerolls');
   for(const k of ['control','drive','reactor','structure'])if(systems.filter(s=>s.kind===k).length!==1)bad('scs.systems.'+k,'LCV requires exactly one physical '+k);
@@ -49,9 +64,9 @@ export function validateShipRecord(ship){
  if(ship.hangar?.lifeboats!==undefined){const h=ship.hangar;if(!integer(h.lifeboats)||h.lifeboats>0&&(!integer(h.lifeboatThrust,1)||!integer(h.lifeboatDamageBoxes,1)||!integer(h.lifeboatArmour)||!Array.isArray(h.lifeboatDefence)||h.lifeboatDefence.length!==2||h.lifeboatDefence.some(v=>!integer(v,1))))bad('hangar.lifeboats','Invalid lifeboat complement');}
  if(ship.hangar?.lifeboats){const tracks=array(ship.scs?.lifeboatTracks);if(tracks.length!==ship.hangar.lifeboats)bad('scs.lifeboatTracks','Lifeboat track count mismatch');unique(tracks,'scs.lifeboatTracks');let n=0;for(const t of tracks){if(t.boxes!==ship.hangar.lifeboatDamageBoxes||array(t.damageBoxes).length!==t.boxes)bad('scs.lifeboatTracks.'+t.id,'Damage count mismatch');for(const b of array(t.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||boxes.has(r.join(',')))bad('scs.lifeboatTracks.'+t.id,'Invalid or duplicate rectangle');else boxes.add(r.join(','));n++;}}if(n!==ship.damageDiagram?.lifeboatBoxes)bad('damageDiagram.lifeboatBoxes','Lifeboat box count mismatch');}
  if(ship.hangar?.cargoFlyers!==undefined||ship.scs?.cargoFlyerTracks!==undefined){
-  const h=ship.hangar??{},tracks=array(ship.scs?.cargoFlyerTracks),count=h.cargoFlyers;
-  if(!integer(count)||count!==tracks.length||count>0&&(h.cargoFlyerProfile!==CARGO_FLYER.id||h.cargoFlyerDamageBoxes!==CARGO_FLYER.boxes||h.bays?.length||systems.filter(s=>s.kind==='hangar').length!==1||systems.find(s=>s.kind==='hangar')?.boxes!==count||h.fighters!==0||h.shuttles!==0||h.flyers||h.assaultShuttles||h.breachingPods||h.lifeboats||h.yachts))bad('hangar.cargoFlyers','Fixed dedicated cargo complement must match source hangar and reviewed profile');
-  unique(tracks,'scs.cargoFlyerTracks');let n=0;for(const t of tracks){if(t.boxes!==CARGO_FLYER.boxes||array(t.damageBoxes).length!==t.boxes)bad('scs.cargoFlyerTracks.'+t.id,'Cargo Flyer box count mismatch');for(const b of array(t.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||boxes.has(r.join(',')))bad('scs.cargoFlyerTracks.'+t.id,'Invalid or duplicate rectangle');else boxes.add(r.join(','));n++;}}
+  const h=ship.hangar??{},tracks=array(ship.scs?.cargoFlyerTracks),count=h.cargoFlyers,profile=cargoCraftProfile(h.cargoFlyerProfile);
+  if(!integer(count)||count!==tracks.length||count>0&&(!profile||h.cargoFlyerDamageBoxes!==profile.boxes||(h.bays?.length?h.bays.reduce((n,b)=>n+(b.cargoFlyers??0),0)!==count:systems.filter(s=>s.kind==='hangar').length!==1||systems.find(s=>s.kind==='hangar')?.boxes!==count||h.fighters!==0||h.shuttles!==0||h.flyers||h.assaultShuttles||h.breachingPods||h.lifeboats||h.yachts)))bad('hangar.cargoFlyers','Fixed dedicated cargo complement must match source hangar and reviewed profile');
+  unique(tracks,'scs.cargoFlyerTracks');let n=0;for(const t of tracks){if(t.boxes!==profile?.boxes||array(t.damageBoxes).length!==t.boxes)bad('scs.cargoFlyerTracks.'+t.id,'Cargo Flyer box count mismatch');for(const b of array(t.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||boxes.has(r.join(',')))bad('scs.cargoFlyerTracks.'+t.id,'Invalid or duplicate rectangle');else boxes.add(r.join(','));n++;}}
   if(n!==ship.damageDiagram?.cargoFlyerBoxes)bad('damageDiagram.cargoFlyerBoxes','Cargo Flyer box count mismatch');
  }
  for(const s of systems.filter(s=>s.kind==='cargo'))if(!integer(s.transferRate,1))bad('scs.systems.'+s.id,'Missing printed cargo transfer rating');
@@ -70,6 +85,6 @@ export function validateShipRecord(ship){
   if(n!==ship.damageDiagram?.smallCraftBoxes)bad('damageDiagram.smallCraftBoxes','Shuttle box count mismatch');
  }
  for(const k of ['fighters','shuttles'])if(!integer(ship.hangar?.[k]))bad('hangar.'+k,'Invalid capacity');
- issues.push(...validateHangarBays(ship));
+ issues.push(...validateHangarBays(ship),...validateMissileMagazineTracks(ship));
  return {valid:issues.length===0,issues,warnings,systemCount:systems.length,damageBoxCount:total,mountCount:mounts.length};
 }

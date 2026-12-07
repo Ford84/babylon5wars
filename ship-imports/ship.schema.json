@@ -91,8 +91,12 @@
     },
     "combatPoints": {
       "type": "integer",
-      "minimum": 1,
-      "description": "Printed combat points"
+      "minimum": 0,
+      "description": "Printed combat points; zero only with provisionalCombatPoints and a source-listed unknown value"
+    },
+    "provisionalCombatPoints": {
+      "type": "boolean",
+      "description": "True only when printed hull valuation is unknown and zero is explicitly provisional."
     },
     "rammingFactor": {
       "type": "integer",
@@ -558,7 +562,9 @@
     },
     "hitCharts": {
       "type": "object",
-      "required": ["primary"],
+      "required": [
+        "primary"
+      ],
       "additionalProperties": {
         "type": "array",
         "items": {
@@ -797,9 +803,25 @@
       "additionalProperties": false,
       "description": "Source-backed date-dependent reliability profile; gameplay support requires separate review"
     },
-    "voluntaryJumpShutdown": {"type":"boolean","description":"Source-specific permission to disable jump drive without the normal damage threshold."},
-    "fleetInitiativeScope": {"enum":["scenario-faction-units"],"description":"Source-backed scope; omitted preserves ordinary fleet-only ship support."},
-    "initialSustainedMountIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":1,"description":"Installed sustained mounts fully charged at scenario start."},
+    "voluntaryJumpShutdown": {
+      "type": "boolean",
+      "description": "Source-specific permission to disable jump drive without the normal damage threshold."
+    },
+    "fleetInitiativeScope": {
+      "enum": [
+        "scenario-faction-units"
+      ],
+      "description": "Source-backed scope; omitted preserves ordinary fleet-only ship support."
+    },
+    "initialSustainedMountIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Installed sustained mounts fully charged at scenario start."
+    },
     "sourceMechanics": {
       "type": "array",
       "description": "Source-backed rule dependencies. Printed data is evidence, never executable rules.",
@@ -837,6 +859,39 @@
         ],
         "additionalProperties": false
       }
+    },
+    "missileMagazines": {
+      "type": "array",
+      "description": "Printed finite-ammunition tracks, separate from hull damage; each rack has an independent magazine.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mountId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rectangles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/box"
+            }
+          }
+        },
+        "required": [
+          "mountId",
+          "capacity",
+          "rectangles"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unmanned": {
+      "type": "boolean",
+      "description": "Source-reviewed unmanned orbital satellite"
     }
   },
   "required": [
@@ -1341,6 +1396,11 @@
           },
           "minItems": 0,
           "description": "Allowed fighter IDs"
+        },
+        "cargoFlyers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Dedicated cargo craft slots"
         }
       },
       "required": [
@@ -1467,12 +1527,18 @@
           "description": "Fixed printed cargo flyer complement"
         },
         "cargoFlyerProfile": {
-          "const": "minbari-cargo-flyer",
-          "description": "Reviewed unarmed Minbari Cargo Flyer"
+          "enum": [
+            "minbari-cargo-flyer",
+            "narn-cargo-shuttle"
+          ],
+          "description": "Source-reviewed dedicated cargo craft"
         },
         "cargoFlyerDamageBoxes": {
           "type": "integer",
-          "const": 16
+          "enum": [
+            8,
+            16
+          ]
         }
       },
       "required": [

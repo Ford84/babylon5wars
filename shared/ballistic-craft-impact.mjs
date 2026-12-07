@@ -7,7 +7,7 @@ import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWMod
 import {shuttleDefence,applyShuttleVolleys} from './flyer-shuttle.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {lineOfSight} from './weapon-targeting.mjs';
+import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {jammerBlocksLink} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
@@ -17,16 +17,16 @@ export function expandBallisticSalvo(s){
  if(s.targetKind!=='fighter-flight'||s.mode!=='normal'||s.count===1)return [s];
  return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true,...(s.missileType==='M'?{submunition:i+1}:{})}));
 }
-export function ballisticGuidance(source,target,turn){
+export function ballisticGuidance(source,target,turn,units=[]){
  const c=effectiveCondition(source.private_state.trial,turn);
- return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear;
+ return !source.withdrawn&&!c.shipDestroyed&&!c.commandDisabled&&!c.powerOff&&lineOfSight({shooter:source,target,units}).clear;
 }
 export function prepareBallisticCraftAttack({salvo,source,target,units,turn,initial,disruptions,aspect,direction,intercepts=[],fighterModifier=0},die){
  const flight=target.kind==='fighter-flight',data=flight?fighterOperationalStats(target):null;
  const incoming=aspect.requiresChoice?direction:aspect.direction;
  if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
- const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn):0,guidance=light?guide>0:ballisticGuidance(source,target,turn),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
+ const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
  const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn),missile=ballisticSalvoProfile(salvo).missileAttackBonus??0;
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
  const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});

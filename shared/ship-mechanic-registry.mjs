@@ -2,6 +2,71 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  "stationary-platform": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
+  "base-megabox-damage": {
+    "implementation": "shared/starbase-rules.mjs; shared/vorchan-damage.mjs; shared/scs-markers.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p116; original Ja'Dul and Ja'Stat 2E/SF p1. Exact weighted boxes."
+  },
+  "base-section-arcs": {
+    "implementation": "shared/starbase-rules.mjs; shared/weapon-targeting.mjs; shared/guided-combat.mjs; shared/vorchan-tier-adjudicator.mjs; shared/ballistic-ship-impact.mjs; shared/fighter-ship-tier.mjs; shared/flash-damage.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp48,115–117. Physical section choice, piercing, direct and pulse called shots, cross-tier allocation."
+  },
+  "base-reactor-network": {
+    "implementation": "shared/starbase-rules.mjs; shared/advanced-ship-state.mjs; shared/ship-condition.mjs; shared/vorchan-damage.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p117. Zero-surplus section power network, reactor criticals and local destruction, separate sensors."
+  },
+  "base-stability-rotation": {
+    "implementation": "shared/starbase-rules.mjs; shared/battle-initialisation.mjs; shared/battle-initiative.mjs; shared/enormous-collision.mjs; shared/enormous-ew.mjs; shared/weapon-targeting.mjs",
+    "tests": "tests/starbase-rules.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp115–117,145–146. Fixed or declared rotation; stable platform; enormous LOS, collisions and proximity."
+  },
+  "osat-pivot": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
+  "osat-control": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
+  "cargo-shuttle-independent-bay": {
+  "implementation": "shared/hangar-bays.mjs; shared/carrier-bay-operations.mjs; shared/carrier-operations.mjs; shared/cargo-rules.mjs; shared/battle-cargo.mjs",
+  "tests": "tests/narn-tlaca-integration.test.mjs; tests/hangar-bays.test.mjs; tests/cargo-rules.test.mjs",
+  "sourceReference": "Raiders II T’Laca 2E/RP2 p.1; 2E Compendium PDF pp.121,135–136. Dedicated cargo slots only; two-box guest cargo recovery in independent ordinary bays remains unsupported."
+},
+  "class-s-missile-magazines": {
+  "implementation": "shared/ballistic-profiles.mjs; shared/ballistic-battle.mjs; shared/ballistic-ship-impact.mjs; shared/missile-magazine.mjs; shared/guided-criticals.mjs; shared/missile-magazine-tracks.mjs",
+  "tests": "tests/narn-missile-rack.test.mjs; tests/class-s-missile-rack.test.mjs; tests/narn-dagkur-integration.test.mjs",
+  "sourceReference": "2E Compendium PDF pp.102–104; Dag’Kur Version 1: 2E/S9 p.1. Basic missiles only."
+},
+  "lcv-control": {
+    "implementation": "shared/lcv-rules.mjs; shared/ship-condition.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Combined Control, sensor damage and one C&C critical on destruction."
+  },
+  "lcv-drive": {
+    "implementation": "shared/lcv-rules.mjs; shared/manoeuvre-thrusters.mjs; shared/vorchan-stage-server.mjs; shared/ship-condition.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Combined Drive, all directions, no overthrust."
+  },
+  "lcv-ew": {
+    "implementation": "shared/lcv-rules.mjs; shared/battle-command-ew.mjs; shared/battle-passive.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p.112; Kitchen Sink 9.1.4. All but two EW points used offensively."
+  },
+  "lcv-damage": {
+    "implementation": "shared/vorchan-damage.mjs; shared/lcv-hit-geometry.mjs; shared/reactor-survival.mjs; shared/breaching-pod-rules.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Single chart, weapon facing priority, reactor shutdown; called shots not yet offered globally."
+  },
   'multiple-sensor-arrays':{implementation:'shared/sensor-arrays.mjs; shared/ship-condition.mjs; shared/advanced-ship-state.mjs; shared/battle-command-ew.mjs; src/PowerActions.jsx',tests:'tests/multiple-sensors.test.mjs; scripts/verify-earth-stage4-hulls.mjs',sourceReference:'2E Rules Compendium PDF p15 Multiple Sensors; Oracle Gamma p1.'},
   'class-s-missile-magazine':{implementation:'shared/ballistic-battle.mjs; shared/missile-magazine.mjs; shared/guided-criticals.mjs; shared/missile-magazine-tracks.mjs; src/ShipSystems.jsx',tests:'tests/narn-missile-rack.test.mjs; tests/earth-stage3-mechanics.test.mjs; tests/earth-stage3-hulls.test.mjs',sourceReference:'2E Compendium PDF p104; Hermes Beta and Olympus Delta SCS p1 magazine tracks.'},
   'port-natural-twenty-command':{implementation:'shared/source-hit-location.mjs; shared/vorchan-damage.mjs; shared/flash-damage.mjs',tests:'tests/earth-stage3-mechanics.test.mjs; tests/earth-stage3-hulls.test.mjs',sourceReference:'Olympus Delta v3 2E/SF p1 port natural 20 hits C&C.'},

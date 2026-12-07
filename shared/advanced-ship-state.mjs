@@ -1,3 +1,5 @@
+import {isStarbase,basePowerNetwork,baseSectionPowerDemand} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorBoostPlan} from './sensor-arrays.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacity} from './shock-cannon-rules.mjs';
@@ -63,13 +65,26 @@ export function initialiseAdvancedState(hull){
 }
 // All extra demands compete for the SAME surplus. Base weapon power is already
 // included in the printed SCS deficit. Zero-power diamonds release zero.
-export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shutdown=false,maintainingJump=false,allowShutdown=false}){
+export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shutdown=false,maintainingJump=false,allowShutdown=false,baseTrial=null,baseDemand=null}){
  const fixed=generalSystemPower(hull);
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length&&deactivated.every(id=>Object.hasOwn(fixed,id)),'Invalid power deactivation');
  check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
  check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower].every(int),'Invalid power demand');
  check(typeof shutdown==='boolean'&&typeof maintainingJump==='boolean','Invalid power state');
+ if(isStarbase(hull)){
+  check(!purchasedThrust&&!maintainingJump,'Bases cannot purchase thrust or maintain jump points');
+  check(baseTrial?.condition?.damage,'Section reactor state required for a base');
+  const requiredPower=ewPower+sustainedPower+tractorPower,extraDemand=baseDemand??{primary:ewPower};
+  check(Object.values(extraDemand).reduce((n,v)=>n+v,0)===requiredPower,'Section-level power demand required');
+  const network=basePowerNetwork({hull,systemPower:fixed,damage:baseTrial.condition.damage,reactors:baseTrial.condition.effects.baseReactors??{},deactivated,extraDemand:shutdown?{}:extraDemand});
+  if(!shutdown&&!network.valid)throw new RangeError('Insufficient section reactor power; deactivate systems in the affected section');
+  check(!shutdown||requiredPower===0,'Offline base cannot purchase power');
+  const unusedPower=shutdown?0:Math.max(0,network.pooledBalance)+network.sections.filter(s=>s.isolated).reduce((n,s)=>n+Math.max(0,s.balance),0);
+  return {freedPower:deactivated.reduce((n,id)=>n+fixed[id],0),shortage:network.shortage,reactorShutdown:shutdown,availablePower:unusedPower+requiredPower,requiredPower,unusedPower,thrustPower:0,ewPower,sustainedPower,tractorPower,baseNetwork:network};
+ }
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
+ if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
+ if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
@@ -99,14 +114,14 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  }
  check(!doubleArm.some(id=>dead.has(id)||inactive.has(id)),'Inactive or cooling weapon cannot double-arm');
  check(!Object.entries(tractorReserve).some(([id,p])=>p&&(dead.has(id)||inactive.has(id))),'Inactive tractor cannot reserve power');
- const baseBudget=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,shutdown,maintainingJump,allowShutdown:true});
+ const baseBudget=calculateReactorBudget({hull,deactivated:[...inactive],destroyedSystems,reactorLoss,shutdown,maintainingJump,allowShutdown:true,baseTrial:trial});
  const doubleIds=baseBudget.reactorShutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
  const boost=sensorBoostPlan(hull,trial,{destroyedSystems,deactivated:[...inactive],crewBonus:crewFor(hull).sensorStrength,points:extraEW});
- const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:boost.power,sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:boost.power,sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true,baseTrial:trial,...(isStarbase(hull)?{baseDemand:baseSectionPowerDemand(hull,{ewPower:boost.power,doubleMountPower:Object.fromEntries(doubleIds.map(id=>[id,c.sustained[id].power])),tractorReserve})}:{})});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
- const allocation={turn,purchasedThrust,extraEW,...(hasMultipleSensors(hull)&&extraEW?{sensorBoostId:boost.arrayId}:{}),deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
+ const allocation={turn,purchasedThrust,extraEW,...(hasMultipleSensors(hull)&&extraEW?{sensorBoostId:boost.arrayId}:{}),deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower,...(b.baseNetwork?{baseNetwork:b.baseNetwork}:{})};
  if(!state)return {allocation,advancedSystems:null,budget:b};
  const next=structuredClone(state);
  for(const [id,sc] of Object.entries(c.sustained)){
@@ -154,6 +169,11 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
+ if(isStarbase(hull)){
+  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated]});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
+  return {deactivated:[...deactivated],shutdown:!net?.valid};
+ }
  let remaining=hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining+=n;}

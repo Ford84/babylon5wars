@@ -38,7 +38,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  const reasons=[];if(trial?.capturedWeaponsLocked)reasons.push('Captured vessel weapons locked');
  if(mount.weaponId==='pulsar-mine')return {mountId,gun,turn,ready:false,reasons:['Automatic Fire During Enemy Craft Movement'],individualGuns:1,chargeTurns:null};
  if(shipBallisticProfile(mount.weaponId))return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
- if(trial?.condition){const condition=effectiveCondition(trial,turn);if(condition.shipDestroyed)reasons.push('Ship destroyed');if(condition.commandDisabled)reasons.push('Command systems disabled');if(condition.powerOff)reasons.push('Reactor shut down');}
+ if(trial?.condition){const condition=effectiveCondition(trial,turn);if(condition.shipDestroyed)reasons.push('Ship destroyed');if(condition.satelliteWeaponsLocked)reasons.push('Satellite towed, stabilising or deactivated');if(condition.commandDisabled)reasons.push('Command systems disabled');if(condition.powerOff)reasons.push('Reactor shut down');}
 
  if(!trial||!hullProfile(trial.libraryId))reasons.push('Authoritative Vorchan SCS state missing');
  if(trial?.condition?.effects.weapons[mountId]?.destroyedGuns?.includes(gun))reasons.push('Gun destroyed by a critical hit');

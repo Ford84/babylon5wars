@@ -2,19 +2,25 @@
 // Retlata Transport v2 2E/SF2 p.1, Kitchen Sink §§9.6.4,10.2.
 // Integer cargo units are scenario-defined, not people or tonnes.
 export const CARGO_FLYER=Object.freeze({id:'minbari-cargo-flyer',name:'Cargo Flyer',thrust:10,boxes:16,armour:1,defence:Object.freeze({forward:9,aft:9,port:7,starboard:7}),initiativeBonus:10,turnFraction:1/3,weapon:null});
+// Narn cargo shuttle: Arcismus 2E/SF; T'Lacran and T'Los 2E/RP2.
+// Compendium Cargo Shuttles, ordinary shuttle initiative and movement.
+export const NARN_CARGO_SHUTTLE=Object.freeze({id:'narn-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:8,armour:1,defence:Object.freeze({forward:10,aft:10,port:12,starboard:12}),initiativeBonus:9,turnFraction:1/3,weapon:null});
+export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:null;}
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const check=(v,m)=>{if(!v)throw new RangeError(m);};
-export const isCargoFlyer=c=>c?.craftType===CARGO_FLYER.id;
+export const isCargoFlyer=c=>!!cargoCraftProfile(c?.craftType);
 export const cargoHolds=h=>(h?.scs?.systems??[]).filter(x=>x.kind==='cargo');
 export const nativeCargoCapacity=h=>h?.hangar?.cargoFlyers??0;
-export const cargoBayCompatible=h=>!h?.hangar?.bays?.length&&(nativeCargoCapacity(h)>0||(!h?.hangar?.assaultShuttles&&!h?.hangar?.flyers&&!h?.hangar?.breachingPods&&!h?.hangar?.lifeboats&&!h?.hangar?.yachts&&((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2));
+export const cargoBayCompatible=h=>h?.hangar?.bays?.length?h.hangar.bays.some(b=>(b.cargoFlyers??0)>0):(nativeCargoCapacity(h)>0||(!h?.hangar?.assaultShuttles&&!h?.hangar?.flyers&&!h?.hangar?.breachingPods&&!h?.hangar?.lifeboats&&!h?.hangar?.yachts&&((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2));
 export const hangarBoxCost=(c,h)=>isCargoFlyer(c)&&!nativeCargoCapacity(h)?2:1;
-export function cargoCapacity(c){check(isCargoFlyer(c)&&int(c.damage)&&c.damage<=CARGO_FLYER.boxes,'Invalid cargo flyer damage');return c.status==='destroyed'?0:CARGO_FLYER.boxes-c.damage;}
+export function cargoCapacity(c){const profile=cargoCraftProfile(c?.craftType);check(profile&&int(c.damage)&&c.damage<=profile.boxes,'Invalid cargo craft damage');return c.status==='destroyed'?0:profile.boxes-c.damage;}
 export function carrierCargoFlyers(ship,hull){
  const count=nativeCargoCapacity(hull);check(int(count),'Invalid cargo flyer complement');
  if(!count)return [];
- check(hull.hangar.cargoFlyerProfile===CARGO_FLYER.id&&hull.hangar.cargoFlyerDamageBoxes===CARGO_FLYER.boxes&&count<=hull.scs.systems.find(x=>x.kind==='hangar')?.boxes&&!hull.hangar.bays?.length,'Unreviewed cargo flyer installation');
- return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:CARGO_FLYER.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · Cargo Flyer '+(i+1),stats:structuredClone(CARGO_FLYER),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
+ const profile=cargoCraftProfile(hull.hangar.cargoFlyerProfile),bays=hull.hangar.bays??[];
+ const bayIds=bays.flatMap(b=>Array.from({length:b.cargoFlyers??0},()=>b.systemId));
+ check(profile&&hull.hangar.cargoFlyerDamageBoxes===profile.boxes&&(bays.length?bayIds.length===count:count<=hull.scs.systems.find(x=>x.kind==='hangar')?.boxes),'Unreviewed cargo flyer installation');
+ return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,...(bays.length?{hangarBayId:bayIds[i]}:{}),label:ship.label+' · '+profile.name+' '+(i+1),stats:structuredClone(profile),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
 }
 export function initialiseCargoHolds(hull,damage,manifest={}){
  check(manifest&&typeof manifest==='object'&&!Array.isArray(manifest),'Invalid cargo manifest');
@@ -37,7 +43,7 @@ export function reconcileHold(hold,system,marked,destroyed=false){
 export function reconcileFlyer(c){
  if(!isCargoFlyer(c))return c;
  const cap=cargoCapacity(c),accounted=c.cargoDamageAccounted??0,units=c.cargoUnits??0;
- check(int(accounted)&&accounted<=CARGO_FLYER.boxes&&int(units)&&int(c.cargoLost??0),'Invalid flyer cargo state');
+ check(int(accounted)&&accounted<=cargoCraftProfile(c.craftType).boxes&&int(units)&&int(c.cargoLost??0),'Invalid flyer cargo state');
  const lost=c.status==='destroyed'?units:Math.min(units,Math.max(0,c.damage-accounted));
  return {...c,cargoUnits:Math.min(cap,units-lost),cargoLost:(c.cargoLost??0)+Math.max(lost,units-cap),cargoDamageAccounted:c.damage};
 }

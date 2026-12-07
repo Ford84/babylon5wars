@@ -16,4 +16,4 @@ export function shipDamageDice(weapon,attack,die){
  if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
  return {damageDice:rollDice(die,d.sides,d.count)};
 }
-export const requiresGuidedShipDamage=shot=>shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained','Special','Flash'].includes(shot.mode);
+export const requiresGuidedShipDamage=shot=>!!shot.calledShot||shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained','Special','Flash'].includes(shot.mode);

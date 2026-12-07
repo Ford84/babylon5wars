@@ -31,9 +31,11 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
+  else if(s.collisionPending){const p=s.collisionPending;command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
+  else if(s.phase==='enormous_ew')command={type:'enormous-ew',redirects:[]};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
   else if(s.podPending)command={type:'pod-security',shift:2};
   else if(s.phase==='movement'&&attachedPod(currentMover(s)))command={type:podMovementOptions(s,currentMover(s)).canDeliver?'pod-deliver':'movement-done'};
@@ -60,7 +62,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     command.commandSystemId=options[0]?.id??null;
    }
    const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
-   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=available-2;}
+   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
    if(effective.ewLock){
     const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
     let remaining=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);

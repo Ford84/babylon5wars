@@ -1,0 +1,15 @@
+{
+  "editable_text_elements": 174,
+  "font_mapping": {
+    "BadlocICG": "Badloc ICG",
+    "City": "City",
+    "EngraversGothicBT": "Engravers Gothic BT"
+  },
+  "geometry_elements": 1444,
+  "pymupdf": "1.26.7",
+  "reviewed_overrides": {},
+  "source_sha256": "e14e3fe3809de74f9db35e1e84aabefed4cb09ad3b721f3dec7eb41191dda3cc",
+  "svg_sha256": "6c5e2fc9db83a2d0092ab6f013aa961059aff0e2ad0956371206baac2a1d9fe8",
+  "viewBox": "0 0 612 792",
+  "visual_acceptance": "pending"
+}

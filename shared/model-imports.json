@@ -14,6 +14,104 @@
         0,
         0
       ]
+    },
+    {
+      "id": "shadow-battle-cruiser",
+      "label": "Battle Cruiser",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-battle-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shadow-cruiser",
+      "label": "Shadow Cruiser",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shadow-double-cruiser",
+      "label": "Shadow Double Cruiser",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-double-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shadow-fighter",
+      "label": "Shadow Fighter",
+      "faction": "Shadows",
+      "url": "/models/fighters/shadow-fighter.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shadow-patrol-cruiser",
+      "label": "Patrol Cruiser",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-patrol-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shadow-scout-destroyer",
+      "label": "Shadow Scout / Destroyer",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-scout-destroyer.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "minbari-blue-dwarf",
+      "label": "Blue Dwarf",
+      "faction": "Minbari",
+      "url": "/models/ships/minbari-blue-dwarf.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -84,6 +182,41 @@
         "e742c4122deaaf312c53a2cebb8c7c4a49dc942cd83b70a8ef9f554da6824103"
       ],
       "inputSha256": "efd8db3e787097e35845ae29a6ee06c288755b62caed9019d685ef19698f6d65"
+    },
+    "/models/ships/shadow-battle-cruiser.glb.gz": {
+      "sourceSha256": "b48a5bd4028c426edacc5c40f270963508de24f8dc610d2d90b8b2a94fc83c48",
+      "previousHashes": [],
+      "inputSha256": "b48a5bd4028c426edacc5c40f270963508de24f8dc610d2d90b8b2a94fc83c48"
+    },
+    "/models/ships/shadow-cruiser.glb.gz": {
+      "sourceSha256": "2d4378780b3357f73a9848ebbea4a66a5d477f30e18c888279e8427f20b608d3",
+      "previousHashes": [],
+      "inputSha256": "2d4378780b3357f73a9848ebbea4a66a5d477f30e18c888279e8427f20b608d3"
+    },
+    "/models/ships/shadow-double-cruiser.glb.gz": {
+      "sourceSha256": "96abba5f59148f2e930aed4478488cb48b0efcd1ceb73771039996d4532bafeb",
+      "previousHashes": [],
+      "inputSha256": "96abba5f59148f2e930aed4478488cb48b0efcd1ceb73771039996d4532bafeb"
+    },
+    "/models/fighters/shadow-fighter.glb.gz": {
+      "sourceSha256": "ad8485723d715b89424c1f5628d543da158bcd3a30d2e23afa976bb1e2a2a315",
+      "previousHashes": [],
+      "inputSha256": "ad8485723d715b89424c1f5628d543da158bcd3a30d2e23afa976bb1e2a2a315"
+    },
+    "/models/ships/shadow-patrol-cruiser.glb.gz": {
+      "sourceSha256": "c3da26387d7423597639e66405fa61ea5ab91e7b4b1e66a6eee50eb4b27f67ea",
+      "previousHashes": [],
+      "inputSha256": "c3da26387d7423597639e66405fa61ea5ab91e7b4b1e66a6eee50eb4b27f67ea"
+    },
+    "/models/ships/shadow-scout-destroyer.glb.gz": {
+      "sourceSha256": "5bd7898555523b427232dcddfe95b063e8e818a405f6f9e5750018b6cee175e6",
+      "previousHashes": [],
+      "inputSha256": "5bd7898555523b427232dcddfe95b063e8e818a405f6f9e5750018b6cee175e6"
+    },
+    "/models/ships/minbari-blue-dwarf.glb.gz": {
+      "sourceSha256": "de1758d2753dfa15acfa18dc8d73cc6b4954a8fb53a72b72ce6093e6d5508961",
+      "previousHashes": [],
+      "inputSha256": "de1758d2753dfa15acfa18dc8d73cc6b4954a8fb53a72b72ce6093e6d5508961"
     }
   }
 }

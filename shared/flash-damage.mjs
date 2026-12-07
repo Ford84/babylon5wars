@@ -1,3 +1,4 @@
+import {isStarbase,baseBearingSections,systemDamageCapacity,chooseBaseSection} from './starbase-rules.mjs';
 import {sourceHitLocationOverride} from './source-hit-location.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // Rules Compendium, Flash Mode; Kitchen Sink §§5.6.5, 7.4.4 and 8.9.
@@ -40,13 +41,13 @@ export function flashRecipients(units,target){
  return [target,...units.filter(x=>x.id!==target.id&&!x.withdrawn&&x.q===target.q&&x.r===target.r).sort((a,b)=>a.id.localeCompare(b.id))];
 }
 class AwaitFlash extends Error{constructor(prompt){super('Flash decision required');this.prompt=prompt;}}
-export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null,missileFlash=null}){
+export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null,missileFlash=null,baseSectionLedger={}}){
  if(!Array.isArray(journal)||!Array.isArray(units))fail('Invalid Flash journal');
  const source=units.find(x=>x.id===attack.shipId),target=units.find(x=>x.id===attack.targetId);
  if(!source||!target)fail('Unknown Flash attack endpoints');
  if(missileFlash&&(!int(missileFlash.damage)||missileFlash.damage<0||!missileFlash.origin))fail('Invalid Flash missile');
  const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damage=areaPlan?{flash:true,weaponId:'energy-mine',mode:'Flash',raw:areaPlan.reduce((n,x)=>n+x.damage,0),damage:areaPlan.reduce((n,x)=>n+x.damage,0),collateral:0,dice:[]}:missileFlash?{flash:true,weaponId:'ship-missile-F',mode:'Flash',raw:missileFlash.damage,damage:missileFlash.damage,collateral:Math.floor(missileFlash.damage/4+.5),dice:[]}:flashDamage(weapon,attack,effects,damageDice,hull(source)??{},range),category=areaPlan||missileFlash?'ballistic':damage.plasma?'plasma':'antimatter';
- const next=structuredClone(states),trace=[],exposures=[];let cursor=0;
+ const next=structuredClone(states),trace=[],exposures=[];let cursor=0,ledger=structuredClone(baseSectionLedger);
  const request=(type,u,choices,extra={})=>{
   const actorId=type==='location'?source.owner_id:u.owner_id,prompt={type,actorId,targetId:u.id,label:u.label??u.id,choices,...extra};
   const e=journal[cursor++];
@@ -95,13 +96,23 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    if(adaptive&&protection.damage>0)exposures.push({targetId:u.id,attackId:attack.id,weaponCategory:category,damageBeforeArmour:protection.damage});
    amount=protection.damage;
    let section=direction;
-   if(!h.hitCharts[section]){
+   if(isStarbase(h)){
+    const origin=originFor(u),g=!areaPlan&&attack.collateralAspect&&u.id===target.id?attack.collateralAspect:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
+    // Same-hex blasts lacking a previous entry have no unique incident
+    // bearing. Ask the defender for a physical section rather than treating
+    // an arbitrary mobile hull aspect as a section of a three/five-sided base.
+    const choices=Number.isFinite(g.relative)?baseBearingSections(h,g.relative):Object.keys(h.hitCharts).filter(k=>k!=='primary');
+    if(Number.isFinite(g.relative)){
+     const args={hull:h,bearing:g.relative,attackerId:source.id,targetId:u.id,turn,ledger,allowDifferentBearing:true};
+     let result=chooseBaseSection(args);if(result.requiresChoice)result=chooseBaseSection({...args,selection:request('section',u,result.choices,{collateral,amount})});section=result.section;ledger=result.ledger;
+    }else section=choices.length===1?choices[0]:request('section',u,choices,{collateral,amount});
+   }else if(!h.hitCharts[section]){
     if(h.hitCharts.forward&&h.hitCharts.aft&&['port','starboard'].includes(section)){
      const origin=originFor(u),g=!areaPlan&&!missileFlash&&u.id===source.id?null:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
      section=Number.isFinite(g?.relative)&&Math.abs(g.relative-90)>1e-8&&Math.abs(g.relative-270)>1e-8?(g.relative<90||g.relative>270?'forward':'aft'):request('section',u,['forward','aft'],{collateral,amount});
     }else section='primary';
    }
-   const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systems.get(id).boxes;
+   const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systemDamageCapacity(h,systems.get(id));
    const chartIds=chart=>[...new Set((h.hitCharts[chart]??[]).flatMap(([, ,token])=>token==='primary'?[]:damageSystemCandidates(token,chart,h.id)))];
    const outer=[...new Set([...chartIds(section),...h.scs.systems.filter(x=>x.section===section).map(x=>x.id)])];
    const hardened=h.hardenedAdvancedArmour===true||h.specialRules?.hardenedAdvancedArmour===true;
@@ -121,7 +132,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    }
    next[u.id]=s;
   }
- }catch(e){if(e instanceof AwaitFlash)return {complete:false,states:next,damage,trace,exposures,pending:e.prompt};throw e;}
+ }catch(e){if(e instanceof AwaitFlash)return {complete:false,states:next,damage,trace,exposures,baseSectionLedger:ledger,pending:e.prompt};throw e;}
  if(cursor!==journal.length)fail('Unused Flash journal entries');
- return {complete:true,states:next,damage,trace,exposures,pending:null};
+ return {complete:true,states:next,damage,trace,exposures,baseSectionLedger:ledger,pending:null};
 }

@@ -1,3 +1,4 @@
+import {weaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {ballisticProfile as CLASS_LH_MISSILE_RACK} from './weapons/class-lh-missile-rack.mjs';
 import {ballisticProfile as CLASS_SO_MISSILE_RACK} from './weapons/class-so-missile-rack.mjs';
 import {ballisticProfile as CLASS_R_MISSILE_RACK} from './weapons/class-r-missile-rack.mjs';
@@ -12,13 +13,21 @@ import {ballisticProfile as ION_TORPEDO} from './weapons/ion-torpedo.mjs';
 import {ballisticProfile as CLASS_S_MISSILE_RACK} from './weapons/class-s-missile-rack.mjs';
 import LIGHT_BALLISTIC_TORPEDO from './weapons/light-ballistic-torpedo.mjs';
 import LIGHT_ION_TORPEDO from './weapons/light-ion-torpedo.mjs';
+import LIGHT_MOLECULAR_TORPEDO from './weapons/light-molecular-torpedo.mjs';
 import BASIC_FIGHTER_MISSILE from './weapons/basic-fighter-missile.mjs';
 import Y_FIGHTER_MISSILE from './weapons/y-fighter-missile.mjs';
 export {CLASS_LH_MISSILE_RACK,CLASS_SO_MISSILE_RACK,CLASS_R_MISSILE_RACK,CLASS_L_MISSILE_RACK,CLASS_B_MISSILE_RACK,CLASS_A_MISSILE_RACK,Y_FIGHTER_MISSILE,BASIC_FIGHTER_MISSILE,BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
 const ships=Object.freeze({[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[CLASS_SO_MISSILE_RACK.id]:CLASS_SO_MISSILE_RACK,[CLASS_R_MISSILE_RACK.id]:CLASS_R_MISSILE_RACK,[CLASS_L_MISSILE_RACK.id]:CLASS_L_MISSILE_RACK,[CLASS_B_MISSILE_RACK.id]:CLASS_B_MISSILE_RACK,[CLASS_A_MISSILE_RACK.id]:CLASS_A_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
-const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO,[BASIC_FIGHTER_MISSILE.id]:BASIC_FIGHTER_MISSILE,[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE});
-export const shipBallisticProfile=id=>Object.hasOwn(ships,id)?ships[id]:null;
-export const fighterBallisticProfile=id=>Object.hasOwn(fighterAmmo,id)?fighterAmmo[id]:null;
+const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO,[BASIC_FIGHTER_MISSILE.id]:BASIC_FIGHTER_MISSILE,[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE,[LIGHT_MOLECULAR_TORPEDO.id]:LIGHT_MOLECULAR_TORPEDO});
+// Both active and staged low-level profiles are intentionally available to
+// deterministic research/tests and saved salvos. Catalogue selection remains separate.
+function checkedProfiles(profiles,domain){
+ for(const id of Object.keys(profiles))if(!weaponBehaviourRoute('ballistic-launch',id,domain))throw new Error('Unregistered ballistic behaviour route: '+id);
+ for(const id of Object.keys(profiles))if(profiles[id].proximity&&!weaponBehaviourRoute('proximity-target',id,domain))throw new Error('Unregistered proximity route: '+id);
+ return id=>Object.hasOwn(profiles,id)?profiles[id]:null;
+}
+export const shipBallisticProfile=checkedProfiles(ships,'ship');
+export const fighterBallisticProfile=checkedProfiles(fighterAmmo,'fighter');
 export function ballisticSalvoProfile(salvo){
  const fighter=fighterBallisticProfile(salvo.weaponId);
  const p=fighter?{...fighter,capacity:1,maximumLaunchRange:fighter.range,maximumTravelRange:fighter.maximumTravelRange??fighter.range,saturationStep:4}:shipBallisticProfile(salvo.weaponId??BALLISTIC_TORPEDO.id);

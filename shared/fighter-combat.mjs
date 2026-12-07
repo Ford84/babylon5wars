@@ -38,7 +38,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const a=shuttles.find(x=>x.id===o.attackerId),b=[...snapshot,...shuttles].find(x=>x.id===o.targetId);
   if(!a||!b||!isCombatFlyer(a)||a.owner_id===b.owner_id)fail('Invalid individual Flyer exchange');
   const r=prepareCombatFlyerSmallCraftAttack(a,b,o,turn,die,{defenderDirection:options.aspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction??null,intercepts});
-  const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon:{...armedShuttleProfile(a).weapon,guns:1,linked:false},attackId:r.attackId,count:1,turn},die);if(collateral)collateralAttacks.push(collateral);
+  const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon:{...armedShuttleProfile(a).weapon,guns:armedShuttleProfile(a).weapon.guns??1,linked:armedShuttleProfile(a).weapon.linked===true},attackId:r.attackId,count:1,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,r.flyer);attacks.push(r);
  }
  return normaliseFighterExchange({flights:snapshot,turn,...(shuttles.length?{shuttles}:{}),attacks,collateralAttacks,attackIndex:0,volleyIndex:0,damageLog:[]});

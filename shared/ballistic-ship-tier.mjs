@@ -117,23 +117,25 @@ export function resolveBallisticShipTier(s,units,die){
    const host=['F','P','X','C'].includes(e.salvo.missileType)?null:podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
-  s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
+  s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   for(const a of attacks)if(a.result.hits>0&&a.salvo.missileType){const original=s.ballisticSalvos.find(x=>x.id===a.salvo.id);if(original)original.missileRevealed=true;}
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
  }
- const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();
+ const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();let ledger=structuredClone(tier.baseSectionInitial??{});
  for(let i=0;i<tier.attacks.length;i++){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
   if(a.salvo.missileType==='F'){
-   const r=advanceFlashMissile(a,units,states,s.turn,die);tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
+   const r=advanceFlashMissile(a,units,states,s.turn,die,ledger);if(r.baseSectionLedger)ledger=r.baseSectionLedger;tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
    if(!r.complete){s.ballisticPending=r.pending;return false;}continue;
   }
-  const options={die,choices:tier.choices[a.salvo.id]??{}};
+  const options={die,choices:tier.choices[a.salvo.id]??{},baseSectionLedger:ledger,turn:s.turn};
   const r=a.salvo.missileType==='P'?advancePiercingMissile(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null}):a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
+  if(r.baseSectionLedger)ledger=r.baseSectionLedger;
   tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{}),...(a.salvo.missileType==='C'&&a.result.hits>0?{chaff:true,chaffSource:a.salvo.sourceId}:{})});exposures.push(...r.exposures);
   if(!r.complete){s.ballisticPending=r.pending;return false;}
  }
+ s.baseSectionChoices=ledger;
  for(const x of s.ships){
   let t=trial(x);t.condition.damage=states[x.id];
   for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.harmRoll))t=recordHarmHit(t,s.turn,a.harmRoll);

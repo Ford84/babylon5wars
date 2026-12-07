@@ -28,7 +28,7 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
 });
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
-export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','narn-tkhar-assault-shuttle'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','narn-tkhar-assault-shuttle','narn-cargo-shuttle'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 export function hullAssets(id){
  const hull=hullProfile(id);
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
@@ -47,6 +47,7 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sitara,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishann-v1-r1':{id:'tishann',label:'Tishann Torpedo Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -93,6 +94,7 @@ export function matchesPreparedHullModel(ship,model){
 }
 // Explicit owner-approved visual substitutes; not historical variant declarations.
 export const REVIEWED_SHARED_HULL_MODELS=Object.freeze({
+ "minbari-black-star-ii-v1-2e-g": "minbari-white-star-v3-2e-sf",
  "minbari-retlata-v2-2e-sf2": "minbari-rolentha-v2-2e-sf2",
  "minbari-rogata-v2-2e-sf": "minbari-rolentha-v2-2e-sf2",
  "minbari-shargoti-v2-2e-sf": "minbari-sharlin-v3-2e-sf",
@@ -119,6 +121,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod,
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
+ {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
  ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-sharlin-banded'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);

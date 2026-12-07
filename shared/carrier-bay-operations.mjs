@@ -6,9 +6,10 @@ import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {isBreachingPod} from './breaching-pod-rules.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
 import {isEliteArmedShuttle} from './elite-shuttle.mjs';
+import {isCargoFlyer} from './cargo-rules.mjs';
 const fail=m=>{throw new RangeError(m);};
 export function shuttleBayCraft(x){
- return {id:x.id,label:x.label,kind:isBreachingPod(x)?'pod':isCombatFlyer(x)&&!isEliteArmedShuttle(x)?'assaultShuttle':'shuttle',podSlot:x.podSlot,bayId:x.hangarBayId};
+ return {id:x.id,label:x.label,kind:isCargoFlyer(x)?'cargoFlyer':isBreachingPod(x)?'pod':isCombatFlyer(x)&&!isEliteArmedShuttle(x)?'assaultShuttle':'shuttle',podSlot:x.podSlot,craftType:x.craftType,bayId:x.hangarBayId};
 }
 export function fighterBayCraft(f,slot){
  return {id:f.id+':'+slot,label:f.label+' · Fighter '+slot,kind:'fighter',flightId:f.id,slot,flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class,bayId:f.hangarBayId};
@@ -35,6 +36,7 @@ export function carrierBayOptions(s,ship,hull,bays,o){
  }
  for(const x of o.fighterSupport.recover){const f=s.fighterFlights.find(f=>f.id===x.flightId);if(f)candidates[x.id]=fighterBayCraft(f,x.slot);}
  const recoveryBays=Object.fromEntries(Object.entries(candidates).map(([id,c])=>[id,bays.filter(b=>b.available&&bayFits(hull,b,[c])).map(b=>b.systemId)]));
+ o.recover=o.recover.filter(id=>recoveryBays[id]?.length);o.tractorRecover=(o.tractorRecover??[]).filter(x=>recoveryBays[x.id]?.length);
  return {bays:describeHangarBays(bays,occupants),recoveryBays,recoveryCandidates:candidates,occupantBays:Object.fromEntries([...byId].map(([id,c])=>[id,c.bayId]))};
 }
 export function validateCarrierBayOrders(hull,o,orders){

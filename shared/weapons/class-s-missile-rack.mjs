@@ -17,13 +17,7 @@ const record={
   "intercept": null,
   "armingTurns": 2,
   "rateOfFire": "1 per 2 turns",
-  "damage": "20",
-  "fixedDamage": 20,
-  "maximumLaunchRange": 15,
-  "maximumTravelRange": 45,
-  "maximumRange": 15,
-  "magazine": true,
-  "firingOptions": [{"shots":1,"turns":2,"fixedDamage":20}],
+  "damage": "20 (Basic Missile)",
   "source": {
     "publication": "Agents of Gaming — SOTM",
     "revision": "1: 2E/S9",
@@ -35,8 +29,22 @@ const record={
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "reviewScope": "Existing finite magazine, launch adapter and critical replay; Stage 3 default Basic Missile installation; verify real hull integration"
-  }
+    "reviewScope": "Dag'Kur basic missile loadout only; specialist warheads and variable initial loads not yet supported"
+  },
+  "maximumRange": 15,
+  "maximumLaunchRange": 15,
+  "maximumTravelRange": 45,
+  "fixedDamage": 20,
+  "magazine": true,
+  "missileAttackBonus": 3,
+  "saturationStep": 4,
+  "firingOptions": [
+    {
+      "shots": 1,
+      "turns": 2,
+      "fixedDamage": 20
+    }
+  ]
 };
 export default record;
 export const behaviours=[];

@@ -1,3 +1,4 @@
+import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // Compendium, PDF pp74–75. Pause actual small-craft movement, not ship movement.
 // Decisions and dice belong to the correct player. One ledger per mount per turn.
 import {pulsarOpportunity,resolvePulsarOpportunity} from './narn-mine-rules.mjs';
@@ -18,7 +19,7 @@ export function queuePulsarAttack(s,target,{hullFor=hullProfile}={}){
  if(s.phase!=='movement'||!target||target.status!=='deployed'||s.pulsarPending||!['fighter-flight','shuttle','combat-flyer'].includes(target.kind))return false;
  for(const source of s.ships){
   if(source.withdrawn||source.owner_id===target.owner_id)continue;
-  const t=trial(source),h=hullFor(t.libraryId),mounts=h.weaponMounts.filter(m=>m.weaponId==='pulsar-mine');
+  const t=trial(source),h=hullFor(t.libraryId),mounts=h.weaponMounts.filter(m=>activeWeaponBehaviourRoute('automatic-proximity-defence',m.weaponId,'ship'));
   if(!mounts.length)continue;
   const c=effectiveCondition(t,s.turn);
   if(c.shipDestroyed||c.commandDisabled||c.powerOff||t.capturedWeaponsLocked)continue;

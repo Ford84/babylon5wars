@@ -1,7 +1,8 @@
+import {isStarbase} from './starbase-rules.mjs';
 // 2E Rules Compendium PDF p15, Multiple Sensors and Buying Extra EW.
 import {extraEWCost} from './preturn.mjs';
 export const isOracleGamma=hull=>[hull?.id,hull?.historicalRefitOf].includes('earth-oracle-v2-2e-sf');
-export const hasMultipleSensors=hull=>(hull?.scs?.systems??[]).filter(s=>s.kind==='sensor').length>1;
+export const hasMultipleSensors=hull=>!isStarbase(hull)&&(hull?.scs?.systems??[]).filter(s=>s.kind==='sensor').length>1;
 export function sensorArrayStates(hull,trial,{destroyedSystems=[],deactivated=[],crewBonus=0}={}){
  const arrays=(hull?.scs?.systems??[]).filter(s=>s.kind==='sensor');
  const dead=new Set(destroyedSystems),off=new Set(deactivated);

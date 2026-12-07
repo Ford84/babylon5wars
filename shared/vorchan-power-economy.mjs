@@ -1,3 +1,4 @@
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {engineSystem} from './lcv-rules.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {reactorDestroysHull} from './reactor-survival.mjs';
@@ -18,7 +19,7 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  if(!Array.isArray(destroyed))throw new RangeError('Invalid destroyed systems');
  if(deactivated.some(id=>destroyed.includes(id)))throw new RangeError('Destroyed systems cannot release power');
  const engine=engineSystem(hull);
- const engineDestroyed=destroyed.includes(engine?.id??'engine')||trial.engineDestroyed===true;
+ const engineDestroyed=isOrbitalSatellite(hull)||destroyed.includes(engine?.id??'engine')||trial.engineDestroyed===true;
  const reactorDestroyed=destroyed.includes('reactor')||trial.reactorDestroyed===true;
  if(reactorDestroyed&&reactorDestroysHull(hull))throw new RangeError('Reactor destroyed: ship is destroyed');
  // Critical effects must be derived from verified rules, not guessed from damage boxes.

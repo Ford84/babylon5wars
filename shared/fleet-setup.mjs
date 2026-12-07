@@ -1,3 +1,5 @@
+import {validateBaseDeployment} from './starbase-rules.mjs';
+import {validateSatelliteDeployment} from './orbital-satellite.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {validateBadgerDeployment} from './earth-fleet-restrictions.mjs';
 import {deploymentFamily} from './deployment-families.mjs';
@@ -16,9 +18,38 @@ import {newFighterFlight} from './centauri-combat-data.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier} from './fighter-catalog.mjs';
 export {fighterOptionsForCarrier};
 export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
+// Reserve purchases use the faction's reviewed reloadable weapon profiles, even
+// on a supply ship without fighters. Keep the old Centauri scalar contract.
+export function fighterReserveProfiles(ship){
+ const faction=ship?.faction==='Centauri Republic'?'Centauri':ship?.faction;
+ return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
+}
 export function fighterPurchase(ship,selection={},ammo={}, {preview=false}={}){
- if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
- const finish=(count,points,flights)=>{
+ if(ship?.faction==='Earth Alliance'){
+  if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ }
+ const prepareMain=()=>{
+ if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','reserves','navigatorFlights'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ const loaded=ammo.loadedPerFighter??4,reserve=ammo.reserve??0,stocks=ammo.reserves??{},navs=ammo.navigatorFlights??{};
+ const quantity=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
+ if(!Number.isInteger(loaded)||loaded<0||loaded>4||!quantity(reserve)||!stocks||typeof stocks!=='object'||Array.isArray(stocks)||!navs||typeof navs!=='object'||Array.isArray(navs))throw new RangeError('Invalid fighter ammunition quantity');
+ const profiles=fighterReserveProfiles(ship),byId=new Map(profiles.map(p=>[p.id,p]));
+ if(reserve&&!String(ship?.faction??'').includes('Centauri'))throw new RangeError('Legacy scalar reserve is Centauri only');
+ if(reserve&&Object.hasOwn(stocks,LIGHT_BALLISTIC_TORPEDO.id))throw new RangeError('Duplicate ammunition reserve selection');
+ let reservePoints=reserve*LIGHT_BALLISTIC_TORPEDO.points;
+ for(const [id,n] of Object.entries(stocks)){const p=byId.get(id);if(!p||!quantity(n))throw new RangeError('Invalid ammunition reserve type or quantity');reservePoints+=n*p.points;}
+ return (count,points,flights)=>{
+  const counts={};let ammoPoints=reservePoints,navigatorPoints=0;
+  for(const f of flights){
+   const d=fighterFlightData(f.flightType),p=d.ammunitionWeapon,i=counts[d.id]??0;counts[d.id]=i+1;
+   if(p){if(loaded>p.capacity)throw new RangeError('Fighter ammunition capacity exceeded');for(const x of f.fighters){x.ammunition={[p.id]:loaded};ammoPoints+=loaded*p.points;}}
+   if(i<(navs[d.id]??0)){if(!d.optionalNavigator)throw new RangeError('No optional navigator for this fighter');for(const x of f.fighters){x.navigator=true;navigatorPoints+=d.optionalNavigator.combatPointsEach;}}
+  }
+  for(const [id,n] of Object.entries(navs)){if(!quantity(n)||!FIGHTER_CATALOG.some(d=>d.id===id&&d.optionalNavigator&&d.selectable!==false)||n>(counts[id]??0))throw new RangeError('Invalid navigator flight purchase');}
+  return {count,points:points+ammoPoints+navigatorPoints,flights,...(reserve?{ammunitionReserve:reserve}:{}),...(Object.keys(stocks).length?{ammunitionReserves:{...stocks}}:{})};
+ };
+ };
+ const finish=ship?.faction!=='Earth Alliance'?prepareMain():(count,points,flights)=>{
   if(!preview&&ship?.faction==='Earth Alliance')validateBadgerDeployment(flights.map(f=>({id:f.flightType,count:1})));
   const equipped=equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter:ammo.loadedPerFighter,reserve:ammo.reserve??0,dummyPerFighter:ammo.dummyPerFighter??0,yLoadedPerFighter:ammo.yLoadedPerFighter,yReserve:ammo.yReserve??0,lookup:fighterFlightData});
   const navigatorPoints=purchaseFighterNavigators(equipped.flights,ammo.navigator,fighterFlightData);
@@ -42,6 +73,7 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  const groups=fighters.flights.map((f,i)=>({id:'flight-'+i,craft:f.fighters.map(x=>({id:'flight-'+i+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))}));
  const add=(kind,count,podSlot)=>{for(let i=0;i<count;i++){const id=kind+'-'+(podSlot??'')+'-'+i;groups.push({id,craft:[{id,kind,podSlot}]});}};
  add('shuttle',(hull.hangar.shuttles??0)-boarding.shuttles);
+ add('cargoFlyer',hull.hangar.cargoFlyers??0);
  add('assaultShuttle',flyers.count);
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);
@@ -75,6 +107,31 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
 // Performance-tested maximum: 17 per side, circular presets use batches as needed.
 export const MAX_FLEET_SHIPS=17,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
 export const DEPLOYMENT_MODES=['free','meeting'];
+// A Blue Dwarf purchase contains four independently operated LCVs.
+// Keep the existing reviewed per-vessel CP and all individual combat state.
+export const BLUE_DWARF_ID='minbari-blue-dwarf-v1-4-r1';
+export function fleetPurchaseGroupSize(catalogId){return catalogId===BLUE_DWARF_ID?4:1;}
+export function validateFleetPurchaseGroups(entries,members){
+ for(const m of members){
+  const count=entries.filter(x=>x.ownerId===m.user_id&&x.catalogId===BLUE_DWARF_ID).length;
+  if(count%fleetPurchaseGroupSize(BLUE_DWARF_ID)!==0)throw new RangeError('Blue Dwarfs must be purchased in groups of four per fleet');
+ }
+ return true;
+}
+export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,combatFlyers}){
+ const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
+ if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+}
+export function removeFleetPurchase(entries,index){
+ const entry=entries[index];if(!entry)return entries;
+ const size=fleetPurchaseGroupSize(entry.catalogId);
+ if(size===1)return entries.filter((_,i)=>i!==index);
+ const siblings=entries.map((x,i)=>x.ownerId===entry.ownerId&&x.catalogId===entry.catalogId?i:-1).filter(i=>i!==-1);
+ const start=Math.floor(siblings.indexOf(index)/size)*size;
+ const removed=new Set(siblings.slice(start,start+size));
+ return entries.filter((_,i)=>!removed.has(i));
+}
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
 export function validateFleet(entries,members,mapPreset,mode='free'){
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
@@ -82,6 +139,8 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+  validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
+  validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},f.count,c.count);validateFleetHangarAllocation(ship,f,c,boarding);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');

@@ -1,0 +1,33 @@
+name: Stage 8 starbase combat verification
+on:
+  push:
+    branches: [stage8-starbase-rules]
+    paths:
+      - '.github/workflows/stage8-starbase-combat.yml'
+      - 'shared/**'
+      - 'src/**'
+      - 'tests/starbase-rules.test.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: starbase-combat-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Verify stationary mechanics and guided combat
+        run: node --test tests/starbase-rules.test.mjs tests/orbital-satellite.test.mjs tests/guided-combat.test.mjs
+      - name: Confirm registered satellites remain playable
+        run: |
+          node --test --test-name-pattern='Complete guided battle acceptance: (narn-tgan|centauri-phalanx|minbari-sheganna)' tests/hull-battle-acceptance.test.mjs
+      - run: npm run verify:ship-activation
+      - run: npm run build

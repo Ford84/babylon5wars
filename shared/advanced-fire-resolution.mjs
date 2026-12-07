@@ -3,7 +3,7 @@ import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
 // Advanced ship-fire adapters. These work on reviewed cards and immutable
 // snapshots. Catalogue activation and small-craft stack prompts are separate.
 import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
-import {rateReadiness} from './weapon-rate-of-fire.mjs';
+import {rateReadiness,variableRate,selectedFiringOption} from './weapon-rate-of-fire.mjs';
 import {resolvePulse} from './pulse-fire.mjs';
 import {sustainedShot,resolveSustainedShot,recordSustainedDefences,resetSustainedAfterNormalShot} from './sustained-fire.mjs';
 import {absorbShieldVolleys} from './shields.mjs';
@@ -28,7 +28,11 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  weapon=weaponForMode(weapon,'Pulse');rateOfFireTurns??=weapon.armingTurns;
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
- const option=weapon.firingOptions.find(o=>o.turns===rateOfFireTurns)?.pulse;
+ // Older resolved attacks omitted the rate for fixed-interval cards. Only
+ // those cards have an unambiguous source-backed fallback; variable-rate
+ // attacks must retain their server-selected interval for deterministic replay.
+ const resolvedTurns=rateOfFireTurns??(!variableRate(weapon)?selectedFiringOption(weapon).turns:null);
+ const option=weapon.firingOptions.find(o=>o.turns===resolvedTurns)?.pulse;
  if(!option)fail('Invalid pulse rate of fire');
  const kind=option.volleyCountBonus?'normal':'rapid';
  // Automatic collateral hits have no to-hit margin; roll the base pulse count.
@@ -37,7 +41,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const category=weapon.class.toLowerCase();
- return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
+ return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};

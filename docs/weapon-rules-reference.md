@@ -82,3 +82,56 @@ Raking only is the project decision (rulebook precedence). Successful raking sho
 
 ## Antimatter Converter and universal Flash implementation (staged)
 The source card follows Tigara v2: 2E/SF: 5 power, Flash, (4×X)+2, -1/hex, +4/+4/-6, no defensive intercept rating, one shot per three turns. X is the unclamped to-hit target minus actual d20, floored after the non-stacking X−2 critical; a miss produces zero. The non-stacking range critical adds three hexes before the usual linear no-lock doubling. For Flash, the initial target takes full damage and each other deployed unit in the hex takes a separate 25% volley, rounded half up; every other fighter in the direct target's flight receives collateral. Reroll missing systems and Primary until the entire facing section is gone. Armour is charged afresh on every surviving physical system; overkill rerolls, never leaks automatically into structure. Guided prompts and deterministic replay share the same reducer. Source-independent collateral facing uses normal approach geometry or a defender choice if unavailable; exact side of an HCV uses normal forward/aft decision. Hardened advanced ship armour doubles. No mine entities exist in the current ship fire snapshot; mine collateral and special attached-pod dual-target interactions need review before broader use. The card remains staged pending automated/browser acceptance; no hull activation implied. Generic import refuses unreviewed Flash and antimatter cards. The corrected Tigara bundle requires the Raking-only artwork, not the old reference sheet.
+
+## Current specialist capability registry (supersedes Stage 17 coverage labels)
+The canonical index is `shared/weapon-behaviours.mjs`. Six reusable inline
+flags retain their existing composition behaviour. Seven dedicated families
+now expose exact subject/domain routes, module and regression references and
+explicit scope limitations. They do not add generic flags or grant permission
+to promote a new weapon. Existing Gravity Net, Pulsar Mine and tractor
+dispatch consume the same route definitions; ballistic profile lookup checks
+that every low-level profile has a registered route. Existing weapon card
+shapes, source-review fingerprints, promotion allowlists, dice, phase timing
+and hull activation are unchanged.
+
+| Dedicated family | Active scope | Deliberately incomplete |
+|---|---|---|
+| Automatic proximity defence | Pulsar Mine craft movement | Other devices |
+| Forced movement | Gravity Net | Other gravitic devices |
+| Tractor | Physical tractor equipment | Chained/competing links and simultaneous ship tows |
+| Ballistic launch | Ballistic Torpedo, Ion Torpedo, Energy Mine, basic Class-S rack, Razarik, Tishann and Tarza torpedoes | Other missile racks and specialist warheads remain staged |
+| Missile ammunition | Razarik, Tishann | Class-S rack and Tarza staged; no Tishann reload rate |
+| Proximity targeting | Energy Mine | Other hex-targeted devices |
+| Exclusive energy fire | Existing Ion Bolt fighter selection | General hybrid ship arrays |
+
+Six unimplemented research entries remain fail-closed: repeat-on-hit
+(Particle Repeater), sustained-power-exception (Particle Cutter), combined-fire
+(Particle Concentrator), overheat (Quad Array), energy-web and hybrid-mode.
+This is a consolidation of previously implemented paths, not new tabletop
+rules or an exhaustive category certification. Existing source references
+above remain authoritative. Focused tests: `tests/weapon-behaviours.test.mjs`,
+plus the linked existing module tests.
+
+## Centauri conventional cards — 7 December 2026
+Original PDF page 1 weapon cards and power diamonds reopened and visually
+reviewed from the supplied Centauri archive. Kitchen Sink PDF pp72,74,88;
+2E Compendium PDF pp42–47 (ordinary modes) and Basic Weapon Criticals.
+No new algorithm or specialist behaviour.
+
+| Weapon | Source | Power | Damage | To-hit range | FC (L/M/S) | Intercept | Rate | Mode |
+|---|---|---:|---|---|---|---|---|---|
+| Imperial Laser | Centaurum v2 2E/WCR, corroborated by Optine, Celerian, Talvan, Kasta and Aurillia | 8 | 4d10+8 | -1/3 hexes | +3/+2/-5 | n/a | 1/4 turns | Raking |
+| Heavy Particle Beam | Lupa v2 2E/V4, particle variant | 2 | 2d10+6 | -1/hex | +4/+3/+2 | -2 | 1/turn | Standard |
+| Light Particle Cannon | Cestus v1 2E/V6, Raider refit; Dux and Liuli cards agree | 2 | 2d10+8 | -1/hex | +4/+2/0 | -2 | 1/2 turns | Raking |
+
+Range limits are not printed; retain null rather than inventing a maximum.
+Imperial Laser uses fractional range steps, not damage falloff. Both Raking
+cards use ordinary ten-point volleys, but the particle cannon remains
+interceptable. Source classification is separate from mechanical review;
+the WCR and HRT V6 sheets remain expanded candidates. The Lupa is
+from Variants 4. Exact source digests are recorded in each weapon module.
+No Lupa hull or other ship activated by this change. Fighter plasma,
+fighter missiles and Mass Driver remain separate work. Tests:
+tests/centauri-conventional-weapons.test.mjs, weapon-catalog.test.mjs and
+weapon-import.test.mjs. The latter's historical promotion list is updated
+to the exact reviewed catalogue, retaining negative assertions.

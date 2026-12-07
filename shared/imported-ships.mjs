@@ -69,10 +69,72 @@ import source66 from "./ships/narn/narn-tnorr-v2-2e-sf2.mjs";
 import source67 from "./ships/narn/narn-varnic-v2-2e-sf.mjs";
 import source68 from "./ships/narn/narn-varloth-v2-2e-sf.mjs";
 import source69 from "./ships/narn/narn-vakar-v2-2e-v4.mjs";
-import source70 from "./ships/earth/earth-artemis-v2-2e-sf.mjs";
-import source71 from "./ships/earth/earth-hermes-v2-2e-sf.mjs";
-import source72 from "./ships/earth/earth-olympus-v3-2e-sf.mjs";
-import source73 from "./ships/earth/earth-tethys-v2-2e-sf.mjs";
+import source70 from "./ships/narn/narn-shokar-v2-2e-sf.mjs";
+import source71 from "./ships/narn/narn-shokos-v2-2e-sf.mjs";
+import source72 from "./ships/narn/narn-shokov-v2-2e-sf.mjs";
+import source73 from "./ships/narn/narn-bintak-v2-2e-sf.mjs";
+import source74 from "./ships/narn/narn-dagkar-v2-2e-sf.mjs";
+import source75 from "./ships/narn/narn-arcismus-v2-2e-sf.mjs";
+import source76 from "./ships/narn/narn-tlacran-v1-2e-rp2.mjs";
+import source77 from "./ships/narn/narn-tlos-v1-2e-rp2.mjs";
+import source78 from "./ships/narn/narn-privateer-lkarus-v1-2e-rp2.mjs";
+import source79 from "./ships/narn/narn-lkarus-v1-2e-rpp2.mjs";
+import source80 from "./ships/minbari/minbari-ashinar-v1-2e-babcom.mjs";
+import source81 from "./ships/minbari/minbari-ashinar-v1-2e-babcom-2067.mjs";
+import source82 from "./ships/minbari/minbari-tinshara-v1-2e-babcom.mjs";
+import source83 from "./ships/minbari/minbari-tinshara-v1-2e-babcom-2053.mjs";
+import source84 from "./ships/minbari/minbari-torotha-upgraded-v1-r1.mjs";
+import source85 from "./ships/minbari/minbari-neshati-v1-r1.mjs";
+import source86 from "./ships/minbari/minbari-sharzha-v1-2e-babcom.mjs";
+import source87 from "./ships/minbari/minbari-black-star-ii-v1-2e-g.mjs";
+import source88 from "./ships/minbari/minbari-blue-dwarf-v1-4-r1.mjs";
+import source89 from "./ships/minbari/minbari-drala-fi-v1-r1.mjs";
+import source90 from "./ships/narn/narn-dsharda-v1-2e-rp2.mjs";
+import source91 from "./ships/narn/narn-dsharda-pulse-v1-2e-rp2.mjs";
+import source92 from "./ships/narn/narn-dtarn-plasma-v4-2e-v4.mjs";
+import source93 from "./ships/narn/narn-dtarn-escort-v4-2e-v4.mjs";
+import source94 from "./ships/narn/narn-dtarn-pulse-v4-2e-v4.mjs";
+import source95 from "./ships/narn/narn-dtarn-attack-v4-2e-v4.mjs";
+import source96 from "./ships/narn/narn-privateer-lshon-v1-2e-rp2.mjs";
+import source97 from "./ships/narn/narn-privateer-lshon-pulse-v1-2e-rp2.mjs";
+import source98 from "./ships/narn/narn-dagkur-v1-2e-s9.mjs";
+import source99 from "./ships/narn/narn-privateer-tlaca-v1-2e-rp2.mjs";
+import source100 from "./ships/narn/narn-privateer-lkarus-early-v1-2e-rp2.mjs";
+import source101 from "./ships/narn/narn-privateer-tlaca-early-v1-2e-rp2.mjs";
+import source102 from "./ships/narn/narn-tlacran-early-v1-2e-rp2.mjs";
+import source103 from "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs";
+import source104 from "./ships/centauri/centauri-phalanx-v2-2e-sf.mjs";
+import source105 from "./ships/minbari/minbari-sheganna-v2-2e-sf.mjs";
+import source106 from "./ships/narn/narn-tgan-v2-2e-sf.mjs";
+import source107 from "./ships/centauri/centauri-javelin-v1-2e-rp2.mjs";
+import source108 from "./ships/centauri/centauri-jenas-v3-2e-wcr.mjs";
+import source109 from "./ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs";
+import source110 from "./ships/centauri/centauri-lupa-matter-v2-2e-v4.mjs";
+import source111 from "./ships/centauri/centauri-lupa-particle-v2-2e-v4.mjs";
+import source112 from "./ships/centauri/centauri-lupa-plasma-v2-2e-v4.mjs";
+import source113 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5.mjs";
+import source114 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5-2206.mjs";
+import source115 from "./ships/centauri/centauri-privateer-mogortha-v1-2e-rp2.mjs";
+import source116 from "./ships/centauri/centauri-tatros-v3-2e-wcr.mjs";
+import source117 from "./ships/centauri/centauri-navask-v2-2e-wcr.mjs";
+import source118 from "./ships/centauri/centauri-navask-v2-2e-wcr-2002.mjs";
+import source119 from "./ships/centauri/centauri-privateer-alzara-v1-2e-rp2.mjs";
+import source120 from "./ships/centauri/centauri-privateer-lessara-v1-2e-rp2.mjs";
+import source121 from "./ships/centauri/centauri-balciron-v3-2e-wcr.mjs";
+import source122 from "./ships/centauri/centauri-balciron-v3-2e-wcr-1985.mjs";
+import source123 from "./ships/centauri/centauri-balciron-v3-2e-wcr-2005.mjs";
+import source124 from "./ships/centauri/centauri-balcirax-v3-2e-wcr.mjs";
+import source125 from "./ships/centauri/centauri-balsavor-v1-2e-v6.mjs";
+import source126 from "./ships/centauri/centauri-balsavor-v1-2e-v6-2005.mjs";
+import source127 from "./ships/narn/narn-jadul-v2-2e-sf.mjs";
+import source128 from "./ships/narn/narn-jastat-v2-2e-sf.mjs";
+import source129 from "./ships/centauri/centauri-varilon-v1-2e-v6.mjs";
+import source130 from "./ships/centauri/centauri-varilon-v1-2e-v6-2005.mjs";
+import source131 from "./ships/centauri/centauri-privateer-pillum-v1-2e-v6.mjs";
+import source132 from "./ships/earth/earth-artemis-v2-2e-sf.mjs";
+import source133 from "./ships/earth/earth-hermes-v2-2e-sf.mjs";
+import source134 from "./ships/earth/earth-olympus-v3-2e-sf.mjs";
+import source135 from "./ships/earth/earth-tethys-v2-2e-sf.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -146,11 +208,73 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/narn/narn-varnic-v2-2e-sf.mjs",
   "./ships/narn/narn-varloth-v2-2e-sf.mjs",
   "./ships/narn/narn-vakar-v2-2e-v4.mjs",
+  "./ships/narn/narn-shokar-v2-2e-sf.mjs",
+  "./ships/narn/narn-shokos-v2-2e-sf.mjs",
+  "./ships/narn/narn-shokov-v2-2e-sf.mjs",
+  "./ships/narn/narn-bintak-v2-2e-sf.mjs",
+  "./ships/narn/narn-dagkar-v2-2e-sf.mjs",
+  "./ships/narn/narn-arcismus-v2-2e-sf.mjs",
+  "./ships/narn/narn-tlacran-v1-2e-rp2.mjs",
+  "./ships/narn/narn-tlos-v1-2e-rp2.mjs",
+  "./ships/narn/narn-privateer-lkarus-v1-2e-rp2.mjs",
+  "./ships/narn/narn-lkarus-v1-2e-rpp2.mjs",
+  "./ships/minbari/minbari-ashinar-v1-2e-babcom.mjs",
+  "./ships/minbari/minbari-ashinar-v1-2e-babcom-2067.mjs",
+  "./ships/minbari/minbari-tinshara-v1-2e-babcom.mjs",
+  "./ships/minbari/minbari-tinshara-v1-2e-babcom-2053.mjs",
+  "./ships/minbari/minbari-torotha-upgraded-v1-r1.mjs",
+  "./ships/minbari/minbari-neshati-v1-r1.mjs",
+  "./ships/minbari/minbari-sharzha-v1-2e-babcom.mjs",
+  "./ships/minbari/minbari-black-star-ii-v1-2e-g.mjs",
+  "./ships/minbari/minbari-blue-dwarf-v1-4-r1.mjs",
+  "./ships/minbari/minbari-drala-fi-v1-r1.mjs",
+  "./ships/narn/narn-dsharda-v1-2e-rp2.mjs",
+  "./ships/narn/narn-dsharda-pulse-v1-2e-rp2.mjs",
+  "./ships/narn/narn-dtarn-plasma-v4-2e-v4.mjs",
+  "./ships/narn/narn-dtarn-escort-v4-2e-v4.mjs",
+  "./ships/narn/narn-dtarn-pulse-v4-2e-v4.mjs",
+  "./ships/narn/narn-dtarn-attack-v4-2e-v4.mjs",
+  "./ships/narn/narn-privateer-lshon-v1-2e-rp2.mjs",
+  "./ships/narn/narn-privateer-lshon-pulse-v1-2e-rp2.mjs",
+  "./ships/narn/narn-dagkur-v1-2e-s9.mjs",
+  "./ships/narn/narn-privateer-tlaca-v1-2e-rp2.mjs",
+  "./ships/narn/narn-privateer-lkarus-early-v1-2e-rp2.mjs",
+  "./ships/narn/narn-privateer-tlaca-early-v1-2e-rp2.mjs",
+  "./ships/narn/narn-tlacran-early-v1-2e-rp2.mjs",
+  "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-phalanx-v2-2e-sf.mjs",
+  "./ships/minbari/minbari-sheganna-v2-2e-sf.mjs",
+  "./ships/narn/narn-tgan-v2-2e-sf.mjs",
+  "./ships/centauri/centauri-javelin-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-jenas-v3-2e-wcr.mjs",
+  "./ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-matter-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-particle-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-plasma-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-plasma-kutai-v1-2e-s5.mjs",
+  "./ships/centauri/centauri-plasma-kutai-v1-2e-s5-2206.mjs",
+  "./ships/centauri/centauri-privateer-mogortha-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-tatros-v3-2e-wcr.mjs",
+  "./ships/centauri/centauri-navask-v2-2e-wcr.mjs",
+  "./ships/centauri/centauri-navask-v2-2e-wcr-2002.mjs",
+  "./ships/centauri/centauri-privateer-alzara-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-privateer-lessara-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-balciron-v3-2e-wcr.mjs",
+  "./ships/centauri/centauri-balciron-v3-2e-wcr-1985.mjs",
+  "./ships/centauri/centauri-balciron-v3-2e-wcr-2005.mjs",
+  "./ships/centauri/centauri-balcirax-v3-2e-wcr.mjs",
+  "./ships/centauri/centauri-balsavor-v1-2e-v6.mjs",
+  "./ships/centauri/centauri-balsavor-v1-2e-v6-2005.mjs",
+  "./ships/narn/narn-jadul-v2-2e-sf.mjs",
+  "./ships/narn/narn-jastat-v2-2e-sf.mjs",
+  "./ships/centauri/centauri-varilon-v1-2e-v6.mjs",
+  "./ships/centauri/centauri-varilon-v1-2e-v6-2005.mjs",
+  "./ships/centauri/centauri-privateer-pillum-v1-2e-v6.mjs",
   "./ships/earth/earth-artemis-v2-2e-sf.mjs",
   "./ships/earth/earth-hermes-v2-2e-sf.mjs",
   "./ships/earth/earth-olympus-v3-2e-sf.mjs",
   "./ships/earth/earth-tethys-v2-2e-sf.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113,source114,source115,source116,source117,source118,source119,source120,source121,source122,source123,source124,source125,source126,source127,source128,source129,source130,source131,source132,source133,source134,source135].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

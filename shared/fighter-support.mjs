@@ -4,9 +4,13 @@ import {navigatorBonus} from './fighter-navigators.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {scopedDice} from './dice.mjs';
 export const survivingFighter=(x,d)=>!x.destroyed&&!x.droppedOut&&x.damage<d.structureBoxes;
+export function fighterNavigatorActive(f,d=fighterFlightData(f.flightType)){
+ const active=(f.fighters??[]).filter(x=>survivingFighter(x,d));
+ return !!d.optionalNavigator&&active.length>0&&active.every(x=>x.navigator===true&&!x.navigatorDisabled);
+}
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
- return {...d,initiativeBonus:d.initiativeBonus+navigatorBonus(f,d),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
+ return {...d,navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);
@@ -19,7 +23,9 @@ export function resolveFighterCritical(f,turn,die){
  }else if(total===19){c.rechargeLoss=(c.rechargeLoss??0)+1;effect='recharge';}
  else if(total>=17){c.thrustLoss=(c.thrustLoss??0)+2;effect='thrust';}
  else if(total>=15){c.offensiveLoss=(c.offensiveLoss??0)+1;effect='offensive';}
- else if(total>=12&&(d.specialRules?.stealth||d.specialRules?.jammer||navigatorBonus(n,d)>0)&&!c.specialLost){c.specialLost=true;effect='special';}
+ else if(total>=12&&d.navigatorOption&&navigatorBonus(n,d)>0){c.specialLost=true;effect='special';}
+ else if(total>=12&&fighterNavigatorActive(n,d)){for(const x of n.fighters)if(x.navigator)x.navigatorDisabled=true;effect='navigator';}
+ else if(total>=12&&(d.specialRules?.stealth||d.specialRules?.jammer)&&!c.specialLost){c.specialLost=true;effect='special';}
  return {flight:n,result:{flightId:f.id,roll,total,effect,slot}};
 }
 export function finishFighterCriticals(s,die,record){

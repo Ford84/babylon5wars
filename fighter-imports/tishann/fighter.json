@@ -1,0 +1,115 @@
+{
+  "id": "minbari-tishann-v1-r1",
+  "name": "Tishann Torpedo Fighters",
+  "source": {
+    "publication": "B5Wars.net \u2014 Reinforcements-1",
+    "revision": "Version 1: B5Wars.net/R-1",
+    "page": 1,
+    "archiveMember": "Minbari/Reinforcements-1.1/tishann torpedo fighters.pdf",
+    "sha256": "c96b1ee2e82d2556f1bcc6506639b338ea406ff75675c12d7efb9a66557d7073",
+    "classification": "expanded-candidate-unverified"
+  },
+  "class": "medium fighter",
+  "serviceYear": 2054,
+  "combatPoints": 94,
+  "fighterCount": 6,
+  "structureBoxes": 9,
+  "fullFlightCombatPoints": 564,
+  "initiativeBonus": 19,
+  "offensiveBonus": 6,
+  "freeThrust": 11,
+  "rammingFactor": 21,
+  "jinkingLimit": 8,
+  "defence": {
+    "forward": 6,
+    "aft": 6,
+    "port": 7,
+    "starboard": 7
+  },
+  "armour": {
+    "forward": 3,
+    "aft": 3,
+    "port": 3,
+    "starboard": 3
+  },
+  "turnCostDivisor": 3,
+  "turnDelay": 0,
+  "accelerationCost": 1,
+  "decelerationCost": 1,
+  "pivotCost": 1,
+  "rollCost": 1,
+  "weapons": [
+    {
+      "name": "Light Fusion Cannon",
+      "guns": 2,
+      "linked": true,
+      "damage": "1d6+4",
+      "rangePenaltyPerHex": -2,
+      "rateOfFire": "Once per turn"
+    },
+    {
+      "name": "Light Molecular Torpedo",
+      "class": "Ballistic",
+      "damage": "3d6",
+      "rangePenalty": 0,
+      "maximumRange": 30,
+      "armingTurns": 2,
+      "ammunitionPerFighter": 4,
+      "costPerTorpedo": 12
+    }
+  ],
+  "specialNotes": [
+    "Jammer",
+    "Gravitic Drive"
+  ],
+  "firingArc": "Original forward hex pattern retained in source PDF; not a numeric ship arc",
+  "selectable": true,
+  "faction": "Minbari",
+  "flightsPerPrintedSheet": 8,
+  "variantOf": "minbari-tishat-v2-2e-sf",
+  "deployment": "Rare",
+  "specialRules": {
+    "jammer": true,
+    "graviticDrive": true
+  },
+  "ammunitionWeapon": {
+    "id": "light-molecular-torpedo",
+    "name": "Light Molecular Torpedo",
+    "class": "Ballistic",
+    "capacity": 4,
+    "launchRate": 1,
+    "launchIntervalTurns": 2,
+    "points": 12,
+    "range": 30,
+    "damageDice": {
+      "count": 3,
+      "sides": 6,
+      "bonus": 0,
+      "perHex": 0
+    },
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "missileAttackBonus": 0,
+    "reloadRate": null,
+    "source": {
+      "publication": "B5Wars.net \u2014 Reinforcements-1",
+      "revision": "Version 1: B5Wars.net/R-1",
+      "page": 1,
+      "sha256": "c96b1ee2e82d2556f1bcc6506639b338ea406ff75675c12d7efb9a66557d7073"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "blockedBy": [
+        "Reload rate not specified; mixed ammunition reserves and rarity enforcement require integration"
+      ]
+    }
+  },
+  "scsImage": "/images/tishann-v1-schematic.svg",
+  "sourceReview": "Reopened original Tishann Reinforcements-1 FCS p1. Compared printed statistics and linked energy gun to actual inherited Tishat profile, with 2054, 94 CP, thrust 11, rare variant and ammunition changes. Exact archive bytes; 560 unique 9pt vector boxes matched within 0.000012pt including 432 structure, 96 dropout/destroyed and 32 notes. Torpedo 3d6, range 30, one per two turns per fighter, four carried at 12 CP each. No reload rate printed; no reload or reserve enabled. Existing Tishat model reuse subject to full checkout verification. Expanded-source provenance provisional.",
+  "modelReuseOf": "minbari-tishat-v2-2e-sf",
+  "fighterTracks": "fighter-tracks.json"
+}

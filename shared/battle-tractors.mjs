@@ -1,3 +1,6 @@
+import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite,satelliteReleased} from './orbital-satellite.mjs';
+import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {grappleMovementProfile} from './grappling-claw-rules.mjs';
 import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
 import {normaliseHaltedPivot} from './orientation-stage.mjs';
@@ -40,15 +43,15 @@ export function currentCraftTractorThrust(u,turn,willing=false){
 function model(u,turn,willing=false,forAttachment=false){
  if(ship(u)){
   const h=hull(u),e=effectiveCondition(t(u),turn),m=t(u).movement?.state;
-  return {...u,kind:'ship',class:className(h.class),rammingFactor:h.rammingFactor,motionFacing:m?.motionFacing??u.facing,rolled:!!m?.rolled,
-   destroyed:e.shipDestroyed||u.withdrawn,reactorDestroyed:e.destroyedSystems.includes('reactor'),commandDestroyed:e.destroyedSystems.includes('command'),engineDestroyed:e.destroyedSystems.includes('engine'),allThrustersDestroyed:Object.keys(e.thrusterRatings).length>0&&Object.values(e.thrusterRatings).every(n=>n===0),reactorShutdown:e.powerOff,willing};
+  return {...u,kind:'ship',class:isOrbitalSatellite(h)?'medium':className(h.class),rammingFactor:h.rammingFactor,motionFacing:m?.motionFacing??u.facing,rolled:!!m?.rolled,
+   destroyed:e.shipDestroyed||u.withdrawn,reactorDestroyed:e.destroyedSystems.includes('reactor'),commandDestroyed:e.destroyedSystems.includes('command'),engineDestroyed:isOrbitalSatellite(h)||e.destroyedSystems.includes('engine'),allThrustersDestroyed:Object.keys(e.thrusterRatings).length>0&&Object.values(e.thrusterRatings).every(n=>n===0),reactorShutdown:e.powerOff,willing};
  }
  return {...u,kind:'shuttle',destroyed:u.status!=='deployed',disabled:u.disabled===true,currentThrust:forAttachment?currentCraftTractorThrust(u,turn,willing):0,willing};
 }
 function beams(u,turn){
  if(!ship(u))return [];
  const h=hull(u),e=effectiveCondition(t(u),turn);
- return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)&&!t(u).powerAllocation?.deactivated?.includes(b.id)}));
+ return h.scs.systems.filter(x=>activeWeaponBehaviourRoute('tractor',x.kind,'equipment')).map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)&&!t(u).powerAllocation?.deactivated?.includes(b.id)}));
 }
 function reservation(u,id,turn){return t(u)?.powerAllocation?.turn===turn?t(u)?.advancedSystems?.tractorReservations?.[id]??0:0;}
 function participants(s,a,b,consent=false){
@@ -62,7 +65,7 @@ export function tractorOptions(s,playerId){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
    if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){
-    if(b.id===a.id||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
+    if(b.id===a.id||isStarbase(hull(b))||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
     try{
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.
@@ -99,7 +102,8 @@ export function commitTractorOrders(s,playerId,{attach=[],release=[],consent=[]}
  s.tractorOrders??={};s.tractorOrders[playerId]={attach:attach.map(({sourceId,beamId,targetId})=>({sourceId,beamId,targetId})),release:releases,consent:[...consent]};
 }
 function clearLink(s,l,reason){
- const a=find(s,l.sourceId);
+ const a=find(s,l.sourceId),b=find(s,l.targetId);
+ if(b&&isOrbitalSatellite(hull(b)))satelliteReleased(b,s.turn);
  if(t(a)&&l.kind==='tow')delete t(a).tractorTowTargetLibraryId;
  s.tractorLinks=(s.tractorLinks??[]).filter(x=>x!==l);
  const r=releaseTractor({phase:'link-unlink',link:l,reason});log(s,'tractor_released',{...r,beamId:l.beamId});
@@ -121,6 +125,7 @@ export function resolveTractorOrders(s){
     const m=t(source).movement?.state,n=t(target).movement?.state;
     check(![m,n].some(x=>x?.extendedTurn||x?.pivotActive||x?.pivotInProgress||x?.rollInProgress),'Finish active orientation or extended manoeuvres before towing');
     t(source).tractorTowTargetLibraryId=t(target).libraryId;
+    if(isOrbitalSatellite(hull(target)))t(target).osatTowed=true;
    }
    link.willing=consent.has(target.id);if(link.kind==='capture'){target.speed=source.speed;target.motionFacing=p.source.motionFacing;target.movement={...target.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
   }catch(e){log(s,'tractor_failed',{...a,reason:e.message});}
@@ -144,6 +149,9 @@ export function breakTractorByThrust(s,id){const l=tractorTargetLink(s,id);check
 // Costs use the sum of the unrounded printed speed fractions, then round
 // once, matching the rulebook example 1/2 + 1 = 3/2. No rounded chart sums.
 export function combinedTowingHull(source,target){
+ // The satellite has no printed mobile manoeuvre costs to add. Preserve
+ // the towing ship's own costs and the existing tractor tow restrictions.
+ if(isOrbitalSatellite(target))return {...source,tractorTowing:true};
  const combine=(key,fallback,min)=>{
   const div=1/(1/turnChartDivisor(source,key,fallback)+1/turnChartDivisor(target,key,fallback));
   return {[key+'Divisor']:div,[key+'Ratio']:undefined,[key]:Array.from({length:12},(_,i)=>Math.max(min,Math.ceil((i+1)/div-1e-10)))};

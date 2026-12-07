@@ -1,3 +1,4 @@
+import {isStarbase} from './starbase-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {officerState,officerModifiers} from './officer-rules.mjs';
 import {scopedDice} from './dice.mjs';
@@ -9,7 +10,7 @@ const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
 export function initiativeOrder(s,die){
- const units=s.operations?[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).map(x=>({...x,private_state:{trial:{initiative:x.initiative}}}))]:s.ships.filter(x=>live(x,s.turn));
+ const units=s.operations?[...s.ships.filter(x=>live(x,s.turn)&&!isStarbase(hullProfile(trial(x).libraryId))),...activeSmallCraft(s).map(x=>({...x,private_state:{trial:{initiative:x.initiative}}}))]:s.ships.filter(x=>live(x,s.turn)&&!isStarbase(hullProfile(trial(x).libraryId)));
  const ordered=units.sort((a,b)=>trial(a).initiative.total-trial(b).initiative.total||helmsman(a)-helmsman(b));
  if(!s.operations&&ordered.length===2&&trial(ordered[0]).initiative.total===trial(ordered[1]).initiative.total&&helmsman(ordered[0])===helmsman(ordered[1])){
   const rolls=[];let a,b;do{a=scopedDice(die,{actorId:ordered[0].owner_id,unitId:ordered[0].id,label:'Initiative Tie-Break'})(20);b=scopedDice(die,{actorId:ordered[1].owner_id,unitId:ordered[1].id,label:'Initiative Tie-Break'})(20);rolls.push([a,b]);if(rolls.length>200)fail('Initiative roll-off could not resolve');}while(a===b);

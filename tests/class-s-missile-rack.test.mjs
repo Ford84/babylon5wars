@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {CLASS_S_MISSILE_RACK as p} from '../shared/ballistic-profiles.mjs';
+import {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticImpact,rollBallisticDamage} from '../shared/ballistic-weapons.mjs';
+import {classSMagazineExplosion} from '../shared/missile-magazine.mjs';
+import {validateMissileMagazineTracks,missileMagazineMarkers} from '../shared/missile-magazine-tracks.mjs';
+const dir='ship-imports/narn-dagkur-v1-2e-s9/';
+const read=name=>JSON.parse(readFileSync(dir+name,'utf8'));
+const source={id:'a',owner_id:'one',q:0,r:0};
+const target={id:'b',owner_id:'two',q:15,r:0};
+const fire=(state,turn=1,orders=[{targetId:'b',count:1,mode:'normal'}],enemy=target)=>commitBallisticLaunch({state,turn,source,targets:[enemy],mountId:'w_01',orders,profile:p,geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+test('all eight Dagkur magazine tracks validate against printed coordinates, owner state only',()=>{
+ const h=read('ship.json');
+ assert.deepEqual(h.missileMagazines,read('ammunition-source.json').tracks);
+ assert.equal(h.missileMagazines.length,8);
+ assert.deepEqual(validateMissileMagazineTracks(h),[]);
+ const launchers=Object.fromEntries(h.missileMagazines.map(t=>[t.mountId,newBallisticLauncher({profile:p})]));
+ launchers.w_01=fire(launchers.w_01).state;
+ launchers.w_03=classSMagazineExplosion({state:launchers.w_03,naturalRoll:20,section:'forward'}).state;
+ const markers=missileMagazineMarkers(h,launchers);
+ assert.equal(markers.length,160);assert.equal(markers.filter(m=>m.marked).length,21);
+ assert.equal(markers.filter(m=>m.mountId==='w_01'&&m.marked).length,1);
+ assert.equal(markers.filter(m=>m.mountId==='w_03'&&m.marked).length,20);
+ assert.equal(missileMagazineMarkers(h,undefined).length,0);
+ const corrupt=structuredClone(h);corrupt.missileMagazines[1].rectangles[0]=corrupt.missileMagazines[0].rectangles[0];
+ assert.ok(validateMissileMagazineTracks(corrupt).length);
+});

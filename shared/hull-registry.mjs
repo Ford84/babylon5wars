@@ -25,7 +25,7 @@ export function createHullRegistry(records,{fallbackId}={}){
  const profile=id=>byId.get(id)||null;
  const resolved=id=>profile(id)||byId.get(fallbackId);
  const systems=id=>resolved(id)?.scs?.systems||[];
- return Object.freeze({profile,systems,thrusters:id=>Object.fromEntries(systems(id).filter(s=>s.kind==='thruster').map(s=>[s.id,s.iconValue+crewFor(resolved(id)).thrusterRating])),weapon:(id,mountId)=>{const h=resolved(id),m=h?.weaponMounts.find(x=>x.id===mountId);return h?.weapons.find(w=>w.id===m?.weaponId);}});
+ return Object.freeze({profile,systems,thrusters:id=>Object.fromEntries(systems(id).filter(s=>s.kind==='thruster'&&Number.isFinite(s.iconValue)).map(s=>[s.id,s.iconValue+crewFor(resolved(id)).thrusterRating])),weapon:(id,mountId)=>{const h=resolved(id),m=h?.weaponMounts.find(x=>x.id===mountId);return h?.weapons.find(w=>w.id===m?.weaponId);}});
 }
 const registry=createHullRegistry(HULL_PROFILES,{fallbackId:vorchan.id});
 // Worker supplies an async request-local resolver; browser supplies only the current authorised battle.
@@ -36,5 +36,5 @@ export function experimentalHull(id){return typeof id==='string'&&id.startsWith(
 export const hullProfile=id=>registry.profile(id)??experimentalHull(id);
 const customId=id=>typeof id==='string'&&id.startsWith('custom-test:');
 export const hullSystems=id=>customId(id)?hullProfile(id)?.scs.systems??[]:registry.systems(id);
-export const hullThrusters=id=>customId(id)?Object.fromEntries(hullSystems(id).filter(s=>s.kind==='thruster').map(s=>[s.id,s.iconValue+crewFor(hullProfile(id)).thrusterRating])):registry.thrusters(id);
+export const hullThrusters=id=>customId(id)?Object.fromEntries(hullSystems(id).filter(s=>s.kind==='thruster'&&Number.isFinite(s.iconValue)).map(s=>[s.id,s.iconValue+crewFor(hullProfile(id)).thrusterRating])):registry.thrusters(id);
 export const hullWeapon=(id,mountId)=>customId(id)?hullProfile(id)?.weapons.find(w=>w.id===hullProfile(id)?.weaponMounts.find(m=>m.id===mountId)?.weaponId):registry.weapon(id,mountId);

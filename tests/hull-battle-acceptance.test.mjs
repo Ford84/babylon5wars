@@ -1,3 +1,4 @@
+import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {acceptanceEvidence} from '../shared/ship-activation-registry.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
@@ -68,7 +69,7 @@ for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
  assert.ok(opponent&&!opponent.uniqueVessel);
  const requested=[
-  {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{}},
+  {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{},...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{})},
   {ownerId:'p2',catalogId:opponent.id,q:17,r:10,facing:0,speed:1,fighterFlights:{}}
  ];
  const staged=!h.selectable||!h.automaticCombatReady;
@@ -76,10 +77,10 @@ for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t
  const entries=staged?requested:validateFleet(requested,players,'standard','free');
  const rows=entries.map((e,i)=>{
   const hull=getBuiltinShip(e.catalogId);
-  return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
+  return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.satelliteControl?{satelliteControl:e.satelliteControl}:{}),...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
  });
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
- const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0;
+ const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0,missileShots=0;
  const die=(sides,context)=>{
   const r=s.resolution,p=r?.flashPending;
   if(sides===20&&r?.stage==='flash_roll'&&p?.chart){const target=s.fireSnapshot.find(x=>x.id===p.targetId),profile=hullProfile(target.public_state.libraryId),damage=r.states[p.targetId];const row=profile.hitCharts[p.chart].find(([, ,token])=>token!=='primary'&&damageSystemCandidates(token,p.chart,profile.id).some(id=>damage.tracks[id]?.marked<profile.scs.systems.find(x=>x.id===id)?.boxes));if(row)return row[0];}
@@ -93,6 +94,10 @@ for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t
   if(s.phase==='fire_commit')assert.ok(view.declarations.every(d=>d.playerId===actor),'Opponent fire declaration exposed');
   phases.add(s.phase);
   const action=legalDefault(s,actor,view);
+  if(actor==='p1'&&action.type==='ballistic-launch'&&s.turn===1&&h.id==='narn-dagkur-v1-2e-s9'){
+   const rack=view.ballisticOptions.find(o=>o.shipId==='subject'&&o.magazineRemaining===20&&o.targets.some(t=>t.id==='enemy'));
+   assert.ok(rack,'Dagkur must launch an actual missile');action.orders=[{mountId:rack.mountId,salvos:[{targetId:'enemy',mode:'normal',count:1}]}];missileShots++;
+  }
   if(actor==='p1'&&action.type==='fire'&&s.turn===1){
    const shot=legalShot(s,s.ships.find(x=>x.id==='subject'),s.ships.find(x=>x.id==='enemy'),getBuiltinShip(h.id));
    if(shot){action.fire.shots=[shot];shots++;if(shot.mountId.startsWith('assault_'))assaultShots++;}
@@ -106,7 +111,8 @@ for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t
  for(const phase of ['power','initiative','ew_commit','movement','fire_commit'])assert.ok(phases.has(phase),'Missing phase '+phase);
  assert.ok(s.turn>=2,'No complete turn before victory');
  if(shots)assert.ok(events.has('weapons_fired'),'Declared shot did not resolve');
- if(h.id===requestedId||acceptanceEvidence.records[h.id]?.approvalMode==='consolidated-merge-gate'||h.servicePeriod||h.faction==='Minbari'||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots>0,'Staged candidate must fire a legal shot');
+ if(isOrbitalSatellite(h)||h.id===requestedId||acceptanceEvidence.records[h.id]?.approvalMode==='consolidated-merge-gate'||h.servicePeriod||h.faction==='Minbari'||stagedMinbari.includes(h)||['centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4'].includes(h.id))assert.ok(shots+missileShots>0,'Staged candidate must fire a legal shot');
+ if(h.id==='narn-dagkur-v1-2e-s9'){assert.ok(missileShots>0);assert.ok(events.has('ballistic_damage_resolved'),'Dagkur missile must resolve');}
  if(h.id===candidate?.id)assert.ok(assaultShots>0,'Altaron acceptance must resolve an actual Assault Laser shot');
  t.diagnostic(JSON.stringify({hull:h.id,turn:s.turn,steps,shots,phases:[...phases],result:'complete'}));
 });

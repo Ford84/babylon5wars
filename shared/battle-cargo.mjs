@@ -33,18 +33,19 @@ export function reconcileBattleCargo(s){
   if(next.cargoLost>old)record(s,'cargo_flyer_cargo_lost',{craftId:c.id,units:next.cargoLost-old});
  }
 }
-export function cargoHangarView(s,ship,available){
+const operationalCargo=(flyers,bays)=>bays?flyers.filter(c=>bays.some(b=>b.systemId===c.hangarBayId&&b.available)):flyers;
+export function cargoHangarView(s,ship,available,bays=null){
  const t=trial(ship),systems=cargoHolds(hull(ship)),flyers=owned(s,ship).map(reconcileFlyer);
  const holds=Object.fromEntries(systems.map(h=>[h.id,reconcileHold(t.cargo?.[h.id]??{units:0,damageAccounted:0,lost:0},h,t.condition.damage.tracks[h.id]?.marked??0,effectiveCondition(t,s.turn).shipDestroyed)]));
  if(!systems.length&&!flyers.length)return null;
- return {holds:systems.map(h=>({id:h.id,label:h.displayName??h.id,capacity:h.boxes-holds[h.id].damageAccounted,units:holds[h.id].units,transferRate:h.transferRate,lost:holds[h.id].lost,used:holds[h.id].transferTurn===s.turn?holds[h.id].transferred??0:0})),flyers:flyers.map(c=>({id:c.id,label:c.label,units:c.cargoUnits,capacity:cargoCapacity(c)})),options:cargoTransferOptions({holds,systems,flyers,turn:s.turn,available})};
+ return {holds:systems.map(h=>({id:h.id,label:h.displayName??h.id,capacity:h.boxes-holds[h.id].damageAccounted,units:holds[h.id].units,transferRate:h.transferRate,lost:holds[h.id].lost,used:holds[h.id].transferTurn===s.turn?holds[h.id].transferred??0:0})),flyers:flyers.map(c=>({id:c.id,label:c.label,units:c.cargoUnits,capacity:cargoCapacity(c)})),options:cargoTransferOptions({holds,systems,flyers:operationalCargo(flyers,bays),turn:s.turn,available})};
 }
-export function prepareBattleCargoTransfer(s,ship,orders,launch,loss,available){
+export function prepareBattleCargoTransfer(s,ship,orders,launch,loss,available,bays=null){
  const t=trial(ship),systems=cargoHolds(hull(ship)),flyers=owned(s,ship);
  if(!Array.isArray(orders))throw new RangeError('Invalid cargo orders');
  if(!orders.length)return null;
  const holds=Object.fromEntries(systems.map(h=>[h.id,reconcileHold(t.cargo[h.id],h,t.condition.damage.tracks[h.id]?.marked??0)]));
- return planCargoTransfers({holds,systems,flyers:flyers.map(reconcileFlyer),turn:s.turn,orders,launch,loss,available});
+ return planCargoTransfers({holds,systems,flyers:operationalCargo(flyers,bays).map(reconcileFlyer),turn:s.turn,orders,launch,loss,available});
 }
 export function commitBattleCargoTransfer(s,ship,plan){
  if(!plan)return;

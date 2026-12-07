@@ -52,6 +52,8 @@ export const RAZARIK_FLIGHT_DATA={...RAZIK_FLIGHT_DATA,id:'centauri-razarik-v2-2
 export {NIAL_SOURCE as NIAL_FLIGHT_DATA} from './nial-fighter-source.mjs';
 import {NIAL_SOURCE} from './nial-fighter-source.mjs';
 import {TISHAT_SOURCE} from './tishat-fighter-source.mjs';
+import {TISHANN_SOURCE} from './tishann-fighter-source.mjs';
+export {TISHANN_SOURCE as TISHANN_FLIGHT_DATA};
 export {TISHAT_SOURCE as TISHAT_FLIGHT_DATA};
 // Official Narn Ships of the Fleet, Version 2 (Gorith) / 3 (Frazi).
 // The same linked-gun, six-fighter, movement and flight hit chart engine is used.
@@ -66,7 +68,9 @@ const narnFighter=(id,name,serviceYear,combatPoints,rammingFactor,structureBoxes
 });
 export const GORITH_FLIGHT_DATA=narnFighter('narn-gorith-v2-2e-sf','Gorith Medium Fighter',2210,40,18,10,8,12,18,5,7,9,2,'fighter-light-particle-beam','514ffb762a9ebec246eea00c9e3648c01904bc2f66da9b8a7a43bde27aff483c','2: 2E/SF');
 export const FRAZI_FLIGHT_DATA=narnFighter('narn-frazi-v3-2e-sf','Frazi Heavy Fighter',2249,58,22,12,6,10,16,4,6,8,3,'paired-particle-gun','8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450','3: 2E/SF');
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,...EARTH_FIGHTER_CATALOG]);
+import {TARZA_SOURCE} from './tarza-fighter-source.mjs';
+export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,...EARTH_FIGHTER_CATALOG]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){

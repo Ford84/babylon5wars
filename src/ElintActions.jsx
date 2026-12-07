@@ -1,3 +1,4 @@
+import {isLightCombatVessel,validateLcvEW} from '../shared/lcv-rules.mjs';
 import {purchasedUsableEW} from '../shared/sensor-arrays.mjs';
 import {hasBackupCommand,availableCommandSystems,currentCommandSystem,chooseCommandSystem} from '../shared/command-systems.mjs';
 import {crewFor} from '../shared/crew-rules.mjs';
@@ -29,7 +30,7 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  const adaptiveSpent=sum(adaptiveArmour),priorSpent=Object.entries(adaptiveArmour).reduce((a,[c,n])=>a+Math.max(0,n-(adaptive?.learned[c]??0)),0);
  const adaptiveRequired=!!adaptive&&armour.lastEWTurn<turn&&Object.values(adaptive.available).some(n=>n>0);
  const attack=sum(offensive),spent=defensive+attack+elintBudget(elint)+closeCombatReserve;
- let error='';try{validateElint({ship,units,offensive,elint,fixed:!!e.ewLock});}catch(err){error=err.message;}
+ let error='';try{validateElint({ship,units,offensive,elint,fixed:!!e.ewLock});if(isLightCombatVessel(hull)&&!e.ewLock)validateLcvEW({available,offensive,defensive,closeCombat:closeCombatReserve,other:elintBudget(elint),offensiveCap:limit});}catch(err){error=err.message;}
  const update=(field,id,n)=>setElint(old=>({...old,[field]:{...old[field],[id]:n}}));
  return <><p><strong>{available}</strong> EW Available · <strong>{available-spent}</strong> Unallocated EW</p><details open><summary>EW Accounting</summary><p>Printed Sensors {hull.sensorStrength} · Crew +{crew.sensorStrength} · Effective Sensors {e.sensorStrength}{hull.sensorStrength+crew.sensorStrength!==e.sensorStrength?' · Damage / Condition Reduction '+(hull.sensorStrength+crew.sensorStrength-e.sensorStrength):''} · Purchased EW +{purchasedUsableEW(e,t.powerAllocation)}</p><p>Defensive {defensive} · Offensive / Friendly Links {attack} · ELINT Loans {sum(elint.defensive)} · Disruption {sum(elint.disruption)} · Blanket {elint.blanket||0} · Close Combat EW Committed {closeCombatReserve}</p><p>ELINT Expenditure {elintBudget(elint)} · Total Allocated {spent}/{available} · Unallocated EW {available-spent} (Not Available After Locking)</p></details>{e.ewLock&&<p>Command Damage Fixes Last Turn’s Normal And ELINT Allocations; Reduce Points Only Where Output Has Fallen.</p>}{e.offensiveLimited&&<p>Command Damage Limits Normal Offensive EW To {limit}.</p>}
  {!e.ewLock&&<><Amount label="Commit Close Combat EW" value={closeCombatReserve} max={available} onChange={setCloseCombatReserve}/><p>Commit Points Now; Assign Them To Specific Enemy Fighter Or Shuttle Flights Within 10 Hexes After Movement. These Points Cannot Be Reallocated To Other EW Functions. Unallocated EW Is Not Carried Forward.</p></>}
