@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {VORCHAN_MODELS} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme, getVorchanMaterial} from './vorchanMaterial.js';
-import {SHIP_RACES,shipRaceId,shipsForRace} from '../shared/ship-races.mjs';
+import {SHIP_RACES,shipRaceId,shipsForRace,shipDisplayName} from '../shared/ship-races.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 
 export {SHOWCASE_MODELS};
@@ -175,7 +175,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{SHIP_RACES.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
         <label htmlFor="vorchan-model-choice">Select Model</label>
         <select id="vorchan-model-choice" value={model.id} onChange={(event) => setSelected(event.target.value)}>
-          {raceModels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          {raceModels.map(item => <option key={item.id} value={item.id}>{shipDisplayName(item.label)}</option>)}
         </select></>}
       </div>
       <div className="model-showcase-actions">
