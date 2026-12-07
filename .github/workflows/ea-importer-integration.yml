@@ -1,0 +1,46 @@
+name: EA importer integration verification
+on:
+  push:
+    branches: [ea-reconcile-4e]
+    paths: ['.github/workflows/ea-importer-integration.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 05d794d850f62db582038ed0fd32b68026dc063f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package exact source-only validation kit
+        run: |
+          mkdir -p /tmp/ea-import-check
+          git archive --format=tar.gz --output=/tmp/ea-import-check/code.tar.gz HEAD scripts shared modules tests fighter-imports ship-imports weapon-imports package.json release.json
+          git rev-parse HEAD >/tmp/ea-import-check/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ea-importer-source-kit
+          path: /tmp/ea-import-check/
+      - name: EA, shared combat and importer compatibility
+        shell: bash
+        run: |
+          set +e
+          node --test tests/earth-*.test.mjs tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/ship-import-schema.test.mjs tests/ship-import.test.mjs tests/ship-import-transaction.test.mjs tests/assemble-scs-bundles.test.mjs > /tmp/ea-import-check/targeted.log 2>&1
+          status=$?
+          grep -E '^not ok |^# (tests|pass|fail) ' /tmp/ea-import-check/targeted.log
+          exit "$status"
+      - name: Asset and approval checks
+        if: always()
+        run: |
+          npm run verify:ship-activation
+          npm run audit:assets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea-importer-targeted-results
+          path: /tmp/ea-import-check/targeted.log
