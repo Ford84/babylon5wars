@@ -106,8 +106,6 @@ import source103 from "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs";
 import source104 from "./ships/centauri/centauri-phalanx-v2-2e-sf.mjs";
 import source105 from "./ships/minbari/minbari-sheganna-v2-2e-sf.mjs";
 import source106 from "./ships/narn/narn-tgan-v2-2e-sf.mjs";
-import {shipWeapon} from "./weapon-catalog.mjs";
-import {projectImportedActivation} from "./ship-activation-registry.mjs";
 import source107 from "./ships/centauri/centauri-javelin-v1-2e-rp2.mjs";
 import source108 from "./ships/centauri/centauri-jenas-v3-2e-wcr.mjs";
 import source109 from "./ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs";
@@ -118,6 +116,8 @@ import source113 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5.mjs";
 import source114 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5-2206.mjs";
 import source115 from "./ships/centauri/centauri-privateer-mogortha-v1-2e-rp2.mjs";
 import source116 from "./ships/centauri/centauri-tatros-v3-2e-wcr.mjs";
+import {shipWeapon} from "./weapon-catalog.mjs";
+import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-centurion-v2-2e-sf.mjs",
   "./ships/centauri/centauri-covran-v2-2e-sf.mjs",
