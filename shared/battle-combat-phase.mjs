@@ -72,7 +72,11 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
 }
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
- if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
+ if(hasBattleChameleon(s)){
+  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
+  if(s.energyMinePending||s.energyMineTier||(s.ballisticSalvos??[]).some(a=>a.proximity&&!a.cancelled&&!a.resolved))fail('CSS area-effect orchestration is not enabled');
+  return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
+ }
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
