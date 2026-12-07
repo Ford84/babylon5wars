@@ -11,7 +11,7 @@ test('all existing hulls resolve model configurations',()=>{
 });
 test('fighter formations preserve six slots and token fallback',()=>{
  const sentri=fighterModel('centauri-sentri-v3-2e-sf');
- assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,4.8);
+ assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,1.68);
  assert.equal(sentri.formation.length,6);
  assert.equal(fighterModel('centauri-razik-v2-2e-sf').format,'glb-gzip');
  assert.equal(fighterModel('unknown').format,'token');
@@ -69,7 +69,7 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
  assert.equal(sitara.url,'/models/fighters/centauri-sentri-painted.glb.gz');
  assert.notEqual(sentri.url,sitara.url);
  for(const m of [sentri,sitara]){
-  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,4.8);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
+  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.68);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
  }
  const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');

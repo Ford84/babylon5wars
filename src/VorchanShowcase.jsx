@@ -33,7 +33,8 @@ function ModelViewport({ model, paused = false }) {
     let geometry = null, lease = null, tokenMaterial = null;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071328);
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 1000);
+    const commonScale=!!model.visualSizeCategory;
+    const camera=commonScale?new THREE.OrthographicCamera(-36,36,36,-36,.1,1000):new THREE.PerspectiveCamera(38,1,.1,1000);
     camera.position.set(34, 25, 42);
     scene.add(new THREE.HemisphereLight(0xd8e7ff, 0x25213b, 2.2));
     const key = new THREE.DirectionalLight(0xffffff, 3.2);
@@ -57,6 +58,7 @@ function ModelViewport({ model, paused = false }) {
     controls.autoRotateSpeed = 1.2;
     controls.minDistance = 15;
     controls.maxDistance = 140;
+    if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -68,7 +70,7 @@ function ModelViewport({ model, paused = false }) {
       if (!alive || pausedRef.current) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      camera.aspect = width / height;
+      if(commonScale){const aspect=width/height,half=36;camera.left=-half*Math.max(1,aspect);camera.right=-camera.left;camera.top=half*Math.max(1,1/aspect);camera.bottom=-camera.top;}else camera.aspect=width/height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
@@ -102,9 +104,9 @@ function ModelViewport({ model, paused = false }) {
     setPaused(pausedRef.current);
 
     if(model.format==='token'){
-      const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);group.add(mesh);setStatus(model.label+' · temporary tactical counter (3D model pending)');
+      const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);group.add(mesh);if(commonScale){group.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mesh),size=b.getSize(new THREE.Vector3()),centre=b.getCenter(new THREE.Vector3()),factor=model.previewSize/glbPreviewExtent(model,size);mesh.position.sub(centre).multiplyScalar(factor);mesh.scale.multiplyScalar(factor);}setStatus(model.label+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);group.rotation.y=modelYawCorrection(model);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);group.add(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else (lease=acquireModelAsset(model)).ready.then(source=>{
       if(!alive)return;
       const loaded=source.clone();
@@ -118,7 +120,7 @@ function ModelViewport({ model, paused = false }) {
         if(model.palette==='sentri'){const p=geometry.attributes.position,colors=[];for(let i=0;i<p.count;i++){const z=p.getZ(i),x=p.getX(i),shade=.83+.17*Math.cos(z*.12+x*.08)**2;const col=new THREE.Color().setRGB(.46*shade,.33*shade,.65*shade,THREE.SRGBColorSpace);colors.push(col.r,col.g,col.b);}geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));}else applyVorchanColourScheme(geometry);
         const mesh = new THREE.Mesh(geometry, material);
         mesh.rotation.set(...(model.previewRotation||MODEL_DEFAULTS.previewRotation));
-        mesh.scale.setScalar((model.previewSize||28) / Math.max(size.x, size.y, size.z, 1));
+        mesh.scale.setScalar((model.previewSize||28) / glbPreviewExtent(model,size));
         group.add(mesh);
         setStatus(`${model.label} · drag to rotate · scroll to zoom`);
       }).catch(() => {

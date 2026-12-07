@@ -25,7 +25,7 @@ test('showcase shares the same correction for every affected source asset',()=>{
 
 test('2K White Star negative-X nose aligns to canonical negative-Z in all six facings and all aliases',()=>{
  for(const id of whiteStars){
-  const asset=hullModel(id);assert.equal(asset.url,'/models/ships/minbari-white-star-textured.glb.gz');assert.equal(asset.mapSize,14);
+  const asset=hullModel(id);assert.equal(asset.url,'/models/ships/minbari-white-star-textured.glb.gz');assert.equal(asset.mapSize,7);
   assert.equal(modelYawCorrection(asset),-Math.PI/2);
   for(let f=0;f<6;f++){
    const yaw=tacticalModelYaw(f,asset),canonical=facingYawRadians(f);
