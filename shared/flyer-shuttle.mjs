@@ -52,11 +52,11 @@ export function applyShuttleDamageState(craft,state,turn){
  if(isCombatFlyer(craft)&&craft.damage>old)craft.lastDamagedTurn=turn;
 }
 export function flyerCombatPivotForShuttle(craft,steps,turn){
- if(!isCombatFlyer(craft)||craft.movement?.remaining!==0||craft.movement.combatPivot)throw new RangeError('Combat Flyer combat pivot unavailable');
+ if(!isCombatFlyer(craft)||craft.podAttachment||craft.movement?.remaining!==0||craft.movement.combatPivot)throw new RangeError('Combat Flyer combat pivot unavailable');
  // Adapt existing shuttle movement state to the individual Flyer rule helper.
  const x={...craft,kind:'combat-flyer',movement:{...craft.movement,turn,complete:true,history:craft.movement.history??[]}};
  const n=moveCombatFlyer(x,{type:'combat-pivot',steps},{turn,phase:'combat-pivot',allMovementComplete:true});
  return {...n,kind:'shuttle'};
 }
 
-export const activeCombatFlyers=s=>(s.shuttles??[]).filter(x=>isCombatFlyer(x)&&x.status==='deployed'&&x.escapedTurn!==s.turn&&x.damage<shuttleBoxes(x));
+export const activeCombatFlyers=s=>(s.shuttles??[]).filter(x=>isCombatFlyer(x)&&!x.podAttachment&&x.status==='deployed'&&x.escapedTurn!==s.turn&&x.damage<shuttleBoxes(x));

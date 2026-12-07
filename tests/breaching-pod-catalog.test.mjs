@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,shuttleEffectiveThrust,podCannotCombatPivot,BREACHING_POD_PROFILES,breachingPodProfileById,breachingPodProfileForFaction} from '../shared/breaching-pod-catalog.mjs';
+import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,EARTH_BREACHING_POD,NARN_ARMED_BREACHING_POD,shuttleEffectiveThrust,podCannotCombatPivot,BREACHING_POD_PROFILES,breachingPodProfileById,breachingPodProfileForFaction} from '../shared/breaching-pod-catalog.mjs';
 import {boardingPurchase,createBreachingPods,isBreachingPod,podProfile} from '../shared/breaching-pod-rules.mjs';
 import {shuttleBoxes,shuttleDefence,shuttleInitiativeBonus,applyShuttleVolleys} from '../shared/flyer-shuttle.mjs';
 import {interruptHangarOperations,fullHangarTurns} from '../shared/hangar-duration.mjs';
@@ -17,7 +17,7 @@ test('official Decurion SCS statistics and standard shuttle turning rules',()=>{
  assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.defence));
 });
 test('race lookup is data-driven, exact and fails closed for unreviewed races',()=>{
- assert.deepEqual(BREACHING_POD_PROFILES,[CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD]);
+ assert.deepEqual(BREACHING_POD_PROFILES,[CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,EARTH_BREACHING_POD,NARN_ARMED_BREACHING_POD]);
  assert.equal(breachingPodProfileForFaction(' CENTAURI Republic '),CENTAURI_BREACHING_POD);
  assert.equal(breachingPodProfileForFaction('Centauri'),CENTAURI_BREACHING_POD);
  assert.equal(breachingPodProfileForFaction('non-Centauri'),null);
