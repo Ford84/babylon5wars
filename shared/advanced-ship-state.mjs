@@ -48,11 +48,13 @@ export function advancedSystemConfig(hull){
 }
 export function initialiseAdvancedState(hull){
  const c=advancedSystemConfig(hull);
+ const precharged=hull.initialSustainedMountIds??[];
+ check(Array.isArray(precharged)&&new Set(precharged).size===precharged.length&&precharged.every(id=>Object.hasOwn(c.sustained,id)),'Initial sustained charge requires unique installed sustained mounts');
  if(!c.adaptive&&!c.flyerCapacity&&!c.shields.length&&!c.jammers.length&&!c.tractors.length&&!Object.keys(c.sustained).length)return null;
  // No unsupported scenario-specific prior allocation is silently inferred.
  const initial=c.adaptive?.initiallyAllocated??{};
  check(!Object.values(initial).some(n=>n!==0),'Prior adaptive allocation requires scenario adjudication');
- return {revision:1,sustained:Object.fromEntries(Object.keys(c.sustained).map(id=>[id,initialSustainedState()])),
+ return {revision:1,sustained:Object.fromEntries(Object.keys(c.sustained).map(id=>[id,{...initialSustainedState(),...(precharged.includes(id)?{armed:c.sustained[id].armingTurns}:{})}])),
  shields:Object.fromEntries(c.shields.map(s=>[s.id,{criticalLoss:0,absorptionDisabled:false}])),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{critical:'none'}])),
  adaptiveArmour:c.adaptive?createAdaptiveArmour({pool:c.adaptive.pool,maximumPerCategory:c.adaptive.maximumPerWeaponType,categoryLimits:c.adaptive.categoryLimits??{},preAvailable:c.adaptive.preAvailable??0,priorExposure:c.adaptive.priorExposure??{}}):null,

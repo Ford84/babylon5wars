@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from './reactor-survival.mjs';
 import {assaultShuttleProfileForHull,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
 import {cargoCraftProfile} from './cargo-rules.mjs';
 import {shipTraitIssues} from './ship-traits.mjs';
@@ -33,7 +34,16 @@ export function validateShipRecord(ship){
  for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length)bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
  for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360)bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
- for(const section of ['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ const lcv=isLightCombatVessel(ship);
+ for(const section of lcv?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ if(lcv){
+  if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','LCV requires one chart without primary rerolls');
+  for(const k of ['control','drive','reactor','structure'])if(systems.filter(s=>s.kind===k).length!==1)bad('scs.systems.'+k,'LCV requires exactly one physical '+k);
+  if(systems.some(s=>['sensor','command','engine','thruster','hangar'].includes(s.kind))||systems.some(s=>s.section!=='primary'))bad('scs.systems','LCV uses combined systems and one section; no hangar or separate thrusters');
+  if(ship.hangar?.fighters||ship.hangar?.shuttles||ship.hangar?.flyers||ship.hangar?.assaultShuttles)bad('hangar','LCV cannot carry small craft');
+  if(systems.find(s=>s.kind==='structure')?.id!=='primary_structure')bad('scs.systems.structure','LCV requires primary_structure track');
+  for(const row of ship.hitCharts?.primary??[]){const ids=ship.hitLocationOverrides?.primary?.[row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!systems.some(s=>s.id===id)))bad('hitLocationOverrides.primary.'+row[2],'LCV chart requires real physical systems');}
+ }
  for(const [section,chart] of Object.entries(ship.hitCharts||{})){let next=1;for(const row of array(chart)){if(!Array.isArray(row)||row[0]!==next||!integer(row[1],next)||typeof row[2]!=='string'){bad('hitCharts.'+section,'Invalid or discontinuous hit range');break;}next=row[1]+1;}if(next!==21)bad('hitCharts.'+section,'Expected complete d20 coverage');}
  if(ship.scs?.combatFlyerTracks!==undefined){const tracks=array(ship.scs.combatFlyerTracks);if(tracks.length!==ship.combatFlyers?.capacity)bad('scs.combatFlyerTracks','Flyer track count mismatch');unique(tracks,'scs.combatFlyerTracks');let n=0;for(const t of tracks){if(t.boxes!==ship.combatFlyers?.damageBoxesEach||array(t.damageBoxes).length!==t.boxes)bad('scs.combatFlyerTracks.'+t.id,'Damage count mismatch');for(const b of array(t.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||boxes.has(r.join(',')))bad('scs.combatFlyerTracks.'+t.id,'Invalid or duplicate rectangle');else boxes.add(r.join(','));n++;}}if(n!==ship.damageDiagram?.combatFlyerBoxes)bad('damageDiagram.combatFlyerBoxes','Flyer box count mismatch');}
  if(ship.hangar?.lifeboats!==undefined){const h=ship.hangar;if(!integer(h.lifeboats)||h.lifeboats>0&&(!integer(h.lifeboatThrust,1)||!integer(h.lifeboatDamageBoxes,1)||!integer(h.lifeboatArmour)||!Array.isArray(h.lifeboatDefence)||h.lifeboatDefence.length!==2||h.lifeboatDefence.some(v=>!integer(v,1))))bad('hangar.lifeboats','Invalid lifeboat complement');}

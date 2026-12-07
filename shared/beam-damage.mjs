@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from './reactor-survival.mjs';
 import {pulseVolleyPlan} from './advanced-fire-resolution.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 // Compendium pp. 41–42: raking armour is paid once per shot; piercing has no overkill.
@@ -5,7 +6,8 @@ import {hullProfile} from './vorchar.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 export function piercingSections(libraryId,incoming,sideChoice=null){
  const h=(hullProfile(libraryId)||LIB);
- if(['medium','light_combat'].includes(h.class))return [incoming];
+ if(isLightCombatVessel(h))return ['primary'];
+ if(h.class==='medium')return [incoming];
  if(h.class==='capital')return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
  if(['forward','aft'].includes(incoming))return [incoming,'primary',incoming==='forward'?'aft':'forward'];
  if(!['forward','aft'].includes(sideChoice))return null;
@@ -17,7 +19,7 @@ export function beamPlan(damage,libraryId,incoming,sideChoice,extras=[]){
  const sections=piercingSections(libraryId,incoming,sideChoice);if(!sections)throw new RangeError('Defender must choose the piercing entry section');
  const remainder=damage.damage%sections.length;
  if(extras.length!==remainder||new Set(extras).size!==extras.length||extras.some(x=>!sections.includes(x)))throw new RangeError('Defender must allocate piercing remainder to distinct sections');
- return sections.map(chart=>({chart:['medium','light_combat'].includes((hullProfile(libraryId)||LIB).class)?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));
+ return sections.map(chart=>({chart:((hullProfile(libraryId)||LIB).class==='medium'||isLightCombatVessel(hullProfile(libraryId)))?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));
 }
 export function applyBeamPart({state,damage,part,location,incoming,armourPaid=[]}){
  if(!part.damage||state.shipDestroyed||damage.piercing&&state.sectionsLost?.includes(part.chart))return {state:structuredClone(state),trace:[],requiresChoice:false};

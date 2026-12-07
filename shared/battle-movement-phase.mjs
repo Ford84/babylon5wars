@@ -1,3 +1,4 @@
+import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
 import {driftRecoveryObjects} from './recovery-objects.mjs';
 import {attachedPod,refreshPods} from './breaching-pod-battle.mjs';
 import {refreshGrapples,sourceGrapple,followGrapples} from './grappling-claw-battle.mjs';
@@ -38,9 +39,11 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(e.engineShort==='runaway'&&!e.powerOff&&!sourceGrapple(s,ship.id)&&t.grappleMovement?.canManoeuvre!==false){
    if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
    if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);
-   const hull=movementHull(t)||LIB,engine=hullSystems(t.libraryId).find(x=>x.kind==='engine');
+   const hull=movementHull(t)||LIB,engine=engineSystem(hull);
    const thrust=Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-t.condition.effects.engineLoss-(e.marineHavoc?.thrust??0)),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
-   if(main.length){
+   if(isLightCombatVessel(hull)&&!e.destroyedSystems.includes(engine.id)){
+    ship.speed+=Math.floor(thrust/hull.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);t.movement.engineThrustSpent=thrust;state.thrustSpent=thrust;state.started=true;record(s,'forced_acceleration',{shipId:ship.id,thrust,speed:ship.speed});
+   }else if(main.length){
     if(state.extendedTurn||!hull.graviticDrive&&(state.pivotActive||state.pivotInProgress)){const d=t.condition.damage.tracks.primary_structure;d.marked=Math.min(hullSystems(t.libraryId).find(system=>system.id==='primary_structure').boxes,d.marked+thrust);}
     else{ship.speed+=Math.floor(thrust/hull.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);}
     const ledger=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,{rating,used:0}]));

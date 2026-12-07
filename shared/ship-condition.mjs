@@ -10,7 +10,8 @@ import {rollDie} from './dice.mjs';
 import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
 import {recordRepairableCritical} from './critical-repair.mjs';
 export {rollDie} from './dice.mjs';
-import {reactorDestroysHull,reactorOverloadAllowed} from './reactor-survival.mjs';
+import {reactorDestroysHull,reactorOverloadAllowed,isLightCombatVessel} from './reactor-survival.mjs';
+import {engineSystem,sensorSystem} from './lcv-rules.mjs';
 import {thrusterCriticalEffects} from './thruster-criticals.mjs';
 import {orientationEffects} from './advanced-movement.mjs';
 import {applyDefensiveCritical} from './advanced-defences.mjs';
@@ -35,7 +36,7 @@ export const labelSystem=(id,libraryId)=> (typeof libraryId==='string'?hullProfi
 export function newCondition(libraryId){return {damage:initialVorchanDamage(libraryId),effects:{weapons:{},thrusters:{},engineLoss:0,sensorLoss:0,reactorLoss:0,initiativeLoss:0,fireControlLoss:0,offensiveLimited:false,hangarSlow:0,hangarCollapse:0},lastCriticalTurn:0};}
 export function effectiveCondition(trial,turn){
  const c=trial.condition||newCondition(trial.libraryId),e=c.effects,d=c.damage;
- const systems=hullSystems(trial.libraryId),crew=crewFor(hullProfile(trial.libraryId)||LIB),havoc=havocEffects(trial,turn);
+ const hull=hullProfile(trial.libraryId)||LIB,systems=hullSystems(trial.libraryId),crew=crewFor(hull),havoc=havocEffects(trial,turn),engine=engineSystem(hull),sensor=sensorSystem(hull);
  const locked=new Set(selfRepairLockedSystems(c));
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=s.boxes||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
@@ -47,9 +48,9 @@ export function effectiveCondition(trial,turn){
  const powerOff=shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
- freeThrust:dead('engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(systems.find(s=>s.id==='engine')?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
+ freeThrust:dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(engine?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
  engineShort,
- sensorStrength:dead('sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes('sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
+ sensorStrength:dead(sensor?.id??'sensors')||commandDisabled||powerOff||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,(hullProfile(trial.libraryId)||LIB).sensorStrength+crew.sensorStrength-e.sensorLoss-(command?.sensorLoss??0)-havoc.sensors),
  reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
  fireModifier:-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
@@ -64,15 +65,15 @@ export function projectTrial(trial,turn){
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,n.condition.damage.tracks[id].marked]));
  n.thrusterCriticalEffects=n.condition.effects.thrusters;
- n.verifiedEngineThrustLoss=(hullSystems(n.libraryId).find(s=>s.id==='engine')?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
+ n.verifiedEngineThrustLoss=(engineSystem(hullProfile(n.libraryId)||LIB)?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;
 }
 export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];
  const systems=new Map(hullSystems(trial.libraryId).map(system=>[system.id,system]));
- for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys?.kind==='weapon'&&hullWeapon(trial.libraryId,systemId)?.id==='class-s-missile-rack'&&trial.ballisticLaunchers?.[systemId])checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
- for(const [systemId,l] of Object.entries(trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
+ for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if(sys?.kind==='weapon'&&hullWeapon(trial.libraryId,systemId)?.id==='class-s-missile-rack'&&trial.ballisticLaunchers?.[systemId])checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
+ for(const [systemId,l] of Object.entries(!isLightCombatVessel(hullProfile(trial.libraryId))&&trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }
 export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
@@ -109,11 +110,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    if(selfRepairCritical(m)){e.selfRepair??={};const previous=e.selfRepair[id]?.halvings??0;e.selfRepair[id]={halvings:previous+1};entry.effects.push('Self-Repair Rate Halved');}
   }else if(['shield','jammer'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
-  }else if(sys.kind==='engine'){
+  }else if(sys.kind==='engine'||sys.kind==='drive'){
    if(m>=15&&hullProfile(trial.libraryId)?.advancedEngineModule&&!n.advancedEngineModuleDestroyed){n.advancedEngineModuleDestroyed=true;entry.effects.push('Advanced Engine Module Destroyed (Cannot Be Repaired)');}
    if(m>=15&&m<=20||m>=28){e.engineLoss+=2;entry.effects.push('Free Thrust Reduced By 2');}
    if(m>=21){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}
-  }else if(sys.kind==='sensor'){
+  }else if(sys.kind==='sensor'||sys.kind==='control'&&check.kind!=='control-destroyed'){
    const loss=m<15?0:m<19?1:m<23?2:m<27?3:4;e.sensorLoss+=loss;if(loss)entry.effects.push('Sensor Output Reduced By '+loss);
   }else if(sys.kind==='reactor'){
    const loss=m<11?0:m<15?2:m<19?4:m<27?8:10;e.reactorLoss+=loss;
@@ -121,7 +122,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    if(m>=27&&reactorOverloadAllowed(hullProfile(trial.libraryId))){e.containmentBreach=true;entry.effects.push('Containment Breach');}
   }else if(sys.kind==='command'&&hasBackupCommand(hullProfile(trial.libraryId))){
    entry.effects=applyCommandCritical(e,id,m,turn,n.ewAllocation);
-  }else if(sys.kind==='command'){
+  }else if(sys.kind==='command'||sys.kind==='control'&&check.kind==='control-destroyed'){
    const sensors=()=>{e.sensorLoss+=2;e.offensiveLimited=true;entry.effects.push('Sensor Controls Damaged');};
    const major=()=>{e.initiativeLoss+=2;e.majorInitiativeTurn=turn+1;entry.effects.push('Major Communications Disruption');};
    if(m<=8){e.ewLock={turn:turn+1,defensive:n.ewAllocation?.defensive||0,offensive:n.ewAllocation?.offensive||{},elint:n.ewAllocation?.elint||{}};entry.effects.push('EW Fixed Next Turn');}
@@ -154,7 +155,7 @@ export function finishShipTurn(trial,turn,die=rollDie){
  if(trial.condition.lastCriticalTurn===turn)return {trial:structuredClone(trial),results:[]};
  let n=structuredClone(trial);const results=[];
  for(const check of criticalChecksForShip(n,turn)){
-  if(!['officers','magazine'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
+  if(!['officers','magazine','control-destroyed'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
   n=resolved.trial;

@@ -1,3 +1,4 @@
+import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
 import {speedThrusterSection,advancedTurnPlan} from './advanced-movement.mjs';
@@ -18,6 +19,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null)
   const allocations=[];
   const distribute=(ids,n)=>!ids.length?(n===0?[{}]:[]):ids.length===1?[{[ids[0]]:n}]:Array.from({length:n+1},(_,i)=>distribute(ids.slice(1),n-i).map(rest=>({[ids[0]]:i,...rest}))).flat();
   if(action.type==='advance'||action.type==='extended-cancel')allocations.push({});
+  else if(isLightCombatVessel(hull))allocations.push({[engineSystem(hull).id]:cost});
   else if(groups.length===1)allocations.push(...distribute(groups[0],cost));
   else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))allocations.push({...a,...b});
   const choices=[],reasons=new Set();

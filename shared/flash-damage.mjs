@@ -1,3 +1,4 @@
+import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // Rules Compendium, Flash Mode; Kitchen Sink §§5.6.5, 7.4.4 and 8.9.
 // Replays server-owned hit-location dice and defender choices from a single immutable attack.
 import {hullProfile} from './hull-registry.mjs';
@@ -108,7 +109,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const roll=request('location',u,[],{chart,remaining:amount,collateral});
     const token=chartRows.find(([lo,hi])=>roll>=lo&&roll<=hi)?.[2];
     if(!token)fail('Invalid Flash hit chart result');
-    const choices=token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive);
+    const choices=lcvFacingHitCandidates({hull:h,candidates:token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive),attacker:originFor(u),target:u});
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
     const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened&&!h.specialRules?.advancedArmour&&!h.advancedArmour});
