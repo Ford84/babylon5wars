@@ -1,3 +1,5 @@
+import {isStarbase,weightedDamageMarkers,systemDamageCapacity} from './starbase-rules.mjs';
+import {hullProfile} from './hull-registry.mjs';
 import {isAssaultShuttle} from './combat-flyers.mjs';
 import {isYacht} from './armed-yacht.mjs';
 import {isEliteArmedShuttle} from './elite-shuttle.mjs';
@@ -6,6 +8,8 @@ import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullSystems} from './hull-registry.mjs';
 export const scsSystems=id=>id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.systems:hullSystems(id);
 export function scsDamageMarkers(damage,libraryId=damage?.libraryId){
+ const hull=hullProfile(libraryId);
+ if(isStarbase(hull))return scsSystems(libraryId).flatMap(system=>weightedDamageMarkers(hull,system,Math.max(0,Math.min(systemDamageCapacity(hull,system),Math.floor(damage?.tracks?.[system.id]?.marked||0)))));
  return scsSystems(libraryId).flatMap(system=>system.damageBoxes.slice(0,Math.max(0,Math.min(system.boxes,Math.floor(damage?.tracks?.[system.id]?.marked||0)))).map(box=>({...box,systemId:system.id})));
 }
 
