@@ -11,8 +11,8 @@ async function request(path,options={}){
 }
 test('worker serves health, phases and verified catalogue without authentication or database',async()=>{
  const health=await request('/api/health');
- assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,24);
- const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,24);assert.ok(phases.body.some(p=>p.id==='marine_attack'));assert.equal(phases.body[2].id,'ballistic_launch');assert.equal(phases.body.at(-1).id,'adjust');assert.equal(phases.body.at(-2).id,'link_unlink');
+ assert.equal(health.status,200);assert.equal(health.body.ok,true);assert.equal(health.body.phaseCount,26);
+ const phases=await request('/api/phases');assert.equal(phases.status,200);assert.equal(phases.body.length,26);assert.ok(phases.body.some(p=>p.id==='collision_resolution'));assert.ok(phases.body.some(p=>p.id==='enormous_ew'));assert.ok(phases.body.some(p=>p.id==='marine_attack'));assert.equal(phases.body[2].id,'ballistic_launch');assert.equal(phases.body.at(-1).id,'adjust');assert.equal(phases.body.at(-2).id,'link_unlink');
  const catalogue=await request('/api/ships/catalog');assert.equal(catalogue.status,200);
  assert.deepEqual(catalogue.body.map(x=>x.id),listBuiltinShips().map(x=>x.id));for(const id of ["centauri-amar-v2-2e-sf","centauri-balvarin-v2-2e-sf","centauri-balvarix-v2-2e-sf","centauri-decurion-v2-2e-sf"]){const h=catalogue.body.find(x=>x.id===id);assert.ok(h,id);assert.equal(h.selectable,true,id);assert.equal(h.automaticCombatReady,true,id);}assert.equal(catalogue.body[0].automaticCombatReady,true);assert.deepEqual(catalogue.body.filter(h=>h.selectable===true&&h.automaticCombatReady===true).map(h=>h.id).sort(),EXPECTED_PLAYABLE_IDS);
  for(const id of ["minbari-rolentha-v2-2e-sf2","minbari-tradana-v1-2e-s3","minbari-trolata-v4-2e-v4"]){const h=catalogue.body.find(x=>x.id===id);assert.equal(h?.selectable,true,id);assert.equal(h?.automaticCombatReady,true,id);}

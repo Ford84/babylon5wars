@@ -121,6 +121,7 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  ]);
 }
 export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
+ if(!isStarbase(hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)))throw new RangeError('Called shots are not enabled for non-base targets');
  if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
  const candidate=allowDestroyed?{...target,private_state:undefined,public_state:{...target.public_state,damage:undefined}}:target;

@@ -192,7 +192,6 @@ function completeTurn(s,die=rollDie){
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
- if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){
@@ -213,6 +212,7 @@ function openFighterOrders(s){
  startFighterDeclarations(s);
 }
 function startFighterDeclarations(s){
+ if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
  const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
  if(![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
  s.fighterOrders={};s.fighterExchange=null;next(s,'fighter_orders');
@@ -223,7 +223,7 @@ function finishFighterCombat(s,die){
  for(const f of result.shuttles??[]){const existing=s.shuttles.find(x=>x.id===f.id);Object.assign(existing,f);}
  record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterCollateralAttacks=s.fighterExchange.collateralAttacks??[];s.fighterExchange=null;endTurn(s,die);
 }
-function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,combat});}
+function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
 function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}));}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only the server sets passivePlayerId, when creating an explicit solo test.

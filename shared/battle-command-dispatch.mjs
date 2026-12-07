@@ -35,7 +35,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
- if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)beginFighterOrders(s);}settleAutomaticActions(s,die);return s;}
+ if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
  if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId)enterJump(s,unit,resume.pointId);if(resume.done)s.unitLocks[unit.id]=true;const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
  const phaseHandler=phaseRule(s.phase)?.command;

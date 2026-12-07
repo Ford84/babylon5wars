@@ -29,6 +29,11 @@ import {attackId} from './weapon-resolution.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {trialOf as trial,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_AUTOMATIC=Object.freeze({
+ collision_resolution:(s,die,{checkVictory,startFighterDeclarations})=>{
+  if(s.collisionPending||s.collisionResolvedTurn!==s.turn)return false;
+  if(!checkVictory(s)&&!s.carrierEscape)startFighterDeclarations(s);
+  return true;
+ },
  initiative:(s,die,{members,next,attackShips})=>{
   const bases=s.ships.filter(x=>live(x,s.turn)&&isStarbase(hullProfile(trial(x).libraryId)));if(!bases.length)return false;
   let changed=false;
