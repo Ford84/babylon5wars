@@ -18,19 +18,16 @@ test('SOTM Lkarus is a distinct reviewed playable hull',()=>{
   assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:19,primaryRoll:10,libraryId:id}).candidates,['jump_aft_centre']);
   assert.notEqual(hullProfile('narn-privateer-lkarus-v1-2e-rp2')?.id,id);
 });
-test('Dagkur stays outside executable catalogue and retains eight independent magazines',()=>{
-  const id='narn-dagkur-v1-2e-s9',dir='ship-imports-pending/'+id;
-  const h=JSON.parse(readFileSync(dir+'/ship.json','utf8'));
+test('Dagkur registered with original eight independent magazines',()=>{
+  const id='narn-dagkur-v1-2e-s9',dir='ship-imports/'+id,h=hullProfile(id);
   const a=JSON.parse(readFileSync(dir+'/ammunition-source.json','utf8'));
-  assert.equal(hullProfile(id),null);
-  assert.equal(h.selectable,false);
-  assert.equal(h.automaticCombatReady,false);
-  assert.equal(h.damageDiagram.totalBoxes,222);
-  assert.equal(h.weaponMounts.length,8);
-  assert.equal(h.verification.implementationPlan.status,'blocked');
-  assert.equal(a.sourceSha256,h.source.sha256);
-  assert.equal(a.tracks.length,8);
-  assert.equal(new Set(a.tracks.map(t=>t.mountId)).size,8);
+  assert.ok(h?.selectable&&h.automaticCombatReady);assert.ok(validateShipRecord(h).valid);
+  assert.equal(h.combatPoints,725);assert.equal(h.serviceYear,2218);assert.equal(h.damageDiagram.totalBoxes,222);
+  assert.equal(h.weaponMounts.length,8);assert.equal(h.limitedDeploymentPercent,33);
+  assert.equal(h.variantOf,'narn-dagkar-v2-2e-sf');assert.equal(h.deployment,'Common');
+  assert.equal(a.sourceSha256,h.source.sha256);assert.deepEqual(h.missileMagazines,a.tracks);
+  assert.equal(a.tracks.length,8);assert.equal(new Set(a.tracks.map(t=>t.mountId)).size,8);
   assert.ok(a.tracks.every(t=>t.capacity===20&&t.rectangles.length===20));
   assert.equal(new Set(a.tracks.flatMap(t=>t.rectangles.map(b=>b.rect.join(',')))).size,160);
+  assert.equal(vorchanHitToken({incoming:'forward',locationRoll:5,libraryId:id}).candidates.length,8);
 });

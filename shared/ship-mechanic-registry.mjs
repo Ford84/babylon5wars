@@ -2,6 +2,11 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  "class-s-missile-magazines": {
+  "implementation": "shared/ballistic-profiles.mjs; shared/ballistic-battle.mjs; shared/ballistic-ship-impact.mjs; shared/missile-magazine.mjs; shared/guided-criticals.mjs; shared/missile-magazine-tracks.mjs",
+  "tests": "tests/narn-missile-rack.test.mjs; tests/class-s-missile-rack.test.mjs; tests/narn-dagkur-integration.test.mjs",
+  "sourceReference": "2E Compendium PDF pp.102–104; Dag’Kur Version 1: 2E/S9 p.1. Basic missiles only."
+},
   "lcv-control": {
     "implementation": "shared/lcv-rules.mjs; shared/ship-condition.mjs",
     "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
