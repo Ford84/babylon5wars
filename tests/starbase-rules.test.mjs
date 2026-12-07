@@ -352,7 +352,7 @@ test('Called pulse weapons resolve against the selected system until destroyed, 
  const shot={shipId:'a',targetId:'b',mountId:mount.id,gun:1,role:'offensive',mode:'Pulse',order:1,calledShot};
  const options=baseCalledShotOptions({shooter:source,target,weapon,mode:'Pulse'});assert.ok(options.some(o=>o.systemId===system.id&&o.hitModifier===-16));
  const fire=validateFireDeclaration({playerId:'p1',ships:[source,target],turn,fire:{shots:[shot]}});
- assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[source,target],turn,fire:{shots:[{...shot,targetIds:['b']}]}}),/Pulse|pulse|stack/);
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[source,target],turn,fire:{shots:[{...shot,targetIds:['b']}]}}),/Called shots cannot select a target stack/);
  const s={turn,phase:'fire_resolution',declarations:[{playerId:'p1',fire}],defences:[],journal:[]};
  assert.equal(beginGuidedCombat(s,[source,target]),true);
  const step=(type,die,value)=>advanceGuidedCombat(s,s.resolution.actorId,{type,stage:s.resolution.stage,attackId:s.resolution.attack.id,...(value===undefined?{}:{value})},die);
