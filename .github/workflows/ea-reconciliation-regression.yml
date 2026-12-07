@@ -1,0 +1,51 @@
+name: EA candidate and current main regression comparison
+on:
+  push:
+    branches: [ea-reconcile-4e]
+    paths: ['.github/workflows/ea-reconciliation-regression.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline-main
+            ref: 4f52cc541808e202810ba83adcd75ce8b9687207
+          - label: ea-candidate
+            ref: 1644eb04eca3ce4acd5b75e3fe4d3814ebe0bfa5
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Run game tests and report all failures
+        shell: bash
+        run: |
+          set +e
+          npm run test:game > /tmp/game-regression.log 2>&1
+          status=$?
+          grep -E '^not ok |^# (tests|pass|fail) ' /tmp/game-regression.log
+          python - <<'PY'
+          import re,collections
+          t=open('/tmp/game-regression.log').read()
+          errors=collections.Counter()
+          for m in re.finditer(r'^not ok (\d+) - (.*)\n([\s\S]*?)(?=^# Subtest:|^1\.\.\d+|\Z)',t,re.M):
+              n,title,b=m.groups()
+              e=re.search(r'error: (.*)',b)
+              errors[e.group(1) if e else 'unknown']+=1
+          print(errors)
+          PY
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-${{ matrix.label }}
+          path: /tmp/game-regression.log
