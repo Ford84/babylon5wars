@@ -1,3 +1,4 @@
+import {hasMultipleSensors} from './sensor-arrays.mjs';
 import {hasBackupCommand} from './command-systems.mjs';
 import {hasIndependentBays} from './hangar-bays.mjs';
 // 2E Rules Compendium, Self-Repair Systems; Kitchen Sink 10.18.2.
@@ -39,7 +40,7 @@ function operations(sys,label,hull){
   case 'Partial Jammer Burnout':return [level(jammer(id),'partial')];
   case 'Self-Repair Rate Halved':return [number([...root,'selfRepair',id,'halvings'],1)];
   default:
-   if(/^Sensor Output Reduced By [1-4]$/.test(label))return [number(e('sensorLoss'),Number(label.split(' ').at(-1)))];
+   if(/^Sensor Output Reduced By [1-4]$/.test(label))return [number(hasMultipleSensors(hull)?[...root,'sensorArrayLoss',id]:e('sensorLoss'),Number(label.split(' ').at(-1)))];
    if(/^Reactor Power Reduced By (2|4|8|10)$/.test(label))return [number(e('reactorLoss'),Number(label.split(' ').at(-1)))];
    if(/^Gun \d+ Destroyed$/.test(label))return [{type:'gun',path:weapon(id,'destroyedGuns'),value:Number(label.split(' ')[1])}];
    // Transient next-turn effects, officers, irreversible destruction and

@@ -1,3 +1,4 @@
+import {hasMultipleSensors} from '../shared/sensor-arrays.mjs';
 import {validMagazineTracks} from '../shared/missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
@@ -93,6 +94,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(s.kind==='tractor'||s.kind==='jammer')review('equipment',p,'Confirm source power notation and specialist behaviour against rules');
  }
  check('jump','jumpDelay',h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
+ if(hasMultipleSensors(h))check('ew','sensorStrength',h.scs.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+(s.sensorStrength??s.iconValue),0)===h.sensorStrength&&list(raw.sourceMechanics).some(r=>r.id==='multiple-sensor-arrays'),'Combined printed sensor strength must match separate arrays and declare the supported multiple-sensor mechanic');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
   if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');

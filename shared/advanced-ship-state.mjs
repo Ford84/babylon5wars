@@ -1,3 +1,4 @@
+import {hasMultipleSensors,sensorBoostPlan} from './sensor-arrays.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacity} from './shock-cannon-rules.mjs';
 import {effectiveEngineHull} from './advanced-engine-module.mjs';
@@ -102,9 +103,10 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  const doubleIds=baseBudget.reactorShutdown||maintainingJump?[]:Object.keys(c.sustained).filter(id=>!dead.has(id)&&!inactive.has(id)&&(doubleArm.includes(id)||state.sustained[id].active));
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
- const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:extraEWCost(hull.sensorStrength+crewFor(hull).sensorStrength,extraEW),sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
+ const boost=sensorBoostPlan(hull,trial,{destroyedSystems,deactivated:[...inactive],crewBonus:crewFor(hull).sensorStrength,points:extraEW});
+ const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:boost.power,sustainedPower,tractorPower,shutdown,maintainingJump,allowShutdown:true});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
- const allocation={turn,purchasedThrust,extraEW,deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
+ const allocation={turn,purchasedThrust,extraEW,...(hasMultipleSensors(hull)&&extraEW?{sensorBoostId:boost.arrayId}:{}),deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower};
  if(!state)return {allocation,advancedSystems:null,budget:b};
  const next=structuredClone(state);
  for(const [id,sc] of Object.entries(c.sustained)){

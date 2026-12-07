@@ -10,6 +10,7 @@ export function currentNegativeEffects(ship,turn){
  add(t?.advancedEngineModuleDestroyed,'Advanced Engine Module Destroyed · Original Efficiency Restored');
  add(e.engineLoss>0,'Free Thrust Reduced By '+e.engineLoss);
  add(e.sensorLoss>0,'Sensor Output Reduced By '+e.sensorLoss);
+ for(const [id,loss] of Object.entries(e.sensorArrayLoss??{}))add(loss>0,id.replaceAll('_',' ')+' Output Reduced By '+loss);
  add(c.reactorLoss>0,'Reactor Power Reduced By '+c.reactorLoss);
  add(c.initiativeModifier<0,'Initiative Modifier: '+c.initiativeModifier);
  add(c.fireModifier<0,'Current Fire Modifier: '+c.fireModifier);
