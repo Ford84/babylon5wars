@@ -1,3 +1,7 @@
+import {isStarbase} from './starbase-rules.mjs';
+import {initiativeOrder} from './battle-initiative.mjs';
+import {activeSmallCraft} from './small-craft-state.mjs';
+import {launchPhaseRequired} from './ballistic-battle.mjs';
 import {hasBackupCommand,availableCommandSystems,currentCommandSystem} from './command-systems.mjs';
 import {hangarGrappleOptions} from './hangar-grapple.mjs';
 import {interruptFighterHangar} from './fighter-hangar.mjs';
@@ -25,6 +29,14 @@ import {attackId} from './weapon-resolution.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {trialOf as trial,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_AUTOMATIC=Object.freeze({
+ initiative:(s,die,{members,next,attackShips})=>{
+  const bases=s.ships.filter(x=>live(x,s.turn)&&isStarbase(hullProfile(trial(x).libraryId)));if(!bases.length)return false;
+  let changed=false;
+  for(const ship of bases)if(trial(ship).initiative?.turn!==s.turn){trial(ship).initiative={turn:s.turn,roll:null,total:0,printedBonus:0,immobile:true};record(s,'initiative_not_applicable',{shipId:ship.id,reason:'Stationary base'});changed=true;}
+  for(const id of members(s))if(!s.locks[id]&&s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)).every(x=>trial(x).initiative?.turn===s.turn)&&activeSmallCraft(s).filter(x=>x.owner_id===id).every(x=>x.initiative?.turn===s.turn)){s.locks[id]=true;changed=true;}
+  if(members(s).every(id=>s.locks[id])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');return true;}
+  return changed;
+ },
  jump_formation:(s,die,context)=>{
   if(!(s.operations&&true))return false;
   let changed=false;
