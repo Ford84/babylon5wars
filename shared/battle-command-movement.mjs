@@ -7,6 +7,8 @@ import {currentMover,checkPointRange,noteEntry,entryOptions,enterJump,activeSmal
 import {commitMovement} from './movement-commit.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {refreshBattleChameleons,revealForObservedManoeuvre} from './battle-chameleon.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -35,7 +37,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;
-  const track=(before,r)=>{noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
+  const track=(before,r)=>{noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);for(const point of r.movement.history.at(-1)?.path??[])refreshBattleChameleons(s,effectiveCondition,{id:before.id,...point});if(trial(ship).chameleon)r.nextPrivateState.trial.chameleon=trial(ship).chameleon;if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
@@ -48,6 +50,8 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
    const a=before.find(x=>x.id===ship.id),b=before.find(x=>x.id===other.id);
    if(a.q!==b.q||a.r!==b.r){s.approaches[ship.id]={...s.approaches[ship.id],[other.id]:{shooter:a,target:b}};s.approaches[other.id]={...s.approaches[other.id],[ship.id]:{shooter:b,target:a}};}
   }
+  revealForObservedManoeuvre(s,ship,action,hullProfile);
+  refreshBattleChameleons(s,effectiveCondition);
   const bounds=MAP_PRESETS[s.mapPreset];
   if(!boardContains(bounds,ship)){ship.withdrawn=true;if(targetGrapples(s,ship.id).length)leaveWithGrapples(s,ship);for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
   if(s.operations&&ship.escaped)checkVictory(s);
