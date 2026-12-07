@@ -979,6 +979,42 @@
         "schematic": "c984a872e148b2c2c005601df45fb5b7075ddeddf7c3652561b39b66bf676271",
         "editable": "965517078c9c32de84739e5679c48e52f827147d92b115e4b269186a374b01c3"
       }
+    },
+    "narn-varnic-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-varnic-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "4a88dbd22808b800d784f24f1a3f2a466f1f0f6bfad913b35c856e3fffa46909",
+      "sourceReview": "Original Version 2: 2E/SF Var'Nic Long-Range Destroyer reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 415 hull and 8 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed six Medium Fighters (class-restricted) and one ordinary eight-box shuttle. Source inconsistency: printed port chart 5–7 Ion Torpedo maps to actual Medium Laser mounts 3 and 4, verified against diagram and icon recognition. Original hit chart wording and original SVG retained.",
+      "recordSha256": "49021361c895addc874cf4a5d03dd2307cf3498aa3c4b4a3feb8fac46d3ab614",
+      "assets": {
+        "schematic": "103d33a0be060c731856227d44fa149a4b0e467feb0ed6fe7b870d92434628a2",
+        "editable": "6f3f940f3259e52e0247d6bfafbeb2781fd1bb809ce80ca86dffaf95ba2df1db"
+      }
+    },
+    "narn-varloth-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-varloth-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "ced31b621773748e7ae232bccdf324ff9a7a15d45e4843ea342bedfa8ca7f62e",
+      "sourceReview": "Original Version 2: 2E/SF Var'Loth Assault Destroyer reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 411 hull and 56 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed Uncommon VarNic variant retained. Six T Khar Assault Shuttles and one ordinary shuttle. Capital troop carrier designation and four inherent Marine contingents inferred from assault shuttle complement and Compendium Assault Shuttles / Purchasing Breaching Pods and Marines. Existing individual armed shuttle profile reused; troop delivery and optional pod/conversion rules remain outstanding.",
+      "recordSha256": "dc7c994dc98a4ff304213102f8e73fbf8ba8de16ae536af08a693453dc7ecc82",
+      "assets": {
+        "schematic": "d12d900b6e3745dd843b2232fabcc6aa8d9e757d8fd2e4c5e2208b57fe235702",
+        "editable": "d8a485346994a434c88a6dc14a407966fdbbeee8946e9d467b1388d8801cc45e"
+      }
+    },
+    "narn-vakar-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-vakar-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "100b4118682d53b7d3dd8e95cdf99924592274296f0659d65e86453078593050",
+      "sourceReview": "Original Version 2: 2E/V4 Va'Kar Long-Range Scout reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 418 hull and 8 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed six Medium Fighters (class-restricted) and one ordinary eight-box shuttle. Printed Uncommon VarNic variant retained. Printed ELINT and Limited Deployment 33% use existing scout EW and fleet availability rules.",
+      "recordSha256": "ca5bb6a8439b6d848b8cdddaa64a29750b923c0f778c29f637c67fa961288072",
+      "assets": {
+        "schematic": "15e1c7b4cbb03f79d4592afa4c0217a7a719bcabb96f2a39f78086353ff08a51",
+        "editable": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9"
+      }
     }
   }
 }
