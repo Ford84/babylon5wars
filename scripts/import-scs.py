@@ -22,6 +22,13 @@ PINNED_VERSION = "1.26.7"
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
+def normalize_pdf_placeholders(root):
+    """Preserve one character per source position, including nested tspans."""
+    for element in root.iter():
+        if element.text:
+            # PDF tab placeholders occupy a positioned glyph but draw no ink.
+            element.text = element.text.replace("\ufffd", " ")
+
 def convert_bytes(pdf, font_map=None):
     if fitz.VersionBind != PINNED_VERSION:
         raise ValueError(f"Expected PyMuPDF {PINNED_VERSION}, got {fitz.VersionBind}")
@@ -40,6 +47,7 @@ def convert_bytes(pdf, font_map=None):
         root = ET.fromstring(page.get_svg_image(text_as_path=False))
     if root.get("viewBox") != "0 0 612 792":
         raise ValueError("Unexpected SVG viewBox")
+    normalize_pdf_placeholders(root)
     fonts = {}
     unknown = set()
     count = 0
@@ -55,9 +63,7 @@ def convert_bytes(pdf, font_map=None):
             element.set("font-weight", "500" if family == "City" and not italic else "400")
             fonts[family + (":italic" if italic else "")] = target
             count += 1
-        if element.text:
-            # PDF tab placeholders occupy a positioned glyph but draw no ink.
-            element.text = element.text.replace("\ufffd", " ")
+
     if unknown:
         raise ValueError("Unmapped fonts: " + ", ".join(sorted(unknown)))
     if not count:

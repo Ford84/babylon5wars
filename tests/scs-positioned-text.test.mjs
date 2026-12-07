@@ -42,3 +42,26 @@ test('Turn Cost and hit ranges retain every source coordinate and character',()=
  assert.equal(positionedTextRuns('Turn Delay: 1 x Speed','0','0'),null);
  assert.equal(positionedTextRuns('Turn Cost: 1 x Speed','0','0'),null);
 });
+
+test('legacy PDF placeholders are hidden without moving any source glyph',()=>{
+ for(const text of ['\uFFFD1-2:\uFFFDRetro Thrust','\uFFFD20:\uFFFD C & C','Turn Cost:\uFFFD 1 x Speed']){
+  const x=Array.from(text,(_,i)=>String(i*3.25)).join(' ');
+  const y=Array.from(text,(_,i)=>String(-100+i)).join(' ');
+  const runs=positionedTextRuns(text,x,y);
+  assert.ok(runs);
+  assert.equal(runs.map(r=>r.text).join(''),text);
+  assert.equal(runs.map(r=>r.x).join(' '),x);
+  assert.equal(runs.map(r=>r.y).join(' '),y);
+  assert.ok(runs.filter(r=>!r.blank).every(r=>!/[\s\uFFFD]/.test(r.text)));
+  assert.equal(runs.filter(r=>r.blank).map(r=>r.text).join('').replace(/\s/g,''),text.replace(/[^\uFFFD]/g,''));
+ }
+ assert.equal(positionedTextRuns('Unknown\uFFFDlabel','0','0'),null);
+});
+test('corrected Centauri carrier artwork contains no PDF replacement characters',()=>{
+ for(const slug of ['balvarin','balvarix','decurion']){
+  const svg=readFileSync(new URL('../public/images/'+slug+'-live.svg',import.meta.url),'utf8');
+  assert.ok(!svg.includes('\uFFFD'),slug);
+  assert.ok(svg.includes('viewBox="0 0 612 792"'),slug);
+  assert.match(svg,/<tspan[^>]*> 1-\d+: /,slug);
+ }
+});

@@ -1,0 +1,5 @@
+# Centauri SCS text correction — 6 December 2026
+
+Baseline `f2b53de851cc2a42275ee18f5d3fe6ac59726c70`. The live Balvarin (45), Balvarix (45) and Decurion (41) SVGs contained 131 U+FFFD PDF spacing placeholders, all in City hit-chart or Turn Cost text spans. Only those characters were replaced by ordinary spaces; all other characters, attributes, geometry, coordinate lists and static schematic assets remain unchanged. The renderer now classifies legacy replacement characters as spaces before applying its existing positioned-whitespace masking. The importer already normalised placeholders; its existing behaviour is extracted into a testable helper and covered with a coordinate-preservation regression.
+
+This is a presentation-only repair, not a new source or mechanical certification. No combat statistics, source fingerprints or historical acceptance records changed. The original Centauri PDF archive is not mounted; original-PDF comparison and browser visual review remain outstanding. Tests added; actual CI results must be obtained from the integrated PR run.
