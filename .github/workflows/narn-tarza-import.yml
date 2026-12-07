@@ -1,0 +1,57 @@
+name: Narn batch 14 Tarza fighter SCS
+on:
+  push:
+    branches: [narn-batch-9-shokar-cutters]
+    paths:
+      - '.github/workflows/narn-tarza-import.yml'
+      - 'scripts/prepare-narn-tarza.py'
+      - 'scripts/register-narn-tarza.mjs'
+      - 'tests/narn-tarza-import.test.mjs'
+permissions:
+  contents: write
+jobs:
+  reviewed-import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire pinned original and transpose FCS
+        run: |
+          # Mirror may intermittently return an HTML landing page. Only parse the exact pinned archive.
+          verified=0
+          for attempt in 1 2 3; do
+            for url in 'https://www.tesarta.com/b5wars/narn_official.zip' 'http://www.tesarta.com/b5wars/narn_official.zip' 'http://tesarta.com/b5wars/narn_official.zip'; do
+              if curl --fail --location --proto '=http,https' --max-time 30 "$url" -o /tmp/narn.zip && echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/narn.zip' | sha256sum -c -; then
+                verified=1
+                break 2
+              fi
+            done
+          done
+          test "$verified" = 1
+          python -m pip install -r scripts/scs-requirements.txt
+          python scripts/prepare-narn-tarza.py /tmp/narn.zip /tmp/narn-tarza
+      - name: Register disabled source fighter and verify
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          node scripts/register-narn-tarza.mjs /tmp/narn-tarza
+          node --test tests/narn-*.test.mjs tests/fighter-catalog.test.mjs tests/fighter-ammunition.test.mjs tests/fighter-ballistic.test.mjs tests/fleet-setup.test.mjs tests/weapon-catalog.test.mjs tests/fighter-hangar.test.mjs
+          npm run audit:assets
+          npm run verify:ship-activation
+          npm run build
+      - name: Commit generated fighter record and original SVGs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/narn-tarza-import.yml
+          git add fighter-imports/tarza shared/fighter-catalog.mjs shared/tarza-fighter-source.mjs public/images/narn-tarza-v2-schematic.svg public/images/narn-tarza-live.svg
+          git diff --cached --check
+          git commit -m "Register original Tarza fighter SCS as disabled pending ammunition and navigator"
+          git push origin HEAD:narn-batch-9-shokar-cutters
