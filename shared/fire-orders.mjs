@@ -63,6 +63,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
     const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn})});
     if(!readiness.ready)throw new RangeError(readiness.reason);
    }else if(ship.private_state?.trial?.advancedSystems?.sustained?.[mount.id]?.active)throw new RangeError('Sustained attack must finish before normal fire');
+   if(shot.calledShot!=null&&shot.targetIds!==undefined)throw new RangeError('Called shots cannot select a target stack');
    if(shot.calledShot!=null)verifyBaseCalledShot({shooter:ship,target,weapon,mode,calledShot:shot.calledShot,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});
    if(!integer(shot.order)||shot.order<1||shot.order>100)throw new RangeError('Declare firing order before dice');
   }else if(!weapon.intercept||!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role}))throw new RangeError(weapon.name+' cannot intercept in its current mode');

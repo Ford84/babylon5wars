@@ -75,7 +75,11 @@ function prepareRakeLocation(s){
  const part=r.beamPlan[r.rakeIndex];
  if(r.damage.piercing&&(!part.damage||r.states[target.id].sectionsLost?.includes(part.chart))){r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  if(part.chart){r.chart=part.chart;r.stage='location_roll';r.actorId=source.owner_id;return;}
- if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction))prepareChart(s);return;}
+ if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction)){
+  const loc=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot):null;
+  if(loc){r.chart=loc.section;r.token=loc.token;r.selected=loc.systemId;r.subVolleys[r.rakeIndex]={};applyRake(s);}
+  else prepareChart(s);
+ }return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital'&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);
@@ -102,7 +106,7 @@ function prepareBeamPlan(s){
 function applyRake(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),location=r.subVolleys[r.rakeIndex];
  const part=r.beamPlan[r.rakeIndex],chunk=part.damage;
- const result=applyBeamPart({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],damage:r.damage,part,location:{...location,sideChoice:r.sideChoice,systemChoice:r.selected},incoming:r.incoming,armourPaid:r.armourPaid});
+ const result=applyBeamPart({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],damage:r.damage,part,location:{...location,sideChoice:r.sideChoice,systemChoice:r.selected},incoming:r.incoming,armourPaid:r.armourPaid,linkedLocation:r.damage.pulse?baseCalledSystemLocation(hullProfile(r.states[a.targetId].libraryId),r.states[a.targetId],a.calledShot):null});
  if(result.requiresChoice)fail('Raking location is incomplete');
  Object.assign(location,{incoming:r.incoming,sideChoice:r.sideChoice,systemChoice:r.selected,damage:chunk});d.subVolleys=structuredClone(r.subVolleys);
  r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.rakeTrace.push(...result.trace);r.stage='rake_result';r.actorId=owner(s,a.shipId);

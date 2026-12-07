@@ -339,3 +339,36 @@ test('Enormous LOS applies to Gravity Net target selection before movement',()=>
  target.private_state.trial.condition.damage.shipDestroyed=true;
  assert.deepEqual(gravity.options(s,'p1')[0].targets.map(t=>t.id),['behind']);
 });
+
+
+test('Called pulse weapons resolve against the selected system until destroyed, then roll normal locations',()=>{
+ const f=combatFixture(),h=bases[0],sh=bases[1],turn=f.turn;
+ const source={...structuredClone(f.target),id:'a',owner_id:'p1',q:6,r:4,facing:3};
+ source.private_state.trial.ewAllocation.offensive={b:12};
+ const target={...structuredClone(f.target),public_state:{libraryId:h.id},private_state:{trial:{...structuredClone(f.target.private_state.trial),libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}};
+ const mount=sh.weaponMounts.find(m=>m.weaponId==='heavy-pulse-cannon'&&m.section==='forward');
+ const weapon=sh.weapons.find(w=>w.id===mount.weaponId),system=h.scs.systems.find(x=>x.kind==='weapon'&&x.section==='forward');
+ const calledShot={section:'forward',systemId:system.id};
+ const shot={shipId:'a',targetId:'b',mountId:mount.id,gun:1,role:'offensive',mode:'Pulse',order:1,calledShot};
+ const options=baseCalledShotOptions({shooter:source,target,weapon,mode:'Pulse'});assert.ok(options.some(o=>o.systemId===system.id&&o.hitModifier===-16));
+ const fire=validateFireDeclaration({playerId:'p1',ships:[source,target],turn,fire:{shots:[shot]}});
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[source,target],turn,fire:{shots:[{...shot,targetIds:['b']}]}}),/Pulse|pulse|stack/);
+ const s={turn,phase:'fire_resolution',declarations:[{playerId:'p1',fire}],defences:[],journal:[]};
+ assert.equal(beginGuidedCombat(s,[source,target]),true);
+ const step=(type,die,value)=>advanceGuidedCombat(s,s.resolution.actorId,{type,stage:s.resolution.stage,attackId:s.resolution.attack.id,...(value===undefined?{}:{value})},die);
+ step('combat-roll',()=>1);assert.equal(s.resolution.attack.hit,true);assert.equal(s.resolution.attack.breakdown.calledShot,-16);
+ step('combat-ok',()=>{throw Error('No location before pulse count');});assert.equal(s.resolution.stage,'damage_roll');
+ step('combat-roll',()=>3);assert.ok(s.resolution.damage.pulseCount>=3);
+ step('combat-ok',()=>{throw Error('No location roll for intact system');});assert.equal(s.resolution.stage,'rake_result');assert.equal(s.resolution.states.b.tracks[system.id].marked,systemDamageCapacity(h,system));
+ assert.equal(s.dice[0].subVolleys[0].locationRoll,undefined);assert.equal(s.dice[0].subVolleys[0].systemChoice,system.id);
+ step('combat-ok',()=>{throw Error('Only prompt for random location');});assert.equal(s.resolution.stage,'location_roll');
+ const roll=h.hitCharts.forward.find(x=>x[2]==='section_structure')[0];
+ let result;for(let i=0;s.resolution&&i<80;i++){
+  const r=s.resolution;if(r.stage==='rake_result')result=structuredClone(r.states.b);
+  step(r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_choice')?'combat-choice':'combat-ok',()=>roll,r.stage.endsWith('_choice')?r.candidates[0]:undefined);
+ }
+ assert.equal(s.resolution,null);assert.ok(result);assert.ok(s.dice[0].subVolleys.slice(1).every(v=>Number.isInteger(v.locationRoll)));
+ const replay=adjudicateVorchanShipTier({turn,ships:[source,target],attacks:s.attacks,rollJournal:s.dice,defenderChoices:s.choices});assert.equal(replay.complete,true);assert.deepEqual(replay.states.b,result);
+ const bad=structuredClone(s.dice);bad[0].subVolleys[0].locationRoll=1;
+ assert.throws(()=>adjudicateVorchanShipTier({turn,ships:[source,target],attacks:s.attacks,rollJournal:bad,defenderChoices:s.choices}),/Invalid called pulse location journal/);
+});
