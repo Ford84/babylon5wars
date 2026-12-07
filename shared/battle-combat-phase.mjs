@@ -17,7 +17,7 @@ import {facingDirections} from './weapon-targeting.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
 import {activeFighterFlights,activeShuttles} from './vorchan-operations.mjs';
 import {projectTrial} from './ship-condition.mjs';
-import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
+import {hasBattleChameleon,refreshBattleChameleons,revealForObservedGuns} from './battle-chameleon.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {prepareCSSStandardTier,replayCSSStandardTier} from './chameleon-standard-tier.mjs';
 import {cssPublicAttack,cssPublicOutcome} from './chameleon-privacy.mjs';
@@ -73,6 +73,8 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(hasBattleChameleon(s)){
+  // Defensive guns are observed only when actually allocated, not reserved.
+  for(const u of s.ships)revealForObservedGuns(s,u,[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&x.shipId===u.id)),...s.defences.flatMap(d=>d.defence.assignments.filter(x=>x.shipId===u.id))],hullProfile);
   if(!resolveBallisticShipTier(s,attackShips(s),die))return;
   if(s.energyMinePending||s.energyMineTier||(s.ballisticSalvos??[]).some(a=>a.proximity&&!a.cancelled&&!a.resolved))fail('CSS area-effect orchestration is not enabled');
   return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});

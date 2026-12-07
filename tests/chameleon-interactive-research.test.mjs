@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,requiredActors} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD as fake} from '../shared/vorchan-trial-library.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {initialiseChameleon} from '../shared/chameleon-sensors.mjs';
+import {cssResearchInteractive,cssResearchView,executeCSSResearchCommand} from '../shared/chameleon-interactive-research.mjs';
+import {apparentAccelerationUpperBound,apparentWeaponsCompatible} from '../shared/chameleon-observation.mjs';
+import {cssBattleInspection} from '../worker/chameleon-inspection.mjs';
+const real=hullProfile('centauri-centurion-v2-2e-sf'),members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
+function fresh(){
+ const mk=(id,owner,h,q,r,facing)=>({id,owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(id,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision}}});
+ const s=createBattle([mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3)],members,'standard',{combatFlow:'automatic'});
+ const h={...real,elint:true,chameleonSensors:{sensorSystemId:real.scs.systems.find(x=>x.kind==='sensor').id}};
+ s.ships[1].private_state.trial.chameleon=initialiseChameleon(h,fake,newCondition(fake.id).damage);
+ return {...s,cssInteractiveResearch:1};
+}
+const act=(s,p,c,die=()=>5)=>executeCSSResearchCommand(s,p,c,die);
+function toFire(){
+ let s=fresh();assert.equal(cssResearchInteractive(s),true);
+ for(const p of ['p1','p2'])s=act(s,p,{type:'power'});
+ s=act(s,'p1',{type:'initiative',voluntaryPenalty:-2},()=>19);s=act(s,'p2',{type:'initiative'},()=>1);
+ assert.equal(s.ships[0].private_state.trial.initiative.modifiers.voluntary,-2);
+ for(const p of ['p1','p2'])s=act(s,p,{type:'ew',offensive:p==='p1'?{b:8}:{}});
+ for(const p of s.moveOrder)s=act(s,p,{type:'movement-done'});
+ assert.equal(s.phase,'fire_commit');return s;
+}
+test('restricted authenticated engine executes a whole turn with a hidden hull and separate damage records',()=>{
+ let s=toFire();
+ const own=cssResearchView(s,'p2'),enemy=cssResearchView(s,'p1');
+ assert.equal(own.ships[1].public_state.libraryId,real.id);
+ assert.equal(enemy.ships[1].public_state.libraryId,fake.id);
+ assert.ok(!JSON.stringify(enemy).includes(real.id));
+ assert.throws(()=>act(s,'p1',{type:'fire',shipId:'b',fire:{shots:[]}}));
+ assert.throws(()=>act(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Flash'}]}}));
+ s=act(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1}]}});
+ assert.equal(cssResearchView(s,'p2').researchDefence,null);
+ const values=[1,12,1,9];let i=0;
+ s=act(s,'p2',{type:'fire',fire:{shots:[]}},sides=>Math.min(sides,values[i++]??1));
+ for(let n=0;s.phase==='fire_resolution'&&n<12;n++){
+  const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
+  if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},()=>1);
+  else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},sides=>Math.min(sides,values[i++]??1));
+ }
+ assert.equal(s.turn,2);assert.equal(s.phase,'power');
+ assert.equal(s.ships[1].private_state.trial.chameleon.revealed,false);
+ assert.ok(s.ships[1].private_state.trial.chameleon.combatJournal.length>0);
+ assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(real.id));
+});
+test('research view and command boundary do not expose an opposing trial or enable an ordinary saved snapshot',async()=>{
+ const s=fresh(),game={id:'g',title:'Test',revision:0,status:'active'},url='https://test.invalid/games/g/battle-command';
+ assert.throws(()=>act({...s,cssInteractiveResearch:undefined},'p1',{type:'power'}));
+ assert.throws(()=>act(s,'p1',{type:'power',shipId:'b'}));
+ assert.throws(()=>act(s,'not-member',{type:'power'}));
+ const db={prepare:sql=>({bind:(...args)=>({sql,args})}),batch:async stmts=>{assert.ok(stmts[0].sql.includes('UPDATE battle_states'));assert.ok(stmts.slice(1).every(x=>!JSON.stringify(x).includes(real.id)));}};
+ const run=(state,body,user='p1')=>cssBattleInspection({req:new Request(url,{method:'POST',body:JSON.stringify(body)}),db,game,members,user:{id:user},route:'battle-command',state});
+ assert.equal((await run(s,{expectedRevision:9,command:{type:'power'}})).status,409);
+ assert.equal((await run(s,{expectedRevision:0,command:{type:'power',shipId:'b'}})).status,400);
+ assert.equal((await run({...s,cssInteractiveResearch:undefined},{expectedRevision:0,command:{type:'power'}})).status,409);
+ assert.equal((await run(s,{expectedRevision:0,command:{type:'power'}},'outsider')).status,403);
+ const r=await run(s,{expectedRevision:0,command:{type:'power'}});
+ assert.equal(r.status,200);assert.equal((await r.json()).events,undefined);
+});
+test('apparent acceleration bound and gun count are based on reviewed hull data',()=>{
+ assert.ok(Number.isInteger(apparentAccelerationUpperBound(fake)));
+ const shots=Array.from({length:4},()=>({weaponId:'twin-array',mode:'Standard'}));
+ assert.equal(apparentWeaponsCompatible(fake,shots),true);
+ assert.equal(apparentWeaponsCompatible(fake,[...shots,...shots]),false);
+ assert.equal(apparentWeaponsCompatible(fake,[{weaponId:'uninstalled'}]),false);
+});

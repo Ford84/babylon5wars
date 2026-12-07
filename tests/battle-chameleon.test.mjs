@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepareChameleonTrial,hasBattleChameleon,refreshBattleChameleons,revealForObservedManoeuvre,revealForObservedWeapon,projectedChameleonShip,resolveChameleonAttack} from '../shared/battle-chameleon.mjs';
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
 const real={id:'real',name:'Actual cruiser',class:'capital',elint:true,chameleonSensors:{sensorSystemId:'array'},scs:{systems:[{id:'array',kind:'sensor',verified:true}]}};
 const apparent={id:'fake',name:'Apparent vessel',class:'medium',pivotCost:null,rollCost:null,weaponMounts:[{id:'fakeGun',weaponId:'particle'}]};
 const lookup=id=>[real,apparent].find(h=>h.id===id);
@@ -25,10 +26,10 @@ test('crossing within detection range reveals even if the endpoint is outside',(
 });
 test('only active enemy fighters and shuttles detect within two hexes',()=>{
  const s=setup();s.shuttles=[{id:'aboard',owner_id:'p2',q:0,r:0,status:'aboard',kind:'shuttle'},{id:'friendly',owner_id:'p1',q:0,r:0,status:'deployed',kind:'shuttle'}];
- s.fighterFlights=[{id:'flight',owner_id:'p2',q:3,r:0,kind:'fighter-flight',status:'deployed',fighters:[{}]}];
+ s.fighterFlights=[{id:'flight',owner_id:'p2',q:3,r:0,kind:'fighter-flight',status:'deployed',...newSentriFlight()}];
  refreshBattleChameleons(s,condition);assert.equal(css(s).revealed,false);
  refreshBattleChameleons(s,condition,{id:'flight',q:2,r:0});assert.equal(css(s).reveal.reason,'proximity');
- const t=setup();t.fighterFlights=[{id:'empty',owner_id:'p2',q:1,r:0,kind:'fighter-flight',status:'deployed',fighters:[{destroyed:true}]}];refreshBattleChameleons(t,condition);assert.equal(css(t).revealed,false);
+ const t=setup();t.fighterFlights=[{id:'empty',owner_id:'p2',q:1,r:0,kind:'fighter-flight',status:'deployed',...newSentriFlight(),fighters:newSentriFlight().fighters.map(f=>({...f,destroyed:true}))}];refreshBattleChameleons(t,condition);assert.equal(css(t).revealed,false);
  t.shuttles=[{id:'scout',owner_id:'p2',q:2,r:0,status:'deployed',kind:'shuttle'}];refreshBattleChameleons(t,condition);assert.equal(css(t).revealed,true);
 });
 test('sensor power and damage reconcile immediately; critical reduction alone does not',()=>{

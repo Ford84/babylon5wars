@@ -44,9 +44,13 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(command.type==='initiative'&&s.phase==='initiative'){
   const unit=s.operations&&command.unitId? [...available,...activeSmallCraft(s)].find(x=>x.id===command.unitId&&x.owner_id===playerId):available.find(x=>trial(x).initiative?.turn!==s.turn)||activeSmallCraft(s).find(x=>x.owner_id===playerId&&x.initiative?.turn!==s.turn);
   if(!unit)fail('Choose your unit');const shuttle=unit.kind==='shuttle'||unit.kind==='fighter-flight',old=shuttle?unit.initiative:trial(unit).initiative;if(old?.turn===s.turn)fail('This unit has already rolled initiative');
+  // Voluntary initiative reduction is available to every ship; it is not a
+  // CSS-only command which would identify the disguised vessel.
+  const voluntaryPenalty=command.voluntaryPenalty??0;
+  if(!Number.isInteger(voluntaryPenalty)||voluntaryPenalty>0||voluntaryPenalty< -20)fail('Invalid voluntary initiative modifier');
   const roll=die(20),sluggishDice=shuttle?null:rollSluggishInitiative(hullProfile(trial(unit).libraryId),die,{actorId:playerId,unitId:unit.id});
   const fleet=fleetInitiativeSupport(s,unit);
-  const result=unitInitiative({roll,sluggishDice,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const result=unitInitiative({roll,sluggishDice,voluntaryPenalty,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
   if(fleet.bonus)result.fleetCommandSources=fleet.sources;
   if(!shuttle)result.bonusBreakdown=initiativeBonusBreakdown(hullProfile(trial(unit).libraryId),trial(unit));
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});

@@ -1,6 +1,8 @@
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
 import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage} from './chameleon-sensors.mjs';
+import {impossibleApparentAcceleration,apparentWeaponsCompatible} from './chameleon-observation.mjs';
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
 export function prepareChameleonTrial(hull,design,lookup,newDamage){
@@ -26,7 +28,7 @@ function storeReveal(s,u,old,next){
 }
 function observers(s,condition,position=null){
  const ships=(s.ships??[]).map(u=>({id:u.id,ownerId:u.owner_id,kind:'ship',q:u.q,r:u.r,active:!u.withdrawn&&!u.escaped&&!condition(trial(u),s.turn).shipDestroyed}));
- const craft=[...(s.shuttles??[]),...(s.fighterFlights??[])].map(u=>({id:u.id,ownerId:u.owner_id,kind:u.kind==='fighter-flight'?'fighter':'shuttle',q:u.q,r:u.r,active:u.status==='deployed'&&u.escapedTurn!==s.turn&&(u.kind!=='fighter-flight'||u.fighters?.some(f=>!f.destroyed&&!f.droppedOut))}));
+ const craft=[...(s.shuttles??[]),...(s.fighterFlights??[])].map(u=>({id:u.id,ownerId:u.owner_id,kind:u.kind==='fighter-flight'?'fighter':'shuttle',q:u.q,r:u.r,active:u.status==='deployed'&&u.escapedTurn!==s.turn&&(u.kind!=='fighter-flight'||u.fighters?.length>0&&fighterFlightStatus(u).activeCount>0)}));
  return [...ships,...craft].map(u=>position?.id===u.id?{...u,q:position.q,r:position.r}:u);
 }
 // Call on the authoritative state, including individual visited hexes of a batched move.
@@ -50,12 +52,21 @@ export function revealForObservedManoeuvre(s,u,action,lookup){
  const roll=['roll-start','roll-halt','agile-roll'].includes(action?.type);
  // These are unambiguous capability contradictions only. A speed/turn-cost
  // contradiction requires a separate apparent movement budget, not a guessed limit.
- if(pivot&&h.pivotCost===null||roll&&h.rollCost===null||action?.type?.startsWith('agile-')&&!h.agile||action?.retainPivot===true&&!h.graviticDrive)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+ if(impossibleApparentAcceleration(h,action)||pivot&&h.pivotCost===null||roll&&h.rollCost===null||action?.type?.startsWith('agile-')&&!h.agile||action?.retainPivot===true&&!h.graviticDrive)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
 export function revealForObservedWeapon(s,u,weaponId,lookup){
  const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
  const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
  if(!h.weaponMounts?.some(m=>m.weaponId===weaponId))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Called only once the relevant offensive or actually used defensive guns
+// are observed. Reservations and arming are still masked.
+export function revealForObservedGuns(s,u,shots,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old)||!shots.length)return;
+ const real=lookup(trial(u).libraryId),apparent=lookup(old.disguiseHullId);
+ if(!real||!apparent)fail('Missing Chameleon weapon profile');
+ const observed=shots.map(shot=>({weaponId:real.weaponMounts.find(m=>m.id===shot.mountId)?.weaponId,mode:shot.mode}));
+ if(!apparentWeaponsCompatible(apparent,observed))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
 // This is a ship-only projection, not a complete battle view or journal redactor.
 export function projectedChameleonShip(s,u,playerId,lookup,condition){
