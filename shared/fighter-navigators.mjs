@@ -2,7 +2,7 @@
 // An entire active flight must have navigators; mixed crews retain ordinary rules.
 export function navigatorBonus(flight,data){
  const active=(flight.fighters??[]).filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<data.structureBoxes);
- return data.navigatorOption&&active.length&&active.every(x=>x.navigator===true)?data.navigatorOption.initiativeBonus:0;
+ return !flight.flightCriticals?.specialLost&&data.navigatorOption&&active.length&&active.every(x=>x.navigator===true)?data.navigatorOption.initiativeBonus:0;
 }
 export function purchaseFighterNavigators(flights,enabled,lookup){
  if(enabled!==undefined&&typeof enabled!=='boolean')throw new RangeError('Invalid navigator selection');

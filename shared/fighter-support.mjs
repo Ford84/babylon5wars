@@ -19,7 +19,7 @@ export function resolveFighterCritical(f,turn,die){
  }else if(total===19){c.rechargeLoss=(c.rechargeLoss??0)+1;effect='recharge';}
  else if(total>=17){c.thrustLoss=(c.thrustLoss??0)+2;effect='thrust';}
  else if(total>=15){c.offensiveLoss=(c.offensiveLoss??0)+1;effect='offensive';}
- else if(total>=12&&(d.specialRules?.stealth||d.specialRules?.jammer)&&!c.specialLost){c.specialLost=true;effect='special';}
+ else if(total>=12&&(d.specialRules?.stealth||d.specialRules?.jammer||navigatorBonus(n,d)>0)&&!c.specialLost){c.specialLost=true;effect='special';}
  return {flight:n,result:{flightId:f.id,roll,total,effect,slot}};
 }
 export function finishFighterCriticals(s,die,record){
