@@ -1807,6 +1807,66 @@
         "schematic": "9eb72c2c63bb12354133fd95e4677dd9440ce0d74f637d11c8f9df01d3cf87fd",
         "editable": "dd733ae5acda1beefdfd8b9d80f63359997e22f06b7c09cd65922f987411c58c"
       }
+    },
+    "earth-hyperion-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth hyperion.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 529 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 16 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis.  Source review does not certify browser rendering or full battle acceptance.",
+      "recordSha256": "4ed739bbf2aed8cd0b92f464eefed579e7e6e3fffccc49d442c62cf8caf10bf2",
+      "assets": {
+        "schematic": "dfef16558fb2fc1f7632d5853859eeb83acb2d603d992470c87760175d2663e2",
+        "editable": "4a22c7b9f10788f3dffc95ab9011d67b006057797cafa2636555e370b26d920b"
+      }
+    },
+    "earth-nova-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-nova-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth nova.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 691 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 22 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. 33% limited deployment grouped under exact Nova base ID; one physical mount per hybrid array; turn delay ceil(4/3 × speed). Source review does not certify browser rendering or full battle acceptance.",
+      "recordSha256": "43fecc3e0cef6669e499ce9c7b9704290d74ab8ea3bf27581c6d7e035b971c4b",
+      "assets": {
+        "schematic": "984c93e25602ec8b4bae6b54ff90a1d11fd8ab2ffe34dc1d1163a0b79e476d96",
+        "editable": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553"
+      }
+    },
+    "earth-omega-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-omega-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth omega.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 639 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 24 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis.  Source review does not certify browser rendering or full battle acceptance.",
+      "recordSha256": "799ae658c0e648daef8d12285661ff9f796ae516d1f392c0244fd2a656d7afdc",
+      "assets": {
+        "schematic": "bc976b0d9c22d12edb38838869720a1248370cee5c2c657536c788cec370979e",
+        "editable": "914ec82a0781d9fc9f2fc8e8d7041c439bd64716130c1b69acd57d3fddc10084"
+      }
+    },
+    "earth-oracle-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-oracle-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
+      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth oracle.pdf, Version 2: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 486 hull cells and 60 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 13 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. Independent sensors: forward 4 and primary 6; ELINT, 33% limit, 20-cell rack 13 magazine canonical track. Source review does not certify browser rendering or full battle acceptance.",
+      "recordSha256": "dacb9cc1f95517930d720472fdcb6939ebb1bc0994d0786648eb6011dac83439",
+      "assets": {
+        "schematic": "2715d71608e6d9bb99b55ea126579ee015e3af20427a54a44ebfc24dcde98649",
+        "editable": "2110f9935ba15a17b0cbf5a22fddc48e34c29fa01a860dd2f464c14b13ca06f8"
+      }
+    },
+    "earth-orestes-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-orestes-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
+      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth orestes.pdf, Version 2: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 495 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 14 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. Aft main thruster rating 5, armour 4 (printed diagram). Source review does not certify browser rendering or full battle acceptance.",
+      "recordSha256": "a823e2459e99ec66815d822384e94883a18d3116097a07d7eec00c6e44e0b5cc",
+      "assets": {
+        "schematic": "ecf3bec490656e143c299de054f8d90f038815ef8871bdd8c13911a44e96475d",
+        "editable": "53bd0384296e604b0f1ca6c13d26b3daa9c49fdae1fe9cc98c48f2257a7d16ac"
+      }
     }
   }
 }
