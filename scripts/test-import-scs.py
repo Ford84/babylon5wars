@@ -38,6 +38,28 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual([e.attrib for e in original.iter(ns+"tspan")],
                          [e.attrib for e in root.iter(ns+"tspan")])
 
+    def test_reviewed_font_alias_uses_target_city_weight(self):
+        root = ET.fromstring(module.convert_bytes(sheet(), {"Helvetica": "City"})[0])
+        element = root.find(".//{http://www.w3.org/2000/svg}text")
+        self.assertEqual(element.get("font-family"), "City")
+        self.assertEqual(element.get("font-weight"), "500")
+
+    def test_reviewed_role_maps_exact_text_and_preserves_fail_closed(self):
+        pdf = sheet()
+        mapping = {"Helvetica": [{"text": "SCS", "face": "Badloc ICG", "role": "ship title"}]}
+        data, report = module.convert_bytes(pdf, mapping)
+        element = ET.fromstring(data).find(".//{http://www.w3.org/2000/svg}text")
+        self.assertEqual(element.get("font-family"), "Badloc ICG")
+        self.assertEqual(element.get("font-weight"), "400")
+        self.assertEqual(report["reviewed_font_roles"][0]["role"], "ship title")
+        mapping["Helvetica"][0]["text"] = "UNRELATED"
+        with self.assertRaisesRegex(ValueError, "Unmapped fonts"):
+            module.convert_bytes(pdf, mapping)
+
+    def test_reviewed_role_rejects_uninstalled_face(self):
+        with self.assertRaisesRegex(ValueError, "Invalid reviewed font role"):
+            module.convert_bytes(sheet(), {"Helvetica": [{"text": "SCS", "face": "Uninstalled", "role": "title"}]})
+
     def test_pdf_tab_placeholders_keep_source_positions(self):
         ns = "{http://www.w3.org/2000/svg}"
         root = ET.fromstring('<svg xmlns="http://www.w3.org/2000/svg"><text><tspan x="1 2 3 4 5 6 7" y="10">\ufffd1:\ufffdABC</tspan></text></svg>')

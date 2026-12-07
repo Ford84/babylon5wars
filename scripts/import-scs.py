@@ -19,6 +19,25 @@ FONTS = {"City": "City", "BadlocICG": "Badloc ICG",
          "OmniBlack": "Omni Black", "OCR": "OCR-A BT"}
 PINNED_VERSION = "1.26.7"
 
+# Exact source digest and complete text run: match the existing typeface for the
+# information role, not the unrecognised PDF font name. These four original
+# Centauri SCSs were inspected against their source and neighbouring text runs.
+REVIEWED_SOURCE_FONT_ROLES = {
+    "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e": {
+        ("CityD", "SPECIAL NOTES"): ("City", "special-notes heading"),
+        ("CityD", "See Raider Cestus Descriptionfor disposition of shadedboxes in reactor and cargo."): ("City", "special-notes body"),
+    },
+    "15368a00d0fb45ddb2f1da3c4ee8f1156df3c894f583feb30a7cdf71973e830c": {
+        ("CityD", "SPECIAL NOTES"): ("City", "special-notes heading"),
+        ("CityD", "Special Hull Arrangement(No Fwd/Aft Hits)"): ("City", "special-notes body"),
+    },
+    "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb": {
+        ("CityD", "SPECIAL NOTES"): ("City", "special-notes heading"),
+        ("CityD", "Restricted Deployment (10%)"): ("City", "special-notes body"),
+    },
+}
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -33,11 +52,29 @@ def convert_bytes(pdf, font_map=None):
     if fitz.VersionBind != PINNED_VERSION:
         raise ValueError(f"Expected PyMuPDF {PINNED_VERSION}, got {fitz.VersionBind}")
     mapping = dict(FONTS)
+    source_roles = dict(REVIEWED_SOURCE_FONT_ROLES.get(sha256(pdf), {}))
     if font_map:
         for key, value in font_map.items():
-            if key in FONTS or not isinstance(value, str) or not value.strip():
+            if key in FONTS:
                 raise ValueError(f"Invalid reviewed font override: {key}")
-            mapping[key] = value
+            if isinstance(value, str) and value.strip():
+                # Backwards-compatible per-source mapping for a single reviewed role.
+                mapping[key] = value
+            elif isinstance(value, list) and value:
+                # Where one PDF font is used in several areas, map the exact run
+                # to the existing face appropriate for that area.
+                for item in value:
+                    if (not isinstance(item, dict) or set(item) != {"text", "face", "role"}
+                            or not isinstance(item["text"], str) or not item["text"]
+                            or item["face"] not in FONTS.values()
+                            or not isinstance(item["role"], str) or not item["role"].strip()):
+                        raise ValueError(f"Invalid reviewed font role: {key}")
+                    selector = (key, item["text"])
+                    if selector in source_roles and source_roles[selector] != (item["face"], item["role"]):
+                        raise ValueError(f"Conflicting reviewed font role: {key}")
+                    source_roles[selector] = (item["face"], item["role"])
+            else:
+                raise ValueError(f"Invalid reviewed font override: {key}")
     with fitz.open(stream=pdf, filetype="pdf") as doc:
         if len(doc) != 1:
             raise ValueError("Expected a single-page SCS PDF")
@@ -49,19 +86,30 @@ def convert_bytes(pdf, font_map=None):
         raise ValueError("Unexpected SVG viewBox")
     normalize_pdf_placeholders(root)
     fonts = {}
+    role_reviews = []
     unknown = set()
     count = 0
     for element in root.iter():
         if element.tag == f"{{{SVG}}}text":
             family = element.get("font-family")
             italic = element.get("font-style") == "italic"
-            if family not in mapping:
+            run = "".join(element.itertext())
+            role = source_roles.get((family, run))
+            if family not in mapping and role is None:
                 unknown.add(str(family))
                 continue
-            target = "City Medium Italic" if family == "City" and italic else mapping[family]
+            mapped = role[0] if role else mapping[family]
+            target = "City Medium Italic" if mapped == "City" and italic else mapped
             element.set("font-family", target)
-            element.set("font-weight", "500" if family == "City" and not italic else "400")
-            fonts[family + (":italic" if italic else "")] = target
+            weight = "500" if mapped == "City" and not italic else "400"
+            element.set("font-weight", weight)
+            if role:
+                role_reviews.append({"sourceFont": family, "text": run,
+                                     "targetFont": target, "weight": weight, "role": role[1]})
+            key = family + (":italic" if italic else "")
+            if role:
+                key += ":" + role[1]
+            fonts[key] = target
             count += 1
 
     if unknown:
@@ -73,6 +121,7 @@ def convert_bytes(pdf, font_map=None):
               "pymupdf": fitz.VersionBind, "viewBox": root.get("viewBox"),
               "editable_text_elements": count, "font_mapping": fonts,
               "reviewed_overrides": dict(font_map or {}),
+              "reviewed_font_roles": role_reviews,
               "geometry_elements": sum(1 for e in root.iter()
                 if e.tag in {f"{{{SVG}}}{tag}" for tag in ("path", "rect", "use", "image")}),
               "visual_acceptance": "pending"}
@@ -105,7 +154,7 @@ if __name__ == "__main__":
     parser.add_argument("destination")
     parser.add_argument("--report")
     parser.add_argument("--schematic", help="Optional original path-based SVG companion")
-    parser.add_argument("--font-map", help="Reviewed JSON object mapping additional PDF font families to installed CSS faces")
+    parser.add_argument("--font-map", help="Reviewed JSON mapping source fonts to existing faces, or exact text/face/role rules for each SCS area")
     args = parser.parse_args()
     convert(args.source, args.destination, args.report,
             json.loads(pathlib.Path(args.font_map).read_text(encoding="utf-8")) if args.font_map else None, args.schematic)
