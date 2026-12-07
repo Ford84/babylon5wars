@@ -1,3 +1,4 @@
+import {shuttleEffectiveThrust,podCannotCombatPivot} from './breaching-pod-catalog.mjs';
 import {validateBallisticDefence,chooseBallisticDamage,ballisticFighterAttacks} from './ballistic-ship-tier.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
@@ -33,7 +34,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='fighter-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
   const x=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||s.locks[playerId])fail('Fighter combat pivot unavailable');Object.assign(x,fighterCombatPivot(x,command.steps));record(s,'fighter_combat_pivot',{flightId:x.id,facing:x.facing,thrustSpent:x.thrustUsed});
  }else if(command.type==='shuttle-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
-  const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||![-1,1].includes(command.direction)||x.movement.spent+3>(x.stats?.thrust??4))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
+  const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
   const ships=attackShips(s),fire=validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
   const cancel=command.cancelBallistics??[];
