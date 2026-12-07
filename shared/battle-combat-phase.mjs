@@ -25,7 +25,7 @@ const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
 // This restricted conventional-fire route is exercised by server-side tests.
- // CSS remains barred from public Worker battles until every phase is safe.
+// CSS remains barred from public Worker battles until every phase is safe.
 function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
  if(!s.cssShipTier){
   s.cssShipTier=prepareCSSStandardTier(s,attackShips(s),die);
@@ -61,7 +61,8 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;
- const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(cssPublicOutcome);
+ const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
+ const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
  delete s.cssShipTier;s.pending=[];s.damageRolled=true;
  refreshBattleChameleons(s,effectiveCondition);endTurn(s,die);
