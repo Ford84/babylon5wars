@@ -1,0 +1,43 @@
+name: Phase 4 research validation
+on:
+  push:
+    branches: [research-valuation-phase4-validation]
+permissions:
+  contents: read
+jobs:
+  mechanics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual engine mechanics regressions
+        run: |
+          mkdir -p phase4-validation-results
+          set -o pipefail
+          node --test tests/{advanced-movement-integration,movement-executor,movement-rules,jammers,elint,narn-energy-mine-battle,narn-ballistics,ballistic-battle,ballistic-craft-impact,narn-pulsar-battle,narn-burst-replay,fighter-hangar,fighter-combat,fighter-ew,minbari-fighter-rules,gravity-net-phase,guided-criticals,damage-plan,ship-damage-dice,sustained-fire,white-star-pulse-battle,thrust-power}.test.mjs modules/starship-designer/tests/shipyard-balance.test.mjs | tee phase4-validation-results/mechanics.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-mechanics
+          path: phase4-validation-results/
+  duels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node research/valuation-phase4/run-official-duels.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-official-duels
+          path: phase4-validation-results/
