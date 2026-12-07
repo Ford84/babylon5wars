@@ -56,6 +56,7 @@ jobs:
           trap 'kill "$pid" || true; cat /tmp/designer-preview.log' EXIT
           for i in $(seq 1 60); do curl -fsS http://localhost:5173/ >/dev/null && break; sleep 1; done
           node scripts/ship-designer-browser-smoke.mjs
+          node modules/starship-designer/scripts/universal-research-browser-smoke.mjs
           node scripts/shipyard-test-browser-smoke.mjs
           kill "$pid"
           wait "$pid" || true
