@@ -35,6 +35,11 @@ function boxRows(cells){
  return {sorted,rows:rows.map(r=>r.count)};
 }
 function sourceIdentity(source){const out={};for(const k of ['sha256','page','archiveMember','revision','publication'])if(source?.[k]!==undefined)out[k]=structuredClone(source[k]);return out;}
+function printedIdentity(items){
+ const titles=list(items).filter(t=>typeof t.text==='string'&&Array.isArray(t.rect)&&t.rect.length===4&&t.rect.every(Number.isFinite)&&t.rect[1]>=10&&t.rect[1]<85&&t.rect[3]-t.rect[1]>=17&&t.rect[2]-t.rect[0]>=80&&/[A-Za-z]/.test(t.text)&&!/\b(?:Version|Counter|Refit|Variant|Name:|Flight Level Combat|WEAPON DATA|SPECIAL NOTES|COMBAT STATS|MANEUVERING)\b/i.test(t.text.trim()));
+ const revisions=list(items).filter(t=>/^Version\s+\d+\s*:/i.test(t.text??''));
+ return {title:titles.length===1?titles[0]:null,titleCandidates:titles,revision:new Set(revisions.map(t=>t.text.trim())).size===1?revisions[0]:null};
+}
 const envelope=(kind,source,blockers)=>({formatVersion:1,kind,status:'review-required',source:sourceIdentity(source),selectable:false,automaticCombatReady:false,registrationAllowed:false,blockers});
 function mergeDerived(candidate,path,value,review){
  const prior=valueAt(candidate,path);
@@ -43,7 +48,9 @@ function mergeDerived(candidate,path,value,review){
 }
 export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  const review=reviewList(),add=review.add.bind(review),source=sourceIdentity(draft.record?.source);
- const record={schemaVersion:2,source,selectable:false,automaticCombatReady:false};
+ const record={schemaVersion:2,source,selectable:false,automaticCombatReady:false},identity=printedIdentity(draft.positionedText);
+ if(identity.title)record.name=identity.title.text.trim();
+ if(!source.revision&&identity.revision)source.revision=identity.revision.text.trim();
  add('source-review','source','Independent comparison of the original PDF, all data, both SVGs and rules is mandatory; no review receipt is generated.');
  add('identity','ship','Assign final stable hull/system IDs, printed name, faction, publication, data revision and artwork filenames during source review.');
  for(const [k,e] of Object.entries(draft.fieldEvidence??{})){
@@ -52,18 +59,21 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
   set(record,k,e.value);
  }
  const groups=list(draft.systemCandidates),ids=new Set(),owners=new Map(),sysById=new Map(),systems=[],unresolved=[];
+ const cellCounts=new Map(),idCounts=new Map();
+ for(const g of groups){idCounts.set(g.candidateId,(idCounts.get(g.candidateId)??0)+1);for(const r of list(g.cells).filter(r=>rectOK(r))){const k=rectKey(r);cellCounts.set(k,(cellCounts.get(k)??0)+1);}}
+ for(const t of list(draft.smallCraftTrackCandidates))for(const r of list(t.cells).filter(r=>rectOK(r))){const k=rectKey(r);cellCounts.set(k,(cellCounts.get(k)??0)+1);}
  let completeSystems=0;
  // Account for every recovered cell, including groups whose kind is unknown.
  for(const g of groups){
   const id=g.candidateId;
-  if(typeof id!=='string'||!/^grid-[1-9]\d*$/.test(id)||ids.has(id)){add('duplicate-component-id','scs.systems','Invalid or repeated provisional component ID');continue;}
+  if(typeof id!=='string'||!/^grid-[1-9]\d*$/.test(id)||ids.has(id)||idCounts.get(id)!==1){add('duplicate-component-id','scs.systems','Invalid or repeated provisional component ID');continue;}
   ids.add(id);
   for(const r of list(g.cells)){
    if(!rectOK(r)){add('invalid-geometry',id,'Invalid damage rectangle');continue;}
    const k=rectKey(r);if(owners.has(k))add('duplicate-cell',id,'Damage cell also belongs to '+owners.get(k));else owners.set(k,id);
   }
   const c=g.componentIdentification,s=g.sectionIdentification,n=c?.numericEvidence?.values??{};
-  if(!knownKinds.has(c?.kind)||!list(g.cells).length||!list(g.cells).every(r=>rectOK(r))){
+  if(!knownKinds.has(c?.kind)||!list(g.cells).length||!list(g.cells).every(r=>rectOK(r)&&cellCounts.get(rectKey(r))===1)){
    unresolved.push(id);add('component-unresolved',id,'Component identity or damage geometry is unresolved');continue;
   }
   const section=s?.sectionCandidate;
@@ -91,11 +101,11 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  if(integer(record.hangar?.shuttles))record.shuttles=record.hangar.shuttles;
  if(record.hangar?.fighters===0)record.fighterComplement=[];
  const mounts=[],counts=new Map(),mountIds=new Set(),mountNumbers=new Set();
- const numberCounts=new Map();
- for(const m of list(draft.weaponMountCandidates))if(integer(m.mountNumber,1))numberCounts.set(m.mountNumber,(numberCounts.get(m.mountNumber)??0)+1);
+ const numberCounts=new Map(),mountIdCounts=new Map();
+ for(const m of list(draft.weaponMountCandidates)){mountIdCounts.set(m.componentCandidateId,(mountIdCounts.get(m.componentCandidateId)??0)+1);if(integer(m.mountNumber,1))numberCounts.set(m.mountNumber,(numberCounts.get(m.mountNumber)??0)+1);}
  for(const m of list(draft.weaponMountCandidates)){
   const id=m.componentCandidateId,sys=sysById.get(id),card=m.weaponCardCandidate,weapon=card?.registeredId?catalog[card.registeredId]:undefined;
-  if(!sys||sys.kind!=='weapon'||mountIds.has(id)||!sameCells(sortedKeys(m.cells),sortedKeys(sys.damageBoxes.map(b=>b.rect)))){
+  if(!sys||sys.kind!=='weapon'||mountIds.has(id)||mountIdCounts.get(id)!==1||!list(m.cells).every(r=>rectOK(r))||!sameCells(sortedKeys(m.cells),sortedKeys(sys.damageBoxes.map(b=>b.rect)))){
    add('mount-geometry',id??'weaponMounts','Mount does not uniquely match its physical weapon system');continue;
   }
   mountIds.add(id);
@@ -155,7 +165,7 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  add('hit-location-review','hitCharts','Provisional chart tokens and system IDs require source and runtime mapping review.');
  const shuttleTracks=[];
  for(const t of list(draft.smallCraftTrackCandidates)){
-  if(t.kind!=='shuttle'||!list(t.cells).length||!list(t.cells).every(r=>rectOK(r))){
+  if(t.kind!=='shuttle'||!list(t.cells).length||!list(t.cells).every(r=>rectOK(r)&&cellCounts.get(rectKey(r))===1)){
    add('small-craft-unresolved','smallCraftDamageTracks','Unidentified small-craft track');continue;
   }
   const id='shuttle-'+(shuttleTracks.length+1);
@@ -178,13 +188,16 @@ export function assembleShip(draft,{catalog=WEAPON_CATALOG}={}){
  const schema=validateShipSchema(record);
  for(const i of schema.issues)add('schema',i.path,i.message);
  const missingRequired=SHIP_SCHEMA.required.filter(k=>!Object.hasOwn(record,k));
- return {...envelope('ship',source,review.items),candidate:record,missingRequired,chartRows,unresolvedComponentIds:unresolved,sourceReviewItems:list(draft.reviewRequired),
+ return {...envelope('ship',source,review.items),candidate:record,identityEvidence:identity,missingRequired,chartRows,unresolvedComponentIds:unresolved,sourceReviewItems:list(draft.reviewRequired),
   coverage:{groups:groups.length,identifiedSystems:systems.length,systemsWithCoreEvidence:completeSystems,unresolvedGroups:unresolved.length,physicalDamageCells:candidateBoxes,weaponCandidates:list(draft.weaponMountCandidates).length,assembledMounts:mounts.length,linkedCharts:Object.keys(charts).length,shuttleTracks:shuttleTracks.length},
   schemaValidation:{valid:schema.valid,issues:schema.issues}};
 }
 export function assembleFighter(draft){
  const review=reviewList(),add=review.add.bind(review),e=draft.fighterEvidence??{},source=draft.source,record={selectable:false,automaticCombatReady:false,source:sourceIdentity(source)};
  add('source-review','source','Independent original source and fighter rules review is mandatory; no fighter registration is performed.');
+ const identity=printedIdentity(e.positionedText);
+ if(identity.title)record.name=identity.title.text.trim();
+ if(!record.source.revision&&identity.revision)record.source.revision=identity.revision.text.trim();
  add('identity','fighter','Confirm printed identity, faction, revision, class and dedicated fighter catalogue integration.');
  const keys=['class','serviceYear','serviceEra','combatPoints','rammingFactor','jinkingLimit','freeThrust','offensiveBonus','initiativeBonus','accelerationCost','decelerationCost','pivotCost','rollCost','turnCostPrinted','turnDelayPrinted',...directions.map(d=>'defence.'+d)];
  for(const k of keys){const field=e.fieldEvidence?.[k];if(field?.printed!==undefined&&Object.hasOwn(field,'value')&&!Object.hasOwn(e.conflictingFields??{},k))set(record,k,field.value);}
@@ -205,19 +218,20 @@ export function assembleFighter(draft){
  const sizes=new Set(tracks.map(t=>list(t.damageCells).length));
  if(full&&sizes.size===1)record.structureBoxes=[...sizes][0];else add('fighter-tracks','structureBoxes','Track count, geometry or per-craft damage count remains unresolved');
  const flightSizes=new Set(flights.map(f=>list(f.fighters).length));
- if(full&&flights.length&&flights.every(f=>f.complete)&&flightSizes.size===1&&flights.reduce((n,f)=>n+f.fighters.length,0)===tracks.length&&tracks.every(t=>t.flight!==null)){
+ const exactFlights=flights.every(f=>integer(f.number,1)&&f.complete&&isDeepStrictEqual([...list(f.fighters)].sort((a,b)=>a-b),tracks.filter(t=>t.flight===f.number).map(t=>t.fighter).sort((a,b)=>a-b)));
+ if(full&&flights.length&&new Set(flights.map(f=>f.number)).size===flights.length&&exactFlights&&flightSizes.size===1&&flights.reduce((n,f)=>n+f.fighters.length,0)===tracks.length&&tracks.every(t=>t.flight!==null)){
   record.fighterCount=[...flightSizes][0];record.flightsPerPrintedSheet=flights.length;
   if(integer(record.combatPoints,1))record.fullFlightCombatPoints=record.fighterCount*record.combatPoints;
  }else add('fighter-flight-size','fighterCount','Flight size is not established by complete printed flight labels; individual craft require review');
  const cards=list(e.weaponCardCandidates),arcs=list(e.fighterArcDiagrams);
  if(!cards.length)add('fighter-weapon','weapons','No readable printed weapon card');
- if(!arcs.length||cards.some(c=>!integer(c.arcDiagramCandidateIndex)))add('fighter-arc','weapons','Weapon-to-hex-mask association requires review');
+ if(!arcs.length||cards.some(c=>!integer(c.arcDiagramCandidateIndex)||c.arcDiagramCandidateIndex>=arcs.length))add('fighter-arc','weapons','Weapon-to-hex-mask association requires review');
  add('fighter-weapon-review','weapons','Map printed weapon cards, linked guns, ammunition and alternative modes to executable fighter rules; no ship arc is substituted.');
  if(e.flightLevelCombatProhibited===true)record.flightLevelCombatProhibited=true;
  else if(list(e.flightLevelCombat).length)record.flightLevelCombat=e.flightLevelCombat;
  else add('fighter-flight-combat','flightLevelCombat','Printed flight-level combat table is missing');
  add('fighter-rules-review','fighter','Review turn ratios, class/era, special rules and any alternate defences before catalogue registration.');
- return {...envelope('fighter',source,review.items),candidate:record,tracks,printedFlights:flights,weaponCardCandidates:cards,fighterArcDiagrams:arcs,registeredIds:list(draft.registeredIds),sourceReviewItems:list(draft.reviewRequired),
+ return {...envelope('fighter',source,review.items),candidate:record,identityEvidence:identity,tracks,printedFlights:flights,weaponCardCandidates:cards,fighterArcDiagrams:arcs,registeredIds:list(draft.registeredIds),sourceReviewItems:list(draft.reviewRequired),
   coverage:{tracks:tracks.length,damageCells:tracks.reduce((n,t)=>n+list(t.damageCells).length,0),printedFlights:flights.length,fields:Object.keys(e.fieldEvidence??{}).length,armourValues:directions.filter(d=>record.armour?.[d]!==undefined).length,weaponCards:cards.length,arcDiagrams:arcs.length}};
 }
 export function assembleRefits(history,source,{registeredIds=[],baseCandidate=null}={}){
@@ -227,7 +241,7 @@ export function assembleRefits(history,source,{registeredIds=[],baseCandidate=nu
  for(const [i,p] of panels.entries()){
   const review=reviewList();review.add('historical-review','configuration','Review the complete resulting hull, all replacements and new hit charts; no base statistics are inherited automatically.');
   if(!p.bounded)review.add('historical-isolation','configuration','Alternate geometry lacks a reliable boundary');
-  for(const y of list(p.includesYears))if(panels.filter(q=>q.year===y).length!==1)review.add('refit-dependency','includesYears','No unique earlier panel for '+y);
+  for(const y of list(p.includesYears))if(!integer(p.year,1)||!integer(y,1)||y>=p.year||panels.filter(q=>q.year===y).length!==1)review.add('refit-dependency','includesYears','No unique earlier panel for '+y);
   configs.push({...envelope('historical-configuration',source,review.items),candidateId:'refit-panel-'+(i+1),base,title:p.title,printedYear:p.year,pointValue:p.pointValue,printedServiceYear:p.serviceYear,
    includesYears:list(p.includesYears),dependencyCandidates:list(p.includesYears).map(y=>({year:y,candidateIds:panels.flatMap((q,j)=>q.year===y?['refit-panel-'+(j+1)]:[])})),
    instructions:list(p.instructions),alternateCells:list(p.alternateCells),componentCandidates:list(p.componentCandidates),weaponMountCandidates:list(p.weaponMountCandidates),arcCandidates:list(p.arcCandidates),unresolvedCells:list(p.unresolvedCells),matchingYearRatingEvidence:p.year==null?[]:ratingEvidence(p.year),panelEvidence:p});
@@ -290,6 +304,7 @@ export function assemblePreparedBundles(directory,{catalog=WEAPON_CATALOG}={}){
   const folder=sourceFolder(row),{draft,evidence}=readDraft(folder,'ship-draft.json');sourceCheck(draft.record?.source,row,1);
   if(draft.status!=='unreviewed-draft'||draft.record.selectable!==false||draft.record.automaticCombatReady!==false)throw Error('Expected a disabled unreviewed ship draft');
   const candidate=assembleShip(draft,{catalog});candidate.artifacts={source:sourceCache.get(row.sha256),evidence,...artwork(folder,root,candidate.blockers,true)};
+  if(draft.conversion?.status==='review')candidate.blockers.push({code:'artwork-conversion',path:'draft-live.svg',message:draft.conversion.reason??'Conversion requires review'});
   writeCandidate(resolve(folder,'bundle-candidate.json'),candidate);
   result.shipCandidates.push({file:row.file,sha256:row.sha256,path:row.sha256+'/bundle-candidate.json',blockers:candidate.blockers.length,missingRequired:candidate.missingRequired,coverage:candidate.coverage});
  });
