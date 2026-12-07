@@ -2,6 +2,26 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  "lcv-control": {
+    "implementation": "shared/lcv-rules.mjs; shared/ship-condition.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Combined Control, sensor damage and one C&C critical on destruction."
+  },
+  "lcv-drive": {
+    "implementation": "shared/lcv-rules.mjs; shared/manoeuvre-thrusters.mjs; shared/vorchan-stage-server.mjs; shared/ship-condition.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Combined Drive, all directions, no overthrust."
+  },
+  "lcv-ew": {
+    "implementation": "shared/lcv-rules.mjs; shared/battle-command-ew.mjs; shared/battle-passive.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF p.112; Kitchen Sink 9.1.4. All but two EW points used offensively."
+  },
+  "lcv-damage": {
+    "implementation": "shared/vorchan-damage.mjs; shared/lcv-hit-geometry.mjs; shared/reactor-survival.mjs; shared/breaching-pod-rules.mjs",
+    "tests": "tests/minbari-batch1-remaining.test.mjs; tests/narn-lcv-integration.test.mjs",
+    "sourceReference": "2E Rules Compendium PDF pp.112–113; Kitchen Sink 9.1.4. Single chart, weapon facing priority, reactor shutdown; called shots not yet offered globally."
+  },
   "all-minbari-unit-initiative": {
     "implementation": "shared/fleet-initiative.mjs; shared/battle-command-dispatch.mjs",
     "tests": "tests/minbari-stage9-capital-engine.test.mjs; tests/fleet-initiative.test.mjs",
