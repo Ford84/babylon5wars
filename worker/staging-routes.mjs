@@ -1,7 +1,7 @@
 import {json,fail,readBody} from './http.mjs';
 import {uuid} from './auth.mjs';
 import {configuredCarrierHull} from '../shared/hangar-bays.mjs';
-import {validateFleet,fleetTotals,fighterPurchase,fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {validateFleet,fleetTotals,fighterPurchase,fleetEntryPoints,validateFleetPurchaseGroups} from '../shared/fleet-setup.mjs';
 import {isMapEnvironment,DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {VORCHAN_LIBRARY_RECORD,newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
@@ -14,7 +14,7 @@ export async function stagingRoute({req,db,gameId,game,members,user,route}){
   const b=await readBody(req);if(b.expectedRevision!==game.revision)return fail('Battle changed; reload',409);
   const environment=Object.hasOwn(b,'mapEnvironment')?b.mapEnvironment:(game.map_environment||DEFAULT_MAP_ENVIRONMENT);
   if(!isMapEnvironment(environment))return fail('Invalid map environment');
-  let fleet;try{fleet=validateFleet(b.entries,members,game.map_preset,b.deploymentMode);}catch(e){return fail(e.message);}
+  let fleet;try{fleet=validateFleet(b.entries,members,game.map_preset,b.deploymentMode);if(game.mode!=='solo-test')validateFleetPurchaseGroups(fleet,members);}catch(e){return fail(e.message);}
   const nextRevision=game.revision+1,ids=fleet.map(()=>uuid());
   let result;try{result=await db.batch([
    db.prepare('INSERT INTO fleet_setup_guards(game_id,expected_revision) VALUES(?,?)').bind(gameId,game.revision),
