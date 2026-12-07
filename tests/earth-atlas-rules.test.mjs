@@ -19,6 +19,7 @@ test('Thunderbolt cannot be purchased for Hyperion or Nova; Badger maximum one f
  }
  const aurora='earth-starfury-v3-2e-sf';assert.equal(fighterPurchase(base,{[BADGER_ID]:1,[aurora]:3}).count,24);
  assert.throws(()=>fighterPurchase(base,{[BADGER_ID]:1,[aurora]:2}));
+ assert.equal(fighterPurchase(base,{[BADGER_ID]:1,[aurora]:2},{},{preview:true}).count,18);
  assert.throws(()=>validateBadgerDeployment([{id:BADGER_ID,count:2},{id:aurora,count:5}]));
 });
 
