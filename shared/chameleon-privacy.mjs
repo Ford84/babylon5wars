@@ -2,6 +2,13 @@
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
+// The restricted preview needs own SCS data, not a copy of every runtime
+// field. In particular do not pass private targeting snapshots, EW records,
+// hidden-damage contexts, or dice transactions through an owner payload.
+function ownerPreviewTrial(t){
+ const css=t.chameleon;
+ return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),combatJournal:clone(css.combatJournal??[])}}:{})};
+}
 export function cssPublicAttack(a,units,lookup){
  const shown=a.cssComparison?.apparent??a;
  const source=units.find(u=>u.id===a.shipId),h=lookup(source?.private_state?.trial?.libraryId??source?.public_state?.libraryId);
@@ -54,7 +61,7 @@ export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActo
   const t=u.private_state.trial,own=u.owner_id===playerId;
   const projected=projectedChameleonShip(s,u,playerId,lookup,condition);
   if(projected)return {...projected,public_state:{...projected.public_state,condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
-  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:clone(u.private_state)}:{})};
+  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t)}}:{})};
  });
  const tier=s.cssShipTier;
  const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);
