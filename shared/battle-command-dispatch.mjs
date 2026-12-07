@@ -25,6 +25,7 @@ import {activeSmallCraft,moveFighter,currentMover,noteEntry,enterJump,moveShuttl
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {unitInitiative,rollSluggishInitiative} from './initiative-sequence.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {refreshBattleChameleons} from './battle-chameleon.mjs';
 
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function dispatchBattleCommand(state,playerId,command,die,context){
@@ -60,7 +61,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const mover=currentMover(s);
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
-  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r};Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action):moveShuttle(unit,command.action));noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);
+  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r};Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action):moveShuttle(unit,command.action));noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);refreshBattleChameleons(s,effectiveCondition);
   if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});
   if((unit.q!==before.q||unit.r!==before.r)&&queuePulsarAttack(s,unit)){s.pulsarResume={unitId:unit.id,pointId:command.enterPointId??null,done:false};return s;}
