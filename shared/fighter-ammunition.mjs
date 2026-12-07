@@ -1,5 +1,6 @@
 // Kitchen Sink 6.10, 8.11.6.4, 10.1.5.2; Razarik v2 official SCS.
 // Physical ammunition is separate from energy weapon readiness and generated ship torpedoes.
+import Y_FIGHTER_MISSILE from './weapons/y-fighter-missile.mjs';
 import {default as BASIC_MISSILE} from './weapons/basic-fighter-missile.mjs';
 import {default as LIGHT_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
@@ -44,28 +45,32 @@ export function fighterMissileLoss(fighter,profile,structureDamage){
  return {fighter:{...fighter,ammunition:{...fighter.ammunition,[id]:fighter.ammunition[id]-1}},lost:1};
 }
 
-// One reserve type per carrier faction in the current ruleset. Preserve legacy
-// numeric reserve saves; an Earth carrier's stock can never reload torpedoes.
+// Keep legacy numeric reserves and a separate typed FY pool. Never reload
+// a different missile type from another stock.
 export function carrierFighterAmmunition(ship){
  return ship?.faction==='Earth Alliance'?BASIC_MISSILE:['Centauri','Centauri Republic'].includes(ship?.faction)?LIGHT_TORPEDO:null;
 }
-export function equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter,reserve=0,dummyPerFighter=0,lookup}){
+export const compatibleFighterAmmunition=(ship,p)=>!!p&&(carrierFighterAmmunition(ship)?.id===p.id||ship?.faction==='Earth Alliance'&&p.id===Y_FIGHTER_MISSILE.id);
+export const fighterReserveKey=p=>p?.id===Y_FIGHTER_MISSILE.id?'yMissileReserve':'ammunitionReserve';
+export function equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter,reserve=0,dummyPerFighter=0,yLoadedPerFighter,yReserve=0,lookup}){
  const stock=carrierFighterAmmunition(ship);
  check(integer(reserve,0,10000)&&(!reserve||stock),'Unsupported carrier ammunition reserve');
  check(loadedPerFighter===undefined||integer(loadedPerFighter,0,stock?.id===BASIC_MISSILE.id?8:4),'Invalid fighter ammunition quantity');
  check(integer(dummyPerFighter,0,8)&&(!dummyPerFighter||stock?.id===BASIC_MISSILE.id),'Invalid dummy missile purchase');
- const next=structuredClone(flights);let points=reserve*(stock?.points??0),dummyEligible=false;
+ check(integer(yReserve,0,10000)&&(!yReserve||ship?.faction==='Earth Alliance'),'Invalid Y-missile reserve');
+ check(yLoadedPerFighter===undefined||ship?.faction==='Earth Alliance'&&integer(yLoadedPerFighter,0,4),'Invalid Y-missile load');
+ const next=structuredClone(flights);let points=reserve*(stock?.points??0)+yReserve*Y_FIGHTER_MISSILE.points,dummyEligible=false;
  for(const f of next){
   const p=lookup(f.flightType).ammunitionWeapon;if(!p)continue;
-  check(stock?.id===p.id,'Incompatible fighter ammunition stock');
+  check(compatibleFighterAmmunition(ship,p),'Incompatible fighter ammunition stock');
   check(!dummyPerFighter||p.losesOnDamage===true,'Dummy missiles require external missile hardpoints');
  if(p.losesOnDamage)dummyEligible=true;
- const loaded=loadedPerFighter??p.capacity-dummyPerFighter;
+ const loaded=(p.id===Y_FIGHTER_MISSILE.id?yLoadedPerFighter:loadedPerFighter)??p.capacity-dummyPerFighter;
  check(integer(loaded,0,p.capacity)&&loaded+dummyPerFighter<=p.capacity,'Fighter hardpoint capacity exceeded');
   const cost=purchaseFighterAmmunition(p,f.fighters.map(()=>loaded));
   points+=cost.points+dummyPerFighter*f.fighters.length*DUMMY_MISSILE_POINTS;
   for(const x of f.fighters)x.ammunition={...x.ammunition,[p.id]:loaded,...(dummyPerFighter?{[DUMMY_MISSILE_ID]:dummyPerFighter}:{})};
  }
  check(!dummyPerFighter||dummyEligible,'No missile-equipped fighters purchased');
- return {flights:next,points,...(reserve?{ammunitionReserve:reserve}:{})};
+ return {flights:next,points,...(reserve?{ammunitionReserve:reserve}:{}),...(yReserve?{yMissileReserve:yReserve}:{})};
 }

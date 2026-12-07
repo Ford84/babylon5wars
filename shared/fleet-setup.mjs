@@ -15,9 +15,9 @@ import {FIGHTER_CATALOG,fighterOptionsForCarrier} from './fighter-catalog.mjs';
 export {fighterOptionsForCarrier};
 export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 export function fighterPurchase(ship,selection={},ammo={}){
- if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  const finish=(count,points,flights)=>{
-  const equipped=equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter:ammo.loadedPerFighter,reserve:ammo.reserve??0,dummyPerFighter:ammo.dummyPerFighter??0,lookup:fighterFlightData});
+  const equipped=equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter:ammo.loadedPerFighter,reserve:ammo.reserve??0,dummyPerFighter:ammo.dummyPerFighter??0,yLoadedPerFighter:ammo.yLoadedPerFighter,yReserve:ammo.yReserve??0,lookup:fighterFlightData});
   const navigatorPoints=purchaseFighterNavigators(equipped.flights,ammo.navigator,fighterFlightData);
   return {...equipped,count,points:points+equipped.points+navigatorPoints};
  };

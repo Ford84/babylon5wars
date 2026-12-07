@@ -42,7 +42,7 @@ export function commitFighterBallisticsForInstallation(f,units,turn,orders,data)
    const x=n.fighters.find(x=>survivingFighter(x,data)&&(x.ammunition?.[p.id]??0)>0&&(x.ammoLaunchTurn!==turn||(x.ammoLaunched?.[p.id]??0)<p.launchRate));
    check(x,'Insufficient fighter ammunition or launch rate');Object.assign(x,spendFighterAmmunition(x,p,1,turn));
    const target=units.find(t=>t.id===o.targetId),seq=salvos.length;
-   salvos.push({id:JSON.stringify([f.id,turn,p.id==='basic-fighter-missile'?p.id:'light-torpedo',seq]),turn,sourceId:f.id,ownerId:f.owner_id,mountId:p.id+'-'+seq,weaponId:p.id,name:p.name,targetId:target.id,targetKind:target.kind??'ship',mode:'normal',count:1,maximumTravelRange:p.maximumTravelRange??p.range,origin:{q:f.q,r:f.r},launchFacing:f.facing,targetAtLaunch:{q:target.q,r:target.r},launchApproach:f.sameHexPrevious?.[target.id]??null,sourceSnapshot:{id:f.id,kind:f.kind,label:f.label,owner_id:f.owner_id,flightType:f.flightType,q:f.q,r:f.r,facing:f.facing,status:'lost',fighters:[]}});
+   salvos.push({id:JSON.stringify([f.id,turn,p.id==='basic-fighter-missile'||p.snapFire?p.id:'light-torpedo',seq]),turn,sourceId:f.id,ownerId:f.owner_id,mountId:p.id+'-'+seq,weaponId:p.id,name:p.name,targetId:target.id,targetKind:target.kind??'ship',mode:'normal',count:1,maximumTravelRange:p.maximumTravelRange??p.range,origin:{q:f.q,r:f.r},launchFacing:f.facing,targetAtLaunch:{q:target.q,r:target.r},launchApproach:f.sameHexPrevious?.[target.id]??null,sourceSnapshot:{id:f.id,kind:f.kind,label:f.label,owner_id:f.owner_id,flightType:f.flightType,q:f.q,r:f.r,facing:f.facing,status:'lost',fighters:[]}});
   }
  }
  n.ballisticCommittedTurn=turn;return {flight:n,salvos};

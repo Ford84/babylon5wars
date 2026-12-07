@@ -1,6 +1,6 @@
 import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
-import {carrierFighterAmmunition,ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
+import {compatibleFighterAmmunition,fighterReserveKey,ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
@@ -27,13 +27,15 @@ export function fighterHangarOptions(s,ship,hull,available,bays=null){
   const craft=[a,b].flatMap(f=>active(f).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class})));
   return bays.filter(dest=>dest.available&&bayFits(hull,dest,[...carrierBayOccupants(s,ship).filter(c=>c.bayId===dest.systemId&&!ready.has(c.id)),...craft])).map(dest=>({id:JSON.stringify([a.id,b.id,dest.systemId]),flightIds:[a.id,b.id],bayId:dest.systemId,label:a.label+' + '+b.label+' → '+dest.systemId}));
  }));
- const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p&&p.id===carrierFighterAmmunition(hull)?.id?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
- return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammo};
+ const ammoStocks={ammunitionReserve:t.ammunitionReserve??0,yMissileReserve:t.yMissileReserve??0},ammoStock=Object.values(ammoStocks).reduce((a,b)=>a+b,0),ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon,key=fighterReserveKey(p);return compatibleFighterAmmunition(hull,p)?ammunitionReloadOptions(f,p,ammoStocks[key],s.turn,quality,slowFor(f)).map(x=>({...x,stockKey:key,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot+' · '+p.name})):[];}):[];
+ return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammoStocks,ammo};
 }
 export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],launchFighters=[],launchFighterSlots=null,loss=[]}){
  const h=o.fighterSupport;
  if(!Array.isArray(reloadAmmo)||new Set(reloadAmmo.map(x=>x.id)).size!==reloadAmmo.length||reloadAmmo.some(x=>!h.ammo.some(a=>a.id===x.id&&Number.isInteger(x.count)&&x.count>0&&x.count<=a.max))||reloadAmmo.reduce((n,x)=>n+x.count,0)>h.ammoStock)fail('Invalid or insufficient ammunition reload stock');
- const ammunition=reloadAmmo.map(x=>({...h.ammo.find(a=>a.id===x.id),count:x.count}));if(ammunition.some(x=>loss.includes(x.id)||launchFighters.includes(x.flightId)))fail('Reloading craft cannot launch or be lost on the same turn');
+ const ammunition=reloadAmmo.map(x=>({...h.ammo.find(a=>a.id===x.id),count:x.count}));
+ if(h.ammoStocks&&Object.entries(h.ammoStocks).some(([key,stock])=>ammunition.filter(a=>a.stockKey===key).reduce((n,a)=>n+a.count,0)>stock))fail('Insufficient ammunition of selected type');
+ if(ammunition.some(x=>loss.includes(x.id)||launchFighters.includes(x.flightId)))fail('Reloading craft cannot launch or be lost on the same turn');
  for(const [ids,options] of [[recoverFighters,h.recover],[replacePilots,h.pilots],[recombineFlights,h.combine]])if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!options.some(x=>x.id===id)))fail('Invalid fighter hangar selection');
  const r=recoverFighters.map(id=>h.recover.find(x=>x.id===id)),p=replacePilots.map(id=>h.pilots.find(x=>x.id===id)),c=recombineFlights.map(id=>h.combine.find(x=>x.id===id)),used=c.flatMap(x=>x.flightIds);
  if(p.length>h.reserve||new Set(used).size!==used.length||p.some(x=>loss.includes(x.id)||launchFighters.includes(x.flightId))||used.some(id=>launchFighters.includes(id)||loss.some(x=>x.startsWith(id+':'))))fail('Conflicting fighter servicing orders');
@@ -44,7 +46,7 @@ export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots
 function freshId(s,ship){let i=1,id;do{id=ship.id+'-flight-serviced-'+s.turn+'-'+i++;}while(s.fighterFlights.some(f=>f.id===id));return id;}
 export function applyFighterHangar(s,ship,o,orders,log){
  const t=ship.private_state.trial;
- for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),r=reloadFighterAmmunition(f,p,t.ammunitionReserve??0,items,s.turn,crewQuality(hullProfile(t.libraryId)),hangarBayCriticals(hullProfile(t.libraryId),t.condition.effects,f.hangarBayId).slow);Object.assign(f,r.flight);t.ammunitionReserve=r.stock;log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
+ for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),key=fighterReserveKey(p),r=reloadFighterAmmunition(f,p,t[key]??0,items,s.turn,crewQuality(hullProfile(t.libraryId)),hangarBayCriticals(hullProfile(t.libraryId),t.condition.effects,f.hangarBayId).slow);Object.assign(f,r.flight);t[key]=r.stock;log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
  if(orders.pilots.length)t.replacementPilots=o.fighterSupport.reserve-orders.pilots.length;
  for(const x of orders.pilots){const f=s.fighterFlights.find(f=>f.id===x.flightId);const craft=f.fighters.find(y=>y.slot===x.slot);delete craft.pilot;if(craft.derelictRecovered){delete craft.derelictRecovered;craft.droppedOut=false;}log(s,'fighter_pilot_replaced',{shipId:ship.id,flightId:f.id,slot:x.slot});}
  for(const x of orders.combine){const [a,b]=x.flightIds.map(id=>s.fighterFlights.find(f=>f.id===id)),fighters=[...active(a),...active(b)].map((x,i)=>({...x,slot:i+1})),ca=a.flightCriticals??{},cb=b.flightCriticals??{};
