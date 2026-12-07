@@ -75,6 +75,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          npm ci --no-audit --no-fund
           npm run import:ship -- /tmp/starbase-source/bundles --batch
           npm run import:ship -- /tmp/starbase-source/bundles --batch --apply
           npm run verify:ship-activation
