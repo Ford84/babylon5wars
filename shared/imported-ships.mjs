@@ -103,6 +103,16 @@ import source100 from "./ships/narn/narn-privateer-lkarus-early-v1-2e-rp2.mjs";
 import source101 from "./ships/narn/narn-privateer-tlaca-early-v1-2e-rp2.mjs";
 import source102 from "./ships/narn/narn-tlacran-early-v1-2e-rp2.mjs";
 import source103 from "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs";
+import source104 from "./ships/centauri/centauri-javelin-v1-2e-rp2.mjs";
+import source105 from "./ships/centauri/centauri-jenas-v3-2e-wcr.mjs";
+import source106 from "./ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs";
+import source107 from "./ships/centauri/centauri-lupa-matter-v2-2e-v4.mjs";
+import source108 from "./ships/centauri/centauri-lupa-particle-v2-2e-v4.mjs";
+import source109 from "./ships/centauri/centauri-lupa-plasma-v2-2e-v4.mjs";
+import source110 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5.mjs";
+import source111 from "./ships/centauri/centauri-plasma-kutai-v1-2e-s5-2206.mjs";
+import source112 from "./ships/centauri/centauri-privateer-mogortha-v1-2e-rp2.mjs";
+import source113 from "./ships/centauri/centauri-tatros-v3-2e-wcr.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -209,8 +219,18 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/narn/narn-privateer-lkarus-early-v1-2e-rp2.mjs",
   "./ships/narn/narn-privateer-tlaca-early-v1-2e-rp2.mjs",
   "./ships/narn/narn-tlacran-early-v1-2e-rp2.mjs",
-  "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs"
+  "./ships/narn/narn-tlos-early-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-javelin-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-jenas-v3-2e-wcr.mjs",
+  "./ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-matter-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-particle-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-lupa-plasma-v2-2e-v4.mjs",
+  "./ships/centauri/centauri-plasma-kutai-v1-2e-s5.mjs",
+  "./ships/centauri/centauri-plasma-kutai-v1-2e-s5-2206.mjs",
+  "./ships/centauri/centauri-privateer-mogortha-v1-2e-rp2.mjs",
+  "./ships/centauri/centauri-tatros-v3-2e-wcr.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));
