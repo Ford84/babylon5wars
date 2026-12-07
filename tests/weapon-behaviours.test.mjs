@@ -57,7 +57,7 @@ test('delegated ballistic and ammunition routes match actual profiles without pr
   assert.equal(activeWeaponBehaviourRoute('ballistic-launch',r.subject,r.domain),selectable);
  }
  assert.ok(STAGED_WEAPON_CATALOG['class-s-missile-rack']);
- assert.equal(Object.hasOwn(WEAPON_CATALOG,'class-s-missile-rack'),false);
+ assert.equal(Object.hasOwn(WEAPON_CATALOG,'class-s-missile-rack'),true);
  assert.equal(fighterBallisticProfile('light-molecular-torpedo').reloadRate,null);
  assert.equal(delegatedWeaponBehaviours('unknown','ship').length,0);
  assert.ok(weaponSpecialistCoverage('energy-mine').some(x=>x.id==='proximity-target'&&x.status==='active'));
