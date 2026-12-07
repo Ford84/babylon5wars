@@ -21,23 +21,23 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const weapon=selectFighterWeapon(fighterFlightData(flight.flightType),flight,turn,weaponId);
  const range=hexDistance(flight,ship),bearing=bearingDegrees(flight,ship,{sameHexPrevious}),incoming=facingDirections(flight,ship,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
- const allowed=flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&fighterWeaponArc(flight,ship,bearing,weapon)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
+ const allowed=(!weapon.snapFire||range===0)&&flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&fighterWeaponArc(flight,ship,bearing,weapon)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
  const jammer=jammerState(jammerAgainst(flight,ship,turn));
  const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
- if(jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
- const shield=shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
+ if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
+ const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- const havocBonus=havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
+ const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
  return {allowed,ready:allowed&&!!direction,weapon,range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
- return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:fighterFlightStatus(flight).activeCount}];
+ return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:preview.weapon.snapFire?1:fighterFlightStatus(flight).activeCount,...(preview.weapon.snapFire?{individual:true}:{})}];
 }
 export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
  const attacks=fighterShipAttackDeclarations(flight,ship,options);
@@ -56,7 +56,7 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  const targetNumber=preview.chanceToHit+intercept.total;
  const context={actorId:flight.owner_id,unitId:flight.id,targetId:ship.id};
  const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
- const roll=scopedDice(die,{...context,label:'Fighter Flight Attack',presentation})(20);
+ const roll=scopedDice(die,{...context,label:weapon.snapFire?'Y-Missile Snap Fire':'Fighter Flight Attack',presentation})(20);
  const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
  const shots=Array.from({length:result.hits},(_,i)=>{
   const locationRoll=scopedDice(die,{...context,label:'Fighter Hit Location'})(20),primaryRoll=die.interactive?null:scopedDice(die,{...context,label:'Fighter Primary Location'})(20);

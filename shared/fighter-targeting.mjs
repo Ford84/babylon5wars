@@ -18,6 +18,8 @@ export function fighterWeaponArc(attacker,target,bearing,weapon){
 }
 // Compendium: Jinking and Flight Level Combat. Jammer and target jinking do not stack.
 export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=target.kind==='fighter-flight'&&jammerBlocksLink(attacker,target,attacker.movement?.turn??1),lockedOn=!targetJammer}){
+ // Class-FY at point blank: an individual direct shot, not a guided lock-on.
+ if(weapon.snapFire){const ownJinking=-(attacker.jinking??0),targetJinking=-(target.jinking??0),bonus=weapon.snapAttackBonus;return {baseDefence:defence,lockedOn:false,stealthModifier:0,ew:{ownJinking,targetJinking,total:ownJinking+targetJinking},fireControl:0,rangePenalty:0,baseRangePenalty:0,jammerPenalty:0,defensivePenalty:targetJinking,snapBonus:bonus,chanceToHit:defence===null?null:defence+bonus+ownJinking+targetJinking};}
  const ew=fighterEWModifiers({attacker,target,range});
  const baseRangePenalty=weapon.rangePenaltyPerHex*range;
  const jammerPenalty=targetJammer?baseRangePenalty:0;
@@ -38,7 +40,7 @@ export function fighterTargeting(attacker,target,{arcAllows=null,defenderDirecti
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
  const arc=arcAllows??((a,b,g)=>fighterWeaponArc(a,b,g,weapon));
- const allowed=!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arc==='function'&&arc(attacker,target,bearing)===true&&los.clear;
+ const allowed=(!weapon.snapFire||range===0)&&!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arc==='function'&&arc(attacker,target,bearing)===true&&los.clear;
  const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterOperationalStats(target).defence)[direction]:null;
  return {allowed,range,direction,incoming,bearing,los,targetJammer,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
 }

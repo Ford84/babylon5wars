@@ -99,6 +99,7 @@ export function resolveFlightAttack(flight,chanceToHit,roll,weapon=fighterFlight
  if(!Number.isSafeInteger(chanceToHit))throw new RangeError('chance to hit');
  if(!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('d20');
  const data=fighterFlightData(flight.flightType);
+ if(weapon.snapFire){const hits=roll<=chanceToHit?1:0;return {chanceToHit,roll,activeCount:1,fraction:hits?'all':'0',hits,misses:1-hits,weapon:weapon.name,gunHits:hits,linked:false,individual:true};}
  const activeCount=eligibleFighterSlots(flight).length;
  const margin=chanceToHit-roll;
  const sixths=margin>=7?6:margin>=5?5:margin>=3?4:margin>=0?3:margin>=-2?2:margin>=-4?1:0;

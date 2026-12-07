@@ -95,7 +95,8 @@ export function fighterAttackCalculation(p,intercept={total:0}){
  let total=p.baseDefence;
  const steps=['Defence ('+total+')'];
  const add=(label,v)=>{if(!Number.isFinite(v))return;total+=v;steps.push(label+' '+signed(v)+' ('+total+')');};
- if(Number.isFinite(p.offensiveBonus)){
+ if(Number.isFinite(p.snapBonus)){add('Y-Missile Snap Fire',p.snapBonus);if(p.ew?.ownJinking)add('Own Jinking',p.ew.ownJinking);if(p.ew?.targetJinking)add('Target Jinking',p.ew.targetJinking);}
+ else if(Number.isFinite(p.offensiveBonus)){
   add('Offensive Bonus',p.offensiveBonus);
   add('Range',p.rangePenalty);
   if(p.defensivePenalty)add('Jammer / Target Jinking (Worse Penalty)',p.defensivePenalty);
