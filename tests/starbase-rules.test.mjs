@@ -83,7 +83,7 @@ for(const h of bases)test(h.name+': independent criticals, pooling and isolated 
  const local=basePowerNetwork({hull:h,systemPower,damage,reactors:{forward_reactor:{powerLoss:2}},deactivated:[mount.id]});assert.equal(local.valid,true);
 });
 test('Stable bases differ from orbital satellites and enormous mobile units',()=>{
- const h=bases[0];assert.equal(isStarbase({class:'enormous'}),false);assert.equal(isStarbase(source('tgan')),false);
+ const h=bases[0];assert.equal(isStarbase({class:'enormous'}),false);assert.equal(isStarbase({class:'osat'}),false);
  assert.equal(stableStarbase(h,{}),true);assert.equal(stableStarbase(h,{stable:false}),false);
  assert.throws(()=>validateBaseDeployment(h,1,'fixed'),/speed zero/);
  const start={q:4,r:8,facing:5,speed:0,baseRotation:'clockwise'},one=rotateStarbase(h,start,1);
