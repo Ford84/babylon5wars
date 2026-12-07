@@ -147,6 +147,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
    const git=args=>assert.equal(spawnSync('git',args,{stdio:'inherit'}).status,0,'Git staging failed');
    git(['add','--',hull,bundle]);
    git(['rm','-r','--','.model-transfer']);
+   git(['fetch','--no-tags','--depth=1','origin','fd1e06e21143eb6aa54d116d9c529853df8d21a8']);
    git(['restore','--source=fd1e06e21143eb6aa54d116d9c529853df8d21a8','--staged','--worktree','--','scripts/replace-model.mjs']);
   }
  }

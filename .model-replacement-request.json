@@ -6,5 +6,6 @@
   },
   "target": "/models/ships/minbari-blue-dwarf.glb.gz",
   "sha256": "de1758d2753dfa15acfa18dc8d73cc6b4954a8fb53a72b72ce6093e6d5508961",
-  "transfer": "blue-dwarf-rc2"
+  "transfer": "blue-dwarf-rc2",
+  "transferRetry": 1
 }
