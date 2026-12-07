@@ -32,7 +32,7 @@ Original project earth_official.zip, Ships of the Fleet directory, page 1 of eac
 All three have two standard shuttles (thrust 3, armour 1, defence 8/10). Parenthesised defence retained literally for later schema mapping. Nova: enforce existing no-Thunderbolt family restriction (Atlas Stage 4AB).
 
 ### Mount inventory
-- Nova: 18 Laser/Pulse Arrays (1–4 forward, 5–9 port, 10–14 starboard, 15–18 aft); four Mk-I interceptors (19–20 forward, 21–22 aft). Do not split each array into two physical weapons; source gives 5 power per mount. Turn delay chart rounds upward. 
+- Nova: 18 Laser/Pulse Arrays (1–4 forward, 5–9 port, 10–14 starboard, 15–18 aft); four Mk-I interceptors (19–20 forward, 21–22 aft). Do not split each array into two physical weapons; source gives 5 power per mount. Turn delay chart rounds upward.
 - Omega: four Heavy Laser Cannons (1–2 forward, 3–4 aft), two Heavy Pulse Cannons (5–6 forward), twelve Standard Particle Beams (7–12 port, 13–18 starboard), six Mk-II interceptors (19–20 forward, 21 port, 22 starboard, 23–24 aft).
 - Orestes: Heavy Lasers 1–2 forward, Railguns 3–4 forward, Medium Pulse Cannons 5–6 port and 7–8 starboard, Medium Lasers 9–10 aft, Standard Particle Beams 11–12 primary, Mk-I interceptors 13 forward and 14 aft. No jump engine; preserve the primary weapon entries rather than moving them to side hit charts.
 
