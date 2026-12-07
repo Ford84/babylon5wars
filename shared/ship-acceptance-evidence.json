@@ -1375,6 +1375,54 @@
         "schematic": "a38c73f803a709ecc26209a1e8739ca5c6337279736a5ed816d8124235723cc7",
         "editable": "e88fe9f178f211e6996190088e5efbc2a4bbbf513867fcc6ac233e0da26dd022"
       }
+    },
+    "narn-privateer-lkarus-early-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-lkarus-early-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2231–2243, 430 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 4 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 475 minus 8 equals 467; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
+      "recordSha256": "2be784282b90c7fd68dea273220ed46838534e8f89c5255c7aebd346493de67d",
+      "assets": {
+        "schematic": "d4afcc8c4cefe7f620bdb79dd9672fec176ae16d35b60a8d1adf6c7e76fdc207",
+        "editable": "48c564cc3bcfef1f9ab1268d8ed2fcd8a53a21e443667d78442d5caddc737b4b"
+      }
+    },
+    "narn-privateer-tlaca-early-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-tlaca-early-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
+      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2226–2243, 280 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 2 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 151 minus 4 equals 147; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
+      "recordSha256": "a028e7dec7e53218c10b263e4a6312d7001648255a14e52aef9e78150197c337",
+      "assets": {
+        "schematic": "3f6ea228877de98911c98519bb4b5dabbad0ca05f2f56d1054806c66d0d5eff6",
+        "editable": "0b390a9c340690d8bbdbcce2667090f01f366c6f312980750a4e62e5e726dcca"
+      }
+    },
+    "narn-tlacran-early-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlacran-early-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2217–2243, 110 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 2 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 276 minus 4 equals 272; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
+      "recordSha256": "86efc7cba0ba327ae401d408886e5e5e7181ad945e6da654d104ab5c0fceb59f",
+      "assets": {
+        "schematic": "d7303abccfc22ccd4aac14bdb91278bed24ba0dc9b18f895d72ceea1f157e168",
+        "editable": "23a4c1865be0536ef0980420abb9fa0b6b511427c4ce699f4acd77f1459a4004"
+      }
+    },
+    "narn-tlos-early-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlos-early-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2223–2243, 240 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 4 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 721 minus 8 equals 713; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
+      "recordSha256": "d699cc4fd394d525bd40208e13a9a6346f289ab6be2ad9c21c225a30d9b51989",
+      "assets": {
+        "schematic": "cfafb5563b7b98b3720d2d0e48e5cff4c7b4240a86dc830d255f501f118696e5",
+        "editable": "2362d42f3261b4aea5bb5209ebb720b19fb18db522a3c04634943b571e9ad83b"
+      }
     }
   }
 }
