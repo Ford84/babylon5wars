@@ -1,3 +1,4 @@
+import {fighterMissileLoss} from './fighter-ammunition.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData} from './fighter-catalog.mjs';
 export {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData};
@@ -83,9 +84,11 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const penetrating=rawDamage-armourApplied;
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
+  const missileLoss=fighterMissileLoss(next.fighters.find(f=>f.slot===slot),data.ammunitionWeapon,structureDamage);
+  if(missileLoss.lost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?missileLoss.fighter:f)};
   if(shock&&rawDamage>0)next={...next,fighters:next.fighters.map(f=>f.slot===slot&&!f.destroyed?{...f,shockDropoutTurn:turn}:f)};
   if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
-  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!next.fighters.find(f=>f.slot===slot).destroyed}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!next.fighters.find(f=>f.slot===slot).destroyed}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,...(missileLoss.lost?{missilesLost:missileLoss.lost}:{}),overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }

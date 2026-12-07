@@ -94,7 +94,7 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
  require(Number.isSafeInteger(targetNumber),'Invalid target number');
  const impact=ballisticImpact(salvo,target,profile);
  if(!impact.eligible)return {salvoId:salvo.id,impact,roll:null,hits:0};
- const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:profile.generated?profile.name+' Attack':'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:profile.generated||profile.id==='basic-fighter-missile'?profile.name+' Attack':'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
  return {salvoId:salvo.id,impact,roll,hits:saturationHits({count:salvo.count,targetNumber,roll,step:profile.saturationStep})};
 }
 export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){

@@ -30,7 +30,7 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
  const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const targetNumber=defence+missile+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
- const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
  return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.

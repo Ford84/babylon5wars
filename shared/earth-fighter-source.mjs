@@ -1,5 +1,6 @@
 // Official Earth Alliance fighter control sheets; page 1 of each original PDF.
 // All six damage-track lengths were counted on the original graphics.
+import {basicFighterMissileInstallation} from './fighter-ammunition.mjs';
 import {fighterWeapon} from './weapon-catalog.mjs';
 const flightChart=[{relative:'5 or more above',fraction:'0'},{relative:'3–4 above',fraction:'1/6'},{relative:'1–2 above',fraction:'1/3'},{relative:'0–2 below',fraction:'1/2'},{relative:'3–4 below',fraction:'2/3'},{relative:'5–6 below',fraction:'5/6'},{relative:'7 or more below',fraction:'all'}];
 export const EARTH_FIGHTER_SOURCES=Object.freeze([
@@ -227,11 +228,11 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     "verification": {
       "sourceReviewed": true,
       "blockedBy": [
-        "Independent rear gun and firing arcs",
-        "Basic Fighter Missile launch, reload and guidance"
+        "Independent rear gun and firing arcs"
       ]
     }
   },
+  ammunitionWeapon:basicFighterMissileInstallation(8),
   weapon:fighterWeapon('uni-pulse-cannon',2,true,{firingArc:'standard-fighter-forward'}),
   flightLevelCombat:flightChart.map(row=>({...row}))
  },
@@ -296,11 +297,11 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     "verification": {
       "sourceReviewed": true,
       "blockedBy": [
-        "Basic Fighter Missile launch, reload and guidance",
         "Optional navigator purchase and guidance"
       ]
     }
   },
+  ammunitionWeapon:basicFighterMissileInstallation(6),
   weapon:fighterWeapon('gatling-pulse-cannon',1,false,{firingArc:'standard-fighter-forward'}),
   flightLevelCombat:flightChart.map(row=>({...row}))
  },

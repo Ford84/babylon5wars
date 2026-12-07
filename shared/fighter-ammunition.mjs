@@ -3,6 +3,7 @@
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
 export {default as LIGHT_BALLISTIC_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
 export {default as LIGHT_ION_TORPEDO} from './weapons/light-ion-torpedo.mjs';
+export {BASIC_FIGHTER_MISSILE,basicFighterMissileInstallation} from './weapons/basic-fighter-missile.mjs';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 export function purchaseFighterAmmunition(profile,loads,reserve=0){
@@ -26,4 +27,11 @@ export function reloadFighterAmmunition(flight,profile,stock,orders,turn,quality
  const next=structuredClone(flight);
  for(const o of orders){const f=next.fighters.find(x=>x.slot===o.slot);f.ammunition={...f.ammunition,[profile.id]:(f.ammunition?.[profile.id]??0)+o.count};f.lastAmmoReloadTurn=turn;}
  return {flight:next,stock:stock-total};
+}
+
+// Compendium p58 (PDF p59): one loaded missile lost per damaging volley
+// that penetrates armour for at least two points. Empty hardpoints never count.
+export function fighterMissileLoss(fighter,profile,structureDamage){
+ if(!profile?.losesOnDamage||structureDamage<2||!(fighter.ammunition?.[profile.id]>0))return {fighter,lost:0};
+ return {fighter:{...fighter,ammunition:{...fighter.ammunition,[profile.id]:fighter.ammunition[profile.id]-1}},lost:1};
 }

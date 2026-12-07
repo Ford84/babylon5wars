@@ -16,7 +16,7 @@ const inArc=(f,t)=>standardFighterArc(f,t,bearingDegrees(f,t,{sameHexPrevious:f.
 export function fighterBallisticOptions(f,units,turn){
  if(f.status!=='deployed'||f.ballisticCommittedTurn===turn)return [];
  const p=profile(f);if(!p)return [];
- const slots=fighterFlightStatus(f).activeSlots,stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+Math.min(p.launchRate,x.ammunition?.[p.id]??0),0);
+ const slots=fighterFlightStatus(f).activeSlots,stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+Math.min(Math.max(0,p.launchRate-(x.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0)),x.ammunition?.[p.id]??0),0);
  if(!stored)return [];
  const targets=units.filter(t=>t.owner_id!==f.owner_id&&!t.withdrawn&&!t.public_state?.condition?.shipDestroyed&&!t.private_state?.trial?.condition?.damage?.shipDestroyed&&(!t.kind||t.status==='deployed')&&!podFireBlock(f,t,{collateralSupported:true})&&inArc(f,t)&&lineOfSight({shooter:f,target:t,blockingHexes:[]}).clear).flatMap(t=>{const distance=ballisticDistance(f,t),limit=jammerBlocksLink(f,t,turn)?Math.floor(p.range/2):p.range;return distance<=limit?[{id:t.id,label:t.label??t.id,kind:t.kind??'ship',distance,limit}]:[];});
  return targets.length?[{mountId:p.id,name:p.name,stored,capacity:slots.length*p.launchRate,targets,independent:true}]:[];
@@ -33,7 +33,7 @@ export function commitFighterBallistics(f,units,turn,orders){
    const x=n.fighters.find(x=>survivingFighter(x,fighterFlightData(n.flightType))&&(x.ammunition?.[p.id]??0)>0&&(x.ammoLaunchTurn!==turn||(x.ammoLaunched?.[p.id]??0)<p.launchRate));
    check(x,'Insufficient fighter ammunition or launch rate');Object.assign(x,spendFighterAmmunition(x,p,1,turn));
    const target=units.find(t=>t.id===o.targetId),seq=salvos.length;
-   salvos.push({id:JSON.stringify([f.id,turn,'light-torpedo',seq]),turn,sourceId:f.id,ownerId:f.owner_id,mountId:p.id+'-'+seq,weaponId:p.id,targetId:target.id,targetKind:target.kind??'ship',mode:'normal',count:1,maximumTravelRange:p.range,origin:{q:f.q,r:f.r},launchFacing:f.facing,targetAtLaunch:{q:target.q,r:target.r},launchApproach:f.sameHexPrevious?.[target.id]??null,sourceSnapshot:{id:f.id,kind:f.kind,label:f.label,owner_id:f.owner_id,flightType:f.flightType,q:f.q,r:f.r,facing:f.facing,status:'lost',fighters:[]}});
+   salvos.push({id:JSON.stringify([f.id,turn,p.id==='basic-fighter-missile'?p.id:'light-torpedo',seq]),turn,sourceId:f.id,ownerId:f.owner_id,mountId:p.id+'-'+seq,weaponId:p.id,name:p.name,targetId:target.id,targetKind:target.kind??'ship',mode:'normal',count:1,maximumTravelRange:p.maximumTravelRange??p.range,origin:{q:f.q,r:f.r},launchFacing:f.facing,targetAtLaunch:{q:target.q,r:target.r},launchApproach:f.sameHexPrevious?.[target.id]??null,sourceSnapshot:{id:f.id,kind:f.kind,label:f.label,owner_id:f.owner_id,flightType:f.flightType,q:f.q,r:f.r,facing:f.facing,status:'lost',fighters:[]}});
   }
  }
  n.ballisticCommittedTurn=turn;return {flight:n,salvos};

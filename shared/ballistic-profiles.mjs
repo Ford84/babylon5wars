@@ -5,14 +5,15 @@ import {ballisticProfile as ION_TORPEDO} from './weapons/ion-torpedo.mjs';
 import {ballisticProfile as CLASS_S_MISSILE_RACK} from './weapons/class-s-missile-rack.mjs';
 import LIGHT_BALLISTIC_TORPEDO from './weapons/light-ballistic-torpedo.mjs';
 import LIGHT_ION_TORPEDO from './weapons/light-ion-torpedo.mjs';
-export {BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
+import BASIC_FIGHTER_MISSILE from './weapons/basic-fighter-missile.mjs';
+export {BASIC_FIGHTER_MISSILE,BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
 const ships=Object.freeze({[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
-const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO});
+const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO,[BASIC_FIGHTER_MISSILE.id]:BASIC_FIGHTER_MISSILE});
 export const shipBallisticProfile=id=>Object.hasOwn(ships,id)?ships[id]:null;
 export const fighterBallisticProfile=id=>Object.hasOwn(fighterAmmo,id)?fighterAmmo[id]:null;
 export function ballisticSalvoProfile(salvo){
  const fighter=fighterBallisticProfile(salvo.weaponId);
- const p=fighter?{...fighter,capacity:1,maximumLaunchRange:fighter.range,maximumTravelRange:fighter.range,saturationStep:4}:shipBallisticProfile(salvo.weaponId??BALLISTIC_TORPEDO.id);
+ const p=fighter?{...fighter,capacity:1,maximumLaunchRange:fighter.range,maximumTravelRange:fighter.maximumTravelRange??fighter.range,saturationStep:4}:shipBallisticProfile(salvo.weaponId??BALLISTIC_TORPEDO.id);
  if(!p)throw new RangeError('Unknown ballistic weapon '+salvo.weaponId);
  return {...p,maximumTravelRange:salvo.maximumTravelRange??p.maximumTravelRange};
 }
