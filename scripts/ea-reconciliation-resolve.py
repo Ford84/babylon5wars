@@ -233,7 +233,7 @@ def resolve(p,o,b,t):
         ea_finish=o[o.index(' const finish='):]
         ea_finish=ea_finish.replace(' const finish=',' const finish=ship?.faction!==\'Earth Alliance\'?prepareMain():',1)
         return a+ea_finish,'retain existing typed purchases and EA-specific options'
-    if p=='src/BallisticActions.jsx' and ('Launch before movement' in o or 'm.missileChoices' in o):
+    if p=='src/BallisticActions.jsx' and ('Launch before movement' in o or 't.missileChoices' in o):
         return o.replace("m.independent?' Shot'+(n===1?'':'s'):' Torpedo'+(n===1?'':'es')","m.independent?' Shot'+(n===1?'':'s'):m.magazineCapacity!==undefined?' Missile'+(n===1?'':'s'):' Torpedo'+(n===1?'':'es')"),'retain variable warhead controls and finite rack label'
     if p=='src/FighterActions.jsx' and 'Independent Rear Gun' in o and 'enormousBlockingHexes' in t:
         return o.replace('{weaponId}):fighterShipPreview(f,t,{turn,weaponId})','{weaponId,blockingHexes:enormousBlockingHexes(detail.ships)}):fighterShipPreview(f,t,{turn,weaponId,blockingHexes:enormousBlockingHexes(detail.ships)})').replace('{gun,turn});','{gun,turn,blockingHexes:enormousBlockingHexes(detail.ships)});').replace("{armedShuttleProfile(f).weapon.name??'Light Fusion Cannon'} {gun}","{armedShuttleProfile(f).weapon.name??'Light Fusion Cannon'} {armedShuttleProfile(f).weapon.linked?'(2 Linked)':gun}"),'retain multi-gun EA orders, LOS and linked guns'
@@ -254,9 +254,9 @@ def resolve(p,o,b,t):
         main_table=z[-1].split('{budget?.baseNetwork&&',1)[1].split('{budgetError&&',1)[0]
         a[-1]=a[-1].replace('{budgetError&&','{budget?.baseNetwork&&'+main_table+'{budgetError&&',1)
         return '\n'.join(a)+'\n','retain station network table, LCV thrust checks and EA sensor/interface'
-    if p=='src/PowerActions.jsx' and 'MissileTransfers' in o and 'isStarbase' in t:
+    if p=='src/PowerActions.jsx' and 'MissileTransfers hull=' in o and 'isStarbase' in t:
         # Both independently inserted controls at the same location.
-        if not b.strip():return t+o,'retain station and missile transfer controls'
+        return o.replace('tractorPower+sustainedPower>available}', 'tractorPower+sustainedPower>available||isStarbase(hull)&&!!budgetError}'),'retain station budget guard and missile transfer controls'
     if p=='src/WeaponActions.jsx' and 'weaponForMode(card,mode)' in o and 'enormousBlockingHexes' in t:
         return o.replace('mountId:m.id,mode:mode,sameHexPrevious','mountId:m.id,mode:mode,blockingHexes:enormousBlockingHexes(detail.ships),sameHexPrevious'),'retain mode-specific cards and LOS'
     if p=='src/WeaponActions.jsx' and 'card.armingTurns' in o and 'calledOptions' in t:
@@ -284,7 +284,7 @@ for p in files:
             updated=source(MAIN,p)
             updated="import {SHIP_MISSILE_RACKS} from './ship-missile-technology.mjs';\n"+updated
             updated=updated.replace('const tracks=hull?.missileMagazines;', 'const tracks=canonicalMagazineTracks(hull);',1)
-            updated=updated.replace('const expected=(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine);','const expected=[...(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine),...(hull.scs?.systems??[]).filter(s=>s.kind===\\\'reload-rack\\\').map(s=>({id:s.id,weaponId:s.kind}))];'.replace("\\\\'","'"))
+            updated=updated.replace("const expected=(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine);","const expected=[...(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine),...(hull.scs?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:s.kind}))];")
             updated=updated.replace('p=shipBallisticProfile(m?.weaponId);','p=SHIP_MISSILE_RACKS[m?.weaponId]??shipBallisticProfile(m?.weaponId);')
             updated=updated.replace('(hull?.missileMagazines??[]).flatMap','(canonicalMagazineTracks(hull)??[]).flatMap')
             updated=updated.replace("if(tracks===undefined)return (hull?.weaponMounts??[]).some(m=>shipBallisticProfile(m.weaponId)?.magazine)?","if(tracks===undefined)return ((hull?.weaponMounts??[]).some(m=>shipBallisticProfile(m.weaponId)?.magazine)||(hull?.scs?.systems??[]).some(s=>s.kind==='reload-rack'))?")
@@ -320,6 +320,50 @@ export const magazineTrackMarkers=(hull,ownTrial)=>missileMagazineMarkers(hull,o
         path.write_text(original)
         row['resolutions']=[];row['remaining']=len(re.findall(r'^<<<<<<< ',original,re.M));row['error']=str(e)
     results.append(row)
+
+# Cross-file adaptations after all original conflict markers have been resolved.
+if not git('diff','--name-only','--diff-filter=U').strip():
+    def edit(p,fn):
+        path=pathlib.Path(p); old=path.read_text(); new=fn(old)
+        if old!=new:
+            path.write_text(new);subprocess.run(['git','add','--',p],check=True)
+    def routes(t):
+        # Keep delegated route checks. Class-LH is not an executable profile.
+        extra=",".join("route('%s','%s')"%(id,domain) for id,domain in [
+            ('class-so-missile-rack','ship'),('class-r-missile-rack','ship'),('class-l-missile-rack','ship'),('class-b-missile-rack','ship'),('class-a-missile-rack','ship'),('basic-fighter-missile','fighter'),('y-fighter-missile','fighter')])
+        return t.replace("route('light-ion-torpedo','fighter')],","route('light-ion-torpedo','fighter'),"+extra+"],").replace("Class-S basic missiles on Dag’Kur only; specialist warheads and other racks need source review.","Reviewed EA rack and ammunition routes; Class-LH remains staged.")
+    edit('shared/weapon-behaviours.mjs',routes)
+    def stock(t):
+        # Existing EA saves use scalar basic and Y pools. Current main uses keyed
+        # stocks for other factions. Determine legacy ownership by the actual hull ID.
+        t=t.replace("export function carrierAmmunitionStocks(trial){return {...(trial.ammunitionReserve!==undefined?{'light-ballistic-torpedo':trial.ammunitionReserve}:{}),...trial.ammunitionReserves};}","""const legacyStockId=trial=>trial.libraryId?.startsWith('earth-')?'basic-fighter-missile':'light-ballistic-torpedo';
+export function carrierAmmunitionStocks(trial){return {...(trial.ammunitionReserve!==undefined?{[legacyStockId(trial)]:trial.ammunitionReserve}:{}),...(trial.yMissileReserve!==undefined?{'y-fighter-missile':trial.yMissileReserve}:{}),...trial.ammunitionReserves};}""")
+        return t.replace("if(id==='light-ballistic-torpedo'&&trial.ammunitionReserve!==undefined","if(id==='y-fighter-missile'&&trial.yMissileReserve!==undefined&&!Object.hasOwn(trial.ammunitionReserves??{},id))trial.yMissileReserve=stock;else if(id===legacyStockId(trial)&&trial.ammunitionReserve!==undefined")
+    edit('shared/fighter-ammunition.mjs',stock)
+    edit('shared/ballistic-flash.mjs',lambda t:t.replace('states,turn,die){','states,turn,die,baseSectionLedger={}){').replace('turn,journal,incoming:', 'turn,journal,baseSectionLedger,incoming:'))
+    # The starbase sensor network already resolves local sensor loss; avoid a second generic array interpretation.
+    edit('shared/sensor-arrays.mjs',lambda t:"import {isStarbase} from './starbase-rules.mjs';\n"+t.replace('export const hasMultipleSensors=hull=>','export const hasMultipleSensors=hull=>!isStarbase(hull)&&'))
+    # Preserve the established normal launch range and geometry for old salvos;
+    # add starbase entry/opposite section prompts for piercing missiles.
+    def piercing(t):
+        t="import {isStarbase,chooseBaseSection,basePiercingSections} from './starbase-rules.mjs';\n"+t
+        t=t.replace('adaptiveArmour=null}={})','adaptiveArmour=null,baseSectionLedger={},turn=attack.salvo.turn??1}={})',1)
+        t=t.replace('let current=structuredClone(state);','let current=structuredClone(state),ledger=structuredClone(baseSectionLedger);',1)
+        t=t.replace('complete:!pending,pending});','complete:!pending,pending,baseSectionLedger:ledger});',1)
+        t=t.replace("const sideChoice=automaticSide??choices[-1]?.sideChoice??null;\n const sections=piercingSections(state.libraryId,incoming,sideChoice);","""let sideChoice=automaticSide??choices[-1]?.sideChoice??null,opposite;
+ if(isStarbase(hull)){
+  const picked=chooseBaseSection({hull,bearing:relative,attackerId:s.sourceId,targetId:s.targetId,turn,ledger,selection:choices[-1]?.sideChoice,allowDifferentBearing:true});
+  if(picked.requiresChoice)return ask('hitChart',picked.choices,-1);
+  sideChoice=picked.section;ledger=picked.ledger;
+  const result=basePiercingSections(hull,sideChoice,choices[-2]?.sideChoice);
+  if(result.requiresChoice)return ask('hitChart',result.choices,-2);
+  opposite=result.sections.at(-1);
+ }
+ const sections=piercingSections(state.libraryId,incoming,sideChoice,opposite);""")
+        t=t.replace('incoming,sideChoice,extras);','incoming,sideChoice,extras,opposite);')
+        return t.replace('forcedChart:part.chart});','forcedChart:part.chart,baseBearing:relative});')
+    edit('shared/ballistic-piercing.mjs',piercing)
+
 out=pathlib.Path('/tmp/ea-reconciliation')
 out.mkdir(exist_ok=True)
 (out/'report.json').write_text(json.dumps(results,indent=2,ensure_ascii=False)+'\n')
