@@ -43,6 +43,7 @@ import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 import {initialiseBattle} from './battle-initialisation.mjs';
 import {closeCombatTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
+import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 
@@ -136,6 +137,26 @@ function endTurn(s,die){
    const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
+   if(hasBattleChameleon(s)){
+    if(flyerOrders.length||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
+    const entries=orders.map(o=>{
+     const flight=flights.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId),weaponId=o.weaponId??'primary',id=JSON.stringify(['fighter-flight',flight.id,s.turn,weaponId]);
+     return {flight,target,interception:intercepts[id]?.total??0,options:{turn:s.turn,weaponId,defenderDirection:aspects.find(x=>x.attackerId===flight.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flight,target,turn:s.turn,selectedId:shieldChoices[id]})}};
+    });
+    const r=resolveCSSGroupedTier({kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn},die);
+    for(const update of r.flightUpdates)Object.assign(s.fighterFlights.find(f=>f.id===update.id),update);
+    for(const ship of s.ships){
+     const row=r.states[ship.id];if(!row)continue;
+     const t=trial(ship);t.condition.damage=row.real;
+     if(row.css)t.chameleon={...row.css,combatJournal:[...(row.css.combatJournal??[]),...r.privateResults.filter(a=>a.targetId===ship.id).map(a=>({...a,turn:s.turn,kind:'fighter'}))].slice(-200)};
+     for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
+     ship.private_state.trial=projectTrial(t,s.turn);
+    }
+    record(s,'css_grouped_fire',{kind:'fighter',attacks:r.publicResults});
+    s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;
+    refreshBattleChameleons(s,effectiveCondition);
+    return endTurn(s,die);
+   }
    s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts,shieldChoices},die);
    s.fighterShipTier.baseSectionChoices=structuredClone(s.baseSectionChoices??{});
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
