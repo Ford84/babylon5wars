@@ -1363,6 +1363,18 @@
         "schematic": "1f045f898fa42a9ee6c3849f054dc6b83a142328092543945cde1f50920809ed",
         "editable": "21d08960af205d4e214bf8036a325291da520cddcddf64bea8192a8783ce475b"
       }
+    },
+    "narn-privateer-tlaca-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-tlaca-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
+      "sourceReview": "Original Raiders II Privateer T'Laca Version 1 2E/RP2 p.1 reopened and rendered. Printed 300 CP pulse refit from 2244, original service 2226, 280 CP earlier light particle version not activated; Medium, defence 12/15, initiative -4, acceleration 3, engine 3/1, pivot 3+3 and roll 2+2. Four installed weapon mounts, 151 hull boxes and eight cargo craft boxes, printed hit charts and both independent hangars match reproduced source. Primary bay capacity/rate 1, aft pod capacity 12/rate 6; one unarmed Cargo Shuttle, thrust 4, armour 1, defence 10/12. All original rectangles retained, cargo track retyped rather than duplicated. No invented cargo hold, model, or earlier refit. Both staged SVGs match regenerated artwork.",
+      "recordSha256": "6833837e842228b9a23e1762f4826b96f266b065e9d1333eaf002e89d648dd9f",
+      "assets": {
+        "schematic": "a38c73f803a709ecc26209a1e8739ca5c6337279736a5ed816d8124235723cc7",
+        "editable": "e88fe9f178f211e6996190088e5efbc2a4bbbf513867fcc6ac233e0da26dd022"
+      }
     }
   }
 }

@@ -75,18 +75,11 @@
     "port": 15,
     "starboard": 15
   },
-  "shuttles": 1,
+  "shuttles": 0,
   "hangarRate": 7,
   "hangar": {
     "fighters": 12,
-    "shuttles": 1,
-    "shuttleThrust": 4,
-    "shuttleArmour": 1,
-    "shuttleDefence": [
-      10,
-      12
-    ],
-    "shuttleDamageBoxes": 8,
+    "shuttles": 0,
     "allowedFighterClass": "medium fighter",
     "bays": [
       {
@@ -95,7 +88,8 @@
         "capacity": 1,
         "launchRate": 1,
         "fighters": 0,
-        "shuttles": 1
+        "shuttles": 0,
+        "cargoFlyers": 1
       },
       {
         "systemId": "hangar_pod",
@@ -109,7 +103,10 @@
         ],
         "fighterRestriction": "12 Medium Fighters"
       }
-    ]
+    ],
+    "cargoFlyers": 1,
+    "cargoFlyerProfile": "narn-cargo-shuttle",
+    "cargoFlyerDamageBoxes": 8
   },
   "fighterComplement": [],
   "weapons": [
@@ -1821,6 +1818,86 @@
       "forward",
       "primary",
       "aft"
+    ],
+    "cargoFlyerTracks": [
+      {
+        "id": "cargo_shuttle_1",
+        "boxes": 8,
+        "damageBoxes": [
+          {
+            "id": "shuttle_1:1",
+            "rect": [
+              405,
+              202.75,
+              411.75,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:2",
+            "rect": [
+              411.75,
+              202.75,
+              418.5,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:3",
+            "rect": [
+              418.5,
+              202.75,
+              425.25,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:4",
+            "rect": [
+              425.25,
+              202.75,
+              432,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:5",
+            "rect": [
+              432,
+              202.75,
+              438.75,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:6",
+            "rect": [
+              438.75,
+              202.75,
+              445.5,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:7",
+            "rect": [
+              445.5,
+              202.75,
+              452.25,
+              209.5
+            ]
+          },
+          {
+            "id": "shuttle_1:8",
+            "rect": [
+              452.25,
+              202.75,
+              459,
+              209.5
+            ]
+          }
+        ]
+      }
     ]
   },
   "hitCharts": {
@@ -1964,149 +2041,26 @@
     "verifiedArmour": true,
     "totalBoxes": 151,
     "sourceSha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
-    "smallCraftBoxes": 8
+    "cargoFlyerBoxes": 8
   },
   "scsImage": "/images/narn-privateer-tlaca-v1-schematic.svg",
   "selectable": false,
   "automaticCombatReady": false,
-  "smallCraftDamageTracks": {
-    "ordinaryShuttles": [
-      [
-        {
-          "id": "shuttle_1:1",
-          "rect": [
-            405,
-            202.75,
-            411.75,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:2",
-          "rect": [
-            411.75,
-            202.75,
-            418.5,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:3",
-          "rect": [
-            418.5,
-            202.75,
-            425.25,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:4",
-          "rect": [
-            425.25,
-            202.75,
-            432,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:5",
-          "rect": [
-            432,
-            202.75,
-            438.75,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:6",
-          "rect": [
-            438.75,
-            202.75,
-            445.5,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:7",
-          "rect": [
-            445.5,
-            202.75,
-            452.25,
-            209.5
-          ]
-        },
-        {
-          "id": "shuttle_1:8",
-          "rect": [
-            452.25,
-            202.75,
-            459,
-            209.5
-          ]
-        }
-      ]
-    ]
-  },
   "servicePeriod": {
     "start": 2244,
     "end": null
   },
   "specialNotes": [
     "Printed early-service 2226–2243 light particle refit costs 280 CP. Current record is the later pulse configuration.",
-    "Primary hangar: 1 Cargo Shuttle, no weapons, thrust 4, armour 1, defence 10/12. Pending schema/runtime uses the printed shuttle slot as structural data only. Pod hangar: 12 Medium Fighters."
+    "Primary hangar: 1 dedicated unarmed cargo shuttle, thrust 4, armour 1, defence 10/12. Pod hangar: 12 Medium Fighters. Independent capacities and launch rates."
   ],
   "sourceMechanics": [
     {
       "id": "cargo-shuttle-independent-bay",
       "kind": "mechanic",
-      "description": "Represent and operate the unarmed cargo shuttle in a separate one-slot forward hangar, alongside the 12 medium fighter aft pod hangar; cargo transfers and craft occupancy/loss/recovery must use correct bay.",
+      "description": "Dedicated one-slot forward cargo shuttle bay and separate aft twelve-medium-fighter pod; independent capacity, loss, launch, recovery and servicing. No cargo hold printed. Uses shared cargo and independent-bay engines.",
       "sourceReference": "Raiders II Privateer T'Laca p.1; Compendium Cargo Shuttles and Hangars"
     }
   ],
-  "verification": {
-    "sourceReviewed": false,
-    "readyForCombat": false,
-    "implementationPlan": {
-      "version": 1,
-      "shipId": "narn-privateer-tlaca-v1-2e-rp2",
-      "status": "blocked",
-      "items": [
-        {
-          "key": "mechanic:cargo-shuttle-independent-bay",
-          "kind": "mechanic",
-          "id": "cargo-shuttle-independent-bay",
-          "status": "implementation-required",
-          "message": "Represent and operate the unarmed cargo shuttle in a separate one-slot forward hangar, alongside the 12 medium fighter aft pod hangar; cargo transfers and craft occupancy/loss/recovery must use correct bay.",
-          "affected": [],
-          "sourceReference": "Raiders II Privateer T'Laca p.1; Compendium Cargo Shuttles and Hangars"
-        },
-        {
-          "key": "source:ship.specialNotes",
-          "kind": "source",
-          "id": "ship.specialNotes",
-          "status": "review-required",
-          "message": "Review printed special rules for any unimplemented mechanics",
-          "affected": [],
-          "sourceReference": "Privateer T'Laca Light Carrier — Raiders II"
-        },
-        {
-          "key": "source:source",
-          "kind": "source",
-          "id": "source",
-          "status": "review-required",
-          "message": "Original sheet transcription and rule references require human/source review",
-          "affected": [],
-          "sourceReference": "Privateer T'Laca Light Carrier — Raiders II"
-        }
-      ],
-      "counts": {
-        "implementation-required": 1,
-        "source-correction-required": 0,
-        "asset-required": 0,
-        "review-required": 2,
-        "resolved": 0
-      }
-    },
-    "originalSourceSha256": "8cc150f4c9ecdb1dec14ae2cc4efe14e011be3882fddc853e35ee01b4e61c7e0"
-  }
+  "modelDeferred": true
 }
