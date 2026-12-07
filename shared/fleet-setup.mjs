@@ -1,7 +1,6 @@
 import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {RAZARIK_FLIGHT_DATA} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
 import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
@@ -18,7 +17,7 @@ export function fighterPurchase(ship,selection={},ammo={}){
  if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  const loaded=ammo.loadedPerFighter??4,reserve=ammo.reserve??0;if(!Number.isInteger(loaded)||loaded<0||loaded>4||!Number.isSafeInteger(reserve)||reserve<0||reserve>10000)throw new RangeError('Invalid fighter ammunition quantity');
  if(reserve&&!String(ship?.faction??'').includes('Centauri'))throw new RangeError('Only Centauri light torpedo stocks are currently supported');
- const finish=(count,points,flights)=>{let rounds=0;for(const f of flights)if(f.flightType===RAZARIK_FLIGHT_DATA.id){for(const x of f.fighters){x.ammunition={[LIGHT_BALLISTIC_TORPEDO.id]:loaded};rounds+=loaded;}}return {count,points:points+(rounds+reserve)*LIGHT_BALLISTIC_TORPEDO.points,flights,...(reserve?{ammunitionReserve:reserve}:{})};};
+ const finish=(count,points,flights)=>{let ammoPoints=reserve*LIGHT_BALLISTIC_TORPEDO.points;for(const f of flights){const profile=fighterFlightData(f.flightType).ammunitionWeapon;if(!profile)continue;if(loaded>profile.capacity)throw new RangeError('Fighter ammunition capacity exceeded');for(const x of f.fighters){x.ammunition={[profile.id]:loaded};ammoPoints+=loaded*profile.points;}}return {count,points:points+ammoPoints,flights,...(reserve?{ammunitionReserve:reserve}:{})};};
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
  if(ship?.fixedFighterComplement){const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return finish(count,count*data.combatPoints,flights);}
