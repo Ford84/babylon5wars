@@ -291,11 +291,12 @@ def prepare(paths, output, profiles, catalog, font_map=None):
     def identify(page,items,drawings):
         found,remaining=components.component_candidates(drawings,audit.rectangles(page),items,legend_templates,weapon_names)
         structures,remaining=components.structure_candidates(drawings,items,groups(remaining))
-        return found+structures,remaining
+        shuttles,remaining=components.shuttle_track_candidates(drawings,items,remaining)
+        return found+structures,remaining,shuttles
     for name,digest,data in known_docs:
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
-                page=doc[0];found,_=identify(page,lines(page),page.get_drawings())
+                page=doc[0];found,_,_=identify(page,lines(page),page.get_drawings())
                 summary['registeredComponentAudit'].append({'file':name,'sha256':digest,'comparisons':components.compare_components(found,known[digest])})
         except Exception as e:summary['errors'].append({'file':name,'reason':'Component audit: '+str(e)})
     # Index templates by grid footprint; avoid scanning the full library for every group.
@@ -310,7 +311,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 page=doc[0]; items=lines(page);fields=fields_from_page(page,items)
                 charts=chart_candidates(items);drawings=page.get_drawings()
                 gs=[]
-                identified,remaining=identify(page,items,drawings)
+                identified,remaining,shuttle_tracks=identify(page,items,drawings)
                 entries=[(c['cells'],c) for c in identified]+[(rs,None) for rs in remaining]
                 entries.sort(key=lambda pair:(bounds(pair[0])[1],bounds(pair[0])[0]))
                 for i,(rs,component) in enumerate(entries,1):
@@ -334,7 +335,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 partial['source']={'sha256':digest,'page':1,'archiveMember':name.split(':',1)[-1],**({'revision':revision} if revision else {})}
                 review=['Identity, publication and revision','System group ownership, section, armour, power and ratings','Weapon mount numbering, card power, counts and arc assignments (including shared/full-circle arcs)','Complete chart labels and runtime mappings','Small-craft tracks and independent hangars','All special notes, deployment and historical refits','Unextracted or conflicting statistics','Static/editable artwork alignment and independent source comparison']
                 if not items:review.append('No readable vector text; inspect original manually')
-                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'weaponCardCandidates':cards,'systemCandidates':gs,'arcCandidates':arcs,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
+                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'weaponCardCandidates':cards,'systemCandidates':gs,'smallCraftTrackCandidates':shuttle_tracks,'arcCandidates':arcs,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
                 # Overlay is for reviewing candidate groups, not asserting their ownership.
                 for g in gs:
                     box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
@@ -350,7 +351,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
             except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
             (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
             summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
-                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'unresolvedGroups':len(remaining),'arcs':len(arcs),
+                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),
                 'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
     summary.update({'referenceTemplates':len(templates),'legendSignatures':len(legend_templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
