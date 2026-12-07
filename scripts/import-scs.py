@@ -31,6 +31,9 @@ REVIEWED_SOURCE_FONT_ROLES = {
         ("CityD", "SPECIAL NOTES"): ("City", "special-notes heading"),
         ("CityD", "Special Hull Arrangement(No Fwd/Aft Hits)"): ("City", "special-notes body"),
     },
+    "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de": {
+        ("Times", "\u00ad"): ("Badloc ICG", "ship title hyphen"),
+    },
     "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb": {
         ("CityD", "SPECIAL NOTES"): ("City", "special-notes heading"),
         ("CityD", "Restricted Deployment (10%)"): ("City", "special-notes body"),
