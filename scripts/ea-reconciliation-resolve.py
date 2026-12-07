@@ -57,7 +57,7 @@ def registry(p):
         end=list(re.finditer(pat,m,re.M))[-1].end()
         imp='\n'.join(f'import source{i} from "{path}";' for i,path in enumerate(paths))
         out=m[:start]+imp+m[end:]
-        out,n=re.subn(r'(export const IMPORTED_SHIP_PATHS=Object.freeze\()\[[\s\S]*?\](\);)',lambda x:x[1]+json.dumps(paths,indent=2)+x[2],out,count=1)
+        out,n=re.subn(r'(export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze\()\[[\s\S]*?\](\);)',lambda x:x[1]+json.dumps(paths,indent=2)+x[2],out,count=1)
         require(n==1,'Unexpected hull paths index format')
         out,n=re.subn(r'(export const IMPORTED_SHIP_DEFINITIONS=Object.freeze\()\[[^\]]*\](\.flat\(\)\);)',lambda x:x[1]+'['+','.join('source'+str(i) for i in range(len(paths)))+']'+x[2],out,count=1)
         require(n==1,'Unexpected hull definition index format')
@@ -151,6 +151,40 @@ def resolve(p,o,b,t):
         return t,'main includes EA pulse field and called shots'
     if p=='shared/weapon-targeting.mjs' and 'interceptorWeb' in o and 'calledSection:called.section' in t:
         return t.replace('baseDefence:defence,','baseDefence:defence,...(interceptorWeb?{interceptorWeb}:{}),',1),'retain called-shot and interceptor breakdown'
+    if p=='scripts/ship-capability-report.mjs' and 'IMPORT_SYSTEM_KINDS' in o and "'quarters'" in t:
+        return t.replace("'drive']);","'drive','reload-rack']);",1),'retain quarters, OSAT classes and reload racks'
+    if p=='scripts/ship-capability-report.mjs' and "'Earth Alliance'" in o and 'validateStarbaseLayout' in t:
+        return t.replace("'Narn Regime'].includes","'Narn Regime','Earth Alliance'].includes",1),'retain base layout validation and EA faction'
+    if p=='shared/ballistic-craft-impact.mjs' and 'warheadModifier' in o and "label:ballisticSalvoProfile(salvo).magazine" in t:
+        return o,'preserve fighter warhead modifier and non-disclosing attack label'
+    if p=='shared/combat-flyers.mjs' and 'interceptorWeb' in o and 'Attached pod cannot fire' in t:
+        return o.replace('const blockers=[];',"const blockers=[];if(isArmedBreachingPod(craft)&&craft.podAttachment)blockers.push('Attached pod cannot fire');",1),'retain attached-pod restriction and EA interceptor web'
+    if p=='shared/battle-initialisation.mjs' and 'const n=' in o and 'ammunitionReserves' in t:
+        return t.replace('fighterComplement:t.fighterFlights?', '...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?',1),'retain typed reserves, legacy Y reserve, base/OSAT initialization'
+    if p=='shared/battle-initialisation.mjs' and 'purchaseShipMissiles' in o and 'satelliteControl:n.satelliteControl' in t:
+        return t.replace('boarding.points,','boarding.points+purchaseShipMissiles(hull,t.missileLoadout??{}).points,',1),'retain missile cost and base/OSAT deployment state'
+    if p=='shared/ship-condition.mjs' and 'sensorPool' in o and 'baseSensorStrength' in t:
+        # Main base sensor loss uses local arrays, not the ordinary global sensor loss.
+        prefix=t.split(':dead(sensor?',1)[0]+':'
+        prefix=prefix.replace('-havoc.sensors)', '-havoc.sensors-harmLossForTurn(trial,turn))')
+        return prefix+o.removeprefix(' sensorStrength:'),'retain base-local sensor network, HARM and non-base sensor arrays'
+    if p=='shared/ship-condition.mjs' and 'SHIP_MISSILE_RACKS' in o and 'isOrbitalSatellite' in t:
+        return o.replace("if(sys?.kind==='control'", "if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'",1).replace("sys.kind!=='passengers'","sys.kind!=='passengers'&&sys.kind!=='quarters'",1),'retain satellite thruster and quarters exclusions and magazine checks'
+    if p=='shared/ship-condition.mjs' and 'sensorArrayLoss' in o and 'baseSensorLoss' in t:
+        return t.replace('else e.sensorLoss+=loss;', 'else if(hasMultipleSensors(hullProfile(trial.libraryId))){e.sensorArrayLoss??={};e.sensorArrayLoss[id]=(e.sensorArrayLoss[id]??0)+loss;}else e.sensorLoss+=loss;',1),'retain distinct starbase, multi-array and single-sensor critical handling'
+    if p=='shared/fighter-ammunition.mjs' and 'dummyMissiles(x)' in o and 'integer(profile.reloadRate,1)' in t:
+        return o.replace('!integer(stock,1)||','!integer(stock,1)||!integer(profile.reloadRate,1)||',1),'retain dummy occupancy and reject unsupported reload rate'
+    if p=='shared/fighter-ammunition.mjs' and not b.strip() and 'carrierAmmunitionStocks' in t and 'fighterMissileLoss' in o:
+        return t.rstrip()+'\n'+o,'retain typed stock helpers and EA-specific purchase/damage helpers; caller migration pending'
+    if p=='shared/fleet-setup.mjs' and not b.strip() and 'purchaseShipMissiles(ship' in o and 'validateSatelliteDeployment' in t:
+        return t+o,'retain base and OSAT validation plus missile loadout validation'
+    if p=='shared/ballistic-ship-tier.mjs' and 'baseSectionInitial' in t and 'HARM Sensor Disruption' in o:
+        return o.replace('attacks,choices:{},initial:', 'attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:',1),'retain base section initial ledger and HARM/revelation'
+    if p=='shared/ballistic-ship-tier.mjs' and 'harmSensorLoss' in o and 'r.baseSectionLedger' in t:
+        return t.splitlines()[0]+'\n'+o,'retain base ledger update and missile outcome details'
+    if p=='tests/weapon-catalog.test.mjs' and 'length,60' in o and 'length,46' in t and 'length,42' in b:
+        return o.replace('length,60','length,63'),'exact count union: 42 baseline +4 main +18 EA minus shared Class-S promotion; verify on runtime'
+
     # Small mechanical hunks only; remaining semantics reviewed by hand.
     if p in {'shared/battle-combat-phase.mjs','shared/fighter-hangar.mjs','shared/fighter-ballistic.mjs','shared/ballistic-craft-impact.mjs','shared/battle-command-dispatch.mjs','shared/ship-condition.mjs'} and b.strip():
         v=disjoint(o,b,t)
