@@ -58,6 +58,7 @@ import {beginCriticals} from './guided-criticals.mjs';
 import {effectiveCondition,projectTrial,rollDie,finishShipTurn} from './ship-condition.mjs';
 import {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES} from './battle-phase-data.mjs';
 import {buildBattleView} from './battle-view.mjs';
+import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
@@ -72,6 +73,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
+ refreshBattleChameleons(s,effectiveCondition);
  refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);refreshSatelliteControl(s,hullProfile,effectiveCondition);
  if(s.operations){
   if(s.carrierEscape)return false;
@@ -224,7 +226,7 @@ function finishFighterCombat(s,die){
  record(s,'fighter_exchange_resolved',{checks:result.checks,damage:result.damageLog});s.fighterCollateralAttacks=s.fighterExchange.collateralAttacks??[];s.fighterExchange=null;endTurn(s,die);
 }
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
-function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}));}
+function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only the server sets passivePlayerId, when creating an explicit solo test.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
@@ -232,7 +234,7 @@ export function executeBattle(state,playerId,command,die=rollDie){
  if(playerId===state.passivePlayerId)fail('The passive opponent is controlled by the server');
  return completePassiveActions(executeCommand(state,playerId,command,die),die);
 }
-export function battleView(s,playerId){return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
+export function battleView(s,playerId){if(hasBattleChameleon(s))fail('Chameleon battle views are unavailable until private combat and journal integration is complete');return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
 
 // Isolated offline research only: one authoritative command, no passive actor persisted.
 export function executeResearchStep(state,actorId,policy,die){
