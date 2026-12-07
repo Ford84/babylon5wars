@@ -25,9 +25,7 @@ export default Object.freeze({
   },
   "verification": {
     "sourceReviewed": true,
-    "readyForCombat": false,
-    "blockedBy": [
-      "Hull/flight integration, UI and battle acceptance"
-    ]
+    "readyForCombat": true,
+    "reviewScope": "Tarza 20 hex launch/travel, 10 damage, finite ammunition and no inherent +3"
   }
 });

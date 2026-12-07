@@ -28,3 +28,9 @@ export function reloadFighterAmmunition(flight,profile,stock,orders,turn,quality
  for(const o of orders){const f=next.fighters.find(x=>x.slot===o.slot);f.ammunition={...f.ammunition,[profile.id]:(f.ammunition?.[profile.id]??0)+o.count};f.lastAmmoReloadTurn=turn;}
  return {flight:next,stock:stock-total};
 }
+
+// Backwards-compatible typed magazine inventory. A saved scalar belongs only to
+// the original Centauri Light Ballistic Torpedo profile, never to another type.
+export function carrierAmmunitionStocks(trial){return {...(trial.ammunitionReserve!==undefined?{'light-ballistic-torpedo':trial.ammunitionReserve}:{}),...trial.ammunitionReserves};}
+export const carrierAmmunitionStock=(trial,id)=>carrierAmmunitionStocks(trial)[id]??0;
+export function setCarrierAmmunitionStock(trial,id,stock){if(!integer(stock))throw new RangeError('Invalid ammunition stock');if(id==='light-ballistic-torpedo'&&trial.ammunitionReserve!==undefined&&!Object.hasOwn(trial.ammunitionReserves??{},id))trial.ammunitionReserve=stock;else trial.ammunitionReserves={...trial.ammunitionReserves,[id]:stock};}

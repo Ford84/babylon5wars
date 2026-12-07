@@ -1,7 +1,7 @@
 // Kitchen Sink 6.4, 8.11.2, 8.11.6.4. A fighter's missiles/torpedoes
 // are independent launches, never a ship's grouped saturation salvo.
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
-import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
+import {fighterOperationalStats,survivingFighter,fighterNavigatorActive} from './fighter-support.mjs';
 import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 import {fighterAmmoRemainingThisTurn} from './fighter-ammo-cadence.mjs';
 import {ballisticDistance} from './ballistic-weapons.mjs';
@@ -39,6 +39,6 @@ export function commitFighterBallistics(f,units,turn,orders){
  }
  n.ballisticCommittedTurn=turn;return {flight:n,salvos};
 }
-export function lightTorpedoGuidance(source,target,turn){
- return source.kind==='fighter-flight'&&source.status==='deployed'&&fighterFlightStatus(source).activeCount>0&&!source.ballisticOtherFire&&inArc(source,target)&&lineOfSight({shooter:source,target,blockingHexes:[]}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
+export function lightTorpedoGuidance(source,target,turn,{blockingHexes=[]}={}){
+ return source.kind==='fighter-flight'&&source.status==='deployed'&&fighterFlightStatus(source).activeCount>0&&(fighterNavigatorActive(source)||!source.ballisticOtherFire&&inArc(source,target))&&lineOfSight({shooter:source,target,blockingHexes}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
 }

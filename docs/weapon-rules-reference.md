@@ -99,7 +99,7 @@ and hull activation are unchanged.
 | Automatic proximity defence | Pulsar Mine craft movement | Other devices |
 | Forced movement | Gravity Net | Other gravitic devices |
 | Tractor | Physical tractor equipment | Chained/competing links and simultaneous ship tows |
-| Ballistic launch | Ballistic Torpedo, Ion Torpedo, Energy Mine, Razarik and Tishann torpedoes | Class-S rack and Tarza light ion profile staged |
+| Ballistic launch | Ballistic Torpedo, Ion Torpedo, Energy Mine, basic Class-S rack, Razarik, Tishann and Tarza torpedoes | Other missile racks and specialist warheads remain staged |
 | Missile ammunition | Razarik, Tishann | Class-S rack and Tarza staged; no Tishann reload rate |
 | Proximity targeting | Energy Mine | Other hex-targeted devices |
 | Exclusive energy fire | Existing Ion Bolt fighter selection | General hybrid ship arrays |

@@ -13,7 +13,7 @@ test('Batch 9 source-reviewed scout and cutters retain their real systems and ar
  for(const [i,h] of hs.entries()){
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.ok(validateShipRecord(h).valid);
   assert.equal(h.scs.systems.length,i===0?26:17);assert.equal(h.weaponMounts.length,i===0?9:5);
-  assert.equal(h.hangar.shuttles,i===0?2:1);assert.equal(h.hangar.fighters,i===0?6:0);assert.equal(fighterOptionsForCarrier(h).length,i===0?2:0);
+  assert.equal(h.hangar.shuttles,i===0?2:1);assert.equal(h.hangar.fighters,i===0?6:0);assert.equal(fighterOptionsForCarrier(h).length,i===0?3:0);
   assert.ok(h.smallCraftDamageTracks.ordinaryShuttles.every(t=>t.length===8));
   assert.equal(h.sensorStrength,i===0?10:6);
   assert.equal(h.modelUrl,undefined);

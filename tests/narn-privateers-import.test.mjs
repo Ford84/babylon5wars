@@ -13,7 +13,7 @@ test('Privateer Lkarus source-reviewed modern pulse refit is registered',()=>{
  assert.equal(h.hangar.fighters,6);assert.equal(h.hangar.shuttles,2);assert.equal(h.limitedDeploymentPercent,33);
  assert.equal(h.scs.systems.find(s=>s.id==='cargo_a').transferRate,2);assert.equal(h.scs.systems.find(s=>s.id==='cargo_a').boxes,10);
  assert.deepEqual(vorchanHitToken({incoming:'aft',locationRoll:8,libraryId:id}).candidates,['jump_aft_centre']);
- assert.equal(fighterOptionsForCarrier(h).length,2);
+ assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
 });
 test('TLaca registered with original independent cargo and fighter bays',()=>{
   const id='narn-privateer-tlaca-v1-2e-rp2',h=hullProfile(id);
