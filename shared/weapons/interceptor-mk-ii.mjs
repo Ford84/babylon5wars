@@ -30,9 +30,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Energy-web integration across all attack tiers, public state, mode lifecycle and critical handling"
-    ]
+    "reviewScope": "Shared Mk-I integration; focused generation checks; actual hull acceptance still required"
   },
   "firingOptions": [
     {

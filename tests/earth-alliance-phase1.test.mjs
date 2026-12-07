@@ -17,9 +17,9 @@ test('ordinary Earth Alliance cards use the shared executable weapon catalogue',
  assert.equal(WEAPON_CATALOG.railgun.behaviour.armourMode,'ignore');
  assert.equal(WEAPON_CATALOG['light-laser-cannon'].intercept,null);
 });
-test('interceptor source cards are retained; only Mk-I is promoted for Stage 3',()=>{
- for(const [id,rating,damage,power] of [['interceptor-prototype',-2,'1d10+3',1],['interceptor-mk-i',-3,'1d10+5',1],['interceptor-mk-ii',-4,'1d10+8',2]]){
-  const w=STAGED_WEAPON_CATALOG[id];assert.ok(w);assert.equal(w.intercept,rating);assert.equal(w.damage,damage);assert.equal(w.powerRequired,power);if(id==='interceptor-mk-i'){assert.equal(WEAPON_CATALOG[id].intercept,-3);assert.equal(WEAPON_CATALOG[id].verification.registeredForShipFire,true);}else assert.equal(WEAPON_CATALOG[id],undefined);
+test('all four source-backed interceptor types are registered',()=>{
+ for(const [id,rating,damage,power] of [['interceptor-prototype',-2,'1d10+3',1],['interceptor-mk-i',-3,'1d10+5',1],['interceptor-mk-ii',-4,'1d10+8',2],['heavy-interceptor-battery',-4,'2d10+6',3]]){
+  const w=STAGED_WEAPON_CATALOG[id];assert.ok(w);assert.equal(w.intercept,rating);assert.equal(w.damage,damage);assert.equal(w.powerRequired,power);assert.equal(WEAPON_CATALOG[id].intercept,rating);assert.equal(WEAPON_CATALOG[id].verification.registeredForShipFire,true);
  }
 });
 test('normal mode transition disables one whole turn; initial and heavy battery choices immediate',()=>{
@@ -77,4 +77,17 @@ test('public web snapshot uses physical arc and public power/damage without expo
 test('roll breakdown includes passive web separately from active interception',()=>{
  assert.ok(attackCalculation({breakdown:{baseDefence:14,rangePenalty:0,offensiveEW:0,defensiveEW:0,fireControl:0,interceptorWeb:-3},intercept:{total:-2}}).some(x=>x.includes('Interceptor Energy Web')));
  assert.ok(fighterAttackCalculation({baseDefence:14,offensiveBonus:0,rangePenalty:0,interceptorWeb:-3}).some(x=>x.includes('Interceptor Energy Web')));
+});
+
+import {compatibleInterceptorGeneration} from '../shared/interceptor-rules.mjs';
+test('Poseidon heavy battery and Mk-II share one nonstacking web; only heavy switches immediately',()=>{
+ const heavy=WEAPON_CATALOG['heavy-interceptor-battery'],mk2=WEAPON_CATALOG['interceptor-mk-ii'],proto=WEAPON_CATALOG['interceptor-prototype'];
+ assert.deepEqual([heavy.powerRequired,heavy.damage,heavy.fireControl[2],heavy.intercept],[3,'2d10+6',10,-4]);
+ assert.deepEqual(guardianPowerMode({},2,'offensive','a',heavy),{mode:'offensive'});
+ assert.deepEqual(guardianPowerMode({},2,'offensive','a',mk2),{mode:'switching',pendingMode:'offensive',readyTurn:3});
+ assert.equal(compatibleInterceptorGeneration([mk2,heavy]),true);assert.equal(compatibleInterceptorGeneration([proto,mk2]),false);
+ assert.equal(interceptorWebModifier({faction:'Earth Alliance',mounts:[mk2,heavy].map(weapon=>({weapon,powered:true,covers:true,mode:'offensive'}))}),-4);
+ assert.equal(canProtectFriendly(heavy),false);
+ assert.equal(guardianAllowsRole({weapon:heavy,trial:{guardianModes:{a:{mode:'offensive'}}},mountId:'a',role:'offensive',target:{kind:'fighter-flight'}}),true);
+ assert.equal(guardianAllowsRole({weapon:heavy,trial:{guardianModes:{a:{mode:'offensive'}}},mountId:'a',role:'offensive',target:{kind:'ship'}}),false);
 });

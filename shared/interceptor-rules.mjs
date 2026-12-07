@@ -35,3 +35,9 @@ export function interceptorWebModifier({faction,mounts,reactorShutdown=false}){
  }
  return best;
 }
+
+// Poseidon Alpha explicitly mixes Mk-II and heavy batteries, both -4.
+export function compatibleInterceptorGeneration(weapons){
+ const list=weapons.filter(isInterceptor),ids=new Set(list.map(w=>w.id));
+ return ids.size<=1||ids.size===2&&ids.has('interceptor-mk-ii')&&ids.has('heavy-interceptor-battery')&&list.every(w=>w.intercept===-4);
+}
