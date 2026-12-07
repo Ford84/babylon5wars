@@ -62,14 +62,16 @@ export function missileProfileForType(base,code){
  // Keep the explicitly reviewed Olympus/Dag'Kur 15-hex basic card, while
  // other launchers follow the Compendium summary chart.
  const range=code==='B'&&r.id==='class-s-missile-rack'?base.basicRange??15:t.range+r.rangeBonus;
- return {...base,missileType:code,ammunitionId:code==='B'?'basic-missile':'ship-missile-'+code,name:t.name,fixedDamage:t.damage,maximumLaunchRange:range,maximumTravelRange:3*range,missileSpaces:t.spaces,missileDamageMode:t.damageMode,missileFighterModifier:t.fighterModifier??0};
+ return {...base,missileType:code,ammunitionId:code==='B'?'basic-missile':'ship-missile-'+code,name:t.name,fixedDamage:t.damage,maximumLaunchRange:range,maximumTravelRange:3*(range-r.rangeBonus)+r.rangeBonus,missileSpaces:t.spaces,missileDamageMode:t.damageMode,missileFighterModifier:t.fighterModifier??0};
 }
 export function magazineExplosionPlan(rackId,state,naturalRoll,section){
  const r=missileRack(rackId);check(!r.staged&&integer(state?.stored)&&state.stored<=r.capacity&&Number.isInteger(naturalRoll)&&naturalRoll>=1&&naturalRoll<=20&&['forward','aft','port','starboard','primary'].includes(section),'Invalid magazine critical');
  const counts=missileCounts(state,rackId);check(magazineSpaces(counts)===state.stored,'Inconsistent magazine stock');
  if(r.criticalMin===null||naturalRoll<r.criticalMin||state.magazineDestroyed)return {state,explosion:null};
- const damage=magazineStrength(counts)/4;
- return {state:{...state,stored:0,missileCounts:{},magazineDestroyed:true,online:false,chargedTurns:0},explosion:{destroyRack:true,destroyMissiles:true,section,damage,mode:'Raking',volleys:Array.from({length:Math.ceil(damage/10)},(_,i)=>Math.min(10,damage-i*10)),normalArmour:true,shield:false,adaptiveArmour:false}};
+ const potential=magazineStrength(counts)/4;
+ // Damage tracks are whole boxes; round half up once, after totalling stock.
+ const damage=Math.round(potential);
+ return {state:{...state,stored:0,missileCounts:{},magazineDestroyed:true,online:false,chargedTurns:0},explosion:{destroyRack:true,destroyMissiles:true,section,potential,damage,mode:'Raking',volleys:Array.from({length:Math.ceil(damage/10)},(_,i)=>Math.min(10,damage-i*10)),normalArmour:true,shield:false,adaptiveArmour:false}};
 }
 // Pure reload-rack transfer lifecycle. Record on power; move only on adjust.
 // A destroyed launcher retains an intact magazine; a destroyed reload rack

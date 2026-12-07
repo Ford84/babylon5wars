@@ -17,13 +17,13 @@ test('rack loadout purchases enforce spaces, prices, years, and restricted types
 test('range extension is per warhead; old Class-S basic stays at 15',()=>{
  assert.equal(missileProfileForType({id:S},'B').maximumTravelRange,45);
  assert.equal(missileProfileForType({id:L},'H').maximumLaunchRange,20);
- assert.equal(missileProfileForType({id:B},'L').maximumTravelRange,120);
+ assert.equal(missileProfileForType({id:B},'L').maximumTravelRange,100);
 });
 test('magazine critical uses remaining warhead strengths and raw natural dice',()=>{
  const state={stored:6,missileCounts:{B:1,H:1,X:1,M:1,C:1},online:true};
  assert.equal(magazineExplosionPlan(S,state,19,'forward').explosion,null);
- const p=magazineExplosionPlan(S,state,20,'forward');assert.equal(p.explosion.damage,32.5);assert.deepEqual(p.explosion.volleys,[10,10,10,2.5]);assert.equal(p.state.stored,0);
- assert.equal(magazineExplosionPlan(RAPID,state,19,'primary').explosion.damage,32.5);
+ const p=magazineExplosionPlan(S,state,20,'forward');assert.equal(p.explosion.potential,32.5);assert.equal(p.explosion.damage,33);assert.deepEqual(p.explosion.volleys,[10,10,10,3]);assert.equal(p.state.stored,0);
+ assert.equal(magazineExplosionPlan(RAPID,state,19,'primary').explosion.damage,33);
  assert.equal(magazineExplosionPlan(B,state,20,'primary').explosion,null);
  assert.equal(spendShipMissile(state,S,'M').stored,4);
 });
@@ -34,4 +34,14 @@ test('reload transfers stay in origin until adjust and survive a destroyed launc
  const done=resolveMissileTransfers(stock,ids,plan,1);assert.equal(done.inventory.l.stored,20);assert.equal(done.inventory.r.stored,0);
  assert.equal(resolveMissileTransfers({...stock,r:{stored:0,magazineDestroyed:true}},ids,plan,1).cancelled.length,1);
  assert.throws(()=>planMissileTransfers(stock,ids,[{reloadId:'r',launcherId:'l',code:'M',direction:'load'},{reloadId:'r',launcherId:'l',code:'M',direction:'load'}],1));
+});
+
+import {CLASS_L_MISSILE_RACK,CLASS_B_MISSILE_RACK,CLASS_A_MISSILE_RACK,ballisticSalvoProfile} from '../shared/ballistic-profiles.mjs';
+import {WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+test('actual rack profiles use original cards and the +10-after-tripling rule',()=>{
+ for(const [p,capacity,turns,range,travel,fc] of [[CLASS_L_MISSILE_RACK,20,2,30,70,[3,3,3]],[CLASS_B_MISSILE_RACK,60,1,30,70,[3,3,3]],[CLASS_A_MISSILE_RACK,20,1,15,45,[0,0,4]]]){
+ assert.deepEqual([p.capacity,p.armingTurns,p.maximumLaunchRange,p.maximumTravelRange,p.fireControl],[capacity,turns,range,travel,fc]);assert.ok(WEAPON_CATALOG[p.id]);
+ assert.equal(ballisticSalvoProfile({weaponId:p.id}).fixedDamage,p.fixedDamage);
+ }
+ assert.equal(ballisticSalvoProfile({weaponId:CLASS_A_MISSILE_RACK.id}).missileFighterModifier,3);
 });
