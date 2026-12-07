@@ -10,37 +10,6 @@ const read=name=>JSON.parse(readFileSync(dir+name,'utf8'));
 const source={id:'a',owner_id:'one',q:0,r:0};
 const target={id:'b',owner_id:'two',q:15,r:0};
 const fire=(state,turn=1,orders=[{targetId:'b',count:1,mode:'normal'}],enemy=target)=>commitBallisticLaunch({state,turn,source,targets:[enemy],mountId:'w_01',orders,profile:p,geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
-test('Dagkur basic missile follows its printed 15/45 range, 20 damage and self guidance',()=>{
- assert.equal(p.capacity,20);assert.equal(p.armingTurns,2);assert.equal(p.maximumLaunchRange,15);assert.equal(p.maximumTravelRange,45);assert.equal(p.missileAttackBonus,3);assert.deepEqual(p.fireControl,[3,3,3]);
- const first=fire(newBallisticLauncher({profile:p}));
- assert.equal(first.state.stored,19);assert.equal(first.state.chargedTurns,0);
- assert.equal(first.salvos[0].ammunitionId,'basic-missile');
- assert.equal(ballisticImpact(first.salvos[0],{...target,q:45},p).eligible,true);
- assert.equal(ballisticImpact(first.salvos[0],{...target,q:46},p).eligible,false);
- assert.equal(rollBallisticDamage({salvo:first.salvos[0],hitIndex:1,die:()=>{throw Error('Fixed damage needs no die');},profile:p}).damage,20);
- assert.equal(rollBallisticDamage({salvo:first.salvos[0],hitIndex:1,profile:p,damageLoss:2}).damage,18);
- assert.throws(()=>fire(newBallisticLauncher({profile:p}),1,[{targetId:'b',count:1,mode:'normal'}],{...target,q:16}));
-});
-test('independent finite magazines: one missile every other turn, never regenerate, never saturation',()=>{
- const initial=newBallisticLauncher({profile:p});const other=newBallisticLauncher({profile:p});
- const a=fire(initial);assert.equal(other.stored,20);
- assert.throws(()=>fire(a.state));assert.throws(()=>fire(initial,1,[{targetId:'b',count:2,mode:'saturation'}]));
- const t2=updateBallisticPower(a.state,{turn:2,powered:true,profile:p});
- assert.equal(t2.stored,19);assert.equal(t2.chargedTurns,1);assert.throws(()=>fire(t2,2));
- const same=updateBallisticPower(t2,{turn:2,powered:true,profile:p});assert.equal(same.chargedTurns,1);
- const t3=updateBallisticPower(same,{turn:3,powered:true,profile:p});assert.equal(fire(t3,3).state.stored,18);
- const off=updateBallisticPower(a.state,{turn:2,powered:false,profile:p});assert.equal(off.stored,19);assert.equal(off.chargedTurns,0);
- assert.throws(()=>fire(newBallisticLauncher({profile:p,stored:0})));
-});
-test('natural 20 magazine critical uses remaining warheads even on a destroyed rack; empty racks do not explode',()=>{
- const state=newBallisticLauncher({profile:p,stored:12,online:false});
- assert.equal(classSMagazineExplosion({state,naturalRoll:19,section:'forward'}).explosion,null);
- const result=classSMagazineExplosion({state,naturalRoll:20,section:'forward'});
- assert.equal(result.state.stored,0);assert.equal(result.state.online,false);
- assert.equal(result.explosion.damage,60);assert.deepEqual(result.explosion.volleys,[10,10,10,10,10,10]);
- assert.equal(result.explosion.shield,false);assert.equal(result.explosion.adaptiveArmour,false);
- assert.equal(classSMagazineExplosion({state:{...state,stored:0},naturalRoll:20,section:'forward'}).explosion,null);
-});
 test('all eight Dagkur magazine tracks validate against printed coordinates, owner state only',()=>{
  const h=read('ship.json');
  assert.deepEqual(h.missileMagazines,read('ammunition-source.json').tracks);

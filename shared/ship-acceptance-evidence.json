@@ -1219,6 +1219,42 @@
         "schematic": "a0c794e7bcf18510e5518f50410eb8ca6931e0ce46602e7b7168b40c3b5e4f2c",
         "editable": "6b4deef25f2c86c0c6a9ddcd630cbbe604b3e10fbc99d6a18de83654207ed252"
       }
+    },
+    "minbari-black-star-ii-v1-2e-g": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-black-star-ii-v1-2e-g",
+      "dataRevision": 1,
+      "sourceSha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 287 unique source vector boxes matched within 0.000032pt. Existing font mappings only. Point value printed ?; user authorised provisional metadata zero. 81 CP per Combat Flyer, 2 flyers. Sensor power 3, jammer power 7; tractor variable, not invented. No jump engine. Single primary structure and forward/aft charts, printed 1/3 manoeuvre ratios derived using standard rounding. No unrelated model assigned. Expanded-source provenance remains provisional.",
+      "recordSha256": "6af81e26d97e10b3eb6bd0928dc41c40129a0b5adc2771358fba07940fc120d8",
+      "assets": {
+        "schematic": "0441a233d7b01f5a1b3aa42faa91e401c9838ba20f2e45f4d983509531c2554a",
+        "editable": "2c7ecd7884499c80e5cdbdb4b3ed92d671160a37fd12171ef851774c0d1a4ea6"
+      }
+    },
+    "minbari-blue-dwarf-v1-4-r1": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-blue-dwarf-v1-4-r1",
+      "dataRevision": 1,
+      "sourceSha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
+      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 104 unique source vector boxes matched within 0.000027pt. Existing font mappings only. 350 points per independent ship, 33% except IA service. All-round shield factor 2, jump shutdown allowed, Control 8, Drive 9, shortage 3. Source shows four identical units; top-left is the single active vessel on the full source sheet. Combined systems, chart and jump rules supported; secondary arc-priority added across guided, standard, beam, ballistic, fighter and burst paths. Actual source hull tests cover standard-volley arc priority. General called shots remain unsupported across the game; do not represent this as fully tested in battle. Expanded-source provenance remains provisional.",
+      "recordSha256": "ceb136e6b4c528617d463fa3d09d8b9a8bcdcc6611ae0902318e6b3e1cde32e4",
+      "assets": {
+        "schematic": "025581635a9b3cdf31a1e630b02cb80b3526c141d6e06925c008b9262a6ea235",
+        "editable": "843fdf395a4179b0b78a3a6d87a00db6e6ead845e6a3c7657ee886c7b4cc92ca"
+      }
+    },
+    "minbari-drala-fi-v1-r1": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-drala-fi-v1-r1",
+      "dataRevision": 1,
+      "sourceSha256": "15cb3e1fbeb4ec95e4609aceae71044c1f783f3a6b548851e79058a2970261d8",
+      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 1190 unique source vector boxes matched within 0.000020pt. Existing font mappings only. Unique Shargoti variant: 2750 points, +1 scenario-wide Minbari initiative. Printed forward 12–13 EP Gun has no corresponding mount; map that printed token to the two otherwise unreachable Shock Cannons (project adjudication, NOT confirmed errata). Both side Gravity Net tokens remain unchanged and use normal missing-system fallback. The local importer used a deferred model; this transfer bundle requests the existing Shargoti parent model, subject to full-checkout asset verification. Expanded-source provenance remains provisional.",
+      "recordSha256": "e4d370b94a3f1f9c60e79d00c7b818c03ef22c1f747285a44dd21785712d911c",
+      "assets": {
+        "schematic": "bbf3a10a109520c2cfeb1237a6fa26eda46db7667a466ed8621269b78607792c",
+        "editable": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3"
+      }
     }
   }
 }

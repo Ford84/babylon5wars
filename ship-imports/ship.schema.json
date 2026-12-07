@@ -91,9 +91,10 @@
     },
     "combatPoints": {
       "type": "integer",
-      "minimum": 1,
-      "description": "Printed combat points"
+      "minimum": 0,
+      "description": "Printed combat points; zero only with provisionalCombatPoints and a source-listed unknown value"
     },
+    "provisionalCombatPoints": {"type":"boolean","description":"True only when printed hull valuation is unknown and zero is explicitly provisional."},
     "rammingFactor": {
       "type": "integer",
       "minimum": 0,

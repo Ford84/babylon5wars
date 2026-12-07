@@ -1,3 +1,4 @@
+import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // 2E Compendium p.93; Kitchen Sink §8.8.2 and Appendix A p.286.
 // Weapon-Based Movement: after normal movement and before combat pivots.
 import {hullProfile} from './hull-registry.mjs';
@@ -53,7 +54,7 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
   const all=units(s),out=[];
   for(const source of all.filter(x=>x.owner_id===owner&&!['shuttle','fighter-flight'].includes(x.kind))){
    const h=hull(source);if(!h)continue;
-   for(const mount of h.weaponMounts.filter(m=>m.weaponId==='gravity-net')){
+   for(const mount of h.weaponMounts.filter(m=>activeWeaponBehaviourRoute('forced-movement',m.weaponId,'ship'))){
     if(!readiness({trial:trial(source),mountId:mount.id,turn:s.turn,gun:1,mode:'Special'}).ready)continue;
     const targets=all.filter(target=>{
      // Linked bodies require separate mass/link adjudication; do not split them.
@@ -69,7 +70,7 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
  }
  function start(s){
   if(s.gravityNet?.turn===s.turn)return false;
-  const candidates=[...new Set(s.ships.filter(x=>hull(x)?.weaponMounts.some(m=>m.weaponId==='gravity-net')).map(x=>x.owner_id))].sort(stableOrder);
+  const candidates=[...new Set(s.ships.filter(x=>hull(x)?.weaponMounts.some(m=>activeWeaponBehaviourRoute('forced-movement',m.weaponId,'ship'))).map(x=>x.owner_id))].sort(stableOrder);
   const owners=candidates.filter(id=>options(s,id).length);
   if(!owners.length)return false;
   s.gravityNet={turn:s.turn,stage:'orders',owners,orders:{},hits:[],shots:[],shotIndex:0,aspects:{},shields:{},moves:[],pending:null};

@@ -1,0 +1,4 @@
+import {TISHAT_SOURCE} from './tishat-fighter-source.mjs';
+import LIGHT_MOLECULAR_TORPEDO from './weapons/light-molecular-torpedo.mjs';
+// Reinforcements-1 original FCS, 2054. No reload rate is invented.
+export const TISHANN_SOURCE=Object.freeze({...TISHAT_SOURCE,id:'minbari-tishann-v1-r1',name:'Tishann Torpedo Fighters',serviceYear:2054,combatPoints:94,fullFlightCombatPoints:564,freeThrust:11,variantOf:TISHAT_SOURCE.id,deployment:'Rare',source:{"publication":"B5Wars.net — Reinforcements-1","revision":"Version 1: B5Wars.net/R-1","page":1,"archiveMember":"Minbari/Reinforcements-1.1/tishann torpedo fighters.pdf","sha256":"c96b1ee2e82d2556f1bcc6506639b338ea406ff75675c12d7efb9a66557d7073","classification":"expanded-candidate-unverified"},ammunitionWeapon:LIGHT_MOLECULAR_TORPEDO,scsImage:'/images/tishann-v1-schematic.svg',modelDeferred:false,selectable:true});
