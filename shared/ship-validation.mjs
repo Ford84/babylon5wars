@@ -1,3 +1,4 @@
+import {validateMissileMagazineTracks} from './missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {assaultShuttleProfileForHull,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
 import {cargoCraftProfile} from './cargo-rules.mjs';
@@ -70,6 +71,6 @@ export function validateShipRecord(ship){
   if(n!==ship.damageDiagram?.smallCraftBoxes)bad('damageDiagram.smallCraftBoxes','Shuttle box count mismatch');
  }
  for(const k of ['fighters','shuttles'])if(!integer(ship.hangar?.[k]))bad('hangar.'+k,'Invalid capacity');
- issues.push(...validateHangarBays(ship));
+ issues.push(...validateHangarBays(ship),...validateMissileMagazineTracks(ship));
  return {valid:issues.length===0,issues,warnings,systemCount:systems.length,damageBoxCount:total,mountCount:mounts.length};
 }
