@@ -1123,6 +1123,18 @@
         "schematic": "673a51da969680df29bfaecfc7baf7d7821c99b91e0a86390eb60091625da9f7",
         "editable": "c057a8baeea01424de0a96dbdabefb12e5d1c1252f1f3bfe29d1790d5a86d605"
       }
+    },
+    "narn-lkarus-v1-2e-rpp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-lkarus-v1-2e-rpp2",
+      "dataRevision": 1,
+      "sourceSha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+      "sourceReview": "Independently reopened original 2E/RPP2 p1 and compared printed stats, all hit chart ranges, all ten numbered weapons, system armour and ratings, 496 hull cells and 16 shuttle cells with the coordinate-overlay and both rendered SVG companions. Static sheet matches original printed geometry and labels; editable sheet preserves geometry and positioned source glyphs with existing game font mappings. Generic fallback renderer has encoded numerals/title spacing issues; actual in-game font display remains unverified. Existing heavy/medium plasma and light particle cards match printed damage, fire control, interception, range and charge; 20-box cargo hold rate 2, primary jump engine power 3, six fighters, two shuttles, no model required. This is source review, not gameplay or browser acceptance.",
+      "recordSha256": "e30e4c1d8a6f1f759fdcbb7fae327f3c92413d8ad1e707d6a34f1ddacdb6ad87",
+      "assets": {
+        "schematic": "963bc27b860ce0fb723233095863a014469e82712dd7e645987dac9a184220d2",
+        "editable": "237ce7cd69fb5074551eca03aebc198e77d87c3ed06233c827fbedec1c33a811"
+      }
     }
   }
 }
