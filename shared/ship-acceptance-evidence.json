@@ -1255,6 +1255,102 @@
         "schematic": "bbf3a10a109520c2cfeb1237a6fa26eda46db7667a466ed8621269b78607792c",
         "editable": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3"
       }
+    },
+    "narn-dsharda-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dsharda-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "3138f9dad0486a838312ed2085f73fd8a15a5c85ba87997e3cde3bd34894be7a",
+      "assets": {
+        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
+        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+      }
+    },
+    "narn-dsharda-pulse-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dsharda-pulse-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "561a473ae98ac69c2232884a1013dc8df51a485eac06c20c2f2ff784fef43b02",
+      "assets": {
+        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
+        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+      }
+    },
+    "narn-dtarn-plasma-v4-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dtarn-plasma-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 175 CP, service 2213, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 80 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "5a32edd97027a9082f27f78d21428c414a8d32136570b4efed559d91a9c3a836",
+      "assets": {
+        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
+        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
+      }
+    },
+    "narn-dtarn-escort-v4-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dtarn-escort-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 200 CP, service 2236, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 85 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "b607e6aa575c113de998c0449dca9460444642c7088bdebf891d03abdce8f208",
+      "assets": {
+        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
+        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
+      }
+    },
+    "narn-dtarn-pulse-v4-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dtarn-pulse-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 225 CP, service 2241, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 81 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "2d6a48e208fdb901861ebcb52ec3f93dfc4c8e72300248ea699ad1389477fa10",
+      "assets": {
+        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
+        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
+      }
+    },
+    "narn-dtarn-attack-v4-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dtarn-attack-v4-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 225 CP, service 2246, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 85 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "11828ffe90bf67926c59236e4190f27b57d478f5b7515fda55c3d3d9f1d485b8",
+      "assets": {
+        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
+        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
+      }
+    },
+    "narn-privateer-lshon-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-lshon-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 120 CP, service 2223, initiative +8, 3 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 58 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "81df9ae61d2fc7d93547b3ef5464caef4f3d55ae5a49ddf202cffc85c818896d",
+      "assets": {
+        "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
+        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
+      }
+    },
+    "narn-privateer-lshon-pulse-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-lshon-pulse-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 150 CP, service 2244, initiative +8, 3 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
+      "recordSha256": "ddd01e9819777d676d66159b7753022e7f972f831f9b204a3f72d2001c6dad66",
+      "assets": {
+        "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
+        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
+      }
     }
   }
 }
