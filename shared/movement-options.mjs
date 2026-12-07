@@ -1,4 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
 import {movementHull} from './battle-tractors.mjs';
@@ -13,6 +14,7 @@ import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged
 export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isStarbase(hull))return [];
+ if(isOrbitalSatellite(hull))return [];
  const all=thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];

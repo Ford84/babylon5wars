@@ -1,4 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel} from './lcv-rules.mjs';
 import {boardContains} from './battle-setup.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
@@ -26,6 +27,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
  const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
  if(isStarbase(hull))throw new RangeError('Base is stationary and cannot manoeuvre');
+ if(isOrbitalSatellite(hull))throw new RangeError('Orbital satellite is immobile; use the combat pivot phase');
  if(!action||typeof action!=='object'||Array.isArray(action)||!['speed','advance','turn','slide','pivot-start','pivot-halt','roll-start','roll-halt','extended-start','extended-complete','extended-cancel','agile-pivot','agile-roll'].includes(action.type))throw new RangeError('Invalid staged action');
  if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
  if(trial.grappleAttached||hull.grappleCanManoeuvre===false&&action.type!=='advance')throw new RangeError('Grappling claws prohibit this manoeuvre');

@@ -1,5 +1,6 @@
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {applyShockCannonHit} from './shock-cannon-rules.mjs';
@@ -48,13 +49,13 @@ export function damageSystemCandidates(token,section,libraryId){
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null,baseBearing=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
  const hull=hullProfile(libraryId),base=isStarbase(hull);
- let section=isLightCombatVessel(hull)?'primary':forcedChart||incoming;
+ let section=isLightCombatVessel(hull)||isOrbitalSatellite(hull)?'primary':forcedChart||incoming;
  if(base){
   const choices=Number.isFinite(baseBearing)?baseBearingSections(hull,baseBearing):null;
   if(forcedChart!==null){if(!baseSections(hull).includes(forcedChart))throw new RangeError('Invalid forced base chart');section=forcedChart;}
   else{if(!choices)throw new RangeError('Verified base incoming bearing required');if(sideChoice===null&&choices.length>1)return {requiresChoice:true,choiceType:'hitChart',choices};section=sideChoice??choices[0];if(!choices.includes(section))throw new RangeError('Base chart must face the incoming shot');}
  }
- if(!base&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
+ if(!base&&!isOrbitalSatellite(hull)&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
   if(!['forward','aft'].includes(sideChoice))return {requiresChoice:true,choiceType:'hitChart',choices:['forward','aft']};
   section=sideChoice;
  }
@@ -120,7 +121,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  if(systemChoice&&candidates.length&&!candidates.includes(systemChoice))throw new RangeError('Invalid defender system choice');
  const selected=linkedLocation?(candidates[0]||null):(systemChoice||candidates[0]||null);
  // Destroyed systems cannot absorb another volley; hit structure instead.
- const medium=hullProfile(state.libraryId)?.class==='medium'||isLightCombatVessel(hullProfile(state.libraryId));
+ const medium=hullProfile(state.libraryId)?.class==='medium'||isOrbitalSatellite(hullProfile(state.libraryId))||isLightCombatVessel(hullProfile(state.libraryId));
  let structure=medium?'primary_structure':systems.has(hit.section+'_structure')?hit.section+'_structure':'primary_structure';
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;

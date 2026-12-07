@@ -1,4 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
 import {driftRecoveryObjects} from './recovery-objects.mjs';
 import {attachedPod,refreshPods} from './breaching-pod-battle.mjs';
@@ -29,10 +30,11 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  const beforeGrappleMovement=new Map(s.ships.map(x=>[x.id,structuredClone(x)]));
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
-  const base=isStarbase(hullProfile(t.libraryId));if(base)ship.speed=0;
-  if(current&&!base)t.hyperspaceCurrent=current;
+  const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
+  if(base||immobile&&!t.osatTowed)ship.speed=0;
+  if(current&&!immobile)t.hyperspaceCurrent=current;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
-  if(current&&!base){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,current));state.remaining=Math.abs(state.speed);
+  if(current&&!immobile){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,current));state.remaining=Math.abs(state.speed);
    if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=crewTurnDelay(vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),state.speed,hull);state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
   }
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);

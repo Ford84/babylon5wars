@@ -1,3 +1,4 @@
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {listBuiltinShips} from './ship-catalog.mjs';
 import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
 import {advanceHex} from './movement-rules.mjs';
@@ -56,7 +57,7 @@ export function circularTestFleet(members,preset,batchIndex=0){
   const p=candidates.filter(v=>!used.has(v.q+','+v.r)).reduce((best,v)=>!best||Math.hypot(v.x-x,v.y-y)<Math.hypot(best.x-x,best.y-y)?v:best,null);
   if(!p)throw new RangeError('No free circular deployment hex');
   used.add(p.q+','+p.r);
-  return {ownerId:entry.ownerId,catalogId:h.id,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
+  return {ownerId:entry.ownerId,catalogId:h.id,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{}),...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
  });
  return validateFleet(entries,members,preset,'free');
 }
