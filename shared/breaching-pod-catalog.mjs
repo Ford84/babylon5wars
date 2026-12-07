@@ -1,6 +1,6 @@
 // New purchases use only source-verified equipment. Legacy saved craft retain
 // their own serialized stats, damage, IDs and Marine state.
-const freezeProfile=p=>Object.freeze({...p,factions:Object.freeze([...p.factions]),defence:Object.freeze({...p.defence}),...(p.source?{source:Object.freeze({...p.source})}:{}),...(p.thrustDamageThresholds?{thrustDamageThresholds:Object.freeze([...p.thrustDamageThresholds])}:{})});
+const freezeProfile=p=>Object.freeze({...p,factions:Object.freeze([...p.factions]),defence:Object.freeze({...p.defence}),...(p.source?{source:Object.freeze({...p.source})}:{}),...(p.thrustDamageThresholds?{thrustDamageThresholds:Object.freeze([...p.thrustDamageThresholds])}:{}),...(p.weapon?{weapon:Object.freeze({...p.weapon,gunIds:Object.freeze([...p.weapon.gunIds])})}:{})});
 export const CENTAURI_BREACHING_POD=freezeProfile({
  id:'centauri-breaching-pod',name:'Centauri Breaching Pod',factions:['Centauri Republic','Centauri'],
  cost:40,thrust:9,boxes:16,armour:2,defence:{forward:9,aft:9,port:8,starboard:8},
@@ -27,12 +27,25 @@ export const MINBARI_BREACHING_POD=freezeProfile({
  jammer:true,graviticDrive:true,noCombatPivot:true,thrustDamageThresholds:[8,16],
  source:{publication:'Atlas of Earth Alliance Wars (BW-104)',year:1999,page:9,pdfPage:10,revision:'Second Edition',classification:'official-aog'}
 });
-export const BREACHING_POD_PROFILES=Object.freeze([CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD]);
+export const EARTH_BREACHING_POD=freezeProfile({
+ id:'earth-breaching-pod',name:'Earth Lamprey Breaching Pod',factions:['Earth Alliance','EarthForce','EA'],
+ cost:40,thrust:6,boxes:18,armour:3,defence:{forward:9,aft:9,port:9,starboard:9},
+ initiativeBonus:9,offensiveBonus:0,turnFraction:1/3,turnDelayFraction:1/3,provisional:false,
+ thrustDamageThresholds:[6,12],
+ source:{publication:'Atlas of Earth Alliance Wars (BW-104)',year:1999,page:9,pdfPage:10,revision:'Second Edition',classification:'official-aog'}
+});
+// A single order (gun 1) represents both linked particle guns, not two independently aimed shots.
+export const NARN_ARMED_BREACHING_POD=freezeProfile({
+ ...NARN_BREACHING_POD,id:'narn-armed-breaching-pod',name:"Narn Armed T'Rakh Breaching Pod",cost:80,offensiveBonus:2,variantOf:NARN_BREACHING_POD.id,
+ weapon:{id:'trakh-linked-particle-guns',name:'Linked Particle Guns',class:'Particle',damage:'1d6+5',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds:[1],guns:2,linked:true}
+});
+export const BREACHING_POD_PROFILES=Object.freeze([CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,EARTH_BREACHING_POD,NARN_ARMED_BREACHING_POD]);
 const normalise=faction=>typeof faction==='string'?faction.trim().toLowerCase():'';
 const byFaction=new Map(),byId=new Map([[LEGACY_CENTAURI_POD.id,LEGACY_CENTAURI_POD]]);
 for(const profile of BREACHING_POD_PROFILES){
  if(byId.has(profile.id))throw new Error('Duplicate breaching pod ID '+profile.id);
  byId.set(profile.id,profile);
+ if(profile.variantOf)continue;
  for(const faction of profile.factions){const key=normalise(faction);if(!key||byFaction.has(key))throw new Error('Duplicate or empty breaching pod faction '+faction);byFaction.set(key,profile);}
 }
 export const breachingPodProfileById=id=>byId.get(id)??null;
@@ -48,3 +61,6 @@ export function shuttleEffectiveThrust(craft,defaultThrust=4){
 }
 export const podGraviticDrive=craft=>breachingPodProfileById(craft?.craftType)?.graviticDrive===true;
 export const podCannotCombatPivot=craft=>breachingPodProfileById(craft?.craftType)?.noCombatPivot===true;
+
+export const armedPodProfileForFaction=faction=>breachingPodProfileForFaction(faction)===NARN_BREACHING_POD?NARN_ARMED_BREACHING_POD:null;
+export const isArmedBreachingPod=craft=>craft?.craftType===NARN_ARMED_BREACHING_POD.id;

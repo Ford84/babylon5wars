@@ -1,5 +1,5 @@
 import React from 'react';
-import {breachingPodProfileById} from '../shared/breaching-pod-catalog.mjs';
+import {breachingPodProfileById,shuttleEffectiveThrust} from '../shared/breaching-pod-catalog.mjs';
 import {boardingScsCards} from '../shared/boarding-scs.mjs';
 const slotLabel={shuttles:'Ordinary Shuttle',fighters:'Fighter',assault:'Assault Shuttle'};
 export default function BoardingScs({ship,pods,reserve}){
@@ -15,10 +15,10 @@ export default function BoardingScs({ship,pods,reserve}){
   <rect x={x} y={y} width="270" height="20" fill="#d2d3d4" stroke="#231f20"/>
   <text x={x+8} y={y+14} fontSize="10">{(breachingPodProfileById(c.craftType)?.provisional?'Legacy Breaching Pod':c.stats.name??'Breaching Pod').toUpperCase()} {i+1}</text>
   <text x={x+8} y={y+34} fontSize="9">{c.podSlot==='dedicated'?'Dedicated Breaching Pod Slot':'Replaces '+(slotLabel[c.podSlot]??'Hangar')+' Slot'} {c.podSlotNumber??'?'}</text>
-  <text x={x+8} y={y+47} fontSize="9">Thrust {c.stats.thrust} · Armour {c.stats.armour} · Defence {c.stats.defence.forward}/{c.stats.defence.port}</text>
-  <text x={x+8} y={y+60} fontSize="9">Initiative +{c.stats.initiativeBonus} · Unarmed · {c.stats.cost} CP{c.stats.provisional===true||breachingPodProfileById(c.craftType)?.provisional===true?' (Provisional)':''}</text>
+  <text x={x+8} y={y+47} fontSize="9">Thrust {shuttleEffectiveThrust(c)} · Armour {c.stats.armour} · Defence {c.stats.defence.forward}/{c.stats.defence.port}</text>
+  <text x={x+8} y={y+60} fontSize="9">Initiative +{c.stats.initiativeBonus} · {c.stats.weapon?'Armed +'+c.stats.offensiveBonus:'Unarmed'} · {c.stats.cost} CP{c.stats.provisional===true||breachingPodProfileById(c.craftType)?.provisional===true?' (Provisional)':''}</text>
   <text x={x+8} y={y+73} fontSize="9">{c.podAttachment?'Attached · '+c.podAttachment.section:c.status} · {c.marineLoaded?'Marine Aboard':'Empty'}</text>
-  <text x={x+8} y={y+87} fontSize="9">Damage {damage}/{boxes}</text>
+  <text x={x+8} y={y+87} fontSize="9">Damage {damage}/{boxes}{c.stats.weapon?' · 2 Linked 1D6+5 · −2/hex':''}</text>
   {rects.map(([bx,by,bw,bh],j)=><g key={j} data-pod-box={j+1} data-marked={j<damage?'true':'false'}><title>{c.label} · Damage Box {j+1}{j<damage?' · Destroyed':''}</title><rect x={bx} y={by} width={bw} height={bh} fill={j<damage?'#f18c9d':'white'} stroke="#231f20" strokeWidth=".7"/>{j<damage&&<path d={`M${bx+.6},${by+.6} L${bx+bw-.6},${by+bh-.6} M${bx+bw-.6},${by+.6} L${bx+.6},${by+bh-.6}`} stroke="#ab0724" strokeWidth="1.3"/>}</g>)}
  </g>)}
  </svg>;
