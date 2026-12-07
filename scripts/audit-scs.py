@@ -84,7 +84,8 @@ def printed_cards(text):
                 break
             card['printed'].append(line); key, val = line.split(':',1); val=val.strip()
             if key=='Damage' and re.fullmatch(r'\d+d\d+(?:[+-]\d+)?',val,re.I): card['fields']['damage']=val.lower()
-            if key=='Fire Control' and re.fullmatch(r'(?:[+-]?\d+|--|n/a)/(?:[+-]?\d+|--|n/a)/(?:[+-]?\d+|--|n/a)',val,re.I): card['fields']['fireControl']=[None if x.lower() in ('--','n/a') else int(x) for x in val.split('/')]
+            if key=='Fire Control' and (m:=re.fullmatch(r'([+-]?\d+|--|n/a)\s*/\s*([+-]?\d+|--|n/a)\s*/\s*([+-]?\d+|--|n/a)',val,re.I)):
+                card['fields']['fireControl']=[None if x.lower() in ('--','n/a') else int(x) for x in m.groups()]
             if key=='Intercept Rating' and re.fullmatch(r'[+-]?\d+|n/a',val,re.I): card['fields']['intercept']=None if val.lower()=='n/a' else int(val)
             if key=='Range Penalty' and (m:=re.fullmatch(r'([+-]?\d+) per (?:(\d+)(?: hex(?:es)?)?|hex)',val,re.I)):
                 card['fields'].update(rangePenaltyPerHex=int(m[1]),rangeHexesPerStep=int(m[2] or 1))

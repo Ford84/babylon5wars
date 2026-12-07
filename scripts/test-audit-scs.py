@@ -50,5 +50,13 @@ class SourceAuditTests(unittest.TestCase):
         rows=audit.printed_charts('FORWARD HITS\n1-3: Retro Thrust\n4-20: Forward Struct\nOTHER')
         self.assertEqual(rows['forward'],[[1,3,'Retro Thrust'],[4,20,'Forward Struct']])
 
+    def test_fire_control_na_preserves_three_printed_target_classes(self):
+        for printed,expected in [('N/A/N/A/N/A',[None,None,None]),('+3/N/A/--',[3,None,None]),('n/a / +2 / -1',[None,2,-1])]:
+            cards=audit.printed_cards('Test Weapon\nClass: Laser\nDamage: 1d10\nFire Control: '+printed)
+            self.assertEqual(cards[0]['fields']['fireControl'],expected)
+            self.assertIn('Fire Control: '+printed,cards[0]['printed'])
+        card=audit.printed_cards('Test Weapon\nClass: Laser\nDamage: 1d10\nFire Control: N/A/+2')[0]
+        self.assertNotIn('fireControl',card['fields'])
+
 if __name__=='__main__':
     unittest.main()
