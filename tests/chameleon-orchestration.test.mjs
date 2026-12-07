@@ -1,0 +1,120 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition,effectiveCondition} from '../shared/ship-condition.mjs';
+import {initialWeaponHistory,resolveVorchanShipFire} from '../shared/weapon-resolution.mjs';
+import {initialiseChameleon} from '../shared/chameleon-sensors.mjs';
+import {prepareCSSStandardTier,replayCSSStandardTier} from '../shared/chameleon-standard-tier.mjs';
+import {coordinateCombat} from '../shared/battle-combat-phase.mjs';
+import {buildCSSPrivatePreview,cssChoiceCommand,cssPublicEvents} from '../shared/chameleon-privacy.mjs';
+import {executeWithDice,diceRequestView} from '../shared/battle-dice.mjs';
+const real=hullProfile('centauri-centurion-v2-2e-sf');
+const make=(id,owner,q,facing,h)=>({id,owner_id:owner,label:h.name,q,r:0,facing,speed:0,public_state:{libraryId:h.id,combatPoints:999},private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id),powerAllocation:{turn:1,deactivated:[]},ewAllocation:{turn:1,offensive:{},defensive:0}}}});
+function setup(){
+ const source=make('a','p1',0,1,LIB),target=make('b','p2',6,4,real),t=target.private_state.trial;
+ const sensor=real.scs.systems.find(s=>s.kind==='sensor');
+ t.chameleon=initialiseChameleon({...real,elint:true,chameleonSensors:{sensorSystemId:sensor.id}},LIB,newCondition(LIB.id).damage);
+ source.private_state.trial.ewAllocation.offensive.b=2;
+ const shot={shipId:'a',targetId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1};
+ const s={turn:1,phase:'fire_resolution',status:'active',ships:[source,target],declarations:[{playerId:'p1',fire:{shots:[shot]}}],defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions:{}}],locks:{p1:true,p2:true},choices:{},journal:[]};
+ return s;
+}
+const id='a:twin_nose_port:1';
+const marked=d=>Object.values(d.tracks).reduce((n,t)=>n+t.marked,0);
+const options={lookup:hullProfile,condition:effectiveCondition,requiredActors:s=>s.pending?.length?['p2']:[]};
+function hiddenRoll(s){
+ const a=resolveVorchanShipFire({turn:1,ships:s.ships,declarations:s.declarations,defences:s.defences,rolls:[{attackId:id,roll:1}],terrainVerified:true,compareChameleon:true}).results[0];
+ assert.equal(a.blockers.length,0,JSON.stringify(a.blockers));
+ const roll=a.cssComparison.apparent.targetNumber+1;
+ assert.ok(roll>=1&&roll<=20&&roll<=a.targetNumber);
+ return roll;
+}
+const sequence=(values,seen=[])=>{let i=0;const die=(sides,context={})=>{const value=values[i++];assert.ok(Number.isInteger(value)&&value>=1&&value<=sides,'unexpected die '+sides+' #'+i+' = '+value);seen.push({sides,context,value});return value;};return die;};
+test('hidden-only final shot resolves using private umpire fallback without public damage dice',()=>{
+ const s=setup(),roll=hiddenRoll(s),seen=[];
+ const tier=prepareCSSStandardTier(s,s.ships,sequence([roll,12,1,9],seen));
+ assert.equal(tier.publicJournal[0].hit,false);
+ assert.deepEqual(tier.publicJournal[0].damageDice,[]);
+ assert.equal(tier.publicTape.length,1);
+ assert.equal(seen.filter(x=>x.context.privateTo==='p2').length,3);
+ assert.deepEqual(tier.privateJournal[id].damageDice,[9]);
+ const r=replayCSSStandardTier(tier);
+ assert.equal(r.complete,true,JSON.stringify(r.pending));
+ assert.ok(marked(r.states.b)>0);assert.equal(marked(r.cssStates.b.apparentDamage),0);
+ assert.equal(marked(s.ships[1].private_state.trial.condition.damage),0);
+});
+test('subsequent visible dice are reused before private fallback',()=>{
+ const s=setup(),roll=hiddenRoll(s),seen=[];
+ s.declarations[0].fire.shots.push({...s.declarations[0].fire.shots[0],gun:2,order:2});
+ const tier=prepareCSSStandardTier(s,s.ships,sequence([roll,1,12,1,9],seen));
+ assert.equal(seen.length,5);assert.equal(seen.filter(x=>x.context.privateTo).length,0);
+ assert.deepEqual(tier.privateJournal[id].damageDice,[9]);
+ assert.equal(tier.privateJournal[id].locationRoll,1);
+ assert.equal(tier.privateJournal[id].primaryRoll,12);
+ assert.equal(tier.publicJournal[1].hit,true);
+});
+test('coordinator commits both records, retains owner-only real result and emits apparent public fire',()=>{
+ const s=setup(),roll=hiddenRoll(s);let ended=0;
+ coordinateCombat(s,sequence([roll,12,1,9]),{attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}});
+ assert.equal(ended,1);assert.equal(s.cssShipTier,undefined);
+ const t=s.ships[1].private_state.trial;
+ assert.ok(marked(t.condition.damage)>0);assert.equal(marked(t.chameleon.apparentDamage),0);
+ assert.equal(t.chameleon.revealed,false);
+ assert.equal(t.chameleon.combatJournal[0].attack.hit,true);
+ assert.equal(t.chameleon.combatJournal[0].attack.id,'css-1-1');
+ const own=buildCSSPrivatePreview(s,'p2',options),enemy=buildCSSPrivatePreview(s,'p1',options);
+ assert.equal(own.ships[1].public_state.libraryId,real.id);
+ assert.equal(enemy.ships[1].public_state.libraryId,LIB.id);
+ assert.equal(enemy.ships[1].private_state,undefined);
+ assert.equal(enemy.ships[1].public_state.combatPoints,undefined);
+ assert.equal(enemy.attacks[0].hit,false);assert.equal(enemy.attacks[0].id,'css-1-1');
+ assert.equal(enemy.events.find(x=>x.type==='css_public_damage').outcomes.length,0);
+ assert.equal(JSON.stringify(enemy).includes(real.id),false);
+ assert.equal(JSON.stringify(enemy).includes('twin_nose_port'),true); // own ship may legitimately expose its own mount
+ assert.equal(JSON.stringify(enemy.events).includes('twin_nose_port'),false);
+ assert.equal(s.ships[0].private_state.trial.weaponReadiness.twin_nose_port[1].lastFiredTurn,1);
+});
+test('only the defender can submit an apparent system choice via an opaque attack ID',()=>{
+ const s=setup(),seen=[];
+ const tier=prepareCSSStandardTier(s,s.ships,sequence([1,6,1,9],seen));
+ s.cssShipTier=tier;
+ const r=replayCSSStandardTier(tier);
+ assert.equal(r.complete,false);assert.equal(r.pending[0].privateCSS,undefined);
+ s.pending=r.pending.map(x=>({...x,targetId:'b'}));
+ const own=buildCSSPrivatePreview(s,'p2',options),enemy=buildCSSPrivatePreview(s,'p1',options);
+ assert.equal(enemy.damageChoice,null);
+ assert.equal(own.damageChoice.attackId,'css-1-1');
+ const command={type:'damage-choice',attackId:own.damageChoice.attackId,value:own.damageChoice.choices[0]};
+ assert.throws(()=>cssChoiceCommand(s,'p1',command));assert.throws(()=>cssChoiceCommand(s,'p2',{...command,attackId:id}));
+ const internal=cssChoiceCommand(s,'p2',command);
+ assert.equal(internal.attackId,id);
+ const done=replayCSSStandardTier(tier,{[id]:{systemChoice:internal.value}});
+ assert.equal(done.complete,true,JSON.stringify(done.pending));
+});
+test('private dice replay deterministically without public request, journal entry or serial gap',()=>{
+ const initial={turn:1,phase:'fire_resolution',interactiveDice:true,combatFlow:'guided',journal:[]};
+ const run=(s,actor,command,die)=>{
+  const hidden=die.roll(10,1,{privateTo:'p2',label:'secret'})[0];
+  const publicRoll=die.roll(20,1,{actorId:'p1',label:'visible'})[0];
+  return {...s,hidden,publicRoll,journal:[]};
+ };
+ const random=sequence([8,12]);
+ let s=executeWithDice(initial,'p1',{type:'resolve'},random,run);
+ assert.equal(s.diceSerial,1);assert.equal(s.diceRequest.id,'1');
+ assert.equal(s.diceRequest.label,'visible');assert.equal(s.diceTransaction.rolls[0].values[0],8);
+ assert.equal(JSON.stringify(diceRequestView(s)).includes('secret'),false);
+ assert.equal(JSON.stringify(s.journal).includes('secret'),false);
+ s=executeWithDice(s,'p1',{type:'dice-roll',requestId:'1'},random,run);
+ s=executeWithDice(s,'p1',{type:'dice-ok',requestId:'1'},random,run);
+ assert.equal(s.hidden,8);assert.equal(s.publicRoll,12);assert.equal(s.diceSerial,1);assert.equal(s.diceTransaction,null);
+});
+test('public journal drops unreviewed event types and strips extra nested payloads',()=>{
+ const events=cssPublicEvents([{turn:1,phase:'power',type:'power_committed',allocation:{secret:true}},{turn:1,phase:'initiative',type:'initiative_rolled',bonus:12},{turn:1,phase:'fire_resolution',type:'css_public_fire',attacks:[{id:'css-1-1',shipId:'a',targetId:'b',weaponId:'twin-array',hit:false,cssComparison:{secret:true}}]}]);
+ assert.equal(events.length,1);
+ assert.equal(JSON.stringify(events).includes('secret'),false);
+});
+test('restricted standard coordinator rejects specialist modes before generating dice',()=>{
+ const s=setup();s.declarations[0].fire.shots[0].mode='Flash';
+ assert.throws(()=>prepareCSSStandardTier(s,s.ships,()=>{throw Error('unexpected die');}),/specialist-fire/);
+});
