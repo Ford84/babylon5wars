@@ -73,8 +73,8 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
 export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(trial(ship).libraryId),blockingHexes=[],map=null}={}){
  if(!Array.isArray(orders))fail('Ballistic orders must be an array');
  ship=units.find(u=>u.id===ship.id)??ship;
- blockingHexes=[...blockingHexes,...enormousBlockingHexes(units)];
- const available=launchOptions(ship,units,turn,{hull,blockingHexes,map}),seen=new Set();
+ const available=launchOptions(ship,units,turn,{hull,blockingHexes,map});
+ blockingHexes=[...blockingHexes,...enormousBlockingHexes(units)];const seen=new Set();
  for(const o of orders)if(!o||!available.some(m=>m.mountId===o.mountId)||seen.has(o.mountId)||!Array.isArray(o.salvos))fail('Invalid or repeated launcher order');else seen.add(o.mountId);
  const launchers=structuredClone(trial(ship).ballisticLaunchers??{}),salvos=[];
  for(const o of available){
