@@ -2,38 +2,40 @@ name: EA reconciliation audit
 on:
   push:
     branches: [ea-reconcile-4e]
-    paths: ['.github/workflows/ea-reconciliation-audit.yml']
+    paths: ['.github/workflows/ea-reconciliation-audit.yml','scripts/ea-reconciliation-resolve.py']
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Three-way merge without changing either development or main
+      - name: Reconcile exact EA and main snapshots without moving either ref
         shell: bash
         run: |
           set -eu
+          cp scripts/ea-reconciliation-resolve.py /tmp/ea-reconciliation-resolve.py
           git config user.name 'EA reconciliation audit'
           git config user.email 'audit@example.invalid'
           git checkout --detach 7aa113aac318695b8ac6e9acca906869cba3554c
           git -c merge.conflictStyle=diff3 merge --no-commit --no-ff 4f52cc541808e202810ba83adcd75ce8b9687207 > /tmp/merge-output.txt 2>&1 || true
           cat /tmp/merge-output.txt
-          git diff --name-only --diff-filter=U > /tmp/ea-conflicts.txt
-          printf '\nActual conflict paths:\n'
-          cat /tmp/ea-conflicts.txt
-          python - <<'PY'
-          import pathlib,re
-          files=pathlib.Path('/tmp/ea-conflicts.txt').read_text().splitlines()
-          for p in files:
-              print('\n=== '+p+' ===')
-              if not pathlib.Path(p).is_file(): continue
-              t=pathlib.Path(p).read_text(errors='replace')
-              for i,b in enumerate(re.findall(r'^<<<<<<< .*?^>>>>>>> [^\n]*',t,re.M|re.S),1):
-                  print(f'Conflict {i}:')
-                  print(b if len(b)<12000 else b[:2500]+'\n[truncated long conflict]\n'+b[-2500:])
-          PY
+          python /tmp/ea-reconciliation-resolve.py
+          cp /tmp/merge-output.txt /tmp/ea-reconciliation/
+          git diff --name-only --diff-filter=U > /tmp/ea-reconciliation/unresolved-paths.txt
+          if test -s /tmp/ea-reconciliation/unresolved-paths.txt; then
+            echo 'Partial candidate only; unresolved semantic conflicts remain.'
+          else
+            git diff --cached --check
+            echo 'All text conflicts resolved; runtime and consolidated merge gate still required.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea-reconciliation-workspace
+          path: /tmp/ea-reconciliation
+          if-no-files-found: error
