@@ -347,7 +347,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
       "archiveMember": "Ships of the Fleet/earth starfury gamma.pdf",
       "sha256": "0102fa4166fa05afb36d8c0daf19b970d4beed15e3b162520881292c7bd9600e"
     },
-    "selectable": false,
+    "selectable": true,
     "specialRules": {
       "nonAtmospheric": true
     },
@@ -364,9 +364,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "blockedBy": [
-        "Y-missile dogfight firing rules and ammunition purchase"
-      ]
+      "blockedBy": []
     }
   },
   ammunitionWeapon:Y_FIGHTER_MISSILE,

@@ -14,7 +14,7 @@ test('all six original EA sources have exact stats, revision and unique source d
  for(const f of EARTH_FIGHTER_SOURCES){assert.match(f.source.sha256,/^[a-f0-9]{64}$/);assert.equal(f.faction,'Earth Alliance');assert.equal(f.class,'heavy fighter');assert.equal(f.fullFlightCombatPoints,f.combatPoints*6);assert.equal(f.armour.port,2);assert.equal(f.armour.starboard,2);}
 });
 test('only supported fighters are offered, purchased and looked up by runtime',()=>{
- assert.equal(EARTH_FIGHTER_CATALOG.length,5);assert.equal(EARTH_STAGED_FIGHTERS.length,1);
+ assert.equal(EARTH_FIGHTER_CATALOG.length,6);assert.equal(EARTH_STAGED_FIGHTERS.length,0);
  assert.deepEqual(fighterOptionsForCarrier(carrier),EARTH_FIGHTER_CATALOG);
  const purchase=fighterPurchase(carrier,Object.fromEntries(EARTH_FIGHTER_CATALOG.slice(0,3).map(f=>[f.id,1])));
  assert.equal(purchase.count,18);assert.equal(purchase.points,936);
@@ -36,8 +36,8 @@ test('all conventional Starfuries reuse linked Standard damage and fighter defen
  }
  const g=weaponRecord('gatling-pulse-cannon');assert.equal(g.interceptRating,-2);assert.equal(g.damageMode,'standard');assert.equal(rollFighterWeaponDamage(g,()=>6),18);
 });
-test('unsupported printed equipment retained as non-executable source data',()=>{
- const [gamma]=EARTH_STAGED_FIGHTERS;const badger=EARTH_FIGHTER_CATALOG.find(f=>f.tailWeapon);const thunderbolt=EARTH_FIGHTER_CATALOG.find(f=>f.navigatorOption);
+test('specialist printed equipment retained in executable source data',()=>{
+ const gamma=EARTH_FIGHTER_CATALOG.find(f=>f.ammunitionWeapon?.snapFire);const badger=EARTH_FIGHTER_CATALOG.find(f=>f.tailWeapon);const thunderbolt=EARTH_FIGHTER_CATALOG.find(f=>f.navigatorOption);
  assert.equal(badger.sourceEquipment.tailGun.linked,false);assert.equal(badger.sourceEquipment.missile.capacity,8);
  assert.equal(thunderbolt.sourceEquipment.missile.capacity,6);assert.deepEqual(thunderbolt.sourceEquipment.navigator,{points:10,initiativeBonus:1,missileGuidance:true});
  assert.equal(gamma.sourceEquipment.missile.dogfight,true);assert.equal(gamma.sourceEquipment.missile.capacity,4);assert.equal(gamma.sourceEquipment.economicCostBonus,4);
