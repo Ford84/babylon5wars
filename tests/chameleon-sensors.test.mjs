@@ -16,3 +16,15 @@ function registerTests(test,assert){
  test("unprogrammed equipment still masks weapons without a false identity",()=>{const s=initialiseChameleon(real);assert.equal(chameleonDisguised(s),false);assert.equal(chameleonPublicIdentity(s,{real,realDamage:{},realWeaponStatus:{gun:true}}).weaponStatus,null);});
 }
 registerTests(test,assert);
+
+import {gateImportedActivation} from '../shared/ship-activation.mjs';
+test('CSS hull cannot bypass incomplete private integration even with legacy activation',()=>{
+ const ordinary={id:'ordinary',selectable:true,automaticCombatReady:true};
+ assert.equal(gateImportedActivation(ordinary),ordinary);
+ for(const importContractVersion of [undefined,2]){
+  const hull={...ordinary,importContractVersion,chameleonSensors:{sensorSystemId:'array'}};
+  const result=gateImportedActivation(hull);
+  assert.equal(result.selectable,false);assert.equal(result.automaticCombatReady,false);
+  assert.equal(result.completeForAutomaticCombat,false);assert.match(result.verification.activationBlocked.join(' '),/Chameleon Sensors/);
+ }
+});
