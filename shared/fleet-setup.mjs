@@ -26,8 +26,8 @@ export function fighterPurchase(ship,selection={},ammo={}){
  if(!Number.isInteger(loaded)||loaded<0||loaded>4||!quantity(reserve)||!stocks||typeof stocks!=='object'||Array.isArray(stocks)||!navs||typeof navs!=='object'||Array.isArray(navs))throw new RangeError('Invalid fighter ammunition quantity');
  const profiles=fighterReserveProfiles(ship),byId=new Map(profiles.map(p=>[p.id,p]));
  if(reserve&&!String(ship?.faction??'').includes('Centauri'))throw new RangeError('Legacy scalar reserve is Centauri only');
- if(reserve&&Object.hasOwn(stocks,LIGHT_BALISTIC_TORPEDO.id))throw new RangeError('Duplicate ammunition reserve selection');
- let reservePoints=reserve*LIGHT_BALISTIC_TORPEDO.points;
+ if(reserve&&Object.hasOwn(stocks,LIGHT_BALLISTIC_TORPEDO.id))throw new RangeError('Duplicate ammunition reserve selection');
+ let reservePoints=reserve*LIGHT_BALLISTIC_TORPEDO.points;
  for(const [id,n] of Object.entries(stocks)){const p=byId.get(id);if(!p||!quantity(n))throw new RangeError('Invalid ammunition reserve type or quantity');reservePoints+=n*p.points;}
  const finish=(count,points,flights)=>{
   const counts={};let ammoPoints=reservePoints,navigatorPoints=0;
