@@ -47,6 +47,7 @@ export const FIGHTER_MODELS=Object.freeze({
  'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sitara,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishann-v1-r1':{id:'tishann',label:'Tishann Torpedo Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -119,6 +120,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod,
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
+ {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
  ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-sharlin-banded'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);

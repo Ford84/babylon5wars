@@ -23,7 +23,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),reserved=command.closeCombatReserve??0,spent=defensive+attack+elintBudget(elint)+reserved;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attack>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
-  if(isLightCombatVessel(hull))validateLcvEW({available,offensive,defensive,closeCombat:reserved,other:elintBudget(elint)});
+  if(isLightCombatVessel(hull)&&!e.ewLock)validateLcvEW({available,offensive,defensive,closeCombat:reserved,other:elintBudget(elint),offensiveCap:e.offensiveLimited?Math.floor(available/2):available});
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set(ewTargets.map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[,v])=>n+v,0);

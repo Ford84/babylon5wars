@@ -10,22 +10,24 @@ export function combatFlyerCapacity(hull){
  const capacity=card?.capacity??(assault?hull?.hangar?.assaultShuttles:hull?.hangar?.flyers)??0;
  const maximum=profile===TKHAR?12:profile===ASSAULT_FLYER?2:profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):Math.max(2,card?.capacity===hull?.hangar?.flyers&&Number.isInteger(card?.capacity)?card.capacity:2);
  if(!Number.isInteger(capacity)||capacity<0||capacity>maximum)throw new RangeError('Invalid reviewed Combat Flyer capacity');
- if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost)throw new RangeError('Unreviewed Combat Flyer cost');
+ if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost&&!sourceFlyerCost(hull,profile))throw new RangeError('Unreviewed Combat Flyer cost');
  if(assault&&capacity!==hull?.hangar?.assaultShuttles)throw new RangeError('Assault shuttle hangar capacity mismatch');
  if(profile===ASSAULT_FLYER&&(hull.faction!=='Minbari'||card.damageBoxesEach!==profile.boxes||card.combatPointsEach!==profile.cost))throw new RangeError('Unreviewed Minbari Assault Flyer complement');
  return capacity;
 }
+// Black Star II 2E/G p1 prints 81 CP for the otherwise standard Combat Flyer.
+const sourceFlyerCost=(hull,profile)=>profile===COMBAT_FLYER&&hull?.id==='minbari-black-star-ii-v1-2e-g'&&hull.source?.sha256==='75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa'&&hull.combatFlyers?.combatPointsEach===81?81:0;
 export function combatFlyerPurchase(hull,count=0){
  const capacity=combatFlyerCapacity(hull);
  const profile=carrierArmedShuttleProfile(hull),hullCost=hull?.combatPoints??0;
  if(!Number.isInteger(count)||count<0||count>capacity||!Number.isInteger(hullCost)||hullCost<0)throw new RangeError('Invalid Flyer complement');
- const craftCost=count*profile.cost;return {count,craftCost,totalCost:hullCost+craftCost,capacity,points:craftCost};
+ const craftCost=count*(sourceFlyerCost(hull,profile)||profile.cost);return {count,craftCost,totalCost:hullCost+craftCost,capacity,points:craftCost};
 }
 export function carrierFlyers(ship,hull,count=0){
  combatFlyerPurchase(hull,count);
  if(!count)return [];
  const profile=carrierArmedShuttleProfile(hull),craft=profile===LARISI?createArmedShuttles(ship,count,profile,combatFlyerCapacity(hull),hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):createArmedShuttles(ship,count,profile,combatFlyerCapacity(hull),combatFlyerCapacity(hull));
- return craft.map(x=>({...x,kind:'shuttle',craftType:profile.id,label:ship.label+' · '+armedShuttleName({craftType:profile.id})+' '+x.slot,stats:structuredClone(profile)}));
+ return craft.map(x=>({...x,kind:'shuttle',craftType:profile.id,label:ship.label+' · '+armedShuttleName({craftType:profile.id})+' '+x.slot,stats:{...structuredClone(profile),cost:sourceFlyerCost(hull,profile)||profile.cost}}));
 }
 export function shuttleBoxes(x){const n=armedShuttleProfile(x)?.boxes??x?.stats?.boxes??10;if(!Number.isInteger(n)||n<1)throw new RangeError('Invalid shuttle damage track');return n;}
 export const shuttleDefence=x=>armedShuttleProfile(x)?.defence??x?.stats?.defence;

@@ -1,3 +1,4 @@
+import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // AoG 2E Compendium PDF pp87–88; Kitchen Sink 8.6.2.
 import {hullProfile} from './hull-registry.mjs';
 import {fighterFlightStatus,fighterFlightData} from './centauri-combat-data.mjs';
@@ -57,7 +58,7 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
    let hit=vorchanHitToken({incoming:direction,locationRoll:roll,libraryId:h.id,forcedChart:section});
    if(hit.requiresChoice&&hit.choiceType==='primaryRoll')hit=vorchanHitToken({incoming:direction,locationRoll:roll,primaryRoll:read('primary',[],{chart:'primary'}),libraryId:h.id,forcedChart:section});
    if(hit.requiresChoice)fail('Unverified Burst Beam location');
-   let choices=hit.candidates.filter(alive);
+   let choices=lcvFacingHitCandidates({hull:h,candidates:hit.candidates.filter(alive),attacker:source,target});
    const already=state.burstBeam?.hitsTurn===turn?state.burstBeam.poweredHits:{};
    const fresh=choices.filter(id=>!Object.hasOwn(power,id)||!Object.hasOwn(already,id));
    if(fresh.length)choices=fresh;
