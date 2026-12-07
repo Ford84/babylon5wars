@@ -1,0 +1,145 @@
+Narn Tarza Torpedo Fighters
+MANEUVERING
+Turn Cost:	 1/3 Speed
+Turn Delay: 0
+Accel/Decel Cost: 1 Thrust
+Pivot Cost: 1 Thrust
+Roll Cost: 1 Thrust
+Flight Level Combat
+5 or more above = 0 Hit
+3-4 above = 1/6 Hit
+1-2 above = 1/3 Hit
+0-2 below = 1/2 Hit
+3-4 below = 2/3 Hit
+5-6 below = 5/6 Hit
+7 or more below = All Hit
+SPECS
+Class: Medium Fighters
+In Service: 2255
+Point Value: 45 each
+Ramming Factor: 18
+Jinking Limit: 8 Levels
+COMBAT STATS
+Fwd/Aft Defense: 7
+Stb/Port Defense: 9
+Free Thrust: 9
+Offensive Bonus: +5
+Initiative Bonus: +18
+2
+2
+2
+2
+ARMOR
+TM &  C  2000 WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #1
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #2
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #3
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #4
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #5
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #6
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #7
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #8
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Version 2: 2E/SF
+Gorith Variant (Rare)
+OPTIONAL NAVIGATOR
+Cost: 10 Combat Points
+Initiative Bonus: +1
+Torpedo guidance ability
+WEAPON DATA
+Light Particle Beam
+Number of Guns: 2 (Linked)
+Class: Particle
+Damage: 1d6+3
+Range Penalty: -2 per hex
+Fire Control: n/a
+Rate of Fire: 1 per turn
+Light Ion Torpedo
+Class: Ballistic
+Damage: 10
+Range Penalty: None
+Max Range: 20 hexes
+Fire Control: n/a
+Rate of Fire: 1 per turn
+Ammunition: 4 per fighter
+Cost: 8 points each

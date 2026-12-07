@@ -20,7 +20,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','cargo','grappling-claw','control','drive']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];

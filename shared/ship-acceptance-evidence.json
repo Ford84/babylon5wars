@@ -1016,6 +1016,126 @@
         "editable": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9"
       }
     },
+    "narn-shokar-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokar-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "eb3d3e085e0861255b29681fe7a5bc804d15052167b68c8f66bade54445e5439",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kar Light Scout Cruiser reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 422 hull and 16 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. ELINT and 33% limited deployment reuse current EW and fleet availability; sensor 10 costs 6 power.",
+      "recordSha256": "cd24848bad53e94c4a1959319fc3c7a3dc49d300398cdb47120d58206b6040bb",
+      "assets": {
+        "schematic": "6c046f00e1e52174d25d2711fa2cb0920a251bf2f1ad6f621e71f4fcce17c2c1",
+        "editable": "909f214cdec3e9987fa292d1a2acd61758daee55fd5cade9c3b1cc7613feef2a"
+      }
+    },
+    "narn-shokos-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokos-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "2e37075c4118d4e4acdeae45f3c45c7448b2f40e225062dbc3fe6e0742c09b4b",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kos Patrol Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 175 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Printed aft Twin Array discrepancy retained in hit chart, with explicit override to installed light pulse mounts 4 and 5; original SVG unmodified.",
+      "recordSha256": "b94cfcb7dcec6d7ede66e30091f87fc72e909181fba013304aec6f73130ac150",
+      "assets": {
+        "schematic": "86cf7c07019451cd522bea9a54cba65221c7b9fa4a27c4431313620a66c657fc",
+        "editable": "a8cdd18b200f222a813310795291f2b6f8edb6e2e23ef4d2200beecbce05582c"
+      }
+    },
+    "narn-shokov-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokov-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "577b0224cd07a5a37e1749ca32bfbd32c3d3363030f57e0985b1069a464c4064",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kov Torpedo Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 172 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Rare ShoKos variant; three Ion Torpedo launchers.",
+      "recordSha256": "b65fc2d77140ba13a6a12e7b34ab2c6f57e05be785d81aebe033a211f4aa2a09",
+      "assets": {
+        "schematic": "dd229bf34bdf7fea2711263416b1003eebf0c70af278eb0bcf9382897fbdd05e",
+        "editable": "2f4c4bc88adfe82404e3ce31fa1096907da8f4329a8770df704d5fc6b5e33bf2"
+      }
+    },
+    "narn-bintak-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-bintak-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "sourceReview": "Original Version 2: 2E/SF Bin'Tak Dreadnought reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 874 hull and 32 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 10% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 21 mounts: six Heavy Lasers, five Twin Arrays, five Light Pulse Cannons, two Ion Torpedoes, two Energy Mines and one Mag Gun. 18 fighters; hangar launch rating 6; sensors 10/6 power and jump engine 5 power.",
+      "recordSha256": "dd58c709145ee734defd707ee584595aba40c11155038c8d274d98b0a7a1dbee",
+      "assets": {
+        "schematic": "2ccc754212c4c831c48c2d7e4ff508638118ff858d56ea0745499aecffa40d50",
+        "editable": "c826f9b2d74cb5f032c7543a03fa7291e71aaaf403d65f3ded2614e3dec713b2"
+      }
+    },
+    "narn-dagkar-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dagkar-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "b62210cdccdb1d944269826525f8147b6d2793e45b5548123ab40274c6450e7f",
+      "sourceReview": "Original Version 2: 2E/SF Dag'Kar Missile Frigate reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 244 hull and 16 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 33% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 12 separate generated ballistic launchers: six Energy Mines, six Ion Torpedoes; three shared printed forward arc glyphs (one all-mines and two three-torpedo groups). The same 55-box primary structure receives both forward and aft structure hits. No magazine or missile rack (distinct DagKur design deferred).",
+      "recordSha256": "39eb5a2dafb239845713871f6e18acb3e71178abfba837330d89a9f75eee90fc",
+      "assets": {
+        "schematic": "7e75e50510f6a3298e4423a0f7848305f36fb3f58de8cd4a9fd67396e2ab089b",
+        "editable": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd"
+      }
+    },
+    "narn-arcismus-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-arcismus-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+      "sourceReview": "Original Arcismus Supply Ship Version 2: 2E/SF rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 436 physical hull boxes plus 32 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted.",
+      "recordSha256": "25b2eb8815a594a34c8d19cef0e06415367b3014ca4efc42c3202f8637f0d0f2",
+      "assets": {
+        "schematic": "60c81ec63575287dc56d480ebccbceb6f37f4c5dba5b84ab94cd3f0dc9d61f8a",
+        "editable": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699"
+      }
+    },
+    "narn-tlacran-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlacran-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+      "sourceReview": "Original T'Lacran Barge Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 276 physical hull boxes plus 8 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Unarmoured cargo A: no armour circle printed, zero protection per general armour rule. Both aft and primary cargo hits resolve to this same 150-box track. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
+      "recordSha256": "87d9107ac6f568f77ba0110d6fbea2d6311386fdc054697d4546eca8bf281538",
+      "assets": {
+        "schematic": "bb8656f23ddac3ddf877756e602350c57f78dfb0cedaddaaf3ff93068bc6f9c5",
+        "editable": "a7e86fb5810033740a59bf05976799a7fa4bac0386a17e4cd7a97cb0fb4a8398"
+      }
+    },
+    "narn-tlos-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlos-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+      "sourceReview": "Original T'Los Bulk Freighter Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 721 physical hull boxes plus 80 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Cargo A/D forward chart spans both forward cargo bays; side BC/EF resolves to the respective side pair. Quarters are two separately armoured passive civilian compartment tracks; no inferred passenger transfer rate or headcount. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
+      "recordSha256": "47f6db338eb15bdcddaa2f7cfbe5e42553e554a43f051770bc5eecd2b4b0c93a",
+      "assets": {
+        "schematic": "b9f337e51c2e222e27858b8259139a897974c075eb231cd5c9bc5b7a1fb37ebc",
+        "editable": "9275e67d1b78d7b7658e98d99d5529c99f1aed558e06999bcf35b98b59f02c4d"
+      }
+    },
+    "narn-privateer-lkarus-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-lkarus-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "sourceReview": "Original Privateer LKarus Raider Cruiser v1 2E/RP2 reopened, rendered and compared to printed class, service 2231, 450 CP pulse configuration (servicePeriod 2244 onward), 270 ramming, 32 jump delay, turn and delay 1x, accel 3, pivot 3+3, roll 2+2, defence 14/16, engine 3/1 with 12 free thrust, sensor 5/3 power, power and initiative 0, limited availability 33%, six fighters and two ordinary eight-box shuttles. Reviewed all eight numbered mounts, their original arc glyph vectors, individual armour and hit charts. All 475 hull boxes and 16 shuttle boxes assigned once to original coordinates; two-box historic inset excluded. Cargo A ten boxes transfer rate 2; jump drive aft per printed chart. Existing weapon, cargo, movement and jump mechanics. Original converter exports both SVGs. Historical 430 CP refit remains separate; no model or live gameplay acceptance claimed.",
+      "recordSha256": "4c2e5d867ffd3ddc34431a2dc51ffa66c6a4693bf15a58faf099cba8cb4338de",
+      "assets": {
+        "schematic": "673a51da969680df29bfaecfc7baf7d7821c99b91e0a86390eb60091625da9f7",
+        "editable": "c057a8baeea01424de0a96dbdabefb12e5d1c1252f1f3bfe29d1790d5a86d605"
+      }
+    },
+    "narn-lkarus-v1-2e-rpp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-lkarus-v1-2e-rpp2",
+      "dataRevision": 1,
+      "sourceSha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+      "sourceReview": "Independently reopened original 2E/RPP2 p1 and compared printed stats, all hit chart ranges, all ten numbered weapons, system armour and ratings, 496 hull cells and 16 shuttle cells with the coordinate-overlay and both rendered SVG companions. Static sheet matches original printed geometry and labels; editable sheet preserves geometry and positioned source glyphs with existing game font mappings. Generic fallback renderer has encoded numerals/title spacing issues; actual in-game font display remains unverified. Existing heavy/medium plasma and light particle cards match printed damage, fire control, interception, range and charge; 20-box cargo hold rate 2, primary jump engine power 3, six fighters, two shuttles, no model required. This is source review, not gameplay or browser acceptance.",
+      "recordSha256": "e30e4c1d8a6f1f759fdcbb7fae327f3c92413d8ad1e707d6a34f1ddacdb6ad87",
+      "assets": {
+        "schematic": "963bc27b860ce0fb723233095863a014469e82712dd7e645987dac9a184220d2",
+        "editable": "237ce7cd69fb5074551eca03aebc198e77d87c3ed06233c827fbedec1c33a811"
+      }
+    },
     "minbari-ashinar-v1-2e-babcom": {
       "approvalMode": "source-reviewed",
       "hullId": "minbari-ashinar-v1-2e-babcom",

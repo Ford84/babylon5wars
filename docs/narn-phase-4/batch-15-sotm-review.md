@@ -1,0 +1,13 @@
+# Batch 15 — Dag'Kur and L'karus (SOTM)
+
+Original archive PDFs reopened, rendered and vector-cell groups inspected on 7 December 2026. Both belong to the owner's Official SOTM scope. They are distinct from the previously registered Dag'Kar and Privateer L'karus. Preserve both identities; no replacement or aliasing.
+
+| Unit | Printed revision | CP | Service | Hull cells | Shuttle cells | Other |
+|---|---|---:|---:|---:|---:|---|
+| Dag'Kur Early Missile Frigate | 1: 2E/S9 | 725 | 2218 | 222 | 16 | 160 ammunition cells |
+| L'karus Raider Cruiser | 1: 2E/RPP2 | 600 | 2215 | 496 | 16 | 20 cargo cells included in hull |
+
+- Dag'Kur source SHA-256 f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8. Medium, 60 ram, no jump, +12 initiative, defence 14/14, 3:1 engine with 10 free thrust, sensor 6/2 power, no surplus, half-speed turn/delay, accel 3, pivot 2+2, roll 2+2, 2 ordinary shuttles, zero fighters, limited 33%. Eight 6-cell armour-4 racks share a single 300–60 degree arc; each printed magazine has 20 cells. Basic missile standard damage 20, max 15, no range penalty, rack FC +3/+3/+3 and 1 shot/2 turns. Neither the magazine cells nor missiles are additional hull damage cells. Both forward/aft structure chart entries resolve to the 55-cell primary structure. Class-S rack not promoted in the inspected shared catalogue; leave pending until ship missile magazine/types, ballistic launch and ammunition track rendering are supported.
+- L'karus source SHA-256 82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4. Capital, 270 ram, jump 20, initiative +1, defence 15/16, 3:1 engine with 12 free thrust, sensor 6/4 power, no surplus, turn/delay 1x, accel 3, pivot 4+2, roll 2+1. Six fighters, two ordinary shuttles, hangar rating 6. Two heavy plasma cannons, four medium plasma cannons and four light particle beams. Cargo A 20 cells, transfer 2, armour 4; jump engine primary, power 3. No printed deployment limit. Existing weapon IDs and cargo mechanics are candidates for reuse. Source card and both SVGs must be checked before approval.
+
+Preparation script: `python scripts/prepare-narn-sotm-imports.py /path/to/narn_official.zip /tmp/narn-batch-15`. It preserves original vector cells, glyph angles, hit charts and per-rack ammunition as a separate source evidence file. Run the canonical converter, inspect its output, perform the second source review and use the existing importer. Do not mark complete based on preparation code alone. Local source extraction and rendered inspection performed; repository checkout unavailable in this session, so script execution, generated SVGs, importer registration, CI and deployment are not verified. Models deferred. No other workstream changed.
