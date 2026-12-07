@@ -87,7 +87,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fire_resolution'&&s.resolution){
    const r=s.resolution;command={type:r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice',stage:r.stage,attackId:r.attack.id,...(r.candidates?.length?{value:r.candidates[0]}:{})};
   }else if(s.phase==='fire_resolution'&&s.combatStarted){
-   const pending=s.pending[0];command={type:'damage-choice',attackId:pending.attackId,value:pending.choices[0]};
+   const pending=s.pending[0];const publicId=s.cssShipTier?.attacks.find(x=>x.id===pending.attackId)?.publicId;command={type:'damage-choice',attackId:publicId??pending.attackId,value:pending.choices[0]};
   }else if(s.phase==='fire_resolution'){
    const ships=attackShips(s),directions={};
    for(const [key,choices] of incomingShipAspects(s.declarations,ships,id))directions[key]=choices[0];
