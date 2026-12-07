@@ -35,7 +35,7 @@ export function advanceEnergyMine(mine,die,directions){
 export function energyMineDamagePlan(mine,units){
  check(mine.stage==='complete','Resolve mine before damage');if(!mine.impact.hex)return [];
  return units.filter(u=>hex(u)&&!u.destroyed&&!u.withdrawn&&!['destroyed','escaped','aboard','lost'].includes(u.status)&&ballisticDistance(u,mine.impact.hex)<=1).map(u=>{
-  const distance=ballisticDistance(u,mine.impact.hex),damage=Math.max(0,(distance?ENERGY_MINE.adjacentDamage:ENERGY_MINE.centreDamage)-(mine.damageLoss??0))/(u.enormous?2:1);
+  const distance=ballisticDistance(u,mine.impact.hex),damage=Math.round(Math.max(0,(distance?ENERGY_MINE.adjacentDamage:ENERGY_MINE.centreDamage)-(mine.damageLoss??0))/(u.enormous?2:1));
   return {targetId:u.id,damage,mode:'Flash',collateral:false,eachFighter:u.kind==='fighter-flight',directionFrom:coord(distance?mine.impact.hex:mine.origin)};
  });
 }
