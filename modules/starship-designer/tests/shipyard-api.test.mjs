@@ -67,3 +67,15 @@ test('design limits enforced without deleting earlier revisions',async t=>{
  assert.equal((await call('/shipyard','POST',{draft:d})).status,409);
  assert.equal((await call('/shipyard','POST',{draft:d},'other')).status,201);
 });
+
+test('Minbari catalogue model selection and saved drafts cannot become combat approvals',async t=>{
+ const {call}=await fixture(t),d=newDraft('minbari-sharlin-v3-2e-sf');
+ const models=await call('/shipyard/models?race=minbari');assert.equal(models.status,200);assert.ok(models.body.length);assert.ok(models.body.every(m=>m.id.startsWith('minbari-')));
+ assert.equal((await call('/shipyard/models?race=unknown')).status,400);
+ const saved=await call('/shipyard','POST',{draft:d,modelId:models.body[0].id});assert.equal(saved.status,201,JSON.stringify(saved.body));
+ const {snapshot,record}=saved.body;assert.equal(snapshot.draft.raceId,'minbari');assert.equal(snapshot.valuation.totalCP,1825);assert.equal(snapshot.approved,false);assert.equal(snapshot.automaticCombatReady,false);
+ const modified={...d,operations:[{type:'edit-system',id:'sensors',field:'iconValue',value:13}]};
+ const rev=await call('/shipyard/'+record.id+'/revisions','POST',{draft:modified,expectedRevision:1});assert.equal(rev.status,201,JSON.stringify(rev.body));assert.equal(rev.body.snapshot.valuation.totalCP,null);
+ assert.equal((await call('/shipyard','POST',{draft:d,modelId:'centauri-primus-v3-2e-sf'})).status,400);
+ const approval=await call('/shipyard/'+record.id+'/revisions/1/approval','POST',{confirmed:true,combatPoints:1825,reviewNote:'Attempting an unapproved Minbari activation'});assert.ok(approval.status>=400);
+});

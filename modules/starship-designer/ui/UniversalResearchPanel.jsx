@@ -47,7 +47,7 @@ function SpecialistStudy({id,race,open}){
 }
 
 export default function UniversalResearchPanel({draft}){
- const refs=useMemo(researchReferences,[]),[race,setRace]=useState('C'),[id,setId]=useState('centauri-primus-v3-2e-sf'),[form,setForm]=useState('baseline'),[open,setOpen]=useState(false);
+ const refs=useMemo(researchReferences,[]),[race,setRace]=useState(draft.raceId==='minbari'?'M':'C'),[id,setId]=useState(refs.some(r=>r.id===draft.baseId)?draft.baseId:'centauri-primus-v3-2e-sf'),[form,setForm]=useState('baseline'),[open,setOpen]=useState(false);
  const reference=useMemo(()=>open?quoteResearchReference(id,form):null,[id,form,open]),comparison=useMemo(()=>open?quoteResearchDraft(draft,form):null,[draft,form,open]);
  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Universal Research Valuation (Optional)</summary><p className="hint">Separate Experimental Hardware Comparison. Does Not Change The Live Valuation, Saved Quote, Combat Approval Or Fleet Budget. Enhancements And Purchased Craft Excluded.</p>
  <label className="sd-field">Research Model<select value={form} onChange={e=>setForm(e.target.value)}><option value="baseline">Corrected Universal Baseline (Recommended)</option><option value="candidate">Corrected Stage 5 Candidate</option></select></label>
