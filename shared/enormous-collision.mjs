@@ -2,10 +2,10 @@
 // Compulsory enormous-unit collisions are separate from optional deliberate
 // ramming. Record every entered hex, then resolve before weapons fire.
 import {hullProfile} from './hull-registry.mjs';
-import {enormousUnit,facingDirections} from './weapon-targeting.mjs';
+import {facingDirections} from './weapon-targeting.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {isStarbase,baseBearingSections,systemDamageCapacity} from './starbase-rules.mjs';
-import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+import {projectTrial} from './ship-condition.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
 import {shuttleBoxes,applyShuttleDamageState} from './flyer-shuttle.mjs';
@@ -52,7 +52,7 @@ export function noteEnormousEntry(s,before,after,occupants=units(s)){
  for(const other of occupants){
   if(other.id===after.id||!live(other)||!same(after,other)||!huge(after)&&!huge(other))continue;
   const a=geo(after),b=geo(other);
-  const prior=geo(before),frontFirst=same(advanceHex(prior,prior.facing),a);
+  const prior=geo(before),frontFirst=same(advanceHex(prior,a.facing),a);
   const order=s.unitMoveOrder??[],ai=order.indexOf(a.id),bi=order.indexOf(b.id);
   const initiative=ai>=0&&(bi<0||ai>bi);
   const headToHead=frontFirst&&same(advanceHex(b,b.facing),prior);
