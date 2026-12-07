@@ -1,3 +1,5 @@
+import {baseBallisticLaunchRange,isStarbase} from './starbase-rules.mjs';
+import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -23,7 +25,7 @@ export function launcherProfile(mount,t){
  // Compendium basic weapon criticals: reduce maximum range by 20% per range critical, rounding half up.
  const loss=t.condition?.effects?.weapons?.[mount.id]?.rangeLoss??0;
  const reduce=n=>{for(let i=0;i<loss;i++)n=Math.round(n*.8);return n;};
- return {...base,maximumLaunchRange:reduce(base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
+ const hull=baseHullProfile(t.libraryId);return {...base,maximumLaunchRange:reduce(isStarbase(hull)?baseBallisticLaunchRange(hull,t,base):base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
 }
 export function initialiseBallisticLaunchers(hull){
  return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId)})]));
