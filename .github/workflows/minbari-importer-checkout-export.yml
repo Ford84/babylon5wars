@@ -1,0 +1,28 @@
+name: Minbari importer checkout export
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  export:
+    if: github.head_ref == 'minbari-import-checkout-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bc47d49d3115c8d13ec3c698adfa917765d1bd51
+          persist-credentials: false
+      - name: Export importer checkout at pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/export
+          git archive --format=tar.gz -o /tmp/export/importer-checkout.tar.gz HEAD shared scripts ship-imports package.json package-lock.json public/models/ships/minbari-tinashi-textured.glb.gz public/models/ships/minbari-tradana-textured.glb.gz
+          git ls-files public > /tmp/export/public-paths.txt
+          git rev-parse HEAD > /tmp/export/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minbari-importer-checkout
+          path: /tmp/export/
+          retention-days: 1
