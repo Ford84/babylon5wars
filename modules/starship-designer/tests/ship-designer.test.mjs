@@ -60,7 +60,7 @@ import {buildShipyardSnapshot,shipyardModels} from '../catalogue/shipyard-snapsh
 import {engineeringReview} from '../engineering/ship-engineering-review.mjs';
 test('race profiles isolate references, technology, valuation and approval availability',()=>{
  const c=getRaceProfile('centauri'),m=getRaceProfile('minbari');
- assert.deepEqual(designerRaces().map(r=>r.id),['centauri','minbari']);
+ assert.deepEqual(designerRaces().map(r=>r.id),['centauri','minbari','narn']);
  assert.equal(c.valuation.id,'centauri-v0.8');assert.equal(m.valuation.id,'minbari-reference-research-v1');assert.equal(m.approval,null);
  for(const capability of Object.keys(m.capabilities))if(capability==='experimentalCombat')assert.throws(()=>requireRaceCapability(m,capability),/unavailable/);else assert.equal(requireRaceCapability(m,capability),m);
  assert.deepEqual(designerBases('centauri'),designerBases());assert.equal(designerBases('centauri').length,33);

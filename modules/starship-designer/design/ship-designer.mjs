@@ -133,10 +133,10 @@ export function materialiseDraft(d){
  const {hull:base,profile}=resolveReference(d.baseId,d.raceId),h=clone(base);requireRaceCapability(profile,'construction');
  h.id='valuation-draft-'+base.id;h.name=d.name;h.selectable=false;h.automaticCombatReady=false;h.completeForAutomaticCombat=false;h.verification={sourceReviewed:false,readyForCombat:false,valuationDraft:true};delete h.combatPoints;delete h.hitCharts;delete h.damageDiagram;delete h.scsImage;delete h.source;delete h.scs.source;
  const unresolved=new Set();
- if(profile.id==='minbari'&&(d.enhancements.length||d.allowUnofficial))fail('Minbari optional enhancement eligibility requires source review');
+ if(profile.id!=='centauri'&&(d.enhancements.length||d.allowUnofficial))fail(profile.name+' optional enhancement eligibility requires source review');
  for(const [i,op] of d.operations.entries()){
   if(!op||typeof op!=='object')fail('Invalid design operation');
-  if(profile.id==='minbari'&&(op.field==='dedicatedPower'||op.type==='edit-hull'&&['elint','agile'].includes(op.field)))fail('Minbari specialist capability or dedicated supply requires separate source review');
+  if(profile.id!=='centauri'&&(op.field==='dedicatedPower'||op.type==='edit-hull'&&['elint','agile'].includes(op.field)))fail(profile.name+' specialist capability or dedicated supply requires separate source review');
   if(op.type==='edit-system'){editSystem(h,op);unresolved.add('Changed system geometry, armour and power budget require SCS design review');}
   else if(op.type==='edit-hull'){editHull(h,op);unresolved.add('Changed hull characteristics require engineering and rules review');}
   else if(op.type==='add-mount'||op.type==='replace-mount'){draftMount(h,op,i,op.type==='replace-mount');unresolved.add('New weapon placement, firing arcs, power budget and hit charts require review');}

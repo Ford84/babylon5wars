@@ -2,7 +2,8 @@ import {HULL_PROFILES} from '../../../shared/hull-registry.mjs';
 import {RACE_CAPABILITIES} from './race-profile.mjs';
 import {CENTAURI_PROFILE} from './profiles/centauri.mjs';
 import {MINBARI_PROFILE} from './profiles/minbari.mjs';
-const profiles=Object.freeze([CENTAURI_PROFILE,MINBARI_PROFILE]);
+import {NARN_PROFILE} from './profiles/narn.mjs';
+const profiles=Object.freeze([CENTAURI_PROFILE,MINBARI_PROFILE,NARN_PROFILE]);
 const byId=new Map(),byFaction=new Map();
 for(const p of profiles){
  if(byId.has(p.id))throw new Error('Duplicate race '+p.id);byId.set(p.id,p);
