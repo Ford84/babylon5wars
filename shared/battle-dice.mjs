@@ -43,6 +43,10 @@ export function executeWithDice(state,playerId,command,random,execute){
     if(saved.sides!==sides||saved.count!==count||JSON.stringify(diceIdentity(saved.context))!==JSON.stringify(diceIdentity(context)))throw new RangeError('Dice replay mismatch');
     return [...saved.values];
    }
+   // A server-authored private umpire roll participates in checkpoint replay
+   // but produces no public request, event or serial gap. Never accept this
+   // flag from a client command; only trusted rules supply dice context.
+   if(context.privateTo){const values=rollDice(random,sides,count);tx.rolls.push({sides,count,context,values});return values;}
    const actorId=context.actorId??tx.playerId;
    const request={...(context.presentation?{presentation:context.presentation}:{}),id:String(serial+1),actorId,label:context.label??tx.command.type.replaceAll('-',' ')+' roll',sides,count,unitId:context.unitId??tx.command.unitId??tx.command.shipId,targetId:context.targetId,formula:context.formula??count+'D'+sides};
    if(actorId===tx.base.passivePlayerId||explicitRolls.has(tx.command.type)&&!context.label){
