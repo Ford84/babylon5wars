@@ -1,3 +1,4 @@
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {validateMissileMagazineTracks} from './missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {assaultShuttleProfileForHull,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
@@ -36,8 +37,15 @@ export function validateShipRecord(ship){
  for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length)bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
  for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360)bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
- const lcv=isLightCombatVessel(ship);
- for(const section of lcv?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ const lcv=isLightCombatVessel(ship),osat=isOrbitalSatellite(ship);
+ if(osat){
+  if(ship.unmanned!==true)bad('unmanned','Reviewed unmanned satellite required');
+  if(ship.accelerationCost!==0||ship.pivotCost!==null||ship.rollCost!==null||ship.jumpDelay!==null||ship.turnCost?.some(Boolean)||ship.turnDelay?.some(Boolean))bad('movement','Orbital satellite has no conventional manoeuvring');
+  if(systems.some(s=>s.section!=='primary'||['engine','command','drive','control','hangar','jump-engine'].includes(s.kind))||['thruster','sensor','reactor','structure'].some(k=>systems.filter(s=>s.kind===k).length!==1)||systems.find(s=>s.kind==='thruster')?.iconValue!==undefined)bad('scs.systems','Satellite requires primary-only physical systems and one unrated pivot suite');
+  if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','Satellite requires one primary chart');
+  for(const row of ship.hitCharts?.primary??[]){const ids=ship.hitLocationOverrides?.primary?.[row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!systems.some(s=>s.id===id)))bad('hitLocationOverrides.primary.'+row[2],'Satellite requires real physical systems');}
+ }
+ for(const section of lcv||osat?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
  if(lcv){
   if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','LCV requires one chart without primary rerolls');
   for(const k of ['control','drive','reactor','structure'])if(systems.filter(s=>s.kind===k).length!==1)bad('scs.systems.'+k,'LCV requires exactly one physical '+k);
