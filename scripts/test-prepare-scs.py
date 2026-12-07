@@ -148,6 +148,58 @@ class PreparationTests(unittest.TestCase):
         self.assertFalse(tracks)
         self.assertEqual(rest,groups)
 
+    def test_numeric_symbols_keep_armour_power_and_rating_distinct(self):
+        c=prep.components
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.draw_circle(fitz.Point(90,120),6,fill=(1,1,1))
+            pts=[fitz.Point(150,114),fitz.Point(156,120),fitz.Point(150,126),fitz.Point(144,120),fitz.Point(150,114)]
+            p.draw_polyline(pts,fill=(1,1,1))
+            items=[{'text':'5','rect':[88,116,92,124]},
+                   {'text':'0','rect':[148,116,152,124]},
+                   {'text':'8','rect':[116,103,120,110]}]
+            candidate={'kind':'engine','labels':['engine'],'rect':[100,100,140,140],
+                       'cells':[[112,115,118,121]]}
+            result=c.component_values(p.get_drawings(),items,[candidate])[0]
+            self.assertEqual({k:v['value'] for k,v in result['values'].items()},
+                             {'armour':5,'powerRequired':0,'iconValue':8})
+            # A plain number cannot be substituted for a missing power diamond.
+            result=c.component_values([],items,[candidate])[0]
+            self.assertNotIn('powerRequired',result['values'])
+            self.assertNotIn('armour',result['values'])
+
+    def test_numeric_symbols_reject_equally_close_owners(self):
+        c=prep.components
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.draw_circle(fitz.Point(150,120),6,fill=(1,1,1))
+            items=[{'text':'5','rect':[148,116,152,124]}]
+            a={'kind':'structure','labels':['structure'],'rect':[100,100,140,140],'cells':[]}
+            b={'kind':'structure','labels':['structure'],'rect':[160,100,200,140],'cells':[]}
+            result=c.component_values(p.get_drawings(),items,[a,b])
+            self.assertTrue(all('armour' not in x['values'] for x in result))
+
+    def test_printed_weapon_power_and_registered_comparison(self):
+        c=prep.components
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.draw_rect(fitz.Rect(400,100,500,160))
+            p.draw_polyline([fitz.Point(490,124),fitz.Point(496,130),fitz.Point(490,136),
+                             fitz.Point(484,130),fitz.Point(490,124)],fill=(1,1,1))
+            items=[{'text':'Battle Laser','rect':[403,101,455,109]},
+                   {'text':'Class: Laser','rect':[403,112,455,119]},
+                   {'text':'Damage: 4d10+12','rect':[403,122,467,129]},
+                   {'text':'6','rect':[488,126,492,134]}]
+            candidate={'kind':'weapon','labels':['battle laser'],'rect':[100,100,130,140],
+                       'cells':[[110,115,116,121]],'evidence':'local-legend'}
+            candidate['numericEvidence']=c.component_values(p.get_drawings(),items,[candidate])[0]
+            self.assertEqual(candidate['numericEvidence']['values']['powerRequired']['value'],6)
+            profiles=[{'id':'test','scs':{'systems':[{'id':'laser','kind':'weapon',
+                        'verified':True,'weaponCardId':'battle-laser',
+                        'damageBoxes':[{'rect':[110,115,116,121]}]}]}}]
+            result=c.compare_components([candidate],profiles,[{'id':'battle-laser','powerRequired':5}])
+            self.assertEqual(result[0]['numericComparisons'][0]['status'],'review-value-difference')
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
