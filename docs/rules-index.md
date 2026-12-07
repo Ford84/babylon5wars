@@ -215,3 +215,6 @@ Original Drala Fi v1 and Neshati v1 Reinforcements-1 SCSs, special notes p.1: li
 
 ## Earth Alliance Stage 4 cruiser candidate
 Hyperion Theta v3 2E/SF and Oracle Gamma v2 2E/SF original SCS p1. Compendium PDF p15 Multiple Sensors: pool current output, independently power/damage/critically reduce each array; ship boost is applied to strongest active array using its original rating, including cancellation of negative output. Equal current strengths choose cheaper original rating then stable ID; crew bonus applied once to strongest printed array. Existing ELINT and 33% deployment rule reused. Tests: tests/multiple-sensors.test.mjs. Registration requires pinned source archive and canonical importer; no claim of activated hulls.
+
+## EA Atlas Stage 4A/B
+See docs/earth-alliance-atlas-stage4ab.md and tests/earth-atlas-rules.test.mjs. Register Prototype, Mk-II and Heavy Battery in shared weapon catalogue; Poseidon source permits Mk-II + heavy. Atlas-specific Oracle primary-only EW boost, secondary lost with forward structure; named Thunderbolt carrier restrictions; Badger 25% limit and forward tail-gunner guidance. Remaining gaps are documented; no hull activation or deployment.

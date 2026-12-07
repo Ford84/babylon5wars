@@ -1,7 +1,7 @@
 // Kitchen Sink 6.4, 8.11.2, 8.11.6.4. A fighter's missiles/torpedoes
 // are independent launches, never a ship's grouped saturation salvo.
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
-import {navigatorBonus,navigatorGuidesTarget} from './fighter-navigators.mjs';
+import {navigatorGuidanceAvailable,navigatorGuidesTarget,tailGunnerGuidanceAvailable} from './fighter-navigators.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
 import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 import {ballisticDistance} from './ballistic-weapons.mjs';
@@ -22,7 +22,7 @@ export function fighterBallisticOptionsForInstallation(f,units,turn,data){
  const slots=f.fighters.filter(x=>survivingFighter(x,data)).map(x=>x.slot),stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+Math.min(Math.max(0,p.launchRate-(x.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0)),x.ammunition?.[p.id]??0),0);
  if(!stored)return [];
  const targets=units.filter(t=>t.owner_id!==f.owner_id&&!t.withdrawn&&!t.public_state?.condition?.shipDestroyed&&!t.private_state?.trial?.condition?.damage?.shipDestroyed&&(!t.kind||t.status==='deployed')&&!podFireBlock(f,t,{collateralSupported:true})&&inArc(f,t)&&lineOfSight({shooter:f,target:t,blockingHexes:[]}).clear).flatMap(t=>{const distance=ballisticDistance(f,t),limit=jammerBlocksLink(f,t,turn)?Math.floor(p.range/2):p.range;return distance<=limit?[{id:t.id,label:t.label??t.id,kind:t.kind??'ship',distance,limit}]:[];});
- return targets.length?[{mountId:p.id,name:p.name,stored,capacity:slots.length*p.launchRate,targets,independent:true,navigatorAvailable:navigatorBonus(f,data)>0}]:[];
+ return targets.length?[{mountId:p.id,name:p.name,stored,capacity:slots.length*p.launchRate,targets,independent:true,navigatorAvailable:navigatorGuidanceAvailable(f,data),tailGunnerAvailable:tailGunnerGuidanceAvailable(f,data)}]:[];
 }
 export function commitFighterBallistics(f,units,turn,orders){
  return commitFighterBallisticsForInstallation(f,units,turn,orders,fighterFlightData(f.flightType));

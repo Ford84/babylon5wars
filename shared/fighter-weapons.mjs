@@ -1,3 +1,4 @@
+import {tailGunnerBusy} from './fighter-navigators.mjs';
 import {rollDice} from './dice.mjs';
 import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
@@ -10,7 +11,7 @@ export function fighterWeaponReadiness(data,flight,turn){
   if(weapon.snapFire){const p=data.ammunitionWeapon,x=flight.fighters?.find(x=>x.slot===weapon.slot),used=x?.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0;return {...weapon,readyOn:turn,ready:!!x&&!x.destroyed&&!x.droppedOut&&x.damage<data.structureBoxes&&(x.ammunition?.[p.id]??0)>0&&used<p.launchRate};}
   const last=flight.weaponHistory?.[weapon.id]??null;
   const readyOn=last===null?1:last+weapon.rechargeTurns+(flight.flightCriticals?.rechargeLoss??0);
-  return {...weapon,readyOn,ready:turn>=readyOn&&(data.tailWeapon||data.ammunitionWeapon?.snapFire?last!==turn:flight.lastWeaponTurn!==turn)};
+  return {...weapon,readyOn,ready:!(weapon.id==='tail'&&tailGunnerBusy(flight,data,turn))&&turn>=readyOn&&(data.tailWeapon||data.ammunitionWeapon?.snapFire?last!==turn:flight.lastWeaponTurn!==turn)};
  });
 }
 export function selectFighterWeapon(data,flight,turn,id='primary'){

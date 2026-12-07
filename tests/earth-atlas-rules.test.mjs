@@ -21,3 +21,20 @@ test('Thunderbolt cannot be purchased for Hyperion or Nova; Badger maximum one f
  assert.throws(()=>fighterPurchase(base,{[BADGER_ID]:1,[aurora]:2}));
  assert.throws(()=>validateBadgerDeployment([{id:BADGER_ID,count:2},{id:aurora,count:5}]));
 });
+
+import {fighterFlightData} from '../shared/fighter-catalog.mjs';
+import {navigatorBonus,navigatorGuidanceAvailable,navigatorGuidesTarget} from '../shared/fighter-navigators.mjs';
+import {fighterWeaponReadiness,recordFighterWeaponFire} from '../shared/fighter-weapons.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+import {fighterDefensiveReserve} from '../shared/fighter-defensive-fire.mjs';
+test('Badger tail-gunner guidance gives no initiative, disables rear gun but leaves forward guns available',()=>{
+ const data=fighterFlightData(BADGER_ID),f={...newFighterFlight(BADGER_ID),id:'badger',kind:'fighter-flight',status:'deployed'};
+ assert.equal(navigatorBonus(f,data),0);assert.equal(navigatorGuidanceAvailable(f,data),true);
+ assert.equal(fighterWeaponReadiness(data,f,1).find(w=>w.id==='tail').ready,true);
+ const g={...f,navigatorGuidanceTarget:'enemy',navigatorGuidanceTurn:1};
+ assert.equal(navigatorGuidesTarget(g,data,'enemy',1),true);assert.equal(navigatorGuidesTarget(g,data,'other',1),false);
+ assert.equal(fighterWeaponReadiness(data,g,1).find(w=>w.id==='primary').ready,true);
+ assert.equal(fighterWeaponReadiness(data,g,1).find(w=>w.id==='tail').ready,false);
+ assert.throws(()=>recordFighterWeaponFire(data,g,1,'tail'));assert.throws(()=>fighterDefensiveReserve(g,1,'tail'));
+ assert.equal(fighterWeaponReadiness(data,g,2).find(w=>w.id==='tail').ready,true);
+});
