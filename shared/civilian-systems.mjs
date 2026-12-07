@@ -1,7 +1,7 @@
 // Civilian craft and passenger cargo tracks. No passenger headcounts are inferred.
 // B5W 2E Cargo Holds and Hangar Bay Operations; liner SCS Version 1: 2E/RPP.
 export const isLifeboat=x=>x?.craftType==='lifeboat';
-export const isPassengerTrack=s=>s?.kind==='passengers';
+export const isPassengerTrack=s=>['passengers','quarters'].includes(s?.kind);
 export function passengerHitCandidates(systems,token){
  const suffixes={passengers_forward:['a','b'],passengers_aft:['c','d'],passengers:['a','b','c','d']}[token];
  if(!suffixes)return [];

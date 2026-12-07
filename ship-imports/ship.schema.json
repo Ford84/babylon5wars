@@ -1468,12 +1468,18 @@
           "description": "Fixed printed cargo flyer complement"
         },
         "cargoFlyerProfile": {
-          "const": "minbari-cargo-flyer",
-          "description": "Reviewed unarmed Minbari Cargo Flyer"
+          "enum": [
+            "minbari-cargo-flyer",
+            "narn-cargo-shuttle"
+          ],
+          "description": "Source-reviewed dedicated cargo craft"
         },
         "cargoFlyerDamageBoxes": {
           "type": "integer",
-          "const": 16
+          "enum": [
+            8,
+            16
+          ]
         }
       },
       "required": [
