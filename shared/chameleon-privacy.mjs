@@ -1,7 +1,5 @@
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
-import {chameleonDisguised} from './chameleon-sensors.mjs';
-import {cssOf} from './chameleon-combat.mjs';
 import {projectedChameleonShip} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
 export function cssPublicAttack(a,units,lookup){
