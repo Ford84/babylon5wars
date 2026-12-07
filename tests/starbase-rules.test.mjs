@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {isStarbase,baseSections,validateStarbaseLayout,systemDamageCapacity,weightedDamageMarkers,baseBearingSections,chooseBaseSection,basePiercingSections,baseCalledShot,baseReactorCritical,basePowerNetwork,destroyBaseSection,reconcileBaseReactorDestruction,validateBaseDeployment,rotateStarbase,stableStarbase,baseBallisticLaunchRange} from '../shared/starbase-rules.mjs';
+import {isStarbase,baseSections,validateStarbaseLayout,systemDamageCapacity,weightedDamageMarkers,baseBearingSections,chooseBaseSection,basePiercingSections,baseCalledShot,baseReactorCritical,basePowerNetwork,destroyBaseSection,reconcileBaseReactorDestruction,validateBaseDeployment,rotateStarbase,stableStarbase,baseBallisticLaunchRange,baseSectionPowerDemand,baseSensorStrength} from '../shared/starbase-rules.mjs';
 import {setClientBattleHulls,hullProfile} from '../shared/hull-registry.mjs';
 import {shipWeapon} from '../shared/weapon-catalog.mjs';
-import {generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {generalSystemPower,prepareShipPower,passivePowerChoices} from '../shared/advanced-ship-state.mjs';
 import {initialVorchanDamage,applyVorchanStandardVolley,applyFlashSystem,vorchanPostTurnStructureLoss} from '../shared/vorchan-damage.mjs';
 import {newCondition,effectiveCondition,resolveShipCritical} from '../shared/ship-condition.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
@@ -92,4 +92,15 @@ test('Stable bases differ from orbital satellites and enormous mobile units',()=
  assert.equal(rotateStarbase(h,{...start,baseRotation:'fixed'},1).facing,5);
  const missile={maximumLaunchRange:20,maximumTravelRange:60};assert.equal(baseBallisticLaunchRange(h,{},missile),60);assert.equal(baseBallisticLaunchRange(h,{stable:false},missile),20);
  assert.equal(targetFireControlIndex('enormous'),targetFireControlIndex('capital'));
+});
+
+test('Server power budget rejects cross-section borrowing from a damaged local reactor',()=>{
+ const h=bases[1],t={libraryId:h.id,condition:newCondition(h.id)};t.condition.effects.baseReactors={forward_reactor:{powerLoss:2,isolated:true}};
+ const power=generalSystemPower(h),local=h.weaponMounts.find(m=>m.section==='forward'&&power[m.id]>=2),other=h.weaponMounts.find(m=>m.section!=='forward'&&power[m.id]>=2);
+ const preparedArgs={hull:h,trial:t,turn:1};
+ assert.throws(()=>prepareShipPower({...preparedArgs,deactivated:[other.id]}),/section reactor power/);
+ const plan=passivePowerChoices(h,t,1);assert.equal(plan.shutdown,false);assert.ok(plan.deactivated.some(id=>by(h,id).section==='forward'));
+ assert.equal(prepareShipPower({...preparedArgs,deactivated:[local.id]}).allocation.baseNetwork.valid,true);
+ assert.deepEqual(baseSectionPowerDemand(h,{ewPower:3,doubleMountPower:{[local.id]:power[local.id]}}),{primary:3,forward:power[local.id]});
+ assert.equal(baseSensorStrength(h,t),16);t.condition.effects.baseSensorLoss={sensors:2};assert.equal(baseSensorStrength(h,t),14);assert.equal(baseSensorStrength(h,t,['sensors']),8);assert.equal(baseSensorStrength(h,t,[],['sensors_2']),6);
 });
