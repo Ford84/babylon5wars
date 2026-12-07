@@ -148,3 +148,9 @@ export function rotateStarbase(h,ship,turn){
 }
 export const stableStarbase=(h,unit)=>isStarbase(h)&&unit?.stable!==false;
 export function baseBallisticLaunchRange(h,unit,profile){return stableStarbase(h,unit)?profile.maximumTravelRange:profile.maximumLaunchRange;}
+
+// Extra power is consumed in the actual section owning the system.
+export function baseSectionPowerDemand(hull,{ewPower=0,doubleMountPower={},tractorReserve={}}={}){
+ const out={primary:ewPower};for(const [id,power] of [...Object.entries(doubleMountPower),...Object.entries(tractorReserve)]){const s=systems(hull).find(s=>s.id===id);if(!s||!integer(power))fail('Unknown section power consumer');out[s.section]=(out[s.section]??0)+power;}return out;
+}
+export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){return systems(hull).filter(s=>s.kind==='sensor'&&!destroyed.includes(s.id)&&!deactivated.includes(s.id)).reduce((n,s)=>n+Math.max(0,(s.sensorStrength??s.iconValue??0)-(trial.condition?.effects?.baseSensorLoss?.[s.id]??0)),0);}
