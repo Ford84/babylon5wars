@@ -47,3 +47,5 @@ export function satelliteReleased(ship,turn){
  ship.speed=0;
  if(t.movement?.state)Object.assign(t.movement.state,{speed:0,remaining:0,motionFacing:ship.facing,pivotActive:false,pivotInProgress:false,rollInProgress:false});
 }
+
+export function satellitePivotOptions(s,lookup,condition){return s.ships.flatMap(ship=>{const t=ship.private_state.trial,h=lookup(t.libraryId);if(!isOrbitalSatellite(h)||ship.withdrawn)return [];const e=condition(t,s.turn),limit=satellitePivotLimit(h,t,s.turn);if(e.shipDestroyed||e.commandDisabled||e.powerOff||!limit)return [];return [{shipId:ship.id,ownerId:ship.owner_id,label:ship.label,facing:ship.facing,limit,facings:Array.from({length:6},(_,f)=>f).filter(f=>f!==ship.facing&&Math.min((f-ship.facing+6)%6,(ship.facing-f+6)%6)<=limit)}];});}
