@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
+import modelImports from '../shared/model-imports.json' with {type:'json'};
 import {SHOWCASE_MODELS,FIGHTER_MODELS,PREPARED_SHIP_MODELS,preparedModelSuperseded} from '../shared/ship-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
@@ -9,7 +10,7 @@ import {COMBAT_FLYER,FLYER_CANNON_ARCS} from '../shared/combat-flyers.mjs';
 test('every model viewer entry resolves its own source or explicitly labelled reference',()=>{
  for(const model of SHOWCASE_MODELS){
   const sheet=showcaseSheet(model);
-  if(model.sheetPending){assert.ok(['minbari-breaching-pod','minbari-leshath','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id));assert.equal(sheet,null);continue;}
+  if(model.sheetPending){assert.ok(['minbari-breaching-pod','minbari-leshath','minbari-morshin','minbari-morshin-side-fins','minbari-morshin-tall-fins','centauri-lias',...modelImports.models.filter(m=>m.sheetPending).map(m=>m.id)].includes(model.id));assert.equal(sheet,null);continue;}
   assert.ok(sheet?.button,model.id);
   if(sheet.url){assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)),model.id);assert.ok(existsSync(new URL('../public'+sheet.url.replace(/-v\d+-schematic\.svg$/,'-live.svg'),import.meta.url)),model.id);}
   else assert.ok(['fighter-reference','craft-reference'].includes(sheet.kind),model.id);
@@ -33,4 +34,9 @@ test('prepared preview disappears only for its matching registered hull with liv
  assert.equal(preparedModelSuperseded(model,[{...hull,id:'minbari-tigara-v2-2e-sf'}]),false);
  assert.equal(preparedModelSuperseded(model,[{...hull,faction:'Centauri Republic'}]),false);
  assert.equal(preparedModelSuperseded(model,[{...hull,verification:{liveScsPending:true}}]),false);
+});
+
+test('Lias has its own model-only listing and Lessara keeps its own SCS',()=>{
+ const lias=SHOWCASE_MODELS.find(m=>m.id==='centauri-lias'),lessara=SHOWCASE_MODELS.find(m=>m.id==='centauri-privateer-lessara-v1-2e-rp2');
+ assert.ok(lias?.sheetPending);assert.equal(showcaseSheet(lias),null);assert.equal(lessara.url,lias.url);assert.equal(showcaseSheet(lessara).id,lessara.id);
 });

@@ -17,7 +17,7 @@ export function shipRaceId(record){
  return SHIP_RACES.find(r=>r.faction===faction||r.label===faction)?.id??null;
 }
 // Presentation only: do not reorder the authoritative catalogue or battle units.
-export const shipDisplayName=name=>typeof name==='string'?name.replace(/\s*\(Minbari Service\)\s*$/i,'').trimEnd():name;
+export const shipDisplayName=name=>typeof name==='string'?name.replace(/^Centauri\s+/i,'').replace(/\s*\(Minbari Service\)\s*$/i,'').trimEnd():name;
 const displayName=record=>shipDisplayName(record.name??record.label??record.id??'');
 export function shipsForRace(records,raceId){
  return records.filter(record=>shipRaceId(record)===raceId).sort((a,b)=>displayName(a).localeCompare(displayName(b),'en',{sensitivity:'base',numeric:true})||String(a.id??'').localeCompare(String(b.id??''),'en'));

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HULL_PROFILES,hullProfile} from '../shared/vorchar.mjs';
 import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
-import {hullAssets,SMALL_CRAFT_ASSETS,SCS_FONT_ROLES} from '../shared/ship-assets.mjs';
+import {hullAssets,SMALL_CRAFT_ASSETS,SCS_FONT_ROLES,tacticalShuttleModel,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 test('every selectable catalogue ship has a unique registered hull and schematic',()=>{
  assert.equal(new Set(HULL_PROFILES.map(h=>h.id)).size,HULL_PROFILES.length);
  for(const ship of BUILTIN_SHIP_CATALOG){
@@ -21,3 +21,9 @@ test('small craft assets and typography retain their existing roles',()=>{
 });
 
 test('Rutarian preview uses supplied painted model',()=>{assert.equal(SMALL_CRAFT_ASSETS.rutarian.format,'glb-gzip');assert.ok(SMALL_CRAFT_ASSETS.rutarian.url.endsWith('centauri-rutarian-painted.glb.gz'));});
+
+test('racial breaching pods resolve their own model and viewer entry',()=>{
+ for(const [id,asset] of [['earth-breaching-pod',SMALL_CRAFT_ASSETS.earthPod],['narn-breaching-pod',SMALL_CRAFT_ASSETS.narnPod],['narn-armed-breaching-pod',SMALL_CRAFT_ASSETS.narnPod]]){
+  assert.equal(tacticalShuttleModel({craftType:id}),asset);assert.ok(SHOWCASE_MODELS.some(m=>m.id===asset.id&&m.url===asset.url));
+ }
+});
