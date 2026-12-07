@@ -1,0 +1,65 @@
+// CSS output boundary. Construct public objects explicitly; never recursively
+// scrub an authoritative snapshot or reuse private result objects in API JSON.
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+import {cssOf} from './chameleon-combat.mjs';
+import {projectedChameleonShip} from './battle-chameleon.mjs';
+const clone=x=>structuredClone(x);
+export function cssPublicAttack(a,units,lookup){
+ const shown=a.cssComparison?.apparent??a;
+ const source=units.find(u=>u.id===a.shipId),h=lookup(source?.private_state?.trial?.libraryId??source?.public_state?.libraryId);
+ const mount=h?.weaponMounts?.find(m=>m.id===a.mountId);
+ if(!a.publicId||!mount)throw new RangeError('Missing public CSS attack identity');
+ return {id:a.publicId,shipId:a.shipId,targetId:a.targetId,weaponId:mount.weaponId,mode:shown.mode,order:shown.order,roll:shown.roll,targetNumber:shown.targetNumber,hit:shown.hit};
+}
+export function cssPublicOutcome(o,aliases){
+ const attackId=aliases[o.attackId];
+ if(!attackId)throw new RangeError('Missing public CSS outcome identity');
+ // The incoming outcome must already be selected from the apparent track.
+ const trace=(o.trace??[]).map(t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed}));
+ return {attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
+}
+const safeAttack=a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,weaponId:a.weaponId,mode:a.mode,order:a.order,roll:a.roll,targetNumber:a.targetNumber,hit:a.hit});
+const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed}))});
+// A small audited event vocabulary. Anything not explicitly mapped is private
+// until the full ordinary journal has a corresponding safe projection.
+// No raw details, labels, system names, initiative bonuses or real CP totals.
+export function cssPublicEvents(events){
+ return events.flatMap(e=>{
+  const base={turn:e.turn,phase:e.phase,type:e.type};
+  if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
+  if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
+  if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
+  if(e.type==='phase_advanced')return [{...base,to:e.to}];
+  if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(['fire_committed','defence_committed'].includes(e.type))return [{...base,playerId:e.playerId}];
+  if(e.type==='ship_withdrew')return [{...base,shipId:e.shipId}];
+  return [];
+ });
+}
+export function cssChoiceView(s,playerId){
+ const p=s.pending?.[0],tier=s.cssShipTier;
+ if(!p||!tier||p.privateCSS||s.ships.find(u=>u.id===p.targetId)?.owner_id!==playerId)return null;
+ const a=tier.attacks.find(x=>x.id===p.attackId);
+ if(!a?.publicId)throw new RangeError('Missing public damage choice identity');
+ return {attackId:a.publicId,targetId:p.targetId,type:p.type,choices:clone(p.choices)};
+}
+export function cssChoiceCommand(s,playerId,command){
+ const p=cssChoiceView(s,playerId);
+ if(!p||command.attackId!==p.attackId||!p.choices.includes(command.value))throw new RangeError('Select a currently eligible defender choice');
+ return {...command,attackId:s.pending[0].attackId};
+}
+// Explicitly limited CSS server preview. Not yet the normal interactive view:
+// its shape differs and must not be used to signal the presence of CSS.
+export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActors}){
+ const ships=s.ships.map(u=>{
+  const t=u.private_state.trial,own=u.owner_id===playerId;
+  const projected=projectedChameleonShip(s,u,playerId,lookup,condition);
+  if(projected)return {...projected,public_state:{...projected.public_state,condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
+  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:clone(u.private_state)}:{})};
+ });
+ const tier=s.cssShipTier;
+ const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);
+ // No authoritative snapshot, raw declarations, raw event log, dice transaction,
+ // private opponent conditions, hidden journals or unredacted attack IDs.
+ return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
+}
