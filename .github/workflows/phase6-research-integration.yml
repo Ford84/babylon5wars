@@ -19,3 +19,18 @@ jobs:
         run: node --test modules/starship-designer/tests/*.test.mjs
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - name: Local browser research panel acceptance
+        run: |
+          node scripts/dev.mjs --port 5173 > /tmp/research-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/research-preview.log' EXIT
+          for i in $(seq 1 60); do curl -fsS http://localhost:5173/ >/dev/null && break; sleep 1; done
+          node modules/starship-designer/scripts/universal-research-browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-research-browser
+          path: browser-screens/
+          if-no-files-found: ignore

@@ -1,5 +1,6 @@
 // Independent research comparison. Does not enter quoteShip, saved snapshots, combat approval or fleet budgets.
 import {hullProfile} from '../../../shared/hull-registry.mjs';
+import {materialiseDraft} from '../design/ship-designer.mjs';
 import {FEATURE_KEYS,FORMS,SUPPORT,WEAPON_EFFECTS,RESEARCH_REFERENCES} from './universal-research-data.mjs';
 export const RESEARCH_VERSION='universal-v1.0-research/stage6-increment1';
 const fail=reason=>({status:'unsupported',combatPoints:null,gameplayApproved:false,reasons:Array.isArray(reason)?reason:[reason]});
@@ -46,7 +47,7 @@ export function extractUniversalFeatures(h,{draft=false}={}){
 }
 function reviewedReference(id){
  const row=byId.get(id),h=hullProfile(id);
- if(!row||!h||h.experimentalTest||h.combatPoints!==row.cp||raceCode(h)!==row.race||!h.source?.sha256)throw new RangeError('Reference not reconciled to frozen research corpus');
+ if(!row||!h||h.experimentalTest||h.combatPoints!==row.cp||raceCode(h)!==row.race||!(/^[0-9a-f]{64}$/i.test(h.source?.sha256??'')||(/^[0-9a-f]{64}$/i.test(h.scs?.source?.sha256??'')&&h.scs.source.sha256===h.damageDiagram?.sourceSha256)))throw new RangeError('Reference not reconciled to frozen research corpus');
  const features=extractUniversalFeatures(h),signature=featureSignature(features);
  if(signature!==row.signature)throw new RangeError('SCS calibration drift: '+row.signature+' expected; '+signature+' observed');
  return {row,h,features};
@@ -76,9 +77,9 @@ export function quoteResearchReference(id,form='baseline'){
 }
 // Increment 1 deliberately accepts only a single-array sensor rating edit.
 // Everything else must wait until feature coverage and design-review contracts exist.
-export function quoteResearchDraft(draft,material,form='baseline'){
+export function quoteResearchDraft(draft,form='baseline'){
  try{
-  const {h,features:baseFeatures,row}=reviewedReference(draft.baseId),design=material?.design;
+  const {h,features:baseFeatures,row}=reviewedReference(draft.baseId),material=materialiseDraft(draft),design=material.design;
   if(!design||material.base!==h||!['refit','new-hull'].includes(draft.mode)||!['baseline','candidate'].includes(form))return fail('Invalid draft comparison');
   if(draft.combat?.arcs?.length||Object.values(draft.combat?.charts??{}).some(rows=>rows.some(r=>r!==null)))return fail('Unreviewed arc or hit chart changes');
   const sensors=h.scs.systems.filter(s=>s.kind==='sensor');
