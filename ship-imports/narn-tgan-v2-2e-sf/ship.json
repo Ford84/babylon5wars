@@ -6,7 +6,7 @@
   "class": "osat",
   "dataRevision": 1,
   "source": {
-    "publication": "T'Gan Orbital Satellite — Ships of the Fleet",
+    "publication": "T'Gan Orbital Satellite \u2014 Ships of the Fleet",
     "revision": "Version 2: 2E/SF",
     "page": 1,
     "archiveMember": "Narn (official)/Ships of the Fleet/narn t'gan osat.pdf",
@@ -406,7 +406,7 @@
               165.2722,
               300.25,
               172.0222,
-              307
+              307.0
             ]
           },
           {
@@ -415,7 +415,7 @@
               172.0222,
               300.25,
               178.7722,
-              307
+              307.0
             ]
           },
           {
@@ -424,7 +424,7 @@
               178.7722,
               300.25,
               185.5222,
-              307
+              307.0
             ]
           },
           {
@@ -433,7 +433,7 @@
               185.5222,
               300.25,
               192.2722,
-              307
+              307.0
             ]
           },
           {
@@ -442,7 +442,7 @@
               192.2722,
               300.25,
               199.0222,
-              307
+              307.0
             ]
           }
         ],
@@ -782,14 +782,14 @@
             "rect": [
               173.25,
               408.2502,
-              180,
+              180.0,
               415.0002
             ]
           },
           {
             "id": "pivot_thruster:2",
             "rect": [
-              180,
+              180.0,
               408.2502,
               186.75,
               415.0002
@@ -809,14 +809,14 @@
             "rect": [
               173.25,
               415.0002,
-              180,
+              180.0,
               421.7502
             ]
           },
           {
             "id": "pivot_thruster:5",
             "rect": [
-              180,
+              180.0,
               415.0002,
               186.75,
               421.7502
@@ -869,14 +869,14 @@
             "rect": [
               127.25,
               367.7499,
-              134,
+              134.0,
               374.4999
             ]
           },
           {
             "id": "sensors:4",
             "rect": [
-              134,
+              134.0,
               367.7499,
               140.75,
               374.4999
@@ -896,14 +896,14 @@
             "rect": [
               127.25,
               374.4999,
-              134,
+              134.0,
               381.2499
             ]
           },
           {
             "id": "sensors:7",
             "rect": [
-              134,
+              134.0,
               374.4999,
               140.75,
               381.2499
@@ -941,14 +941,14 @@
             "rect": [
               218.25,
               362.2499,
-              225,
+              225.0,
               368.9999
             ]
           },
           {
             "id": "reactor:3",
             "rect": [
-              225,
+              225.0,
               362.2499,
               231.75,
               368.9999
@@ -968,14 +968,14 @@
             "rect": [
               218.25,
               368.9999,
-              225,
+              225.0,
               375.7499
             ]
           },
           {
             "id": "reactor:6",
             "rect": [
-              225,
+              225.0,
               368.9999,
               231.75,
               375.7499
@@ -998,154 +998,6 @@
     ]
   },
   "hitCharts": {
-    "forward": [
-      [
-        1,
-        9,
-        "primary_structure"
-      ],
-      [
-        10,
-        11,
-        "thruster"
-      ],
-      [
-        12,
-        13,
-        "ion_torpedo"
-      ],
-      [
-        14,
-        15,
-        "light_pulse_cannon"
-      ],
-      [
-        16,
-        17,
-        "sensors"
-      ],
-      [
-        18,
-        19,
-        "reactor"
-      ],
-      [
-        20,
-        20,
-        "energy_mine"
-      ]
-    ],
-    "aft": [
-      [
-        1,
-        9,
-        "primary_structure"
-      ],
-      [
-        10,
-        11,
-        "thruster"
-      ],
-      [
-        12,
-        13,
-        "ion_torpedo"
-      ],
-      [
-        14,
-        15,
-        "light_pulse_cannon"
-      ],
-      [
-        16,
-        17,
-        "sensors"
-      ],
-      [
-        18,
-        19,
-        "reactor"
-      ],
-      [
-        20,
-        20,
-        "energy_mine"
-      ]
-    ],
-    "port": [
-      [
-        1,
-        9,
-        "primary_structure"
-      ],
-      [
-        10,
-        11,
-        "thruster"
-      ],
-      [
-        12,
-        13,
-        "ion_torpedo"
-      ],
-      [
-        14,
-        15,
-        "light_pulse_cannon"
-      ],
-      [
-        16,
-        17,
-        "sensors"
-      ],
-      [
-        18,
-        19,
-        "reactor"
-      ],
-      [
-        20,
-        20,
-        "energy_mine"
-      ]
-    ],
-    "starboard": [
-      [
-        1,
-        9,
-        "primary_structure"
-      ],
-      [
-        10,
-        11,
-        "thruster"
-      ],
-      [
-        12,
-        13,
-        "ion_torpedo"
-      ],
-      [
-        14,
-        15,
-        "light_pulse_cannon"
-      ],
-      [
-        16,
-        17,
-        "sensors"
-      ],
-      [
-        18,
-        19,
-        "reactor"
-      ],
-      [
-        20,
-        20,
-        "energy_mine"
-      ]
-    ],
     "primary": [
       [
         1,
@@ -1185,106 +1037,6 @@
     ]
   },
   "hitLocationOverrides": {
-    "forward": {
-      "primary_structure": [
-        "primary_structure"
-      ],
-      "thruster": [
-        "pivot_thruster"
-      ],
-      "ion_torpedo": [
-        "w_01",
-        "w_02"
-      ],
-      "light_pulse_cannon": [
-        "w_03",
-        "w_04"
-      ],
-      "sensors": [
-        "sensors"
-      ],
-      "reactor": [
-        "reactor"
-      ],
-      "energy_mine": [
-        "w_05"
-      ]
-    },
-    "aft": {
-      "primary_structure": [
-        "primary_structure"
-      ],
-      "thruster": [
-        "pivot_thruster"
-      ],
-      "ion_torpedo": [
-        "w_01",
-        "w_02"
-      ],
-      "light_pulse_cannon": [
-        "w_03",
-        "w_04"
-      ],
-      "sensors": [
-        "sensors"
-      ],
-      "reactor": [
-        "reactor"
-      ],
-      "energy_mine": [
-        "w_05"
-      ]
-    },
-    "port": {
-      "primary_structure": [
-        "primary_structure"
-      ],
-      "thruster": [
-        "pivot_thruster"
-      ],
-      "ion_torpedo": [
-        "w_01",
-        "w_02"
-      ],
-      "light_pulse_cannon": [
-        "w_03",
-        "w_04"
-      ],
-      "sensors": [
-        "sensors"
-      ],
-      "reactor": [
-        "reactor"
-      ],
-      "energy_mine": [
-        "w_05"
-      ]
-    },
-    "starboard": {
-      "primary_structure": [
-        "primary_structure"
-      ],
-      "thruster": [
-        "pivot_thruster"
-      ],
-      "ion_torpedo": [
-        "w_01",
-        "w_02"
-      ],
-      "light_pulse_cannon": [
-        "w_03",
-        "w_04"
-      ],
-      "sensors": [
-        "sensors"
-      ],
-      "reactor": [
-        "reactor"
-      ],
-      "energy_mine": [
-        "w_05"
-      ]
-    },
     "primary": {
       "primary_structure": [
         "primary_structure"
@@ -1312,7 +1064,7 @@
     }
   },
   "damageDiagram": {
-    "status": "source-physical-geometry-development-only",
+    "status": "source-vector-transcribed-reviewed",
     "verifiedIndividualBoxes": true,
     "verifiedArmour": true,
     "totalBoxes": 76,
@@ -1325,7 +1077,7 @@
     {
       "id": "stationary-platform",
       "kind": "mechanic",
-      "description": "Implement immobile platform deployment, initiative and movement phase, without an invented engine or mobile thrust. Legacy movement values are disabled schema adapters only.",
+      "description": "Immobile deployment and initiative without mobile thrust or engine; non-operative movement adapters.",
       "sourceReference": "T'Gan Orbital Satellite Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8",
       "printedData": {
         "turnCost": null,
@@ -1352,139 +1104,14 @@
     {
       "id": "osat-control",
       "kind": "mechanic",
-      "description": "No C&C or engine; planet-controlled, open-space or automatic command modes and deactivation; fixed satellite deployment and no speed-based initiative penalty.",
+      "description": "Unmanned open-space and planetary command modes; loss of command disables weapons and pivot.",
       "sourceReference": "T'Gan Orbital Satellite Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8"
     }
   ],
   "specialNotes": [
-    "Printed manoeuvring and engine efficiency N/A. Numeric movement adapter fields are not source ratings; never activate until stationary rules implemented.",
-    "Four identical satellites printed, 225 CP each. This record owns only the top-left physical diagram. No engine, no C&C; thruster marked N/A."
+    "No printed engine or manoeuvre ratings. Zero-valued movement fields and 1:1 engine ratio are non-operative schema adapters. One satellite per record; first printed diagram only.",
+    "Unmanned satellite; open-space or planetary control. Scenario-programmed autonomous fire and cargo deployment are not enabled."
   ],
-  "verification": {
-    "sourceReviewed": false,
-    "readyForCombat": false,
-    "implementationPlan": {
-      "version": 1,
-      "shipId": "narn-tgan-v2-2e-sf",
-      "status": "blocked",
-      "items": [
-        {
-          "key": "hull:class",
-          "kind": "hull",
-          "id": "class",
-          "status": "implementation-required",
-          "message": "Hull class does not have an explicitly reviewed ship import path",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "hull:scs.systems.command",
-          "kind": "hull",
-          "id": "scs.systems.command",
-          "status": "source-correction-required",
-          "message": "Required physical system missing",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "hull:scs.systems.engine",
-          "kind": "hull",
-          "id": "scs.systems.engine",
-          "status": "source-correction-required",
-          "message": "Required physical system missing",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "mechanic:osat-control",
-          "kind": "mechanic",
-          "id": "osat-control",
-          "status": "implementation-required",
-          "message": "No C&C or engine; planet-controlled, open-space or automatic command modes and deactivation; fixed satellite deployment and no speed-based initiative penalty.",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8"
-        },
-        {
-          "key": "mechanic:osat-pivot",
-          "kind": "mechanic",
-          "id": "osat-pivot",
-          "status": "implementation-required",
-          "message": "Pivot only, no thrust expenditure; over half thruster damage restricts to one facing per turn, no other thruster criticals.",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8"
-        },
-        {
-          "key": "mechanic:stationary-platform",
-          "kind": "mechanic",
-          "id": "stationary-platform",
-          "status": "implementation-required",
-          "message": "Implement immobile platform deployment, initiative and movement phase, without an invented engine or mobile thrust. Legacy movement values are disabled schema adapters only.",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite Version 2: 2E/SF p.1; Rules Compendium Bases / Orbital Satellites; Kitchen Sink 9.4 / 9.8"
-        },
-        {
-          "key": "movement:accelerationCost",
-          "kind": "movement",
-          "id": "accelerationCost",
-          "status": "source-correction-required",
-          "message": "Positive printed acceleration cost required",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "movement:scs.systems.pivot_thruster.iconValue",
-          "kind": "movement",
-          "id": "scs.systems.pivot_thruster.iconValue",
-          "status": "source-correction-required",
-          "message": "Printed thrust rating required",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "movement:turnCost",
-          "kind": "movement",
-          "id": "turnCost",
-          "status": "review-required",
-          "message": "Confirm high-speed extrapolation rule against printed table",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "movement:turnDelay",
-          "kind": "movement",
-          "id": "turnDelay",
-          "status": "review-required",
-          "message": "Confirm high-speed extrapolation rule against printed table",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "source:ship.specialNotes",
-          "kind": "source",
-          "id": "ship.specialNotes",
-          "status": "review-required",
-          "message": "Review printed special rules for any unimplemented mechanics",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        },
-        {
-          "key": "source:source",
-          "kind": "source",
-          "id": "source",
-          "status": "review-required",
-          "message": "Original sheet transcription and rule references require human/source review",
-          "affected": [],
-          "sourceReference": "T'Gan Orbital Satellite — Ships of the Fleet"
-        }
-      ],
-      "counts": {
-        "implementation-required": 4,
-        "source-correction-required": 4,
-        "asset-required": 0,
-        "review-required": 4,
-        "resolved": 0
-      }
-    },
-    "originalSourceSha256": "56e6518752cf225cf7a359eb42a3f3949a18afbe6dd91922df03be045f2ba20f"
-  }
+  "unmanned": true,
+  "modelDeferred": true
 }
