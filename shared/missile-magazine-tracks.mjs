@@ -1,9 +1,9 @@
 import {SHIP_MISSILE_RACKS} from './ship-missile-technology.mjs';
 // Compendium PDF p104: the source's twenty ammunition boxes are a separate
 // magazine track, not extra weapon damage capacity. Never project secret stocks.
-export const magazineTracks=hull=>hull?.sourceMechanics?.find(r=>r.id==='class-s-missile-magazine')?.printedData?.magazines??[];
+export const magazineTracks=hull=>hull?.sourceMechanics?.find(r=>['class-s-missile-magazine','ship-missile-magazines'].includes(r.id))?.printedData?.magazines??[];
 export function validMagazineTracks(hull){
- const tracks=magazineTracks(hull),racks=(hull.weaponMounts??[]).filter(m=>SHIP_MISSILE_RACKS[m.weaponId]&&!SHIP_MISSILE_RACKS[m.weaponId].storageOnly&&!SHIP_MISSILE_RACKS[m.weaponId].staged);
+ const tracks=magazineTracks(hull),racks=[...(hull.weaponMounts??[]).filter(m=>SHIP_MISSILE_RACKS[m.weaponId]&&!SHIP_MISSILE_RACKS[m.weaponId].staged),...(hull.scs?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];
  if(!Array.isArray(tracks)||tracks.length!==racks.length)return false;
  const ids=new Set(),rects=new Set((hull.scs?.systems??[]).flatMap(s=>s.damageBoxes??[]).concat(Object.values(hull.smallCraftDamageTracks??{}).flat(2)).map(b=>b.rect?.join(',')));
  for(const t of tracks){

@@ -106,7 +106,7 @@ export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=
 const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack']);
 export function purchaseShipMissiles(hull,loadouts={}){
  check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
- const mounts=(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId));
+ const mounts=[...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];
  check(Object.keys(loadouts).every(id=>hull?.faction==='Earth Alliance'&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
  let points=0;const magazines={};
  for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});magazines[m.id]=p.counts;points+=p.points;}
@@ -144,3 +144,28 @@ export function chaffPenalty(unit,turn=unit?.movement?.turn){
  const c=unit?.private_state?.trial?.chaff??unit?.chaff;
  return c?.turn===turn&&Array.isArray(c.sources)?-3*new Set(c.sources).size:0;
 }
+
+export function shipMagazineRackIds(hull){return Object.fromEntries([...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)).map(m=>[m.id,m.weaponId]),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>[s.id,'reload-rack'])]);}
+export function missileTransferChoices(hull,trial,turn,{destroyed=[],deactivated=[]}={}){
+ const ids=shipMagazineRackIds(hull),inventory=trial.ballisticLaunchers??{},out=[];
+ for(const [reloadId,kind] of Object.entries(ids).filter(([,kind])=>kind==='reload-rack'))for(const [launcherId,weaponId] of Object.entries(ids).filter(([,kind])=>kind!=='reload-rack'))for(const direction of ['load','unload']){
+ const from=direction==='load'?reloadId:launcherId;
+ if(!inventory[from])continue;
+ for(const code of Object.keys(missileCounts(inventory[from],ids[from]))){const o={reloadId,launcherId,code,direction};try{planMissileTransfers(inventory,ids,[o],turn,{destroyed,deactivated});out.push(o);}catch{}}
+ }
+ return out;
+}
+export function commitShipMissileTransfers(hull,trial,turn,orders,condition,allocation){
+ const ids=shipMagazineRackIds(hull);
+ if(!Array.isArray(orders))throw new RangeError('Invalid missile transfers');
+ if(!orders.length)return {...trial,missileTransfers:[]};
+ if(allocation.reactorShutdown||condition.commandDisabled||trial.jump?.maintaining)throw new RangeError('Reload racks cannot transfer this turn');
+ const plans=planMissileTransfers(trial.ballisticLaunchers??{},ids,orders,turn,{destroyed:condition.destroyedSystems,deactivated:allocation.deactivated});
+ return {...trial,missileTransfers:plans};
+}
+export function finishShipMissileTransfers(hull,trial,turn,destroyed=[]){
+ const plans=trial.missileTransfers??[];if(!plans.length)return {trial,completed:[],cancelled:[]};
+ const r=resolveMissileTransfers(trial.ballisticLaunchers,shipMagazineRackIds(hull),plans,turn,{destroyed});
+ return {...r,trial:{...trial,ballisticLaunchers:r.inventory,missileTransfers:[]}};
+}
+export const missileTransferBlocks=(trial,mountId,turn)=>(trial.missileTransfers??[]).some(p=>p.turn===turn&&p.launcherId===mountId);

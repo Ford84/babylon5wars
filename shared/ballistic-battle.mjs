@@ -1,5 +1,5 @@
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
-import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack,purchaseShipMissiles,publicShipMissileSalvo} from './ship-missile-technology.mjs';
+import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack,purchaseShipMissiles,publicShipMissileSalvo,shipMagazineRackIds,missileTransferBlocks} from './ship-missile-technology.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -29,15 +29,17 @@ export function launcherProfile(mount,t,code=null){
 }
 export function initialiseBallisticLaunchers(hull,loadouts={}){
  const {magazines}=purchaseShipMissiles(hull,loadouts);
- return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId),loadout:magazines[m.id]??null})]));
+ const states=Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId),loadout:magazines[m.id]??null})]));
+ for(const [id,kind] of Object.entries(shipMagazineRackIds(hull)))if(kind==='reload-rack')states[id]=newBallisticLauncher({profile:{id:kind,magazine:true,capacity:80,armingTurns:0},loadout:magazines[id]??null});
+ return states;
 }
 export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=[]){
- const mounts=ballisticMounts(hull);if(!mounts.length)return t;
+ const mounts=[...ballisticMounts(hull),...Object.entries(shipMagazineRackIds(hull)).filter(([,id])=>id==='reload-rack').map(([id,weaponId])=>({id,weaponId}))];if(!mounts.length)return t;
  if(!t.ballisticLaunchers)fail('Ballistic launcher history missing');
  const launchers={};
  for(const m of mounts){
   if(!t.ballisticLaunchers[m.id])fail('Missing launcher '+m.id);
-  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:ballisticProfile(m.weaponId)});
+  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticProfile(m.weaponId)});
  }
  return {...t,ballisticLaunchers:launchers};
 }
@@ -58,7 +60,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
  if(!alive(ship,turn)||c.powerOff||c.commandDisabled||trial(ship).capturedWeaponsLocked)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
-  if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
+  if(missileTransferBlocks(t,m.id,turn)||!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t);
   if(p.magazine&&l.chargedTurns!==p.armingTurns)return [];
   if(p.proximity){const allowed=hex=>{const distance=ballisticDistance(ship,hex);return distance>=p.minimumRange&&distance<=p.maximumLaunchRange&&physicalMountArc({shooter:ship,target:hex,arc:m.arc}).allowed&&lineOfSight({shooter:ship,target:hex,blockingHexes}).clear;};const hexTargets=map?[...boardHexes(map)].filter(allowed):undefined;return hexTargets&&!hexTargets.length?[]:[{mountId:m.id,name:p.name,stored:1,capacity:1,proximity:true,minimumRange:p.minimumRange,maximumRange:p.maximumLaunchRange,origin:{q:ship.q,r:ship.r},targets:[],...(hexTargets?{hexTargets}:{})}];}

@@ -1,6 +1,7 @@
 import {hasMultipleSensors,sensorArrayStates,boostableSensor} from './sensor-arrays.mjs';
 import {engineSystem,sensorSystem} from './lcv-rules.mjs';
 import {thresholdExplanation} from './roll-presentation.mjs';
+import {commitShipMissileTransfers} from './ship-missile-technology.mjs';
 import {powerBallisticLaunchers} from './ballistic-battle.mjs';
 import {scopedDice} from './dice.mjs';
 import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from './jump-power.mjs';
@@ -45,6 +46,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   const previous=t.powerAllocation?.deactivated||[];
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id]??{})){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
   t.powerAllocation=prepared.allocation;
+  t=commitShipMissileTransfers(hull,t,s.turn,command.missileTransfers??[],e,prepared.allocation);
   t=powerBallisticLaunchers(t,hull,s.turn,t.powerAllocation,e.destroyedSystems);
   if(prepared.advancedSystems)t.advancedSystems=prepared.advancedSystems;
   t=projectTrial(t,s.turn);ship.private_state.trial=t;refreshTractorLinks(s,{checkPower:true,sourceId:ship.id});record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();

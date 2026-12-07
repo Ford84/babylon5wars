@@ -23,7 +23,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','cargo','grappling-claw','control','drive']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','cargo','grappling-claw','control','drive','reload-rack']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -54,7 +54,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const issue of shipTraitIssues(raw))unsupported('traits',issue.path,issue.message);
  for(const trait of SHIP_TRAITS.filter(t=>Array.isArray(raw.traits)&&raw.traits.includes(t)))check('traits','traits.'+trait,true,'');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
- if(list(raw.sourceMechanics).some(r=>r.id==='class-s-missile-magazine'))check('weapons','sourceMechanics.magazines',validMagazineTracks(h),'Class-S source magazine tracks must identify each rack and 20 unique ammunition boxes');
+ if(list(raw.sourceMechanics).some(r=>['class-s-missile-magazine','ship-missile-magazines'].includes(r.id))||h.scs?.systems?.some(s=>s.kind==='reload-rack'))check('weapons','sourceMechanics.magazines',validMagazineTracks(h),'Source magazine tracks must identify each rack and its unique ammunition boxes');
  for(const rule of list(raw.sourceMechanics)){
   const known=rule.kind==='weapon'?!!WEAPON_CATALOG[rule.id]?.firingOptions:rule.kind==='system'?IMPORT_SYSTEM_KINDS.has(rule.id):reviewedShipMechanic(rule.id);
   if(known)check('mechanics','sourceMechanics.'+rule.id,true,'');else unsupported('mechanics','sourceMechanics.'+rule.id,rule.description+' — '+rule.sourceReference);
