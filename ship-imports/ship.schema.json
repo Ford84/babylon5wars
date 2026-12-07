@@ -558,11 +558,7 @@
     },
     "hitCharts": {
       "type": "object",
-      "required": [
-        "forward",
-        "aft",
-        "primary"
-      ],
+      "required": ["primary"],
       "additionalProperties": {
         "type": "array",
         "items": {
@@ -801,6 +797,7 @@
       "additionalProperties": false,
       "description": "Source-backed date-dependent reliability profile; gameplay support requires separate review"
     },
+    "voluntaryJumpShutdown": {"type":"boolean","description":"Source-specific permission to disable jump drive without the normal damage threshold."},
     "sourceMechanics": {
       "type": "array",
       "description": "Source-backed rule dependencies. Printed data is evidence, never executable rules.",
