@@ -1111,6 +1111,18 @@
         "schematic": "b9f337e51c2e222e27858b8259139a897974c075eb231cd5c9bc5b7a1fb37ebc",
         "editable": "9275e67d1b78d7b7658e98d99d5529c99f1aed558e06999bcf35b98b59f02c4d"
       }
+    },
+    "narn-privateer-lkarus-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-privateer-lkarus-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "sourceReview": "Original Privateer LKarus Raider Cruiser v1 2E/RP2 reopened, rendered and compared to printed class, service 2231, 450 CP pulse configuration (servicePeriod 2244 onward), 270 ramming, 32 jump delay, turn and delay 1x, accel 3, pivot 3+3, roll 2+2, defence 14/16, engine 3/1 with 12 free thrust, sensor 5/3 power, power and initiative 0, limited availability 33%, six fighters and two ordinary eight-box shuttles. Reviewed all eight numbered mounts, their original arc glyph vectors, individual armour and hit charts. All 475 hull boxes and 16 shuttle boxes assigned once to original coordinates; two-box historic inset excluded. Cargo A ten boxes transfer rate 2; jump drive aft per printed chart. Existing weapon, cargo, movement and jump mechanics. Original converter exports both SVGs. Historical 430 CP refit remains separate; no model or live gameplay acceptance claimed.",
+      "recordSha256": "4c2e5d867ffd3ddc34431a2dc51ffa66c6a4693bf15a58faf099cba8cb4338de",
+      "assets": {
+        "schematic": "673a51da969680df29bfaecfc7baf7d7821c99b91e0a86390eb60091625da9f7",
+        "editable": "c057a8baeea01424de0a96dbdabefb12e5d1c1252f1f3bfe29d1790d5a86d605"
+      }
     }
   }
 }
