@@ -267,3 +267,20 @@ test('Two enormous units automatically collide without an attempt roll',()=>{
  assert.equal(s.collisionEntries[0].automatic,true);
  assert.equal(startEnormousCollisions(s),true);assert.equal(s.collisionPending.stage,'severity');
 });
+
+test('Cross-tier section ledger retains eligible choices and only separates genuinely different bearings',()=>{
+ const {h,turn,source,target,mountId}=combatFixture();
+ const selected=chooseBaseSection({hull:h,bearing:0,attackerId:'a',targetId:'b',turn,selection:'forward_port'});
+ const input={hull:h,bearing:0,attackerId:'a',targetId:'b',turn,ledger:selected.ledger,allowDifferentBearing:true};
+ assert.equal(chooseBaseSection(input).section,'forward_port');
+ assert.throws(()=>chooseBaseSection({...input,selection:'forward'}),/same base section/);
+ const reverse=chooseBaseSection({...input,bearing:180});assert.ok(reverse.requiresChoice||reverse.section!=='forward_port');
+ const args={units:[source,target],states:{a:initialVorchanDamage(LIB.id),b:initialVorchanDamage(h.id)},attack:{id:'mine',shipId:'a',targetId:'b',mountId},weapon:ENERGY_MINE,turn,areaPlan:[{targetId:'b',damage:20,directionFrom:{q:source.q,r:source.r}}],baseSectionLedger:selected.ledger};
+ const pending=replayFlashAttack(args);assert.equal(pending.pending.type,'location');assert.equal(pending.pending.chart,'forward_port');
+ const roll=h.hitCharts.forward_port.find(x=>x[2]==='section_structure')[0];
+ const resolved=replayFlashAttack({...args,journal:[{type:'location',targetId:'b',value:roll}]});
+ assert.equal(resolved.complete,true);assert.deepEqual(resolved.baseSectionLedger,selected.ledger);
+ const incoming=facingDirections(source,target),attack={salvo:{id:'same',ownerId:'p1',sourceId:'a',targetId:'b',turn},preview:{origin:source,targetGeometry:target,incoming,direction:incoming.direction,defenderId:target.owner_id},result:{hits:1},volleys:[{damage:10,locationRoll:roll,primaryRoll:null}]};
+ const r=advanceBallisticShipAttack(attack,resolved.states.b,{baseSectionLedger:resolved.baseSectionLedger,turn});assert.equal(r.complete,true);assert.equal(r.attack.baseSection,'forward_port');
+ assert.deepEqual(r.baseSectionLedger,selected.ledger);
+});
