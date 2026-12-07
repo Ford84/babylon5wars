@@ -3295,7 +3295,10 @@
     "verifiedArmour": true
   },
   "scsImage": "/images/minbari-black-star-ii-v1-2e-g-v1-schematic.svg",
-  "modelDeferred": true,
+  "modelUrl": "/models/ships/minbari-white-star-textured.glb.gz",
+  "modelFormat": "glb-gzip",
+  "reuseModel": true,
+  "modelConfig": {"mapSize":14,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [

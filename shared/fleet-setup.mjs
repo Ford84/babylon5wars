@@ -69,6 +69,31 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
 // Performance-tested maximum: 17 per side, circular presets use batches as needed.
 export const MAX_FLEET_SHIPS=17,MAX_BATTLE_SHIPS=2*MAX_FLEET_SHIPS;
 export const DEPLOYMENT_MODES=['free','meeting'];
+// A Blue Dwarf purchase contains four independently operated LCVs.
+// Keep the existing reviewed per-vessel CP and all individual combat state.
+export const BLUE_DWARF_ID='minbari-blue-dwarf-v1-4-r1';
+export function fleetPurchaseGroupSize(catalogId){return catalogId===BLUE_DWARF_ID?4:1;}
+export function validateFleetPurchaseGroups(entries,members){
+ for(const m of members){
+  const count=entries.filter(x=>x.ownerId===m.user_id&&x.catalogId===BLUE_DWARF_ID).length;
+  if(count%fleetPurchaseGroupSize(BLUE_DWARF_ID)!==0)throw new RangeError('Blue Dwarfs must be purchased in groups of four per fleet');
+ }
+ return true;
+}
+export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,combatFlyers}){
+ const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
+ if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+}
+export function removeFleetPurchase(entries,index){
+ const entry=entries[index];if(!entry)return entries;
+ const size=fleetPurchaseGroupSize(entry.catalogId);
+ if(size===1)return entries.filter((_,i)=>i!==index);
+ const siblings=entries.map((x,i)=>x.ownerId===entry.ownerId&&x.catalogId===entry.catalogId?i:-1).filter(i=>i!==-1);
+ const start=Math.floor(siblings.indexOf(index)/size)*size;
+ const removed=new Set(siblings.slice(start,start+size));
+ return entries.filter((_,i)=>!removed.has(i));
+}
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
 export function validateFleet(entries,members,mapPreset,mode='free'){
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');

@@ -94,6 +94,7 @@ export function matchesPreparedHullModel(ship,model){
 }
 // Explicit owner-approved visual substitutes; not historical variant declarations.
 export const REVIEWED_SHARED_HULL_MODELS=Object.freeze({
+ "minbari-black-star-ii-v1-2e-g": "minbari-white-star-v3-2e-sf",
  "minbari-retlata-v2-2e-sf2": "minbari-rolentha-v2-2e-sf2",
  "minbari-rogata-v2-2e-sf": "minbari-rolentha-v2-2e-sf2",
  "minbari-shargoti-v2-2e-sf": "minbari-sharlin-v3-2e-sf",
