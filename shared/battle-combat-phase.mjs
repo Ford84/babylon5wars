@@ -64,10 +64,11 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   const direction=attack.collateralAspect??facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   choices[attack.id]={...choices[attack.id],incoming:direction.requiresChoice?directions[shooter.id+':'+target.id]:direction.direction};
  }
- const adjudication=adjudicateVorchanShipTier({turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
+ const adjudication=adjudicateVorchanShipTier({turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,baseSectionLedger:s.baseSectionInitial??s.baseSectionChoices??{},initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
  if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){applyShuttleDamageState(x,d,s.turn);}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
+ s.baseSectionChoices=adjudication.baseSectionLedger;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const update=s.defences.flatMap(x=>x.fighterUpdates||[]).find(x=>x.id===f.id);if(update){f.lastWeaponTurn=update.lastWeaponTurn;f.weaponHistory=update.weaponHistory;}}
  for(const ship of s.ships){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];applyBurstJumpReset(t,s.turn);
