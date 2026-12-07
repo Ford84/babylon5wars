@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
 import {canProtectShot} from './pulse-target-interface.mjs';
 import {weaponRecord} from './weapon-catalog.mjs';
@@ -33,13 +34,13 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||!canProtectFriendly(weaponRecord(mount.weaponId)))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
   const sourceHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId);
   const attackMount=sourceHull?.weaponMounts.find(m=>m.id===attack.mountId)||mounts.get(attack.mountId);
-  if(!attack.fighter&&attackMount&&!weaponTypeForRecord(weaponRecord(attackMount.weaponId)).interceptable)throw new RangeError('Laser weapons cannot be intercepted');
+  if(!attack.fighter&&attackMount&&!weaponTypeForRecord(weaponRecord(attackMount.weaponId),attack.mode).interceptable)throw new RangeError('Laser weapons cannot be intercepted');
   if(!attack.fighter&&(attack.targetIds!==undefined||nonStackingInterceptionGroup(weaponRecord(mount.weaponId)))&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
   if(attack.fighter){
    const defender=byId.get(a.shipId);
    if(!defender||defender.owner_id!==d.playerId||attack.interceptable!==true||!guardianCanProtect({defender,source:attack.source,target:attack.target,mount,direction:attack.direction}))throw new RangeError('Invalid fighter interception geometry or weapon');
   }
-  const weapon=(hull?.weapons||[...LIB.weapons,...MOGRATH.weapons]).find(w=>w.id===mount.weaponId);
+  const weapon=weaponForMode((hull?.weapons||[...LIB.weapons,...MOGRATH.weapons]).find(w=>w.id===mount.weaponId),reserve.mode);
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];

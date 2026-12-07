@@ -1,3 +1,4 @@
+import {purchasedUsableEW} from './sensor-arrays.mjs';
 import {isLightCombatVessel,validateLcvEW} from './lcv-rules.mjs';
 import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
 import {commitAdaptiveDecision} from './advanced-defences.mjs';
@@ -16,7 +17,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='ew'&&s.phase==='ew_commit'){
   const hull=hullProfile(t.libraryId),preview=chooseCommandSystem(hull,t,command.commandSystemId);
   e=effectiveCondition(preview,s.turn);
-  const defensive=command.defensive??0,offensive=command.offensive??{},available=e.sensorStrength+(e.sensorStrength>0?t.powerAllocation.extraEW:0);
+  const defensive=command.defensive??0,offensive=command.offensive??{},available=e.sensorStrength+purchasedUsableEW(e,t.powerAllocation);
   const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId)];
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});

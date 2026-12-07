@@ -1,14 +1,17 @@
+import {tailGunnerBusy} from './fighter-navigators.mjs';
 import {rollDice} from './dice.mjs';
+import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
 export function fighterWeaponOptions(data){
- return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[])];
+ return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[]),...(data.tailWeapon?[{...data.tailWeapon,id:'tail',rechargeTurns:data.tailWeapon.rechargeTurns??1}]:[]),...(data.ammunitionWeapon?.snapFire?Array.from({length:data.fighterCount},(_,i)=>({id:'snap-'+(i+1),name:data.ammunitionWeapon.name+' Snap Fire — Fighter '+(i+1),slot:i+1,snapFire:true,damage:String(data.ammunitionWeapon.fixedDamage),fixedDamage:data.ammunitionWeapon.fixedDamage,damageMode:'standard',class:'Ballistic',weaponClass:'ballistic',guns:1,linked:false,interceptable:true,interceptRating:null,fireControl:null,rangePenaltyPerHex:0,rechargeTurns:1,firingArc:'standard-fighter-forward',snapAttackBonus:data.ammunitionWeapon.snapAttackBonus})):[])];
 }
 export function fighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  return fighterWeaponOptions(data).map(weapon=>{
+  if(weapon.snapFire){const p=data.ammunitionWeapon,x=flight.fighters?.find(x=>x.slot===weapon.slot),used=x?.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0;return {...weapon,readyOn:turn,ready:!!x&&!x.destroyed&&!x.droppedOut&&x.damage<data.structureBoxes&&(x.ammunition?.[p.id]??0)>0&&used<p.launchRate};}
   const last=flight.weaponHistory?.[weapon.id]??null;
   const readyOn=last===null?1:last+weapon.rechargeTurns+(flight.flightCriticals?.rechargeLoss??0);
-  return {...weapon,readyOn,ready:turn>=readyOn&&flight.lastWeaponTurn!==turn};
+  return {...weapon,readyOn,ready:!(weapon.id==='tail'&&tailGunnerBusy(flight,data,turn))&&turn>=readyOn&&(data.tailWeapon||data.ammunitionWeapon?.snapFire?last!==turn:flight.lastWeaponTurn!==turn)};
  });
 }
 export function selectFighterWeapon(data,flight,turn,id='primary'){
@@ -18,9 +21,11 @@ export function selectFighterWeapon(data,flight,turn,id='primary'){
 }
 export function recordFighterWeaponFire(data,flight,turn,id='primary'){
  const weapon=selectFighterWeapon(data,flight,turn,id);
+ if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }
 export function rollFighterWeaponDamage(weapon,die){
+ if(Number.isSafeInteger(weapon.fixedDamage)&&weapon.fixedDamage>=0)return weapon.fixedDamage;
  const match=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(weapon.damage);
  if(!match)throw new RangeError('Invalid fighter damage expression');
  const count=Number(match[1]),sides=Number(match[2]);
@@ -34,4 +39,13 @@ export function rollFighterWeaponDamage(weapon,die){
 export function fighterWeaponFireControl(weapon,targetSizeIndex){
  if(!Number.isInteger(targetSizeIndex)||targetSizeIndex<0||targetSizeIndex>2)throw new RangeError('Invalid target size');
  return weapon.fireControl?.[targetSizeIndex]??0;
+}
+
+// Separate the independent tail gun from ordinary mutually-exclusive gun modes.
+export function fighterWeaponOrderKey(data,weaponId='primary'){
+ if(data.ammunitionWeapon?.snapFire&&/^snap-[1-6]$/.test(weaponId))return weaponId;
+ return data.tailWeapon&&weaponId==='tail'?'tail':'main';
+}
+export function fighterOrderKey(flight,data,weaponId='primary'){
+ return JSON.stringify([flight.id,fighterWeaponOrderKey(data,weaponId)]);
 }

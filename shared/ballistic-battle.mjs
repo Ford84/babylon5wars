@@ -1,5 +1,7 @@
 import {baseBallisticLaunchRange,isStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHullProfile} from './hull-registry.mjs';
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack,purchaseShipMissiles,publicShipMissileSalvo,shipMagazineRackIds,missileTransferBlocks} from './ship-missile-technology.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -19,24 +21,28 @@ const fail=m=>{throw new RangeError(m);};
 const trial=s=>s.private_state.trial;
 export const ballisticProfile=shipBallisticProfile;
 export const ballisticMounts=hull=>(hull?.weaponMounts??[]).filter(m=>ballisticProfile(m.weaponId));
-export function launcherProfile(mount,t){
- const base=ballisticProfile(mount.weaponId);
+export function launcherProfile(mount,t,code=null){
+ const original=ballisticProfile(mount.weaponId),base=code&&original?.magazine?missileProfileForType(original,code):original;
  if(!base)fail('Unknown ballistic weapon');
  // Compendium basic weapon criticals: reduce maximum range by 20% per range critical, rounding half up.
  const loss=t.condition?.effects?.weapons?.[mount.id]?.rangeLoss??0;
  const reduce=n=>{for(let i=0;i<loss;i++)n=Math.round(n*.8);return n;};
- const hull=baseHullProfile(t.libraryId);return {...base,maximumLaunchRange:reduce(isStarbase(hull)?baseBallisticLaunchRange(hull,t,base):base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange)};
+ const hull=baseHullProfile(t.libraryId);return {...base,maximumLaunchRange:reduce(isStarbase(hull)?baseBallisticLaunchRange(hull,t,base):base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange),...(base.magazine?{rangeLoss:loss}:{})};
 }
-export function initialiseBallisticLaunchers(hull){
- return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId)})]));
+export function initialiseBallisticLaunchers(hull,loadouts={}){
+ const {magazines}=purchaseShipMissiles(hull,loadouts);
+ const states=Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId),loadout:hull?.faction==='Earth Alliance'?(magazines[m.id]??null):null})]));
+ if(hull?.faction!=='Earth Alliance')for(const m of ballisticMounts(hull))if(m.weaponId==='class-s-missile-rack')delete states[m.id].missileCounts;
+ for(const [id,kind] of Object.entries(shipMagazineRackIds(hull)))if(kind==='reload-rack')states[id]=newBallisticLauncher({profile:{id:kind,magazine:true,capacity:80,armingTurns:0},loadout:magazines[id]??null});
+ return states;
 }
 export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=[]){
- const mounts=ballisticMounts(hull);if(!mounts.length)return t;
+ const mounts=[...ballisticMounts(hull),...Object.entries(shipMagazineRackIds(hull)).filter(([,id])=>id==='reload-rack').map(([id,weaponId])=>({id,weaponId}))];if(!mounts.length)return t;
  if(!t.ballisticLaunchers)fail('Ballistic launcher history missing');
  const launchers={};
  for(const m of mounts){
   if(!t.ballisticLaunchers[m.id])fail('Missing launcher '+m.id);
-  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:ballisticProfile(m.weaponId)});
+  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticProfile(m.weaponId)});
  }
  return {...t,ballisticLaunchers:launchers};
 }
@@ -58,13 +64,15 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
  if(!alive(ship,turn)||c.powerOff||c.commandDisabled||c.satelliteWeaponsLocked||trial(ship).capturedWeaponsLocked)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
-  if(!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
+  if(missileTransferBlocks(t,m.id,turn)||!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t);
   if(p.magazine&&l.chargedTurns!==p.armingTurns)return [];
   if(p.proximity){const allowed=hex=>{const distance=ballisticDistance(ship,hex);return distance>=p.minimumRange&&distance<=p.maximumLaunchRange&&physicalMountArc({shooter:ship,target:hex,arc:m.arc}).allowed&&lineOfSight({shooter:ship,target:hex,blockingHexes}).clear;};const hexTargets=map?[...boardHexes(map)].filter(allowed):undefined;return hexTargets&&!hexTargets.length?[]:[{mountId:m.id,name:p.name,stored:1,capacity:1,proximity:true,minimumRange:p.minimumRange,maximumRange:p.maximumLaunchRange,origin:{q:ship.q,r:ship.r},targets:[],...(hexTargets?{hexTargets}:{})}];}
+  const warheads=p.magazine?Object.keys(missileCounts(l,p.id)).filter(code=>!missileType(code).pendingImpact&&missileCounts(l,p.id)[code]>0):[];
   const targets=units.filter(u=>u.id!==ship.id&&u.owner_id!==ship.owner_id&&(u.private_state?.trial||isBallisticCraft(u)&&u.status==='deployed')&&alive(u,turn)).flatMap(target=>{
    const g=launchGeometry(ship,target,m,turn,blockingHexes),distance=ballisticDistance(ship,target),limit=ballisticLaunchLimit(p,g.jammed);
-   return g.arcAllowed&&g.losClear&&distance<=limit?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit}]:[];
+   const choices=warheads.flatMap(code=>{const range=ballisticLaunchLimit(launcherProfile(m,t,code),g.jammed);return missileTargetAllowed(code,target.kind??'ship')&&distance<=range?[{code,name:missileType(code).name,limit:range}]:[];});
+   return g.arcAllowed&&g.losClear&&(p.magazine?choices.length:distance<=limit)?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit:p.magazine?Math.max(...choices.map(x=>x.limit)):limit,...(p.magazine?{missileChoices:choices}:{})}]:[];
   });
   return targets.length?[{mountId:m.id,name:p.name,stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
  });
@@ -89,7 +97,7 @@ export function commitShipBallistics(ship,units,turn,orders,{hull=hullProfile(tr
   if(declared?.targetHex!=null)fail('Only proximity weapons may target a hex');
   const targetIds=new Set(o.targets.map(t=>t.id));
   const r=commitBallisticLaunch({state:launchers[m.id],profile,turn,source:ship,mountId:m.id,orders:orders.find(x=>x.mountId===m.id)?.salvos??[],targets:units.filter(u=>targetIds.has(u.id)),geometry:(s,t)=>launchGeometry(s,t,m,turn,blockingHexes)});
-  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,maximumTravelRange:profile.maximumTravelRange,...(crewQuality(hull)==='standard'?{}:{crewQuality:crewQuality(hull)}),damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
+  launchers[m.id]=r.state;salvos.push(...r.salvos.map(s=>({...s,...(s.missileType==='M'?{submunitionCount:Math.min(6,fighterFlightStatus(units.find(u=>u.id===s.targetId)).activeCount)}:{}),maximumTravelRange:s.maximumTravelRange??profile.maximumTravelRange,...(crewQuality(hull)==='standard'?{}:{crewQuality:crewQuality(hull)}),damageLoss:trial(ship).condition?.effects?.weapons?.[m.id]?.damageLoss??0,launchFacing:ship.facing,targetAtLaunch:{q:units.find(u=>u.id===s.targetId).q,r:units.find(u=>u.id===s.targetId).r},launchApproach:ship.sameHexPrevious?.[s.targetId]??null})));
  }
  return {trial:{...trial(ship),ballisticLaunchers:launchers},salvos};
 }
@@ -101,9 +109,9 @@ export function ballisticLaunchActors(s,units){
 export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);}
 export function revealBallisticLaunches(s){
  s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
- s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):x);
+ s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):publicShipMissileSalvo(x));
 }
 export function ballisticBattleView(s,playerId,units){
  return {ballisticOptions:s.phase==='ballistic_launch'?ballisticLaunchUnits(s).filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
- ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{if(x.proximity)return energyMinePublicView(x);const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});return host?{...x,collateralHostId:host.id,collateralHostLabel:host.label}:x;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??(ballisticProfile(x.weaponId)?.magazine?'Missile':'Torpedo')+' ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
+ ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{if(x.proximity)return energyMinePublicView(x);const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});const visible=publicShipMissileSalvo(x,{owner:x.ownerId===playerId,scenarioOver:s.status==='finished'});return host?{...visible,collateralHostId:host.id,collateralHostLabel:host.label}:visible;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.missileType?'Missile':x.name??(ballisticProfile(x.weaponId)?.magazine?'Missile':'Torpedo')+' ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
 }

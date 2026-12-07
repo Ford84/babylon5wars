@@ -1,3 +1,4 @@
+import {purchasedUsableEW} from './sensor-arrays.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {passiveCargoLoss} from './cargo-rules.mjs';
@@ -61,12 +62,12 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     command.commandSystemId=options[0]?.id??null;
    }
    const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
-   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+(effective.sensorStrength>0?(t.powerAllocation?.extraEW??0):0);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
+   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
    if(effective.ewLock){
     const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
-    let remaining=effective.sensorStrength+(effective.sensorStrength>0?(t.powerAllocation?.extraEW??0):0);
+    let remaining=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);
     command.defensive=Math.min(previous.defensive,remaining);remaining-=command.defensive;
-    const offensiveLimit=effective.offensiveLimited?Math.floor((effective.sensorStrength+(effective.sensorStrength>0?(t.powerAllocation?.extraEW??0):0))/2):Infinity;
+    const offensiveLimit=effective.offensiveLimited?Math.floor((effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation))/2):Infinity;
     let attack=0;
     for(const [id,n] of Object.entries(previous.offensive||{})){const value=Math.min(n,remaining,offensiveLimit-attack);if(value)command.offensive[id]=value;attack+=value;remaining-=value;}
     command.elint={defensive:{},disruption:{},blanket:Math.min(previous.elint?.blanket??0,remaining)};remaining-=command.elint.blanket;

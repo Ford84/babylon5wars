@@ -1,7 +1,7 @@
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
-import {selectFighterWeapon,recordFighterWeaponFire} from './fighter-weapons.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,fighterWeaponOrderKey} from './fighter-weapons.mjs';
 import {bearingDegrees} from './weapon-targeting.mjs';
-import {standardFighterArc} from './fighter-targeting.mjs';
+import {fighterWeaponArc} from './fighter-targeting.mjs';
 
 // Compendium: Flight Level Defensive Fire; Defensive Intercept mission.
 export function fighterDefensiveReserve(flight,turn,weaponId='primary'){
@@ -9,13 +9,13 @@ export function fighterDefensiveReserve(flight,turn,weaponId='primary'){
  const data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
  const rating=Object.hasOwn(weapon,'interceptRating')?weapon.interceptRating:-1;
  if(!Number.isInteger(rating)||rating>=0||weapon.weaponClass==='laser')throw new RangeError('Weapon cannot intercept');
- const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
+ const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'?['tail']:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
  if(!groups.length)throw new RangeError('No surviving fighters');
  return {flightId:flight.id,turn,weaponId,groups,total:groups.reduce((n,g)=>n+g.rating,0)};
 }
 export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assignments,attacks,offensiveOrders=[],defensiveInterceptMission=false}){
- const reserve=fighterDefensiveReserve(flight,turn,weaponId);
- if(offensiveOrders.some(o=>o.attackerId===flight.id))throw new RangeError('Flight cannot fire offensively and defensively');
+ const reserve=fighterDefensiveReserve(flight,turn,weaponId),data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
+ if(offensiveOrders.some(o=>o.attackerId===flight.id&&fighterWeaponOrderKey(data,o.weaponId??'primary')===fighterWeaponOrderKey(data,weaponId)))throw new RangeError('Flight cannot fire offensively and defensively');
  if(!Array.isArray(assignments)||!Array.isArray(attacks))throw new RangeError('Invalid defensive orders');
  const used=new Set(),modifiers=Object.create(null);
  for(const a of assignments){
@@ -26,7 +26,7 @@ export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assi
   const escort=defensiveInterceptMission&&attack.ballistic===true&&!['fighter-flight','shuttle','combat-flyer'].includes(attack.target?.kind)&&attack.target?.owner_id===flight.owner_id&&attack.target.q===flight.q&&attack.target.r===flight.r;
   if(!own&&!escort)throw new RangeError('Flight cannot protect this target');
   const source=attack.ballistic?attack.launchHex:attack.source;
-  if(!source||!standardFighterArc(flight,source,bearingDegrees(flight,source,{sameHexPrevious:flight.sameHexPrevious?.[source.id]??attack.sameHexPrevious??null})))throw new RangeError('Incoming attack outside fighter arc');
+  if(!source||!fighterWeaponArc(flight,source,bearingDegrees(flight,source,{sameHexPrevious:flight.sameHexPrevious?.[source.id]??attack.sameHexPrevious??null}),weapon))throw new RangeError('Incoming attack outside fighter arc');
   used.add(group.id);
   const m=modifiers[attack.id]??={total:0,contributions:[]};
   m.total+=group.rating;m.contributions.push({groupId:group.id,modifier:group.rating});

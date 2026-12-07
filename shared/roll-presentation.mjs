@@ -17,6 +17,7 @@ export function attackCalculation(attack){
  if(b.fighterJinking)add('Target Jinking '+signed(b.fighterJinking),b.fighterJinking);
  if(b.stealthModifier)add('Stealth '+signed(b.stealthModifier),b.stealthModifier);
  if(b.havocBonus)add('Boarding Lock-On '+signed(b.havocBonus),b.havocBonus);
+ if(b.interceptorWeb)add('Interceptor Energy Web '+signed(b.interceptorWeb),b.interceptorWeb);
  if(b.shieldModifier)add('Shield '+signed(b.shieldModifier),b.shieldModifier);
  if(b.modeModifier)add(`${attack.mode||'Piercing'} ${signed(b.modeModifier)}`,b.modeModifier);
  if(b.extra)add(`Condition / Other ${signed(b.extra)}`,b.extra);
@@ -94,7 +95,8 @@ export function fighterAttackCalculation(p,intercept={total:0}){
  let total=p.baseDefence;
  const steps=['Defence ('+total+')'];
  const add=(label,v)=>{if(!Number.isFinite(v))return;total+=v;steps.push(label+' '+signed(v)+' ('+total+')');};
- if(Number.isFinite(p.offensiveBonus)){
+ if(Number.isFinite(p.snapBonus)){add('Y-Missile Snap Fire',p.snapBonus);if(p.ew?.ownJinking)add('Own Jinking',p.ew.ownJinking);if(p.ew?.targetJinking)add('Target Jinking',p.ew.targetJinking);}
+ else if(Number.isFinite(p.offensiveBonus)){
   add('Offensive Bonus',p.offensiveBonus);
   add('Range',p.rangePenalty);
   if(p.defensivePenalty)add('Jammer / Target Jinking (Worse Penalty)',p.defensivePenalty);
@@ -108,6 +110,7 @@ export function fighterAttackCalculation(p,intercept={total:0}){
   if(p.stealthModifier)add('Stealth',p.stealthModifier);
   if(p.havocBonus)add('Boarding Lock-On',p.havocBonus);
  }
+ if(p.interceptorWeb)add('Interceptor Energy Web',p.interceptorWeb);
  if(p.shieldModifier)add('Shield',p.shieldModifier);
  if(intercept?.total)add('Interception',intercept.total);
  return steps;

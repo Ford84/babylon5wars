@@ -5,9 +5,10 @@ import {weaponRecord,weaponSpecialistCoverage,WEAPON_CATALOG,STAGED_WEAPON_CATAL
 import {shipBallisticProfile,fighterBallisticProfile} from '../shared/ballistic-profiles.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {existsSync} from 'node:fs';
-test('nineteen special behaviours registered',()=>{
- assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,19);
+test('twenty special behaviours registered including Quad Particle Array',()=>{
+ assert.equal(Object.keys(WEAPON_BEHAVIOURS).length,20);
  assert.ok(Object.values(WEAPON_BEHAVIOURS).every(Object.isFrozen));
+ assert.deepEqual(composeWeaponBehaviours(['quad-particle-array']),{independentGuns:4,arrayBarrelCritical:true});
 });
 test('behaviours compose independently of weapon identity',()=>{
  assert.deepEqual(composeWeaponBehaviours(['variable-charge','armour-erosion']),{variableCharge:true,armourErosion:true});

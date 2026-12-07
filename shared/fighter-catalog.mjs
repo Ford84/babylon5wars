@@ -1,3 +1,6 @@
+import {earthFighterCompatible} from './earth-fleet-restrictions.mjs';
+import {EARTH_FIGHTER_CATALOG} from './earth-fighter-source.mjs';
+export {EARTH_FIGHTER_SOURCES,EARTH_FIGHTER_CATALOG,EARTH_STAGED_FIGHTERS} from './earth-fighter-source.mjs';
 import {hasIndependentBays,bayAcceptsFighter} from './hangar-bays.mjs';
 import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';
 export {SITARA_FLIGHT_DATA};
@@ -67,7 +70,7 @@ export const GORITH_FLIGHT_DATA=narnFighter('narn-gorith-v2-2e-sf','Gorith Mediu
 export const FRAZI_FLIGHT_DATA=narnFighter('narn-frazi-v3-2e-sf','Frazi Heavy Fighter',2249,58,22,12,6,10,16,4,6,8,3,'paired-particle-gun','8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450','3: 2E/SF');
 import {TARZA_SOURCE} from './tarza-fighter-source.mjs';
 export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE]);
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,...EARTH_FIGHTER_CATALOG]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
@@ -77,7 +80,7 @@ export function fighterFlightData(id){
 }
 export function fighterAllowedInHangar(ship,f){
  const h=ship?.hangar;
- return !!(h?.fighters&&f&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
+ return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 export function fighterOptionsForCarrier(ship){
  if(!(ship?.hangar?.fighters>=6))return [];

@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 // Type defaults preserve current combat behaviour. Unsupported types are research entries only.
 // Source navigation: docs/weapon-rules-reference.md. No new mechanics enabled.
 const type=(id,label,status,properties={})=>Object.freeze({id,label,status,...properties});
@@ -25,7 +26,8 @@ export function weaponTypeBehaviour(value){
 }
 // Legacy fighter cards omit class; explicit mapping avoids silently defaulting unknown cards.
 const legacyFighterTypes=Object.freeze({'light-particle-gun':'particle','ultralight-particle-beam':'particle'});
-export function weaponTypeForRecord(record){
+export function weaponTypeForRecord(record,mode=null){
+ record=weaponForMode(record,mode);
  const declared=record.class??record.weaponClass;
  return weaponType(declared??(Object.hasOwn(legacyFighterTypes,record.id)?legacyFighterTypes[record.id]:undefined));
 }
