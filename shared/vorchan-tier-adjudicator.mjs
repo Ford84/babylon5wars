@@ -84,7 +84,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if((rolledDamage.raking||rolledDamage.piercing||rolledDamage.pulse)&&target.kind!=='shuttle'){
    let state=states[target.id];const trace=[];
    if(rolledDamage.damage===0){states[target.id]=deferArmour(state);outcomes.push({attackId:shot.id,targetId:target.id,damage:0,trace,shipDestroyed:false,...(shot.mode==='Sustained'?{advancedDamage:rolledDamage}:{})});continue;}
-   const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[]),armourPaid=[...(rolledDamage.previousArmourPaid??[])];
+   const plan=beamPlan(rolledDamage,target.public_state.libraryId,incoming,rolled.piercingSide,rolled.piercingExtras||[],rolled.baseOpposite),armourPaid=[...(rolledDamage.previousArmourPaid??[])];
    if(!Array.isArray(rolled.subVolleys)||rolled.subVolleys.length>plan.length)throw new RangeError('Recorded plasma stream sub-volleys required');
    for(let i=0;i<rolled.subVolleys.length&&!state.shipDestroyed;i++){
     const v=rolled.subVolleys[i],result=applyBeamPart({state,attacker:shooter,target,damage:rolledDamage,part:plan[i],location:v,incoming,armourPaid});
