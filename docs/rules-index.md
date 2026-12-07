@@ -195,3 +195,7 @@ Official AoG Ships of the Fleet, Torotha Assault Frigate v2 2E/SF p.1 (SHA-256 d
 
 ## Stage 9 capital mechanics
 Original Drala Fi v1 and Neshati v1 Reinforcements-1 SCSs, special notes p.1: literal scenario-wide Minbari initiative scope (including opposing Minbari), and initial sustained arming with normal doubled power on turn one. Ordinary absent-system damage goes to structure; Flash rerolls (2E Compendium printed pp.38,45; PDF pp.39,46). Four runtime tests and existing targeted regressions passed on 1038a37, GitHub run 47820865649, 50 tests, no failures. Drala Fi's unlisted Shock Cannon chart entry still requires adjudication, not certified by the tested fallback rule.
+
+## Earth Alliance phase 1 preparation
+- 2E Compendium PDF pp38,49,55,73: interceptor passive web affects incoming fire including lasers, unlike active defensive fire; use one covering active interceptor, no friendly protection, only Earth Alliance has web. Normal mode changes take a full deactivated turn; initial mode and heavy battery switches are immediate. See shared/interceptor-rules.mjs and tests/earth-alliance-phase1.test.mjs. Pure foundation only; cards remain staged until end-to-end integration.
+- Compendium PDF pp68,92: Particle Cannon raking and Railgun matter/ordinary unlimited ammunition; Light Laser Cannon uses printed Raking mode. Exact card references and source digests in the three weapon modules. Reuse existing engines; limited railgun ammo not implemented. See docs/earth-alliance-phase1.md.

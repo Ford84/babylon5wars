@@ -6,7 +6,7 @@ import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 // Explicit source-reviewed promotion; do not enable staged weapons automatically.
-const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon","electro-pulse-gun","molecular-disruptor","antimatter-converter","gravity-net","shock-cannon","light-pulse-cannon","medium-pulse-cannon","heavy-pulse-cannon","light-plasma-cannon","heavy-plasma-cannon","medium-laser-cannon","heavy-laser-cannon","ion-torpedo","mag-gun","energy-mine","burst-beam","pulsar-mine"]);
+const promotedIds=new Set(["improved-neutron-laser","molecular-pulsar","particle-projector","light-particle-beam","tactical-laser","assault-laser","medium-plasma-cannon","sentinel-point-defence","neutron-laser","fusion-cannon","electro-pulse-gun","molecular-disruptor","antimatter-converter","gravity-net","shock-cannon","light-pulse-cannon","medium-pulse-cannon","heavy-pulse-cannon","light-plasma-cannon","heavy-plasma-cannon","medium-laser-cannon","heavy-laser-cannon","ion-torpedo","mag-gun","energy-mine","burst-beam","pulsar-mine","particle-cannon","railgun","light-laser-cannon"]);
 const promoted=IMPORTED_WEAPON_DEFINITIONS.filter(({record:w})=>promotedIds.has(w.id)).map(def=>{
  const w=def.record;
  if(w.verification?.sourceReviewed!==true||w.verification?.blockedBy?.length)throw new RangeError('Weapon source or mechanics not reviewed: '+w.id);
