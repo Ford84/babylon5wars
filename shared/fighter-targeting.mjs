@@ -13,6 +13,9 @@ export function standardFighterArc(attacker,target,bearing){
  const relative=((bearing.angle-(-60+attacker.facing*60)+540)%360)-180;
  return Math.abs(relative)<=30+1e-8;
 }
+export function fighterWeaponArc(attacker,target,bearing,weapon){
+ return standardFighterArc(weapon?.firingArc==='reverse-fighter-arc'?{...attacker,facing:(attacker.facing+3)%6}:attacker,target,bearing);
+}
 // Compendium: Jinking and Flight Level Combat. Jammer and target jinking do not stack.
 export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=target.kind==='fighter-flight'&&jammerBlocksLink(attacker,target,attacker.movement?.turn??1),lockedOn=!targetJammer}){
  const ew=fighterEWModifiers({attacker,target,range});
@@ -26,15 +29,16 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex);
  return {baseDefence:defence,lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total};
 }
-export function fighterTargeting(attacker,target,{arcAllows=standardFighterArc,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',turn=attacker.movement?.turn??1,targetJammer=jammerBlocksLink(attacker,target,turn)}={}){
+export function fighterTargeting(attacker,target,{arcAllows=null,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',turn=attacker.movement?.turn??1,targetJammer=jammerBlocksLink(attacker,target,turn)}={}){
  const data=fighterFlightData(attacker.flightType),range=hexDistance(attacker,target);
  const bearing=bearingDegrees(attacker,target,{sameHexPrevious});
  const incoming=facingDirections(attacker,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=lineOfSight({shooter:attacker,target,blockingHexes});
- const allowed=!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arcAllows==='function'&&arcAllows(attacker,target,bearing)===true&&los.clear;
  const weapon=fighterWeaponOptions(data).find(w=>w.id===weaponId);
  if(!weapon)throw new RangeError('Unknown fighter weapon');
+ const arc=arcAllows??((a,b,g)=>fighterWeaponArc(a,b,g,weapon));
+ const allowed=!podFireBlock(attacker,target,{collateralSupported:true})&&attacker.owner_id!==target.owner_id&&attacker.status==='deployed'&&target.status==='deployed'&&!bearing.requiresChoice&&typeof arc==='function'&&arc(attacker,target,bearing)===true&&los.clear;
  const defence=direction?(target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):fighterOperationalStats(target).defence)[direction]:null;
  return {allowed,range,direction,incoming,bearing,los,targetJammer,...fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex:2,targetJammer}),ready:allowed&&direction!==null};
 }

@@ -1,14 +1,14 @@
 import {rollDice} from './dice.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
 export function fighterWeaponOptions(data){
- return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[])];
+ return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[]),...(data.tailWeapon?[{...data.tailWeapon,id:'tail',rechargeTurns:data.tailWeapon.rechargeTurns??1}]:[])];
 }
 export function fighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  return fighterWeaponOptions(data).map(weapon=>{
   const last=flight.weaponHistory?.[weapon.id]??null;
   const readyOn=last===null?1:last+weapon.rechargeTurns+(flight.flightCriticals?.rechargeLoss??0);
-  return {...weapon,readyOn,ready:turn>=readyOn&&flight.lastWeaponTurn!==turn};
+  return {...weapon,readyOn,ready:turn>=readyOn&&(data.tailWeapon?last!==turn:flight.lastWeaponTurn!==turn)};
  });
 }
 export function selectFighterWeapon(data,flight,turn,id='primary'){
@@ -34,4 +34,12 @@ export function rollFighterWeaponDamage(weapon,die){
 export function fighterWeaponFireControl(weapon,targetSizeIndex){
  if(!Number.isInteger(targetSizeIndex)||targetSizeIndex<0||targetSizeIndex>2)throw new RangeError('Invalid target size');
  return weapon.fireControl?.[targetSizeIndex]??0;
+}
+
+// Separate the independent tail gun from ordinary mutually-exclusive gun modes.
+export function fighterWeaponOrderKey(data,weaponId='primary'){
+ return data.tailWeapon&&weaponId==='tail'?'tail':'main';
+}
+export function fighterOrderKey(flight,data,weaponId='primary'){
+ return JSON.stringify([flight.id,fighterWeaponOrderKey(data,weaponId)]);
 }

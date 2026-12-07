@@ -205,7 +205,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
       "archiveMember": "Ships of the Fleet/earth badger.pdf",
       "sha256": "1ede9d0ebd04f6246b7789bf9b0a7688daa69e650d0f7b3e9fb37500e3003c61"
     },
-    "selectable": false,
+    "selectable": true,
     "specialRules": {
       "nonAtmospheric": true
     },
@@ -227,12 +227,12 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     },
     "verification": {
       "sourceReviewed": true,
-      "blockedBy": [
-        "Independent rear gun and firing arcs"
-      ]
+      "blockedBy": []
     }
   },
   ammunitionWeapon:basicFighterMissileInstallation(8),
+  // Independent tail gun; the Badger sheet prints no additional firing modifier.
+  tailWeapon:fighterWeapon('uni-pulse-cannon',1,false,{firingArc:'reverse-fighter-arc',name:'Uni-Pulse Tail Gun'}),
   weapon:fighterWeapon('uni-pulse-cannon',2,true,{firingArc:'standard-fighter-forward'}),
   flightLevelCombat:flightChart.map(row=>({...row}))
  },
