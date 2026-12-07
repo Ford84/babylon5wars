@@ -801,6 +801,8 @@
       "additionalProperties": false,
       "description": "Source-backed date-dependent reliability profile; gameplay support requires separate review"
     },
+    "fleetInitiativeScope": {"enum":["scenario-faction-units"],"description":"Source-backed scope; omitted preserves ordinary fleet-only ship support."},
+    "initialSustainedMountIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":1,"description":"Installed sustained mounts fully charged at scenario start."},
     "sourceMechanics": {
       "type": "array",
       "description": "Source-backed rule dependencies. Printed data is evidence, never executable rules.",
