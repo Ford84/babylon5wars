@@ -78,7 +78,7 @@ jobs:
             assert.equal(h.hangar.shuttles,2);
             assert.equal(h.scs.systems.find(s=>s.id==='cargo_a').boxes,20);
             assert.equal(h.scs.systems.find(s=>s.id==='cargo_a').transferRate,2);
-            assert.deepEqual(vorchanHitToken({incoming:'primary',locationRoll:10,libraryId:id}).candidates,['jump_aft_centre']);
+            assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:19,primaryRoll:10,libraryId:id}).candidates,['jump_aft_centre']);
             assert.notEqual(hullProfile('narn-privateer-lkarus-v1-2e-rp2')?.id,id);
           });
           test('Dagkur stays outside executable catalogue and retains eight independent magazines',()=>{
