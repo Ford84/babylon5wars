@@ -20,7 +20,7 @@ const id=n=>`earth-${n}-v${specs.find(x=>x[0]===n)[1]}-2e-sf`;
 const h=n=>hullProfile(id(n));const t=n=>({libraryId:id(n),condition:newCondition(id(n))});
 const aurora='earth-starfury-v3-2e-sf',tb='earth-thunderbolt-v3-2e-sf';
 test('all five capital source-reviewed records register and preserve original statistics and approval fingerprints',async()=>{
- assert.equal(listBuiltinShips().filter(x=>x.faction==='Earth Alliance'&&x.selectable).length,9);
+ for(const id of ['artemis-v2','hermes-v2','hyperion-v3','nova-v3','olympus-v3','omega-v3','oracle-v2','orestes-v2','tethys-v2'])assert.ok(listBuiltinShips().some(x=>x.id==='earth-'+id+'-2e-sf'&&x.faction==='Earth Alliance'&&x.selectable),id);
  for(const [n,v,cp,mounts,cells,thrust,sensors,fighters,shuttles] of specs){const r=h(n);assert.equal(getBuiltinShip(r.id).automaticCombatReady,true);assert.equal(r.activationEvidence.approvalMode,'source-reviewed');assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(x=>x.id===r.id)),[],r.id);assert.deepEqual([r.combatPoints,r.weaponMounts.length,r.scs.systems.reduce((a,s)=>a+s.boxes,0),r.hangar.fighters,r.hangar.shuttles],[cp,mounts,cells,fighters,shuttles]);const e=effectiveCondition(t(n),1);assert.deepEqual([e.freeThrust,e.sensorStrength],[thrust,sensors]);assert.equal(e.shipDestroyed,false);}
 });
 test('actual hull movement and power at speeds 0–20 including Nova four-thirds delay',()=>{
