@@ -36,7 +36,7 @@ export function hangarOptions(s,ship){
  if(bays&&t.automaticRecovery?.turn===s.turn)for(const b of bays){b.automaticRecoveries=t.automaticRecovery.bays[b.systemId]??0;b.rate=Math.max(0,b.rate-b.automaticRecoveries);}
  const rate=bays?bays.reduce((n,b)=>n+b.rate,0):quality==='standard'?baseRate:crewHangarRate(baseRate,complement,quality);
  if(!rate&&(!bays||!bays.some(b=>b.available)))reasons.push('Launch / Recovery Rate Reduced To Zero');
- const compatibleCargo=x=>isCargoFlyer(x)?cargoBayCompatible(hull):!nativeCargoCapacity(hull);
+ const compatibleCargo=x=>isCargoFlyer(x)?cargoBayCompatible(hull):independent||!nativeCargoCapacity(hull);
  const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
  const recover=activeShuttles(s).filter(x=>compatibleCargo(x)&&!attachedPod(x)&&(!isBreachingPod(x)||x.originalCarrierId===ship.id)&&!tractorTargetLink(s,x.id)&&x.owner_id===ship.owner_id&&(!isCombatFlyer(x)||x.carrierId===ship.id&&(isEliteArmedShuttle(x)||isYacht(x)&&x.originalCarrierId===ship.id&&yachtCapacity(hull)>0||x.craftType===carrierArmedShuttleProfile(hull).id))&&(!hullProfile(t.libraryId)?.combatFlyers||isCombatFlyer(x))&&x.q===ship.q&&x.r===ship.r&&heading(x)===heading({...ship,motionFacing:m.motionFacing})&&Math.abs(x.speed)>=Math.abs(ship.speed)&&Math.abs(x.speed)<=Math.abs(ship.speed)+(x.stats?.thrust??SHUTTLE.thrust));
  const fighterAboard=(s.fighterFlights||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
@@ -48,7 +48,7 @@ export function hangarOptions(s,ship){
   result.boxWeights=weights;result.lossOptions=result.lossOptions.map(x=>({...x,boxes:weights[x.id]??1}));
   result.occupiedBoxes=result.lossOptions.reduce((n,x)=>n+x.boxes,0);result.lossRequired=Math.max(0,result.occupiedBoxes-capacity);
  }
- const cargo=cargoHangarView(s,ship,result.available);if(cargo)result.cargo=cargo;
+ const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  return result;
 }
 export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
@@ -84,7 +84,7 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
   const special=final.filter(x=>isCombatFlyer(x)&&!isEliteArmedShuttle(x)),ordinary=final.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&(!isBreachingPod(x)||x.podSlot==='shuttles'));
   if(special.some(x=>x.craftType!==carrierArmedShuttleProfile(hull).id)||special.length+final.filter(x=>isBreachingPod(x)&&x.podSlot==='assault').length>hull.hangar.assaultShuttles||ordinary.length>hull.hangar.shuttles)fail('Incompatible or full dedicated shuttle bay');
  }
- const cargoPlan=prepareBattleCargoTransfer(s,ship,cargoTransfers,launch,loss,o.available);
+ const cargoPlan=prepareBattleCargoTransfer(s,ship,cargoTransfers,launch,loss,o.available,o.bays??null);
  validatePodReload(s,ship,podReload,launch,loss,o.available);if(podReload.length+marineLoad.length>(ship.private_state.trial.marineReserve??hull.marineComplement??0))fail('Insufficient Marine reserve');
  validateMarineLoad(s,ship,marineLoad,launch,loss);loadMarines(s,ship,marineLoad);applyPodReload(s,ship,podReload);if(o.bays){for(const b of o.bays.filter(b=>!b.available)){interruptHangarOperations(s,ship,b.systemId);interruptFighterHangar(s,ship,b.systemId);}}else if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}
  for(const id of loss){const x=s.shuttles.find(x=>x.id===id);if(x){x.status='destroyed';x.damage=shuttleBoxes(x);log(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:id});}else{const entry=o.fighterSlots.find(x=>x.id===id),f=s.fighterFlights.find(x=>x.id===entry.flightId),craft=f.fighters.find(x=>x.slot===entry.slot);craft.destroyed=true;craft.damage=fighterFlightData(f.flightType).structureBoxes;if(!fighterFlightStatus(f).activeCount&&!fighterRepairOccupants(f).length)f.status='destroyed';log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:f.id,slot:entry.slot});}}
