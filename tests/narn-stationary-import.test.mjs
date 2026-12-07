@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 const read=id=>JSON.parse(readFileSync('ship-imports-pending/'+id+'/ship.json','utf8'));
 test('Batch 13 stationary records retain physical systems, exact weighted source geometry, and cannot activate',()=>{
- for(const [key,cp,physical,damage,mounts,bays,reactors] of [['jadul',1500,671,878,21,3,4],['jastat',5000,1160,1448,47,5,6],['tgan',225,76,76,5,0,1]]){
+ for(const [key,cp,physical,damage,mounts,bays,reactors] of [['jadul',1500,671,878,21,3,4],['jastat',5000,1160,1448,47,5,6]]){
   const id='narn-'+key+'-v2-2e-sf',h=read(id);assert.equal(hullProfile(id),null);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
   assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,physical);assert.equal(h.weaponMounts.length,mounts);
   assert.equal(h.scs.systems.filter(s=>s.kind==='reactor').length,reactors);assert.equal(h.scs.systems.filter(s=>s.kind==='hangar').length,bays);

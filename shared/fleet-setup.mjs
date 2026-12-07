@@ -1,3 +1,4 @@
+import {validateSatelliteDeployment} from './orbital-satellite.mjs';
 import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
@@ -123,6 +124,7 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
  for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+  validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},f.count,c.count);validateFleetHangarAllocation(ship,f,c,boarding);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}

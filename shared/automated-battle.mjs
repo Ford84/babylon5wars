@@ -1,3 +1,5 @@
+import {hullProfile} from './hull-registry.mjs';
+import {refreshSatelliteControl,satellitePivotOptions} from './orbital-satellite.mjs';
 import {reconcileBattleCargo} from './battle-cargo.mjs';
 import {startGravityNet} from './battle-gravity-net.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -66,7 +68,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
- refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);
+ refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);refreshSatelliteControl(s,hullProfile,effectiveCondition);
  if(s.operations){
   if(s.carrierEscape)return false;
   for(const ship of s.ships){
@@ -80,7 +82,7 @@ function checkVictory(s,die=rollDie){
   }
  }
  if(s.operations)reconcileBattleCargo(s);
- const alive=s.ships.filter(x=>live(x,s.turn));
+ const alive=s.ships.filter(x=>live(x,s.turn)&&!trial(x).osatControlLost);
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
@@ -187,7 +189,8 @@ function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,en
 function beginFighterOrders(s){
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
- if(activeFighterFlights(s).length||activeCombatFlyers(s).length){next(s,'combat_pivot');return;}
+ s.osatPivotOwners=[...new Set(satellitePivotOptions(s,hullProfile,effectiveCondition).map(x=>x.ownerId))];
+ if(activeFighterFlights(s).length||activeCombatFlyers(s).length||s.osatPivotOwners.length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
 }
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}

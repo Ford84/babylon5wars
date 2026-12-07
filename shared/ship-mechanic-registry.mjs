@@ -2,6 +2,21 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  "stationary-platform": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
+  "osat-pivot": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
+  "osat-control": {
+    "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
+    "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
+    "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
+  },
   "cargo-shuttle-independent-bay": {
   "implementation": "shared/hangar-bays.mjs; shared/carrier-bay-operations.mjs; shared/carrier-operations.mjs; shared/cargo-rules.mjs; shared/battle-cargo.mjs",
   "tests": "tests/narn-tlaca-integration.test.mjs; tests/hangar-bays.test.mjs; tests/cargo-rules.test.mjs",

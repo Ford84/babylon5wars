@@ -1,3 +1,4 @@
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {applyShockCannonHit} from './shock-cannon-rules.mjs';
@@ -45,8 +46,8 @@ export function damageSystemCandidates(token,section,libraryId){
 }
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
- let section=isLightCombatVessel(hullProfile(libraryId))?'primary':forcedChart||incoming;
- if(!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
+ let section=isLightCombatVessel(hullProfile(libraryId))||isOrbitalSatellite(hullProfile(libraryId))?'primary':forcedChart||incoming;
+ if(!isLightCombatVessel(hullProfile(libraryId))&&!isOrbitalSatellite(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
   if(!['forward','aft'].includes(sideChoice))return {requiresChoice:true,choiceType:'hitChart',choices:['forward','aft']};
   section=sideChoice;
  }
@@ -111,7 +112,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  if(systemChoice&&candidates.length&&!candidates.includes(systemChoice))throw new RangeError('Invalid defender system choice');
  const selected=linkedLocation?(candidates[0]||null):(systemChoice||candidates[0]||null);
  // Destroyed systems cannot absorb another volley; hit structure instead.
- const medium=hullProfile(state.libraryId)?.class==='medium'||isLightCombatVessel(hullProfile(state.libraryId));
+ const medium=hullProfile(state.libraryId)?.class==='medium'||isOrbitalSatellite(hullProfile(state.libraryId))||isLightCombatVessel(hullProfile(state.libraryId));
  let structure=medium?'primary_structure':systems.has(hit.section+'_structure')?hit.section+'_structure':'primary_structure';
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;

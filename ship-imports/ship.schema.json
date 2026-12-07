@@ -888,6 +888,10 @@
         ],
         "additionalProperties": false
       }
+    },
+    "unmanned": {
+      "type": "boolean",
+      "description": "Source-reviewed unmanned orbital satellite"
     }
   },
   "required": [

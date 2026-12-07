@@ -1424,6 +1424,42 @@
         "editable": "2362d42f3261b4aea5bb5209ebb720b19fb18db522a3c04634943b571e9ad83b"
       }
     },
+    "centauri-phalanx-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-phalanx-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+      "sourceReview": "Reviewed original four-copy satellite SCS: service date, points, defence, initiative, ramming, sensor rating, weapon cards and arc glyphs, armour, exact first-diagram cells and printed d20 chart. Source member SHA-256 checked; shared stationary and unmanned satellite mechanics, no invented engine or C&C.",
+      "recordSha256": "19b94142ac714a666e11eb23a8c386166e4cfa279377309904c34eb8602162ed",
+      "assets": {
+        "schematic": "5604e6a7dd22fcded682840f257544f330173389af7f7c77e7214c564f165f41",
+        "editable": "538ae358e6e40c0f71db6de4e5fd5f1067b94d3dff646842198f6ef126063e1a"
+      }
+    },
+    "minbari-sheganna-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-sheganna-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "6b0116261e4f9d05bc4c20f3cd3afa05261c027f6e5c806a8949a2244307b841",
+      "sourceReview": "Reviewed original four-copy satellite SCS: service date, points, defence, initiative, ramming, sensor rating, weapon cards and arc glyphs, armour, exact first-diagram cells and printed d20 chart. Source member SHA-256 checked; shared stationary and unmanned satellite mechanics, no invented engine or C&C.",
+      "recordSha256": "84693276db5127504c4704591814054e03d374092fa6fe508f230da6d657590e",
+      "assets": {
+        "schematic": "9a7bda35ca17ede06739f8d1e9974a05c32cd341b5dab3c2e14372d6606ff7cf",
+        "editable": "8762914496c3e023944c306961222b661362927edae316e3a1d97f61dcd05a95"
+      }
+    },
+    "narn-tgan-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tgan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "59edef437711f7322a3770bb35417f8d6a9d7c59c721296888434b0fdb1c9005",
+      "sourceReview": "Compared original 2E/SF T’Gan sheet: 225 CP, 2242, defence 10, EW 6, initiative +12, ramming 20, five weapons, 76 individual cells in first of four identical diagrams, primary hit chart. Printed arcs, armour and damage tracks unchanged from verified source transcription. Compendium printed p170 and Kitchen Sink 9.8 support stationary operations, combat pivots, control and tow restrictions.",
+      "recordSha256": "607eb1d42c8f493cc6fc1a9a188d80ed1185ffb8ba6f1cbc6cee6a9b80154cbd",
+      "assets": {
+        "schematic": "e703ebc9f7affa219a98c8b83e586a6edb40dc8d314c2e16afde43e08c1c2a3e",
+        "editable": "df6a70ff136174c6df8c14aa4d92d71b73c81df1280c733223ea4f236da7eb1b"
+      }
+    },
     "centauri-javelin-v1-2e-rp2": {
       "approvalMode": "source-reviewed",
       "hullId": "centauri-javelin-v1-2e-rp2",

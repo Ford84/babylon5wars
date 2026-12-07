@@ -1,3 +1,6 @@
+import {applySatellitePivot,satellitePivotOptions} from './orbital-satellite.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {commitGravityNet} from './battle-gravity-net.mjs';
 import {commitFighterBallistics} from './fighter-ballistic.mjs';
@@ -59,13 +62,17 @@ export const PHASE_COMMANDS=Object.freeze({
  },
  combat_pivot:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,openFighterOrders,combat}=context;
-  if(command.type==='fighter-combat-pivot'){
+  if(command.type==='satellite-combat-pivot'){
+   const o=satellitePivotOptions(s,hullProfile,effectiveCondition).find(x=>x.shipId===command.unitId&&x.ownerId===playerId);
+   if(!o||!o.facings.includes(command.facing))fail('Choose an allowed satellite facing');
+   const ship=s.ships.find(x=>x.id===o.shipId),result=applySatellitePivot(hullProfile(ship.private_state.trial.libraryId),ship,s.turn,command.facing);record(s,'satellite_combat_pivot',result);
+  }else if(command.type==='fighter-combat-pivot'){
    const f=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);
    if(!f)fail('Choose your fighter flight');
    Object.assign(f,fighterCombatPivot(f,command.steps));record(s,'fighter_combat_pivot',{flightId:f.id,facing:f.facing,thrustSpent:f.thrustUsed});
   }else if(command.type==='flyer-combat-pivot'){
    const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f||tractorTargetLink(s,f.id))fail('Choose a Combat Flyer not held by tractor');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});
-  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
+  }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id])&&(s.osatPivotOwners??[]).every(id=>s.locks[id]))openFighterOrders(s);}
   else fail('Choose combat pivot or finish');
   settleAutomaticActions(s,die);return s;
 
