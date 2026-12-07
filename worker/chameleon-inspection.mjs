@@ -5,6 +5,7 @@ import {effectiveCondition} from '../shared/ship-condition.mjs';
 // Authenticated, read-only inspection of a restricted CSS research snapshot.
 // Live commands and all raw legacy reads remain disabled.
 export async function cssBattleInspection({req,db,game,members,user,route,state}){
+ if(!members.some(m=>m.user_id===user.id))return fail('Not a game member',403);
  if(req.method!=='GET')return fail('Restricted CSS battle is read-only',409);
  if(!route||route==='export'){
   const view=buildCSSPrivatePreview(state,user.id,{lookup:hullProfile,condition:effectiveCondition,requiredActors:()=>[]});
