@@ -29,6 +29,7 @@ components = sibling('scs-components')
 weapon_arcs = sibling('scs-arcs')
 sections = sibling('scs-sections')
 refits = sibling('scs-refits')
+fighters = sibling('scs-fighters')
 
 
 def lines(page):
@@ -242,16 +243,45 @@ def weapon_matches(cards, catalog):
     return result
 
 
-def prepare(paths, output, profiles, catalog, font_map=None):
+def prepare(paths, output, profiles, catalog, font_map=None, fighter_profiles=()):
     output=Path(output)
     output.mkdir(parents=True,exist_ok=False)
     known=defaultdict(list)
     for h in profiles:
         sha=h.get('source',{}).get('sha256')
         if sha:known[sha].append(h)
+    known_fighters=defaultdict(list)
+    for fighter in fighter_profiles:
+        source=fighter.get('source',{})
+        if source.get('sha256') and isinstance(source.get('page'),int):known_fighters[(source['sha256'],source['page'])].append(fighter)
     docs=[];known_docs=[];seen=set();templates=[];legend_templates=defaultdict(set)
     weapon_names={components.normal_name(w['name']) for w in catalog if w.get('name')}
-    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[], 'historicalRefitReview':[]}
+    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[], 'historicalRefitReview':[], 'fighterDrafts':[], 'registeredFighterAudit':[]}
+    def prepare_fighter(page,folder,name,digest):
+        page_number=page.number+1
+        target=folder/('fighter-page-'+str(page_number))
+        target.mkdir()
+        evidence=fighters.analyse(page,audit.rectangles(page))
+        registered=known_fighters[(digest,page_number)]
+        report={'status':'unreviewed-fighter-draft','source':{'sha256':digest,'archiveMember':name.split(':',1)[-1],'page':page_number},
+                'layout':{'rect':list(page.rect),'rotation':page.rotation},
+                'selectable':False,'automaticCombatReady':False,
+                'registeredIds':[h['id'] for h in registered],
+                'fighterEvidence':evidence,
+                'reviewRequired':['Confirm craft identity, cost basis, class and rules; verify damage tracks and status cells, all directional armour, weapon cards, hex masks and special notes against the source. No automatic fighter registration.']}
+        (target/'fighter-draft.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
+        (target/'draft-schematic.svg').write_text(page.get_svg_image(text_as_path=True),encoding='utf8')
+        for track in evidence['fighterTracks']:
+            for cell in track['damageCells']:page.draw_rect(fitz.Rect(cell),color=(0,.55,0),width=.5,overlay=True)
+            for key in ('dropoutCell','destroyedCell'):page.draw_rect(fitz.Rect(track[key]),color=(.8,.3,0),width=.5,overlay=True)
+        for a in evidence['fighterArcDiagrams']:page.draw_rect(fitz.Rect(a['rect']),color=(0,.25,.8),width=.8,overlay=True)
+        page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(target/'review-overlay.png')
+        if registered:summary['registeredFighterAudit'].append({'file':name,'sha256':digest,'page':page_number,'comparisons':fighters.compare(evidence,registered)})
+        summary['fighterDrafts'].append({'file':name,'sha256':digest,'page':page_number,'directory':digest+'/'+target.name,
+            'tracks':len(evidence['fighterTracks']),'printedFlights':len(evidence['printedFlights']),
+            'fields':len(evidence['fieldEvidence']),'armourValues':sum(len(a['values']) for a in evidence['armourCandidates']),
+            'weaponCards':len(evidence['weaponCardCandidates']),'arcDiagrams':len(evidence['fighterArcDiagrams']),
+            'structureBoxCounts':evidence['structureBoxCounts'],'registeredIds':report['registeredIds']})
     # A two-pass archive process enables reference matching regardless of archive order.
     for name,data in audit.documents(paths):
         digest=hashlib.sha256(data).hexdigest()
@@ -260,6 +290,12 @@ def prepare(paths, output, profiles, catalog, font_map=None):
         seen.add(digest)
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
+                fighter_pages=[p.number for p in doc if fighters.classify(p)]
+                if len(doc)==1 and fighter_pages:
+                    folder=output/digest;folder.mkdir()
+                    (folder/'source.pdf').write_bytes(data)
+                    prepare_fighter(doc[0],folder,name,digest)
+                    continue
                 if len(doc)!=1 or tuple(doc[0].rect)!=(0,0,612,792) or doc[0].rotation:
                     # Preserve the untouched source and page evidence. A layout
                     # exception is not a corrupt PDF or permission to invent geometry.
@@ -269,8 +305,11 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                     pages=[]
                     for index,page in enumerate(doc,1):
                         items=lines(page)
+                        if page.number in fighter_pages:
+                            prepare_fighter(page,folder,name,digest)
                         pages.append({'page':index,'rect':list(page.rect),'rotation':page.rotation,
-                                      'positionedText':items,'fieldEvidence':fields_from_page(page,items),
+                                      'positionedText':items,'fieldEvidence':{} if page.number in fighter_pages else fields_from_page(page,items),
+                                      'fighterDraft':('fighter-page-'+str(index)+'/fighter-draft.json') if page.number in fighter_pages else None,
                                       'registeredIds':[h['id'] for h in known[digest] if h.get('source',{}).get('page')==index]})
                     report={'status':'layout-review','file':name,'sha256':digest,'pages':pages,
                             'reason':'Multi-page or non-standard SCS layout; original-page coordinate review required'}
@@ -448,7 +487,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('sources',nargs='+');p.add_argument('--output',required=True);p.add_argument('--font-map')
     a=p.parse_args();data=json.load(sys.stdin)
-    report=prepare(a.sources,a.output,data['profiles'],data['weapons'],json.loads(Path(a.font_map).read_text()) if a.font_map else None)
+    report=prepare(a.sources,a.output,data['profiles'],data['weapons'],json.loads(Path(a.font_map).read_text()) if a.font_map else None,data.get('fighters',[]))
     print(json.dumps({**report,'drafts':len(report['drafts']),'registered':len(report['registered']),'duplicates':len(report['duplicates'])},indent=2))
     return 1 if report['errors'] else 0
 
