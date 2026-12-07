@@ -99,7 +99,7 @@ try{
  await screen.getByRole('button',{name:'Save Draft',exact:true}).click();
  await page.screenshot({path:'browser-screens/narn-catalogue.png',fullPage:true});
  await screen.getByRole('button',{name:'Return To Battle Lobby'}).click();await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await screen.getByRole('button',{name:'Starship Designer',exact:true}).click();await screen.getByRole('button',{name:'Restore Draft'}).click();
+ await page.getByRole('button',{name:'Starship Designer',exact:true}).click();await screen.getByRole('button',{name:'Restore Draft'}).click();
  assert.equal(await screen.getByLabel('Designer Race').inputValue(),'narn');
  await screen.getByRole('region',{name:'Graphical SCS Editor'}).locator('svg.sd-sheet-canvas').waitFor();
  await page.screenshot({path:'browser-screens/narn-desktop.png',fullPage:true});
