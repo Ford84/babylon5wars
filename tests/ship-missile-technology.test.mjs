@@ -1,0 +1,37 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {SHIP_MISSILE_TYPES as T,SHIP_MISSILE_RACKS as R,purchaseMissileMagazine,missileProfileForType,magazineExplosionPlan,spendShipMissile,planMissileTransfers,resolveMissileTransfers,missileFighterModifier,missileTargetAllowed} from '../shared/ship-missile-technology.mjs';
+const S='class-s-missile-rack',L='class-l-missile-rack',B='class-b-missile-rack',A='class-a-missile-rack',RAPID='class-r-missile-rack';
+test('original nine missile types preserve costs, spaces, warheads and ranges',()=>{
+ assert.deepEqual(Object.values(T).map(t=>[t.code,t.points,t.damage,t.range,t.magazineStrength,t.spaces]),[['B',0,20,20,20,1],['F',6,20,20,20,1],['H',4,30,10,30,1],['A',4,15,15,15,1],['L',6,15,30,15,1],['P',16,30,20,30,1],['X',6,0,30,20,1],['M',24,10,15,60,2],['C',4,0,20,0,1]]);
+ assert.equal(missileFighterModifier('H',true),-3);assert.equal(missileFighterModifier('A',true),3);assert.equal(missileFighterModifier('A',false),0);
+ assert.equal(missileTargetAllowed('X','fighter-flight'),false);assert.equal(missileTargetAllowed('M','ship'),false);
+});
+test('rack loadout purchases enforce spaces, prices, years, and restricted types',()=>{
+ assert.deepEqual(purchaseMissileMagazine(S,{B:10,M:5}),{counts:{B:10,M:5},stored:20,points:120});
+ assert.throws(()=>purchaseMissileMagazine(S,{B:11,M:5}));assert.throws(()=>purchaseMissileMagazine(S,{M:1},{year:2255}));
+ assert.throws(()=>purchaseMissileMagazine(S,{F:1},{executableOnly:true}));
+ assert.deepEqual(purchaseMissileMagazine(A),{counts:{A:20},stored:20,points:0});
+ assert.throws(()=>purchaseMissileMagazine(A,{B:1}));
+ assert.equal(purchaseMissileMagazine(B).stored,60);assert.equal(purchaseMissileMagazine('reload-rack').stored,80);
+});
+test('range extension is per warhead; old Class-S basic stays at 15',()=>{
+ assert.equal(missileProfileForType({id:S},'B').maximumTravelRange,45);
+ assert.equal(missileProfileForType({id:L},'H').maximumLaunchRange,20);
+ assert.equal(missileProfileForType({id:B},'L').maximumTravelRange,120);
+});
+test('magazine critical uses remaining warhead strengths and raw natural dice',()=>{
+ const state={stored:6,missileCounts:{B:1,H:1,X:1,M:1,C:1},online:true};
+ assert.equal(magazineExplosionPlan(S,state,19,'forward').explosion,null);
+ const p=magazineExplosionPlan(S,state,20,'forward');assert.equal(p.explosion.damage,32.5);assert.deepEqual(p.explosion.volleys,[10,10,10,2.5]);assert.equal(p.state.stored,0);
+ assert.equal(magazineExplosionPlan(RAPID,state,19,'primary').explosion.damage,32.5);
+ assert.equal(magazineExplosionPlan(B,state,20,'primary').explosion,null);
+ assert.equal(spendShipMissile(state,S,'M').stored,4);
+});
+test('reload transfers stay in origin until adjust and survive a destroyed launcher only if magazine intact',()=>{
+ const ids={r:'reload-rack',l:L},stock={r:{stored:2,missileCounts:{M:1}},l:{stored:18,missileCounts:{B:18}}};
+ const plan=planMissileTransfers(stock,ids,[{reloadId:'r',launcherId:'l',code:'M',direction:'load'}],1);
+ assert.equal(stock.r.stored,2);assert.equal(stock.l.stored,18);
+ const done=resolveMissileTransfers(stock,ids,plan,1);assert.equal(done.inventory.l.stored,20);assert.equal(done.inventory.r.stored,0);
+ assert.equal(resolveMissileTransfers({...stock,r:{stored:0,magazineDestroyed:true}},ids,plan,1).cancelled.length,1);
+ assert.throws(()=>planMissileTransfers(stock,ids,[{reloadId:'r',launcherId:'l',code:'M',direction:'load'},{reloadId:'r',launcherId:'l',code:'M',direction:'load'}],1));
+});

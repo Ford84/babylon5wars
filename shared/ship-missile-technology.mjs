@@ -1,0 +1,101 @@
+// Original Second Edition Rules Compendium PDF pp104–107. All quantities
+// are individual missiles, except stored/capacity which count magazine spaces.
+const freeze=o=>Object.freeze(o);
+const warhead=(code,name,points,damage,range,year,extra={})=>freeze({code,name,points,damage,range,year,spaces:1,magazineStrength:damage,damageMode:'Standard',...extra});
+export const SHIP_MISSILE_TYPES=freeze({
+ B:warhead('B','Basic Missile',0,20,20,2165),
+ F:warhead('F','Flash Missile',6,20,20,2229,{damageMode:'Flash',pendingImpact:true}),
+ H:warhead('H','Heavy Missile',4,30,10,2225,{fighterModifier:-3}),
+ A:warhead('A','Anti-Fighter Missile',4,15,15,2231,{fighterModifier:3}),
+ L:warhead('L','Long-Range Missile',6,15,30,2225),
+ P:warhead('P','Piercing Missile',16,30,20,2244,{damageMode:'Piercing',pendingImpact:true}),
+ X:warhead('X','HARM Missile',6,0,30,2248,{magazineStrength:20,shipOnly:true,pendingImpact:true}),
+ M:warhead('M','Multiwarhead Missile',24,10,15,2256,{spaces:2,magazineStrength:60,submunitions:6,flightOnly:true,pendingImpact:true}),
+ C:warhead('C','Chaff Missile',4,0,20,2230,{magazineStrength:0,fireModifier:-3,pendingImpact:true})
+});
+const rack=(id,capacity,armingTurns,rangeBonus,criticalMin,defaultType='B',extra={})=>freeze({id,capacity,armingTurns,rangeBonus,criticalMin,defaultType,...extra});
+export const SHIP_MISSILE_RACKS=freeze(Object.fromEntries([
+ rack('class-s-missile-rack',20,2,0,20),
+ rack('class-l-missile-rack',20,2,10,20),
+ rack('class-r-missile-rack',20,1,0,19),
+ rack('class-a-missile-rack',20,1,0,19,'A',{onlyType:'A',includedType:'A'}),
+ rack('class-b-missile-rack',60,1,10,null),
+ rack('reload-rack',80,0,0,20,'B',{storageOnly:true}),
+ rack('class-so-missile-rack',12,2,0,20),
+ // LH card confirms range, capacity and firing cycle; no separate magazine
+ // threshold verified. Keep staged rather than invent a critical threshold.
+ rack('class-lh-missile-rack',20,1,10,null,'B',{staged:true})
+].map(x=>[x.id,x])));
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
+const integer=n=>Number.isSafeInteger(n)&&n>=0;
+export function missileType(code){const t=Object.hasOwn(SHIP_MISSILE_TYPES,code)?SHIP_MISSILE_TYPES[code]:null;check(t,'Unknown ship missile type');return t;}
+export function missileRack(id){const r=Object.hasOwn(SHIP_MISSILE_RACKS,id)?SHIP_MISSILE_RACKS[id]:null;check(r,'Unknown missile rack');return r;}
+export function magazineSpaces(counts){return Object.entries(counts).reduce((sum,[code,n])=>{check(integer(n),'Invalid missile quantity');return sum+missileType(code).spaces*n;},0);}
+export function magazineStrength(counts){magazineSpaces(counts);return Object.entries(counts).reduce((sum,[code,n])=>sum+missileType(code).magazineStrength*n,0);}
+export function purchaseMissileMagazine(rackId,counts=null,{year=null,executableOnly=false}={}){
+ const r=missileRack(rackId);check(counts===null||counts&&typeof counts==='object'&&!Array.isArray(counts),'Invalid magazine loadout');
+ const stock=counts===null?{[r.defaultType]:r.capacity}:{...counts};
+ const spaces=magazineSpaces(stock);check(spaces<=r.capacity,'Missile magazine capacity exceeded');
+ let points=0;
+ for(const [code,n] of Object.entries(stock)){
+  if(!n){delete stock[code];continue;}
+  const t=missileType(code);check(!r.onlyType||r.onlyType===code,'Missile type forbidden in this rack');
+  check(year===null||Number.isInteger(year)&&year>=t.year,'Missile not available in scenario year');
+  check(!executableOnly||!t.pendingImpact,'Missile impact mechanics not yet verified');
+  points+=n*(code===r.includedType?0:t.points);
+ }
+ return {counts:stock,stored:spaces,points};
+}
+export function missileCounts(state,rackId){const r=missileRack(rackId);return state.missileCounts??{[r.defaultType]:state.stored};}
+export function spendShipMissile(state,rackId,code){
+ const counts={...missileCounts(state,rackId)},t=missileType(code);
+ check((counts[code]??0)>0,'Missile type not loaded');
+ check(magazineSpaces(counts)===state.stored,'Inconsistent missile inventory');
+ counts[code]--;if(!counts[code])delete counts[code];
+ return {...state,missileCounts:counts,stored:state.stored-t.spaces};
+}
+export function missileTargetAllowed(code,targetKind){const t=missileType(code);return (!t.shipOnly||!['fighter-flight','fighter','shuttle','combat-flyer'].includes(targetKind))&&(!t.flightOnly||targetKind==='fighter-flight');}
+export function missileFighterModifier(code,isFighter){return isFighter?missileType(code).fighterModifier??0:0;}
+export function missileProfileForType(base,code){
+ const r=missileRack(base.id),t=missileType(code);
+ check(!r.onlyType||r.onlyType===code,'Missile type forbidden in this rack');
+ // Keep the explicitly reviewed Olympus/Dag'Kur 15-hex basic card, while
+ // other launchers follow the Compendium summary chart.
+ const range=code==='B'&&r.id==='class-s-missile-rack'?base.basicRange??15:t.range+r.rangeBonus;
+ return {...base,missileType:code,ammunitionId:code==='B'?'basic-missile':'ship-missile-'+code,name:t.name,fixedDamage:t.damage,maximumLaunchRange:range,maximumTravelRange:3*range,missileSpaces:t.spaces,missileDamageMode:t.damageMode,missileFighterModifier:t.fighterModifier??0};
+}
+export function magazineExplosionPlan(rackId,state,naturalRoll,section){
+ const r=missileRack(rackId);check(!r.staged&&integer(state?.stored)&&state.stored<=r.capacity&&Number.isInteger(naturalRoll)&&naturalRoll>=1&&naturalRoll<=20&&['forward','aft','port','starboard','primary'].includes(section),'Invalid magazine critical');
+ const counts=missileCounts(state,rackId);check(magazineSpaces(counts)===state.stored,'Inconsistent magazine stock');
+ if(r.criticalMin===null||naturalRoll<r.criticalMin||state.magazineDestroyed)return {state,explosion:null};
+ const damage=magazineStrength(counts)/4;
+ return {state:{...state,stored:0,missileCounts:{},magazineDestroyed:true,online:false,chargedTurns:0},explosion:{destroyRack:true,destroyMissiles:true,section,damage,mode:'Raking',volleys:Array.from({length:Math.ceil(damage/10)},(_,i)=>Math.min(10,damage-i*10)),normalArmour:true,shield:false,adaptiveArmour:false}};
+}
+// Pure reload-rack transfer lifecycle. Record on power; move only on adjust.
+// A destroyed launcher retains an intact magazine; a destroyed reload rack
+// cannot operate. A magazine explosion cancels the pending transfer.
+export function planMissileTransfers(inventory,rackIds,orders,turn,{destroyed=[],deactivated=[]}={}){
+ check(Array.isArray(orders)&&Number.isInteger(turn)&&turn>=1,'Invalid missile transfer declaration');
+ const used=new Set();
+ return orders.map(o=>{
+  const {reloadId,launcherId,code,direction}=o??{};
+  check(reloadId!==launcherId&&!used.has(reloadId)&&!used.has(launcherId),'Each rack may participate in only one transfer per turn');
+  check(rackIds[reloadId]==='reload-rack'&&rackIds[launcherId]&&rackIds[launcherId]!=='reload-rack','Transfer must use a reload rack');
+  check(!destroyed.includes(reloadId)&&!deactivated.includes(reloadId)&&['load','unload'].includes(direction),'Reload rack unavailable');
+  const from=direction==='load'?reloadId:launcherId,to=direction==='load'?launcherId:reloadId;
+  const a=inventory[from],b=inventory[to],t=missileType(code),r=missileRack(rackIds[to]);
+  check(a&&b&&!a.magazineDestroyed&&!b.magazineDestroyed&&(missileCounts(a,rackIds[from])[code]??0)>0&&b.stored+t.spaces<=r.capacity&&(!r.onlyType||r.onlyType===code),'Invalid transfer stock or destination');
+  used.add(reloadId);used.add(launcherId);return {turn,reloadId,launcherId,code,direction,from,to};
+ });
+}
+export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=[]}={}){
+ const result=structuredClone(inventory),completed=[],cancelled=[];
+ for(const p of plans){
+  const a=result[p.from],b=result[p.to],t=missileType(p.code),r=missileRack(rackIds[p.to]);
+  if(p.turn!==turn||destroyed.includes(p.reloadId)||!a||!b||a.magazineDestroyed||b.magazineDestroyed||!(missileCounts(a,rackIds[p.from])[p.code]>0)||b.stored+t.spaces>r.capacity){cancelled.push(p);continue;}
+  result[p.from]=spendShipMissile(a,rackIds[p.from],p.code);
+  const counts={...missileCounts(b,rackIds[p.to])};counts[p.code]=(counts[p.code]??0)+1;
+  result[p.to]={...b,stored:b.stored+t.spaces,missileCounts:counts};completed.push(p);
+ }
+ return {inventory:result,completed,cancelled};
+}
