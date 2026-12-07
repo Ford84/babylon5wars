@@ -1,0 +1,35 @@
+name: Earth Alliance Stage 4C missile regression
+on:
+  push:
+    branches: [earth-alliance-phase-1]
+    paths:
+      - '.github/workflows/earth-stage4c-regression.yml'
+      - 'shared/**'
+      - 'src/**'
+      - 'worker/**'
+      - 'tests/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  missiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Missile and prior mechanics regression
+        run: |
+          node --test tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/earth-stage3-mechanics.test.mjs tests/earth-stage3-hulls.test.mjs tests/earth-atlas-rules.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/earth-fighter-missiles.test.mjs
+      - name: Install dependencies and build frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Check activation and asset invariants
+        run: |
+          npm run verify:ship-activation
+          npm run audit:assets
