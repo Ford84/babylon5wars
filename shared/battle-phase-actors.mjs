@@ -13,6 +13,7 @@ import {liveShip} from './battle-state-access.mjs';
 const distinct=values=>[...new Set(values)];
 const smallOwners=s=>distinct([...activeFighterFlights(s),...activeCombatFlyers(s)].map(f=>f.owner_id));
 export const PHASE_ACTORS=Object.freeze({
+ collision_resolution:s=>[s.collisionPending?.actorId].filter(Boolean),
  enormous_ew:s=>enormousEWActors(s),
  weapon_movement:s=>gravityNetActors(s),
  boarding_approach:s=>distinct([...crashActors(s),...grappleActors(s),...podActors(s)]),
