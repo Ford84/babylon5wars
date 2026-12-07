@@ -27,6 +27,7 @@ jobs:
       - name: Verify stationary mechanics and guided combat
         run: node --test tests/starbase-rules.test.mjs tests/orbital-satellite.test.mjs tests/guided-combat.test.mjs
       - name: Confirm registered satellites remain playable
-        run: node --test --test-name-pattern='Complete guided battle acceptance: (narn-tgan|centauri-phalanx|minbari-sheganna)' tests/hull-battle-acceptance.test.mjs
+        run: |
+          node --test --test-name-pattern='Complete guided battle acceptance: (narn-tgan|centauri-phalanx|minbari-sheganna)' tests/hull-battle-acceptance.test.mjs
       - run: npm run verify:ship-activation
       - run: npm run build
