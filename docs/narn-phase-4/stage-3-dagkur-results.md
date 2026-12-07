@@ -1,0 +1,3 @@
+# Stage 3 — Dag’Kur
+
+7 December 2026. Verified integration commit `219e4299023d0c1dad610bdb4bf4c94bedc162cf`, workflow https://github.com/Ford84/babylon5wars/actions/runs/47847816485. Original archive, source reproduction, canonical import, focused missile tests, actual guided Dag’Kur battle acceptance, activation verification and build all passed. Basic missiles only; specialist warheads and configurable initial loads remain out of scope. The original source transcription and ammunition geometry are preserved in the canonical bundle. PR #143 ready for review; consolidated checks must pass before merge.
