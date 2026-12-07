@@ -284,3 +284,46 @@ test('Cross-tier section ledger retains eligible choices and only separates genu
  const r=advanceBallisticShipAttack(attack,resolved.states.b,{baseSectionLedger:resolved.baseSectionLedger,turn});assert.equal(r.complete,true);assert.equal(r.attack.baseSection,'forward_port');
  assert.deepEqual(r.baseSectionLedger,selected.ledger);
 });
+
+import {createBattle,executeBattle,requiredActors,battleView} from '../shared/automated-battle.mjs';
+import {runPassiveActions} from '../shared/battle-passive.mjs';
+import {activeSmallCraft} from '../shared/small-craft-state.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {ballisticProfile} from '../shared/ballistic-battle.mjs';
+import {defensiveOnly} from '../shared/interception-policy.mjs';
+function defaultBattleAction(s,actor){
+ let command;
+ const units=x=>[...x.ships,...activeSmallCraft(x)].map(u=>({...u,sameHexPrevious:x.approaches?.[u.id]??{}}));
+ const view=battleView(s,actor);
+ runPassiveActions({...s,passivePlayerId:actor},undefined,{requiredActors:x=>command?[]:requiredActors(x),attackShips:units,ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),executeCommand:(x,who,action)=>{command=action;return {...x,journal:[]};}});
+ assert.ok(command,'No default for '+s.phase);return command;
+}
+for(const h of bases)test(h.name+': actual guided stationary battle with pre-fire collision and compulsory rotation',()=>{
+ const enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}],rows=[
+ {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},baseRotation:'clockwise'}}},
+ {id:'enemy',label:'Vorchan',owner_id:'p2',q:15,r:12,facing:3,speed:2,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}
+ ];
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ const events=[],phases=new Set();let shots=0,steps=0;
+ const die=(n,ctx)=>n===20?1:Math.min(n,2);
+ while(s.status==='active'&&s.turn<3&&steps++<800){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+  phases.add(s.phase);let action=defaultBattleAction(s,actor);
+  if(s.phase==='fire_commit'&&actor==='p1'&&s.turn===1){
+   const ship=s.ships.find(u=>u.id==='base'),target=s.ships.find(u=>u.id==='enemy'),units=s.ships.map(u=>({...u,sameHexPrevious:s.approaches[u.id]??{}}));
+   for(const m of h.weaponMounts){
+    const w=h.weapons.find(w=>w.id===m.weaponId);
+    if(!w||ballisticProfile(w.id)||defensiveOnly(w)||!w.modes.includes('Standard')||w.firingOptions.length!==1||!weaponReadiness({trial:ship.private_state.trial,mountId:m.id,gun:1,turn:s.turn,mode:'Standard'}).ready)continue;
+    const shot={shipId:ship.id,targetId:target.id,mountId:m.id,gun:1,role:'offensive',mode:'Standard',order:1};
+    try{validateFireDeclaration({playerId:actor,ships:units,turn:s.turn,fire:{shots:[shot]}});}catch(e){if(e instanceof RangeError)continue;throw e;}
+    action={...action,fire:{shots:[shot]}};shots++;break;
+   }
+  }
+  try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,die);}catch(e){throw Error(h.name+' '+s.phase+' '+JSON.stringify(action),{cause:e});}
+  events.push(...s.journal);
+ }
+ assert.ok(s.turn>=2,'No complete turn');assert.ok(phases.has('collision_resolution'),'Collision phase omitted');assert.ok(events.some(e=>e.type==='enormous_collision_resolved'));
+ assert.ok(events.some(e=>e.type==='starbase_rotated'));assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
+ assert.ok(shots>0,'No legal starbase weapon tested');assert.ok(events.some(e=>e.type==='weapons_fired'));
+ const base=s.ships.find(u=>u.id==='base');assert.equal(base.q,14);assert.equal(base.r,13);assert.equal(base.speed,0);assert.equal(base.facing,s.turn-1);
+});
