@@ -6,7 +6,7 @@ export default function MissileLoadoutPurchases({ship,loadout={},onChange}){
  if(!mounts.length)return null;
  return <details><summary>Ship Missile Loadouts</summary><p>Basic rounds are included. Special types replace magazine space and add combat points. Unsupported special payloads are not yet offered.</p>{mounts.map(m=>{
  const rack=SHIP_MISSILE_RACKS[m.weaponId],current=loadout[m.id]??{[rack.defaultType]:rack.capacity};
- const codes=rack.onlyType?[rack.onlyType]:['B','H','A','L','X','M','C'];
+ const codes=rack.onlyType?[rack.onlyType]:['B','F','H','A','L','X','M','C'];
  const change=(code,count)=>{
  const next={...current,[code]:count};
  if(code!==rack.defaultType){const excess=Math.max(0,magazineSpaces(next)-rack.capacity);next[rack.defaultType]=Math.max(0,(next[rack.defaultType]??0)-excess);}

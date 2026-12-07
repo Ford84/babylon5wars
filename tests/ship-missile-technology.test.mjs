@@ -9,7 +9,8 @@ test('original nine missile types preserve costs, spaces, warheads and ranges',(
 test('rack loadout purchases enforce spaces, prices, years, and restricted types',()=>{
  assert.deepEqual(purchaseMissileMagazine(S,{B:10,M:5}),{counts:{B:10,M:5},stored:20,points:120});
  assert.throws(()=>purchaseMissileMagazine(S,{B:11,M:5}));assert.throws(()=>purchaseMissileMagazine(S,{M:1},{year:2255}));
- assert.throws(()=>purchaseMissileMagazine(S,{F:1},{executableOnly:true}));
+ assert.equal(purchaseMissileMagazine(S,{F:1},{executableOnly:true}).points,6);
+ assert.throws(()=>purchaseMissileMagazine(S,{P:1},{executableOnly:true}));
  assert.deepEqual(purchaseMissileMagazine(A),{counts:{A:20},stored:20,points:0});
  assert.throws(()=>purchaseMissileMagazine(A,{B:1}));
  assert.equal(purchaseMissileMagazine(B).stored,60);assert.equal(purchaseMissileMagazine('reload-rack').stored,80);
@@ -90,4 +91,16 @@ test('chaff stacks by distinct source only and expires at the end of the turn',(
  const t=recordChaffHit(recordChaffHit(recordChaffHit({},'a',2),'a',2),'b',2);
  assert.equal(chaffPenalty(t,2),-6);assert.equal(chaffPenalty({private_state:{trial:t}},2),-6);
  assert.equal(chaffPenalty(t,3),0);assert.equal(chaffPenalty(recordChaffHit(t,'a',3),3),-3);
+});
+
+import {advanceFlashMissile} from '../shared/ballistic-flash.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+test('fixed Flash missile applies collateral to every surviving fighter and retains defender choice',()=>{
+ const source={id:'s',owner_id:'a',q:0,r:0},target={...newFighterFlight('earth-starfury-v3-2e-sf'),id:'t',owner_id:'b',kind:'fighter-flight',status:'deployed',q:3,r:0,facing:1};
+ const a={salvo:{id:'flash',sourceId:'s',targetId:'t',ownerId:'a',mountId:'rack',missileType:'F'},result:{hits:1},preview:{direction:'forward'},flashOrigin:{q:0,r:0},flashJournal:[]};
+ const r=advanceFlashMissile(a,[source,target],{t:target},1,()=>1);
+ assert.equal(r.complete,false);assert.equal(r.pending.flashChoice,'fighter');
+ const resumed={...r.attack,flashJournal:[{type:'fighter',targetId:'t',value:r.pending.choices[0]}]};
+ const done=advanceFlashMissile(resumed,[source,target],{t:target},1,()=>1);
+ assert.equal(done.complete,true);assert.ok(done.states.t.fighters.filter(f=>f.damage>0||f.destroyed).length===6);
 });

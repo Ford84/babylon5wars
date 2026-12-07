@@ -4,7 +4,7 @@ const freeze=o=>Object.freeze(o);
 const warhead=(code,name,points,damage,range,year,extra={})=>freeze({code,name,points,damage,range,year,spaces:1,magazineStrength:damage,damageMode:'Standard',...extra});
 export const SHIP_MISSILE_TYPES=freeze({
  B:warhead('B','Basic Missile',0,20,20,2165),
- F:warhead('F','Flash Missile',6,20,20,2229,{damageMode:'Flash',pendingImpact:true}),
+ F:warhead('F','Flash Missile',6,20,20,2229,{damageMode:'Flash'}),
  H:warhead('H','Heavy Missile',4,30,10,2225,{fighterModifier:-3}),
  A:warhead('A','Anti-Fighter Missile',4,15,15,2231,{fighterModifier:3}),
  L:warhead('L','Long-Range Missile',6,15,30,2225),

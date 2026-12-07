@@ -1,3 +1,4 @@
+import {advanceFlashMissile} from './ballistic-flash.mjs';
 import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
 import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
@@ -108,7 +109,8 @@ export function resolveBallisticShipTier(s,units,die){
    const prepare=isBallisticCraft(e.target)?prepareBallisticCraftAttack:prepareBallisticShipAttack;
    const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
    attacks.push(prepare({aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)},die));
-   const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
+   if(e.salvo.missileType==='F'){const a=attacks.at(-1);a.flashOrigin={q:e.origin.q,r:e.origin.r,sameHexPrevious:e.origin.sameHexPrevious};a.flashJournal=[];}
+   const host=e.salvo.missileType==='F'?null:podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
   s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
@@ -118,6 +120,10 @@ export function resolveBallisticShipTier(s,units,die){
  const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();
  for(let i=0;i<tier.attacks.length;i++){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
+  if(a.salvo.missileType==='F'){
+   const r=advanceFlashMissile(a,units,states,s.turn,die);tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
+   if(!r.complete){s.ballisticPending=r.pending;return false;}continue;
+  }
   const options={die,choices:tier.choices[a.salvo.id]??{}};
   const r=a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
@@ -140,6 +146,7 @@ export function resolveBallisticShipTier(s,units,die){
 }
 export function chooseBallisticDamage(s,playerId,command){
  const p=s.ballisticPending;if(!p||p.actorId!==playerId||command.attackId!==p.attackId||command.hitIndex!==p.hitIndex||!p.choices?.includes(command.value))fail('Select a legal ballistic damage choice');
+ if(p.choiceType==='missileFlash'){const a=s.ballisticTier.attacks.find(a=>a.salvo.id===p.attackId);if(!a||a.flashJournal.length!==p.hitIndex)fail('Flash missile choice changed');a.flashJournal.push({type:p.flashChoice,targetId:p.targetId,value:command.value});s.ballisticPending=null;return;}
  const all=s.ballisticTier.choices[p.attackId]??={};const hit=all[p.hitIndex]??={};
  if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
