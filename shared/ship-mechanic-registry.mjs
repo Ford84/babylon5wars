@@ -2,6 +2,11 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  "cargo-shuttle-independent-bay": {
+  "implementation": "shared/hangar-bays.mjs; shared/carrier-bay-operations.mjs; shared/carrier-operations.mjs; shared/cargo-rules.mjs; shared/battle-cargo.mjs",
+  "tests": "tests/narn-tlaca-integration.test.mjs; tests/hangar-bays.test.mjs; tests/cargo-rules.test.mjs",
+  "sourceReference": "Raiders II T’Laca 2E/RP2 p.1; 2E Compendium PDF pp.121,135–136. Dedicated cargo slots only; two-box guest cargo recovery in independent ordinary bays remains unsupported."
+},
   "class-s-missile-magazines": {
   "implementation": "shared/ballistic-profiles.mjs; shared/ballistic-battle.mjs; shared/ballistic-ship-impact.mjs; shared/missile-magazine.mjs; shared/guided-criticals.mjs; shared/missile-magazine-tracks.mjs",
   "tests": "tests/narn-missile-rack.test.mjs; tests/class-s-missile-rack.test.mjs; tests/narn-dagkur-integration.test.mjs",
