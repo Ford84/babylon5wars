@@ -19,6 +19,7 @@ import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs'
 import {advanceCriticals} from './guided-criticals.mjs';
 import {advanceGuidedCombat} from './guided-combat.mjs';
 import {attackId} from './weapon-resolution.mjs';
+import {revealForObservedWeapon} from './battle-chameleon.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from './fire-orders.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -43,7 +44,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(fire.shots.some(x=>x.shipId!==ship.id))fail('Commit this ship’s weapons separately');
   for(const shot of fire.shots){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
-  if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
+  if(members(s).every(p=>s.locks[p])){for(const d of s.declarations)for(const shot of d.fire.shots.filter(x=>x.role==='offensive')){const u=s.ships.find(x=>x.id===shot.shipId);if(u?.private_state?.trial?.chameleon){const mount=hullProfile(trial(u).libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);if(mount)revealForObservedWeapon(s,u,mount.weaponId,hullProfile);}}next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='ballistic-choice'&&s.phase==='fire_resolution'&&s.ballisticPending){
   chooseBallisticDamage(s,playerId,command);combat(s,die);
  }else if(command.type==='defence'&&s.phase==='fire_resolution'&&!s.combatStarted){
