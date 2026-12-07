@@ -103,6 +103,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
  if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
+ if(h.faction==='Earth Alliance'&&list(h.weapons).some(w=>['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery'].includes(w.id)))review('defence','ship.defence','Transcribe unprotected printed defence ratings; passive web is derived from covered powered interceptor mounts, never baked into base defence. Confirm one interceptor generation per ship.');
  if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Choose separately derived unconditional historical service records; no runtime scenario-year rule');
  if(ofKind('command').length>1)check('command','scs.systems.command',ofKind('command').every(s=>integer(s.boxes,1))&&new Set(ofKind('command').map(s=>s.id)).size===ofKind('command').length,'Each independent C&C requires its own valid system and damage track');
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');

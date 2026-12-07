@@ -48,3 +48,33 @@ test('passive energy web is Earth-only, nonstacking, arc- and power-dependent in
  assert.equal(calc([m],{reactorShutdown:true}),0);
  assert.equal(calc([m],{faction:'Belt Alliance'}),0);
 });
+
+import {modeSwitchingMounts,guardianAllowsRole,canProtectFriendly,guardianPowerMode} from '../shared/guardian-array.mjs';
+import {interceptorWebForAttack} from '../shared/advanced-defences.mjs';
+import {attackCalculation,fighterAttackCalculation} from '../shared/roll-presentation.mjs';
+test('interceptor shares mode controls without acquiring Guardian friendly protection',()=>{
+ const weapon=STAGED_WEAPON_CATALOG['interceptor-mk-i'],mount={id:'i1',weaponId:weapon.id};
+ assert.deepEqual(modeSwitchingMounts({weapons:[weapon],weaponMounts:[mount]}),[mount]);
+ assert.equal(canProtectFriendly(weapon),false);
+ assert.equal(guardianAllowsRole({weapon,trial:{guardianModes:{i1:{mode:'offensive'}}},mountId:'i1',role:'offensive',target:{kind:'fighter-flight'}}),true);
+ assert.equal(guardianAllowsRole({weapon,trial:{guardianModes:{i1:{mode:'offensive'}}},mountId:'i1',role:'defensive'}),false);
+ assert.deepEqual(guardianPowerMode({},2,'offensive','i1',weapon),{mode:'switching',pendingMode:'offensive',readyTurn:3});
+});
+test('public web snapshot uses physical arc and public power/damage without exposing mode',()=>{
+ const weapon=STAGED_WEAPON_CATALOG['interceptor-mk-i'];
+ const hull={faction:'Earth Alliance',weapons:[weapon],weaponMounts:[{id:'i1',weaponId:weapon.id,arc:{start:0,end:360,coverageDegrees:360,verified:true}}]};
+ const attacker={id:'a',q:1,r:0,facing:0};
+ const target={id:'b',q:0,r:0,facing:0,public_state:{condition:{destroyedSystems:[],powerOff:false},deactivated:[]}};
+ const web=()=>interceptorWebForAttack({attacker,target,turn:2,hull});
+ assert.equal(web(),-3);
+ target.public_state.deactivated=['i1'];assert.equal(web(),0);
+ target.public_state.deactivated=[];target.public_state.condition.destroyedSystems=['i1'];assert.equal(web(),0);
+ target.public_state.condition.destroyedSystems=[];target.public_state.condition.powerOff=true;assert.equal(web(),0);
+ target.public_state.condition.powerOff=false;
+ hull.weaponMounts[0].arc={start:150,end:210,coverageDegrees:60,verified:true};
+ assert.equal(web(),0);
+});
+test('roll breakdown includes passive web separately from active interception',()=>{
+ assert.ok(attackCalculation({breakdown:{baseDefence:14,rangePenalty:0,offensiveEW:0,defensiveEW:0,fireControl:0,interceptorWeb:-3},intercept:{total:-2}}).some(x=>x.includes('Interceptor Energy Web')));
+ assert.ok(fighterAttackCalculation({baseDefence:14,offensiveBonus:0,rangePenalty:0,interceptorWeb:-3}).some(x=>x.includes('Interceptor Energy Web')));
+});
