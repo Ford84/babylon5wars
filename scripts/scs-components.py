@@ -196,7 +196,7 @@ def structure_candidates(drawings, items, residual_groups):
     return result,rest
 
 
-def compare_components(candidates, profiles):
+def compare_components(candidates, profiles, catalog=()):
     """Compare exact source geometry with existing reviewed registrations without rewriting them."""
     out=[]
     for h in profiles:
@@ -217,7 +217,18 @@ def compare_components(candidates, profiles):
                 out.append({'hull':h['id'],'system':s['id'],'status':'unresolved-geometry'})
             else:
                 c=matches[0]
-                out.append({'hull':h['id'],'system':s['id'],'status':'kind-match' if c['kind']==s['kind'] else 'review-kind-difference','registeredKind':s['kind'],'sourceKindCandidate':c['kind'],'sourceLabels':c['labels'],'cells':len(cells),'evidence':c['evidence']})
+                same_kind=c['kind']==s['kind']
+                numeric=c.get('numericEvidence',{});checks=[]
+                for key,e in numeric.get('values',{}).items():
+                    actual=s.get(key)
+                    if key=='powerRequired' and same_kind and s['kind']=='weapon':
+                        matches=[w for w in catalog if w.get('id')==s.get('weaponCardId')]
+                        if len(matches)==1:actual=matches[0].get('powerRequired')
+                    status=('review-kind-difference' if not same_kind and key!='armour' else
+                            'review-missing-runtime' if actual is None else
+                            'match' if actual==e['value'] else 'review-value-difference')
+                    checks.append({'field':key,'status':status,'registered':actual,'source':e})
+                out.append({'hull':h['id'],'system':s['id'],'status':'kind-match' if same_kind else 'review-kind-difference','registeredKind':s['kind'],'sourceKindCandidate':c['kind'],'sourceLabels':c['labels'],'cells':len(cells),'evidence':c['evidence'],'numericComparisons':checks,'unresolvedNumericFields':numeric.get('unresolved',[])})
     return out
 
 
