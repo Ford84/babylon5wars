@@ -7,6 +7,7 @@ export async function cssStagingRoute({req,db,gameId,game,members,user,route,pha
  if(game.status!=='setup')return route==='css-programming'?fail('Disguise programming is locked',409):null;
  const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(gameId).all()).results;
  if(!rows.some(r=>cssStagedRow(r,getBuiltinShip)))return route==='css-programming'?fail('No eligible programming order',404):null;
+ if(!members.some(m=>m.user_id===user.id))return fail('Not a game member',403);
  const programming=()=>cssOwnerProgramming(rows,user.id,getBuiltinShip,BUILTIN_SHIP_CATALOG);
  // Do not serve old fleet-save events (which can contain true roster/points)
  // or the legacy raw export/image routes for a restricted CSS staging room.
