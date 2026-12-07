@@ -63,7 +63,9 @@ test('research view and command boundary do not expose an opposing trial or enab
  assert.equal(r.status,200);assert.equal((await r.json()).events,undefined);
 });
 test('apparent acceleration bound and gun count are based on reviewed hull data',()=>{
- assert.ok(Number.isInteger(apparentAccelerationUpperBound(fake)));
+ const profile=hullProfile(fake.id);
+ assert.equal(profile.scs.systems.find(s=>s.kind==='engine').iconValue,10);
+ assert.ok(Number.isInteger(apparentAccelerationUpperBound(profile)));
  const shots=Array.from({length:4},()=>({weaponId:'twin-array',mode:'Standard'}));
  assert.equal(apparentWeaponsCompatible(fake,shots),true);
  assert.equal(apparentWeaponsCompatible(fake,[...shots,...shots]),false);
