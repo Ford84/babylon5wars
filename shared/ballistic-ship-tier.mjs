@@ -108,20 +108,20 @@ export function resolveBallisticShipTier(s,units,die){
    attacks.push(prepare({aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)},die));
    const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host){const a=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
-  s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
+  s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber}))});
  }
- const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map(),baseSections=new Map();
+ const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();let ledger=structuredClone(tier.baseSectionInitial??{});
  for(let i=0;i<tier.attacks.length;i++){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
-  const baseKey=JSON.stringify([a.salvo.sourceId,a.salvo.targetId,a.salvo.origin.q,a.salvo.origin.r]);
-  const options={die,choices:tier.choices[a.salvo.id]??{},baseSection:baseSections.get(baseKey)??null};
+  const options={die,choices:tier.choices[a.salvo.id]??{},baseSectionLedger:ledger,turn:s.turn};
   const r=a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
-  if(r.attack.baseSection)baseSections.set(baseKey,r.attack.baseSection);
+  if(r.baseSectionLedger)ledger=r.baseSectionLedger;
   tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
   if(!r.complete){s.ballisticPending=r.pending;return false;}
  }
+ s.baseSectionChoices=ledger;
  for(const x of s.ships){
   const t=trial(x);t.condition.damage=states[x.id];
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
