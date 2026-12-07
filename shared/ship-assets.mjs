@@ -5,6 +5,13 @@ import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {facingYawRadians} from './ship-facing.mjs';
 import {shipDisplayName} from './ship-races.mjs';
+import {visualSizeFor,STANDARD_VISUAL_SIZES} from './visual-size-catalogue.mjs';
+export function withVisualSize(model,record=model,kind){
+ const size=visualSizeFor(record,{lookup:hullProfile,kind});
+ return size&&!size.provisional?{...model,mapSize:size.mapSize,previewSize:size.previewSize,visualSizeCategory:size.id}:model;
+}
+export const FIGHTER_VISUAL_SIZE=STANDARD_VISUAL_SIZES.fighter;
+export const SHUTTLE_VISUAL_SIZE=STANDARD_VISUAL_SIZES.shuttle;
 // Asset-local yaw corrections for the actual supplied model axes.
 export const WHITE_STAR_MODEL_URL='/models/ships/minbari-white-star-textured.glb.gz';
 // Asset-local correction; never alter a unit's stored facing or rules geometry.
@@ -16,7 +23,7 @@ const REVERSED_HULL_ASSETS=new Set([
 ]);
 export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
-export const SMALL_CRAFT_ASSETS=Object.freeze({
+export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
  scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
  earthPod:Object.freeze({id:'earth-breaching-pod',label:'Earth Lamprey Breaching Pod',faction:'Earth Alliance',url:'/models/ships/earth-alliance-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
@@ -27,7 +34,7 @@ export const SMALL_CRAFT_ASSETS=Object.freeze({
  sitara:Object.freeze({id:'sitara',label:'Sitara Strike Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
  razik:Object.freeze({id:'razik',label:'Razik Light Fighter',url:'/models/fighters/centauri-razik-painted.glb.gz',format:'glb-gzip'}),
  rutarian:Object.freeze({id:'rutarian',label:'Rutarian Strike Fighter',url:'/models/fighters/centauri-rutarian-painted.glb.gz',format:'glb-gzip'})
-});
+}).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,['scion','larisi','earthPod','narnPod','minbariPod','minbariFlyer'].includes(id)?'shuttle':'fighter'))])));
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
 export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.earthPod.id)return SMALL_CRAFT_ASSETS.earthPod;if(type===SMALL_CRAFT_ASSETS.narnPod.id||type==='narn-armed-breaching-pod')return SMALL_CRAFT_ASSETS.narnPod;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','narn-tkhar-assault-shuttle','narn-cargo-shuttle'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
@@ -41,53 +48,40 @@ export const DEFAULT_HULL_MODEL=VORCHAN_MODELS[0];
 export const TEXTURED_VORCHAN=Object.freeze({url:"/models/vorchan/centauri-vorchan-textured.glb.gz",format:"glb-gzip",mapSize:14,previewSize:28,mapRotation:[0,0,0],previewRotation:[0,0,0]});
 
 export const MODEL_DEFAULTS=Object.freeze({previewSize:28,previewRotation:[-Math.PI/2,0,0],mapSize:14,mapRotation:[-Math.PI/2,0,Math.PI],palette:'vorchan'});
-// The renderer normalises each GLB independently, so a shared mapSize would
-// erase the owner-specified relative sizes. Keep these targets asset-local:
-// prepared viewer entries and any later SCS hull/variant or fighter use the same scale.
-const SHADOW_CRUISER_SIZES=new Map([
- ['/models/ships/shadow-patrol-cruiser.glb.gz',Object.freeze({mapSize:9.8,previewSize:19.6})],
- ['/models/ships/shadow-cruiser.glb.gz',Object.freeze({mapSize:14,previewSize:28})],
- ['/models/ships/shadow-battle-cruiser.glb.gz',Object.freeze({mapSize:21,previewSize:42})],
- ['/models/ships/shadow-scout-destroyer.glb.gz',Object.freeze({mapSize:4.9,previewSize:9.8})],
- ['/models/fighters/shadow-fighter.glb.gz',Object.freeze({mapSize:1.68,previewSize:3.36})]
-]);
-export function withShadowCruiserSize(model){
- const size=SHADOW_CRUISER_SIZES.get(model?.url);
- return size?{...model,...size}:model;
-}
-// Do not clamp a small native Shadow mesh to one unit before normalising it.
+// Compatibility export: the same catalogue now owns every recognised asset size.
+export function withShadowCruiserSize(model){return withVisualSize(model);}
 export function glbPreviewExtent(model,size){
  const extent=Math.max(size.x,size.y,size.z);
- if(SHADOW_CRUISER_SIZES.has(model?.url)){
-  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid Shadow model bounds');
+ if(model?.visualSizeCategory||withVisualSize(model)?.visualSizeCategory){
+  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid standardised model bounds');
   return extent;
  }
  return Math.max(extent,1);
 }
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
-export const FIGHTER_MODELS=Object.freeze({
- 'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-razarik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,id:'razarik',label:'Razarik Torpedo Fighter',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sitara,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'minbari-tishann-v1-r1':{id:'tishann',label:'Tishann Torpedo Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
-});
+export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
+ 'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'centauri-razarik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,id:'razarik',label:'Razarik Torpedo Fighter',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'centauri-sitara-v2-2e-sf':{...SMALL_CRAFT_ASSETS.sitara,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-tishann-v1-r1':{id:'tishann',label:'Tishann Torpedo Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
+}).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,'fighter'))])));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
-export function fighterModel(id){return withShadowCruiserSize(FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION});}
+export function fighterModel(id){return FIGHTER_MODELS[id]||withVisualSize({format:'token',formation:FIGHTER_FORMATION},{id},'fighter');}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
- if(h.modelUrl)return withShadowCruiserSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig});
+ if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig},h);
  // Model-less imported hulls use a genuine generic tactical token, even when playable.
- if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
- if(h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
- return {...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:shipDisplayName(h.name),faction:h.faction};
+ if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig},h);
+ if(h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig},h);
+ return withVisualSize({...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:shipDisplayName(h.name),faction:h.faction},h);
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
- ...modelImports.models.map(m=>Object.freeze(withShadowCruiserSize({...m,format:'glb-gzip',sheetPending:true}))),
+ ...modelImports.models.map(m=>Object.freeze({...m,format:'glb-gzip',sheetPending:true})),
  Object.freeze({id:'centauri-lias',label:'Lias Supply Ship',faction:'Centauri Republic',url:'/models/ships/centauri-lias.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],sheetPending:true}),
  ...[
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
@@ -106,7 +100,7 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
   format:'glb-gzip', previewSize:28, previewRotation:[0,0,0]
  })),
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
-]);
+].map(m=>Object.freeze(withVisualSize(m,hullProfile(m.id)??m))));
 // A model is reusable only for a matching versioned hull or a declared
 // registered parent/refit with the same faction, URL and format. Source
 // review still has to establish that the declared relationship is accurate.
@@ -142,8 +136,8 @@ export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
   {...h,modelFormat:h.modelFormat??'glb-gzip'},model));
 }
 export const SHOWCASE_MODELS=Object.freeze([
- ...VORCHAN_MODELS.map(m=>({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'})),
- { ...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},
+ ...VORCHAN_MODELS.map(m=>withVisualSize({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'},hullProfile('centauri-vorchan-v3-2e-sf'))),
+ withVisualSize({...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},{id:'centauri-vorchar'}),
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod, SMALL_CRAFT_ASSETS.earthPod, SMALL_CRAFT_ASSETS.narnPod,
