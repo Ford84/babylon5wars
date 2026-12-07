@@ -190,4 +190,11 @@ with zipfile.ZipFile(archive) as z:
     review=f'Original Privateer LKarus Raider Cruiser v1 2E/RP2 reopened, rendered and compared to printed class, service 2231, 450 CP pulse configuration (servicePeriod 2244 onward), 270 ramming, 32 jump delay, turn and delay 1x, accel 3, pivot 3+3, roll 2+2, defence 14/16, engine 3/1 with 12 free thrust, sensor 5/3 power, power and initiative 0, limited availability 33%, six fighters and two ordinary eight-box shuttles. Reviewed all eight numbered mounts, their original arc glyph vectors, individual armour and hit charts. All 475 hull boxes and 16 shuttle boxes assigned once to original coordinates; two-box historic inset excluded. Cargo A ten boxes transfer rate 2; jump drive aft per printed chart. Existing weapon, cargo, movement and jump mechanics. Original converter exports both SVGs. Historical 430 CP refit remains separate; no model or live gameplay acceptance claimed.'
     (d/'source-review.json').write_text(json.dumps(dict(sourceSha256=digest,sourceReview=review),indent=2)+'\n')
    print(f'{name}: {count} hull boxes, {len(mounts)} weapon mounts, '+('source-reviewed' if karus else 'development only'))
-  subprocess.run([sys.executable,str(root/'scripts/import-scs.py'),str(d/'source.pdf'),str(d/f'narn-{key}-live.svg'),'--schematic',str(d/f'narn-{key}-v{version}-schematic.svg'),'--report',str(d/'conversion-report.json')],check=True)
+  font_args=[]
+  if karus or laca:
+   # Myriad Roman is present in the original; use Myriad first and a
+   # metrically reasonable fallback when it is not installed. Outlined
+   # static artwork always retains the original glyph shapes.
+   font_map=d/'font-map.json';font_map.write_text(json.dumps({'Myriad':'Myriad Pro, Arial, sans-serif'}))
+   font_args=['--font-map',str(font_map)]
+  subprocess.run([sys.executable,str(root/'scripts/import-scs.py'),str(d/'source.pdf'),str(d/f'narn-{key}-live.svg'),'--schematic',str(d/f'narn-{key}-v{version}-schematic.svg'),'--report',str(d/'conversion-report.json')]+font_args,check=True)
