@@ -1,7 +1,7 @@
 import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
 import {IMPORTED_WEAPONS,IMPORTED_WEAPON_DEFINITIONS} from './imported-weapons.mjs';
 import {BUILTIN_WEAPON_DEFINITIONS} from './weapons/index.mjs';
-import {composeWeaponBehaviours} from './weapon-behaviours.mjs';
+import {composeWeaponBehaviours,delegatedWeaponBehaviours} from './weapon-behaviours.mjs';
 import {executableShipMode} from './weapon-modes.mjs';
 import {weaponTypeForRecord,weaponTypeBehaviour} from './weapon-types.mjs';
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
@@ -18,6 +18,8 @@ if(new Set([...BUILTIN_WEAPON_DEFINITIONS,...IMPORTED_WEAPON_DEFINITIONS].map(x=
 for(const {record:w} of definitions)if(w.firingOptions)for(const m of w.modes){executableShipMode(m);if(w.class==='Gravitic'&&w.id!=='gravity-net')throw new RangeError('Unreviewed gravitic weapon '+w.id);if((m==='Special'||w.class==='Electromagnetic')&&!['electro-pulse-gun','gravity-net','shock-cannon','burst-beam'].includes(w.id))throw new RangeError('Unreviewed special weapon '+w.id);}
 export const WEAPON_CATALOG=freeze(Object.fromEntries(definitions.map(({record:w,behaviours,modeOverrides})=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...composeWeaponBehaviours(behaviours),...modeOverrides}}])));
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
+// Coverage is queried separately so saved cards and reviewed hull fingerprints remain unchanged.
+export const weaponSpecialistCoverage=(id,domain='ship')=>delegatedWeaponBehaviours(id,domain);
 export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}

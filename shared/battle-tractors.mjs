@@ -1,3 +1,4 @@
+import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {grappleMovementProfile} from './grappling-claw-rules.mjs';
 import {enhancementMovementHull} from './ship-enhancement-rules.mjs';
 import {normaliseHaltedPivot} from './orientation-stage.mjs';
@@ -48,7 +49,7 @@ function model(u,turn,willing=false,forAttachment=false){
 function beams(u,turn){
  if(!ship(u))return [];
  const h=hull(u),e=effectiveCondition(t(u),turn);
- return h.scs.systems.filter(x=>x.kind==='tractor').map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)&&!t(u).powerAllocation?.deactivated?.includes(b.id)}));
+ return h.scs.systems.filter(x=>activeWeaponBehaviourRoute('tractor',x.kind,'equipment')).map(b=>({id:b.id,kind:'tractor',operational:!e.shipDestroyed&&!u.withdrawn&&!e.powerOff&&!e.commandDisabled&&!t(u).jump?.maintaining&&!e.destroyedSystems.includes(b.id)&&!t(u).powerAllocation?.deactivated?.includes(b.id)}));
 }
 function reservation(u,id,turn){return t(u)?.powerAllocation?.turn===turn?t(u)?.advancedSystems?.tractorReservations?.[id]??0:0;}
 function participants(s,a,b,consent=false){
