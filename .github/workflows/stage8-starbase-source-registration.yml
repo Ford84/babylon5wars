@@ -1,0 +1,93 @@
+name: Stage 8 source-reviewed starbase registration
+on:
+  push:
+    branches: [stage8-starbase-rules]
+    paths:
+      - '.github/workflows/stage8-starbase-source-registration.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce exact original source and artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/starbase-source
+          found=0
+          for root in https://www.tesarta.com/b5wars http://www.tesarta.com/b5wars http://tesarta.com/b5wars; do
+            if curl --fail --location --retry 1 --connect-timeout 10 --max-time 90 "$root/narn_official.zip" -o /tmp/starbase-source/narn_official.zip && echo '38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6  /tmp/starbase-source/narn_official.zip' | sha256sum -c; then
+              found=1
+              break
+            fi
+          done
+          test "$found" = 1
+          python -m pip install -r scripts/scs-requirements.txt
+          python scripts/prepare-narn-stationary-imports.py /tmp/starbase-source/narn_official.zip /tmp/starbase-source/reproduced
+          python - <<'PY'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET
+          root=pathlib.Path('/tmp/starbase-source')
+          bundles=root/'bundles'
+          bundles.mkdir()
+          for key,index,stats in [('jadul','00',(2242,1500,520,8,21,671,878,18,3)),('jastat','01',(2243,5000,650,16,47,1160,1448,30,5))]:
+              source=root/'reproduced'/f'{index}-{key}'
+              h=json.loads((source/'ship.json').read_text())
+              pending=pathlib.Path('ship-imports-pending')/h['id']
+              original=json.loads((pending/'ship.source.json').read_text())
+              current=json.loads((pending/'ship.json').read_text())
+              assert h==original, f'{key}: source transcription differs from regenerated original'
+              assert {k:v for k,v in current.items() if k!='verification'}==h, f'{key}: working record differs from original'
+              meta=next(x['printedData'] for x in h['sourceMechanics'] if x['id']=='base-megabox-damage')
+              assert (h['serviceYear'],h['combatPoints'],h['rammingFactor'],h['sensorStrength'],len(h['weaponMounts']),meta['physicalBoxes'],meta['damagePoints'],h['hangar']['fighters'],h['hangar']['shuttles'])==stats
+              for name in [f'narn-{key}-live.svg',f'narn-{key}-v2-schematic.svg']:
+                  regenerated=(source/name).read_bytes()
+                  assert regenerated==(pending/name).read_bytes(), f'{key}: original SVG reproduction differs'
+                  svg=ET.fromstring(regenerated)
+                  assert svg.attrib['viewBox']=='0 0 612 792'
+                  if '-live' in name: assert len(svg.findall('.//{http://www.w3.org/2000/svg}text'))>0
+              assert hashlib.sha256((source/'source.pdf').read_bytes()).hexdigest()==h['source']['sha256']
+              target=bundles/h['id']
+              shutil.copytree(source,target)
+              h['damageDiagram']['status']='source-vector-transcribed-reviewed'
+              h['specialNotes'][0]='Printed manoeuvring and engine efficiency N/A. Numeric movement fields and 1:1 engine ratio are non-operative stationary-base schema adapters.'
+              h['sourceMechanics'][0]['description']='Immobile base deployment, no initiative roll or mobile thrust/engine; non-operative movement adapters.'
+              # The original Ja'Dul restriction is six medium fighters per bay.
+              # Match the existing global restriction at the individual bay level.
+              if key=='jadul':
+                  for b in h['hangar']['bays']: b['allowedFighterClasses']=['medium fighter']
+              (target/'ship.json').write_text(json.dumps(h,indent=2)+'\n')
+              review=f"Second inspection of original 2E/SF p1 from the project Narn archive: service {stats[0]}, {stats[1]} points, ramming {stats[2]}, sensor total {stats[3]}, defence 20, no printed manoeuvres or engine, zero surplus. Compared numbered weapon mounts, inherited section armour, arc glyphs, primary and side d20 charts, {stats[4]} mounts, {stats[5]} physical cells / {stats[6]} weighted points, separate reactor and C&C/sensor tracks, {stats[7]} fighter spaces and {stats[8]} shuttles with their printed bays and shuttle tracks. Reproduced identical pending JSON, static and editable SVG from the byte-matched original with pinned converter; checked 612x792 coordinates and live text. Shared weapon cards checked against SCS damage, power, rate, FC, interception and range; Ja'Stat pulse cards use existing pulse resolution despite printed Class Pulse / Mode Standard. Compendium PDF pp48,115–117 and Kitchen Sink 9.4 support implemented base geometry, stationary rotation, section damage and local reactor rules. No model required; generic tactical token. Original PDFs excluded from Git."
+              (target/'source-review.json').write_text(json.dumps({'sourceSha256':h['source']['sha256'],'sourceReview':review},indent=2)+'\n')
+              print(h['id']+': source geometry and both SVG companions reproduced exactly')
+          PY
+      - name: Canonical import and focused verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run import:ship -- /tmp/starbase-source/bundles --batch
+          npm run import:ship -- /tmp/starbase-source/bundles --batch --apply
+          npm run verify:ship-activation
+          node --test tests/starbase-rules.test.mjs tests/ship-validation.test.mjs tests/hull-acceptance.test.mjs
+          node --test --test-name-pattern="Complete guided battle acceptance: narn-ja(dul|stat)" tests/hull-battle-acceptance.test.mjs
+          npm run build
+      - name: Commit reviewed registration only if all checks pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/narn/narn-jadul-v2-2e-sf*.mjs shared/ships/narn/narn-jastat-v2-2e-sf*.mjs public/images/narn-jadul*.svg public/images/narn-jastat*.svg ship-imports/narn-jadul-v2-2e-sf/ship.json ship-imports/narn-jastat-v2-2e-sf/ship.json
+          git diff --cached --check
+          git commit -m 'Register source-reviewed JaDul and JaStat starbases'
+          git push origin HEAD:stage8-starbase-rules

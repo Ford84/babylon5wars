@@ -26,7 +26,13 @@ for(const [h,physical,points,sides,reactors,mounts,primary] of [[bases[0],671,87
  const mini=structuredClone(h);mini.sourceMechanics.find(m=>m.id==='base-megabox-damage').printedData.megaboxIdsBySystem[st.id]=[one.damageBoxes[0].id];
  assert.deepEqual(weightedDamageMarkers(mini,one,9).map(b=>[b.markedDamagePoints,b.damageCapacity]),[[9,10]]);
  assert.equal(hullProfile(h.id).id,h.id);
- assert.equal(hullProfile(source(h===bases[0]?'jadul':'jastat').id),null,'Pending production hull cannot activate');
+ const raw=source(h===bases[0]?'jadul':'jastat'),registered=hullProfile(raw.id);
+ if(activationManifest.enabled.includes(raw.id)){
+  assert.ok(registered?.selectable&&registered?.automaticCombatReady,'Source-reviewed base must be available');
+  assert.deepEqual(registered.scs,raw.scs);
+  assert.deepEqual(registered.weaponMounts,raw.weaponMounts);
+  assert.equal(registered.activationEvidence?.sourceSha256,raw.source.sha256);
+ }else assert.equal(registered,null,'Unreviewed pending production hull cannot activate');
 });
 test('Three and five sided base choices, independent attackers and piercing',()=>{
  const [a,b]=bases;
@@ -405,4 +411,22 @@ test('Primary weapon exception permits in-arc external weapons but never primary
  assert.throws(()=>baseCalledShot(copy,0,'primary',primary.id),/must face/);
  const state=initialVorchanDamage(h.id);assert.equal(baseCalledSection(h,state,calledShot),'primary');state.tracks[primary.id].marked=systemDamageCapacity(h,primary);
  assert.equal(baseCalledSection(h,state,calledShot),null);
+});
+
+import {activationManifest} from '../shared/ship-activation-registry.mjs';
+import {validateFleet} from '../shared/fleet-setup.mjs';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+test('Both source-reviewed bases register and validate deployment together, or remain pending together',()=>{
+ const ids=['narn-jadul-v2-2e-sf','narn-jastat-v2-2e-sf'],active=ids.filter(id=>activationManifest.enabled.includes(id));
+ assert.ok(active.length===0||active.length===2);
+ if(!active.length){for(const id of ids)assert.equal(hullProfile(id),null);return;}
+ const players=[{user_id:'p1'},{user_id:'p2'}];
+ const fleet=ids.map((id,i)=>({ownerId:players[i].user_id,catalogId:id,q:10+i*5,r:10,facing:i?3:0,speed:0,fighterFlights:{},baseRotation:i?'anticlockwise':'clockwise'}));
+ const entries=validateFleet(fleet,players,'standard','free');
+ assert.equal(entries.length,2);
+ for(const [i,id] of ids.entries()){
+  const h=getBuiltinShip(id);assert.equal(h.combatPoints,i?5000:1500);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);
+  assert.equal(entries[i].baseRotation,fleet[i].baseRotation);
+ }
+ assert.throws(()=>validateFleet([{...fleet[0],speed:1},fleet[1]],players,'standard','free'),/speed zero/);
 });
