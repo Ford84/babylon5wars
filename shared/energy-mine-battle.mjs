@@ -34,7 +34,7 @@ export function resolveEnergyMineTier(s,units){
 }
 function initialiseArea(s,mine,units){
  const snapshot=units.filter(u=>alive(u,s.turn)||u.id===mine.sourceId);
- const eligible=snapshot.filter(u=>alive(u,s.turn)).map(u=>({...u,enormous:!!trial(u)&&['enormous','base'].includes(hullProfile(trial(u).libraryId)?.class)}));
+ const eligible=snapshot.filter(u=>alive(u,s.turn)).map(u=>({...u,enormous:!!trial(u)&&hullProfile(trial(u).libraryId)?.class==='enormous'}));
  const areaPlan=energyMineDamagePlan(mine,eligible);
  s.energyMineTier={mineId:mine.id,units:structuredClone(snapshot),areaPlan,states:Object.fromEntries(snapshot.map(u=>[u.id,structuredClone(u.kind==='fighter-flight'?u:craft(u)?shuttleDamageState(u):trial(u).condition.damage)])),journal:[],trace:[]};
 }
