@@ -1,3 +1,5 @@
+import {isStarbase} from './starbase-rules.mjs';
+import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {resolveEnergyMineTier} from './energy-mine-battle.mjs';
 import {applyBurstJumpReset} from './burst-beam-resolution.mjs';
 import {shipFireQueue} from './pod-collateral.mjs';
@@ -22,13 +24,13 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
- if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  const ships=attackShips(s);
- if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x))&&beginGuidedCombat(s,ships))return;
+ if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId)))&&beginGuidedCombat(s,ships))return;
  if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;
