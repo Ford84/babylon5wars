@@ -4,6 +4,7 @@ import {validateFleet} from '../shared/fleet-setup.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {enableOperations} from '../shared/vorchan-operations.mjs';
 import {createBattle,executeBattle,battleView,PLAY_PHASES} from '../shared/automated-battle.mjs';
+import {hasBattleChameleon} from '../shared/battle-chameleon.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const error=(message,status=409)=>json({error:message},status);
 export async function automatedGame({req,db,game,members,user,route}){
@@ -11,10 +12,14 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(['manual-combat-resolution','host-damage-override','initiative','combat-terrain'].includes(route))return error('Manual adjudication is retired. Use the available battle actions.',410);
  // Staging and account flows continue to use their existing routes.
  if(game.status==='setup'&&route!=='start')return null;
- // Journal and image reads are handled by the outer router, not the battle snapshot.
- if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
+ // Check the authoritative state before allowing alternate read routes.
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
- let s=stored?JSON.parse(stored.state_json):null;if(s&&s.operations!==false)enableOperations(s);
+ let s=stored?JSON.parse(stored.state_json):null;
+ // The restricted CSS research coordinator is not a released multiplayer
+ // workflow. Block all alternate routes as well as the main snapshot.
+ if(s&&hasBattleChameleon(s))return error('Battle capability is not yet available',409);
+ if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
+ if(s&&s.operations!==false)enableOperations(s);
  if(req.method==='GET'){
   if(!s){if(!route)return json({game,members,ships:[],automated:false,legacy:true,phases:PLAY_PHASES,readiness:[],needsAction:false});return null;}
   const view=battleView(s,user.id);
@@ -40,6 +45,7 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);
   }
+  if(hasBattleChameleon(s))return error('Battle capability is not yet available',409);
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);
