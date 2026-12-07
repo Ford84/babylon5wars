@@ -292,12 +292,15 @@ def prepare(paths, output, profiles, catalog, font_map=None):
         found,remaining=components.component_candidates(drawings,audit.rectangles(page),items,legend_templates,weapon_names)
         structures,remaining=components.structure_candidates(drawings,items,groups(remaining))
         shuttles,remaining=components.shuttle_track_candidates(drawings,items,remaining)
-        return found+structures,remaining,shuttles
+        found+=structures
+        for component,values in zip(found,components.component_values(drawings,items,found)):
+            component['numericEvidence']=values
+        return found,remaining,shuttles
     for name,digest,data in known_docs:
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
                 page=doc[0];found,_,_=identify(page,lines(page),page.get_drawings())
-                summary['registeredComponentAudit'].append({'file':name,'sha256':digest,'comparisons':components.compare_components(found,known[digest])})
+                summary['registeredComponentAudit'].append({'file':name,'sha256':digest,'comparisons':components.compare_components(found,known[digest],catalog)})
         except Exception as e:summary['errors'].append({'file':name,'reason':'Component audit: '+str(e)})
     # Index templates by grid footprint; avoid scanning the full library for every group.
     by_shape=defaultdict(list)
@@ -341,6 +344,9 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                     box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
                     identification=g['componentIdentification']
                     label=g['candidateId']+(' '+identification['kind'] if identification else ' unresolved')
+                    if identification:
+                        numeric=identification['numericEvidence']['values']
+                        label+=' '+ ' '.join({'armour':'A','powerRequired':'P','iconValue':'R'}[k]+':'+str(v['value']) for k,v in numeric.items())
                     page.insert_text((box.x0,max(5,box.y0-2)),label,fontsize=5,color=(0,.4,0),overlay=True)
                 page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(folder/'review-overlay.png')
             try:
@@ -351,7 +357,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
             except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
             (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
             summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
-                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),
+                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'numericCandidates':{k:sum(k in c['numericEvidence']['values'] for c in identified) for k in ('armour','powerRequired','iconValue')},'unresolvedNumericFields':sum(len(c['numericEvidence']['unresolved']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),
                 'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
     summary.update({'referenceTemplates':len(templates),'legendSignatures':len(legend_templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
