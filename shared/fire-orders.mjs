@@ -49,6 +49,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role,target}))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');
    const arc=checkMountArc({shooter:ship,target,arc:mount.arc,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
+   if(!lineOfSight({shooter:ship,target,units:ships}).clear)throw new RangeError('Line of sight blocked by enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
