@@ -17,7 +17,7 @@ const record={
   "intercept": null,
   "armingTurns": 2,
   "rateOfFire": "1 per 2 turns",
-  "damage": "Varies by missile",
+  "damage": "20 (Basic Missile)",
   "source": {
     "publication": "Agents of Gaming — SOTM",
     "revision": "1: 2E/S9",
@@ -29,10 +29,22 @@ const record={
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Magazine critical battle hookup, selectable hull and UI acceptance"
-    ]
-  }
+    "reviewScope": "Dag'Kur basic missile loadout only; specialist warheads and variable initial loads not yet supported"
+  },
+  "maximumRange": 15,
+  "maximumLaunchRange": 15,
+  "maximumTravelRange": 45,
+  "fixedDamage": 20,
+  "magazine": true,
+  "missileAttackBonus": 3,
+  "saturationStep": 4,
+  "firingOptions": [
+    {
+      "shots": 1,
+      "turns": 2,
+      "fixedDamage": 20
+    }
+  ]
 };
 export default record;
 export const behaviours=[];
