@@ -14,7 +14,7 @@ jobs:
           - label: baseline-main
             ref: 4f52cc541808e202810ba83adcd75ce8b9687207
           - label: ea-candidate
-            ref: 1644eb04eca3ce4acd5b75e3fe4d3814ebe0bfa5
+            ref: 3aac395eab2ed3a1aff288ce6f2157eca582aeca
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
