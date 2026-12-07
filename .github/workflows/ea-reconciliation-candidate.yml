@@ -1,0 +1,36 @@
+name: Publish isolated EA reconciliation candidate
+on:
+  push:
+    branches: [ea-reconcile-4e]
+    paths: ['.github/workflows/ea-reconciliation-candidate.yml']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create exact merge candidate without touching main or EA
+        shell: bash
+        run: |
+          set -eu
+          cp scripts/ea-reconciliation-resolve.py /tmp/ea-reconciliation-resolve.py
+          git config user.name 'EA reconciliation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --detach 7aa113aac318695b8ac6e9acca906869cba3554c
+          git -c merge.conflictStyle=diff3 merge --no-commit --no-ff 4f52cc541808e202810ba83adcd75ce8b9687207 || true
+          python /tmp/ea-reconciliation-resolve.py
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --check
+          git diff --cached --name-only -z --diff-filter=ACM | xargs -0 -r -I '{}' sh -c 'case "$1" in *.mjs|*.js|*.cjs) node --check "$1";; esac' _ '{}'
+          git commit -m "Reconcile Earth Alliance stages 1–4D with current main (candidate)"
+          git log -1 --format='candidate=%H parents=%P'
+          # New branch only, never overwrite an existing branch or push to main.
+          test -z "$(git ls-remote --heads origin refs/heads/ea-reconciled-candidate)"
+          git push origin HEAD:refs/heads/ea-reconciled-candidate
