@@ -1,3 +1,4 @@
+import {shuttleEffectiveThrust,podGraviticDrive} from './breaching-pod-catalog.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {smallCraftTurnCost} from './hyperspace-currents.mjs';
@@ -6,13 +7,15 @@ import {failBattle as fail} from './battle-state-access.mjs';
 export function newShuttleMovement(x,turn=(x.movement?.turn||0)+1){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action){
  const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:smallCraftTurnCost(n)+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
+ const gravitic=podGraviticDrive(n);
+ if(action.retainPivot!==undefined&&(action.type!=='turn'||typeof action.retainPivot!=='boolean'||action.retainPivot&&!gravitic))fail('Only gravitic pods may retain pivot during a turn');
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');
  if(!m||!Object.hasOwn(costs,action.type))fail('Invalid shuttle manoeuvre');
  if(m.extendedTurn&&!['advance','extended-complete','extended-cancel'].includes(action.type))fail('Complete The Extended Shuttle Turn First');
- const cost=costs[action.type];if(!Number.isInteger(cost)||cost<0||m.spent+cost>(n.stats?.thrust??SHUTTLE.thrust))fail('Insufficient shuttle thrust');
+ const cost=costs[action.type];if(!Number.isInteger(cost)||cost<0||m.spent+cost>shuttleEffectiveThrust(n,SHUTTLE.thrust))fail('Insufficient shuttle thrust');
  const heading=movementHeading(n),offset=(n.facing-n.motionFacing+6)%6;
  if(action.type==='speed'){
-  if(m.started||!Number.isInteger(action.change)||action.change===0||![0,3].includes(offset))fail('Change shuttle speed before movement, while aligned with travel');
+  if(m.started||!Number.isInteger(action.change)||action.change===0||!gravitic&&![0,3].includes(offset))fail('Change shuttle speed before movement, while aligned with travel');
   const oldDelay=Math.ceil(Math.abs(n.speed)/3),since=Math.max(0,oldDelay-m.turnDelay);n.speed+=action.change;if(m.turnDelay)m.turnDelay=Math.max(0,Math.ceil(Math.abs(n.speed)/3)-since);m.remaining=Math.abs(n.speed);
  }else if(action.type==='advance'){
   if(m.extendedTurn&&m.extendedTurn.startedTurn!==m.turn)fail('Complete The Extended Shuttle Turn Before Moving');
@@ -20,12 +23,12 @@ export function moveShuttle(x,action){
  }else if(action.type==='turn'){
   if(![-1,1].includes(action.direction)||m.turnDelay)fail('Shuttle turn delay is not satisfied');
   if(!Number.isInteger(action.shortenBy||0)||(action.shortenBy||0)<0||(action.shortenBy||0)>Math.max(0,Math.ceil(Math.abs(n.speed)/3)-1))fail('Invalid Shuttle Turn Shortening');
-  const travel=(heading+action.direction+6)%6;n.facing=travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);m.turnDelay=Math.ceil(Math.abs(n.speed)/3)-(action.shortenBy||0);
+  const travel=(heading+action.direction+6)%6;n.facing=action.retainPivot?(travel+n.facing-heading+6)%6:travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);m.turnDelay=Math.ceil(Math.abs(n.speed)/3)-(action.shortenBy||0);
  }else if(action.type==='slide'){
   if(![-1,1].includes(action.direction)||!m.remaining||m.normalSinceSlide===false||m.slideDirection!==null&&m.slideDirection!==action.direction)fail('Invalid consecutive shuttle slide');
   Object.assign(n,advanceHex(n,(heading+action.direction+6)%6));m.remaining--;m.turnDelay=Math.max(0,m.turnDelay-1);m.slideDirection=action.direction;m.normalSinceSlide=false;
  }else if(action.type==='pivot'){
-  if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid shuttle pivot');n.facing=(n.facing+action.steps+6)%6;if((n.facing-n.motionFacing+6)%6===3){n.motionFacing=n.facing;n.speed=-n.speed;}
+  if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid shuttle pivot');n.facing=(n.facing+action.steps+6)%6;if(!gravitic&&(n.facing-n.motionFacing+6)%6===3){n.motionFacing=n.facing;n.speed=-n.speed;}
  }else if(action.type==='extended-start'){
   const totalCost=smallCraftTurnCost(n);
   if(m.started||m.turnDelay||![-1,1].includes(action.direction)||totalCost<2||action.initialThrust<Math.ceil(totalCost/4)||action.initialThrust>=totalCost)fail('Invalid Extended Shuttle Turn');
@@ -34,13 +37,14 @@ export function moveShuttle(x,action){
   const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started)fail('Complete The Extended Turn At The Start Of Next Movement');
   const travel=(heading+ext.direction+6)%6;n.facing=travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);m.turnDelay=Math.ceil(Math.abs(n.speed)/3);m.extendedTurn=null;
  }else if(action.type==='extended-cancel'){
-  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started||ext.totalCost-ext.initialThrust<=(n.stats?.thrust??4))fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
+  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started||ext.totalCost-ext.initialThrust<=shuttleEffectiveThrust(n,SHUTTLE.thrust))fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
  }else n.rolled=!n.rolled;
  m.spent+=cost;m.started=true;return n;
 }
 export function shuttleMovementOptions(x){
- const max=x.stats?.thrust??SHUTTLE.thrust;
+ const max=shuttleEffectiveThrust(x,SHUTTLE.thrust);
  const actions=[{type:'advance'},{type:'turn',direction:-1},{type:'turn',direction:1},{type:'slide',direction:-1},{type:'slide',direction:1},{type:'roll'},{type:'extended-complete'},{type:'extended-cancel'},...[-3,-2,-1,1,2,3].map(steps=>({type:'pivot',steps})),...Array.from({length:max*2+1},(_,i)=>i-max).filter(Boolean).map(change=>({type:'speed',change}))];
+ if(podGraviticDrive(x)&&x.facing!==movementHeading(x))for(const direction of [-1,1])actions.push({type:'turn',direction,retainPivot:true});
  for(const direction of [-1,1])for(let initialThrust=Math.ceil(smallCraftTurnCost(x)/4);initialThrust<smallCraftTurnCost(x)&&initialThrust<=max;initialThrust++)actions.push({type:'extended-start',direction,initialThrust});
  for(const direction of [-1,1])for(let shortenBy=1;shortenBy<Math.ceil(Math.abs(x.speed)/3)&&shortenBy<max;shortenBy++)actions.push({type:'turn',direction,shortenBy});
  return actions.flatMap(action=>{try{const next=moveShuttle(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
