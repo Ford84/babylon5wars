@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
+import {initialiseChameleon} from '../shared/chameleon-sensors.mjs';
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
+import {commitBallisticLaunch,newBallisticLauncher} from '../shared/ballistic-weapons.mjs';
+import {resolveCSSGroupedTier} from '../shared/chameleon-grouped-tier.mjs';
+import {compareFighterShipCSS} from '../shared/fighter-ship-combat.mjs';
+import {compareBallisticShipCSS} from '../shared/ballistic-ship-impact.mjs';
+import {prepareCSSBeamJournal} from '../shared/chameleon-beam-journal.mjs';
+import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
+import {prepareCSSStandardTier,replayCSSStandardTier} from '../shared/chameleon-standard-tier.mjs';
+import {cssPublicEvents} from '../shared/chameleon-privacy.mjs';
+const capital=hullProfile('centauri-centurion-v2-2e-sf');
+const make=(id,owner,q,facing,h)=>({id,owner_id:owner,label:h.name,q,r:0,facing,speed:0,public_state:{libraryId:h.id},private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id),powerAllocation:{turn:1,deactivated:[]},ewAllocation:{turn:1,offensive:{},defensive:0}}}});
+function setup(){
+ const source=make('a','p1',0,1,LIB),target=make('b','p2',4,4,capital),t=target.private_state.trial;
+ t.chameleon=initialiseChameleon({...capital,elint:true,chameleonSensors:{sensorSystemId:capital.scs.systems.find(s=>s.kind==='sensor').id}},LIB,newCondition(LIB.id).damage);
+ source.private_state.trial.ewAllocation.offensive.b=2;
+ return {source,target,ships:[source,target]};
+}
+const marked=d=>Object.values(d.tracks).reduce((n,v)=>n+v.marked,0);
+function dice(roll,seen){let first=true;return (sides,ctx={})=>{const v=first?(first=false,roll):Math.min(sides,sides===20?12:9);seen.push({sides,ctx,v});return v;};}
+test('CSS grouped fighter tier calculates apparent and real hit counts and commits separate journals',()=>{
+ const {target}=setup(),flight={...newSentriFlight(),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1};
+ const options={turn:1};
+ const roll=Array.from({length:20},(_,i)=>i+1).find(r=>compareFighterShipCSS(flight,target,options,r).hiddenHits>0);
+ assert.ok(roll);
+ const comparison=compareFighterShipCSS(flight,target,options,roll),seen=[],before=JSON.stringify(target);
+ const result=resolveCSSGroupedTier({kind:'fighter',entries:[{flight,target,options}],targets:[target],turn:1},dice(roll,seen));
+ assert.equal(result.publicResults[0].hits,comparison.apparent.hits);
+ assert.equal(result.privateResults[0].hits,comparison.actual.hits);
+ assert.equal(result.flightUpdates[0].lastWeaponTurn,1);
+ assert.ok(marked(result.states.b.real)>0);assert.equal(JSON.stringify(target),before);
+ assert.ok(seen.some(x=>x.ctx.privateTo==='p2'));
+});
+test('CSS grouped ballistic tier resolves saturation and leaves apparent-only damage independent',()=>{
+ const {source,target,ships}=setup();
+ const launch=commitBallisticLaunch({state:newBallisticLauncher(),turn:1,source,mountId:'fixture',targets:[target],orders:[{targetId:'b',count:2,mode:'saturation'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const args={salvo:launch.salvos[0],source,target,units:ships,turn:1};
+ const roll=Array.from({length:20},(_,i)=>i+1).find(r=>{const p=compareBallisticShipCSS(args,r);return p.actual.result.hits>p.apparent.result.hits;});
+ assert.ok(roll);
+ const p=compareBallisticShipCSS(args,roll),seen=[];
+ const result=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},dice(roll,seen));
+ assert.equal(result.publicResults[0].hits,p.apparent.result.hits);
+ assert.equal(result.privateResults[0].hits,p.actual.result.hits);
+ assert.ok(marked(result.states.b.real)>0);
+ assert.ok(seen.some(x=>x.ctx.privateTo==='p2'));
+ assert.equal(result.publicResults[0].id,'css-ballistic-1-1');
+ const event=cssPublicEvents([{turn:1,phase:'fire_resolution',type:'css_grouped_fire',kind:'ballistic',attacks:[{...result.publicResults[0],privateResults:result.privateResults}]}]);
+ assert.equal(JSON.stringify(event).includes('privateResults'),false);
+});
+test('canonical beam journal generates raking and piercing subvolleys for different hull classes',()=>{
+ const source=make('a','p1',0,1,capital),mount=capital.weaponMounts.find(m=>m.weaponId==='battle-laser'),target=make('b','p2',4,4,LIB);
+ for(const mode of ['Raking','Piercing']){
+  const shot={id:'beam',shipId:'a',targetId:'b',mountId:mount.id,gun:1,order:1,mode,hit:true,roll:1,targetNumber:15,blockers:[]};
+  const initial=target.private_state.trial.condition.damage;
+  const journal=prepareCSSBeamJournal({shot,source,target,state:initial,journal:{attackId:'beam',damageDice:[9,9,9,9]},incoming:'forward',die:()=>12});
+  assert.ok(journal.subVolleys.length>0);
+  const r=adjudicateVorchanShipTier({ships:[source,target],attacks:[shot],rollJournal:[journal],defenderChoices:{beam:{incoming:'forward'}}});
+  assert.equal(r.complete,true);assert.ok(marked(r.states.b)>0);
+  assert.equal(marked(initial),0);
+ }
+});
+test('grouped orchestration rejects missing damage targets',()=>{
+ assert.throws(()=>resolveCSSGroupedTier({kind:'fighter',entries:[{target:{id:'missing'}}],targets:[],turn:1},()=>1),/Missing authoritative/);
+});
