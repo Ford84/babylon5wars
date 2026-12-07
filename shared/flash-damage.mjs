@@ -1,3 +1,4 @@
+import {isStarbase,baseBearingSections,systemDamageCapacity} from './starbase-rules.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // Rules Compendium, Flash Mode; Kitchen Sink §§5.6.5, 7.4.4 and 8.9.
 // Replays server-owned hit-location dice and defender choices from a single immutable attack.
@@ -92,13 +93,20 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    if(adaptive&&protection.damage>0)exposures.push({targetId:u.id,attackId:attack.id,weaponCategory:category,damageBeforeArmour:protection.damage});
    amount=protection.damage;
    let section=direction;
-   if(!h.hitCharts[section]){
+   if(isStarbase(h)){
+    const origin=originFor(u),g=!areaPlan&&attack.collateralAspect&&u.id===target.id?attack.collateralAspect:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
+    // Same-hex blasts lacking a previous entry have no unique incident
+    // bearing. Ask the defender for a physical section rather than treating
+    // an arbitrary mobile hull aspect as a section of a three/five-sided base.
+    const choices=Number.isFinite(g.relative)?baseBearingSections(h,g.relative):Object.keys(h.hitCharts).filter(k=>k!=='primary');
+    section=choices.length===1?choices[0]:request('section',u,choices,{collateral,amount});
+   }else if(!h.hitCharts[section]){
     if(h.hitCharts.forward&&h.hitCharts.aft&&['port','starboard'].includes(section)){
      const origin=originFor(u),g=!areaPlan&&u.id===source.id?null:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
      section=Number.isFinite(g?.relative)&&Math.abs(g.relative-90)>1e-8&&Math.abs(g.relative-270)>1e-8?(g.relative<90||g.relative>270?'forward':'aft'):request('section',u,['forward','aft'],{collateral,amount});
     }else section='primary';
    }
-   const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systems.get(id).boxes;
+   const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systemDamageCapacity(h,systems.get(id));
    const chartIds=chart=>[...new Set((h.hitCharts[chart]??[]).flatMap(([, ,token])=>token==='primary'?[]:damageSystemCandidates(token,chart,h.id)))];
    const outer=[...new Set([...chartIds(section),...h.scs.systems.filter(x=>x.section===section).map(x=>x.id)])];
    const hardened=h.hardenedAdvancedArmour===true||h.specialRules?.hardenedAdvancedArmour===true;
