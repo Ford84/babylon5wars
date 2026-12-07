@@ -1015,6 +1015,66 @@
         "schematic": "15e1c7b4cbb03f79d4592afa4c0217a7a719bcabb96f2a39f78086353ff08a51",
         "editable": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9"
       }
+    },
+    "minbari-ashinar-v1-2e-babcom": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-ashinar-v1-2e-babcom",
+      "dataRevision": 1,
+      "sourceSha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
+      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2066; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
+      "recordSha256": "0958c61c3a2eabc416539b293aa668a2a4a119b9649f6b63e83031c6354416b8",
+      "assets": {
+        "schematic": "d316cebee32c9f1efd3fe9e35ac8203193d6c5eea61e0d968c2dfc72aeb56851",
+        "editable": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40"
+      }
+    },
+    "minbari-ashinar-v1-2e-babcom-2067": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-ashinar-v1-2e-babcom-2067",
+      "dataRevision": 1,
+      "sourceSha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
+      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2066; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
+      "recordSha256": "55d88c6f379614156d1d3b31288f3094cf01f5a2eef6f18baa01fe96a9f7df6c",
+      "assets": {
+        "schematic": "d316cebee32c9f1efd3fe9e35ac8203193d6c5eea61e0d968c2dfc72aeb56851",
+        "editable": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40"
+      }
+    },
+    "minbari-tinshara-v1-2e-babcom": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-tinshara-v1-2e-babcom",
+      "dataRevision": 1,
+      "sourceSha256": "d56978b7fd24c3469d2192d0d3ab5bb4c06db136ddb86651f9769f98d5ef6727",
+      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2052; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Molecular Disruptor retains the existing rules-text Raking-only interpretation of the printed R/P discrepancy (Rules Compendium, Molecular Disruptor; current shared weapon module). Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
+      "recordSha256": "104c2b937e0e1dc8eedb67012efc0eb36fa6fcf070cc4448a8c990834db170ef",
+      "assets": {
+        "schematic": "d6d9d000ee6a8175487513514817dbecfb25bd159f033d5d199111c8821af0ba",
+        "editable": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2"
+      }
+    },
+    "minbari-tinshara-v1-2e-babcom-2053": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-tinshara-v1-2e-babcom-2053",
+      "dataRevision": 1,
+      "sourceSha256": "d56978b7fd24c3469d2192d0d3ab5bb4c06db136ddb86651f9769f98d5ef6727",
+      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2052; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Molecular Disruptor retains the existing rules-text Raking-only interpretation of the printed R/P discrepancy (Rules Compendium, Molecular Disruptor; current shared weapon module). Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
+      "recordSha256": "a2d737814b5606023ed5bc6484cbef4dbebf5de422752c4810208628c8468932",
+      "assets": {
+        "schematic": "d6d9d000ee6a8175487513514817dbecfb25bd159f033d5d199111c8821af0ba",
+        "editable": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2"
+      }
+    },
+    "minbari-torotha-upgraded-v1-r1": {
+      "approvalMode": "source-reviewed",
+      "hullId": "minbari-torotha-upgraded-v1-r1",
+      "dataRevision": 1,
+      "sourceSha256": "3968469514fedb36b6a5e0e801ce7e3a16a43ca0ada19473d6aa0ac84c047a32",
+      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. Side thrusters are primary damage systems with explicit thrustSection; both forward and aft structure results route to the single primary structure. Assault ship status retained from the official parent Torotha, whose printed hangar and identical Assault Flyer card establish the same role. The shared model is inherited from that registered parent. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
+      "recordSha256": "9c991b13567e208857d9e0218eb2342249708b2a6be83da80da8ed3e2f0798f9",
+      "assets": {
+        "schematic": "fbc67b57f74e13b7413dcf256102e50c1e5239aedc495ea10f9c20ee2b71b855",
+        "editable": "363090bb7231588ba3af8ded674fdaf24f0868244d2d1ec26879a3342ff87b40"
+      }
     }
   }
 }
