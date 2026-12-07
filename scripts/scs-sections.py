@@ -120,7 +120,7 @@ def assign_sections(components,charts,items,drawings):
     headings={h[1].lower() for t in items if (h:=HEAD.fullmatch(t['text']))}
     b=boundaries(drawings,items,{**dict.fromkeys(headings,{}),**charts});results=[]
     # Include every printed chart; a missing/incomplete one is not negative evidence.
-    all_complete=bool(headings) and all(chart_complete(charts.get(k,{})) for k in headings)
+    all_complete=bool(headings) and all(chart_complete(charts.get(k,{})) for k in headings|set(charts))
     for i,c in enumerate(components):
         geometry=geometry_section(c,b);hits=[]
         cells=c['cells'];crossing=False
@@ -152,7 +152,12 @@ def assign_sections(components,charts,items,drawings):
             eligible=('port','starboard') if key=='side' else (key,)
             indices=[r['componentIndex'] for r in results if r['sectionCandidate'] in eligible and row_matches(label,components[r['componentIndex']])]
             unresolved=[r['componentIndex'] for r in results if r['sectionCandidate'] is None and row_matches(label,components[r['componentIndex']])]
-            links.append({'chart':key,'rolls':[lo,hi],'label':label,'componentIndices':indices,'componentIndicesBySection':{section:[i for i in indices if results[i]['sectionCandidate']==section] for section in eligible},'unresolvedComponentIndices':unresolved,'status':'candidate' if chart_complete(ch) and indices and not unresolved else 'review'})
+            by_section={section:[i for i in indices if results[i]['sectionCandidate']==section] for section in eligible}
+            competing=[other for _,_,other in ch.get('rows',[]) if norm(other)!=norm(label) and any(row_matches(other,components[i]) for i in indices)]
+            # A shared side table must retain both sides. Multiple thruster/weapon
+            # labels that match the same component require an additional discriminator.
+            ready=chart_complete(ch) and all(by_section.values()) and not unresolved and not competing
+            links.append({'chart':key,'rolls':[lo,hi],'label':label,'componentIndices':indices,'componentIndicesBySection':by_section,'unresolvedComponentIndices':unresolved,'competingLabels':competing,'status':'candidate' if ready else 'review'})
     return {'boundaries':b,'components':results,'hitLocationCandidates':links,'allPrintedChartsComplete':all_complete}
 
 
