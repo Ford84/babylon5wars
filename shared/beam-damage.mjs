@@ -1,11 +1,13 @@
+import {isStarbase,basePiercingSections} from './starbase-rules.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {pulseVolleyPlan} from './advanced-fire-resolution.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 // Compendium pp. 41–42: raking armour is paid once per shot; piercing has no overkill.
 import {hullProfile} from './vorchar.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
-export function piercingSections(libraryId,incoming,sideChoice=null){
+export function piercingSections(libraryId,incoming,sideChoice=null,baseOpposite=undefined){
  const h=(hullProfile(libraryId)||LIB);
+ if(isStarbase(h)){if(!sideChoice)return null;const result=basePiercingSections(h,sideChoice,baseOpposite);return result.sections??null;}
  if(isLightCombatVessel(h))return ['primary'];
  if(h.class==='medium')return [incoming];
  if(h.class==='capital')return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
@@ -13,10 +15,10 @@ export function piercingSections(libraryId,incoming,sideChoice=null){
  if(!['forward','aft'].includes(sideChoice))return null;
  return [sideChoice,'primary'];
 }
-export function beamPlan(damage,libraryId,incoming,sideChoice,extras=[]){
+export function beamPlan(damage,libraryId,incoming,sideChoice,extras=[],baseOpposite=undefined){
  if(damage.pulse)return pulseVolleyPlan(damage);
  if(damage.raking)return Array.from({length:Math.ceil(damage.damage/damage.raking)},(_,i)=>({damage:Math.min(damage.raking,damage.damage-i*damage.raking),chart:null}));
- const sections=piercingSections(libraryId,incoming,sideChoice);if(!sections)throw new RangeError('Defender must choose the piercing entry section');
+ const sections=piercingSections(libraryId,incoming,sideChoice,baseOpposite);if(!sections)throw new RangeError('Defender must choose the piercing entry section');
  const remainder=damage.damage%sections.length;
  if(extras.length!==remainder||new Set(extras).size!==extras.length||extras.some(x=>!sections.includes(x)))throw new RangeError('Defender must allocate piercing remainder to distinct sections');
  return sections.map(chart=>({chart:((hullProfile(libraryId)||LIB).class==='medium'||isLightCombatVessel(hullProfile(libraryId)))?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));
