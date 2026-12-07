@@ -82,7 +82,7 @@ export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
   const source=kind==='ballistic'?e.args.source:e.flight,actorId=source.owner_id;
   const context={actorId,unitId:source.id,targetId:target.id,label:kind==='ballistic'?'Ballistic Attack':'Fighter Flight Attack'};
   const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
-  const roll=visible(20),start=port.tape.length;
+  const roll=visible(20);
   let actual,apparent,make,update=null;
   if(kind==='ballistic'){
    const args={...e.args,target};
@@ -108,7 +108,7 @@ export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
    update=recordFighterWeaponFire(fighterFlightData(e.flight.flightType),e.flight,turn,apparent.preview.weapon.id);
   }
   const groups=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
-  prepared.push({id,target,source,actual,apparent,groups,make,start,update});
+  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update});
  }
  for(const p of prepared){
   const row=states[p.target.id],disguise=cssActive(p.target);
