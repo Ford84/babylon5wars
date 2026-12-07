@@ -16,7 +16,7 @@ test('Primus offers five fighters and retains original prices',()=>{
 });
 test('foreign faction and carrier restrictions enforced',()=>{
  const foreign={...PRIMUS,faction:'Earth Alliance'};
- assert.deepEqual(fighterOptionsForCarrier(foreign),[]);
+ assert.deepEqual(fighterOptionsForCarrier(foreign).map(f=>f.faction),['Earth Alliance','Earth Alliance','Earth Alliance']);
  assert.throws(()=>fighterPurchase(foreign,{[sentri.id]:1}),RangeError);
  const restricted={...PRIMUS,hangar:{...PRIMUS.hangar,allowedFighterIds:[razik.id]}};
  assert.deepEqual(fighterOptionsForCarrier(restricted),[razik]);

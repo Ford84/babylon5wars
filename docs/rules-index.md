@@ -201,3 +201,6 @@ Original Drala Fi v1 and Neshati v1 Reinforcements-1 SCSs, special notes p.1: li
 - Compendium PDF pp68,92: Particle Cannon raking and Railgun matter/ordinary unlimited ammunition; Light Laser Cannon uses printed Raking mode. Exact card references and source digests in the three weapon modules. Reuse existing engines; limited railgun ammo not implemented. See docs/earth-alliance-phase1.md.
 
 - Earth Alliance phase 1 integration candidate: shared mode lifecycle, authoritative/public energy-web calculation and separate to-hit modifier in ship/fighter/armed-shuttle/ballistic targeting, with roll display. Interceptor cards remain staged until integrated validation and source hull review. See tests/earth-alliance-phase1.test.mjs.
+
+## Earth Alliance stage 2 fighter catalogue
+- Ships of the Fleet official FCS, PDF p1 for each of six EA types (exact source digests in `shared/earth-fighter-source.mjs`): linked Uni-Pulse Cannon on Starfury variants; Compendium PDF p75 / Kitchen Sink PDF p81 §§8.2.17–18 distinguish Standard-mode Uni-Pulse and Gatling from multiple-pulse ship fire. Printed fighter movement, flight charts, cost and armour, counted structure. Three conventional fighters enabled in catalogue; Badger, Thunderbolt and Gamma source-only until specialist mechanics. See `docs/earth-alliance-stage2.md` and `tests/earth-fighter-catalog.test.mjs`.
