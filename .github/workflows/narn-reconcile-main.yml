@@ -33,7 +33,8 @@ jobs:
           const git=(...a)=>execFileSync('git',a,{encoding:'utf8'});
           const conflicts=git('diff','--name-only','--diff-filter=U').trim().split('\n').filter(Boolean);
           const allowed=['shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json'];
-          const unexpected=conflicts.filter(x=>!allowed.includes(x));
+          const reviewedCode=['scripts/ship-capability-report.mjs','shared/ship-condition.mjs'];
+          const unexpected=conflicts.filter(x=>!allowed.includes(x)&&!reviewedCode.includes(x));
           assert.deepEqual(unexpected,[],'Manual review needed for non-registry conflicts');
           const base=git('merge-base','HEAD','origin/main').trim();
           const read=(ref,p)=>git('show',ref+':'+p);
@@ -42,6 +43,20 @@ jobs:
             assert.ok(base.every(x=>a.includes(x)&&b.includes(x)),'Unexpected deletion from registry');
             return [...new Set([...a,...b])];
           };
+          // Reviewed three-way resolution: Narn added quarters to each
+          // existing rule; main independently added LCV control/drive rules.
+          // Verify the entire Narn-side delta is exactly that single edit.
+          for(const [p,from,to] of [
+            ['scripts/ship-capability-report.mjs',"'passengers','cargo'","'passengers','quarters','cargo'"],
+            ['shared/ship-condition.mjs',"sys.kind!=='passengers'&&sys.kind!=='jump-engine'","sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'"]
+          ]){
+            const [ancestor,ours,theirs]=[base,'HEAD','origin/main'].map(ref=>read(ref,p));
+            assert.equal(ancestor.split(from).length,2,'Unexpected base rule '+p);
+            assert.equal(ours,ancestor.replace(from,to),'Unreviewed Narn edits '+p);
+            assert.equal(theirs.split(from).length,2,'Main rule changed '+p);
+            writeFileSync(p,theirs.replace(from,to));
+            git('add','--',p);
+          }
           for(const p of allowed){
             const raw=[base,'HEAD','origin/main'].map(ref=>read(ref,p));
             if(p.endsWith('.mjs')){
