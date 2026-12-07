@@ -1,3 +1,4 @@
+import {isStarbase,baseCalledSystemLocation} from './starbase-rules.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {replayFlashAttack} from './flash-damage.mjs';
 import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -95,11 +96,11 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;
-  const automaticSide=side&&(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class!=='capital'&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
-  const sideChoice=automaticSide||choice.sideChoice||null;
+  const automaticSide=!isStarbase(targetHull)&&side&&(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class!=='capital'&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  const sideChoice=shot.calledShot?.section??(automaticSide||choice.sideChoice||null);
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
-  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,eligibleSystemIds});
+  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});
   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType,choices:result.choices||[]});break}
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});
