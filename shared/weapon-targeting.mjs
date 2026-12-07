@@ -90,7 +90,7 @@ export function weaponRangePenalty({range,penaltyPerStep,hexesPerStep=1}){
  return Math.ceil(range/hexesPerStep)*penaltyPerStep || 0;
 }
 export function targetFireControlIndex(hullClass){
- if(['capital','heavy_combat','base'].includes(hullClass))return 0;
+ if(['capital','heavy_combat','base','enormous'].includes(hullClass))return 0;
  if(hullClass==='medium'||isLightCombatVessel({class:hullClass}))return 1;
  if(['fighter','shuttle'].includes(hullClass))return 2;
  throw new RangeError('Unverified target hull class');
