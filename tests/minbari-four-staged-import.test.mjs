@@ -25,7 +25,7 @@ test('five official Minbari archives match reviewed runtime geometry; synthetic 
   const originalBytes=new Map(),originalModels=new Map(),fixtureRecords=new Map();
   for(const [id,systems,boxes,mounts,fighters] of cases){
    const folder=resolve(batch,id);await mkdir(folder,{recursive:true});const bytes=await readFile(new URL('ship-imports/'+id+'/ship.json',root)),raw=JSON.parse(bytes),h=hullProfile(id);
-   assert.ok(h);assert.deepEqual(await verifyActivation(h),[],id+' historical review');assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);assert.deepEqual(bundleDifferences(raw,h),[]);
+   assert.ok(h);const reviewedSource=IMPORTED_SHIP_SOURCES.find(s=>s.id===id);assert.ok(reviewedSource);assert.deepEqual(await verifyActivation(reviewedSource),[],id+' historical review');assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);assert.deepEqual(bundleDifferences(raw,h),[]);
    assert.equal(h.scs.systems.length,systems);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,mounts);assert.equal(h.scs.combatFlyerTracks.length,2);
    assert.equal(h.hangar.fighters,fighters);if(fighters){assert.equal(fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6}).count,fighters);assert.throws(()=>fighterPurchase(h,{[NIAL_FLIGHT_DATA.id]:fighters/6+1}));}
    originalBytes.set(id,bytes);
