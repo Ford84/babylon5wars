@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {researchReferences,quoteResearchReference,quoteResearchDraft,researchStudyOptions,quoteResearchStudy} from '../valuation/universal-research.mjs';
+import {researchReferences,quoteResearchReference,quoteResearchDraft,researchStudyOptions,quoteResearchStudy,specialistStudyOptions,quoteSpecialistStudy,researchTechnologyProfile} from '../valuation/universal-research.mjs';
 const cp=v=>Number.isFinite(v)?v.toLocaleString('en-GB',{maximumFractionDigits:1})+' CP':'Unavailable';
 function Result({quote}){
  return <div><strong>{cp(quote.combatPoints)}</strong><p>{quote.status==='recorded-reference'?'Recorded Research Anchor':quote.status==='provisional'?'Provisional Hardware Estimate':'No Supported Estimate'}</p>{quote.empiricalErrorRange&&<p>Empirical Error Range: {cp(quote.empiricalErrorRange[0])} – {cp(quote.empiricalErrorRange[1])}</p>}{quote.reasons?.map((r,i)=><p key={i} className="hint">{r}</p>)}{quote.warnings?.map((r,i)=><p key={i} className="hint">{r}</p>)}</div>;
@@ -25,6 +25,26 @@ function ResearchStudy({id,form,open}){
  </section>;
 }
 
+function SpecialistStudy({id,race,open}){
+ const o=useMemo(()=>open?specialistStudyOptions(id):null,[id,open]),profile=useMemo(()=>open?researchTechnologyProfile(race):null,[race,open]),[domain,setDomain]=useState('elint'),[key,setKey]=useState('');
+ const options=(o?.options??[]).filter(x=>x.domain===domain),q=useMemo(()=>open&&key?quoteSpecialistStudy(id,key):null,[id,key,open]);
+ const n=x=>Number.isFinite(x)?x.toLocaleString('en-GB',{maximumFractionDigits:3}):'—';
+ const facts=o?.facts;
+ return <details><summary>Specialist Technology Research</summary><section aria-label="Specialist Technology Study">
+ <p className="hint">Source-Backed Sensitivities Only. A Complete Specialist Refit Price Is Not Established. These Studies Cannot Be Saved As Playable Designs.</p>
+ {profile&&<p>{profile.referenceCount} Reconciled Race References · {profile.weaponIds.length} Weapon Types · {profile.classes.length} Hull Classes</p>}
+ {facts&&<dl><dt>ELINT</dt><dd>{facts.elint?'Installed':'None'}</dd><dt>Gravitic Drive</dt><dd>{facts.gravitic?'Installed':'None'}</dd><dt>Jammers / Shields</dt><dd>{facts.jammers.length} / {facts.shields.length}</dd><dt>Adaptive Armour Pool</dt><dd>{facts.adaptiveArmour}</dd><dt>Fighter / Flyer / Assault Shuttle Capacity</dt><dd>{facts.hangar.fighters} / {facts.hangar.flyers} / {facts.hangar.assaultShuttles}</dd><dt>Specialist Weapon Mounts</dt><dd>{facts.weapons.length}</dd></dl>}
+ <label className="sd-field">Specialist Domain<select value={domain} onChange={e=>{setDomain(e.target.value);setKey('')}}>{(o?.domains??[]).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</select></label>
+ <p className="hint">{o?.domains?.find(x=>x.id===domain)?.limits}</p>
+ <label className="sd-field">Specialist Comparison<select value={key} onChange={e=>setKey(e.target.value)}><option value="">Choose Comparison</option>{options.map(x=><option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+ {o?.error&&<p>{o.error}</p>}{!options.length&&<p>No Compatible Source-Backed Comparison For This Hull.</p>}
+ {q&&<><Result quote={q}/>{q.status==='specialist-sensitivity'&&<>
+ <p><strong>No Total Refit Price</strong></p>{Number.isFinite(q.modelledSubsetDeltaCP)&&<p>Modelled Subset Change Only: {cp(q.modelledSubsetDeltaCP)}</p>}
+ {q.donor&&<p>Source Donor: {q.donor.name}</p>}{Number.isFinite(q.nominalPowerChange)&&<p>Nominal Spare Power Change: {n(q.nominalPowerChange)}</p>}
+ <details><summary>Feature Changes ({q.changes.length})</summary>{q.changes.map(c=><p key={c.feature}>{c.feature}: {n(c.before)} → {n(c.after)} · {c.withinFamilyCount} Varying Families{q.unsupportedFeatures.includes(c.feature)?' · Unpriced':''}</p>)}</details></>}</>}
+ </section></details>;
+}
+
 export default function UniversalResearchPanel({draft}){
  const refs=useMemo(researchReferences,[]),[race,setRace]=useState('C'),[id,setId]=useState('centauri-primus-v3-2e-sf'),[form,setForm]=useState('baseline'),[open,setOpen]=useState(false);
  const reference=useMemo(()=>open?quoteResearchReference(id,form):null,[id,form,open]),comparison=useMemo(()=>open?quoteResearchDraft(draft,form):null,[draft,form,open]);
@@ -34,5 +54,5 @@ export default function UniversalResearchPanel({draft}){
  <h3>Three-Race Reference Browser</h3><label className="sd-field">Research Race<select value={race} onChange={e=>{setRace(e.target.value);setId(refs.find(r=>r.race===e.target.value).id)}}><option value="C">Centauri</option><option value="M">Minbari</option><option value="N">Narn</option></select></label>
  <label className="sd-field">Research Reference<select value={id} onChange={e=>setId(e.target.value)}>{refs.filter(r=>r.race===race).map(r=><option value={r.id} key={r.id}>{r.name} · {r.recordedCP} CP</option>)}</select></label>
  <p>Recorded Research CP: {cp(refs.find(r=>r.id===id)?.recordedCP)}</p><p className="hint">{refs.find(r=>r.id===id)?.sourceStatus}</p>{reference&&<Result quote={reference}/>}
- <ResearchStudy key={id} id={id} form={form} open={open}/><p className="hint">A Reference Browser And Hardware Study Are Not Full Racial Construction Or Activation Approval. Empirical Ranges Are Not Guaranteed Prediction Intervals.</p></details>;
+ <ResearchStudy key={id} id={id} form={form} open={open}/><SpecialistStudy key={"specialist:"+id} id={id} race={race} open={open}/><p className="hint">A Reference Browser And Hardware Study Are Not Full Racial Construction Or Activation Approval. Empirical Ranges Are Not Guaranteed Prediction Intervals.</p></details>;
 }

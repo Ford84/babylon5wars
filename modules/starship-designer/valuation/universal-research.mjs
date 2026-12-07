@@ -2,7 +2,7 @@
 import {hullProfile} from '../../../shared/hull-registry.mjs';
 import {materialiseDraft} from '../design/ship-designer.mjs';
 import {FEATURE_KEYS,FORMS,SUPPORT,WEAPON_EFFECTS,RESEARCH_REFERENCES} from './universal-research-data.mjs';
-export const RESEARCH_VERSION='universal-v1.0.1-research/stage6-increment2';
+export const RESEARCH_VERSION='universal-v1.0.1-research/stage6-increment3';
 const fail=reason=>({status:'unsupported',combatPoints:null,gameplayApproved:false,reasons:Array.isArray(reason)?reason:[reason]});
 const sum=a=>a.reduce((s,x)=>s+x,0);
 const mean=a=>sum(a)/a.length;
@@ -179,5 +179,97 @@ export function quoteResearchDraft(draft,form='baseline'){
    else return fail('Draft modification requires specialist review: '+op.type);
   }
   return quoteResearchStudy(draft.baseId,[...last.values(),...ops],{mode:draft.mode,form});
+ }catch(e){return fail(e.message);}
+}
+
+// Increment 3: isolated specialist technology sensitivities. These are NOT
+// construction orders, legal refits, component prices or production quotes.
+// They preserve all frozen coefficients and never expose a payable total.
+const SPECIALIST_WEAPONS=new Set(['antimatter-converter','ballistic-torpedo','electro-pulse-gun','gravity-net','guardian-array','molecular-disruptor','sentinel-point-defence','shock-cannon','pulsar-mine','energy-mine','ion-torpedo','burst-beam']);
+const SPECIALIST_DOMAINS=Object.freeze({
+ elint:{label:'ELINT Sensor Package',features:['sensor','elintCapacity','militaryInternal','power','powerReserve'],limits:'Fleet composition, EW allocation, link ranges, disruption and blanket protection are not independently priced.'},
+ jammer:{label:'Jammer',features:['jammerLongReduction','jammerDurability','militaryInternal','power','powerReserve'],limits:'No within-family variation for jammer range reduction; opponent penetration and power state are conditional.'},
+ gravitic:{label:'Gravitic Propulsion',features:['gravitic','manoeuvreInitiative','mobilityFire'],limits:'No within-family variation for gravitic drive. A different drive cannot be assumed to retain the same movement rules or thrust allocation.'},
+ hangar:{label:'Hangar Package',features:['fighters','launchCapacity','militaryInternal'],limits:'Launch rate, bay restrictions, shuttle/flyer utility and purchased craft are not separately calibrated; capacity coefficient is not a fighter price.'},
+ defence:{label:'Shield / Adaptive Armour',features:['advancedDefence','militaryInternal','power','powerReserve'],limits:'Only defence count is represented; shield strength/arcs and adaptive armour exposure are not independently valued.'},
+ weapon:{label:'Specialist Weapon',features:['closeMean','longMean','fighterMean','intercept','poweredCloseMean','poweredLongMean','poweredFighterMean','poweredInterceptMean'],limits:'Special effects, interception assignment, area damage, ballistic travel, sustained mode and target behaviour are not fully represented.'}
+});
+const sourceDigest=h=>h.source?.sha256??h.scs?.source?.sha256;
+const one=(h,k)=>{const ss=h.scs.systems.filter(s=>s.kind===k);return ss.length===1?ss[0]:null;};
+const numberOrZero=v=>Number.isFinite(v)?v:0;
+const installedPower=(s,card)=>{const n=s?.powerRequired??card?.powerRequired;if(!Number.isFinite(n)||n<0)throw new RangeError('Missing verified nominal system power');return n;};
+function specialistFacts(h){
+ return {
+  elint:!!h.elint,sensor:h.sensorStrength,gravitic:!!h.graviticDrive,
+  jammers:h.scs.systems.filter(s=>s.kind==='jammer').map(s=>({id:s.id,boxes:s.boxes,armour:s.armour,power:s.powerRequired??null})),
+  shields:h.scs.systems.filter(s=>s.kind==='shield').map(s=>({id:s.id,strength:s.shieldFactor??null,boxes:s.boxes,armour:s.armour,power:s.powerRequired??null})),
+  adaptiveArmour:h.adaptiveArmour?.pool??0,
+  hangar:{fighters:h.hangar?.fighters??0,flyers:h.hangar?.flyers??0,assaultShuttles:h.hangar?.assaultShuttles??0,shuttles:h.hangar?.shuttles??0,launchRate:h.hangarRate??null,independentBays:h.hangar?.bays?.length??0},
+  weapons:h.weaponMounts.filter(m=>SPECIALIST_WEAPONS.has(m.weaponId)).map(m=>({id:m.id,weaponId:m.weaponId,name:weaponCard(h,m.weaponId)?.name??m.weaponId,section:m.section,arc:m.arc.coverageDegrees}))
+ };
+}
+function referenceDonors(row,h){const out=[];for(const r of RESEARCH_REFERENCES){if(r.race!==row.race||r.id===row.id)continue;try{const d=reviewedReference(r.id);if(d.h.class===h.class)out.push(d);}catch{}}return out;}
+function researchOptionsFrom(row,h){
+ const f=specialistFacts(h),options=[],add=(domain,action,id,label,donorId)=>options.push({key:JSON.stringify([domain,action,id,donorId??null]),domain,action,id,label,...(donorId?{donorId}:{})});
+ const donors=referenceDonors(row,h),sensor=one(h,'sensor'),hangar=one(h,'hangar');
+ if(sensor&&Number.isFinite(sensor.powerRequired))for(const {h:d} of donors){const s=one(d,'sensor');if(s&&s.section===sensor.section&&Number.isFinite(s.powerRequired)&&!!d.elint!==!!h.elint)add('elint','sensor-package',sensor.id,(d.elint?'ELINT':'Non-ELINT')+' Sensor Package · '+d.name,d.id);}
+ for(const j of f.jammers)if(Number.isFinite(j.power))add('jammer','withhold-system',j.id,'Remove Jammer In Sensitivity Study · '+j.id);
+ for(const s of f.shields)if(Number.isFinite(s.power))add('defence','withhold-system',s.id,'Remove Shield In Sensitivity Study · '+s.id);
+ if(h.adaptiveArmour)add('defence','withhold-adaptive','adaptiveArmour','Without Adaptive Armour Descriptor');
+ // Drive removal is a descriptor sensitivity, not a hypothetical installed engine.
+ if(h.graviticDrive)add('gravitic','descriptor-only','graviticDrive','Without Gravitic Drive Descriptor');
+ // A bay transfer is restricted to single, same-section source-backed bays.
+ if(hangar&&!h.hangar?.bays?.length&&!h.fixedFighterComplement)for(const {h:d} of donors){
+  const s=one(d,'hangar');if(!s||s.section!==hangar.section||d.hangar?.bays?.length||d.fixedFighterComplement)continue;
+  if(JSON.stringify(specialistFacts(d).hangar)!==JSON.stringify(f.hangar))add('hangar','hangar-package',hangar.id,'Hangar Package · '+d.name,d.id);
+ }
+ for(const w of f.weapons){const m=mountById(h,w.id),s=systemById(h,w.id),c=weaponCard(h,m.weaponId);if(Number.isFinite(s?.powerRequired??c?.powerRequired))add('weapon','withhold-mount',w.id,'Without '+w.name+' · '+w.id);}
+ return options;
+}
+export function specialistStudyOptions(id){
+ try{const {row,h}=reviewedReference(id);return {id,race:row.race,referenceCP:row.cp,sourceSha256:sourceDigest(h),facts:specialistFacts(h),domains:Object.entries(SPECIALIST_DOMAINS).map(([id,v])=>({id,...v})),options:researchOptionsFrom(row,h)};}catch(e){return {error:e.message,options:[]};}
+}
+export function researchTechnologyProfile(race){
+ if(!['C','M','N'].includes(race))throw new RangeError('Unknown research race');
+ const records=[],blocked=[];
+ for(const row of RESEARCH_REFERENCES.filter(r=>r.race===race))try{records.push(reviewedReference(row.id));}catch{blocked.push(row.id);}
+ const counts={elint:0,jammer:0,gravitic:0,hangar:0,defence:0,weapon:0};
+ for(const {h} of records){const f=specialistFacts(h);counts.elint+=Number(f.elint);counts.jammer+=Number(f.jammers.length>0);counts.gravitic+=Number(f.gravitic);counts.hangar+=Number(f.hangar.fighters+f.hangar.flyers+f.hangar.assaultShuttles>0);counts.defence+=Number(f.shields.length>0||f.adaptiveArmour>0);counts.weapon+=Number(f.weapons.length>0);}
+ return {race,referenceCount:records.length,blocked,classes:[...new Set(records.map(r=>r.h.class))].sort(),weaponIds:[...new Set(records.flatMap(r=>r.h.weaponMounts.map(m=>m.weaponId)))].sort(),systemKinds:[...new Set(records.flatMap(r=>r.h.scs.systems.map(s=>s.kind)))].sort(),specialistCounts:counts,constructionApproved:false,gameplayApproved:false};
+}
+export function quoteSpecialistStudy(id,key){
+ try{
+  const {row,h:base,features:before}=reviewedReference(id),option=researchOptionsFrom(row,base).find(o=>o.key===key);
+  if(!option)return fail('Unrecognised or unsupported specialist study');
+  const domain=SPECIALIST_DOMAINS[option.domain],h=cleanResearchHull(base);let powerDelta=0,donor=null,after;
+  const s=systemById(h,option.id);
+  if(option.action==='descriptor-only')after={...before,gravitic:0};
+  else{
+   if(option.action==='sensor-package'){
+    const d=reviewedReference(option.donorId).h,ds=one(d,'sensor');donor=d;
+    powerDelta=installedPower(s)-installedPower(ds);Object.assign(s,{boxes:ds.boxes,armour:ds.armour,iconValue:ds.iconValue,sensorStrength:d.sensorStrength,powerRequired:ds.powerRequired,verified:false});
+    h.sensorStrength=d.sensorStrength;h.elint=!!d.elint;
+   }else if(option.action==='hangar-package'){
+    const d=reviewedReference(option.donorId).h,ds=one(d,'hangar');donor=d;
+    // Capacity descriptors only; never materialise a legal carrier conversion.
+    Object.assign(s,{boxes:ds.boxes,armour:ds.armour,iconValue:ds.iconValue,verified:false});
+    h.hangar=structuredClone(d.hangar);h.hangarRate=d.hangarRate;
+   }else if(option.action==='withhold-adaptive')delete h.adaptiveArmour;
+   else if(option.action==='withhold-system'){
+    powerDelta=installedPower(s);h.scs.systems=h.scs.systems.filter(x=>x.id!==s.id);
+   }else if(option.action==='withhold-mount'){
+    const m=mountById(h,option.id),c=weaponCard(h,m.weaponId);
+    powerDelta=installedPower(s,c);h.weaponMounts=h.weaponMounts.filter(x=>x.id!==m.id);h.scs.systems=h.scs.systems.filter(x=>x.id!==s.id);
+    h.weapons=h.weapons.filter(w=>h.weaponMounts.some(m=>m.weaponId===w.id)).map(w=>({...w,mounts:h.weaponMounts.filter(m=>m.weaponId===w.id).length}));
+   }else return fail('Unsupported specialist operation');
+   h.extraPower+=powerDelta;after=extractUniversalFeatures(h,{draft:true});
+  }
+  const changes=FEATURE_KEYS.flatMap((k,i)=>Math.abs(after[k]-before[k])>1e-8?[{feature:k,before:before[k],after:after[k],delta:after[k]-before[k],withinFamilyCount:SUPPORT[i][3],inRange:after[k]>=SUPPORT[i][0]-1e-9&&after[k]<=SUPPORT[i][1]+1e-9,refitCoefficient:FORMS.refit.coefficients[i]}]:[]);
+  const unsupported=changes.filter(c=>!c.inRange||!c.withinFamilyCount||c.refitCoefficient===null||Math.abs(c.refitCoefficient)<1e-12);
+  // Only a subset sum, never presented as a complete price. Do not sum at
+  // all if a changed priced variable lies outside support.
+  const supported=changes.filter(c=>c.inRange&&c.withinFamilyCount&&c.refitCoefficient!==null&&Math.abs(c.refitCoefficient)>1e-12);
+  const partial=changes.some(c=>!c.inRange)?null:supported.length?supported.reduce((n,c)=>n+c.delta*c.refitCoefficient,0):null;
+  return {status:'specialist-sensitivity',combatPoints:null,gameplayApproved:false,constructionApproved:false,domain:option.domain,label:option.label,anchorCP:row.cp,sourceSha256:sourceDigest(base),donor:donor?{id:donor.id,name:donor.name,sourceSha256:sourceDigest(donor)}:null,changes,unsupportedFeatures:unsupported.map(c=>c.feature),modelledSubsetDeltaCP:partial,nominalPowerChange:option.action==='descriptor-only'||option.action==='hangar-package'?null:powerDelta,warnings:[domain.limits,'No total refit price. A modelled subset contribution is not an equipment price, and excludes all unrepresented interactions.','Existing hulls, combat state and fleet budgets are unchanged.']};
  }catch(e){return fail(e.message);}
 }

@@ -33,6 +33,14 @@ try{
  await study.getByLabel('Study Value').fill(String(old+1));await study.getByRole('button',{name:'Apply Study Edit'}).click();
  assert.match(await study.innerText(),/Provisional Hardware Estimate/);assert.match(await study.innerText(),/Estimated Hardware Change/);
  await study.getByRole('button',{name:'Reset Study'}).click();assert.match(await study.innerText(),/625 CP/);
+ const spec=panel.getByText('Specialist Technology Research',{exact:true});await spec.click();
+ const sp=panel.getByRole('region',{name:'Specialist Technology Study'});
+ await sp.getByLabel('Specialist Domain').selectOption('weapon');
+ const choices=await sp.getByLabel('Specialist Comparison').locator('option').allTextContents();
+ assert.ok(choices.some(x=>/Energy Mine/i.test(x)),JSON.stringify(choices));
+ const choice=await sp.getByLabel('Specialist Comparison').locator('option').filter({hasText:/Energy Mine/i}).first().getAttribute('value');
+ await sp.getByLabel('Specialist Comparison').selectOption(choice);
+ assert.match(await sp.innerText(),/No Total Refit Price/);
  assert.match(await primary.innerText(),/830 CP/);
  await screen.getByRole('button',{name:'Save Draft',exact:true}).click();
  const saved=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('b5w:ship-designer:v1:')).map(([k,v])=>JSON.parse(v)).at(-1));
