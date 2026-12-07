@@ -1,3 +1,5 @@
+import {isStarbase,rotateStarbase} from './starbase-rules.mjs';
+import {hullProfile as baseHull} from './hull-registry.mjs';
 import {reconcileBattleCargo} from './battle-cargo.mjs';
 import {startGravityNet} from './battle-gravity-net.mjs';
 import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -187,6 +189,10 @@ function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,en
 function beginFighterOrders(s){
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
+ for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){
+  const rotated=rotateStarbase(baseHull(trial(ship).libraryId),ship,s.turn);
+  if(rotated.baseRotatedTurn===s.turn&&ship.baseRotatedTurn!==s.turn){const before=ship.facing;ship.facing=rotated.facing;ship.baseRotatedTurn=s.turn;const m=trial(ship).movement?.state;if(m)Object.assign(m,{facing:ship.facing,motionFacing:ship.facing});s.journal.push({turn:s.turn,phase:'combat_pivot',type:'starbase_rotated',shipId:ship.id,before,facing:ship.facing,direction:ship.baseRotation});}
+ }
  if(activeFighterFlights(s).length||activeCombatFlyers(s).length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
 }
