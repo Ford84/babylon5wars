@@ -26,6 +26,7 @@ def sibling(name):
 audit = sibling('audit-scs')
 converter = sibling('import-scs')
 components = sibling('scs-components')
+weapon_arcs = sibling('scs-arcs')
 
 
 def lines(page):
@@ -248,7 +249,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
         if sha:known[sha].append(h)
     docs=[];known_docs=[];seen=set();templates=[];legend_templates=defaultdict(set)
     weapon_names={components.normal_name(w['name']) for w in catalog if w.get('name')}
-    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[]}
+    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[]}
     # A two-pass archive process enables reference matching regardless of archive order.
     for name,data in audit.documents(paths):
         digest=hashlib.sha256(data).hexdigest()
@@ -299,7 +300,10 @@ def prepare(paths, output, profiles, catalog, font_map=None):
     for name,digest,data in known_docs:
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
-                page=doc[0];found,_,_=identify(page,lines(page),page.get_drawings())
+                page=doc[0];items=lines(page);drawings=page.get_drawings();found,_,_=identify(page,items,drawings)
+                cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                mounts,_=weapon_arcs.weapon_mount_candidates(drawings,items,found,components.numeric_symbols(drawings,items),cards,components.normal_name)
+                summary['registeredWeaponAudit'].append({'file':name,'sha256':digest,'comparisons':weapon_arcs.compare_mounts(mounts,known[digest])})
                 summary['registeredComponentAudit'].append({'file':name,'sha256':digest,'comparisons':components.compare_components(found,known[digest],catalog)})
         except Exception as e:summary['errors'].append({'file':name,'reason':'Component audit: '+str(e)})
     # Index templates by grid footprint; avoid scanning the full library for every group.
@@ -324,10 +328,13 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                     gs.append({'candidateId':'grid-'+str(i),'rect':bounds(rs),'cells':rs,'nearbyText':nearby,
                                'referenceMatches':refs,'verified':False,
                                'componentIdentification':{k:v for k,v in component.items() if k!='cells'} if component else None})
-                arcs=arc_candidates(drawings)
+                # Retain the legacy geometric candidates separately; only seven-hex
+                # source symbols participate in physical mount assignment.
+                legacy_arcs=arc_candidates(drawings)
                 # Keep all source text/coordinates, including notes, refits and unusual labels.
                 refit=[t for t in items if re.search(r'\b(refit|replace|upgrade|shaded|hatched|variant|limited deployment|unique|unreliable|rare|uncommon)\b',t['text'],re.I)]
                 cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                mounts,arcs=weapon_arcs.weapon_mount_candidates(drawings,items,identified,components.numeric_symbols(drawings,items),cards,components.normal_name)
                 partial={'schemaVersion':2,'selectable':False,'automaticCombatReady':False}
                 for key,e in fields.items():
                     obj=partial
@@ -338,7 +345,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 partial['source']={'sha256':digest,'page':1,'archiveMember':name.split(':',1)[-1],**({'revision':revision} if revision else {})}
                 review=['Identity, publication and revision','System group ownership, section, armour, power and ratings','Weapon mount numbering, card power, counts and arc assignments (including shared/full-circle arcs)','Complete chart labels and runtime mappings','Small-craft tracks and independent hangars','All special notes, deployment and historical refits','Unextracted or conflicting statistics','Static/editable artwork alignment and independent source comparison']
                 if not items:review.append('No readable vector text; inspect original manually')
-                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'weaponCardCandidates':cards,'systemCandidates':gs,'smallCraftTrackCandidates':shuttle_tracks,'arcCandidates':arcs,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
+                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'weaponCardCandidates':cards,'systemCandidates':gs,'smallCraftTrackCandidates':shuttle_tracks,'arcCandidates':arcs,'legacyArcCandidates':legacy_arcs,'weaponMountCandidates':mounts,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
                 # Overlay is for reviewing candidate groups, not asserting their ownership.
                 for g in gs:
                     box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
@@ -348,6 +355,12 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                         numeric=identification['numericEvidence']['values']
                         label+=' '+ ' '.join({'armour':'A','powerRequired':'P','iconValue':'R'}[k]+':'+str(v['value']) for k,v in numeric.items())
                     page.insert_text((box.x0,max(5,box.y0-2)),label,fontsize=5,color=(0,.4,0),overlay=True)
+                for mount in mounts:
+                    arc=mount['arcCandidate'];box=fitz.Rect(mount['rect'])
+                    label='#'+str(mount['mountNumber'] or '?')
+                    if arc:label+=' '+str(arc['start'])+'-'+str(arc['end'])+' ('+str(arc['coverageDegrees'])+')'
+                    page.insert_text((box.x0,min(page.rect.y1-3,box.y1+6)),label,fontsize=5,color=(0,.25,.8),overlay=True)
+                    if arc:page.draw_rect(fitz.Rect(arc['rect']),color=(0,.25,.8),width=.5,overlay=True)
                 page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(folder/'review-overlay.png')
             try:
                 svg,report=converter.convert_bytes(data,font_map)
@@ -357,7 +370,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
             except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
             (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
             summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
-                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'numericCandidates':{k:sum(k in c['numericEvidence']['values'] for c in identified) for k in ('armour','powerRequired','iconValue')},'unresolvedNumericFields':sum(len(c['numericEvidence']['unresolved']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),
+                'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'numericCandidates':{k:sum(k in c['numericEvidence']['values'] for c in identified) for k in ('armour','powerRequired','iconValue')},'unresolvedNumericFields':sum(len(c['numericEvidence']['unresolved']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),'weaponMounts':len(mounts),'numberedMounts':sum(m['mountNumber'] is not None for m in mounts),'assignedArcs':sum(m['arcCandidate'] is not None for m in mounts),'matchedWeaponCards':sum(m['weaponCardCandidate'] is not None for m in mounts),'completeMountCandidates':sum(not m['reviewRequired'] for m in mounts),
                 'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
     summary.update({'referenceTemplates':len(templates),'legendSignatures':len(legend_templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
