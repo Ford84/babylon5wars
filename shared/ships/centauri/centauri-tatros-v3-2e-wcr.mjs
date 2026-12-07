@@ -37,6 +37,7 @@ export default {
  "scsImage": "/images/centauri-tatros-v3-2e-wcr-v1-schematic.svg",
  "modelUrl": "/models/ships/centauri-janas.glb.gz",
  "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":14,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,

@@ -37,6 +37,7 @@ export default {
  "scsImage": "/images/centauri-varilon-v1-2e-v6-v1-schematic.svg",
  "modelUrl": "/models/ships/centauri-balciron.glb.gz",
  "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":18,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,

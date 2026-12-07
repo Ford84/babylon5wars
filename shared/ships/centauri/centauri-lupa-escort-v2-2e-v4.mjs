@@ -37,6 +37,7 @@ export default {
  "scsImage": "/images/centauri-lupa-escort-v2-2e-v4-v1-schematic.svg",
  "modelUrl": "/models/ships/centauri-lupa.glb.gz",
  "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":10,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,
