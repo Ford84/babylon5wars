@@ -1,0 +1,70 @@
+name: Earth Alliance Stage 3 source import validation
+on:
+  push:
+    branches: [earth-alliance-phase-1]
+    paths: ['.github/workflows/earth-stage3-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/earth-alliance-phase-1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download and verify exact supplied source archive
+        run: |
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/6kcyhp1pwpbynrhj3uz0n/earth-alliance-stage3-import-preparation.zip?rlkey=3r5xbfd0yauyoyzqv5ekflis7&dl=1' -o /tmp/earth-stage3.zip
+          echo '464f29fb449602f6f8eabe4cbdc384d352debf6501fa60b71f365ba3d457e202  /tmp/earth-stage3.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, pathlib, json, hashlib, xml.etree.ElementTree as ET
+          root=pathlib.Path('/tmp/earth-stage3')
+          allowed={'earth-artemis-v2-2e-sf':('earth-artemis-v2','b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326'),'earth-tethys-v2-2e-sf':('earth-tethys-v2','9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2'),'earth-hermes-v2-2e-sf':('earth-hermes-v2','b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8'),'earth-olympus-v3-2e-sf':('earth-olympus-v3','dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0')}
+          ns='{http://www.w3.org/2000/svg}'
+          with zipfile.ZipFile('/tmp/earth-stage3.zip') as z:
+              names=z.namelist()
+              assert len(names)==22 and len(set(names))==22
+              for id,(stem,digest) in allowed.items():
+                  live=stem.rsplit('-v',1)[0]+'-live.svg'
+                  schematic=stem+'-schematic.svg'
+                  folder=root/id
+                  folder.mkdir(parents=True)
+                  for name in ['ship.json','source.pdf','source-audit.json',live,schematic]:
+                      data=z.read(id+'/'+name)
+                      if name=='source.pdf': assert hashlib.sha256(data).hexdigest()==digest
+                      if name=='ship.json':
+                          h=json.loads(data)
+                          assert h['id']==id and h['source']['sha256']==digest and h['selectable'] is False and h['automaticCombatReady'] is False
+                      if name.endswith('.svg'):
+                          svg=ET.fromstring(data)
+                          assert svg.tag==ns+'svg' and list(map(float,svg.get('viewBox').split()))==[0,0,612,792]
+                          if name==live: assert svg.findall('.//'+ns+'text')
+                          for el in svg.iter():
+                              assert el.tag.startswith(ns) and el.tag not in {ns+'script',ns+'foreignObject'}
+                              assert all(not k.split('}')[-1].lower().startswith('on') for k in el.attrib)
+                              for k,v in el.attrib.items():
+                                  if k.split('}')[-1]=='href': assert v.startswith('#') or v.startswith('data:image/png;base64,') or v.startswith('data:image/jpeg;base64,')
+                      (folder/name).write_bytes(data)
+          PY
+      - name: Canonical importer dry runs for every hull
+        run: |
+          mkdir -p /tmp/earth-stage3-reports
+          status=0
+          for bundle in /tmp/earth-stage3/earth-*; do
+            id="$(basename "$bundle")"
+            node scripts/import-ship.mjs "$bundle" > "/tmp/earth-stage3-reports/$id.json" 2> "/tmp/earth-stage3-reports/$id.err" || status=1
+            cat "/tmp/earth-stage3-reports/$id.json" "/tmp/earth-stage3-reports/$id.err"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-stage3-import-reports
+          path: /tmp/earth-stage3-reports/
+          if-no-files-found: ignore
