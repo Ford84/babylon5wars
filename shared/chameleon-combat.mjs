@@ -1,6 +1,7 @@
 // CSS combat adapters: authoritative snapshots and canonical reducers, never public payloads.
 import {chameleonDisguised,classifyChameleonHit,commitApparentDamage,queueChameleonHiddenDamage,observeChameleonDie,takeChameleonHiddenDamage} from './chameleon-sensors.mjs';
 import {hullProfile} from './hull-registry.mjs';
+import {newCondition} from './ship-condition.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 import {resolveFlightAttack} from './centauri-combat-data.mjs';
 const fail=m=>{throw new RangeError(m);};
@@ -15,7 +16,7 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const t=unit.private_state.trial;
  return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,
  public_state:{libraryId:h.id,hullClass:h.class,rolled:unit.public_state?.rolled},
- private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{damage:structuredClone(css.apparentDamage),effects:{weapons:{}}}}}};
+ private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{...newCondition(h.id),damage:structuredClone(css.apparentDamage)}}}};
 }
 // A pair contains both outcomes and breakdowns. Only the apparent result is
 // eligible for opponent publication; the real result is server/owner private.
