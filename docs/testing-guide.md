@@ -87,3 +87,6 @@ The small-craft tactical browser test now exercises all six stored facings for e
 
 ### Routine model replacement
 Follow [model-replacement-guide.md](model-replacement-guide.md) for checksum-bound import, targeted mesh generation, WebGL comparison, fingerprint/activation checks and paired registry updates. Do not reuse stale GPU variants. These checks precede and do not replace the consolidated merge gate or release acceptance.
+
+### Importer transaction regression checks
+On source-preparation/registration changes and ship-import PRs, fast validation includes `tests/ship-import-transaction.test.mjs` and `tests/minbari-four-staged-import.test.mjs`. These require a real SHA-256 match on a test-only synthetic PDF, reject missing or mismatched source reviews, verify dry-run non-mutation, central source-review activation, receipt fingerprints, exact archive bytes, prepared-model reuse, and rollback of assets, module writes and review registries. The five original Minbari records and their historical acceptance evidence are checked separately; original PDFs remain outside Git, and synthetic transaction fixtures do not constitute a source review of those ships. The manual full regression still runs every test; no unrelated failures are suppressed.

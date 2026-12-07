@@ -39,6 +39,11 @@ if(!modelFilesChanged&&paths.some(p=>p.startsWith('.github/workflows/')||p.start
 if(paths.some(p=>/^(?:scripts\/(?:import-ship|ship-import-schema|ship-development|write-imported-ships|ship-capability-report|ship-promotion|ship-acceptance-ci|acceptance-revision|verify-ship-activation)|shared\/(?:ship-activation|imported-ship-serialization))/.test(p))){
  for(const name of ['acceptance-revision','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-import','ship-development'])related.add('tests/'+name+'.test.mjs');
 }
+// Source preparation and registration must retain their end-to-end transaction
+// tests even on importer-only fast PRs. Full mode still runs the full suite.
+if(paths.some(p=>/^scripts\/(?:import-ship\.mjs|prepare-scs\.(?:mjs|py)|scs-(?:components|arcs|sections)\.py|ship-import-schema\.mjs|write-imported-ships\.mjs|verify-ship-activation\.mjs)$/.test(p)||/^tests\/(?:ship-import-fixtures\.mjs|ship-import-transaction\.test\.mjs|minbari-four-staged-import\.test\.mjs)$/.test(p))||route==='ship-import'){
+ for(const name of ['ship-import-transaction','minbari-four-staged-import'])related.add('tests/'+name+'.test.mjs');
+}
 // For gameplay changes, only directly named test files are selected, not
 // fleet-wide acceptance. Other regression remains a manual diagnostic.
 if(route==='ship-import'){
