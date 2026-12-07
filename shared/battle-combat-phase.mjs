@@ -37,7 +37,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   s.attacks=s.cssShipTier.attacks.map(a=>cssPublicAttack(a,s.cssShipTier.snapshot,hullProfile));
   record(s,'css_public_fire',{attacks:s.attacks});
  }
- const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{});
+ const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die);
  const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  tier.privateChoices=adjudication.privateChoices;
  s.pending=adjudication.pending.map(x=>({...x,targetId:tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
@@ -57,8 +57,8 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   }
   if(t.chameleon){
    const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>{
-    const actual=a.cssComparison.actual,d=tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
-    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice]}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
+    const actual=a.cssComparison.actual,d=tier.beamJournals?.[a.id]?.privateJournal??tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
+    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice],...(d.subVolleys?{subVolleys:d.subVolleys}:{}),...(d.volleyRoll!==undefined?{volleyRoll:d.volleyRoll}:{})}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
    });
    t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
   }
