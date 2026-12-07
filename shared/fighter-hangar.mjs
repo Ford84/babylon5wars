@@ -1,6 +1,6 @@
 import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
-import {ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
+import {carrierFighterAmmunition,ammunitionReloadOptions,reloadFighterAmmunition} from './fighter-ammunition.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
@@ -27,7 +27,7 @@ export function fighterHangarOptions(s,ship,hull,available,bays=null){
   const craft=[a,b].flatMap(f=>active(f).map(x=>({id:f.id+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class})));
   return bays.filter(dest=>dest.available&&bayFits(hull,dest,[...carrierBayOccupants(s,ship).filter(c=>c.bayId===dest.systemId&&!ready.has(c.id)),...craft])).map(dest=>({id:JSON.stringify([a.id,b.id,dest.systemId]),flightIds:[a.id,b.id],bayId:dest.systemId,label:a.label+' + '+b.label+' → '+dest.systemId}));
  }));
- const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
+ const ammoStock=t.ammunitionReserve??0,ammo=available?aboard.filter(availableFor).flatMap(f=>{const p=fighterFlightData(f.flightType).ammunitionWeapon;return p&&p.id===carrierFighterAmmunition(hull)?.id?ammunitionReloadOptions(f,p,ammoStock,s.turn,quality,slowFor(f)).map(x=>({...x,id:f.id+':'+x.slot,flightId:f.id,label:f.label+' · Fighter '+x.slot})):[];}):[];
  return {recover,pilots,combine,reserve,pilotTurns,combineTurns,capacity,ammoStock,ammo};
 }
 export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],launchFighters=[],launchFighterSlots=null,loss=[]}){

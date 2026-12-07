@@ -1,5 +1,7 @@
 // Kitchen Sink 6.10, 8.11.6.4, 10.1.5.2; Razarik v2 official SCS.
 // Physical ammunition is separate from energy weapon readiness and generated ship torpedoes.
+import {default as BASIC_MISSILE} from './weapons/basic-fighter-missile.mjs';
+import {default as LIGHT_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
 export {default as LIGHT_BALLISTIC_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
 export {default as LIGHT_ION_TORPEDO} from './weapons/light-ion-torpedo.mjs';
@@ -34,4 +36,25 @@ export function reloadFighterAmmunition(flight,profile,stock,orders,turn,quality
 export function fighterMissileLoss(fighter,profile,structureDamage){
  if(!profile?.losesOnDamage||structureDamage<2||!(fighter.ammunition?.[profile.id]>0))return {fighter,lost:0};
  return {fighter:{...fighter,ammunition:{...fighter.ammunition,[profile.id]:fighter.ammunition[profile.id]-1}},lost:1};
+}
+
+// One reserve type per carrier faction in the current ruleset. Preserve legacy
+// numeric reserve saves; an Earth carrier's stock can never reload torpedoes.
+export function carrierFighterAmmunition(ship){
+ return ship?.faction==='Earth Alliance'?BASIC_MISSILE:['Centauri','Centauri Republic'].includes(ship?.faction)?LIGHT_TORPEDO:null;
+}
+export function equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter,reserve=0,lookup}){
+ const stock=carrierFighterAmmunition(ship);
+ check(integer(reserve,0,10000)&&(!reserve||stock),'Unsupported carrier ammunition reserve');
+ check(loadedPerFighter===undefined||integer(loadedPerFighter,0,stock?.id===BASIC_MISSILE.id?8:4),'Invalid fighter ammunition quantity');
+ const next=structuredClone(flights);let points=reserve*(stock?.points??0);
+ for(const f of next){
+  const p=lookup(f.flightType).ammunitionWeapon;if(!p)continue;
+  check(stock?.id===p.id,'Incompatible fighter ammunition stock');
+  const loaded=loadedPerFighter??p.capacity;
+  const cost=purchaseFighterAmmunition(p,f.fighters.map(()=>loaded));
+  points+=cost.points;
+  for(const x of f.fighters)x.ammunition={...x.ammunition,[p.id]:loaded};
+ }
+ return {flights:next,points,...(reserve?{ammunitionReserve:reserve}:{})};
 }

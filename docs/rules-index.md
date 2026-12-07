@@ -204,3 +204,6 @@ Original Drala Fi v1 and Neshati v1 Reinforcements-1 SCSs, special notes p.1: li
 
 ## Earth Alliance stage 2 fighter catalogue
 - Ships of the Fleet official FCS, PDF p1 for each of six EA types (exact source digests in `shared/earth-fighter-source.mjs`): linked Uni-Pulse Cannon on Starfury variants; Compendium PDF p75 / Kitchen Sink PDF p81 §§8.2.17–18 distinguish Standard-mode Uni-Pulse and Gatling from multiple-pulse ship fire. Printed fighter movement, flight charts, cost and armour, counted structure. Three conventional fighters enabled in catalogue; Badger, Thunderbolt and Gamma source-only until specialist mechanics. See `docs/earth-alliance-stage2.md` and `tests/earth-fighter-catalog.test.mjs`.
+
+## Earth Alliance Basic Fighter Missile
+- Official Badger v2 and Thunderbolt v3 FCS p1, original 2E Compendium PDF pp55,59,107,137; Kitchen Sink §§6.4, 8.11.5, 10.1.5.2: independent missile rolls, 10 launch / 30 travel, jammer halves launch only, innate +3, fighter guidance adds OE bonus when primary arc and LOS are maintained and no other weapons fired. 8 CP each, 10 damage, two launches per fighter per turn, reload one per fighter per full turn, lose one loaded missile per damaging volley of at least 2 internal damage. Tests in `tests/earth-fighter-missiles.test.mjs`; navigator and Y-missiles remain separate work.
