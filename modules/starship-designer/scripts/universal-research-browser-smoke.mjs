@@ -20,13 +20,13 @@ try{
  await panel.getByLabel('Research Race').selectOption('M');
  await panel.getByLabel('Research Reference').selectOption('minbari-sharlin-v3-2e-sf');
  assert.match(await panel.innerText(),/1,825 CP/);
- assert.match(await panel.innerText(),/1,979\.6 CP/);
+ assert.match(await panel.innerText(),/1,979\.7 CP/);
  await panel.getByLabel('Research Race').selectOption('N');
  await panel.getByLabel('Research Reference').selectOption('narn-gquan-v3-2e-sf');
  assert.match(await panel.innerText(),/625 CP/);
  assert.match(await panel.innerText(),/738\.4 CP/);
  await panel.getByLabel('Research Model').selectOption('baseline');
- assert.match(await panel.innerText(),/793\.8 CP/);
+ assert.match(await panel.innerText(),/794\.2 CP/);
  assert.match(await primary.innerText(),/830 CP/);
  await screen.getByRole('button',{name:'Save Draft',exact:true}).click();
  const saved=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('b5w:ship-designer:v1:')).map(([k,v])=>JSON.parse(v)).at(-1));

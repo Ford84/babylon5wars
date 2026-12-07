@@ -2,7 +2,7 @@
 import {hullProfile} from '../../../shared/hull-registry.mjs';
 import {materialiseDraft} from '../design/ship-designer.mjs';
 import {FEATURE_KEYS,FORMS,SUPPORT,WEAPON_EFFECTS,RESEARCH_REFERENCES} from './universal-research-data.mjs';
-export const RESEARCH_VERSION='universal-v1.0-research/stage6-increment1';
+export const RESEARCH_VERSION='universal-v1.0.1-research/stage6-increment2';
 const fail=reason=>({status:'unsupported',combatPoints:null,gameplayApproved:false,reasons:Array.isArray(reason)?reason:[reason]});
 const sum=a=>a.reduce((s,x)=>s+x,0);
 const mean=a=>sum(a)/a.length;
