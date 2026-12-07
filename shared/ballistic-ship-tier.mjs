@@ -1,4 +1,4 @@
-import {recordHarmHit,multiwarheadCount} from './ship-missile-technology.mjs';
+import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
 import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
@@ -121,17 +121,19 @@ export function resolveBallisticShipTier(s,units,die){
   const options={die,choices:tier.choices[a.salvo.id]??{}};
   const r=a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
-  tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{})});exposures.push(...r.exposures);
+  tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{}),...(a.salvo.missileType==='C'&&a.result.hits>0?{chaff:true,chaffSource:a.salvo.sourceId}:{})});exposures.push(...r.exposures);
   if(!r.complete){s.ballisticPending=r.pending;return false;}
  }
  for(const x of s.ships){
   let t=trial(x);t.condition.damage=states[x.id];
   for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.harmRoll))t=recordHarmHit(t,s.turn,a.harmRoll);
+  for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.salvo.missileType==='C'&&a.result.hits>0))t=recordChaffHit(t,a.salvo.sourceId,s.turn);
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
   x.private_state.trial=projectTrial(t,s.turn);
  }
  for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);const reserve=s.defences.flatMap(d=>d.fighterUpdates??[]).find(x=>x.id===f.id);if(reserve){f.lastWeaponTurn=reserve.lastWeaponTurn;f.weaponHistory=reserve.weaponHistory;}}
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
+ for(const x of [...(s.fighterFlights??[]),...(s.shuttles??[])])for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.salvo.missileType==='C'&&a.result.hits>0))Object.assign(x,recordChaffHit(x,a.salvo.sourceId,s.turn));
  for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
  record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;

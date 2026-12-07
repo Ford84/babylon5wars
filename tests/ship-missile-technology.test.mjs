@@ -84,3 +84,10 @@ test('multiwarhead consumes two spaces but expands into independent public attac
  const shots=expandBallisticSalvo({...s,count:multiwarheadCount(s,3)});assert.equal(shots.length,3);assert.equal(new Set(shots.map(x=>x.id)).size,3);assert.ok(shots.every(x=>x.count===1&&x.parentId==='m'));
  assert.equal(publicShipMissileSalvo(s).missileType,'M');
 });
+
+import {recordChaffHit,chaffPenalty} from '../shared/ship-missile-technology.mjs';
+test('chaff stacks by distinct source only and expires at the end of the turn',()=>{
+ const t=recordChaffHit(recordChaffHit(recordChaffHit({},'a',2),'a',2),'b',2);
+ assert.equal(chaffPenalty(t,2),-6);assert.equal(chaffPenalty({private_state:{trial:t}},2),-6);
+ assert.equal(chaffPenalty(t,3),0);assert.equal(chaffPenalty(recordChaffHit(t,'a',3),3),-3);
+});

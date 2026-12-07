@@ -11,7 +11,7 @@ export const SHIP_MISSILE_TYPES=freeze({
  P:warhead('P','Piercing Missile',16,30,20,2244,{damageMode:'Piercing',pendingImpact:true}),
  X:warhead('X','HARM Missile',6,0,30,2248,{magazineStrength:20,shipOnly:true}),
  M:warhead('M','Multiwarhead Missile',24,10,15,2256,{spaces:2,magazineStrength:60,submunitions:6,flightOnly:true}),
- C:warhead('C','Chaff Missile',4,0,20,2230,{magazineStrength:0,fireModifier:-3,pendingImpact:true})
+ C:warhead('C','Chaff Missile',4,0,20,2230,{magazineStrength:0,fireModifier:-3})
 });
 const rack=(id,capacity,armingTurns,rangeBonus,criticalMin,defaultType='B',extra={})=>freeze({id,capacity,armingTurns,rangeBonus,criticalMin,defaultType,...extra});
 export const SHIP_MISSILE_RACKS=freeze(Object.fromEntries([
@@ -133,4 +133,14 @@ export function recordHarmHit(trial,turn,roll){
 export function multiwarheadCount(salvo,activeCount){
  check(integer(activeCount),'Invalid fighter complement');
  return salvo.missileType==='M'?Math.min(6,activeCount,salvo.submunitionCount??6):salvo.count;
+}
+
+export function recordChaffHit(state,sourceId,turn){
+ check(typeof sourceId==='string'&&sourceId&&Number.isInteger(turn)&&turn>=1,'Invalid chaff hit');
+ const old=state.chaff?.turn===turn?state.chaff.sources:[];
+ return {...state,chaff:{turn,sources:[...new Set([...old,sourceId])]}};
+}
+export function chaffPenalty(unit,turn=unit?.movement?.turn){
+ const c=unit?.private_state?.trial?.chaff??unit?.chaff;
+ return c?.turn===turn&&Array.isArray(c.sources)?-3*new Set(c.sources).size:0;
 }

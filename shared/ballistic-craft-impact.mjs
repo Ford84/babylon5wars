@@ -39,6 +39,7 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
 export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},usedSlots=[]}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,flight=target.kind==='fighter-flight';
  let current=structuredClone(state);const trace=[],selected=[...usedSlots];
+ if(s.missileType==='C')return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
  for(let i=0;i<a.result.hits;i++){
   const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&selected.includes(slot))):[];
   if(flight&&!slots.length||!flight&&current.shipDestroyed)break;

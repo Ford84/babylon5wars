@@ -1,3 +1,4 @@
+import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
@@ -56,6 +57,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(condition?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
   const effects=condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
+  const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
   let preview=null,pulseStack=null;
   // Shared calculation for single-target and stack attacks. The EW key and
   // incoming aspect are re-evaluated separately for each candidate.

@@ -63,7 +63,7 @@ export function prepareBallisticShipAttack(args,die){
 export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
  // HARM is a non-damaging sensor effect; never roll a hit location.
- if(s.missileType==='X')return {attack:a,state:structuredClone(state),trace:[],exposures:[],complete:true,pending:null};
+ if(['X','C'].includes(s.missileType))return {attack:a,state:structuredClone(state),trace:[],exposures:[],complete:true,pending:null};
  let current=structuredClone(state);
  const trace=[],exposures=[];
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
