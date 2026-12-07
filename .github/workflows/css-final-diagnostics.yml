@@ -30,6 +30,21 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run test:game
+  main-baseline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Compare full regression at the exact PR base
+        run: npm run test:game
   two-client-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

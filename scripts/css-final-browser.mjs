@@ -40,7 +40,7 @@ async function choose(p,id){
 }
 async function save(p){
  const pending=p.waitForResponse(r=>r.url().endsWith('/private-fleet')&&r.request().method()==='POST');
- await button(p,'Save My Fleet Privately').click();assert.equal((await pending).status(),201);
+ await button(p,'Save My Fleet Privately').click();const response=await pending;assert.equal(response.status(),201,await response.text());
 }
 function txPersist(state,revision,stored,events){
  const db={prepare(sql){const statement=sqlite.prepare(sql);return {bind(...args){return ()=>statement.run(...args);}};}};
@@ -74,10 +74,16 @@ try{
   await button(host,'Create Invitation').click();const invitation=host.getByLabel('Single-Use Invitation Code');await invitation.waitFor();
   await guest.getByLabel('Invitation Code').fill(await invitation.inputValue());await button(guest,'Join Battle').click();await button(guest,'Load Selected Battle').waitFor();await button(guest,'Load Selected Battle').click();
   await Promise.all([heading(host,'Your Private Fleet').waitFor(),heading(guest,'Your Private Fleet').waitFor()]);
+  // Begin the guest draft before the other player saves. Its controls and
+  // unsaved purchases must survive the opposing player's revision update.
+  await choose(guest,real.id);
   await choose(host,fake.id);await save(host);
   const unseen=await api(guest,'/games/'+gameId);assert.equal(unseen.ships.length,0);assert.ok(!JSON.stringify(unseen).includes(fake.id));
   assert.equal(await button(host,'Start Battle With Saved Fleets').isDisabled(),true);
-  await choose(guest,real.id);await save(guest);
+  await guest.getByRole('region',{name:'Battle Information'}).getByText('CSS Host '+uid+' · Fleet Saved Privately',{exact:true}).waitFor();
+  assert.equal(await guest.locator('.fleet-entry').count(),1,'Opposing save discarded guest draft');
+  assert.match(await guest.locator('.fleet-entry').innerText(),/Centurion/i);
+  await save(guest);
   const own=await api(host,'/games/'+gameId);assert.equal(own.ships.length,1);assert.equal(own.ships[0].public_state.libraryId,fake.id);assert.ok(!JSON.stringify(own).includes(real.id));
   await host.screenshot({path:dir+'/host-private-fleet.png'});await guest.screenshot({path:dir+'/guest-private-fleet.png'});
   await button(host,'Start Battle With Saved Fleets').click();await Promise.all([heading(host,'Tactical Battlefield').waitFor(),heading(guest,'Tactical Battlefield').waitFor()]);
