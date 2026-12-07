@@ -48,6 +48,27 @@ import source45 from "./ships/minbari/minbari-troligan-v2-2e-sf.mjs";
 import source46 from "./ships/minbari/minbari-shaveen-v1-2e-rpp.mjs";
 import source47 from "./ships/minbari/minbari-shaveen-police-leader-v3-2e-v4.mjs";
 import source48 from "./ships/minbari/minbari-rolatha-v1-2e-rp2.mjs";
+import source49 from "./ships/narn/narn-rongoth-v2-2e-sf.mjs";
+import source50 from "./ships/narn/narn-rothan-v2-2e-sf.mjs";
+import source51 from "./ships/narn/narn-gquan-v3-2e-sf.mjs";
+import source52 from "./ships/narn/narn-glan-v2-2e-sf.mjs";
+import source53 from "./ships/narn/narn-gquonth-v2-2e-sf.mjs";
+import source54 from "./ships/narn/narn-gtal-v2-2e-sf.mjs";
+import source55 from "./ships/narn/narn-gstor-v2-2e-sf2.mjs";
+import source56 from "./ships/narn/narn-tloth-v3-2e-sf.mjs";
+import source57 from "./ships/narn/narn-trann-v2-2e-sf.mjs";
+import source58 from "./ships/narn/narn-tnarr-v2-2e-sf2.mjs";
+import source59 from "./ships/narn/narn-katoc-v2-2e-sf.mjs";
+import source60 from "./ships/narn/narn-katan-v2-2e-v4.mjs";
+import source61 from "./ships/narn/narn-thentus-v2-2e-sf.mjs";
+import source62 from "./ships/narn/narn-heavy-thentus-v2-2e-sf2.mjs";
+import source63 from "./ships/narn/narn-gkarith-v2-2e-sf.mjs";
+import source64 from "./ships/narn/narn-gsten-v2-2e-sf.mjs";
+import source65 from "./ships/narn/narn-trakk-v2-2e-sf.mjs";
+import source66 from "./ships/narn/narn-tnorr-v2-2e-sf2.mjs";
+import source67 from "./ships/narn/narn-varnic-v2-2e-sf.mjs";
+import source68 from "./ships/narn/narn-varloth-v2-2e-sf.mjs";
+import source69 from "./ships/narn/narn-vakar-v2-2e-v4.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -99,8 +120,29 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/minbari/minbari-troligan-v2-2e-sf.mjs",
   "./ships/minbari/minbari-shaveen-v1-2e-rpp.mjs",
   "./ships/minbari/minbari-shaveen-police-leader-v3-2e-v4.mjs",
-  "./ships/minbari/minbari-rolatha-v1-2e-rp2.mjs"
+  "./ships/minbari/minbari-rolatha-v1-2e-rp2.mjs",
+  "./ships/narn/narn-rongoth-v2-2e-sf.mjs",
+  "./ships/narn/narn-rothan-v2-2e-sf.mjs",
+  "./ships/narn/narn-gquan-v3-2e-sf.mjs",
+  "./ships/narn/narn-glan-v2-2e-sf.mjs",
+  "./ships/narn/narn-gquonth-v2-2e-sf.mjs",
+  "./ships/narn/narn-gtal-v2-2e-sf.mjs",
+  "./ships/narn/narn-gstor-v2-2e-sf2.mjs",
+  "./ships/narn/narn-tloth-v3-2e-sf.mjs",
+  "./ships/narn/narn-trann-v2-2e-sf.mjs",
+  "./ships/narn/narn-tnarr-v2-2e-sf2.mjs",
+  "./ships/narn/narn-katoc-v2-2e-sf.mjs",
+  "./ships/narn/narn-katan-v2-2e-v4.mjs",
+  "./ships/narn/narn-thentus-v2-2e-sf.mjs",
+  "./ships/narn/narn-heavy-thentus-v2-2e-sf2.mjs",
+  "./ships/narn/narn-gkarith-v2-2e-sf.mjs",
+  "./ships/narn/narn-gsten-v2-2e-sf.mjs",
+  "./ships/narn/narn-trakk-v2-2e-sf.mjs",
+  "./ships/narn/narn-tnorr-v2-2e-sf2.mjs",
+  "./ships/narn/narn-varnic-v2-2e-sf.mjs",
+  "./ships/narn/narn-varloth-v2-2e-sf.mjs",
+  "./ships/narn/narn-vakar-v2-2e-v4.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

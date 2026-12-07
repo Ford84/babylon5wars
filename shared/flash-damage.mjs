@@ -5,8 +5,10 @@ import {facingDirections} from './weapon-targeting.mjs';
 import {damageSystemCandidates,applyFlashSystem} from './vorchan-damage.mjs';
 import {fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {applyShuttleVolleys} from './flyer-shuttle.mjs';
-import {defensiveDamage,shieldForAttack} from './advanced-defences.mjs';
+import {defensiveDamage,shieldForAttack,shieldSelectionForAttack} from './advanced-defences.mjs';
 import {selectedFiringOption} from './weapon-rate-of-fire.mjs';
+import {enhancementDamageDice} from './ship-enhancement-rules.mjs';
+import {weaponDamageAfterRange} from './weapon-damage-range.mjs';
 const dirs=['forward','aft','port','starboard'],fail=m=>{throw new RangeError(m)},int=n=>Number.isSafeInteger(n);
 const hull=u=>hullProfile(u.public_state?.libraryId??u.private_state?.trial?.libraryId);
 const active=(u,s)=>s&&!s.shipDestroyed&&!u.withdrawn&&(u.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0);
@@ -20,15 +22,27 @@ export function antimatterDamage(weapon,attack,effects={}){
  if(!int(raw)||raw<0)fail('Invalid antimatter damage result');
  return {flash:true,weaponId:weapon.id,mode:'Flash',margin,x,raw,damage:raw,collateral:Math.floor(raw/4+0.5),dice:[],multiplier:p.multiplier,bonus:p.bonus,criticalReduction:effects.antimatterDamageReduced?2:0};
 }
+// Non-antimatter Flash (Mag Gun): physical damage is rolled only on a hit.
+export function flashDamage(weapon,attack,effects={},dice=[],sourceHull={},range=0){
+ const option=selectedFiringOption(weapon);
+ if(option?.accuracyDamage)return antimatterDamage(weapon,attack,effects);
+ if(weapon.id!=='mag-gun'||!option?.damageDice)fail('Unreviewed rolled Flash weapon');
+ if(attack.hit===false)return {flash:true,weaponId:weapon.id,mode:'Flash',raw:0,damage:0,collateral:0,dice:[],plasma:true};
+ const {count,sides,bonus}=option.damageDice,loss=effects.damageLoss??0;
+ if(!int(loss)||loss<0||!Array.isArray(dice)||dice.length!==count||dice.some(x=>!int(x)||x<1||x>sides))fail('Invalid Flash damage dice');
+ const effectiveDice=enhancementDamageDice(sourceHull,dice,sides,loss),raw=effectiveDice.reduce((n,x)=>n+x,bonus);
+ const damage=weaponDamageAfterRange(raw,range,option.damageDice);
+ return {flash:true,weaponId:weapon.id,mode:'Flash',raw:damage,damage,collateral:Math.floor(damage/4+0.5),dice:[...dice],effectiveDice,plasma:true,formula:{...option.damageDice,damageLoss:loss},range};
+}
 export function flashRecipients(units,target){
  return [target,...units.filter(x=>x.id!==target.id&&!x.withdrawn&&x.q===target.q&&x.r===target.r).sort((a,b)=>a.id.localeCompare(b.id))];
 }
 class AwaitFlash extends Error{constructor(prompt){super('Flash decision required');this.prompt=prompt;}}
-export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null}){
+export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null}){
  if(!Array.isArray(journal)||!Array.isArray(units))fail('Invalid Flash journal');
  const source=units.find(x=>x.id===attack.shipId),target=units.find(x=>x.id===attack.targetId);
  if(!source||!target)fail('Unknown Flash attack endpoints');
- const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},damage=antimatterDamage(weapon,attack,effects);
+ const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damage=areaPlan?{flash:true,weaponId:'energy-mine',mode:'Flash',raw:areaPlan.reduce((n,x)=>n+x.damage,0),damage:areaPlan.reduce((n,x)=>n+x.damage,0),collateral:0,dice:[]}:flashDamage(weapon,attack,effects,damageDice,hull(source)??{},range),category=areaPlan?'ballistic':damage.plasma?'plasma':'antimatter';
  const next=structuredClone(states),trace=[],exposures=[];let cursor=0;
  const request=(type,u,choices,extra={})=>{
   const actorId=type==='location'?source.owner_id:u.owner_id,prompt={type,actorId,targetId:u.id,label:u.label??u.id,choices,...extra};
@@ -39,41 +53,47 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
   else if(!choices.includes(e.value))fail('Invalid Flash defender choice');
   return e.value;
  };
+ const areaFor=u=>areaPlan?.find(x=>x.targetId===u.id);
+ const originFor=u=>areaPlan?{...source,...areaFor(u).directionFrom,sameHexPrevious:{}}:source;
  const aspect=(u,collateral)=>{
-  if(u.id===source.id)return request('aspect',u,dirs,{collateral});
-  const g=attack.collateralAspect&&u.id===target.id?attack.collateralAspect:facingDirections(source,u,{sameHexPrevious:source.sameHexPrevious?.[u.id]});
+  if(!areaPlan&&u.id===source.id)return request('aspect',u,dirs,{collateral});
+  const origin=originFor(u),g=!areaPlan&&attack.collateralAspect&&u.id===target.id?attack.collateralAspect:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
   if(!g.requiresChoice)return g.direction;
   const choices=g.choices?.length?g.choices:dirs;
   return u.id===target.id&&choices.includes(incoming)?incoming:request('aspect',u,choices,{collateral});
  };
  const fighter=(u,s,slot,amount,direction,collateral)=>{
   if(!amount||!fighterFlightStatus(s).activeSlots.includes(slot))return s;
-  const r=resolveFighterVolleys(s,{slot,direction,volleys:[amount]});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
+  const r=resolveFighterVolleys(s,{slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{})});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{
-  if(damage.raw>0)for(const u of flashRecipients(units,target)){
-   let s=next[u.id],collateral=u.id!==target.id,amount=collateral?damage.collateral:damage.raw;
+  if(damage.raw>0)for(const u of areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)){
+   let s=next[u.id],collateral=!areaPlan&&u.id!==target.id,amount=areaPlan?areaFor(u).damage:collateral?damage.collateral:damage.raw;
    if(!active(u,s)||!amount)continue;
    if(u.kind==='shuttle'||u.kind==='combat-flyer'){
-    const r=applyShuttleVolleys(u,s,{damage:amount});next[u.id]=r.state;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral})));continue;
+    const r=applyShuttleVolleys(u,s,{damage:amount,...(damage.plasma?{plasma:true}:{})});next[u.id]=r.state;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral})));continue;
    }
    const direction=aspect(u,collateral);
    if(u.kind==='fighter-flight'){
-    const slots=fighterFlightStatus(s).activeSlots,primary=collateral?null:slots.length===1?slots[0]:request('fighter',u,slots,{collateral,amount});
+    const slots=fighterFlightStatus(s).activeSlots;
+    if(areaPlan){for(const slot of slots)s=fighter(u,s,slot,amount,direction,false);next[u.id]=s;continue;}
+    const primary=collateral?null:slots.length===1?slots[0]:request('fighter',u,slots,{collateral,amount});
     if(primary!==null)s=fighter(u,s,primary,amount,direction,false);
     for(const slot of slots.filter(x=>x!==primary))s=fighter(u,s,slot,damage.collateral,direction,true);
     next[u.id]=s;continue;
    }
    const h=hull(u);if(!h)fail('Flash target has no reviewed ship hull');
    const adaptive=u.private_state?.trial?.advancedSystems?.adaptiveArmour;
-   const shield=u.id===target.id?attack.breakdown?.shield:u.id===source.id?null:shieldForAttack({attacker:source,target:u,turn});
-   const protection=defensiveDamage({damage:amount,shield,adaptiveArmour:adaptive,weaponCategory:'antimatter'});
-   if(adaptive&&protection.damage>0)exposures.push({targetId:u.id,attackId:attack.id,weaponCategory:'antimatter',damageBeforeArmour:protection.damage});
+   let shield;
+   if(areaPlan){const args={attacker:originFor(u),target:u,turn},selection=shieldSelectionForAttack(args);shield=selection.requiresChoice?shieldSelectionForAttack({...args,selectedId:request('shield',u,selection.choices.map(x=>x.id),{amount})}).shield:selection.shield;}
+   else shield=u.id===target.id?attack.breakdown?.shield:u.id===source.id?null:shieldForAttack({attacker:source,target:u,turn});
+   const protection=defensiveDamage({damage:amount,shield,adaptiveArmour:adaptive,weaponCategory:category});
+   if(adaptive&&protection.damage>0)exposures.push({targetId:u.id,attackId:attack.id,weaponCategory:category,damageBeforeArmour:protection.damage});
    amount=protection.damage;
    let section=direction;
    if(!h.hitCharts[section]){
     if(h.hitCharts.forward&&h.hitCharts.aft&&['port','starboard'].includes(section)){
-     const g=u.id===source.id?null:facingDirections(source,u,{sameHexPrevious:source.sameHexPrevious?.[u.id]});
+     const origin=originFor(u),g=!areaPlan&&u.id===source.id?null:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
      section=Number.isFinite(g?.relative)&&Math.abs(g.relative-90)>1e-8&&Math.abs(g.relative-270)>1e-8?(g.relative<90||g.relative>270?'forward':'aft'):request('section',u,['forward','aft'],{collateral,amount});
     }else section='primary';
    }
@@ -91,7 +111,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const choices=token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive);
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
-    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1});
+    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened&&!h.specialRules?.advancedArmour&&!h.advancedArmour});
     s=r.state;next[u.id]=s;amount=r.remaining;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral,chart,roll,token,remaining:amount})));
    }
    next[u.id]=s;

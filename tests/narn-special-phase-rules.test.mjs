@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {commitEnergyMine,advanceEnergyMine,energyMinePublicView,energyMineDamagePlan,pulsarOpportunity,resolvePulsarOpportunity} from '../shared/narn-mine-rules.mjs';
+import {applyBurstBeamHit,burstPowerConstraints,burstCriticalModifier,burstFighterChoices} from '../shared/burst-beam-rules.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition,effectiveCondition,criticalChecksForShip,resolveShipCritical,systemPowerForHull} from '../shared/ship-condition.mjs';
+import {prepareShipPower,shockReactorCapacityForHull} from '../shared/advanced-ship-state.mjs';
+import {WEAPON_CATALOG,STAGED_WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+const source={id:'a',owner_id:'a',q:0,r:0},directions=[{q:0,r:-1},{q:1,r:-1},{q:1,r:0},{q:0,r:1},{q:-1,r:1},{q:-1,r:0}];
+const mine=()=>commitEnergyMine({source,mountId:'mine',turn:1,target:{q:2,r:0},ready:true,geometry:{arcAllowed:true,losClear:true,onBoard:true}});
+test('energy mine secret target, staged dice and bounded scatter are replay-safe',()=>{
+ let m=mine();assert.equal(energyMinePublicView(m).target,undefined);
+ m=advanceEnergyMine(m,()=>16,directions);assert.equal(m.stage,'scatter');assert.deepEqual(energyMinePublicView(m).target,{q:2,r:0});
+ m=advanceEnergyMine(m,()=>3,directions);assert.equal(m.stage,'distance');
+ m=advanceEnergyMine(JSON.parse(JSON.stringify(m)),()=>5,directions);assert.deepEqual(m.impact,{kind:'scatter',hex:{q:4,r:0},distance:2,direction:3});assert.throws(()=>advanceEnergyMine(m,()=>1,directions));
+ const fizzle=advanceEnergyMine(advanceEnergyMine(mine(),()=>20),()=>7);assert.deepEqual(energyMineDamagePlan(fizzle,[]),[]);
+ const hit=advanceEnergyMine(mine(),()=>15);
+ const units=[{id:'friend',owner_id:'a',q:2,r:0},{id:'flight',kind:'fighter-flight',status:'deployed',q:3,r:0},{id:'base',enormous:true,q:2,r:0},{id:'distant',q:4,r:0}];
+ assert.deepEqual(energyMineDamagePlan(hit,units).map(x=>[x.targetId,x.damage,x.eachFighter]),[['friend',30,false],['flight',10,true],['base',15,false]]);
+});
+test('pulsar fires only on craft movement, capacity is consumed even by misses and defender chooses remaining slots',()=>{
+ const target={id:'f',owner_id:'b',kind:'fighter-flight',status:'deployed',q:1,r:0},args={source,target,mountId:'pm',turn:1,activeSlots:[1,2,3,4,5,6],powered:true,stage:'craft-movement',ledger:{turn:1,engaged:16,attacked:['old']}};
+ assert.equal(pulsarOpportunity({...args,stage:'ship-movement'}),null);
+ const o=pulsarOpportunity(args);assert.equal(o.count,2);assert.ok(o.requiresDefenderSelection);
+ assert.throws(()=>resolvePulsarOpportunity({opportunity:o,selectedSlots:[1,1],defence:7,die:()=>12}));
+ const r=resolvePulsarOpportunity({opportunity:o,selectedSlots:[2,5],defence:7,die:()=>12});assert.equal(r.hits,1);assert.equal(r.ledger.engaged,18);
+ assert.equal(pulsarOpportunity({...args,ledger:r.ledger}),null);
+ assert.equal(pulsarOpportunity({...args,turn:2,ledger:r.ledger}).count,6);
+});
+const hull=hullProfile('centauri-vorchan-v3-2e-sf'),power=systemPowerForHull(hull.id);
+const trial=()=>({libraryId:hull.id,condition:newCondition(hull.id),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
+const hit=(t,id)=>applyBurstBeamHit({trial:t,hull,turn:1,systemId:id,systemPower:power,reactorCapacity:shockReactorCapacityForHull(hull)});
+test('burst beam structure loss, noncumulative powered hits and zero damage critical modifiers',()=>{
+ const base=trial(),system='twin_nose_port',t=hit(hit(base,'primary_structure').trial,'primary_structure').trial;
+ assert.equal(effectiveCondition(t,2).reactorLoss,2);
+ const powered=hit(t,system);assert.equal(powered.effect.brownout,power[system]);assert.equal(hit(powered.trial,system).effect.kind,'duplicate');
+ assert.deepEqual(burstPowerConstraints(powered.trial,2).forced,[system]);assert.equal(burstPowerConstraints(powered.trial,3).brownout,0);
+ const n=hit(hit(base,'engine').trial,'engine').trial;assert.equal(burstCriticalModifier(n,1,'engine'),8);assert.equal(burstCriticalModifier(n,2,'engine'),0);
+ const check=criticalChecksForShip(n,1).find(x=>x.systemId==='engine');assert.ok(check);
+ const critical=resolveShipCritical(n,1,check,7);assert.equal(critical.result.total,15);assert.equal(critical.result.modifierBreakdown.burst,8);
+ assert.equal(base.condition.damage.tracks.engine.marked,0);
+ assert.deepEqual(burstFighterChoices({activeSlots:[1,2,3],alreadyForced:[2]}),[1,3]);
+});
+test('forced power-off cannot release brownout power into thrust; pre-existing deactivation does not drain power',()=>{
+ const id='twin_nose_port',base=trial(),n=hit(base,id).trial;
+ const p=prepareShipPower({hull,trial:n,turn:2,reactorLoss:effectiveCondition(n,2).reactorLoss});
+ const ordinary=prepareShipPower({hull,trial:base,turn:2,reactorLoss:0});
+ assert.ok(p.allocation.deactivated.includes(id));assert.equal(p.allocation.availablePower,ordinary.allocation.availablePower);
+ const already=trial();already.powerAllocation.deactivated=[id];
+ assert.equal(hit(already,id).effect.brownout,0);
+});
+test('source-reviewed special registrations distinguish craft movement fire',()=>{for(const id of ['energy-mine','pulsar-mine','burst-beam']){assert.ok(STAGED_WEAPON_CATALOG[id]);assert.equal(Object.hasOwn(WEAPON_CATALOG,id),true);}});

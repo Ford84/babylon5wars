@@ -1,3 +1,4 @@
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {rateReadiness,variableRate} from './weapon-rate-of-fire.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -34,7 +35,8 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(!mount)throw new RangeError('Unknown Vorchan weapon mount');
  if(!Number.isInteger(turn)||turn<1||!Number.isInteger(gun)||gun<1||gun>mount.individualGuns)throw new RangeError('Invalid weapon turn or gun');
  const reasons=[];if(trial?.capturedWeaponsLocked)reasons.push('Captured vessel weapons locked');
- if(mount.weaponId==='ballistic-torpedo')return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
+ if(mount.weaponId==='pulsar-mine')return {mountId,gun,turn,ready:false,reasons:['Automatic Fire During Enemy Craft Movement'],individualGuns:1,chargeTurns:null};
+ if(shipBallisticProfile(mount.weaponId))return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
  if(trial?.condition){const condition=effectiveCondition(trial,turn);if(condition.shipDestroyed)reasons.push('Ship destroyed');if(condition.commandDisabled)reasons.push('Command systems disabled');if(condition.powerOff)reasons.push('Reactor shut down');}
 
  if(!trial||!hullProfile(trial.libraryId))reasons.push('Authoritative Vorchan SCS state missing');

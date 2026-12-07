@@ -9,7 +9,8 @@ import {shuttleDamageState,applyShuttleDamageState} from './flyer-shuttle.mjs';
 import {stampFighterDamage} from './fighter-combat.mjs';
 // Authoritative ballistic ship tier, resolved before conventional ship fire.
 // Ballistic and conventional defensive allocations share the same reserve pool.
-import {BALLISTIC_TORPEDO,ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
 import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
@@ -22,10 +23,10 @@ const gunKey=x=>[x.shipId,x.mountId,x.gun].join(':');
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const active=(s,t)=>s&&!s.withdrawn&&(isBallisticCraft(s)?s.status==='deployed'&&(s.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0):!effectiveCondition(trial(s),t).shipDestroyed);
 export function incomingBallisticShips(s,units,playerId){
- return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
+ return (s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.proximity&&!a.cancelled&&!a.resolved).flatMap(expandBallisticSalvo).flatMap(salvo=>{
   const current=units.find(u=>u.id===salvo.sourceId),source=lightTorpedoSalvo(salvo)?{...(current??salvo.sourceSnapshot),ballisticOtherFire:Object.values(s.fighterOrders??{}).flat().some(o=>o.attackerId===salvo.sourceId)}:current,target=units.find(u=>u.id===salvo.targetId);
   if(!source||!target||(!target.private_state?.trial&&!isBallisticCraft(target))||!active(target,s.turn)||playerId&&target.owner_id!==playerId)return [];
-  const impact=ballisticImpact(salvo,target,{...BALLISTIC_TORPEDO,maximumTravelRange:salvo.maximumTravelRange??25});
+  const impact=ballisticImpact(salvo,target,ballisticSalvoProfile(salvo));
   if(!impact.eligible)return [];
   const origin=ballisticOriginSource(salvo,source,target,s.lastHexEntry??{});
   const aspect=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
@@ -68,7 +69,7 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
  }
  return {assignments:out,directions:{...directions},shieldChoices:{...shieldChoices}};
 }
-function filterAfterBallistics(s){
+export function filterAfterBallistics(s){
  const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
  const ships=new Map(s.ships.map(x=>[x.id,x]));
  const units=new Map([...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
@@ -97,7 +98,7 @@ function filterAfterBallistics(s){
 // launched remain simultaneous even if their source is destroyed in the tier.
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
- 
+
  if(!s.ballisticTier){
   const entries=incomingBallisticShips(s,units),attacks=[];
   for(const e of entries){
@@ -126,7 +127,7 @@ export function resolveBallisticShipTier(s,units,die){
  }
  for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);const reserve=s.defences.flatMap(d=>d.fighterUpdates??[]).find(x=>x.id===f.id);if(reserve){f.lastWeaponTurn=reserve.lastWeaponTurn;f.weaponHistory=reserve.weaponHistory;}}
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
- for(const a of s.ballisticSalvos)a.resolved=true;
+ for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
  record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;
 }

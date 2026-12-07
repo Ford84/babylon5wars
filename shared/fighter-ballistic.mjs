@@ -4,12 +4,13 @@ import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs'
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
 import {spendFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {ballisticDistance} from './ballistic-weapons.mjs';
+import {fighterBallisticProfile} from './ballistic-profiles.mjs';
 import {standardFighterArc} from './fighter-targeting.mjs';
 import {bearingDegrees,lineOfSight} from './weapon-targeting.mjs';
 import {jammerBlocksLink} from './advanced-defences.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
-export const lightTorpedoSalvo=s=>s.weaponId===LIGHT_BALLISTIC_TORPEDO.id;
+export const lightTorpedoSalvo=s=>fighterBallisticProfile(s.weaponId)!==null;
 const profile=f=>fighterFlightData(f.flightType).ammunitionWeapon;
 const inArc=(f,t)=>standardFighterArc(f,t,bearingDegrees(f,t,{sameHexPrevious:f.sameHexPrevious?.[t.id]}));
 export function fighterBallisticOptions(f,units,turn){

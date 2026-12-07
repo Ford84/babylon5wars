@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classSMagazineExplosion,replayMagazineExplosion} from '../shared/missile-magazine.mjs';
+import {initialVorchanDamage} from '../shared/vorchan-damage.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+const id='minbari-sharlin-v3-2e-sf',h=hullProfile(id);
+test('magazine replay pauses for each location, preserves state and uses normal armour only once per system',()=>{
+ const damage=initialVorchanDamage(id),explosion=classSMagazineExplosion({state:{stored:4},naturalRoll:20,section:'forward'}).explosion;
+ const roll=h.hitCharts.forward.find(x=>x[2]==='forward_structure')[0];
+ const first=replayMagazineExplosion({state:damage,explosion});
+ assert.deepEqual(first.pending,{kind:'location',volley:0,choices:[]});
+ const one=[{kind:'location',volley:0,value:roll}];
+ const pending=replayMagazineExplosion({state:damage,explosion,journal:one});assert.equal(pending.pending.volley,1);
+ const journal=[...one,{kind:'location',volley:1,value:roll}];
+ const r=replayMagazineExplosion({state:damage,explosion,journal});assert.ok(r.complete);
+ assert.equal(r.state.tracks.forward_structure.marked,20-h.scs.systems.find(x=>x.id==='forward_structure').armour);
+ assert.equal(damage.tracks.forward_structure.marked,0);
+ assert.deepEqual(replayMagazineExplosion({state:damage,explosion,journal:JSON.parse(JSON.stringify(journal))}),r);
+ assert.throws(()=>replayMagazineExplosion({state:damage,explosion,journal:[{kind:'location',volley:0,value:21}]}));
+});

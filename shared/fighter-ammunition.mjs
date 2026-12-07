@@ -2,6 +2,7 @@
 // Physical ammunition is separate from energy weapon readiness and generated ship torpedoes.
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
 export {default as LIGHT_BALLISTIC_TORPEDO} from './weapons/light-ballistic-torpedo.mjs';
+export {default as LIGHT_ION_TORPEDO} from './weapons/light-ion-torpedo.mjs';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 export function purchaseFighterAmmunition(profile,loads,reserve=0){

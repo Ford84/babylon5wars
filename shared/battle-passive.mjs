@@ -1,3 +1,4 @@
+import {MAP_PRESETS} from './battle-setup.mjs';
 import {passiveCargoLoss} from './cargo-rules.mjs';
 import {passiveGravityNetCommand} from './battle-gravity-net.mjs';
 import {fixedEWForUnits} from './elint.mjs';
@@ -28,6 +29,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
+  else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
+  else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
   else if(s.podPending)command={type:'pod-security',shift:2};
@@ -45,7 +48,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
+  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
   else if(s.phase==='ew_commit'){
    command={type:'ew',defensive:0,offensive:{}};
    const t=trial(ship),hull=hullProfile(t.libraryId);
@@ -74,7 +77,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.bays?o.bays.flatMap(b=>b.occupants.slice(0,b.lossRequired).map(x=>x.id)):passiveCargoLoss(o.lossOptions,o.lossRequired)};}
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};
   else if(s.phase==='movement')command=tractorTargetLink(s,ship.id)?{type:'movement-done'}:trial(ship).movement.state.remaining?{type:'move',action:{type:'advance',hexes:trial(ship).movement.state.remaining}}:{type:'movement-done'};
-  else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id};}
+  else if(s.phase==='critical_resolution'){const r=s.criticalResolution;command={type:r.stage==='magazine_choice'?'critical-choice':r.stage.endsWith('_roll')?'critical-roll':'critical-ok',stage:r.stage,checkId:r.check.id,...(r.stage==='magazine_choice'?{value:r.magazinePending.choices[0]}:{})};}
   else if(s.ballisticPending){const p=s.ballisticPending;command={type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]};}
   else if(s.phase==='fire_commit')command={type:'fire',fire:{shots:[]}};
   else if(s.phase==='fire_resolution'&&s.resolution){

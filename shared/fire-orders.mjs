@@ -1,3 +1,4 @@
+import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
@@ -28,6 +29,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(!shot||!isId(shot.shipId)||!isId(shot.mountId)||!integer(shot.gun)||!['offensive','defensive'].includes(shot.role))throw new RangeError('Invalid gun declaration');
   const ship=byId.get(shot.shipId),mount=hullProfile(ship?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(!ship||ship.owner_id!==playerId||!hullProfile(ship.public_state?.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId)||!mount)throw new RangeError('Weapon is not on your Vorchan');
+  if(mount.weaponId==='pulsar-mine')throw new RangeError('Pulsar Mines fire automatically during enemy craft movement');
   if(ballisticProfile(mount.weaponId))throw new RangeError('Ballistic weapons must be launched before movement');
   const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(weapon);
   if(weapon.weaponMovement)throw new RangeError('Use the dedicated Weapon-Based Movement phase');
@@ -41,6 +43,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
+   if(isBurstBeam(weapon)&&!burstTargetEligible(target))throw new RangeError('Burst Beam requires an eligible ship or fighter');
    if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))throw new RangeError('EP gun requires an eligible fighter or shuttle');
    if(podCollateralHost(ship,target,ships)&&!conventionalCollateralSupported(mode))throw new RangeError('This firing mode requires further attached-pod collateral rules');
    if(!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role,target}))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');

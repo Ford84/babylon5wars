@@ -1,4 +1,5 @@
-import {replayFlashAttack} from './flash-damage.mjs';
+import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
+import {flashDamage,replayFlashAttack} from './flash-damage.mjs';
 import {electroPulseCandidates,electroPulseCriticalCount,replayElectroPulseHit} from './electro-pulse-resolution.mjs';
 import {shipFireQueue} from './pod-collateral.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
@@ -25,9 +26,9 @@ function nextAttack(s){
  const r=s.resolution;r.index++;
  if(r.index>=r.queue.length){record(s,'combat_dice',{rolls:s.dice});s.resolution=null;s.damageRolled=true;return true;}
  const shot=r.queue[r.index];
- Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,pulseBase:null,pulseChoices:[],pulsePending:null,flashPending:null,flashBase:null,flashLastRoll:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
+ Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
  const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
- if(shot.mode==='Special'){
+ if(shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state.libraryId,shot.mountId))){
   const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[]);
   if(!slots.length){d.epSkipped=true;r.skipDamage=true;}else if(target.kind==='fighter-flight'){r.stage='ep_choice';r.candidates=slots;}
   r.epEffect=null;
@@ -102,6 +103,12 @@ export function advanceGuidedCombat(s,playerId,command,die){
  if(!r||r.actorId!==playerId||command.attackId!==r.attack.id||command.stage!==r.stage)fail('This combat prompt has changed');
  r.armourPaid??=[];r.piercingExtras??=[];if(r.raking&&r.damage?.plasmaStream&&!r.beamPlan)r.beamPlan=beamPlan(r.damage,r.states[r.attack.targetId].libraryId,r.incoming,r.sideChoice,r.piercingExtras);
  const d=diceFor(s),a=r.attack;
+ if(r.stage==='burst_roll'||r.stage==='burst_choice'){
+  const p=r.burstPending,roll=r.stage==='burst_roll';
+  if(command.type!==(roll?'combat-roll':'combat-choice')||!roll&&!p.choices.includes(command.value))fail('Invalid Burst Beam decision');
+  d.burstJournal.push({kind:p.kind,value:roll?die(20):command.value});
+  record(s,'burst_beam_decision',{attackId:a.id,...d.burstJournal.at(-1)});return advanceBurstPrompt(s);
+ }
  if(command.type==='combat-roll'){
   if(r.stage==='flash_roll'){
    const p=r.flashPending,value=die(20);d.flashJournal.push({type:p.type,targetId:p.targetId,value});r.flashLastRoll=value;r.stage='flash_roll_result';record(s,'flash_location_rolled',{attackId:a.id,targetId:p.targetId,chart:p.chart,roll:value});
@@ -129,6 +136,10 @@ export function advanceGuidedCombat(s,playerId,command,die){
    Object.assign(d,shipDamageDice(weapon,a,die));
    const source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
    const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
+   if(a.mode==='Flash'){
+    r.damage=flashDamage(weapon,a,source.private_state.trial.condition.effects.weapons[a.mountId]??{},d.damageDice,hull,range);
+    r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;
+   }
    r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0}):rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':hullProfile(target.public_state.libraryId).class,damageLoss:source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0});
    if(a.mode==='Sustained')r.damage=sustainedDamage({weapon,trial:source.private_state.trial,mountId:a.mountId,targetId:target.id,damage:r.damage,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive});
    else if(a.mode!=='Pulse'&&target.private_state?.trial?.advancedSystems){
@@ -145,13 +156,13 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
   record(s,'combat_result_acknowledged',{attackId:a.id,stage:r.stage});
-  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);if(a.mode==='Flash'){r.flashBase=structuredClone(r.states);d.flashJournal=[];return advanceFlashPrompt(s);}if(a.mode==='Special'){const source=s.fireSnapshot.find(x=>x.id===a.shipId);if(electroPulseCriticalCount(source,a.mountId))r.stage='ep_effect_roll';else finishEpHit(s);}else prepareLocation(s);}
+  if(r.stage==='attack_result'){if(!a.hit||r.skipDamage)return nextAttack(s);if(a.mode==='Flash'){r.flashBase=structuredClone(r.states);d.flashJournal=[];const source=s.fireSnapshot.find(x=>x.id===a.shipId),weapon=hullWeapon(source.public_state.libraryId,a.mountId);if(weapon.firingOptions.some(o=>o.accuracyDamage))return advanceFlashPrompt(s);r.stage='damage_roll';r.actorId=source.owner_id;return false;}if(a.mode==='Special'){const source=s.fireSnapshot.find(x=>x.id===a.shipId);if(isBurstBeam(hullWeapon(source.public_state.libraryId,a.mountId))){d.burstJournal=[];return advanceBurstPrompt(s);}if(electroPulseCriticalCount(source,a.mountId))r.stage='ep_effect_roll';else finishEpHit(s);}else prepareLocation(s);}
   else if(r.stage==='flash_roll_result')return advanceFlashPrompt(s);
   else if(r.stage==='flash_result')return nextAttack(s);
-  else if(r.stage==='ep_result')return nextAttack(s);
+  else if(r.stage==='ep_result'||r.stage==='burst_result')return nextAttack(s);
   else if(r.stage==='location_result'){if(r.damage?.piercing&&r.beamPlan?.[r.rakeIndex]?.chart&&r.token==='primary'){r.stage='location_roll';r.actorId=owner(s,a.shipId);}else if(r.token==='primary'){r.stage='primary_roll';r.actorId=owner(s,a.shipId);}else prepareSystem(s);}
   else if(r.stage==='primary_result')prepareSystem(s);
-  else if(r.stage==='damage_result'){if(a.pulseStack)return advancePulsePrompt(s);if(r.raking&&r.damage.damage>0)prepareBeamPlan(s);else{if(r.raking)emit(s);return nextAttack(s);}}
+  else if(r.stage==='damage_result'){if(a.mode==='Flash')return advanceFlashPrompt(s);if(a.pulseStack)return advancePulsePrompt(s);if(r.raking&&r.damage.damage>0)prepareBeamPlan(s);else{if(r.raking)emit(s);return nextAttack(s);}}
   else if(r.stage==='rake_result'){
    r.rakeIndex++;if(r.rakeIndex>=r.beamPlan.length||r.states[a.targetId].shipDestroyed){r.trace=r.rakeTrace;emit(s);return nextAttack(s);}prepareRakeLocation(s);
   }
@@ -177,10 +188,19 @@ export function advanceGuidedCombat(s,playerId,command,die){
 function advanceFlashPrompt(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),weapon=hullWeapon(source.public_state.libraryId,a.mountId),directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
  const incoming=directions[source.id+':'+target.id];s.choices[a.id]={incoming};
- const result=replayFlashAttack({units:s.fireSnapshot,states:r.flashBase,attack:a,weapon,turn:s.turn,journal:d.flashJournal,incoming});
+ const result=replayFlashAttack({units:s.fireSnapshot,states:r.flashBase,attack:a,weapon,turn:s.turn,journal:d.flashJournal,incoming,damageDice:d.damageDice});
  r.states=result.states;r.trace=result.trace;r.damage=result.damage;r.flashPending=result.pending;r.candidates=result.pending?.choices??[];
  if(result.complete){r.stage='flash_result';r.actorId=source.owner_id;record(s,'flash_damage_resolved',{attackId:a.id,damage:r.damage,trace:r.trace});emit(s);return false;}
  r.actorId=result.pending.actorId;r.stage=result.pending.type==='location'?'flash_roll':'flash_choice';return false;
+}
+function advanceBurstPrompt(s){
+ const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId);
+ const directions=Object.assign({},...s.defences.map(x=>x.directions||{})),incoming=directions[source.id+':'+target.id];s.choices[a.id]={incoming};
+ const result=replayBurstBeamHit({source,target,state:r.states[target.id],attack:a,turn:s.turn,journal:d.burstJournal,effects:r.epEffects??[],incoming});
+ r.burstPending=result.pending;r.candidates=result.pending?.choices??[];
+ if(!result.complete){r.stage=['location','primary'].includes(result.pending.kind)?'burst_roll':'burst_choice';r.actorId=result.pending.actorId;return false;}
+ r.states[target.id]=result.state;r.burstEffect=result.result;r.damage={damage:0};r.epEffects??=[];if(result.dropout)r.epEffects.push(result.dropout);
+ r.stage='burst_result';r.actorId=source.owner_id;record(s,'burst_beam_resolved',result.result);emit(s);return false;
 }
 function finishEpHit(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId);
@@ -207,5 +227,5 @@ function guidedDamagePreview(s,r){
 }
 export function guidedCombatView(s){
  const r=s.resolution;if(!r)return null;
- return {stage:r.stage,actorId:r.actorId,attack:r.attack,dice:diceFor(s),...(r.attack.mode==='Special'?{epEffect:r.epEffect??null}:{}),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,damagePreview:guidedDamagePreview(s,r),trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),...(r.attack.mode==='Flash'?{flashPending:r.flashPending,flashLastRoll:r.flashLastRoll}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
+ return {stage:r.stage,actorId:r.actorId,...(r.stage.startsWith('burst_')?{burstPending:r.burstPending??null,burstEffect:r.burstEffect??null}:{}),attack:r.attack,dice:diceFor(s),...(r.attack.mode==='Special'?{epEffect:r.epEffect??null}:{}),chart:r.chart,token:r.token,candidates:r.candidates,selected:r.selected,damage:r.damage,damagePreview:guidedDamagePreview(s,r),trace:r.trace,locationResults:r.locationResults,skipDamage:r.skipDamage,raking:r.raking,rakeIndex:r.rakeIndex+1,rakeCount:r.beamPlan?.length||0,piercing:!!r.damage?.piercing,...(r.damage?.pulse?{pulse:true,pulseCount:r.damage.pulseCount}:{}),...(r.pulsePending?{pulsePending:r.pulsePending}:{}),...(r.attack.mode==='Flash'?{flashPending:r.flashPending,flashLastRoll:r.flashLastRoll}:{}),part:r.beamPlan?.[r.rakeIndex],index:r.index+1,total:r.queue.length};
 }

@@ -1,3 +1,4 @@
+import {MAP_PRESETS} from './battle-setup.mjs';
 import {commitGravityNet} from './battle-gravity-net.mjs';
 import {commitFighterBallistics} from './fighter-ballistic.mjs';
 import {podActors,commitPodAttach} from './breaching-pod-battle.mjs';
@@ -26,26 +27,26 @@ export const PHASE_COMMANDS=Object.freeze({
  },
  ballistic_launch:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next,attackShips}=context;
-  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
-  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders);if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
+  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});next(s,'ew_commit');}
   settleAutomaticActions(s,die);return s;
- 
+
  },
  adjust:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,completeTurn}=context;
   if(command.type!=='self-repair')fail('Commit self-repair orders or decline');
   commitRepairOrders(s,playerId,command);if(!repairActors(s).length)completeTurn(s);
   settleAutomaticActions(s,die);return s;
- 
+
  },
  link_unlink:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,completeTurn}=context;
   if(command.type!=='tractor-orders')fail('Commit tractor orders');commitTractorOrders(s,playerId,command);if(!tractorActors(s).length){resolveTractorOrders(s);completeTurn(s);}settleAutomaticActions(s,die);return s;
- 
+
  },
  close_combat_ew:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,combat}=context;
@@ -54,7 +55,7 @@ export const PHASE_COMMANDS=Object.freeze({
   s.closeCombatEW[ship.id]=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions),command.allocation);
   if(ccewEligible(s).every(x=>Object.hasOwn(s.closeCombatEW,x.id))){record(s,'close_combat_ew_revealed',{allocations:s.closeCombatEW});startFighterDeclarations(s);}
   settleAutomaticActions(s,die);return s;
- 
+
  },
  combat_pivot:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,openFighterOrders,combat}=context;
@@ -67,7 +68,7 @@ export const PHASE_COMMANDS=Object.freeze({
   }else if(command.type==='combat-pivot-done'){s.locks[playerId]=true;if([...activeFighterFlights(s),...activeCombatFlyers(s)].every(f=>s.locks[f.owner_id]))openFighterOrders(s);}
   else fail('Choose combat pivot or finish');
   settleAutomaticActions(s,die);return s;
- 
+
  },
  fighter_orders:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next}=context;
@@ -77,7 +78,7 @@ export const PHASE_COMMANDS=Object.freeze({
   const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,orders:command.flyerOrders??[]});
   if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
- 
+
  },
  fighter_aspect:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,endTurn}=context;
@@ -85,7 +86,7 @@ export const PHASE_COMMANDS=Object.freeze({
   if(command.type!=='fighter-aspect'||p.actorId!==playerId||!p.choices.includes(command.direction))fail('Choose a legal incoming aspect');
   p.direction=command.direction;if(s.fighterAspects.every(x=>x.direction))endTurn(s,die);
   settleAutomaticActions(s,die);return s;
- 
+
  },
  fighter_attack_result:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next,endTurn,finishFighterCombat,resolveFighterShipDamage}=context;
@@ -94,7 +95,7 @@ export const PHASE_COMMANDS=Object.freeze({
   record(s,'fighter_attack_acknowledged',{attackId:p.attackId});s.fighterResultQueue.shift();
   if(!s.fighterResultQueue.length){const tier=s.fighterResultTier;s.fighterResultTier=null;if(tier==='exchange'){if(fighterExchangePrompt(s.fighterExchange))next(s,'fighter_damage');else finishFighterCombat(s,die);}else if(resolveFighterShipDamage(s,{}))endTurn(s,die);}
   settleAutomaticActions(s,die);return s;
- 
+
  },
  fighter_ship_damage:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,endTurn,resolveFighterShipDamage}=context;
@@ -103,7 +104,7 @@ export const PHASE_COMMANDS=Object.freeze({
   s.fighterShipChoices={...s.fighterShipChoices,[p.choiceType==='system'?'systemChoice':'sideChoice']:command.choice};
   if(resolveFighterShipDamage(s,s.fighterShipChoices)){s.fighterShipChoices={};endTurn(s,die);}
   settleAutomaticActions(s,die);return s;
- 
+
  },
  fighter_damage:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,finishFighterCombat}=context;
@@ -111,6 +112,6 @@ export const PHASE_COMMANDS=Object.freeze({
   s.fighterExchange=advanceFighterExchange(s.fighterExchange,playerId,command.slot);
   if(!fighterExchangePrompt(s.fighterExchange))finishFighterCombat(s,die);
   settleAutomaticActions(s,die);return s;
- 
+
  }
 });

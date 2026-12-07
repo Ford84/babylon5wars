@@ -1,14 +1,14 @@
 // Combat Flyers use the shuttle lifecycle, NOT fighter-flight formations.
 // The subtype and stats are constructed by the server from the reviewed SCS.
-import {COMBAT_FLYER,LARISI,ASSAULT_FLYER,assaultShuttleProfileForHull,armedShuttleProfile,armedShuttleName,createArmedShuttles,moveCombatFlyer} from './combat-flyers.mjs';
+import {COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,assaultShuttleProfileForHull,armedShuttleProfile,armedShuttleName,createArmedShuttles,moveCombatFlyer} from './combat-flyers.mjs';
 // Legacy API name; now means any individually armed shuttle, never a fighter flight.
 export const isCombatFlyer=x=>!!armedShuttleProfile(x);
 export function carrierArmedShuttleProfile(hull){return assaultShuttleProfileForHull(hull)??COMBAT_FLYER;}
 export function combatFlyerCapacity(hull){
- const profile=carrierArmedShuttleProfile(hull),assault=profile===LARISI||profile===ASSAULT_FLYER,card=assault?hull?.assaultShuttleComplement:hull?.combatFlyers;
+ const profile=carrierArmedShuttleProfile(hull),assault=profile===LARISI||profile===ASSAULT_FLYER||profile===TKHAR,card=assault?hull?.assaultShuttleComplement:hull?.combatFlyers;
  if(hull?.assaultShuttleComplement&&!assault)throw new RangeError('Unknown assault shuttle profile');
  const capacity=card?.capacity??(assault?hull?.hangar?.assaultShuttles:hull?.hangar?.flyers)??0;
- const maximum=profile===ASSAULT_FLYER?2:profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):Math.max(2,card?.capacity===hull?.hangar?.flyers&&Number.isInteger(card?.capacity)?card.capacity:2);
+ const maximum=profile===TKHAR?12:profile===ASSAULT_FLYER?2:profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):Math.max(2,card?.capacity===hull?.hangar?.flyers&&Number.isInteger(card?.capacity)?card.capacity:2);
  if(!Number.isInteger(capacity)||capacity<0||capacity>maximum)throw new RangeError('Invalid reviewed Combat Flyer capacity');
  if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost)throw new RangeError('Unreviewed Combat Flyer cost');
  if(assault&&capacity!==hull?.hangar?.assaultShuttles)throw new RangeError('Assault shuttle hangar capacity mismatch');

@@ -1,3 +1,4 @@
+import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacity} from './shock-cannon-rules.mjs';
 import {effectiveEngineHull} from './advanced-engine-module.mjs';
 import {crewFor} from './crew-rules.mjs';
@@ -78,7 +79,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
 // The actual tractor cost will be determined by server geometry in Stage 11G.
 export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={}}){
  check(int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Power already committed or invalid turn');
- if((trial.condition?.damage?.shockPowerLoss??0)>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
+ if(((trial.condition?.damage?.shockPowerLoss??0)+(trial.condition?.damage?.burstBeam?.permanentLoss??0))>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length,'Invalid power allocation');
  check(Array.isArray(doubleArm)&&new Set(doubleArm).size===doubleArm.length&&obj(tractorReserve)&&Object.values(tractorReserve).every(int),'Invalid advanced power choices');
  check(int(extraEW),'Invalid extra EW');
@@ -87,7 +88,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  check(!initial||state?.revision===1,'Invalid advanced state revision');
  check(!initial||trial.advancedSystems||turn===1,'Advanced state missing from ongoing battle');
  check(doubleArm.every(id=>Object.hasOwn(c.sustained,id))&&Object.keys(tractorReserve).every(id=>c.tractors.includes(id)),'Unknown advanced power mount');
- const dead=new Set(destroyedSystems),inactive=new Set(deactivated);
+ const dead=new Set(destroyedSystems),inactive=new Set([...deactivated,...burstPowerConstraints(trial,turn,destroyedSystems).forced]);
  for(const [id,sc] of Object.entries(c.sustained)){
   const prev=state.sustained[id];
   check(prev&&prev.turn===turn-1,'Missing sustained arming history');
@@ -147,6 +148,7 @@ export function publicPowerJournal(allocation){
 // rather than needlessly shutting down a deficit hull each turn.
 export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0){
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
+ for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
  let remaining=hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));

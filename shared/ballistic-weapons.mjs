@@ -5,7 +5,7 @@ import {crewDamageDice} from './crew-rules.mjs';
 // launch geometry, owner, EW, defensive allocations and phase; never trust a client.
 import {rollDice} from './dice.mjs';
 import {ballisticProfile as BALLISTIC_TORPEDO} from './weapons/ballistic-torpedo.mjs';
-import LIGHT_BALLISTIC_TORPEDO from './weapons/light-ballistic-torpedo.mjs';
+import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
 export {BALLISTIC_TORPEDO};
 const require=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -17,17 +17,24 @@ export function ballisticDistance(a,b){
 }
 function stateValid(state,profile){
  require(state&&int(state.stored,0,profile.capacity)&&int(state.turn,1)&&typeof state.online==='boolean','Invalid launcher state');
- require(state.online||state.stored===0,'Offline launcher cannot store torpedoes');
+ require(profile.magazine||state.online||state.stored===0,'Offline launcher cannot store torpedoes');
+ if(profile.magazine)require(int(state.chargedTurns,0,profile.armingTurns)&& (state.online||state.chargedTurns===0),'Invalid missile rack charge state');
+ if(profile.generated)require(int(state.chargedTurns,0,profile.armingTurns)&&state.stored===(state.chargedTurns===profile.armingTurns?1:0)&& (state.online||state.chargedTurns===0),'Invalid generated torpedo charge state');
 }
 export function newBallisticLauncher({profile=BALLISTIC_TORPEDO,turn=1,stored=profile.capacity,online=true}={}){
- const state={turn,stored:online?stored:0,online};stateValid(state,profile);return state;
+ const state={turn,stored:online||profile.magazine?stored:0,online,...(profile.generated||profile.magazine?{chargedTurns:online&&stored?profile.armingTurns:0}: {})};stateValid(state,profile);return state;
 }
 // One charge per powered turn. Reapplying the same power command cannot create
 // charge. A deactivation loses stored shots immediately, not shots in flight.
 export function updateBallisticPower(state,{turn,powered,destroyed=false,profile=BALLISTIC_TORPEDO}){
  stateValid(state,profile);require(int(turn,state.turn,state.turn+1)&&typeof powered==='boolean'&&typeof destroyed==='boolean','Invalid ballistic power transition');
  const online=powered&&!destroyed;
- if(!online)return {...state,turn,online:false,stored:0};
+ if(!online)return {...state,turn,online:false,stored:profile.magazine?state.stored:0,...(profile.generated||profile.magazine?{chargedTurns:0}:{})};
+ if(profile.magazine)return {...state,turn,online:true,chargedTurns:Math.min(profile.armingTurns,state.chargedTurns+(turn>state.turn||!state.online?1:0))};
+ if(profile.generated){
+  const chargedTurns=Math.min(profile.armingTurns,state.chargedTurns+(turn>state.turn||!state.online?1:0));
+  return {...state,turn,online:true,chargedTurns,stored:chargedTurns===profile.armingTurns?1:0};
+ }
  return {...state,turn,online:true,stored:Math.min(profile.capacity,state.stored+(turn>state.turn?profile.chargePerPoweredTurn:0))};
 }
 export function ballisticLaunchLimit(profile,jammed=false){
@@ -46,16 +53,17 @@ export function commitBallisticLaunch({state,profile=BALLISTIC_TORPEDO,turn,sour
   const target=byId.get(order.targetId);
   require(target&&target.owner_id!==source.owner_id&&!target.withdrawn&&hex(target),'Invalid enemy target');
   require(int(order.count,1,profile.capacity),'Invalid salvo size');
-  require(['normal','saturation'].includes(order.mode),'Invalid salvo mode');
+  require(['normal','saturation'].includes(order.mode)&&(!(profile.generated||profile.magazine)||order.mode==='normal'&&order.count===1),'Invalid salvo mode');
   require(order.count===1||order.mode==='saturation'||target.kind==='fighter-flight','Multiple normal shots require a fighter flight');
   const g=geometry(source,target,mountId);
   require(g?.arcAllowed===true&&g.losClear===true&&typeof g.jammed==='boolean','Launch geometry not verified');
   require(ballisticDistance(source,target)<=ballisticLaunchLimit(profile,g.jammed),'Target outside launch range');
   seen.add(target.id);spent+=order.count;
-  return {id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id};
+  return {id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id,...(profile.magazine?{ammunitionId:profile.ammunitionId}:{})};
  });
- require(spent<=state.stored,'Insufficient stored torpedoes');
- return {state:{...state,stored:state.stored-spent,committedTurn:turn},salvos};
+ require(spent<=state.stored,'Insufficient stored torpedoes or missiles');
+ if(profile.magazine)require(spent<=1&&(!spent||state.chargedTurns===profile.armingTurns),'Missile rack not ready');
+ return {state:{...state,stored:state.stored-spent,committedTurn:turn,...((profile.generated||profile.magazine)&&spent?{chargedTurns:0}:{})},salvos};
 }
 export function ballisticImpact(salvo,target,profile=BALLISTIC_TORPEDO){
  require(salvo&&hex(salvo.origin)&&target?.id===salvo.targetId,'Invalid impact target');
@@ -86,12 +94,14 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
  require(Number.isSafeInteger(targetNumber),'Invalid target number');
  const impact=ballisticImpact(salvo,target,profile);
  if(!impact.eligible)return {salvoId:salvo.id,impact,roll:null,hits:0};
- const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:profile.generated?profile.name+' Attack':'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
  return {salvoId:salvo.id,impact,roll,hits:saturationHits({count:salvo.count,targetNumber,roll,step:profile.saturationStep})};
 }
 export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
- const d=salvo.weaponId===LIGHT_BALLISTIC_TORPEDO.id?LIGHT_BALLISTIC_TORPEDO.damageDice:profile.damageDice;
+ const resolved=salvo.weaponId?ballisticSalvoProfile(salvo):profile;
+ if(Number.isSafeInteger(resolved.fixedDamage))return {hitIndex,values:[],damage:Math.max(0,resolved.fixedDamage-damageLoss),independentLocation:true,independentArmour:true};
+ const d=resolved.damageDice;
  const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
  const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,v-damageLoss)),d.sides,salvo.crewQuality??'standard');
  return {hitIndex,values,...(salvo.crewQuality&&salvo.crewQuality!=='standard'?{effectiveDice}:{}),damage:effectiveDice.reduce((n,v)=>n+v,d.bonus),independentLocation:true,independentArmour:true};

@@ -88,7 +88,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
     const any=hull.weaponMounts.some(m=>{
-     if(ballisticProfile(m.weaponId)||m.weaponId==='gravity-net')return false;
+     if(ballisticProfile(m.weaponId)||['gravity-net','pulsar-mine'].includes(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
      if(ordinary)return true;
@@ -118,7 +118,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     if(!boundary&&!canIntercept&&!fighterDefence&&!flyerIncoming.length&&!incomingBallisticShips(s,ships,ship.owner_id).length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
-  
+
   return changed;
  }
 });
