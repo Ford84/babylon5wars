@@ -1360,7 +1360,10 @@
     "verifiedArmour": true
   },
   "scsImage": "/images/minbari-blue-dwarf-v1-4-r1-v1-schematic.svg",
-  "modelDeferred": true,
+  "modelUrl": "/models/ships/minbari-blue-dwarf.glb.gz",
+  "modelFormat": "glb-gzip",
+  "reuseModel": true,
+  "modelConfig": {"mapSize":9,"mapScale":0.5,"mapRotation":[0,0,0],"previewSize":28,"previewRotation":[0,0,0]},
   "selectable": false,
   "automaticCombatReady": false,
   "specialNotes": [
