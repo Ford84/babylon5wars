@@ -41,6 +41,27 @@ export const DEFAULT_HULL_MODEL=VORCHAN_MODELS[0];
 export const TEXTURED_VORCHAN=Object.freeze({url:"/models/vorchan/centauri-vorchan-textured.glb.gz",format:"glb-gzip",mapSize:14,previewSize:28,mapRotation:[0,0,0],previewRotation:[0,0,0]});
 
 export const MODEL_DEFAULTS=Object.freeze({previewSize:28,previewRotation:[-Math.PI/2,0,0],mapSize:14,mapRotation:[-Math.PI/2,0,Math.PI],palette:'vorchan'});
+// The renderer normalises each GLB independently, so a shared mapSize would
+// erase the owner-specified relative sizes. Keep these targets asset-local:
+// prepared viewer entries and any later SCS hull/variant use the same scale.
+const SHADOW_CRUISER_SIZES=new Map([
+ ['/models/ships/shadow-patrol-cruiser.glb.gz',Object.freeze({mapSize:9.8,previewSize:19.6})],
+ ['/models/ships/shadow-cruiser.glb.gz',Object.freeze({mapSize:14,previewSize:28})],
+ ['/models/ships/shadow-battle-cruiser.glb.gz',Object.freeze({mapSize:21,previewSize:42})]
+]);
+export function withShadowCruiserSize(model){
+ const size=SHADOW_CRUISER_SIZES.get(model?.url);
+ return size?{...model,...size}:model;
+}
+// Do not clamp a small native Shadow mesh to one unit before normalising it.
+export function glbPreviewExtent(model,size){
+ const extent=Math.max(size.x,size.y,size.z);
+ if(SHADOW_CRUISER_SIZES.has(model?.url)){
+  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid Shadow cruiser model bounds');
+  return extent;
+ }
+ return Math.max(extent,1);
+}
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
 export const FIGHTER_MODELS=Object.freeze({
  'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
@@ -56,7 +77,7 @@ export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f
 export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
- if(h.modelUrl)return {id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig};
+ if(h.modelUrl)return withShadowCruiserSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig});
  // Model-less imported hulls use a genuine generic tactical token, even when playable.
  if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig};
  if(h.mapToken)return {id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig};
@@ -64,7 +85,7 @@ export function hullModel(id){
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
- ...modelImports.models.map(m=>Object.freeze({...m,format:'glb-gzip',sheetPending:true})),
+ ...modelImports.models.map(m=>Object.freeze(withShadowCruiserSize({...m,format:'glb-gzip',sheetPending:true}))),
  Object.freeze({id:'centauri-lias',label:'Lias Supply Ship',faction:'Centauri Republic',url:'/models/ships/centauri-lias.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],sheetPending:true}),
  ...[
   {slug:'sharlin',label:'Sharlin'}, {slug:'tinashi',label:'Tinashi'},
