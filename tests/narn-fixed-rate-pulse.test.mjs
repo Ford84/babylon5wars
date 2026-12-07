@@ -29,7 +29,7 @@ for(const [id,turns,damage] of cases){
    const target=unit(enemy,'b','p2',q,r,3,turns),direction=facingDirections(source,target);
    if(direction.requiresChoice)continue;
    const attempt=resolveVorchanShipFire({turn:turns,ships:[source,target],declarations,defences:[],rolls,terrainVerified:true});
-   if(attempt.complete&&attempt.results[0].hit){resolved=attempt.results[0];ships=[source,target];incoming=direction.direction;break outer;}
+   if(attempt.complete&&attempt.results[0].hit&&attempt.results[0].targetNumber<=20){ships=[source,target];incoming=direction.direction;resolved=resolveVorchanShipFire({turn:turns,ships,declarations,defences:[],rolls:[{...rolls[0],roll:attempt.results[0].targetNumber}],terrainVerified:true}).results[0];break outer;}
   }
   assert.ok(resolved,'Expected legal Pulse Cannon attack');
   assert.equal(resolved.rateOfFireTurns,turns);
@@ -39,12 +39,12 @@ for(const [id,turns,damage] of cases){
   const current=buildPulseDamage({...args,rateOfFireTurns:resolved.rateOfFireTurns}),legacy=buildPulseDamage(args);
   assert.deepEqual(legacy,current);
   assert.equal(current.rateOfFireTurns,turns);
-  assert.ok(current.pulseCount>=2&&current.pulseCount<=6);
+  assert.equal(current.pulseCount,2);
   assert.deepEqual(current.pulseVolleys,Array(current.pulseCount).fill(damage));
   assert.throws(()=>buildPulseDamage({...args,rateOfFireTurns:99}),/Invalid pulse rate/);
   // Replay a persisted server-owned damage journal through the real tier reducer.
   const chart=enemy.hitCharts[incoming];
-  const structure=chart.find(([, ,token])=>token===incoming+'_structure');
+  const structure=chart.find(([, ,token])=>token===(['port','starboard'].includes(incoming)?'side_structure':incoming+'_structure'));
   assert.ok(structure,'Expected printed section structure on GQuan');
   const journal=[{attackId:resolved.id,...dice,subVolleys:Array.from({length:current.pulseCount},()=>({locationRoll:structure[0]}))}];
   const replay=attack=>adjudicateVorchanShipTier({ships,attacks:[attack],rollJournal:journal,turn:turns});
