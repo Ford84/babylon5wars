@@ -43,11 +43,13 @@ export const TEXTURED_VORCHAN=Object.freeze({url:"/models/vorchan/centauri-vorch
 export const MODEL_DEFAULTS=Object.freeze({previewSize:28,previewRotation:[-Math.PI/2,0,0],mapSize:14,mapRotation:[-Math.PI/2,0,Math.PI],palette:'vorchan'});
 // The renderer normalises each GLB independently, so a shared mapSize would
 // erase the owner-specified relative sizes. Keep these targets asset-local:
-// prepared viewer entries and any later SCS hull/variant use the same scale.
+// prepared viewer entries and any later SCS hull/variant or fighter use the same scale.
 const SHADOW_CRUISER_SIZES=new Map([
  ['/models/ships/shadow-patrol-cruiser.glb.gz',Object.freeze({mapSize:9.8,previewSize:19.6})],
  ['/models/ships/shadow-cruiser.glb.gz',Object.freeze({mapSize:14,previewSize:28})],
- ['/models/ships/shadow-battle-cruiser.glb.gz',Object.freeze({mapSize:21,previewSize:42})]
+ ['/models/ships/shadow-battle-cruiser.glb.gz',Object.freeze({mapSize:21,previewSize:42})],
+ ['/models/ships/shadow-scout-destroyer.glb.gz',Object.freeze({mapSize:4.9,previewSize:9.8})],
+ ['/models/fighters/shadow-fighter.glb.gz',Object.freeze({mapSize:1.68,previewSize:3.36})]
 ]);
 export function withShadowCruiserSize(model){
  const size=SHADOW_CRUISER_SIZES.get(model?.url);
@@ -57,7 +59,7 @@ export function withShadowCruiserSize(model){
 export function glbPreviewExtent(model,size){
  const extent=Math.max(size.x,size.y,size.z);
  if(SHADOW_CRUISER_SIZES.has(model?.url)){
-  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid Shadow cruiser model bounds');
+  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid Shadow model bounds');
   return extent;
  }
  return Math.max(extent,1);
@@ -74,7 +76,7 @@ export const FIGHTER_MODELS=Object.freeze({
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:4.8,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 });
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
-export function fighterModel(id){return FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION};}
+export function fighterModel(id){return withShadowCruiserSize(FIGHTER_MODELS[id]||{format:'token',formation:FIGHTER_FORMATION});}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  if(h.modelUrl)return withShadowCruiserSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig});
