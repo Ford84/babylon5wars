@@ -364,6 +364,19 @@ export function carrierAmmunitionStocks(trial){return {...(trial.ammunitionReser
         return t.replace('forcedChart:part.chart});','forcedChart:part.chart,baseBearing:relative});')
     edit('shared/ballistic-piercing.mjs',piercing)
 
+
+    # Git independently carried the same exact import in another hunk.
+    def dedup_imports(t):
+        seen=set(); out=[]
+        for line in t.splitlines(keepends=True):
+            if line.startswith('import ') and line.rstrip().endswith(';'):
+                if line.strip() in seen:continue
+                seen.add(line.strip())
+            out.append(line)
+        return ''.join(out)
+    for p in git('diff','--cached','--name-only','--diff-filter=ACM').splitlines():
+        if p.endswith(('.mjs','.js','.jsx')):edit(p,dedup_imports)
+
 out=pathlib.Path('/tmp/ea-reconciliation')
 out.mkdir(exist_ok=True)
 (out/'report.json').write_text(json.dumps(results,indent=2,ensure_ascii=False)+'\n')
