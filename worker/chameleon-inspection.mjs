@@ -1,0 +1,28 @@
+import {json,fail} from './http.mjs';
+import {buildCSSPrivatePreview,cssPublicEvents} from '../shared/chameleon-privacy.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {effectiveCondition} from '../shared/ship-condition.mjs';
+// Authenticated, read-only inspection of a restricted CSS research snapshot.
+// Live commands and all raw legacy reads remain disabled.
+export async function cssBattleInspection({req,db,game,members,user,route,state}){
+ if(req.method!=='GET')return fail('Restricted CSS battle is read-only',409);
+ if(!route||route==='export'){
+  const view=buildCSSPrivatePreview(state,user.id,{lookup:hullProfile,condition:effectiveCondition,requiredActors:()=>[]});
+  // Export uses exactly the same viewer projection as the screen, not the
+  // authoritative save or the host's raw roster.
+  return json({...view,game:{id:game.id,title:game.title,status:state.status,turn:state.turn,phase_id:state.phase,revision:game.revision,map_preset:state.mapPreset,map_environment:state.mapEnvironment,mode:game.mode},members:members.map(m=>({user_id:m.user_id,display_name:m.display_name,role:m.role})),cssPreview:true,automated:false});
+ }
+ if(route==='events'){
+  const before=new URL(req.url).searchParams.get('before');
+  if(before!==null&&(!before||before.length>200))return fail('Invalid event cursor');
+  const sql='SELECT id,turn,phase_id,actor_id,event_type,public_json,created_at FROM events WHERE game_id=?';
+  const q=before===null?db.prepare(sql+' ORDER BY rowid DESC LIMIT 100').bind(game.id):db.prepare(sql+' AND rowid < (SELECT rowid FROM events WHERE game_id=? AND id=?) ORDER BY rowid DESC LIMIT 100').bind(game.id,game.id,before);
+  const rows=(await q.all()).results;
+  // Re-project stored events, including historical raw events, fail closed on
+  // any event outside the small reviewed vocabulary. No raw JSON is returned.
+  return json(rows.flatMap(e=>cssPublicEvents([JSON.parse(e.public_json)]).map(p=>({id:e.id,turn:e.turn,phase_id:e.phase_id,actor_id:e.actor_id,event_type:p.type,created_at:e.created_at,public:p}))));
+ }
+ // Custom images can disclose a true identity independently of the SCS. Use
+ // only the static asset catalogue selected by the projected libraryId.
+ return fail('Unavailable in restricted CSS inspection',409);
+}
