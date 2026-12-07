@@ -43,7 +43,7 @@ jobs:
         run: |
           cp scripts/narn-shokar-import-test.mjs.txt tests/narn-shokar-import.test.mjs
           node --test tests/narn-*.test.mjs tests/ship-import.test.mjs tests/ship-capability-report.test.mjs tests/ship-catalog.test.mjs tests/fleet-setup.test.mjs tests/weapon-catalog.test.mjs tests/fighter-hangar.test.mjs tests/elint.test.mjs tests/advanced-movement.test.mjs
-          npm run audit:scs -- /tmp/narn-bundles > /tmp/narn-batch-9-audit.json
+          node scripts/audit-scs.mjs /tmp/narn-bundles > /tmp/narn-batch-9-audit.json
           python - <<'PY'
           import json
           r=json.load(open('/tmp/narn-batch-9-audit.json'))
