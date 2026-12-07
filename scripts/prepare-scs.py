@@ -28,6 +28,7 @@ converter = sibling('import-scs')
 components = sibling('scs-components')
 weapon_arcs = sibling('scs-arcs')
 sections = sibling('scs-sections')
+refits = sibling('scs-refits')
 
 
 def lines(page):
@@ -79,8 +80,8 @@ def chart_candidates(items):
     return result
 
 
-def fields_from_page(page, items):
-    text = page.get_text()
+def fields_from_page(page, items, source_text=None):
+    text = page.get_text() if source_text is None else source_text
     fields = audit.extract(text)
     # Reconcile aliases together; never retain a value from a conflicting refit.
     specs = [
@@ -250,7 +251,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
         if sha:known[sha].append(h)
     docs=[];known_docs=[];seen=set();templates=[];legend_templates=defaultdict(set)
     weapon_names={components.normal_name(w['name']) for w in catalog if w.get('name')}
-    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[]}
+    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[], 'historicalRefitReview':[]}
     # A two-pass archive process enables reference matching regardless of archive order.
     for name,data in audit.documents(paths):
         digest=hashlib.sha256(data).hexdigest()
@@ -290,21 +291,49 @@ def prepare(paths, output, profiles, catalog, font_map=None):
     # Reconcile source names after inventory, independent of archive member order.
     for key,labels in legend_templates.items():
         legend_templates[key]={(('weapon' if k=='unclassified' and n in weapon_names else k),n) for k,n in labels}
-    def identify(page,items,drawings):
-        found,remaining=components.component_candidates(drawings,audit.rectangles(page),items,legend_templates,weapon_names)
+    def identify(items,drawings,cells):
+        found,remaining=components.component_candidates(drawings,cells,items,legend_templates,weapon_names)
         structures,remaining=components.structure_candidates(drawings,items,groups(remaining))
         shuttles,remaining=components.shuttle_track_candidates(drawings,items,remaining)
         found+=structures
         for component,values in zip(found,components.component_values(drawings,items,found)):
             component['numericEvidence']=values
         return found,remaining,shuttles
+    def historical_evidence(page,items,drawings,cells,cards):
+        report=refits.analyse(page,drawings,cells)
+        report['baseIsolationComplete']=all(p['bounded'] for p in report['panels'])
+        for panel in report['panels']:
+            if not panel['bounded']:
+                panel['reviewRequired']=['Unbounded alternate diagram: isolate geometry manually']
+                continue
+            ps=[t for t in items if refits.inside(t['rect'],panel['rect'])]
+            pd=[d for d in drawings if refits.inside(d['rect'],panel['rect'])]
+            candidates,residual=components.component_candidates(pd,panel['alternateCells'],ps,legend_templates,weapon_names)
+            mounts,arcs=weapon_arcs.weapon_mount_candidates(pd,ps,candidates,components.numeric_symbols(pd,ps),cards,components.normal_name)
+            panel.update({'componentCandidates':candidates,'unresolvedCells':residual,'weaponMountCandidates':mounts,'arcCandidates':arcs,
+                          'reviewRequired':['Reconcile replacements, printed cells, weapon cards, power, arcs and hit charts with the base configuration']})
+        return report
+    def refit_counts(report):
+        return {'panels':len(report['panels']),'datedPanels':sum(p['year'] is not None for p in report['panels']),
+                'unboundedPanels':sum(not p['bounded'] for p in report['panels']),
+                'ratingTables':len(report['ratingTables']),'ratingValues':sum(len(r['valuesByYear']) for t in report['ratingTables'] for r in t['rows']),
+                'conditionalServiceNotes':len(report['conditionalServiceNotes']),'markedCells':len(report['markedCells']),
+                'alternateCells':sum(len(p['alternateCells']) for p in report['panels'])}
     for name,digest,data in known_docs:
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
-                page=doc[0];items=lines(page);drawings=page.get_drawings();found,_,_=identify(page,items,drawings)
+                page=doc[0];items=lines(page);drawings=page.get_drawings();cells=audit.rectangles(page)
                 cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                history=historical_evidence(page,items,drawings,cells,cards)
+                if history['reviewRequired']:
+                    folder=output/digest;folder.mkdir()
+                    (folder/'source.pdf').write_bytes(data)
+                    (folder/'refit-review.json').write_text(json.dumps({'status':'refit-review','file':name,'sha256':digest,'registeredIds':[h['id'] for h in known[digest]],'historicalRefitEvidence':history},indent=2)+'\n',encoding='utf8')
+                    summary['historicalRefitReview'].append({'file':name,'sha256':digest,'directory':digest,'registeredIds':[h['id'] for h in known[digest]],**refit_counts(history)})
+                items,drawings,cells=refits.exclude_alternates(history,items,drawings,cells)
+                found,_,_=identify(items,drawings,cells)
                 mounts,_=weapon_arcs.weapon_mount_candidates(drawings,items,found,components.numeric_symbols(drawings,items),cards,components.normal_name)
-                charts=sections.complete_charts(items,chart_candidates(items),page.get_text())
+                charts=sections.complete_charts(items,chart_candidates(items),refits.base_text(page,history))
                 section_report=sections.assign_sections(found,charts,items,drawings)
                 summary['registeredSectionAudit'].append({'file':name,'sha256':digest,'comparisons':sections.compare_sections(found,section_report,known[digest])})
                 summary['registeredWeaponAudit'].append({'file':name,'sha256':digest,'comparisons':weapon_arcs.compare_mounts(mounts,known[digest])})
@@ -319,10 +348,19 @@ def prepare(paths, output, profiles, catalog, font_map=None):
             folder.mkdir()
             (folder/'source.pdf').write_bytes(data)
             with fitz.open(stream=data,filetype='pdf') as doc:
-                page=doc[0]; items=lines(page);fields=fields_from_page(page,items)
-                charts=sections.complete_charts(items,chart_candidates(items),page.get_text());drawings=page.get_drawings()
+                page=doc[0];all_items=lines(page);drawings=page.get_drawings();cells=audit.rectangles(page)
+                cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                history=historical_evidence(page,all_items,drawings,cells,cards)
+                items,drawings,cells=refits.exclude_alternates(history,all_items,drawings,cells)
+                source_text=refits.base_text(page,history)
+                fields=fields_from_page(page,items,source_text)
+                # An unbounded panel can contain alternative values; do not promote
+                # these into the base draft even when a parser found a value.
+                if not history['baseIsolationComplete']:
+                    for k in ('combatPoints','serviceYear'):fields.pop(k,None)
+                charts=sections.complete_charts(items,chart_candidates(items),source_text)
                 gs=[]
-                identified,remaining,shuttle_tracks=identify(page,items,drawings)
+                identified,remaining,shuttle_tracks=identify(items,drawings,cells)
                 section_report=sections.assign_sections(identified,charts,items,drawings)
                 def cell_key(cells):return tuple(sorted(tuple(cell) for cell in cells))
                 section_by_cells={cell_key(c['cells']):e for c,e in zip(identified,section_report['components'])}
@@ -346,8 +384,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 # source symbols participate in physical mount assignment.
                 legacy_arcs=arc_candidates(drawings)
                 # Keep all source text/coordinates, including notes, refits and unusual labels.
-                refit=[t for t in items if re.search(r'\b(refit|replace|upgrade|shaded|hatched|variant|limited deployment|unique|unreliable|rare|uncommon)\b',t['text'],re.I)]
-                cards=weapon_matches(audit.printed_cards(page.get_text()),catalog)
+                refit=[t for t in all_items if re.search(r'\b(refit|replace|upgrade|shaded|hatched|variant|limited deployment|unique|unreliable|rare|uncommon)\b',t['text'],re.I)]
                 mounts,arcs=weapon_arcs.weapon_mount_candidates(drawings,items,identified,components.numeric_symbols(drawings,items),cards,components.normal_name)
                 for mount in mounts:
                     e=section_by_cells.get(cell_key(mount['cells']))
@@ -364,7 +401,8 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 partial['source']={'sha256':digest,'page':1,'archiveMember':name.split(':',1)[-1],**({'revision':revision} if revision else {})}
                 review=['Identity, publication and revision','System group ownership, section, armour, power and ratings','Weapon mount numbering, card power, counts and arc assignments (including shared/full-circle arcs)','Complete chart labels and runtime mappings','Small-craft tracks and independent hangars','All special notes, deployment and historical refits','Unextracted or conflicting statistics','Static/editable artwork alignment and independent source comparison']
                 if not items:review.append('No readable vector text; inspect original manually')
-                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'structuralSectionEvidence':section_report,'weaponCardCandidates':cards,'systemCandidates':gs,'smallCraftTrackCandidates':shuttle_tracks,'arcCandidates':arcs,'legacyArcCandidates':legacy_arcs,'weaponMountCandidates':mounts,'refitAndRuleEvidence':refit,'positionedText':items,'reviewRequired':review}
+                if history['reviewRequired']:review.append('Separate every historical configuration; verify cumulative refits, marked cells, service periods and alternate diagrams before generating any ship bundle')
+                draft={'status':'unreviewed-draft','record':partial,'fieldEvidence':fields,'printedHitCharts':charts,'structuralSectionEvidence':section_report,'weaponCardCandidates':cards,'systemCandidates':gs,'smallCraftTrackCandidates':shuttle_tracks,'arcCandidates':arcs,'legacyArcCandidates':legacy_arcs,'weaponMountCandidates':mounts,'historicalRefitEvidence':history,'refitAndRuleEvidence':refit,'positionedText':all_items,'reviewRequired':review}
                 # Overlay is for reviewing candidate groups, not asserting their ownership.
                 for g in gs:
                     box=fitz.Rect(g['rect']);page.draw_rect(box,color=(0,.55,0),width=.5,overlay=True)
@@ -382,6 +420,11 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                     if arc:label+=' '+str(arc['start'])+'-'+str(arc['end'])+' ('+str(arc['coverageDegrees'])+')'
                     page.insert_text((box.x0,min(page.rect.y1-3,box.y1+6)),label,fontsize=5,color=(0,.25,.8),overlay=True)
                     if arc:page.draw_rect(fitz.Rect(arc['rect']),color=(0,.25,.8),width=.5,overlay=True)
+                for panel in history['panels']:
+                    if panel['bounded']:
+                        page.draw_rect(fitz.Rect(panel['rect']),color=(.7,0,.7),width=1,overlay=True)
+                for mark in history['markedCells']:
+                    page.draw_rect(fitz.Rect(mark['rect']),color=(.8,.35,0),width=.7,overlay=True)
                 page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(folder/'review-overlay.png')
             try:
                 svg,report=converter.convert_bytes(data,font_map)
@@ -390,6 +433,8 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 draft['conversion']=report
             except Exception as e:draft['conversion']={'status':'review','reason':str(e)}
             (folder/'ship-draft.json').write_text(json.dumps(draft,indent=2)+'\n',encoding='utf8')
+            if history['reviewRequired']:
+                summary['historicalRefitReview'].append({'file':name,'sha256':digest,'directory':digest,'registeredIds':[],**refit_counts(history)})
             summary['drafts'].append({'file':name,'sha256':digest,'directory':digest,'fields':len(fields),'groups':len(gs),
                 'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'identifiedComponents':len(identified),'identifiedCells':sum(len(c['cells']) for c in identified),'numericCandidates':{k:sum(k in c['numericEvidence']['values'] for c in identified) for k in ('armour','powerRequired','iconValue')},'unresolvedNumericFields':sum(len(c['numericEvidence']['unresolved']) for c in identified),'unresolvedGroups':len(remaining),'smallCraftTracks':len(shuttle_tracks),'smallCraftCells':sum(len(t['cells']) for t in shuttle_tracks),'arcs':len(arcs),'weaponMounts':len(mounts),'numberedMounts':sum(m['mountNumber'] is not None for m in mounts),'assignedArcs':sum(m['arcCandidate'] is not None for m in mounts),'matchedWeaponCards':sum(m['weaponCardCandidate'] is not None for m in mounts),'completeMountCandidates':sum(not m['reviewRequired'] for m in mounts),
                 'completeCharts':sum(sections.chart_complete(c) for c in charts.values()),'assignedSections':sum(e['sectionCandidate'] is not None for e in section_report['components']),'unresolvedSections':sum(e['sectionCandidate'] is None for e in section_report['components']),'linkedHitRows':sum(e['status']=='candidate' for e in section_report['hitLocationCandidates']),'redirectHitRows':sum(e['status']=='redirect-review' for e in section_report['hitLocationCandidates']),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
