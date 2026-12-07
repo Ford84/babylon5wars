@@ -1,3 +1,4 @@
+import {startEnormousCollisions} from './enormous-collision.mjs';
 import {enormousEWActors} from './enormous-ew.mjs';
 import {isStarbase,rotateStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHull} from './hull-registry.mjs';
@@ -64,7 +65,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
 }
@@ -190,6 +191,7 @@ function completeTurn(s,die=rollDie){
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
+ if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){
