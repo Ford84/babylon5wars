@@ -79,17 +79,46 @@ def chart_candidates(items):
 def fields_from_page(page, items):
     text = page.get_text()
     fields = audit.extract(text)
-    # Source text aliases and line-based evidence; conflicting refit values are never collapsed.
-    for key, pattern in [('rammingFactor',r'Ramming (?:Value|Factor):\s*(\d+)'),
-                         ('extraPower',r'(?:Extra Power|Extra Deficit|Power Shortage):\s*([+-]?\d+)'),
-                         ('defence.forward',r'Fwd/Aft Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?'),
-                         ('defence.port',r'Stb/Port Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?')]:
-        found = [(int(m[1]), t) for t in items if (m:=re.fullmatch(pattern,t['text'],re.I))]
-        if found and len({v for v,t in found}) == 1:
-            fields[key]={'value':found[0][0],'printed':found[0][1]['text'],'rect':found[0][1]['rect']}
-    for src,dst in [('defence.forward','defence.aft'),('defence.port','defence.starboard')]:
-        if src in fields and dst not in fields:
-            fields[dst]=dict(fields[src])
+    # Reconcile aliases together; never retain a value from a conflicting refit.
+    specs = [
+        ('rammingFactor', r'Ramming (?:Value|Factor):\s*(\d+)', int),
+        ('extraPower', r'(?:Extra Power|Extra Deficit|Power Shortage):\s*([+-]?\d+)', int),
+        ('initiativeBonus', r'Initiative Bonus:\s*([+-]?\d+)', int),
+        ('initiativeBonus', r'Initiative Penalty:\s*(-\d+|0)', int),
+        ('class', r'Class:\s*(Medium Ship|Med Combat Vsl|Medium Combat Vessel)', lambda _: 'medium'),
+        ('defence.forward', r'Fwd/Aft Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?', int),
+        ('defence.port', r'Stb/Port Def(?:ense)?:\s*(\d+)(?:\s*\(\d+\))?', int),
+        ('shieldedDefence.forward', r'Fwd/Aft Def(?:ense)?:\s*\d+\s*\((\d+)\)', int),
+        ('shieldedDefence.port', r'Stb/Port Def(?:ense)?:\s*\d+\s*\((\d+)\)', int),
+    ]
+    candidates = defaultdict(list)
+    for key, pattern, parse in specs:
+        for t in items:
+            if m := re.fullmatch(pattern, t['text'], re.I):
+                candidates[key].append((parse(m[1]), t))
+        # Some PDFs split a label and value into separate positioned spans.
+        # The text extractor can still recover their complete printed line.
+        for raw in text.splitlines():
+            raw = ' '.join(raw.split())
+            if m := re.fullmatch(pattern, raw, re.I):
+                candidates[key].append((parse(m[1]), {'text': raw}))
+    for key, found in candidates.items():
+        values = {v for v, _ in found}
+        if key in fields:
+            values.add(fields[key]['value'])
+        if len(values) != 1:
+            fields.pop(key, None)
+            continue
+        value, t = found[0]
+        fields[key] = {'value': value, 'printed': t['text']}
+        if 'rect' in t:
+            fields[key]['rect'] = t['rect']
+    for src,dst in [('defence.forward','defence.aft'),('defence.port','defence.starboard'),
+                    ('shieldedDefence.forward','shieldedDefence.aft'),('shieldedDefence.port','shieldedDefence.starboard')]:
+        if src in fields:
+            fields[dst] = dict(fields[src])
+        else:
+            fields.pop(dst, None)
     for key,label in [('turnCost','Turn Cost'),('turnDelay','Turn Delay')]:
         found=[]
         for t in items:
