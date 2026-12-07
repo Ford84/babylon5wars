@@ -1,4 +1,4 @@
-// Official Tarza FCS — source reviewed, disabled until ammunition/navigator integration.
+// Official Tarza FCS — source reviewed; uses shared typed ammunition and navigator integration.
 import {fighterWeapon} from './weapon-catalog.mjs';
 import {LIGHT_ION_TORPEDO} from './fighter-ammunition.mjs';
 export const TARZA_SOURCE=Object.freeze({...{
@@ -84,16 +84,12 @@ export const TARZA_SOURCE=Object.freeze({...{
     "classification": "official-aog"
   },
   "scsImage": "/images/narn-tarza-v2-schematic.svg",
-  "selectable": false,
+  "selectable": true,
   "modelDeferred": true,
   "verification": {
     "sourceReviewed": true,
-    "readyForCombat": false,
-    "blockedBy": [
-      "Narn-specific purchased ammunition and carrier reserve/reload routing (currently Razarik-only fleet purchase)",
-      "Optional navigator purchase, flight initiative, guidance and critical handling",
-      "Verify end-to-end Light Ion Torpedo launch/impact, range interpretation and defensive fire; no inherent +3"
-    ]
+    "readyForCombat": true,
+    "reviewScope": "Tarza purchase, typed ammunition, navigator and tactical critical integration; campaign navigator casualties excluded"
   },
   "sourceMechanics": [
     {
