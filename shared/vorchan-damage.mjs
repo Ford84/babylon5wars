@@ -2,6 +2,8 @@ import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDes
 import {facingDirections} from './weapon-targeting.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
+import {weaponForMode} from './weapon-mode-profile.mjs';
+import {sourceHitLocationOverride} from './source-hit-location.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {applyShockCannonHit} from './shock-cannon-rules.mjs';
 import {shockReactorCapacityForHull} from './advanced-ship-state.mjs';
@@ -31,10 +33,13 @@ export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
  const override=hullProfile(libraryId)?.hitLocationOverrides?.[section]?.[token];
  if(override){if(!override.length||override.some(id=>!systems.has(id)))throw new RangeError('Invalid source hit-location override');return [...override];}
+ if(token==='reload_rack')return [...systems.values()].filter(s=>s.kind==='reload-rack'&&s.section===section).map(s=>s.id);
  if(token==='cargo'||token==='cargo_side'||token==='cargo_aft')return [...systems.values()].filter(s=>s.kind==='cargo'&&s.section===section).map(s=>s.id);
  if(['passengers_forward','passengers_aft','passengers'].includes(token))return passengerHitCandidates([...systems.values()],token);
  const candidates={
   retro_thrust:hullSystems(libraryId).filter(s=>s.kind==='thruster'&&s.section==='forward').map(s=>s.id),plasma_accelerator:hullSystems(libraryId).filter(s=>s.weaponCardId==='plasma-accelerator').map(s=>s.id),ballistic_torpedo:hullSystems(libraryId).filter(s=>s.weaponCardId==='ballistic-torpedo').map(s=>s.id),
+  laser_pulse_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='laser-pulse-array').map(s=>s.id),heavy_laser_pulse_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-laser-pulse-array').map(s=>s.id),hvy_laser_pulse_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-laser-pulse-array').map(s=>s.id),
+  quad_particle_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='quad-particle-array').map(s=>s.id),quad_particle_beam:hullSystems(libraryId).filter(s=>s.weaponCardId==='quad-particle-array').map(s=>s.id),
   standard_particle_beam:hullSystems(libraryId).filter(s=>s.weaponCardId==='standard-particle-beam').map(s=>s.id),
   twin_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='twin-array').map(s=>s.id),heavy_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='heavy-array').map(s=>s.id),
   battle_laser:hullSystems(libraryId).filter(s=>s.weaponCardId==='battle-laser').map(s=>s.id),side_structure:[section+'_structure'],plasma_stream:hullSystems(libraryId).filter(s=>s.weaponCardId==='plasma-stream').map(s=>s.id),matter_cannon:hullSystems(libraryId).filter(s=>s.weaponCardId==='matter-cannon').map(s=>s.id),guardian_array:hullSystems(libraryId).filter(s=>s.weaponCardId==='guardian-array').map(s=>s.id),
@@ -49,6 +54,7 @@ export function damageSystemCandidates(token,section,libraryId){
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null,baseBearing=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
  const hull=hullProfile(libraryId),base=isStarbase(hull);
+ const sourceOverride=sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;
  let section=isLightCombatVessel(hull)||isOrbitalSatellite(hull)?'primary':forcedChart||incoming;
  if(base){
   const choices=Number.isFinite(baseBearing)?baseBearingSections(hull,baseBearing):null;
@@ -71,7 +77,7 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const hull=hullProfile(libraryId);
  const mount=hull.weaponMounts.find(m=>m.id===mountId);
  if(!mount||!int(range)||!hull.weapons.find(w=>w.id===mount.weaponId).modes.includes(mode))throw new RangeError('Invalid weapon or range');
- const weapon=hull.weapons.find(w=>w.id===mount.weaponId);
+ const weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),mode);
  const behaviour=weaponBehaviour(weapon.id);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');

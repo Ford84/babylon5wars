@@ -125,12 +125,13 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
  s.baseSectionChoices=adjudication.baseSectionLedger;
- if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const update=s.defences.flatMap(x=>x.fighterUpdates||[]).find(x=>x.id===f.id);if(update){f.lastWeaponTurn=update.lastWeaponTurn;f.weaponHistory=update.weaponHistory;}}
+ if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const ship of s.ships){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];applyBurstJumpReset(t,s.turn);
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
   for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of s.defences.flatMap(d=>d.defence.assignments).filter(x=>x.shipId===ship.id)){const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});}
   for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);
    commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,conditions:a.sustainedConditions,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});

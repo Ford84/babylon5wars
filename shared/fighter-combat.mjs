@@ -8,15 +8,17 @@ import {scopedDice} from './dice.mjs';
 import {applyShuttleVolleys,shuttleDamageState,applyShuttleDamageState,isCombatFlyer} from './flyer-shuttle.mjs';
 import {prepareCombatFlyerSmallCraftAttack} from './flyer-fire.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack,resolveFighterVolleys} from './centauri-combat-data.mjs';
-import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl,fighterOrderKey,fighterWeaponReadiness} from './fighter-weapons.mjs';
 import {fighterAttackModifiers} from './fighter-targeting.mjs';
 const fail=m=>{throw new RangeError(m);};
 export function prepareFighterExchange(flights,orders,geometry,die,turn=1,intercepts={},options={}){
  const snapshot=structuredClone(flights),shuttles=structuredClone(options.shuttles??[]),seen=new Set(),attacks=[],collateralAttacks=[];
  for(const order of orders){
   const a=snapshot.find(f=>f.id===order.attackerId),b=[...snapshot,...shuttles].find(f=>f.id===order.targetId);
-  if(!a||!b||podFireBlock(a,b,{collateralSupported:true})||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||seen.has(a.id))fail('Invalid fighter fire order');
-  seen.add(a.id);
+  const key=a?fighterOrderKey(a,fighterFlightData(a.flightType),order.weaponId??'primary'):null;
+  if(!a||!b||podFireBlock(a,b,{collateralSupported:true})||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||seen.has(key))fail('Invalid fighter fire order');
+  seen.add(key);
+  if(order.weaponId?.startsWith('snap-')&&!fighterWeaponReadiness(fighterFlightData(a.flightType),a,turn).some(w=>w.id===order.weaponId&&w.ready))continue;
   const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterFlightData(b.flightType);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
@@ -26,7 +28,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   if(!Number.isInteger(intercept.total)||intercept.total>0||(intercept.total!==0&&weapon.interceptable!==true))fail('Invalid fighter interception modifier');
   const {ew,fireControl,chanceToHit:chance}=preview,targetNumber=chance+intercept.total;
   const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
-  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Flight Attack',presentation})(20),weapon);
+  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:weapon.snapFire?'Y-Missile Snap Fire':'Fighter Flight Attack',presentation})(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Weapon Damage',formula:weapon.damage}))));
   const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon,attackId,count:result.activeCount,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));

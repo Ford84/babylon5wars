@@ -1,3 +1,4 @@
+import {chaffPenalty} from './ship-missile-technology.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
 import {jammerState} from './jammers.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
@@ -10,7 +11,7 @@ import {hullProfile} from './hull-registry.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
 import {checkMountArc,facingDirections,lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
-import {defenceState,jammerAgainst,shieldForAttack} from './advanced-defences.mjs';
+import {defenceState,jammerAgainst,shieldForAttack,interceptorWebForAttack} from './advanced-defences.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const unit=x=>({...x,public_state:{...x.public_state,rolled:x.rolled??x.public_state?.rolled??false}});
 const available=x=>!x.withdrawn&&!x.public_state?.damage?.shipDestroyed&&!x.private_state?.trial?.condition?.damage?.shipDestroyed&&!['destroyed','aboard','escaped','captured','dropped-out'].includes(x.status);
@@ -26,7 +27,8 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  check(def,'Missing verified target defence');
  const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious,collateralSupported:true}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
- const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none'),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
+ const interceptorWeb=interceptorWebForAttack({attacker:a,target:b,turn,sameHexPrevious});
+ const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none')+chaffPenalty(flyer,turn),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:-(shield?.strength??0),interceptorWeb,targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:profile.weapon.guns??1,linked:profile.weapon.linked===true,interceptable:true};
  return {...p,allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,chanceToHit:direction?p.threshold:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
 }

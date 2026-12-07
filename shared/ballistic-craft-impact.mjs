@@ -13,8 +13,9 @@ import {jammerBlocksLink} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
 export function expandBallisticSalvo(s){
+ if(s.count===0)return [];
  if(s.targetKind!=='fighter-flight'||s.mode!=='normal'||s.count===1)return [s];
- return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true}));
+ return Array.from({length:s.count},(_,i)=>({...s,id:JSON.stringify([s.id,'spread',i]),parentId:s.id,count:1,spread:true,...(s.missileType==='M'?{submunition:i+1}:{})}));
 }
 export function ballisticGuidance(source,target,turn,units=[]){
  const c=effectiveCondition(source.private_state.trial,turn);
@@ -29,14 +30,16 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn),missile=ballisticSalvoProfile(salvo).missileAttackBonus??0;
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
  const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
- const targetNumber=defence+missile+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
- const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
+ const warheadModifier=flight?(ballisticSalvoProfile(salvo).missileFighterModifier??0):0;
+ const targetNumber=defence+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Ship Missile Attack':ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
  return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.
 export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},usedSlots=[]}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,flight=target.kind==='fighter-flight';
  let current=structuredClone(state);const trace=[],selected=[...usedSlots];
+ if(s.missileType==='C')return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
  for(let i=0;i<a.result.hits;i++){
   const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&selected.includes(slot))):[];
   if(flight&&!slots.length||!flight&&current.shipDestroyed)break;

@@ -1,6 +1,7 @@
 import {isStarbase,validateBaseDeployment} from './starbase-rules.mjs';
 import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} from './orbital-satellite.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {initialiseAblatedArmour} from './ablated-armour.mjs';
 import {rollDie} from './dice.mjs';
 import {initialiseRecoveryObjects} from './recovery-objects.mjs';
@@ -36,7 +37,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   if(isOrbitalSatellite(hull)&&!operations)fail('Orbital satellites require full operations battles');
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighters.count,flyers.count);
   validateFleetHangarAllocation(hull,{...fighters,flights:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)},flyers,boarding);
-  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   if(t.chameleon!==undefined)fail('Pre-existing Chameleon battle state is not a setup order');
   const css=prepareChameleonTrial(hull,t.chameleonDisguiseHullId,hullProfile,id=>newCondition(id).damage);
   if(css)n.chameleon={...css,...(Array.isArray(t.chameleonDefenderPreferences)?{defenderPreferences:[...t.chameleonDefenderPreferences]}:{})};
@@ -44,11 +45,11 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
-  const launchers=initialiseBallisticLaunchers(hull);if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
+  const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const [mountId,guns] of Object.entries(n.weaponReadiness)){const mount=hull.weaponMounts.find(m=>m.id===mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId),charge=Math.max(3,...weapon.firingOptions.map(o=>o.turns));for(const h of Object.values(guns)){h.lastFiredTurn=1-charge;h.lastActivatedTurn=2-charge;}}
-  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,...(isStarbase(hull)?{baseRotation:n.baseRotation,stable:true}:{}),public_state:{libraryId:hull.id,trial:true,...(isOrbitalSatellite(hull)?{satelliteControl:n.satelliteControl}:{}),...(isStarbase(hull)?{baseRotation:n.baseRotation}:{}),combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
+  return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,...(isStarbase(hull)?{baseRotation:n.baseRotation,stable:true}:{}),public_state:{libraryId:hull.id,trial:true,...(isOrbitalSatellite(hull)?{satelliteControl:n.satelliteControl}:{}),...(isStarbase(hull)?{baseRotation:n.baseRotation}:{}),combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points+purchaseShipMissiles(hull,t.missileLoadout??{}).points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
  });
  const battle={interactiveDice,passivePlayerId,combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal,scenario:structuredClone(scenario)};if(operations){enableOperations(battle);initialiseRecoveryObjects(battle,scenario.recoveryObjects??[]);}refreshSatelliteControl(battle,hullProfile,effectiveCondition);refreshBattleChameleons(battle,effectiveCondition);return battle;
 }

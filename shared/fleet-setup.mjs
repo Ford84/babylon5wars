@@ -1,10 +1,13 @@
 import {validateBaseDeployment} from './starbase-rules.mjs';
 import {validateSatelliteDeployment} from './orbital-satellite.mjs';
+import {purchaseShipMissiles} from './ship-missile-technology.mjs';
+import {validateBadgerDeployment} from './earth-fleet-restrictions.mjs';
 import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
-import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
+import {purchaseFighterNavigators} from './fighter-navigators.mjs';
+import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
 export {combatFlyerCapacity,combatFlyerPurchase};
@@ -21,7 +24,11 @@ export function fighterReserveProfiles(ship){
  const faction=ship?.faction==='Centauri Republic'?'Centauri':ship?.faction;
  return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
 }
-export function fighterPurchase(ship,selection={},ammo={}){
+export function fighterPurchase(ship,selection={},ammo={}, {preview=false}={}){
+ if(ship?.faction==='Earth Alliance'){
+  if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ }
+ const prepareMain=()=>{
  if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','reserves','navigatorFlights'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  const loaded=ammo.loadedPerFighter??4,reserve=ammo.reserve??0,stocks=ammo.reserves??{},navs=ammo.navigatorFlights??{};
  const quantity=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
@@ -31,7 +38,7 @@ export function fighterPurchase(ship,selection={},ammo={}){
  if(reserve&&Object.hasOwn(stocks,LIGHT_BALLISTIC_TORPEDO.id))throw new RangeError('Duplicate ammunition reserve selection');
  let reservePoints=reserve*LIGHT_BALLISTIC_TORPEDO.points;
  for(const [id,n] of Object.entries(stocks)){const p=byId.get(id);if(!p||!quantity(n))throw new RangeError('Invalid ammunition reserve type or quantity');reservePoints+=n*p.points;}
- const finish=(count,points,flights)=>{
+ return (count,points,flights)=>{
   const counts={};let ammoPoints=reservePoints,navigatorPoints=0;
   for(const f of flights){
    const d=fighterFlightData(f.flightType),p=d.ammunitionWeapon,i=counts[d.id]??0;counts[d.id]=i+1;
@@ -40,6 +47,13 @@ export function fighterPurchase(ship,selection={},ammo={}){
   }
   for(const [id,n] of Object.entries(navs)){if(!quantity(n)||!FIGHTER_CATALOG.some(d=>d.id===id&&d.optionalNavigator&&d.selectable!==false)||n>(counts[id]??0))throw new RangeError('Invalid navigator flight purchase');}
   return {count,points:points+ammoPoints+navigatorPoints,flights,...(reserve?{ammunitionReserve:reserve}:{}),...(Object.keys(stocks).length?{ammunitionReserves:{...stocks}}:{})};
+ };
+ };
+ const finish=ship?.faction!=='Earth Alliance'?prepareMain():(count,points,flights)=>{
+  if(!preview&&ship?.faction==='Earth Alliance')validateBadgerDeployment(flights.map(f=>({id:f.flightType,count:1})));
+  const equipped=equipPurchasedFighterAmmunition({ship,flights,loadedPerFighter:ammo.loadedPerFighter,reserve:ammo.reserve??0,dummyPerFighter:ammo.dummyPerFighter??0,yLoadedPerFighter:ammo.yLoadedPerFighter,yReserve:ammo.yReserve??0,lookup:fighterFlightData});
+  const navigatorPoints=purchaseFighterNavigators(equipped.flights,ammo.navigator,fighterFlightData);
+  return {...equipped,count,points:points+equipped.points+navigatorPoints};
  };
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
@@ -64,7 +78,7 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);
 }
-export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},f.count,c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points;}
+export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},f.count,c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
 // Source SCS: Limited Deployment (33%), except in IA service.
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
@@ -128,11 +142,13 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
   if(ship.chameleonSensors!==undefined||x.chameleonDisguiseHullId!=null)throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
+  purchaseShipMissiles(ship,x.missileLoadout??{});
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},f.count,c.count);validateFleetHangarAllocation(ship,f,c,boarding);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
  fleetDeploymentLimits(entries,members);
+ for(const m of members){const flights=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>{const h=getBuiltinShip(x.catalogId);if(h?.faction!=='Earth Alliance')return [];return h.fixedFighterComplement?[{id:h.fixedFighterComplement.id,count:Math.ceil(h.fixedFighterComplement.count/6)}]:Object.entries(x.fighterFlights??{}).map(([id,count])=>({id,count}));});validateBadgerDeployment(flights);}
  // Count each purchased flight; shared family cap applies to rare and uncommon variants.
  for(const m of members){const counts=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>Object.entries(x.fighterFlights??{}).filter(([,n])=>n>0).map(([id,count])=>({record:FIGHTER_CATALOG.find(f=>f.id===id),count})));validateVariantCounts(counts,id=>FIGHTER_CATALOG.find(f=>f.id===id)?.name??id);}
  if(mode==='meeting')for(const a of entries.filter(x=>x.ownerId===members[0].user_id))for(const b of entries.filter(x=>x.ownerId===members[1].user_id))if(hexDistance(a,b)<30)throw new RangeError('Meeting Engagement fleets must start at least 30 hexes apart');

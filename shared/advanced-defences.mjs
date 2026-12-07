@@ -7,7 +7,9 @@ import {jammerState,jammerCritical,jammerTargeting} from './jammers.mjs';
 import {selectShield,absorbShieldVolleys} from './shields.mjs';
 import {adaptiveOptions,allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveProtection} from './adaptive-armour.mjs';
 import {hexDistance} from './phases.mjs';
-import {checkMountArc} from './weapon-targeting.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
+import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
@@ -20,6 +22,30 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
   return advancedDefenceCondition(hull,t,turn,dead);
  }
  return t?null:unit?.public_state?.advancedDefence??null;
+}
+// Web coverage is public; private offensive/defensive choices are not.
+export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship)){
+ if(hull?.faction!=='Earth Alliance')return [];
+ const t=trial(ship);
+ return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn).map(m=>m.id);
+}
+export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null}){
+ if(hull?.faction!=='Earth Alliance'||!attacker||!target)return 0;
+ const mounts=(hull.weaponMounts??[]).flatMap(m=>{
+  const weapon=hull.weapons.find(w=>w.id===m.weaponId);
+  return isInterceptor(weapon)?[{m,weapon}]:[];
+ });
+ if(!mounts.length)return 0;
+ const t=trial(target);
+ const condition=t?effectiveCondition(t,turn):target.public_state?.condition;
+ if(!condition)return 0;
+ const deactivated=t?(t.powerAllocation?.turn===turn?t.powerAllocation.deactivated??[]:[]):target.public_state?.deactivated??[];
+ const previous=sameHexPrevious?{shooter:sameHexPrevious.target,target:sameHexPrevious.shooter}:null;
+ return interceptorWebModifier({faction:hull.faction,reactorShutdown:!!condition.powerOff||!!condition.shipDestroyed,mounts:mounts.map(({m,weapon})=>({
+  weapon,powered:!deactivated.includes(m.id),destroyed:condition.destroyedSystems?.includes(m.id)===true,
+  mode:t?(t.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn<=turn?t.guardianModes[m.id].pendingMode:t.guardianModes?.[m.id]?.mode??'defensive'):(target.public_state?.inactiveInterceptorWeb??[]).includes(m.id)?'switching':'defensive',
+  covers:physicalMountArc({shooter:target,target:attacker,arc:m.arc,sameHexPrevious:previous}).allowed
+ }))});
 }
 export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);

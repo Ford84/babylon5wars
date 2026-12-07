@@ -1,5 +1,8 @@
 import {isStarbase,validateStarbaseLayout} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
+import {compatibleInterceptorGeneration} from '../shared/interceptor-rules.mjs';
+import {hasMultipleSensors} from '../shared/sensor-arrays.mjs';
+import {validMagazineTracks} from '../shared/missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
@@ -22,7 +25,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','osat','orbital_satellite']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -53,6 +56,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const issue of shipTraitIssues(raw))unsupported('traits',issue.path,issue.message);
  for(const trait of SHIP_TRAITS.filter(t=>Array.isArray(raw.traits)&&raw.traits.includes(t)))check('traits','traits.'+trait,true,'');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ if(list(raw.sourceMechanics).some(r=>['class-s-missile-magazine','ship-missile-magazines'].includes(r.id))||h.scs?.systems?.some(s=>s.kind==='reload-rack'))check('weapons','sourceMechanics.magazines',validMagazineTracks(h),'Source magazine tracks must identify each rack and its unique ammunition boxes');
  for(const rule of list(raw.sourceMechanics)){
   const known=rule.kind==='weapon'?!!WEAPON_CATALOG[rule.id]?.firingOptions:rule.kind==='system'?IMPORT_SYSTEM_KINDS.has(rule.id):reviewedShipMechanic(rule.id);
   if(known)check('mechanics','sourceMechanics.'+rule.id,true,'');else unsupported('mechanics','sourceMechanics.'+rule.id,rule.description+' — '+rule.sourceReference);
@@ -63,7 +67,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
- if(!['Centauri Republic','Minbari','Narn Regime'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
+ if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  const base=isStarbase(h);
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
@@ -95,6 +99,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(s.kind==='tractor'||s.kind==='jammer')review('equipment',p,'Confirm source power notation and specialist behaviour against rules');
  }
  check('jump','jumpDelay',h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
+ if(hasMultipleSensors(h))check('ew','sensorStrength',h.scs.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+(s.sensorStrength??s.iconValue),0)===h.sensorStrength&&list(raw.sourceMechanics).some(r=>r.id==='multiple-sensor-arrays'),'Combined printed sensor strength must match separate arrays and declare the supported multiple-sensor mechanic');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
   if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');
@@ -107,6 +112,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
  if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
+ if(h.faction==='Earth Alliance'){const interceptors=list(h.weapons).filter(w=>['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery'].includes(w.id));if(interceptors.length)check('defence','ship.defence',compatibleInterceptorGeneration(interceptors)&&Object.values(h.defence??{}).every(x=>Number.isInteger(x)&&x>Math.abs(interceptors[0].intercept??0)),'Use one interceptor generation (Mk-II and heavy battery may coexist) and valid unprotected base defence ratings. Source review must compare the printed unprotected ratings.');}
  if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Choose separately derived unconditional historical service records; no runtime scenario-year rule');
  if(ofKind('command').length>1)check('command','scs.systems.command',ofKind('command').every(s=>integer(s.boxes,1))&&new Set(ofKind('command').map(s=>s.id)).size===ofKind('command').length,'Each independent C&C requires its own valid system and damage track');
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');

@@ -17,7 +17,6 @@ import {shuttleInitiativeBonus} from './flyer-shuttle.mjs';
 import {initiativeOrder} from './battle-initiative.mjs';
 
 import {applyCarrierEscape} from './carrier-escape.mjs';
-import {fighterFlightData} from './centauri-combat-data.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 
 import {hullProfile} from './vorchar.mjs';

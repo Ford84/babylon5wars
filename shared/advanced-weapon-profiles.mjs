@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {pulseProfile,pulseReadiness,resolvePulse} from './pulse-fire.mjs';
 import {sustainedConfig} from './sustained-fire.mjs';
 // Adapt staged source cards without promoting them into the executable catalogue.
@@ -5,11 +6,12 @@ export function prepareAdvancedWeapon(card){
  if(!card?.id||!Array.isArray(card.modes)||!Array.isArray(card.firingOptions))throw new RangeError('Invalid source card');
  const result={id:card.id,source:structuredClone(card),executable:false};
  if(card.modes.includes('Pulse')){
-  const normal=card.firingOptions.find(x=>x.turns===card.armingTurns)?.pulse;
-  const rapid=card.firingOptions.find(x=>x.turns===1&&x.pulse?.volleyCountBonus===false)?.pulse;
+  const pulseCard=weaponForMode(card,'Pulse');
+  const normal=pulseCard.firingOptions.find(x=>x.turns===pulseCard.armingTurns)?.pulse;
+  const rapid=pulseCard.firingOptions.find(x=>x.turns===1&&x.pulse?.volleyCountBonus===false)?.pulse;
   if(!normal||normal.baseDice.count!==1||normal.volleyCountBonus!==true||normal.maximumPulses!==card.maximumPulses)throw new RangeError('Unsupported normal pulse profile');
   if(rapid&&(rapid.baseDice.count!==1||rapid.damagePerPulse!==normal.damagePerPulse))throw new RangeError('Unsupported rapid profile');
-  result.pulse=pulseProfile({damage:normal.damagePerPulse,dieSides:normal.baseDice.sides,maximum:normal.maximumPulses,grouping:card.groupingRange,armingTurns:card.armingTurns,...(rapid?{rapid:{dieSides:rapid.baseDice.sides,maximum:rapid.maximumPulses??rapid.baseDice.sides,armingTurns:1}}:{})});
+  result.pulse=pulseProfile({damage:normal.damagePerPulse,dieSides:normal.baseDice.sides,maximum:normal.maximumPulses,grouping:card.groupingRange,armingTurns:pulseCard.armingTurns,...(rapid?{rapid:{dieSides:rapid.baseDice.sides,maximum:rapid.maximumPulses??rapid.baseDice.sides,armingTurns:1}}:{})});
  }
  if(card.modes.includes('Sustained'))result.sustained=sustainedConfig({power:card.powerRequired,armingTurns:card.armingTurns,maxTurns:card.sustainedTurns,damageMode:card.modes.includes('Raking')?'raking':'standard'});
  if(!result.pulse&&!result.sustained)throw new RangeError('No advanced mode');

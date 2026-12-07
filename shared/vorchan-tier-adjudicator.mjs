@@ -47,7 +47,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   if(cssBeamJournal&&['Raking','Piercing','Pulse'].includes(shot.mode))rolled=cssBeamJournal({shot,source:shooter,target,realDamage:states[target.id],publicJournal:rolled,privateJournal:null,incoming:defenderChoices[shot.id]?.incoming}).publicJournal;
   if(shot.mode==='Special'){
-   const h=hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
+   const h=hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId),mount=h?.weaponMounts.find(m=>m.id===shot.mountId),weapon=h?.weapons.find(w=>w.id===mount?.weaponId);
    if(isBurstBeam(weapon)){
     const r=replayBurstBeamHit({source:shooter,target,state:states[target.id],attack:shot,turn,journal:rolled.burstJournal??[],effects:epEffects,incoming:defenderChoices[shot.id]?.incoming});
     if(!r.complete){pending.push({attackId:shot.id,type:'burst',...r.pending});break;}
@@ -94,7 +94,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(shot.mode==='Sustained')rolledDamage=sustainedDamage({weapon,trial:shooter.private_state.trial,mountId:shot.mountId,targetId:target.id,damage:rolledDamage,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive});
   if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
-   const weaponCategory=weaponTypeForRecord(h.weapons.find(w=>w.id===mount.weaponId)).id;
+   const weaponCategory=weaponTypeForRecord(h.weapons.find(w=>w.id===mount.weaponId),shot.mode).id;
    Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
   }
   if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});

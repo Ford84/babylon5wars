@@ -1,3 +1,5 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
+import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {cssOf,chameleonCombatTarget,compareCSSAttack,cssReplayMode} from './chameleon-combat.mjs';
@@ -36,7 +38,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const id=attackId(shot),source=byId.get(shot.shipId),target=byId.get(shot.targetId),mount=hullProfile(source?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
-  const blockers=[],weapon=hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId);
+  const blockers=[],weapon=weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
   if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
   if(trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
@@ -60,6 +62,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(condition?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
   const effects=condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
+  const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
   let preview=null,pulseStack=null,apparentPreview=null;
   // Shared calculation for single-target and stack attacks. The EW key and
   // incoming aspect are re-evaluated separately for each candidate.

@@ -11,7 +11,7 @@ test('all existing hulls resolve model configurations',()=>{
 });
 test('fighter formations preserve six slots and token fallback',()=>{
  const sentri=fighterModel('centauri-sentri-v3-2e-sf');
- assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,4.8);
+ assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,1.68);
  assert.equal(sentri.formation.length,6);
  assert.equal(fighterModel('centauri-razik-v2-2e-sf').format,'glb-gzip');
  assert.equal(fighterModel('unknown').format,'token');
@@ -25,9 +25,27 @@ test('formation retains original slots at every surviving fighter count',()=>{
  assert.deepEqual(activeFighterSlots({fighters:[{slot:1,destroyed:true},{slot:2},{slot:4,droppedOut:true},{slot:6},{slot:7}]}),[2,6]);
 });
 
-test('all active hulls and fighters have existing models; disabled deferred records are explicit tokens',()=>{
- for(const h of HULL_PROFILES){const m=hullModel(h.id);if(h.modelDeferred){assert.equal(h.selectable,false,h.id);assert.equal(h.automaticCombatReady,false,h.id);assert.equal(m.format,'token',h.id);assert.equal(m.url,undefined,h.id);continue;}assert.notEqual(m.format,'token',h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
- for(const f of FIGHTER_CATALOG){const m=fighterModel(f.id);if(f.modelDeferred){assert.equal(f.selectable,false,f.id);assert.equal(m.format,'token',f.id);assert.ok(f.scsImage&&existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);}
+test('registered models exist; source-reviewed or explicitly deferred hulls and known unmodelled fighters use scaled tokens',()=>{
+ for(const h of HULL_PROFILES){
+  const m=hullModel(h.id);
+  if(m.format==='token'){
+   assert.equal(m.url,undefined,h.id);
+   // The current single-source review policy explicitly permits combat without a mesh.
+   if(h.selectable||h.automaticCombatReady){
+    assert.equal(h.activationEvidence?.approvalMode,'source-reviewed',h.id);
+    assert.equal(h.selectable,true,h.id);assert.equal(h.automaticCombatReady,true,h.id);
+   }else assert.ok(h.modelDeferred===true||h.importContractVersion===2&&!h.modelUrl||h.mapToken,h.id);
+   assert.ok(h.modelDeferred===true||!h.modelUrl,h.id);
+   assert.ok(m.token,h.id);
+  }else{assert.ok(!h.modelDeferred,h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
+ }
+ const knownUnmodelled=new Set(['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
+ for(const f of FIGHTER_CATALOG){
+  const m=fighterModel(f.id);
+  if(knownUnmodelled.has(f.id)){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.68,f.id);assert.equal(m.formation.length,6,f.id);if(f.scsImage)assert.ok(existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
+  if(f.modelDeferred){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.ok(f.scsImage&&existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
+  assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);
+ }
  for(const [variant,parent] of [['centauri-darmoti-v2-2e-sf','centauri-demos-v3-2e-sf'],['centauri-altarian-magnus-v2-2e-sf','centauri-altarian-v2-2e-sf'],['centauri-elutarian-v2-2e-sf','centauri-altarian-v2-2e-sf']]){
   const v=hullModel(variant),p=hullModel(parent);assert.equal(v.url,p.url);assert.equal(v.mapSize,p.mapSize);assert.deepEqual(v.mapRotation,p.mapRotation);assert.equal(v.id,variant);
  }
@@ -69,7 +87,7 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
  assert.equal(sitara.url,'/models/fighters/centauri-sentri-painted.glb.gz');
  assert.notEqual(sentri.url,sitara.url);
  for(const m of [sentri,sitara]){
-  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,4.8);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
+  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.68);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
  }
  const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');

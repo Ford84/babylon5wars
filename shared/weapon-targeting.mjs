@@ -1,4 +1,5 @@
 import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -14,7 +15,7 @@ import {crewDefence} from './crew-rules.mjs';
 import {isLifeboat} from './civilian-systems.mjs';
 import {isCombatFlyer,shuttleDefence} from './flyer-shuttle.mjs';
 import {advancedModeForCard} from './advanced-fire-resolution.mjs';
-import {defenceRange,shieldForAttack} from './advanced-defences.mjs';
+import {defenceRange,shieldForAttack,interceptorWebForAttack} from './advanced-defences.mjs';
 import {shipModeOrNull} from './weapon-modes.mjs';
 import {fighterFlightData,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
@@ -138,7 +139,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');
- const weapon=shooterHull.weapons.find(w=>w.id===mount.weaponId);
+ const weapon=weaponForMode(shooterHull.weapons.find(w=>w.id===mount.weaponId),mode);
  if(defensiveOnly(weapon))throw new RangeError('Defensive-only weapon has no offensive targeting profile');
  const distance=hexDistance(shooter,target);
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});
@@ -159,7 +160,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const appliedRange=useJammer?jam.rangePenalty:ordinary.adjustedRangePenalty;
  const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
  const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId});
- const shieldModifier=-(shield?.strength??0);
+ const shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
  const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});
@@ -167,7 +168,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const fighterJinking=fighter&&useJammer?0:rawJinking;
  const stealthModifier=stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
- const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier;
+ const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
@@ -179,6 +180,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(called?{calledShot:called.hitModifier,calledSection:called.section,calledSystem:called.systemId}:{}),...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(interceptorWeb?{interceptorWeb}:{}),...(called?{calledShot:called.hitModifier,calledSection:called.section,calledSystem:called.systemId}:{}),...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}

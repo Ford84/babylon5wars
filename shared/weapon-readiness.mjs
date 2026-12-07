@@ -1,9 +1,10 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {rateReadiness,variableRate} from './weapon-rate-of-fire.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {guardianModeForMount,isGuardianArray} from './guardian-array.mjs';
+import {guardianModeForMount,modeSwitchingWeapon} from './guardian-array.mjs';
 // Vorchan 2E/SF SCS weapon readiness preflight; pure, conservative and non-mutating.
 // Do not infer charge/cooldown progress from a missing authoritative weapon history.
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
@@ -44,8 +45,8 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(trial?.destroyedSystems?.includes(mountId))reasons.push('Mount destroyed');
  if(trial?.powerAllocation?.deactivated?.includes(mountId))reasons.push('Mount deactivated');
  if(!mount.firingArcVerified)reasons.push('Physical SCS firing arc unverified');
- const weapon=hull.weapons.find(w=>w.id===mount.weaponId),guardian=guardianModeForMount(trial,mountId);
- if(isGuardianArray(weapon)&&guardian?.mode==='switching')reasons.push('Guardian Array changing modes');
+ const weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),mode),guardian=guardianModeForMount(trial,mountId);
+ if(modeSwitchingWeapon(weapon)&&guardian?.mode==='switching')reasons.push(weapon.name+' changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
  if(!state||!Number.isInteger(state.lastFiredTurn)||!Number.isInteger(state.lastActivatedTurn))reasons.push('Authoritative per-gun arming history unavailable');
  if(variableRate(weapon)&&chargeTurns==null&&rateOfFireTurns==null)reasons.push('Choose a charge interval / rate of fire');
