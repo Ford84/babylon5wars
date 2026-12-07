@@ -24,7 +24,7 @@ jobs:
           node-version: '22'
       - name: Missile and prior mechanics regression
         run: |
-          node --test tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/earth-stage3-mechanics.test.mjs tests/earth-stage3-hulls.test.mjs tests/earth-atlas-rules.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/earth-fighter-missiles.test.mjs
+          node --test tests/earth-array-weapons.test.mjs tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/earth-stage3-mechanics.test.mjs tests/earth-stage3-hulls.test.mjs tests/earth-atlas-rules.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/earth-fighter-missiles.test.mjs
       - name: Install dependencies and build frontend
         run: |
           npm ci --no-audit --no-fund

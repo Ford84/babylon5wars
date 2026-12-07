@@ -74,7 +74,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(new Set(allocations.map(a=>a.groupId)).size!==allocations.length||allocations.some(a=>groups.get(a.groupId)!==a.flightId))fail('Flight weapon group not reserved for defence');
   const attacks=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>{
    const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   return {id:attackId(x),source,target,targets:shotTargets(x,ships),interceptable:weaponTypeForRecord(weapon).interceptable===true};
+   return {id:attackId(x),source,target,targets:shotTargets(x,ships),interceptable:weaponTypeForRecord(weapon,x.mode).interceptable===true};
   }));
   const ballisticAttacks=ballisticFighterAttacks(s,ships,playerId),ballisticIds=new Set(ballisticAttacks.map(a=>a.id));
   attacks.push(...fighterAttacks,...ballisticAttacks);

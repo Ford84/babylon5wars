@@ -36,6 +36,7 @@ export function selectedFiringOption(weapon,order={}){
  // Charge display only: forecast assumes uninterrupted power and no further
  // fire. The actual current option still comes from rateReadiness.
  export function weaponChargeOverview(weapon,history,turn,{powered=true}={}){
+  if(weapon.modeProfiles){const normal=weapon.modes.filter(m=>m!=='Sustained').map(mode=>({mode,...weaponChargeOverview(weaponForMode(weapon,mode),history,turn,{powered})}));return {known:normal.every(x=>x.known),powered,rows:normal.flatMap(x=>x.rows.map(r=>({...r,mode:x.mode})))};}
   const known=Number.isInteger(history?.lastFiredTurn)&&Number.isInteger(history?.lastActivatedTurn);
   const charged=known?Math.max(0,Math.min(turn-history.lastFiredTurn,turn-history.lastActivatedTurn+1)):null;
   const rows=(weapon.firingOptions??[]).map(o=>{

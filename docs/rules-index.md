@@ -223,3 +223,6 @@ See docs/earth-alliance-atlas-stage4ab.md and tests/earth-atlas-rules.test.mjs. 
 See docs/earth-alliance-missile-stage4c.md. Compendium PDF pp103–107; original SCSs. Typed B/H/A/L purchase and launch, L/B/A launcher catalogue entries, magazine strength and critical thresholds. F/P/X/M/C and reload transfer foundation remain gated pending integration. Tests: tests/ship-missile-technology.test.mjs; tests/narn-missile-rack.test.mjs.
 
 Stage 4C completion candidate: all nine Compendium types connect to the ballistic tier, separate reload rack storage and power/adjustment commands; see docs/earth-alliance-missile-stage4c.md for interpretations, R/SO promotion and LH outstanding source-critical gate. No new hull accepted or released; latest CI required.
+
+## EA Stage 4D
+See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs. Source-reviewed QPA 4 independent guns and criticals; LPA and heavy LPA per-mode card, shared physical charge, normal interception and sustained adapter. Actual source hulls and exact-head checks pending.

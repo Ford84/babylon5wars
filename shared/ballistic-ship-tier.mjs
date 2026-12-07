@@ -1,3 +1,5 @@
+import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {advancePiercingMissile} from './ballistic-piercing.mjs';
 import {advanceFlashMissile} from './ballistic-flash.mjs';
 import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
@@ -42,7 +44,7 @@ function reserves(s,playerId){return (s.declarations??[]).filter(d=>d.playerId==
 function rating(entry,reserve,units,turn){
  const defender=units.find(u=>u.id===reserve.shipId);
  if(!active(defender,turn))return null;
- const hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===reserve.mountId),weapon=hull.weapons.find(w=>w.id===mount?.weaponId);
+ const hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===reserve.mountId),weapon=weaponForMode(hull.weapons.find(w=>w.id===mount?.weaponId),reserve.mode);
  if(!mount||!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)return null;
  const c=effectiveCondition(trial(defender),turn);
  if(c.powerOff||c.commandDisabled||c.destroyedSystems.includes(mount.id)||trial(defender).powerAllocation?.deactivated?.includes(mount.id)||c.weapons[mount.id]?.destroyedGuns?.includes(reserve.gun))return null;
@@ -68,7 +70,7 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
   const r=reserves(s,playerId).find(x=>gunKey(x)===gunKey(a)),e=entries.find(x=>x.salvo.id===a.attackId);
   if(!r||!e||used.has(gunKey(r)))fail('Ballistic interception needs a unique reserved gun');
   const base=rating(e,r,units,s.turn);if(base===null)fail('Gun cannot intercept this launch hex');
-  const defender=units.find(u=>u.id===r.shipId),hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===r.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId),nonStackingGroup=nonStackingInterceptionGroup(weapon);
+  const defender=units.find(u=>u.id===r.shipId),hull=hullProfile(trial(defender).libraryId),mount=hull.weaponMounts.find(m=>m.id===r.mountId),weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),r.mode),nonStackingGroup=nonStackingInterceptionGroup(weapon);
   used.add(gunKey(r));out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,attackId:e.salvo.id,gunId:gunKey(r),base,...(nonStackingGroup?{nonStackingGroup}:{})});
  }
  return {assignments:out,directions:{...directions},shieldChoices:{...shieldChoices}};
@@ -80,6 +82,7 @@ export function filterAfterBallistics(s){
  const liveUnit=id=>active(units.get(id),s.turn);
  for(const d of s.defences)for(const a of d.ballistic?.assignments??[]){
   const t=trial(ships.get(a.shipId)),history=t.weaponReadiness?.[a.mountId]?.[a.gun];if(history)history.lastFiredTurn=s.turn;
+  const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});
  }
  const liveGun=x=>{
   const ship=ships.get(x.shipId);if(!active(ship,s.turn)||spent.has(gunKey(x)))return false;

@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
@@ -31,13 +32,15 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(!ship||ship.owner_id!==playerId||!hullProfile(ship.public_state?.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId)||!mount)throw new RangeError('Weapon is not on your Vorchan');
   if(mount.weaponId==='pulsar-mine')throw new RangeError('Pulsar Mines fire automatically during enemy craft movement');
   if(ballisticProfile(mount.weaponId))throw new RangeError('Ballistic weapons must be launched before movement');
-  const weapon=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(weapon);
-  if(weapon.weaponMovement)throw new RangeError('Use the dedicated Weapon-Based Movement phase');
+  const card=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(card);
+  if(card.weaponMovement)throw new RangeError('Use the dedicated Weapon-Based Movement phase');
   if(shot.gun<1||shot.gun>gunCount)throw new RangeError('Gun number outside mount');
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');
   used.add(key);
-  const mode=shot.mode??weapon.modes[0];
+  const mode=shot.mode??card.modes[0];
+  if(card.modeProfiles&&!card.modes.includes(mode))throw new RangeError('Unsupported firing mode');
+  const weapon=weaponForMode(card,mode);
   if(defensiveOnly(weapon)&&(shot.role!=='defensive'||mode!=='Defensive'))throw new RangeError(weapon.name+' is defensive only');
   if(shot.targetIds!==undefined&&(shot.role!=='offensive'||mode!=='Pulse'))throw new RangeError('Only offensive Pulse weapons can select a target stack');
   if(shot.role==='offensive'){
@@ -71,7 +74,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a charge interval / rate of fire');
    firingInterval(weapon,shot);
   }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
-  out.push({...shot,mode:shot.mode||weapon.modes[0]});
+  out.push({...shot,mode});
  }
  const orders=new Map();
  for(const shot of out.filter(s=>s.role==='offensive')){
@@ -99,8 +102,8 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   if(used.has(key)||!defender||defender.playerId!==playerId||!attack||attack.playerId===playerId)throw new RangeError('Defence must use a unique reserved gun against an incoming attack');
   if(!byId.has(attack.shipId)||!byId.has(a.shipId))throw new RangeError('Unknown ship in defensive assignment');
   if(attack.fighter&&!attack.interceptable)throw new RangeError('Fighter weapon cannot be intercepted');
-  const attackingHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId),attackingMount=attackingHull?.weaponMounts.find(m=>m.id===attack.mountId);if(attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class==='Laser')throw new RangeError('Laser weapons cannot be intercepted');
-  const mount=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===a.mountId),weapon=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weapons.find(w=>w.id===mount?.weaponId);
+  const attackingHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId),attackingMount=attackingHull?.weaponMounts.find(m=>m.id===attack.mountId);if(weaponForMode(attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId),attack.mode)?.class==='Laser')throw new RangeError('Laser weapons cannot be intercepted');
+  const mount=hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===a.mountId),weapon=weaponForMode(hullProfile(byId.get(a.shipId)?.public_state?.libraryId)?.weapons.find(w=>w.id===mount?.weaponId),defender.mode);
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
   if(!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions}))throw new RangeError('Incoming attacker outside defensive firing arc or friendly protection geometry');
   used.add(key);out.push({...a});
