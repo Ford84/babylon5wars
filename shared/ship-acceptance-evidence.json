@@ -1075,6 +1075,42 @@
         "schematic": "7e75e50510f6a3298e4423a0f7848305f36fb3f58de8cd4a9fd67396e2ab089b",
         "editable": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd"
       }
+    },
+    "narn-arcismus-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-arcismus-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+      "sourceReview": "Original Arcismus Supply Ship Version 2: 2E/SF rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 436 physical hull boxes plus 32 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted.",
+      "recordSha256": "25b2eb8815a594a34c8d19cef0e06415367b3014ca4efc42c3202f8637f0d0f2",
+      "assets": {
+        "schematic": "60c81ec63575287dc56d480ebccbceb6f37f4c5dba5b84ab94cd3f0dc9d61f8a",
+        "editable": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699"
+      }
+    },
+    "narn-tlacran-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlacran-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+      "sourceReview": "Original T'Lacran Barge Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 276 physical hull boxes plus 8 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Unarmoured cargo A: no armour circle printed, zero protection per general armour rule. Both aft and primary cargo hits resolve to this same 150-box track. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
+      "recordSha256": "87d9107ac6f568f77ba0110d6fbea2d6311386fdc054697d4546eca8bf281538",
+      "assets": {
+        "schematic": "bb8656f23ddac3ddf877756e602350c57f78dfb0cedaddaaf3ff93068bc6f9c5",
+        "editable": "a7e86fb5810033740a59bf05976799a7fa4bac0386a17e4cd7a97cb0fb4a8398"
+      }
+    },
+    "narn-tlos-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-tlos-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+      "sourceReview": "Original T'Los Bulk Freighter Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 721 physical hull boxes plus 80 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Cargo A/D forward chart spans both forward cargo bays; side BC/EF resolves to the respective side pair. Quarters are two separately armoured passive civilian compartment tracks; no inferred passenger transfer rate or headcount. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
+      "recordSha256": "47f6db338eb15bdcddaa2f7cfbe5e42553e554a43f051770bc5eecd2b4b0c93a",
+      "assets": {
+        "schematic": "b9f337e51c2e222e27858b8259139a897974c075eb231cd5c9bc5b7a1fb37ebc",
+        "editable": "9275e67d1b78d7b7658e98d99d5529c99f1aed558e06999bcf35b98b59f02c4d"
+      }
     }
   }
 }
