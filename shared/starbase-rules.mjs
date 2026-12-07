@@ -57,9 +57,13 @@ export function baseBearingSections(h,bearing){
 }
 // Same attacking unit, target and turn share ONE normal section choice.
 // Callers must use a fresh ledger for each turn, not each weapon/tier.
-export function chooseBaseSection({hull,bearing,attackerId,targetId,turn,ledger={},selection}){
+export function chooseBaseSection({hull,bearing,attackerId,targetId,turn,ledger={},selection,allowDifferentBearing=false}){
  if(!attackerId||!targetId||!integer(turn,1))fail('Invalid section choice identity');
- const choices=baseBearingSections(hull,bearing),key=JSON.stringify([turn,attackerId,targetId]),old=ledger[key];
+ const choices=baseBearingSections(hull,bearing),root=JSON.stringify([turn,attackerId,targetId]);
+ // Ballistic launch and current attacker bearings can differ. Retain the
+ // previous selection whenever physically possible. Only a genuinely
+ // incompatible incoming arc permits a separate legal contact group.
+ const key=allowDifferentBearing&&ledger[root]!==undefined&&!choices.includes(ledger[root])?JSON.stringify([turn,attackerId,targetId,[...choices].sort()]):root,old=ledger[key];
  if(old!==undefined){if(!choices.includes(old)||selection!==undefined&&selection!==old)fail('All normal fire from one attacker uses the same base section');return {section:old,choices,ledger};}
  if(selection===undefined&&choices.length>1)return {requiresChoice:true,choices,ledger};
  const section=selection??choices[0];if(!choices.includes(section))fail('Section does not face the incoming shot');
