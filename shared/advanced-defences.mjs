@@ -23,6 +23,11 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
  return t?null:unit?.public_state?.advancedDefence??null;
 }
 // Web coverage is public; private offensive/defensive choices are not.
+export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship)){
+ if(hull?.faction!=='Earth Alliance')return [];
+ const t=trial(ship);
+ return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn).map(m=>m.id);
+}
 export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null}){
  if(hull?.faction!=='Earth Alliance'||!attacker||!target)return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
@@ -37,7 +42,7 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
  const previous=sameHexPrevious?{shooter:sameHexPrevious.target,target:sameHexPrevious.shooter}:null;
  return interceptorWebModifier({faction:hull.faction,reactorShutdown:!!condition.powerOff||!!condition.shipDestroyed,mounts:mounts.map(({m,weapon})=>({
   weapon,powered:!deactivated.includes(m.id),destroyed:condition.destroyedSystems?.includes(m.id)===true,
-  mode:t?.guardianModes?.[m.id]?.mode??'defensive',
+  mode:t?(t.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn<=turn?t.guardianModes[m.id].pendingMode:t.guardianModes?.[m.id]?.mode??'defensive'):(target.public_state?.inactiveInterceptorWeb??[]).includes(m.id)?'switching':'defensive',
   covers:physicalMountArc({shooter:target,target:attacker,arc:m.arc,sameHexPrevious:previous}).allowed
  }))});
 }

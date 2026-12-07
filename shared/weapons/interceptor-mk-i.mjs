@@ -30,9 +30,7 @@ export default {
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Energy-web integration across all attack tiers, public state, mode lifecycle and critical handling"
-    ]
+    "reviewScope": "Stage 3 candidate: shared mode lifecycle, public energy-web state and source-reviewed offensive card; hull integration verification required"
   },
   "firingOptions": [
     {

@@ -17,7 +17,13 @@ const record={
   "intercept": null,
   "armingTurns": 2,
   "rateOfFire": "1 per 2 turns",
-  "damage": "Varies by missile",
+  "damage": "20",
+  "fixedDamage": 20,
+  "maximumLaunchRange": 15,
+  "maximumTravelRange": 45,
+  "maximumRange": 15,
+  "magazine": true,
+  "firingOptions": [{"shots":1,"turns":2,"fixedDamage":20}],
   "source": {
     "publication": "Agents of Gaming — SOTM",
     "revision": "1: 2E/S9",
@@ -29,9 +35,7 @@ const record={
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Magazine critical battle hookup, selectable hull and UI acceptance"
-    ]
+    "reviewScope": "Existing finite magazine, launch adapter and critical replay; Stage 3 default Basic Missile installation; verify real hull integration"
   }
 };
 export default record;

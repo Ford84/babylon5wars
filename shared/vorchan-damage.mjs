@@ -1,3 +1,4 @@
+import {sourceHitLocationOverride} from './source-hit-location.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {applyShockCannonHit} from './shock-cannon-rules.mjs';
 import {shockReactorCapacityForHull} from './advanced-ship-state.mjs';
@@ -44,6 +45,7 @@ export function damageSystemCandidates(token,section,libraryId){
 }
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
+ const sourceOverride=sourceHitLocationOverride(hullProfile(libraryId),incoming,locationRoll);if(sourceOverride)return sourceOverride;
  let section=isLightCombatVessel(hullProfile(libraryId))?'primary':forcedChart||incoming;
  if(!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
   if(!['forward','aft'].includes(sideChoice))return {requiresChoice:true,choiceType:'hitChart',choices:['forward','aft']};
