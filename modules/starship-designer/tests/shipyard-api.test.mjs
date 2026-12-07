@@ -79,3 +79,15 @@ test('Minbari catalogue model selection and saved drafts cannot become combat ap
  assert.equal((await call('/shipyard','POST',{draft:d,modelId:'centauri-primus-v3-2e-sf'})).status,400);
  const approval=await call('/shipyard/'+record.id+'/revisions/1/approval','POST',{confirmed:true,combatPoints:1825,reviewNote:'Attempting an unapproved Minbari activation'});assert.ok(approval.status>=400);
 });
+
+test('Narn catalogue preserves race-specific models, immutable drafts and activation gate',async t=>{
+ const {call}=await fixture(t),d=newDraft('narn-gquan-v3-2e-sf');
+ const models=await call('/shipyard/models?race=narn');assert.equal(models.status,200);assert.ok(models.body.every(m=>m.id.startsWith('narn-')));
+ const saved=await call('/shipyard','POST',{draft:d,modelId:models.body[0]?.id??null});assert.equal(saved.status,201,JSON.stringify(saved.body));
+ const {snapshot,record}=saved.body;assert.equal(snapshot.draft.raceId,'narn');assert.equal(snapshot.valuation.totalCP,625);assert.equal(snapshot.approved,false);assert.equal(snapshot.automaticCombatReady,false);
+ const modified={...d,operations:[{type:'edit-system',id:'sensors',field:'iconValue',value:9}]};
+ const rev=await call('/shipyard/'+record.id+'/revisions','POST',{draft:modified,expectedRevision:1});assert.equal(rev.status,201,JSON.stringify(rev.body));assert.equal(rev.body.snapshot.valuation.totalCP,null);
+ assert.equal((await call('/shipyard','POST',{draft:d,modelId:'centauri-primus-v3-2e-sf'})).status,400);
+ assert.equal((await call('/shipyard/'+record.id+'/revisions/1')).body.snapshot.valuation.totalCP,625);
+ const approval=await call('/shipyard/'+record.id+'/revisions/1/approval','POST',{confirmed:true,combatPoints:625,reviewNote:'Attempting an unapproved Narn activation'});assert.ok(approval.status>=400);
+});
