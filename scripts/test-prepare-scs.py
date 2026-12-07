@@ -231,6 +231,69 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(r,{0:items[0]})
         self.assertEqual(a.unique_assign([items[0],{'center':[111,91]}],weapons,lambda t:fitz.Point(t['center']),30,3),{})
 
+    def test_section_assignment_uses_dividers_and_shared_chart(self):
+        s=prep.sections
+        def label(t,x,y,X,Y):return {'text':t,'rect':[x,y,X,Y]}
+        def divider(x,y,X,Y):
+            return {'rect':fitz.Rect(x,y,X,Y),'items':[('l',fitz.Point(x,y),fitz.Point(X,Y))],
+                    'width':1.5,'color':(0,0,0),'seqno':0}
+        def chart(rows):return {'rows':rows,'method':'positioned-text'}
+        items=[label('FORWARD',170,140,230,154),label('PRIMARY',170,290,230,304),
+               label('AFT',185,320,215,334),label('PORT',95,220,109,260),
+               label('STARBOARD',291,215,305,265)]
+        charts={'forward':chart([[1,18,'Battle Laser'],[19,20,'PRIMARY Hit']]),
+                'side':chart([[1,18,'Battle Laser'],[19,20,'PRIMARY Hit']]),
+                'aft':chart([[1,20,'Main Thrust']]),
+                'primary':chart([[1,20,'Sensors']])}
+        items.extend(label(k.upper()+' HITS',10,i*20,80,i*20+8) for i,k in enumerate(charts))
+        drawings=[divider(150,158,250,158),divider(150,309,250,309),
+                  divider(110,205,110,275),divider(290,205,290,275)]
+        def component(k,name,r):return {'kind':k,'labels':[name],'cells':[r]}
+        cs=[component('weapon','battle laser',[190,100,196,106]),
+            component('weapon','battle laser',[75,230,81,236]),
+            component('weapon','battle laser',[320,230,326,236]),
+            component('sensor','sensors',[190,230,196,236]),
+            component('thruster','thruster',[190,350,196,356])]
+        r=s.assign_sections(cs,charts,items,drawings)
+        self.assertEqual([c['sectionCandidate'] for c in r['components']],
+                         ['forward','port','starboard','primary','aft'])
+        side=next(c for c in r['hitLocationCandidates'] if c['chart']=='side')
+        self.assertEqual(side['componentIndicesBySection'],{'port':[1],'starboard':[2]})
+        redirect=next(c for c in r['hitLocationCandidates'] if c.get('redirectCandidate'))
+        self.assertEqual(redirect['componentIndices'],[])
+        self.assertFalse(any(c['verified'] for c in r['components']))
+        # Side labels alone do not create separate structural sections.
+        del charts['side']
+        items=[i for i in items if i['text']!='SIDE HITS']
+        charts['primary']=chart([[1,20,'Port/Stb Thrust']])
+        cs=[component('thruster','thruster',[75,230,81,236])]
+        self.assertEqual(s.assign_sections(cs,charts,items,drawings)['components'][0]['sectionCandidate'],'primary')
+        # A geometric contradiction must stay unresolved.
+        charts['primary']=chart([[1,20,'Sensors']])
+        cs=[component('sensor','sensors',[190,100,196,106])]
+        r=s.assign_sections(cs,charts,items,drawings)['components'][0]
+        self.assertIsNone(r['sectionCandidate'])
+        self.assertIn('geometry-chart-conflict',r['reviewRequired'])
+        # A component straddling an actual divider is not rescued by a unique chart.
+        cs=[component('sensor','sensors',[190,156,196,162])]
+        self.assertIsNone(s.assign_sections(cs,charts,items,drawings)['components'][0]['sectionCandidate'])
+
+    def test_section_chart_recovery_and_ambiguity(self):
+        s=prep.sections
+        text='AFT HITS\n1-8: Main Thrust\n9:\nJump Engine\n10-20: Aft Structure\n'
+        r=s.complete_charts([],{},text)
+        self.assertTrue(s.chart_complete(r['aft']))
+        self.assertEqual(r['aft']['rows'][1],[9,9,'Jump Engine'])
+        conflict={'aft':{'method':'positioned-text','rows':[[1,20,'Structure']]}}
+        self.assertFalse(s.chart_complete(s.complete_charts([],conflict,text)['aft']))
+        self.assertFalse(s.chart_complete(s.complete_charts([],{},text+text)['aft']))
+        # An incomplete chart is never treated as evidence of absence.
+        items=[{'text':'PRIMARY HITS','rect':[10,10,50,20]},{'text':'AFT HITS','rect':[10,30,50,40]}]
+        charts={'primary':{'method':'positioned-text','rows':[[1,20,'Sensors']]},
+                'aft':{'method':'incomplete-or-ambiguous','rows':[]}}
+        cs=[{'kind':'sensor','labels':['sensors'],'cells':[[100,100,106,106]]}]
+        self.assertIsNone(s.assign_sections(cs,charts,items,[])['components'][0]['sectionCandidate'])
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
