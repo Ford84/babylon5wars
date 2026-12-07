@@ -1,0 +1,35 @@
+name: Missile regression restart
+on:
+  push:
+    branches: [narn-batch-9-shokar-cutters]
+    paths: ['.github/workflows/missile-regression-restart.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  missile-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/class-s-missile-rack.test.mjs tests/narn-sotm-import.test.mjs tests/weapon-catalog.test.mjs
+      - run: npm run verify:ship-activation
+      - run: npm run test:game
+      - run: npm run build
+  main-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check compatibility with updated main without modifying branches
+        run: |
+          git fetch origin main
+          git rev-parse origin/main
+          git merge-tree --write-tree HEAD origin/main
