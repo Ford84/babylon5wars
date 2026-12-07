@@ -1,4 +1,4 @@
-import {isStarbase,baseBearingSections,systemDamageCapacity} from './starbase-rules.mjs';
+import {isStarbase,baseBearingSections,systemDamageCapacity,chooseBaseSection} from './starbase-rules.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // Rules Compendium, Flash Mode; Kitchen Sink §§5.6.5, 7.4.4 and 8.9.
 // Replays server-owned hit-location dice and defender choices from a single immutable attack.
@@ -40,12 +40,12 @@ export function flashRecipients(units,target){
  return [target,...units.filter(x=>x.id!==target.id&&!x.withdrawn&&x.q===target.q&&x.r===target.r).sort((a,b)=>a.id.localeCompare(b.id))];
 }
 class AwaitFlash extends Error{constructor(prompt){super('Flash decision required');this.prompt=prompt;}}
-export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null}){
+export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null,baseSectionLedger={}}){
  if(!Array.isArray(journal)||!Array.isArray(units))fail('Invalid Flash journal');
  const source=units.find(x=>x.id===attack.shipId),target=units.find(x=>x.id===attack.targetId);
  if(!source||!target)fail('Unknown Flash attack endpoints');
  const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damage=areaPlan?{flash:true,weaponId:'energy-mine',mode:'Flash',raw:areaPlan.reduce((n,x)=>n+x.damage,0),damage:areaPlan.reduce((n,x)=>n+x.damage,0),collateral:0,dice:[]}:flashDamage(weapon,attack,effects,damageDice,hull(source)??{},range),category=areaPlan?'ballistic':damage.plasma?'plasma':'antimatter';
- const next=structuredClone(states),trace=[],exposures=[];let cursor=0;
+ const next=structuredClone(states),trace=[],exposures=[];let cursor=0,ledger=structuredClone(baseSectionLedger);
  const request=(type,u,choices,extra={})=>{
   const actorId=type==='location'?source.owner_id:u.owner_id,prompt={type,actorId,targetId:u.id,label:u.label??u.id,choices,...extra};
   const e=journal[cursor++];
@@ -99,7 +99,10 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     // bearing. Ask the defender for a physical section rather than treating
     // an arbitrary mobile hull aspect as a section of a three/five-sided base.
     const choices=Number.isFinite(g.relative)?baseBearingSections(h,g.relative):Object.keys(h.hitCharts).filter(k=>k!=='primary');
-    section=choices.length===1?choices[0]:request('section',u,choices,{collateral,amount});
+    if(Number.isFinite(g.relative)){
+     const args={hull:h,bearing:g.relative,attackerId:source.id,targetId:u.id,turn,ledger,allowDifferentBearing:true};
+     let result=chooseBaseSection(args);if(result.requiresChoice)result=chooseBaseSection({...args,selection:request('section',u,result.choices,{collateral,amount})});section=result.section;ledger=result.ledger;
+    }else section=choices.length===1?choices[0]:request('section',u,choices,{collateral,amount});
    }else if(!h.hitCharts[section]){
     if(h.hitCharts.forward&&h.hitCharts.aft&&['port','starboard'].includes(section)){
      const origin=originFor(u),g=!areaPlan&&u.id===source.id?null:facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
@@ -125,7 +128,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    }
    next[u.id]=s;
   }
- }catch(e){if(e instanceof AwaitFlash)return {complete:false,states:next,damage,trace,exposures,pending:e.prompt};throw e;}
+ }catch(e){if(e instanceof AwaitFlash)return {complete:false,states:next,damage,trace,exposures,baseSectionLedger:ledger,pending:e.prompt};throw e;}
  if(cursor!==journal.length)fail('Unused Flash journal entries');
- return {complete:true,states:next,damage,trace,exposures,pending:null};
+ return {complete:true,states:next,damage,trace,exposures,baseSectionLedger:ledger,pending:null};
 }
