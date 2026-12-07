@@ -1,4 +1,6 @@
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
+import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
+import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
@@ -98,6 +100,7 @@ export function filterAfterBallistics(s){
 // launched remain simultaneous even if their source is destroyed in the tier.
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
+ if(hasBattleChameleon(s))return resolveCSSBallisticTier(s,units,die);
 
  if(!s.ballisticTier){
   const entries=incomingBallisticShips(s,units),attacks=[];
@@ -132,6 +135,30 @@ export function resolveBallisticShipTier(s,units,die){
  for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
  record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;
+}
+// All launched salvos remain simultaneous. A private umpire resolves legal
+// location choices in the restricted CSS workflow, never an extra public prompt.
+function resolveCSSBallisticTier(s,units,die){
+ if((s.ballisticSalvos??[]).some(a=>a.proximity&&!a.cancelled&&!a.resolved))fail('CSS proximity/area ballistic resolution is not enabled');
+ const entries=incomingBallisticShips(s,units).map(e=>{
+  if(isBallisticCraft(e.target)||podCollateralHost(e.source,e.target,units,{alreadyLaunched:true}))fail('CSS craft-target or collateral ballistic resolution is not enabled');
+  const d=s.defences.find(d=>d.playerId===e.target.owner_id)?.ballistic??{};
+  const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
+  return {target:e.target,args:{aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)}};
+ });
+ const targets=units.filter(u=>entries.some(e=>e.target.id===u.id));
+ const r=resolveCSSGroupedTier({kind:'ballistic',entries,targets,turn:s.turn},die);
+ for(const ship of s.ships){
+  const row=r.states[ship.id];if(!row)continue;
+  const t=trial(ship);t.condition.damage=row.real;
+  if(row.css)t.chameleon={...row.css,combatJournal:[...(row.css.combatJournal??[]),...r.privateResults.filter(a=>a.targetId===ship.id).map(a=>({...a,turn:s.turn,kind:'ballistic'}))].slice(-200)};
+  for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
+  ship.private_state.trial=projectTrial(t,s.turn);
+ }
+ for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
+ record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
+ s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
+ refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;
 }
 export function chooseBallisticDamage(s,playerId,command){
  const p=s.ballisticPending;if(!p||p.actorId!==playerId||command.attackId!==p.attackId||command.hitIndex!==p.hitIndex||!p.choices?.includes(command.value))fail('Select a legal ballistic damage choice');
