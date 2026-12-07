@@ -38,7 +38,7 @@ specs={
 for arg in sys.argv[3:]:
  key,filename=arg.split('=',1); s=specs[key]
  with zipfile.ZipFile(filename) as z:
-  matches=[n for n in z.namelist() if n.lower().endswith(s['member'].split('/')[-1].lower())]
+  matches=[n for n in z.namelist() if pathlib.PurePosixPath(n).name.lower()==s['member'].split('/')[-1].lower() and '__MACOSX' not in pathlib.PurePosixPath(n).parts]
   assert len(matches)==1,matches
   pdf=z.read(matches[0])
  assert hashlib.sha256(pdf).hexdigest()==s['sha'],'Original member digest mismatch'
