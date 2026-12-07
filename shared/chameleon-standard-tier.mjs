@@ -1,0 +1,100 @@
+// Server-only standard-fire CSS orchestration. No client-supplied dice or damage.
+import {rollDice} from './dice.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {attackId,resolveVorchanShipFire} from './weapon-resolution.mjs';
+import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
+import {shipDamageDice} from './ship-damage-dice.mjs';
+import {facingDirections} from './weapon-targeting.mjs';
+import {cssOf,queueCSSStandardHidden,feedCSSPublicDice,finishCSSStandardHidden} from './chameleon-combat.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+const fail=m=>{throw new RangeError(m);};
+const trial=u=>u.private_state.trial;
+const clone=x=>structuredClone(x);
+const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shipId)).libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId);return h.weapons.find(w=>w.id===m.weaponId);};
+// Until the guided, grouped and specialist tier adapters share this workflow,
+// do not silently resolve those weapons as conventional single volleys.
+export function assertCSSStandardTier(s,units){
+ if(units.some(u=>['fighter-flight','shuttle','combat-flyer'].includes(u.kind))||(s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.fighterOrders??{}).flat().length||Object.values(s.flyerOrders??{}).flat().length)fail('CSS grouped and small-craft orchestration is not enabled');
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&((a.mode??'Standard')!=='Standard'||a.calledShot||a.targetIds)))fail('CSS specialist-fire orchestration is not enabled');
+}
+// Generate the normal, visible attack rolls and apparent damage dice in order.
+// Hidden-only hits borrow subsequent compatible public dice from this tape.
+// The digital umpire supplies any remaining required dice privately, because
+// a final attack may have no subsequent public rolls. This is a simulator
+// adjudication policy, not an additional tabletop rule.
+export function prepareCSSStandardTier(s,units,die){
+ assertCSSStandardTier(s,units);
+ const snapshot=clone(units),directions=Object.assign({},...s.defences.map(d=>d.directions??{}));
+ const shots=s.declarations.flatMap(d=>d.fire.shots.filter(a=>a.role==='offensive').map(a=>({...a,playerId:d.playerId}))).sort((a,b)=>a.order-b.order||attackId(a).localeCompare(attackId(b)));
+ const rolls=[],publicTape=[],hiddenStarts=new Map(),privateJournal={},publicJournal=[];
+ // Separate hit roll from damage rolls so the immutable snapshot and all
+ // interceptions are evaluated before committing any damage.
+ for(const a of shots){
+  const id=attackId(a),roll=rollDice(die,20,1,{actorId:a.playerId,unitId:a.shipId,targetId:a.targetId,label:'Attack Roll'})[0];
+  rolls.push({attackId:id,playerId:a.playerId,roll});publicTape.push({turn:s.turn,sides:20,value:roll});
+  hiddenStarts.set(id,publicTape.length);
+ }
+ const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,compareChameleon:true});
+ if(!result.complete)fail('CSS standard fire validation failed: '+result.results.flatMap(a=>a.blockers).join('; '));
+ if(result.results.some(a=>a.collateralFor))fail('CSS collateral fire is not enabled');
+ for(const a of result.results){
+  const base=rolls.find(r=>r.attackId===a.id),apparent=a.cssComparison?.apparent??a;
+  const journal={...base,hit:apparent.hit,damageDice:[]};
+  if(apparent.hit){
+   const visibleDie=sides=>{const value=rollDice(die,sides,1,{actorId:base.playerId,unitId:a.shipId,targetId:a.targetId,label:'Weapon Damage'})[0];publicTape.push({turn:s.turn,sides,value});return value;};
+   journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);
+   Object.assign(journal,shipDamageDice(weaponFor(snapshot,a),apparent,visibleDie));
+  }
+  publicJournal.push(journal);
+  if(a.cssComparison?.actualHit&&a.cssComparison.apparentHit)privateJournal[a.id]=clone(journal);
+ }
+ // Hidden-only journals never become part of the visible tape. For each hit,
+ // use next compatible dice after its attack roll, in original chronological
+ // order. Two hidden hits on the same ship must not consume a die twice.
+ const usedByTarget=new Map();
+ for(const a of result.results.filter(x=>x.cssComparison?.hiddenOnly)){
+  const target=snapshot.find(u=>u.id===a.targetId),used=usedByTarget.get(a.targetId)??new Set();usedByTarget.set(a.targetId,used);
+  let css=queueCSSStandardHidden({...cssOf(target),hiddenDamage:[]},a.cssComparison,weaponFor(snapshot,a),s.turn);
+  for(let i=hiddenStarts.get(a.id);i<publicTape.length;i++){
+   if(used.has(i))continue;
+   const next=feedCSSPublicDice(css,[publicTape[i]]);
+   if(next!==css){used.add(i);css=next;}
+  }
+  const item=css.hiddenDamage.find(x=>x.attackId===a.id);
+  for(const slot of item.dice)for(let i=slot.rolls.length;i<slot.count;i++){
+   const value=rollDice(die,slot.sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Adjudication'})[0];
+   css=feedCSSPublicDice(css,[{turn:s.turn,sides:slot.sides,value}]);
+  }
+  privateJournal[a.id]=finishCSSStandardHidden(css,a.id).journal;
+ }
+ const choices={};
+ for(const a of result.results){
+  const source=snapshot.find(u=>u.id===a.shipId),target=snapshot.find(u=>u.id===a.targetId),d=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
+  choices[a.id]={incoming:d.requiresChoice?directions[source.id+':'+target.id]:d.direction};
+ }
+ return {turn:s.turn,snapshot,attacks:result.results,publicJournal,privateJournal,choices,privateChoices:{},publicTape};
+}
+// Replay from the immutable tier snapshot. Public defender choices pause the
+// ordinary workflow; private choices use the owning player's predeclared
+// preference order, or a deterministic digital-umpire fallback. This avoids
+// exposing a private hit through an extra required action.
+export function replayCSSStandardTier(tier,publicChoices={}){
+ const choices=clone(tier.choices),privateChoices=clone(tier.privateChoices);
+ for(const [id,v] of Object.entries(publicChoices))choices[id]={...choices[id],...v};
+ for(const [id,v] of Object.entries(choices))privateChoices[id]={incoming:v.incoming,...privateChoices[id]};
+ const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices};
+ for(let i=0;i<=tier.attacks.length*3;i++){
+  const r=adjudicateVorchanShipTier(args);
+  if(r.complete)return {...r,privateChoices};
+  const p=r.pending[0];
+  if(!p?.privateCSS)return {...r,privateChoices};
+  const a=tier.attacks.find(x=>x.id===p.attackId),u=tier.snapshot.find(x=>x.id===a.targetId);
+  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming'}[p.type];
+  if(!key||!p.choices?.length)fail('Incomplete private CSS journal');
+  const prefs=cssOf(u)?.defenderPreferences??[];
+  const value=prefs.find(x=>p.choices.includes(x))??p.choices[0];
+  if(privateChoices[p.attackId]?.[key]===value)fail('Private CSS choice did not advance replay');
+  privateChoices[p.attackId]={...privateChoices[p.attackId],[key]:value};
+ }
+ fail('CSS private replay choice limit exceeded');
+}
