@@ -1,4 +1,4 @@
-import {isStarbase,baseCalledSystemLocation,chooseBaseSection} from './starbase-rules.mjs';
+import {isStarbase,baseCalledSystemLocation,baseCalledSection,chooseBaseSection} from './starbase-rules.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {replayFlashAttack} from './flash-damage.mjs';
 import {queueStructureArmourLoss} from './deferred-structure-armour.mjs';
@@ -59,7 +59,8 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
   const targetHull=!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)?hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId):null;
   let baseSection=null;
-  if(isStarbase(targetHull)&&!shot.calledShot){
+  const calledSection=baseCalledSection(targetHull,states[target.id],shot.calledShot);
+  if(isStarbase(targetHull)&&!calledSection){
    const selection=rolled.piercingSide??choice.sideChoice??rolled.subVolleys?.[0]?.sideChoice??undefined;
    const selected=chooseBaseSection({hull:targetHull,bearing:direction.relative,attackerId:shooter.id,targetId:target.id,turn,ledger,selection:selection??undefined,allowDifferentBearing:true});
    if(selected.requiresChoice){pending.push({attackId:shot.id,type:'hitChart',choices:selected.choices});break;}
@@ -96,7 +97,12 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    if(!Array.isArray(rolled.subVolleys)||rolled.subVolleys.length>plan.length)throw new RangeError('Recorded plasma stream sub-volleys required');
    for(let i=0;i<rolled.subVolleys.length&&!state.shipDestroyed;i++){
     const v=rolled.subVolleys[i],linkedLocation=rolledDamage.pulse?baseCalledSystemLocation(targetHull,state,shot.calledShot):null;
-    const selectedSection=shot.calledShot?.section??baseSection;
+    let selectedSection=baseCalledSection(targetHull,state,shot.calledShot)??baseSection;
+    if(isStarbase(targetHull)&&shot.calledShot?.section==='primary'&&!selectedSection){
+     const selected=chooseBaseSection({hull:targetHull,bearing:direction.relative,attackerId:shooter.id,targetId:target.id,turn,ledger,selection:v.sideChoice??undefined,allowDifferentBearing:true});
+     if(selected.requiresChoice)throw new RangeError('Missing normal section choice after primary called weapon destroyed');
+     selectedSection=selected.section;ledger=selected.ledger;
+    }
     if(linkedLocation&&(v.locationRoll!==undefined||v.primaryRoll!==undefined||v.systemChoice!==linkedLocation.systemId))throw new RangeError('Invalid called pulse location journal');
     if(shot.calledShot&&rolledDamage.pulse&&!linkedLocation&&!Number.isInteger(v.locationRoll))throw new RangeError('Missing random location for destroyed called pulse system');
     const result=applyBeamPart({state,attacker:shooter,target,damage:rolledDamage,part:plan[i],location:selectedSection&&!rolledDamage.piercing?{...v,sideChoice:selectedSection}:v,incoming,armourPaid,linkedLocation});
@@ -108,7 +114,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;
   const automaticSide=!isStarbase(targetHull)&&side&&(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class!=='capital'&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
-  const sideChoice=shot.calledShot?.section??baseSection??(automaticSide||choice.sideChoice||null);
+  const sideChoice=calledSection??baseSection??(automaticSide||choice.sideChoice||null);
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
   const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});

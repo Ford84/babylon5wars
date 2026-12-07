@@ -388,3 +388,21 @@ test('Original starbase bundles pass the importer capability gate but still requ
   const unclassified=structuredClone(h);unclassified.sourceMechanics=unclassified.sourceMechanics.filter(m=>m.id!=='base-section-arcs');assert.ok(shipCapabilityReport(unclassified).activation.blockers.some(i=>i.path==='class'));
  }
 });
+
+
+import {baseCalledSection,basePrimaryWeaponInArc} from '../shared/starbase-rules.mjs';
+test('Primary weapon exception permits in-arc external weapons but never primary internal systems',()=>{
+ const {h,source,target,weapon}=combatFixture();
+ const primary=h.scs.systems.find(s=>s.section==='primary'&&s.kind==='weapon');
+ const options=baseCalledShotOptions({shooter:source,target,weapon,mode:'Standard'});
+ assert.ok(options.some(o=>o.section==='primary'&&o.systemId===primary.id&&o.hitModifier===-16));
+ assert.ok(!options.some(o=>o.section==='primary'&&o.systemId===null));
+ assert.ok(!options.some(o=>['reactor','command','sensors'].includes(o.systemId)));
+ const calledShot={section:'primary',systemId:primary.id};
+ assert.equal(verifyBaseCalledShot({shooter:source,target,weapon,mode:'Standard',calledShot}).hitModifier,-16);
+ const copy=structuredClone(h);copy.weaponMounts.find(m=>m.id===primary.id).arc={start:120,end:240,coverageDegrees:120,verified:true};
+ assert.equal(basePrimaryWeaponInArc(copy,0,primary.id),false);
+ assert.throws(()=>baseCalledShot(copy,0,'primary',primary.id),/must face/);
+ const state=initialVorchanDamage(h.id);assert.equal(baseCalledSection(h,state,calledShot),'primary');state.tracks[primary.id].marked=systemDamageCapacity(h,primary);
+ assert.equal(baseCalledSection(h,state,calledShot),null);
+});

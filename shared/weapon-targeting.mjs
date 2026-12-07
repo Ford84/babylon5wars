@@ -1,4 +1,4 @@
-import {isStarbase,baseCalledShot,baseBearingSections,systemDamageCapacity} from './starbase-rules.mjs';
+import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -115,10 +115,12 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
  const alive=s=>(damage?.tracks?.[s.id]?.marked??0)<systemDamageCapacity(h,s);
- return baseBearingSections(h,bearing.relative).flatMap(section=>[
+ const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
-  ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||s.kind==='weapon')&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
+  ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
  ]);
+ if(!facing.includes('primary'))options.push(...h.scs.systems.filter(s=>alive(s)&&basePrimaryWeaponInArc(h,bearing.relative,s.id)).map(s=>({section:'primary',systemId:s.id,hitModifier:-16})));
+ return options;
 }
 export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
  if(!isStarbase(hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)))throw new RangeError('Called shots are not enabled for non-base targets');

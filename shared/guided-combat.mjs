@@ -1,4 +1,4 @@
-import {isStarbase,chooseBaseSection,basePiercingSections,systemDamageCapacity,baseCalledSystemLocation} from './starbase-rules.mjs';
+import {isStarbase,chooseBaseSection,basePiercingSections,systemDamageCapacity,baseCalledSystemLocation,baseCalledSection} from './starbase-rules.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
@@ -48,7 +48,8 @@ export function beginGuidedCombat(s,ships){
 // and volley by one attacking unit this turn, including a subsequent tier.
 function prepareBaseSection(s,source,target,direction,selection=undefined){
  const r=s.resolution,h=hullProfile(target.public_state.libraryId);
- if(r.attack.calledShot){r.sideChoice=r.attack.calledShot.section;return true;}
+ const called=baseCalledSection(h,r.states[target.id],r.attack.calledShot);
+ if(called){r.sideChoice=called;return true;}
  const c=chooseBaseSection({hull:h,bearing:direction.relative,attackerId:source.id,targetId:target.id,turn:s.turn,ledger:s.baseSectionChoices??{},selection,allowDifferentBearing:true});
  if(c.requiresChoice){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=c.choices;return false;}
  s.baseSectionChoices=c.ledger;r.sideChoice=c.section;return true;

@@ -85,8 +85,15 @@ export function basePiercingSections(h,section,oppositeChoice){
  const opposite=oppositeChoice??choices[0];if(!choices.includes(opposite))fail('Invalid opposite section');
  return {sections:[section,'primary',opposite]};
 }
+export function basePrimaryWeaponInArc(h,bearing,systemId){
+ const system=systems(h).find(s=>s.id===systemId&&s.section==='primary'&&s.kind==='weapon');
+ const arc=h.weaponMounts?.find(m=>m.id===systemId)?.arc;
+ if(!system||!arc?.verified||!Number.isFinite(bearing))return false;
+ return arc.coverageDegrees===360||mod(bearing-arc.start)<=arc.coverageDegrees+1e-8||mod(arc.start-bearing)<1e-8;
+}
 export function baseCalledShot(h,bearing,section,systemId=null){
- if(!baseBearingSections(h,bearing).includes(section))fail('Called section does not face incoming fire');
+ if(section==='primary'&&systemId!==null&&!basePrimaryWeaponInArc(h,bearing,systemId))fail('Called primary weapon must face incoming fire');
+ if(!baseBearingSections(h,bearing).includes(section)&&!(section==='primary'&&systemId!==null&&basePrimaryWeaponInArc(h,bearing,systemId)))fail('Called section does not face incoming fire');
  if(systemId!==null&&!systems(h).some(s=>s.id===systemId&&s.section===section))fail('Called system is not in selected section');
  return {section,systemId,hitModifier:systemId===null?-8:-16};
 }
@@ -160,11 +167,18 @@ export function baseSectionPowerDemand(hull,{ewPower=0,doubleMountPower={},tract
 }
 export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){return systems(hull).filter(s=>s.kind==='sensor'&&!destroyed.includes(s.id)&&!deactivated.includes(s.id)).reduce((n,s)=>n+Math.max(0,(s.sensorStrength??s.iconValue??0)-(trial.condition?.effects?.baseSensorLoss?.[s.id]??0)),0);}
 
-// A called system destroyed by an earlier simultaneous shot reverts to
-// a random location in the called section, retaining the to-hit penalty.
+// A destroyed called side system reverts to random location in that side.
+// A primary weapon is an exception to the facing-side requirement, not a
+// licence to target internal primary equipment after that weapon is lost.
 export function baseCalledSystemLocation(hull,damage,calledShot){
  if(!isStarbase(hull)||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&x.section===calledShot.section);
  if(!s||s.kind==='structure'||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
  return {section:s.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
+}
+
+export function baseCalledSection(hull,damage,calledShot){
+ if(!isStarbase(hull)||!calledShot)return null;
+ if(calledShot.section==='primary'&&calledShot.systemId&&!baseCalledSystemLocation(hull,damage,calledShot))return null;
+ return calledShot.section;
 }
