@@ -27,6 +27,12 @@ try{
  assert.match(await panel.innerText(),/738\.4 CP/);
  await panel.getByLabel('Research Model').selectOption('baseline');
  assert.match(await panel.innerText(),/794\.2 CP/);
+ const study=panel.getByRole('region',{name:'Three-Race Hardware Study'});
+ await study.getByLabel('Study Target').selectOption('sensors|iconValue');
+ const old=Number(await study.getByLabel('Study Value').inputValue());
+ await study.getByLabel('Study Value').fill(String(old+1));await study.getByRole('button',{name:'Apply Study Edit'}).click();
+ assert.match(await study.innerText(),/Provisional Hardware Estimate/);assert.match(await study.innerText(),/Estimated Hardware Change/);
+ await study.getByRole('button',{name:'Reset Study'}).click();assert.match(await study.innerText(),/625 CP/);
  assert.match(await primary.innerText(),/830 CP/);
  await screen.getByRole('button',{name:'Save Draft',exact:true}).click();
  const saved=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('b5w:ship-designer:v1:')).map(([k,v])=>JSON.parse(v)).at(-1));

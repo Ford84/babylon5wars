@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hullProfile} from '../../../shared/hull-registry.mjs';
-import {researchReferences,quoteResearchReference,quoteResearchDraft,extractUniversalFeatures,featureSignature} from '../valuation/universal-research.mjs';
+import {researchReferences,quoteResearchReference,quoteResearchDraft,quoteResearchStudy,researchStudyOptions,extractUniversalFeatures,featureSignature} from '../valuation/universal-research.mjs';
 import {RESEARCH_REFERENCES,FEATURE_KEYS,FORMS,WEAPON_EFFECTS} from '../valuation/universal-research-data.mjs';
 import {newDraft,materialiseDraft,quoteDraft} from '../design/ship-designer.mjs';
 test('frozen corpus has 81 unique configurations and 36 weapons',()=>{
@@ -37,4 +37,47 @@ test('all reconciled model estimates reproduce Stage 5 Python fit',()=>{
  }
  console.log('PHASE6_NUMERIC_PARITY '+JSON.stringify({count,blocked}));
  assert.equal(count,162); assert.deepEqual(blocked,[]);
+});
+
+test('three-race study reference anchors and sensor upgrades are independent of production hulls',()=>{
+ for(const id of ['centauri-primus-v3-2e-sf','minbari-tinashi-v3-2e-sf','narn-gquan-v3-2e-sf']){
+  const h=hullProfile(id),before=JSON.stringify(h),o=researchStudyOptions(id),sensor=o.systems.find(s=>s.field==='iconValue'&&h.scs.systems.find(x=>x.id===s.id).kind==='sensor');
+  assert.ok(sensor,id);const anchor=quoteResearchStudy(id);assert.equal(anchor.combatPoints,h.combatPoints);assert.equal(anchor.gameplayApproved,false);
+  const q=quoteResearchStudy(id,[{type:'edit-system',id:sensor.id,field:sensor.field,value:sensor.value+1}]);
+  assert.equal(q.status,'provisional',JSON.stringify(q));assert.ok(q.deltaCP>0);assert.equal(q.gameplayApproved,false);assert.equal(JSON.stringify(h),before);
+ }
+});
+test('structure edits and engine ratings price only represented changes',()=>{
+ const id='centauri-primus-v3-2e-sf',h=hullProfile(id),o=researchStudyOptions(id);
+ const s=o.systems.find(x=>x.field==='boxes'),e=o.systems.find(x=>x.field==='iconValue'&&h.scs.systems.find(y=>y.id===x.id).kind==='engine');
+ for(const f of [s,e]){const q=quoteResearchStudy(id,[{type:'edit-system',id:f.id,field:f.field,value:f.value+1}]);assert.equal(q.status,'provisional',JSON.stringify(q));assert.ok(q.changedFeatures.length);}
+ const d=newDraft(id),edit={...d,operations:[{type:'edit-system',id:s.id,field:s.field,value:s.value+1}]};assert.equal(quoteResearchDraft(edit).status,'provisional');
+});
+test('weapon removal and replacement account for power, preserve originals and reject foreign or specialist donors',()=>{
+ let removal=0,replacement=0;const counts={C:0,M:0,N:0};
+ for(const row of RESEARCH_REFERENCES){
+  const id=row.id,h=hullProfile(id),before=JSON.stringify(h),o=researchStudyOptions(id);
+  for(const m of o.mounts){
+   const old=h.weaponMounts.find(x=>x.id===m.id),card=h.weapons.find(w=>w.id===old.weaponId);
+   if(!counts[row.race]){
+    const q=quoteResearchStudy(id,[{type:'remove-mount',id:m.id}]);
+    if(q.status==='provisional'){assert.equal(q.powerDelta,card.powerRequired);assert.equal(q.nominalSparePower,h.extraPower+card.powerRequired);assert.equal(q.gameplayApproved,false);counts[row.race]++;removal++;}
+   }
+   if(replacement<3)for(const d of o.replacements[m.id]??[]){
+    const q=quoteResearchStudy(id,[{type:'replace-mount',id:m.id,donorId:d.donorId,donorMountId:d.mountId}]);if(q.status==='provisional'){const dh=hullProfile(d.donorId),dm=dh.weaponMounts.find(x=>x.id===d.mountId);assert.equal(q.powerDelta,card.powerRequired-dh.weapons.find(w=>w.id===dm.weaponId).powerRequired);assert.equal(q.gameplayApproved,false);replacement++;break;}
+   }
+   if(counts[row.race]&&replacement>=3)break;
+  }
+  assert.equal(JSON.stringify(h),before);if(removal===3&&replacement>=3)break;
+ }
+ assert.equal(removal,3);assert.ok(replacement>=3);
+ const h=hullProfile('narn-gquan-v3-2e-sf'),mine=h.weaponMounts.find(m=>m.weaponId==='energy-mine'),conv=researchStudyOptions(h.id).mounts[0];
+ assert.equal(quoteResearchStudy(h.id,[{type:'remove-mount',id:mine.id}]).combatPoints,null);
+ assert.equal(quoteResearchStudy(h.id,[{type:'replace-mount',id:conv.id,donorId:'centauri-primus-v3-2e-sf',donorMountId:'laser_1'}]).combatPoints,null);
+ console.log('PHASE6_STUDIES '+JSON.stringify({removal,replacement,counts}));
+});
+test('unsupported, forged, duplicate and out-of-range studies fail closed',()=>{
+ const id='centauri-primus-v3-2e-sf',s=researchStudyOptions(id).systems.find(x=>x.id==='sensors');
+ for(const ops of [[{type:'edit-hull',field:'extraPower',value:8}],[{type:'edit-system',id:s.id,field:s.field,value:40}],[{type:'edit-system',id:s.id,field:s.field,value:11},{type:'edit-system',id:s.id,field:s.field,value:12}],[{type:'add-mount',id:'fake'}]])assert.equal(quoteResearchStudy(id,ops).combatPoints,null);
+ assert.equal(quoteResearchStudy('minbari-not-a-reference',[]).combatPoints,null);
 });

@@ -75,18 +75,109 @@ function estimate(formName,f,base=null,cp=null){
 export function quoteResearchReference(id,form='baseline'){
  try{const {row,features}=reviewedReference(id);if(!['baseline','candidate'].includes(form))return fail('Select a whole-hull model');return {...estimate(form,features),recordedCP:row.cp,referenceId:id};}catch(e){return fail(e.message);}
 }
-// Increment 1 deliberately accepts only a single-array sensor rating edit.
-// Everything else must wait until feature coverage and design-review contracts exist.
+// The study editor is isolated from the real Designer document and catalogue.
+// Only represented changes are allowed. Donor arcs must match exactly; no
+// guessed layouts, cross-race technology, or special-weapon substitutions.
+const conventional=new Set(['battle-laser','twin-array','heavy-array','assault-laser','tactical-laser','light-particle-beam','particle-projector','medium-plasma-cannon','plasma-accelerator','plasma-stream','matter-cannon','neutron-laser','fusion-cannon','improved-neutron-laser','molecular-pulsar','light-pulse-cannon','medium-pulse-cannon','heavy-pulse-cannon','medium-laser-cannon','heavy-laser-cannon','heavy-plasma-cannon','light-plasma-cannon','standard-particle-beam','mag-gun']);
+const compatible=(a,b)=>a.section===b.section&&a.arc.start===b.arc.start&&a.arc.coverageDegrees===b.arc.coverageDegrees;
+const refitWarning='Experimental hardware only: geometry, engineering, power allocation, arming and hit charts require separate review. No crew enhancements or purchased craft priced.';
+const validInt=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const weaponCard=(h,id)=>h.weapons.find(w=>w.id===id);
+const mountById=(h,id)=>h.weaponMounts.find(m=>m.id===id);
+const systemById=(h,id)=>h.scs.systems.find(s=>s.id===id);
+function supportedEdit(s,h,field){
+ return s&&(field==='iconValue'&&(['sensor','engine'].includes(s.kind))&&h.scs.systems.filter(x=>x.kind===s.kind).length===1||s.kind==='structure'&&['boxes','armour'].includes(field));
+}
+function donorMount(base,m,donorId,donorMountId){
+ const {h:donor}=reviewedReference(donorId),d=mountById(donor,donorMountId),s=systemById(donor,donorMountId);
+ if(raceCode(donor)!==raceCode(base)||donor.class!==base.class||!d||!s||s.verified!==true||!d.arc.verified||!conventional.has(m.weaponId)||!conventional.has(d.weaponId)||!compatible(m,d)||d.weaponId===m.weaponId)throw new RangeError('Replacement requires a different conventional weapon from a reconciled same-race, same-class, same-section and exact-arc donor.');
+ return {d,s,card:weaponCard(donor,d.weaponId),donor};
+}
+function cleanResearchHull(base){
+ const h=structuredClone(base);
+ h.id='research-study:'+base.id;h.selectable=false;h.automaticCombatReady=false;h.completeForAutomaticCombat=false;
+ h.verification={researchOnly:true,readyForCombat:false,sourceReviewed:false};delete h.combatPoints;delete h.source;delete h.hitCharts;delete h.hitLocationOverrides;delete h.scs.source;delete h.damageDiagram;delete h.scsImage;
+ return h;
+}
+export function researchStudyOptions(id){
+ try{
+  const {h,row}=reviewedReference(id);
+  const systems=h.scs.systems.flatMap(s=>['iconValue','boxes','armour'].filter(field=>supportedEdit(s,h,field)).map(field=>({id:s.id,label:(s.displayName??s.id.replaceAll('_',' '))+' · '+({iconValue:'Rating',boxes:'Damage Boxes',armour:'Armour'}[field]),field,value:s[field],min:field==='armour'?0:1,max:field==='armour'?20:field==='boxes'?400:40})));
+  const mounts=h.weaponMounts.filter(m=>conventional.has(m.weaponId)).map(m=>({id:m.id,label:(weaponCard(h,m.weaponId)?.name??m.weaponId)+' · '+m.id}));
+  // Resolve each donor once, retaining fail-closed corpus reconciliation.
+  const donors=[];
+  for(const r of RESEARCH_REFERENCES.filter(r=>r.race===row.race))try{const {h:d}=reviewedReference(r.id);if(d.class===h.class)donors.push(d);}catch{}
+  const replacements=Object.fromEntries(mounts.map(m=>{
+   const old=mountById(h,m.id),out=[],seen=new Set();
+   for(const d of donors)for(const dm of d.weaponMounts){
+    if(!conventional.has(dm.weaponId)||dm.weaponId===old.weaponId||!compatible(old,dm))continue;
+    const key=[dm.weaponId,dm.armour,dm.damageBoxes,weaponCard(d,dm.weaponId)?.powerRequired].join(':');if(seen.has(key))continue;seen.add(key);
+    out.push({id:d.id+'|'+dm.id,donorId:d.id,mountId:dm.id,label:(weaponCard(d,dm.weaponId)?.name??dm.weaponId)+' · '+d.name+' · '+dm.damageBoxes+' Boxes / Armour '+dm.armour});
+   }
+   return [m.id,out];
+  }));
+  return {systems,mounts,replacements,anchorCP:row.cp,race:row.race};
+ }catch(e){return {systems:[],mounts:[],replacements:{},error:e.message};}
+}
+export function quoteResearchStudy(id,operations=[],{mode='refit',form='baseline'}={}){
+ try{
+  const {h:base,features:baseFeatures,row}=reviewedReference(id);
+  if(!Array.isArray(operations)||operations.length>30||!['refit','new-hull'].includes(mode)||!['baseline','candidate'].includes(form))return fail('Invalid research study');
+  const h=cleanResearchHull(base),changed=new Set(),descriptions=[];
+  let powerDelta=0;
+  for(const op of operations){
+   if(!op||typeof op!=='object'||typeof op.id!=='string')return fail('Invalid research operation');
+   if(op.type==='edit-system'){
+    const s=systemById(h,op.id),key=op.id+':'+op.field;
+    if(changed.has(key)||!supportedEdit(s,h,op.field)||!validInt(op.value,op.field==='armour'?0:1,op.field==='armour'?20:op.field==='boxes'?400:40))return fail('Unpriced, duplicate or invalid system edit: '+key);
+    changed.add(key);const before=s[op.field];s[op.field]=op.value;s.verified=false;
+    if(s.kind==='sensor'){s.sensorStrength=op.value;h.sensorStrength=op.value;}
+    descriptions.push({system:op.id,field:op.field,before,after:op.value});
+   }else if(['remove-mount','replace-mount'].includes(op.type)){
+    const m=mountById(h,op.id),s=systemById(h,op.id),key=op.id+':weapon';
+    if(!m||!s||changed.has(key)||!conventional.has(m.weaponId))return fail('Unpriced, duplicate or unknown weapon edit: '+op.id);
+    changed.add(key);const oldCard=weaponCard(h,m.weaponId),oldPower=s.powerRequired??oldCard.powerRequired;
+    if(oldPower!==oldCard.powerRequired)return fail('Non-standard mount power requires specialist review');
+    if(op.type==='remove-mount'){
+     powerDelta+=oldPower;h.weaponMounts=h.weaponMounts.filter(x=>x.id!==op.id);h.scs.systems=h.scs.systems.filter(x=>x.id!==op.id);
+     descriptions.push({mount:op.id,before:m.weaponId,after:null});
+    }else{
+     const {d,s:ds,card}=donorMount(base,m,op.donorId,op.donorMountId),newPower=ds.powerRequired??card.powerRequired;
+     if(newPower!==card.powerRequired)return fail('Non-standard donor mount power requires specialist review');
+     powerDelta+=oldPower-newPower;
+     Object.assign(m,{weaponId:d.weaponId,armour:d.armour,damageBoxes:d.damageBoxes});
+     Object.assign(s,{weaponCardId:d.weaponId,armour:d.armour,boxes:d.damageBoxes,powerRequired:newPower,verified:false});
+     if(!weaponCard(h,d.weaponId))h.weapons.push(structuredClone(card));
+     descriptions.push({mount:op.id,before:oldCard.id,after:d.weaponId,donorId:op.donorId,donorMountId:op.donorMountId});
+    }
+   }else return fail('Unsupported research operation: '+op.type);
+  }
+  h.extraPower+=powerDelta;
+  h.weapons=h.weapons.filter(w=>h.weaponMounts.some(m=>m.weaponId===w.id)).map(w=>({...w,mounts:h.weaponMounts.filter(m=>m.weaponId===w.id).length}));
+  if(!operations.length&&mode==='refit')return {status:'recorded-reference',combatPoints:row.cp,gameplayApproved:false,model:'recorded-reference',warnings:[refitWarning]};
+  const f=extractUniversalFeatures(h,{draft:true});
+  const modified=FEATURE_KEYS.filter(k=>Math.abs(f[k]-baseFeatures[k])>1e-8);
+  if(operations.length&&!modified.length)return fail('No represented change to price; unsupported or unchanged hardware');
+  const used=FORMS[mode==='refit'?'refit':form];
+  if(mode==='refit'&&modified.length&&!modified.some(k=>{const c=used.coefficients[FEATURE_KEYS.indexOf(k)];return c!==null&&Math.abs(c)>1e-12;}))return fail('Changed descriptors have no fitted refit contribution');
+  const q=mode==='refit'?estimate('refit',f,baseFeatures,row.cp):estimate(form,f);
+  return {...q,anchorCP:row.cp,nominalSparePower:h.extraPower,powerDelta,changes:descriptions,changedFeatures:modified,warnings:[...(q.warnings??[]),refitWarning]};
+ }catch(e){return fail(e.message);}
+}
+// Existing Centauri draft bridge remains conservative. It validates the real
+// Designer document, then translates the supported fields into the isolated
+// study. New placement, arc and chart edits are not inferred.
 export function quoteResearchDraft(draft,form='baseline'){
  try{
-  const {h,features:baseFeatures,row}=reviewedReference(draft.baseId),material=materialiseDraft(draft),design=material.design;
-  if(!design||material.base!==h||!['refit','new-hull'].includes(draft.mode)||!['baseline','candidate'].includes(form))return fail('Invalid draft comparison');
+  const {h}=reviewedReference(draft.baseId),material=materialiseDraft(draft);
+  if(material.base!==h||!['refit','new-hull'].includes(draft.mode)||!['baseline','candidate'].includes(form))return fail('Invalid draft comparison');
   if(draft.combat?.arcs?.length||Object.values(draft.combat?.charts??{}).some(rows=>rows.some(r=>r!==null)))return fail('Unreviewed arc or hit chart changes');
-  const sensors=h.scs.systems.filter(s=>s.kind==='sensor');
-  if(draft.operations.some(op=>op.type!=='edit-system'||op.field!=='iconValue'||sensors.length!==1||op.id!==sensors[0].id))return fail('This increment supports only single-array sensor rating edits; other design operations require review.');
-  if(!draft.operations.length&&draft.mode==='refit')return {status:'recorded-reference',combatPoints:row.cp,gameplayApproved:false,model:'recorded-reference',warnings:['Recorded research anchor; enhancements and purchased fighters excluded.']};
-  const f=extractUniversalFeatures(design,{draft:true});
-  if(FEATURE_KEYS.some(k=>!['sensor','elintCapacity'].includes(k)&&Math.abs(f[k]-baseFeatures[k])>1e-9))return fail('Unexpected non-sensor feature change');
-  return draft.mode==='refit'?estimate('refit',f,baseFeatures,row.cp):estimate(form,f);
+  const ops=[],last=new Map();
+  for(const op of draft.operations){
+   if(op.type==='edit-system'&&supportedEdit(systemById(h,op.id),h,op.field))last.set(op.id+':'+op.field,{type:op.type,id:op.id,field:op.field,value:op.value});
+   else if(op.type==='remove-system'&&conventional.has(mountById(h,op.id)?.weaponId))ops.push({type:'remove-mount',id:op.id});
+   else return fail('Draft modification requires specialist review: '+op.type);
+  }
+  return quoteResearchStudy(draft.baseId,[...last.values(),...ops],{mode:draft.mode,form});
  }catch(e){return fail(e.message);}
 }
