@@ -86,13 +86,12 @@
     "shuttleDefence": [
       8,
       10
+    ],
+    "allowedFighterIds": [
+      "centauri-rutarian-v2-2e-sf"
     ]
   },
   "fighterComplement": [],
-  "fixedFighterComplement": {
-    "id": "centauri-rutarian-v2-2e-sf",
-    "count": 12
-  },
   "elint": true,
   "chameleonSensors": {
     "sensorSystemId": "sensors"
@@ -106,7 +105,7 @@
   "sourceMechanics": [
     {
       "id": "chameleon-sensors",
-      "kind": "rule",
+      "kind": "mechanic",
       "description": "Complete operational CSS privacy and specialist combat integration",
       "sourceReference": "Dargan SCS p.1; Kitchen Sink 10.6"
     }

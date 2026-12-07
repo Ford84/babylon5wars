@@ -1543,7 +1543,8 @@
         "cargoFlyerProfile": {
           "enum": [
             "minbari-cargo-flyer",
-            "narn-cargo-shuttle"
+            "narn-cargo-shuttle",
+            "centauri-cargo-shuttle"
           ],
           "description": "Source-reviewed dedicated cargo craft"
         },
@@ -1551,7 +1552,8 @@
           "type": "integer",
           "enum": [
             8,
-            16
+            16,
+            10
           ]
         }
       },
