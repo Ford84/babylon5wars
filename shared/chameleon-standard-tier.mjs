@@ -37,6 +37,7 @@ export function prepareCSSStandardTier(s,units,die){
  const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,compareChameleon:true});
  if(!result.complete)fail('CSS standard fire validation failed: '+result.results.flatMap(a=>a.blockers).join('; '));
  if(result.results.some(a=>a.collateralFor))fail('CSS collateral fire is not enabled');
+ result.results.forEach((a,i)=>{a.publicId='css-'+s.turn+'-'+(i+1);});
  for(const a of result.results){
   const base=rolls.find(r=>r.attackId===a.id),apparent=a.cssComparison?.apparent??a;
   const journal={...base,hit:apparent.hit,damageDice:[]};
