@@ -1,3 +1,4 @@
+import {isInterceptor,interceptorPowerMode,interceptorAllowsRole} from './interceptor-rules.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {hasWeaponBehaviour} from './weapon-behaviours.mjs';
 import {hullWeapon} from './vorchar.mjs';
@@ -8,8 +9,13 @@ export const isGuardianArray=weapon=>hasWeaponBehaviour(weapon,'guardianIntercep
 export function guardianMounts(hull){
  return (hull?.weaponMounts??[]).filter(m=>isGuardianArray(hull.weapons?.find(w=>w.id===m.weaponId)));
 }
+// Guardian mode storage remains compatible with saved games; interceptor
+// mounts share the lifecycle but never inherit friendly protection.
+export const modeSwitchingWeapon=weapon=>isGuardianArray(weapon)||isInterceptor(weapon);
+export function modeSwitchingMounts(hull){return (hull?.weaponMounts??[]).filter(m=>modeSwitchingWeapon(hull.weapons?.find(w=>w.id===m.weaponId)));}
 export function guardianAllowsRole({weapon,trial,mountId,role,target}){
  if(defensiveOnly(weapon))return role==='defensive';
+ if(isInterceptor(weapon))return interceptorAllowsRole({mode:guardianModeForMount(trial,mountId).mode,role,targetKind:target?.kind});
  if(!isGuardianArray(weapon))return true;
  const mode=guardianModeForMount(trial,mountId).mode;
  if(role==='defensive')return mode==='defensive';
@@ -18,8 +24,9 @@ export function guardianAllowsRole({weapon,trial,mountId,role,target}){
 export function guardianModeForMount(trial,mountId='guardian'){
  return trial?.guardianModes?.[mountId]??(mountId==='guardian'?trial?.guardianMode:undefined)??{mode:'defensive'};
 }
-export function guardianPowerMode(trial,turn,requested,mountId='guardian'){
+export function guardianPowerMode(trial,turn,requested,mountId='guardian',weapon=null){
  const old=guardianModeForMount(trial,mountId);
+ if(isInterceptor(weapon))return interceptorPowerMode(old,turn,requested,{heavyBattery:weapon.id==='heavy-interceptor-battery'});
  const current=old.mode==='switching'&&old.readyTurn<=turn?{mode:old.pendingMode}:old;
  const desired=requested??(current.mode==='switching'?current.pendingMode:current.mode);
  if(!['offensive','defensive'].includes(desired))throw new RangeError('Choose a Guardian Array mode');
