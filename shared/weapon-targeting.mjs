@@ -75,14 +75,24 @@ export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
 export function checkMountArc(args){const p=physicalMountArc(args);if(!p.allowed)return p;const {shooter,target,sameHexPrevious}=args;const blocked=podFireBlock(shooter,target,{collateralSupported:args.collateralSupported===true||!!hullProfile(shooter.libraryId??shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId)&&!['shuttle','fighter-flight','combat-flyer'].includes(shooter.kind)});if(blocked)return {...p,allowed:false,reason:blocked};if(!shooter?.public_state?.grappling&&!shooter?.grappling)return p;let angle;const b=bearingDegrees(shooter,target,{sameHexPrevious});if(!b.requiresChoice){const raw=norm(b.angle-(-60+shooter.facing*60));angle=shooter.private_state?.trial?.movement?.state?.rolled||shooter.public_state?.rolled?norm(-raw):raw;}const reason=grappleFireRestriction(shooter,target,angle);return reason?{...p,allowed:false,reason}:p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const intersects=(a,b,c,d)=>{const e=1e-9;const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ((ab1>=-e&&ab2<=e||ab1<=e&&ab2>=-e)&&(cd1>=-e&&cd2<=e||cd1<=e&&cd2>=-e));};
-export function lineOfSight({shooter,target,blockingHexes=[]}){
+// Compendium PDF p115: enormous units (not fixed jump gates) block LOS.
+// Only surviving intervening units count; endpoint hexes are handled by
+// same-hex aspect rules rather than masking a legal target.
+export function enormousUnit(u){
+ const h=hullProfile(u?.libraryId??u?.public_state?.libraryId??u?.private_state?.trial?.libraryId);
+ return h?.class==='enormous'&&h.specialRules?.blocksLineOfSight!==false;
+}
+export function enormousBlockingHexes(units=[]){
+ return units.filter(u=>enormousUnit(u)&&!u.withdrawn&&!u.destroyed&&!u.public_state?.condition?.shipDestroyed&&!u.private_state?.trial?.condition?.damage?.shipDestroyed).map(u=>({q:u.q,r:u.r,unitId:u.id}));
+}
+export function lineOfSight({shooter,target,blockingHexes=[],units=[]}){
  if(!Array.isArray(blockingHexes))throw new RangeError('Invalid terrain');
  const a=xy(shooter),b=xy(target);
- for(const h of blockingHexes){
+ for(const h of [...blockingHexes,...enormousBlockingHexes(units)].sort((x,y)=>hexDistance(shooter,x)-hexDistance(shooter,y))){
   if(!int(h.q)||!int(h.r))throw new RangeError('Invalid terrain hex');
   if(h.q===shooter.q&&h.r===shooter.r||h.q===target.q&&h.r===target.r)continue;
   const p=xy(h),vertices=Array.from({length:6},(_,i)=>({x:p.x+Math.cos((60*i+90)*RAD),y:p.y+Math.sin((60*i+90)*RAD)}));
-  if(vertices.some((v,i)=>intersects(a,b,v,vertices[(i+1)%6])))return {clear:false,blockedBy:{q:h.q,r:h.r}};
+  if(vertices.some((v,i)=>intersects(a,b,v,vertices[(i+1)%6])))return {clear:false,blockedBy:{q:h.q,r:h.r,...(h.unitId?{unitId:h.unitId}:{})},...(h.unitId?{reason:'Line of sight blocked by enormous unit'}:{})};
  }
  return {clear:true};
 }
@@ -119,7 +129,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!result)throw new RangeError('Called shot requires a facing base section, eligible system and standard damage weapon');
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -131,7 +141,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
- const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes}):{clear:false,reason:'Terrain and LOS not verified'};
+ const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
  const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
