@@ -1,4 +1,4 @@
-// Stage 6 source-corrected fixed-form refit of Phase 5 export (v1.0.1 research). Do not recalibrate in the UI. Values from quote-model.json and phase3 weapon-scenarios.csv. 
+// Stage 6 source-corrected fixed-form refit of Phase 5 export (v1.0.1 research). Do not recalibrate in the UI. Values from quote-model.json and phase3 weapon-scenarios.csv.
 // The per-reference signature hashes sorted feature values quantised to 1e-5; it detects drift, not source approval or cryptographic authenticity.
 export const FEATURE_KEYS=["advancedDefence","cargoFraction","closeMean","closePeak","elintCapacity","fighterMean","fighters","gravitic","intercept","jammerDurability","jammerLongReduction","launchCapacity","longMean","longPeak","manoeuvreInitiative","militaryInternal","mobilityFire","power","powerReserve","poweredCloseMean","poweredClosePeak","poweredFighterMean","poweredInterceptMean","poweredLongMean","poweredLongPeak","profile","sensor","structure","structureArmour","weaponReach","weightedDurability"];
 export const FORMS={
