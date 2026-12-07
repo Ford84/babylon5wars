@@ -219,3 +219,23 @@ def compare_components(candidates, profiles):
                 c=matches[0]
                 out.append({'hull':h['id'],'system':s['id'],'status':'kind-match' if c['kind']==s['kind'] else 'review-kind-difference','registeredKind':s['kind'],'sourceKindCandidate':c['kind'],'sourceLabels':c['labels'],'cells':len(cells),'evidence':c['evidence']})
     return out
+
+
+def shuttle_track_candidates(drawings,items,residual_groups):
+    """Separate printed shuttle damage tracks from hull component groups."""
+    found=[];used=set()
+    for h in items:
+        if not re.fullmatch(r'HANGAR(?:\s+\d+)?',h['text'],re.I):continue
+        x,y,X,Y=h['rect']
+        frames=[d['rect'] for d in drawings if d['rect'].x0<=x+2 and d['rect'].y0<=y+2 and d['rect'].x1>=X-2 and d['rect'].y1>=Y+15 and d['rect'].width<180 and d['rect'].height<180]
+        if not frames:continue
+        frame=min(frames,key=lambda r:r.get_area())
+        counts=[(int(m[1]),t) for t in items if frame.contains(fitz.Rect(t['rect'])) and (m:=re.match(r'^(\d+)\s+Shuttles?\b',t['text'],re.I))]
+        if len(counts)!=1 or counts[0][0]<=0:continue
+        count,printed=counts[0]
+        tracks=[(i,g) for i,g in enumerate(residual_groups) if i not in used and all(frame.contains(fitz.Rect(c)) and c[1]>=printed['rect'][3] for c in g)]
+        if len(tracks)!=count or len({len(g) for i,g in tracks})!=1:continue
+        for i,g in tracks:
+            used.add(i)
+            found.append({'kind':'shuttle','cells':g,'printedComplement':printed,'hangarRect':list(frame),'verified':False})
+    return found,[g for i,g in enumerate(residual_groups) if i not in used]
