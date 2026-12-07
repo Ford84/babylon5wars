@@ -1,3 +1,4 @@
+import {validMagazineTracks} from '../shared/missile-magazine-tracks.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {reviewedVariantFamily} from '../shared/deployment-families.mjs';
 import {yachtCapacity} from '../shared/armed-yacht.mjs';
@@ -51,6 +52,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const issue of shipTraitIssues(raw))unsupported('traits',issue.path,issue.message);
  for(const trait of SHIP_TRAITS.filter(t=>Array.isArray(raw.traits)&&raw.traits.includes(t)))check('traits','traits.'+trait,true,'');
  for(const p of unknownCapabilityFields(raw))unsupported('schema',p,'Unrecognised field; register its semantics or document it as source-only metadata');
+ if(list(raw.sourceMechanics).some(r=>r.id==='class-s-missile-magazine'))check('weapons','sourceMechanics.magazines',validMagazineTracks(h),'Class-S source magazine tracks must identify each rack and 20 unique ammunition boxes');
  for(const rule of list(raw.sourceMechanics)){
   const known=rule.kind==='weapon'?!!WEAPON_CATALOG[rule.id]?.firingOptions:rule.kind==='system'?IMPORT_SYSTEM_KINDS.has(rule.id):reviewedShipMechanic(rule.id);
   if(known)check('mechanics','sourceMechanics.'+rule.id,true,'');else unsupported('mechanics','sourceMechanics.'+rule.id,rule.description+' — '+rule.sourceReference);

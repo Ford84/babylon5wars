@@ -23,3 +23,15 @@ test('public passive web does not disclose offensive or defensive mode, and swit
  assert.equal(interceptorWebForAttack({attacker,target,turn:2,hull}),0);
  target.public_state.inactiveInterceptorWeb=[];assert.equal(interceptorWebForAttack({attacker,target,turn:3,hull}),-3);
 });
+
+import {magazineTrackMarkers,validMagazineTracks} from '../shared/missile-magazine-tracks.mjs';
+test('magazine overlay counts expended rounds separately for each launcher and stays private',()=>{
+ const track=id=>({mountId:id,capacity:20,damageBoxes:Array.from({length:20},(_,i)=>({id:id+':'+i,rect:[i*6,id==='a'?10:20,i*6+5,id==='a'?15:25]}))});
+ const h={weaponMounts:[{id:'a',weaponId:'class-s-missile-rack'},{id:'b',weaponId:'class-s-missile-rack'}],sourceMechanics:[{id:'class-s-missile-magazine',printedData:{magazines:[track('a'),track('b')]}}]};
+ assert.equal(validMagazineTracks(h),true);
+ assert.deepEqual(magazineTrackMarkers(h,undefined),[]);
+ const own={ballisticLaunchers:{a:{stored:18},b:{stored:0}}};
+ const markers=magazineTrackMarkers(h,own);
+ assert.equal(markers.filter(b=>b.mountId==='a').length,2);assert.equal(markers.filter(b=>b.mountId==='b').length,20);
+ h.sourceMechanics[0].printedData.magazines[1].damageBoxes[0].rect=[0,10,5,15];assert.equal(validMagazineTracks(h),false);
+});
