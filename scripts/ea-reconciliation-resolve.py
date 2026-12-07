@@ -185,6 +185,85 @@ def resolve(p,o,b,t):
     if p=='tests/weapon-catalog.test.mjs' and 'length,60' in o and 'length,46' in t and 'length,42' in b:
         return o.replace('length,60','length,63'),'exact count union: 42 baseline +4 main +18 EA minus shared Class-S promotion; verify on runtime'
 
+    if p=='shared/ballistic-profiles.mjs' and 'checkedProfiles' in t and 'CLASS_LH_MISSILE_RACK' in o:
+        start=t.index('// Both active')
+        return "import LIGHT_MOLECULAR_TORPEDO from './weapons/light-molecular-torpedo.mjs';\n"+o.split('export const shipBallisticProfile=')[0].replace('[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE}', '[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE,[LIGHT_MOLECULAR_TORPEDO.id]:LIGHT_MOLECULAR_TORPEDO}')+t[start:],'retain route checks, EA missiles and molecular torpedoes'
+    if p=='shared/ballistic-ship-tier.mjs' and 'advanceFlashMissile' in o and 'baseSectionLedger:ledger' in t:
+        return o.replace('s.turn,die);tier.attacks','s.turn,die,ledger);if(r.baseSectionLedger)ledger=r.baseSectionLedger;tier.attacks',1).replace('choices:tier.choices[a.salvo.id]??{}}','choices:tier.choices[a.salvo.id]??{},baseSectionLedger:ledger,turn:s.turn}',1),'retain specialist replay and base ledger'
+    if p=='shared/battle-view.mjs' and 'fighterAmmunitionView' in o and 'navigatorActive:fighterNavigatorActive' in t:
+        a=o[o.index('return fighterAmmunitionView('):o.index('}).filter(x=>x.status',o.index('return fighterAmmunitionView('))]
+        a=a.replace('{...d,sameHexPrevious:', '{...d,navigatorActive:fighterNavigatorActive(d),sameHexPrevious:',1)
+        return t.replace('return {...d,navigatorActive:fighterNavigatorActive(d),sameHexPrevious:s.approaches?.[f.id]||{}};',a,1),'retain main battle phase projections and EA ammo redaction'
+    if p=='shared/fighter-support.mjs' and 'navigatorBonus(f,d)' in o and 'navigatorActive:' in t:
+        return t.replace('d.initiativeBonus+(fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0)','d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0)'), 'keep EA and main navigator initiative'
+    if p=='shared/fighter-support.mjs' and 'navigatorBonus(n,d)' in o and 'navigatorDisabled=true' in t:
+        return t.replace('else if(total>=12&&fighterNavigatorActive(n,d))','else if(total>=12&&d.navigatorOption&&navigatorBonus(n,d)>0){c.specialLost=true;effect=\'special\';}\n else if(total>=12&&fighterNavigatorActive(n,d))',1),'retain EA navigator loss and main individual disable'
+    if p=='shared/fighter-ballistic.mjs' and 'navigatorGuidanceAvailable' in o and 'fighterAmmoRemainingThisTurn' in t and o.startswith('import '):
+        return o.replace('fighterOperationalStats,survivingFighter}', 'fighterOperationalStats,survivingFighter,fighterNavigatorActive}',1)+"import {fighterAmmoRemainingThisTurn} from './fighter-ammo-cadence.mjs';\n",'retain both navigator contracts and launch cadence'
+    if p=='shared/fighter-ballistic.mjs' and 'const slots=' in o and 'fighterAmmoRemainingThisTurn' in t:
+        return o.splitlines()[0]+'\n'+t.splitlines()[1]+'\n','retain source ammo profile and cadence'
+    if p=='shared/fighter-ballistic.mjs' and 'navigatorAvailable:' in o and 'lineOfSight' in t:
+        return o.replace('target:t,blockingHexes:[]','target:t,units').replace('capacity:slots.length*p.launchRate','capacity:p.launchIntervalTurns>1?stored:slots.length*p.launchRate'),'retain enormous LOS, cadence and navigator declaration'
+    if p=='shared/fighter-ballistic.mjs' and 'const x=n.fighters.find' in o and 'fighterAmmoRemainingThisTurn' in t:
+        return t.replace('fighterFlightData(n.flightType)','data'),'retain cadence and active fighter'
+    if p=='shared/fighter-ballistic.mjs' and 'export function lightTorpedoGuidance' in o and 'blockingHexes' in t:
+        return o.replace('source,target,turn){','source,target,turn,{blockingHexes=[]}={}){').replace('navigatorGuidesTarget(source,','fighterNavigatorActive(source)||navigatorGuidesTarget(source,').replace('blockingHexes:[]','blockingHexes'),'retain blocked LOS, EA declared navigation and main optional navigator'
+    if p=='shared/fighter-hangar.mjs' and 'carrierAmmunitionStock' in t and o.startswith('import '):
+        return t,'use main typed stock interface'
+    if p=='shared/fighter-hangar.mjs' and 'const ammoStocks=' in o and 'carrierAmmunitionStocks' in t:
+        return t,'use canonical typed stock adapter for all factions'
+    if p=='shared/fighter-hangar.mjs' and 'const ammunition=reloadAmmo' in o and 'weaponId===id' in t:
+        return t,'validate typed reserve independently'
+    if p=='shared/fighter-hangar.mjs' and 'reloadFighterAmmunition(f,p' in o and 'setCarrierAmmunitionStock' in t:
+        return t,'use typed stock debit'
+    if p=='shared/fleet-setup.mjs' and 'equipPurchasedFighterAmmunition' in o and 'fighterReserveProfiles' in t:
+        # Keep main purchase contract for all existing factions. EA retains its
+        # source-specific full loads, dummy rounds, Y missiles and navigator option.
+        start=t.index('export function fighterPurchase')
+        a=t[:start]+t[start:].replace('ammo={}){','ammo={}, {preview=false}={}){',1)
+        a=a.replace(" if(!ammo||typeof ammo", """ if(ship?.faction==='Earth Alliance'){
+  if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ }
+ if(ship?.faction!=='Earth Alliance'){
+ if(!ammo||typeof ammo""",1)
+        # Scope main locals in an independent closure; shared flight allocation follows both.
+        a=a.replace(" if(ship?.faction!=='Earth Alliance'){\n if(!ammo", " const prepareMain=()=>{\n if(!ammo",1)
+        a=a.replace(' const finish=(count,points,flights)=>{',' return (count,points,flights)=>{',1)
+        a=a.rstrip()+'\n };\n'
+        ea_finish=o[o.index(' const finish='):]
+        ea_finish=ea_finish.replace(' const finish=',' const finish=ship?.faction!==\'Earth Alliance\'?prepareMain():',1)
+        return a+ea_finish,'retain existing typed purchases and EA-specific options'
+    if p=='src/BallisticActions.jsx' and ('Launch before movement' in o or 'm.missileChoices' in o):
+        return o.replace("m.independent?' Shot'+(n===1?'':'s'):' Torpedo'+(n===1?'':'es')","m.independent?' Shot'+(n===1?'':'s'):m.magazineCapacity!==undefined?' Missile'+(n===1?'':'s'):' Torpedo'+(n===1?'':'es')"),'retain variable warhead controls and finite rack label'
+    if p=='src/FighterActions.jsx' and 'Independent Rear Gun' in o and 'enormousBlockingHexes' in t:
+        return o.replace('{weaponId}):fighterShipPreview(f,t,{turn,weaponId})','{weaponId,blockingHexes:enormousBlockingHexes(detail.ships)}):fighterShipPreview(f,t,{turn,weaponId,blockingHexes:enormousBlockingHexes(detail.ships)})').replace('{gun,turn});','{gun,turn,blockingHexes:enormousBlockingHexes(detail.ships)});').replace("{armedShuttleProfile(f).weapon.name??'Light Fusion Cannon'} {gun}","{armedShuttleProfile(f).weapon.name??'Light Fusion Cannon'} {armedShuttleProfile(f).weapon.linked?'(2 Linked)':gun}"),'retain multi-gun EA orders, LOS and linked guns'
+    if p=='src/FleetSetup.jsx' and 'x.public_state.missileLoadout' in o and 'x.public_state.satelliteControl' in t:
+        return t.replace('...(x.public_state.fighterAmmo?{fighterAmmo:x.public_state.fighterAmmo}:{}),','...(x.public_state.fighterAmmo?{fighterAmmo:x.public_state.fighterAmmo}:{}),...(x.public_state.missileLoadout?{missileLoadout:x.public_state.missileLoadout}:{}),'),'retain saved missile loadout and station setup fields'
+    if p=='src/FleetSetup.jsx' and '<div className="fleet-columns">' in o and 'removeFleetPurchase' in t:
+        ea_controls=o[o.index('{navigatorAvailable(x)'):o.index('{combatFlyerCapacity(configured(x))')]
+        begin=t.index('{fighterOptionsForCarrier(configured(x)).filter(f=>f.ammunitionWeapon')
+        end=t.index('{combatFlyerCapacity(configured(x))',begin)
+        a=t[:begin]+"{configured(x)?.faction==='Earth Alliance'?<>"+ea_controls+"</>:<>"+t[begin:end]+"</>}"+t[end:]
+        return a.replace('<BoardingPurchases ship=', '<MissileLoadoutPurchases ship={configured(x)} loadout={x.missileLoadout} onChange={missileLoadout=>setEntries(old=>old.map((a,j)=>j===i?{...a,missileLoadout}:a))}/><BoardingPurchases ship=',1),'retain main fleet groups/station controls, add EA ammo and missile purchases'
+    if p=='src/PowerActions.jsx' and 'const maxEW=' in o and 'baseSectionPowerDemand' in t:
+        a=o.splitlines();z=t.splitlines()
+        # Retain source-specific power and array mode UX, main station budget & thrust checks.
+        a[0]=a[0].replace("inactive.includes('sensors')","inactive.includes(sensorSystem(hull)?.id??'sensors')")
+        a[1]=z[1]
+        a[2]=z[2]
+        main_table=z[-1].split('{budget?.baseNetwork&&',1)[1].split('{budgetError&&',1)[0]
+        a[-1]=a[-1].replace('{budgetError&&','{budget?.baseNetwork&&'+main_table+'{budgetError&&',1)
+        return '\n'.join(a)+'\n','retain station network table, LCV thrust checks and EA sensor/interface'
+    if p=='src/PowerActions.jsx' and 'MissileTransfers' in o and 'isStarbase' in t:
+        # Both independently inserted controls at the same location.
+        if not b.strip():return t+o,'retain station and missile transfer controls'
+    if p=='src/WeaponActions.jsx' and 'weaponForMode(card,mode)' in o and 'enormousBlockingHexes' in t:
+        return o.replace('mountId:m.id,mode:mode,sameHexPrevious','mountId:m.id,mode:mode,blockingHexes:enormousBlockingHexes(detail.ships),sameHexPrevious'),'retain mode-specific cards and LOS'
+    if p=='src/WeaponActions.jsx' and 'card.armingTurns' in o and 'calledOptions' in t:
+        return t.replace('sustained.armed}/{w.armingTurns','sustained.armed}/{card.armingTurns'),'retain main called shots and mode-specific arming'
+    if p=='worker/staging-routes.mjs' and 'missileLoadout' in o and 'baseRotation' in t:
+        return t.replace('shipDataRevision:getBuiltinShip(x.catalogId).dataRevision,fighterFlights:x.fighterFlights,','shipDataRevision:getBuiltinShip(x.catalogId).dataRevision,fighterFlights:x.fighterFlights,...(x.missileLoadout?{missileLoadout:x.missileLoadout}:{}),',1).replace('fleets:fleetTotals(fleet,members)}','fleets:fleetTotals(fleet,members).map(f=>({...f,ships:f.ships.map(({missileLoadout,...ship})=>ship)}))}',1),'retain station configuration and private missile loadouts'
+
     # Small mechanical hunks only; remaining semantics reviewed by hand.
     if p in {'shared/battle-combat-phase.mjs','shared/fighter-hangar.mjs','shared/fighter-ballistic.mjs','shared/ballistic-craft-impact.mjs','shared/battle-command-dispatch.mjs','shared/ship-condition.mjs'} and b.strip():
         v=disjoint(o,b,t)
@@ -201,6 +280,25 @@ for p in files:
         if p in {'shared/imported-weapons.mjs','shared/imported-ships.mjs','shared/ship-acceptance-evidence.json','shared/ship-activations.json'}:
             updated=registry(p)
             row['resolutions'].append('append-only registry union, main entries retained')
+        elif p=='shared/missile-magazine-tracks.mjs':
+            updated=source(MAIN,p)
+            updated="import {SHIP_MISSILE_RACKS} from './ship-missile-technology.mjs';\n"+updated
+            updated=updated.replace('const tracks=hull?.missileMagazines;', 'const tracks=canonicalMagazineTracks(hull);',1)
+            updated=updated.replace('const expected=(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine);','const expected=[...(hull.weaponMounts??[]).filter(m=>shipBallisticProfile(m.weaponId)?.magazine),...(hull.scs?.systems??[]).filter(s=>s.kind===\\\'reload-rack\\\').map(s=>({id:s.id,weaponId:s.kind}))];'.replace("\\\\'","'"))
+            updated=updated.replace('p=shipBallisticProfile(m?.weaponId);','p=SHIP_MISSILE_RACKS[m?.weaponId]??shipBallisticProfile(m?.weaponId);')
+            updated=updated.replace('(hull?.missileMagazines??[]).flatMap','(canonicalMagazineTracks(hull)??[]).flatMap')
+            updated=updated.replace("if(tracks===undefined)return (hull?.weaponMounts??[]).some(m=>shipBallisticProfile(m.weaponId)?.magazine)?","if(tracks===undefined)return ((hull?.weaponMounts??[]).some(m=>shipBallisticProfile(m.weaponId)?.magazine)||(hull?.scs?.systems??[]).some(s=>s.kind==='reload-rack'))?")
+            updated+="""\n// Read old EA source-backed records without changing acceptance fingerprints.
+function canonicalMagazineTracks(hull){
+ if(hull?.missileMagazines!==undefined)return hull.missileMagazines;
+ const old=hull?.sourceMechanics?.find(r=>['class-s-missile-magazine','ship-missile-magazines'].includes(r.id))?.printedData?.magazines;
+ return Array.isArray(old)?old.map(t=>({...t,rectangles:t.damageBoxes})):old;
+}
+export const magazineTracks=hull=>(canonicalMagazineTracks(hull)??[]).map(t=>({...t,damageBoxes:t.rectangles}));
+export const validMagazineTracks=hull=>validateMissileMagazineTracks(hull).length===0;
+export const magazineTrackMarkers=(hull,ownTrial)=>missileMagazineMarkers(hull,ownTrial?.ballisticLaunchers).filter(b=>b.marked).map(({marked,remaining,capacity,...b})=>b);
+"""
+            row['resolutions'].append('canonical magazine validation with read-only EA legacy adapter')
         elif p=='shared/weapons/class-s-missile-rack.mjs':
             # Identical executable basic profile; preserve current main source card and evidence.
             updated=source(MAIN,p)
