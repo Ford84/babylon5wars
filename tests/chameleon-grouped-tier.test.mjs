@@ -37,7 +37,7 @@ test('CSS grouped fighter tier calculates apparent and real hit counts and commi
  assert.ok(marked(result.states.b.real)>0);assert.equal(JSON.stringify(target),before);
  assert.ok(seen.some(x=>x.ctx.privateTo==='p2'));
 });
-test('CSS grouped ballistic tier resolves saturation and leaves apparent-only damage independent',()=>{
+test('CSS grouped ballistic tier resolves saturation and hidden extra hits independently',()=>{
  const {source,target,ships}=setup();
  const launch=commitBallisticLaunch({state:newBallisticLauncher(),turn:1,source,mountId:'fixture',targets:[target],orders:[{targetId:'b',count:2,mode:'saturation'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
  const args={salvo:launch.salvos[0],source,target,units:ships,turn:1};
