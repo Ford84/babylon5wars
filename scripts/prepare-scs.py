@@ -245,7 +245,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
     for h in profiles:
         sha=h.get('source',{}).get('sha256')
         if sha:known[sha].append(h)
-    docs=[];seen=set();templates=[];summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[]}
+    docs=[];seen=set();templates=[];summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[]}
     # A two-pass archive process enables reference matching regardless of archive order.
     for name,data in audit.documents(paths):
         digest=hashlib.sha256(data).hexdigest()
@@ -255,7 +255,23 @@ def prepare(paths, output, profiles, catalog, font_map=None):
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
                 if len(doc)!=1 or tuple(doc[0].rect)!=(0,0,612,792) or doc[0].rotation:
-                    summary['errors'].append({'file':name,'reason':'Unsupported multi-page or non-standard SCS layout'});continue
+                    # Preserve the untouched source and page evidence. A layout
+                    # exception is not a corrupt PDF or permission to invent geometry.
+                    folder=output/digest
+                    folder.mkdir()
+                    (folder/'source.pdf').write_bytes(data)
+                    pages=[]
+                    for index,page in enumerate(doc,1):
+                        items=lines(page)
+                        pages.append({'page':index,'rect':list(page.rect),'rotation':page.rotation,
+                                      'positionedText':items,'fieldEvidence':fields_from_page(page,items),
+                                      'registeredIds':[h['id'] for h in known[digest] if h.get('source',{}).get('page')==index]})
+                    report={'status':'layout-review','file':name,'sha256':digest,'pages':pages,
+                            'reason':'Multi-page or non-standard SCS layout; original-page coordinate review required'}
+                    (folder/'layout-review.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
+                    summary['layoutReview'].append({'file':name,'sha256':digest,'directory':digest,'pages':len(pages),
+                                                    'reason':report['reason']})
+                    continue
                 if digest in known:
                     templates.extend(build_templates(doc[0],[h for h in known[digest] if h.get('source',{}).get('page',1)==1 and h.get('selectable') and h.get('automaticCombatReady')]))
                     summary['registered'].append({'file':name,'sha256':digest,'ids':[h['id'] for h in known[digest]]});continue
@@ -309,7 +325,7 @@ def prepare(paths, output, profiles, catalog, font_map=None):
                 'groupsWithReferenceCandidates':sum(bool(g['referenceMatches']) for g in gs),'arcs':len(arcs),
                 'completeCharts':sum(c['method']=='positioned-text' for c in charts.values()),'weaponCards':len(cards),'refitOrRuleLines':len(refit),'conversion':draft['conversion'].get('status','converted')})
         except Exception as e:summary['errors'].append({'file':name,'reason':str(e)})
-    summary.update({'referenceTemplates':len(templates),'status':'drafts-only','nextStep':'Resolve each review item, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
+    summary.update({'referenceTemplates':len(templates),'status':'drafts-only','nextStep':'Resolve draft and layout review items, complete ship.json and source review, then use the unchanged reviewed-bundle importer.'})
     (output/'preparation-report.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf8')
     return summary
 
