@@ -54,3 +54,35 @@ test('armed pod launches and returns as a pod from actual T’Loth, not as an as
  s.turn=3;s.phase='hangar';assert.ok(hangarOptions(s,carrier).recover.includes(p.id));
  applyHangar(s,carrier,{recover:[p.id]});assert.equal(p.status,'aboard');assert.equal(p.marineLoaded,true);
 });
+
+import {prepareCombatFlyerShipAttack,prepareCombatFlyerSmallCraftAttack,validateCombatFlyerOrders} from '../shared/flyer-fire.mjs';
+import {prepareFighterExchange} from '../shared/fighter-combat.mjs';
+function armedAttackFixture(){
+ const [craft]=createBreachingPods(ship,boardingPurchase(hull,{assault:1,armedCount:1}));
+ Object.assign(craft,{status:'deployed',speed:0,movement:{turn:3,remaining:0,spent:0}});
+ const target={id:'enemy',owner_id:'b',kind:'shuttle',status:'deployed',q:5,r:4,facing:4,motionFacing:4,speed:0,damage:0,craftType:EARTH_BREACHING_POD.id,stats:EARTH_BREACHING_POD};
+ return {craft,target,order:{attackerId:craft.id,targetId:target.id,gun:1}};
+}
+test('actual linked shuttle attack rolls once, delivers both volleys and applies armour separately',()=>{
+ const {craft,target,order}=armedAttackFixture();
+ const inputs={flyers:[craft],targets:[target],playerId:'a',turn:3};
+ assert.deepEqual(validateCombatFlyerOrders({...inputs,orders:[order]}),[order]);
+ assert.throws(()=>validateCombatFlyerOrders({...inputs,orders:[order,order]}));
+ assert.throws(()=>validateCombatFlyerOrders({...inputs,orders:[{...order,gun:2}]}));
+ const rolls=[];const die=sides=>{rolls.push(sides);return sides===20?1:rolls.length===2?1:6;};
+ const attack=prepareCombatFlyerSmallCraftAttack(craft,target,order,3,die);
+ assert.deepEqual(rolls,[20,6,6]);assert.deepEqual(attack.volleys,[[6,11]]);assert.equal(attack.result.linked,true);
+ const exchange=prepareFighterExchange([],[],()=>{throw Error('Unexpected fighter-flight attack');},sides=>sides===20?1:6,3,{}, {shuttles:[craft,target],flyerOrders:[order]});
+ assert.equal(exchange.shuttles.find(x=>x.id===target.id).damage,16);
+ assert.equal(exchange.shuttles.find(x=>x.id===craft.id).weaponHistory[1],3);
+ assert.equal(target.damage,0);
+});
+test('actual linked ship attack uses one damage group and common location dice',()=>{
+ const {craft,target,order}=armedAttackFixture();
+ const enemy={id:target.id,owner_id:'b',kind:'ship',q:target.q,r:target.r,facing:target.facing,speed:0,public_state:{libraryId:PRIMUS.id}};
+ const rolls=[];const attack=prepareCombatFlyerShipAttack(craft,enemy,order,3,sides=>{rolls.push(sides);return sides===6?4:1;});
+ assert.deepEqual(rolls,[20,6,6,20,20]);
+ assert.equal(attack.result.linked,true);assert.equal(attack.shots.length,1);
+ assert.deepEqual(attack.shots[0].volleys,[{damage:9,locationRoll:1,primaryRoll:1},{damage:9,locationRoll:1,primaryRoll:1}]);
+ assert.equal(attack.flyer.weaponHistory[1],3);
+});
