@@ -22,13 +22,13 @@ test('three source reviewed cargo ships preserve cargo capacity and unique nativ
   assert.equal(reconcileFlyer({...r.flyers[0],damage:1}).cargoUnits,0);
  }
  assert.equal(CARGO_FLYER.boxes,16);assert.equal(hs[1].servicePeriod.start,2244);assert.equal(hs[2].servicePeriod.start,2244);
- assert.deepEqual(vorchanHitToken({incoming:'primary',locationRoll:8,libraryId:ids[1]}).candidates,['cargo_a']);
+ assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:18,primaryRoll:8,libraryId:ids[1]}).candidates,['cargo_a']);
  assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:9,libraryId:ids[2]}).candidates,['cargo_a','cargo_d']);
  assert.deepEqual(vorchanHitToken({incoming:'port',locationRoll:7,libraryId:ids[2]}).candidates,['cargo_b','cargo_c']);
 });
 test('DSharda variants remain in development, with combined real physical tracks and explicit blockers',()=>{
  for(const [id,cp,boxes] of [['narn-dsharda-v1-2e-rp2',60,63],['narn-dsharda-pulse-v1-2e-rp2',80,67]]){
-  assert.equal(hullProfile(id),undefined);
+  assert.equal(hullProfile(id),null);
   const h=JSON.parse(readFileSync('ship-imports-pending/'+id+'/ship.json','utf8'));
   assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,boxes);
   assert.ok(h.scs.systems.some(s=>s.kind==='drive'));assert.ok(h.scs.systems.some(s=>s.kind==='control'));

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/narn-civilian-import.yml'
       - 'scripts/prepare-narn-civilian-imports.py'
+      - 'scripts/narn-civilian-import-test.mjs.txt'
 permissions:
   contents: write
 jobs:
