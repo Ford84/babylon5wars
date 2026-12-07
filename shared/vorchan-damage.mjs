@@ -109,7 +109,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
  const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,isStarbase(hull)?{...system,boxes:systemDamageCapacity(hull,system)}:system]));
  const chart=hitCharts(state.libraryId);
- const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target).relative:null;
+ const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const hit=linkedLocation?structuredClone(linkedLocation):vorchanHitToken({incoming,locationRoll,primaryRoll,sideChoice,libraryId:state.libraryId,forcedChart,baseBearing});
  if(hit.requiresChoice)return {requiresChoice:true,...hit};
  if(!linkedLocation&&!noOverkill&&state.sectionsLost?.includes(hit.section)){hit.section='primary';hit.token=hitLocation(chart.primary,primaryRoll||locationRoll);hit.candidates=damageSystemCandidates(hit.token,'primary',state.libraryId);}
