@@ -68,6 +68,29 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual((f/'source.pdf').read_bytes(),new)
             with self.assertRaises(FileExistsError):prep.prepare([root/'ships.zip'],root/'output',[h],[])
 
+    def test_unusual_layouts_are_preserved_without_registration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with fitz.open() as d:
+                p=d.new_page(width=612,height=792)
+                p.insert_text((30,30),'Class: Medium Ship')
+                p=d.new_page(width=595,height=842)
+                p.insert_text((30,30),'Point Value: 350')
+                data=d.tobytes()
+            (root/'multi.pdf').write_bytes(data)
+            digest=hashlib.sha256(data).hexdigest()
+            report=prep.prepare([root/'multi.pdf'],root/'output',[],[])
+            self.assertFalse(report['errors'])
+            self.assertFalse(report['drafts'])
+            self.assertEqual(report['layoutReview'][0]['pages'],2)
+            folder=root/'output'/digest
+            self.assertEqual((folder/'source.pdf').read_bytes(),data)
+            pages=json.loads((folder/'layout-review.json').read_text())['pages']
+            self.assertEqual(pages[0]['fieldEvidence']['class']['value'],'medium')
+            self.assertEqual(pages[1]['fieldEvidence']['combatPoints']['value'],350)
+            self.assertFalse((folder/'ship.json').exists())
+            self.assertFalse((folder/'source-review.json').exists())
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
