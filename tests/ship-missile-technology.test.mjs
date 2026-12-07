@@ -110,7 +110,7 @@ import {advancePiercingMissile} from '../shared/ballistic-piercing.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
 test('piercing requires paint, divides fixed damage into three independent paths with no overkill',()=>{
  assert.equal(piercingMissileEligibility({missileType:'P'},3),false);assert.equal(piercingMissileEligibility({missileType:'P'},4),true);assert.equal(missileTargetAllowed('P','fighter-flight'),false);
- const d=newCondition('centauri-primus-v2-2e-sf').damage;
+ const d=newCondition('centauri-primus-v3-2e-sf').damage;
  const a={salvo:{id:'pierce',sourceId:'s',targetId:'t',ownerId:'a',missileType:'P'},result:{hits:1},preview:{direction:'forward',defenderId:'b'}};
  const r=advancePiercingMissile(a,d,{die:()=>1});assert.equal(r.attack.piercingRolls.length>0,true);
 });
@@ -121,4 +121,18 @@ test('SO and R printed cards active, LH pending its separate critical rule',()=>
  assert.equal(shipBallisticProfile(CLASS_SO_MISSILE_RACK.id),CLASS_SO_MISSILE_RACK);
  assert.equal(shipBallisticProfile(CLASS_R_MISSILE_RACK.id),CLASS_R_MISSILE_RACK);assert.equal(shipBallisticProfile(CLASS_LH_MISSILE_RACK.id),null);
  assert.deepEqual([CLASS_R_MISSILE_RACK.capacity,CLASS_R_MISSILE_RACK.armingTurns,CLASS_R_MISSILE_RACK.fireControl],[20,1,[3,3,3]]);assert.deepEqual(CLASS_LH_MISSILE_RACK.fireControl,[4,4,4]);
+});
+
+import {initialiseBallisticLaunchers,powerBallisticLaunchers} from '../shared/ballistic-battle.mjs';
+import {commitShipMissileTransfers,finishShipMissileTransfers,missileTransferBlocks,missileTransferChoices} from '../shared/ship-missile-technology.mjs';
+test('reload rack initialises as nonfiring storage, holds ammunition until adjust and preserves launcher charge',()=>{
+ const h={faction:'Earth Alliance',weaponMounts:[{id:'l',weaponId:L}],scs:{systems:[{id:'r',kind:'reload-rack'}]}};
+ const t={ballisticLaunchers:initialiseBallisticLaunchers(h,{l:{B:19},r:{B:80}})},orders=[{reloadId:'r',launcherId:'l',code:'B',direction:'load'}],condition={destroyedSystems:[]},power={deactivated:[],reactorShutdown:false};
+ assert.equal(t.ballisticLaunchers.r.stored,80);assert.equal(t.ballisticLaunchers.r.chargedTurns,0);
+ assert.ok(missileTransferChoices(h,t,1).some(o=>o.direction==='load'&&o.code==='B'));
+ const p=commitShipMissileTransfers(h,t,1,orders,condition,power);assert.equal(missileTransferBlocks(p,'l',1),true);assert.equal(p.ballisticLaunchers.l.stored,19);
+ const powered=powerBallisticLaunchers(p,h,1,power);assert.equal(powered.ballisticLaunchers.l.chargedTurns,2);
+ const done=finishShipMissileTransfers(h,powered,1);assert.equal(done.trial.ballisticLaunchers.l.stored,20);assert.equal(done.trial.ballisticLaunchers.r.stored,79);assert.equal(missileTransferBlocks(done.trial,'l',1),false);assert.equal(done.trial.ballisticLaunchers.l.chargedTurns,2);
+ assert.throws(()=>commitShipMissileTransfers(h,t,1,orders,{destroyedSystems:['l']},power));
+ assert.equal(finishShipMissileTransfers(h,powered,1,['r']).cancelled.length,1);
 });

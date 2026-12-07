@@ -83,7 +83,7 @@ export function planMissileTransfers(inventory,rackIds,orders,turn,{destroyed=[]
   const {reloadId,launcherId,code,direction}=o??{};
   check(reloadId!==launcherId&&!used.has(reloadId)&&!used.has(launcherId),'Each rack may participate in only one transfer per turn');
   check(rackIds[reloadId]==='reload-rack'&&rackIds[launcherId]&&rackIds[launcherId]!=='reload-rack','Transfer must use a reload rack');
-  check(!destroyed.includes(reloadId)&&!deactivated.includes(reloadId)&&['load','unload'].includes(direction),'Reload rack unavailable');
+  check(!destroyed.includes(reloadId)&&!deactivated.includes(reloadId)&&['load','unload'].includes(direction)&&!(direction==='load'&&destroyed.includes(launcherId)),'Reload rack or destination unavailable');
   const from=direction==='load'?reloadId:launcherId,to=direction==='load'?launcherId:reloadId;
   const a=inventory[from],b=inventory[to],t=missileType(code),r=missileRack(rackIds[to]);
   check(a&&b&&!a.magazineDestroyed&&!b.magazineDestroyed&&(missileCounts(a,rackIds[from])[code]??0)>0&&b.stored+t.spaces<=r.capacity&&(!r.onlyType||r.onlyType===code),'Invalid transfer stock or destination');
@@ -158,7 +158,7 @@ export function missileTransferChoices(hull,trial,turn,{destroyed=[],deactivated
 export function commitShipMissileTransfers(hull,trial,turn,orders,condition,allocation){
  const ids=shipMagazineRackIds(hull);
  if(!Array.isArray(orders))throw new RangeError('Invalid missile transfers');
- if(!orders.length)return {...trial,missileTransfers:[]};
+ if(!orders.length)return trial.missileTransfers?.length?{...trial,missileTransfers:[]}:trial;
  if(allocation.reactorShutdown||condition.commandDisabled||trial.jump?.maintaining)throw new RangeError('Reload racks cannot transfer this turn');
  const plans=planMissileTransfers(trial.ballisticLaunchers??{},ids,orders,turn,{destroyed:condition.destroyedSystems,deactivated:allocation.deactivated});
  return {...trial,missileTransfers:plans};

@@ -1,3 +1,4 @@
+import MissileTransfers from './MissileTransfers.jsx';
 import {hasMultipleSensors,sensorArrayStates,boostableSensor} from '../shared/sensor-arrays.mjs';
 import {effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
 import {crewFor} from '../shared/crew-rules.mjs';
@@ -13,7 +14,7 @@ import {Amount,numbers} from './BattleActionInputs.jsx';
 export function Power({t,ship,turn,send,busy,detail}){
  const hull=effectiveEngineHull(hullProfile(t.libraryId)||LIB,t),systemPower=generalSystemPower(hull),dedicated=dedicatedWeaponSupply(hull),jumpStatus=jumpDeactivationStatus(hull,t);
  const [deactivated,setDeactivated]=useState(()=>t.jump?.maintaining?hull.weaponMounts.map(x=>x.id).filter(id=>!effectiveCondition(t,turn).destroyedSystems.includes(id)):[]),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0),[shutdown,setShutdown]=useState(false);
- const [tractorReserve,setTractorReserve]=useState({}),[doubleArm,setDoubleArm]=useState([]);
+ const [tractorReserve,setTractorReserve]=useState({}),[doubleArm,setDoubleArm]=useState([]),[missileTransfers,setMissileTransfers]=useState([]);
  const specialist=advancedSystemConfig(hull),sustained=t.advancedSystems?.sustained??{};
  const e=effectiveCondition(t,turn),tractors=hull.scs.systems.filter(x=>x.kind==='tractor'&&!e.destroyedSystems.includes(x.id)),guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
  const [guardianModes,setGuardianModes]=useState(()=>Object.fromEntries(guardians.map(m=>{const mode=guardianModeForMount(t,m.id);return [m.id,mode.pendingMode||mode.mode];})));
@@ -36,6 +37,7 @@ export function Power({t,ship,turn,send,busy,detail}){
   {Object.entries(specialist.sustained).map(([id,cfg])=><div key={id}><label className="check-row"><input type="checkbox" disabled={off||!!t.jump?.maintaining||inactive.includes(id)||e.destroyedSystems.includes(id)||!!sustained[id]?.active} checked={doubleIds.includes(id)} onChange={ev=>setDoubleArm(old=>ev.target.checked?[...old,id]:old.filter(x=>x!==id))}/>Double Arm {labelSystem(id,t.libraryId)} · +{cfg.power} Power</label><p>Armed {sustained[id]?.armed??0}/{cfg.armingTurns} Turns{sustained[id]?.cooldownTurn===turn?' · Mandatory Offline Turn':''}{sustained[id]?.active?' · Continuing Beam':''}</p></div>)}
   {tractors.map(b=><label key={b.id} data-scs-action={b.id} tabIndex={-1}>Tractor Power Reservation · {labelSystem(b.id,t.libraryId)}<input type="number" min="0" max={available} step="1" disabled={off||!!t.jump?.maintaining} value={tractorReserve[b.id]??0} onChange={e=>setTractorReserve(old=>({...old,[b.id]:Math.max(0,Math.floor(Number(e.target.value)||0))}))}/>{(detail.tractorLinks??[]).filter(l=>l.sourceId===ship.id&&l.beamId===b.id).map(l=><span key={l.targetId}>Maintain Link: {l.requiredPower} Power Required</span>)}</label>)}
   {off?<p className="error">Reactor Shutdown: No Powered Systems Or Purchased Thrust This Turn.{forced?' Deactivate more systems to cover the shortage, or commit shutdown.':''}</p>:<><div className="thrust-purchase"><Amount label={'Extra Thrust · '+powerPerThrust+' Power Each'} value={thrust} max={maxThrust} onChange={setThrust}/><p><strong>Current Thrust: {e.freeThrust+thrust}</strong><br/>{e.freeThrust} Available + {thrust} Extra</p></div>{maxEW>0&&<Amount label={'Extra EW · '+(baseSensors+1)+' Power For The First Point'} value={ew} max={maxEW} onChange={setEW}/>}</>}
-  <button disabled={busy||tractorPower+sustainedPower>available} onClick={()=>send({type:'power',deactivated:inactive,...(guardians.length?{guardianModes}:{}),purchasedThrust:off?0:thrust,extraEW:off?0:ew,...(tractors.length?{tractorReserve:reserved}:{}),...(Object.keys(specialist.sustained).length?{doubleArm:doubleIds}:{}),shutdown:shutdown||!!e.shockReactorDrained})}>Commit Power</button>
+  <MissileTransfers hull={hull} trial={t} turn={turn} destroyed={e.destroyedSystems} deactivated={inactive} disabled={off||!!t.jump?.maintaining||e.commandDisabled||busy} orders={missileTransfers} onChange={setMissileTransfers}/>
+  <button disabled={busy||tractorPower+sustainedPower>available} onClick={()=>send({type:'power',deactivated:inactive,...(guardians.length?{guardianModes}:{}),purchasedThrust:off?0:thrust,extraEW:off?0:ew,...(tractors.length?{tractorReserve:reserved}:{}),...(Object.keys(specialist.sustained).length?{doubleArm:doubleIds}:{}),...(!off&&!t.jump?.maintaining&&!e.commandDisabled&&missileTransfers.length?{missileTransfers}:{}),shutdown:shutdown||!!e.shockReactorDrained})}>Commit Power</button>
  </>;
 }
