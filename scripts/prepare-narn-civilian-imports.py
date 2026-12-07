@@ -172,4 +172,10 @@ with zipfile.ZipFile(archive) as z:
     if barge or bulk:review+=' The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.'
     (d/'source-review.json').write_text(json.dumps(dict(sourceSha256=digest,sourceReview=review),indent=2)+'\n')
    print(f'{name}: {count} hull boxes, {craft*8} cargo craft boxes; '+('development only' if lcv else 'reviewed pulse/cargo configuration'))
-  subprocess.run([sys.executable,str(root/'scripts/import-scs.py'),str(d/'source.pdf'),str(d/f'narn-{key}-live.svg'),'--schematic',str(d/f'narn-{key}-v{version}-schematic.svg'),'--report',str(d/'conversion-report.json')],check=True)
+  # D'Sharda has Arial labels not present in the standard AoG font map.
+  # Preserve exact outlined original; editable version uses the source family.
+  font_args=[]
+  if lcv:
+   font_map=d/'font-map.json';font_map.write_text(json.dumps({'Arial':'Arial'}))
+   font_args=['--font-map',str(font_map)]
+  subprocess.run([sys.executable,str(root/'scripts/import-scs.py'),str(d/'source.pdf'),str(d/f'narn-{key}-live.svg'),'--schematic',str(d/f'narn-{key}-v{version}-schematic.svg'),'--report',str(d/'conversion-report.json')]+font_args,check=True)
