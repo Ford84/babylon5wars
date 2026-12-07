@@ -7,7 +7,7 @@ import {piercingSections} from '../shared/beam-damage.mjs';
 import {validateLcvEW,validateLcvDriveAllocation} from '../shared/lcv-rules.mjs';
 import {jumpDeactivationStatus} from '../shared/jump-power.mjs';
 import {reactorOverloadAllowed} from '../shared/reactor-survival.mjs';
-import {podLimit} from '../shared/boarding-rules.mjs';
+import {podLimit,podAttachment} from '../shared/boarding-rules.mjs';
 import {validateManoeuvreThrusters} from '../shared/manoeuvre-thrusters.mjs';
 const parent=hullProfile('minbari-neshatan-v2-2e-sf');
 const system=(id,kind,boxes,armour,iconValue)=>({id,kind,section:'primary',boxes,armour,verified:true,...(iconValue?{iconValue}:{})});
@@ -46,5 +46,5 @@ test('LCV EW limit, reactor survival and source-specific jump shutoff',()=>{
  assert.throws(()=>validateLcvEW({available:8,offensive:{enemy:5},defensive:3}));
  const t=fresh();assert.equal(jumpDeactivationStatus(h,t).allowed,true);assert.equal(jumpDeactivationStatus({...h,voluntaryJumpShutdown:undefined},t).allowed,false);
  t.condition.damage.tracks.reactor.marked=9;const e=effectiveCondition(t,1);
- assert.equal(e.shipDestroyed,false);assert.equal(e.powerOff,true);assert.equal(reactorOverloadAllowed(h),false);assert.equal(podLimit(h),1);
+ assert.equal(e.shipDestroyed,false);assert.equal(e.powerOff,true);assert.equal(reactorOverloadAllowed(h),false);assert.equal(podLimit(h),0);const pod={status:'deployed',q:0,r:0,speed:0,thrust:6};const target={class:h.class,q:0,r:0,speed:0};assert.equal(podAttachment({pod,target,turn:2,section:'primary',attachedCount:0}).eligible,true);assert.equal(podAttachment({pod,target,turn:2,section:'primary',attachedCount:1}).eligible,false);
 });
