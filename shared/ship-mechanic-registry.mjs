@@ -2,7 +2,7 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
-  'multiple-sensor-arrays':{implementation:'shared/sensor-arrays.mjs; shared/ship-condition.mjs; shared/advanced-ship-state.mjs; shared/battle-command-ew.mjs; src/PowerActions.jsx',tests:'tests/multiple-sensors.test.mjs; tests/earth-stage4-hulls.test.mjs',sourceReference:'2E Rules Compendium PDF p15 Multiple Sensors; Oracle Gamma p1.'},
+  'multiple-sensor-arrays':{implementation:'shared/sensor-arrays.mjs; shared/ship-condition.mjs; shared/advanced-ship-state.mjs; shared/battle-command-ew.mjs; src/PowerActions.jsx',tests:'tests/multiple-sensors.test.mjs; scripts/verify-earth-stage4-hulls.mjs',sourceReference:'2E Rules Compendium PDF p15 Multiple Sensors; Oracle Gamma p1.'},
   'class-s-missile-magazine':{implementation:'shared/ballistic-battle.mjs; shared/missile-magazine.mjs; shared/guided-criticals.mjs; shared/missile-magazine-tracks.mjs; src/ShipSystems.jsx',tests:'tests/narn-missile-rack.test.mjs; tests/earth-stage3-mechanics.test.mjs; tests/earth-stage3-hulls.test.mjs',sourceReference:'2E Compendium PDF p104; Hermes Beta and Olympus Delta SCS p1 magazine tracks.'},
   'port-natural-twenty-command':{implementation:'shared/source-hit-location.mjs; shared/vorchan-damage.mjs; shared/flash-damage.mjs',tests:'tests/earth-stage3-mechanics.test.mjs; tests/earth-stage3-hulls.test.mjs',sourceReference:'Olympus Delta v3 2E/SF p1 port natural 20 hits C&C.'},
   "all-minbari-unit-initiative": {

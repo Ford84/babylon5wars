@@ -1,0 +1,111 @@
+name: Earth Alliance Stage 4 cruiser validation and registration
+on:
+  push:
+    branches: [earth-alliance-phase-1]
+    paths:
+      - '.github/workflows/earth-stage4-import.yml'
+      - 'shared/sensor-arrays.mjs'
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: 'Dropbox shared download link to the exact prepared Stage 4 ZIP'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  sensors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify independent arrays and existing interceptor and missile rules
+        run: node --test tests/multiple-sensors.test.mjs tests/earth-stage3-mechanics.test.mjs tests/earth-stage3-hulls.test.mjs tests/earth-alliance-phase1.test.mjs tests/narn-missile-rack.test.mjs
+  register:
+    needs: sensors
+    if: github.ref == 'refs/heads/earth-alliance-phase-1' && github.event_name == 'workflow_dispatch' && inputs.archive_url != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download and verify exact prepared cruiser archive
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+        run: |
+          python3 - <<'PY'
+          import os,urllib.parse,pathlib
+          u=urllib.parse.urlsplit(os.environ['ARCHIVE_URL'])
+          assert u.scheme=='https' and u.hostname=='www.dropbox.com' and not u.username and not u.password and u.path.startswith('/scl/fi/')
+          q=dict(urllib.parse.parse_qsl(u.query));q['dl']='1'
+          pathlib.Path('/tmp/earth-stage4-url').write_text(urllib.parse.urlunsplit((u.scheme,u.netloc,u.path,urllib.parse.urlencode(q),'')))
+          PY
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 180 "$(cat /tmp/earth-stage4-url)" -o /tmp/earth-stage4.zip
+          echo '1218e1e2ee5d77ea5c7b9f3c017a35e400383e02516789404bbd940a30faccae  /tmp/earth-stage4.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile,pathlib,json,hashlib,xml.etree.ElementTree as ET,re
+          root=pathlib.Path('/tmp/earth-stage4')
+          allowed={'earth-hyperion-v3-2e-sf':('earth-hyperion-v3','abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59',529,16),'earth-oracle-v2-2e-sf':('earth-oracle-v2','e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e',486,13)}
+          ns='{http://www.w3.org/2000/svg}'
+          with zipfile.ZipFile('/tmp/earth-stage4.zip') as z:
+              names=z.namelist()
+              assert len(names)==11 and len(set(names))==11
+              for id,(stem,digest,boxes,mounts) in allowed.items():
+                  folder=root/id;folder.mkdir(parents=True)
+                  live=stem.rsplit('-v',1)[0]+'-live.svg'
+                  for name in ['ship.json','source.pdf','source-audit.json',live,stem+'-schematic.svg']:
+                      data=z.read(id+'/'+name)
+                      if name=='source.pdf': assert hashlib.sha256(data).hexdigest()==digest
+                      if name=='ship.json':
+                          h=json.loads(data)
+                          assert h['id']==id and h['source']['sha256']==digest and h['selectable'] is False and h['automaticCombatReady'] is False
+                          assert sum(s['boxes'] for s in h['scs']['systems'])==boxes and len(h['weaponMounts'])==mounts
+                      if name.endswith('.svg'):
+                          svg=ET.fromstring(data);assert svg.tag==ns+'svg' and list(map(float,svg.get('viewBox').split()))==[0,0,612,792]
+                          if name==live: assert svg.findall('.//'+ns+'text')
+                          for el in svg.iter():
+                              assert el.tag.startswith(ns) and el.tag not in {ns+'script',ns+'foreignObject'}
+                              assert all(not k.split('}')[-1].lower().startswith('on') for k in el.attrib)
+                              for k,v in el.attrib.items():
+                                  if k.split('}')[-1]=='href': assert v.startswith('#') or v.startswith('data:image/png;base64,') or v.startswith('data:image/jpeg;base64,')
+                      (folder/name).write_bytes(data)
+                  h=json.loads((folder/'ship.json').read_text())
+                  review=f'Original {h["source"]["revision"]} {h["name"]} p1: checked printed specifications, engine, sensors, weapon cards, independent mount glyphs, damage track groups, and all five hit charts against source; {boxes} hull boxes and {mounts} mounts. Original PDF rendered with numbered coordinate groups and weapon arcs enlarged for review. Base defence excludes Mk-I web. Static and editable SVG generated from original PDF. Standard tactical counter; model deferred.'
+                  if 'oracle' in id:review+=' Printed 4 and 6 separate sensor arrays, ELINT and limited deployment 33%; independent array loss and strongest-array boost per Compendium PDF p15. 20 Class-S basic missiles and owner magazine overlay. Primary jump engine keeps legacy jump_aft_centre ID with actual primary damage section.'
+                  (folder/'source-review.json').write_text(json.dumps(dict(sourceSha256=digest,sourceReview=review),indent=2)+'\n')
+          PY
+      - name: Canonical batch dry-run and import
+        run: |
+          node scripts/import-ship.mjs /tmp/earth-stage4 --batch > /tmp/earth-stage4-dry.json
+          cat /tmp/earth-stage4-dry.json
+          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';const r=JSON.parse(fs.readFileSync('/tmp/earth-stage4-dry.json'));assert.equal(r.ready,2);assert.equal(r.development,0)"
+          node scripts/import-ship.mjs /tmp/earth-stage4 --batch --apply | tee /tmp/earth-stage4-applied.json
+          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';const r=JSON.parse(fs.readFileSync('/tmp/earth-stage4-applied.json'));assert.equal(r.registered,2);assert.equal(r.enabled,2);assert.equal(r.development,0)"
+          node scripts/verify-earth-stage4-hulls.mjs
+          node --test tests/ship-catalog.test.mjs tests/weapon-catalog.test.mjs tests/multiple-sensors.test.mjs
+          npm run verify:ship-activation
+          npm run audit:assets
+      - name: Commit verified cruiser registrations only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/ships/earth shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json public/images/earth-hyperion-live.svg public/images/earth-hyperion-v3-schematic.svg public/images/earth-oracle-live.svg public/images/earth-oracle-v2-schematic.svg ship-imports/earth-hyperion-v3-2e-sf/ship.json ship-imports/earth-oracle-v2-2e-sf/ship.json
+          git commit -m "Register reviewed Hyperion and Oracle cruisers"
+          git push origin HEAD:earth-alliance-phase-1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-stage4-import-reports
+          path: |
+            /tmp/earth-stage4-dry.json
+            /tmp/earth-stage4-applied.json
+          if-no-files-found: ignore
