@@ -1,0 +1,67 @@
+name: Verify five source-reviewed EA Stage 6 variants
+on:
+  push:
+    branches: [ea-stage6-registration-transfer]
+    paths: ['.github/workflows/ea-stage6-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate checksum and restore canonical importer output
+        run: |
+          set -euo pipefail
+          cat transfer/ea-stage6/part-{1,2,3,4}.bin >/tmp/ea-stage6.zip
+          echo '0777efc07cfdf2fa4d345d7af7740f2e18e45643b310697b39f563f049d79472  /tmp/ea-stage6.zip' | sha256sum -c -
+          git checkout --detach 64f2dfc813d6cca79ea85157e5b7c1ce91b62258
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          ids=['earth-artemis-escort-frigate-v2-2e-sf','earth-cronos-attack-frigate-v2-2e-sf2','earth-hyperion-rail-cruiser-v2-2e-sf','earth-tethys-laser-boat-v2-2e-sf','earth-tethys-police-leader-v2-2e-sf']
+          allowed={'shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json','tests/earth-stage6-variants.test.mjs','tests/earth-capital-stage5.test.mjs'}
+          for i in ids:
+              stem=i.rsplit('-v',1)[0]
+              allowed.update({f'shared/ships/earth/{i}.mjs',f'shared/ships/earth/{i}-scs.mjs',f'ship-imports/{i}/ship.json',f'public/images/{stem}-v2-schematic.svg',f'public/images/{stem}-live.svg'})
+          with zipfile.ZipFile('/tmp/ea-stage6.zip') as z:
+              m=json.loads(z.read('manifest.json'))
+              assert m['base']=='64f2dfc813d6cca79ea85157e5b7c1ce91b62258' and m['ids']==ids and m['registration']['registered']==5 and m['registration']['enabled']==5
+              assert len(z.namelist())==31 and len(set(z.namelist()))==31
+              assert set(z.namelist())==allowed|{'manifest.json'} and {f['path'] for f in m['files']}==allowed
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);b=z.read(f['path'])
+                  assert len(b)==f['size'] and hashlib.sha256(b).hexdigest()==f['sha256'],p
+                  old=hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+                  assert old==f['previousSha256'],f'Base mismatch: {p}'
+              for f in m['files']:
+                  p=pathlib.Path(f['path']);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(f['path']))
+          print('Verified 30 exact importer and test files, no original PDFs.')
+          PY
+          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/earth ship-imports/earth-* public/images/earth-* tests/earth-stage6-variants.test.mjs tests/earth-capital-stage5.test.mjs
+          git diff --cached --check
+      - name: Focused EA regression and complete asset/activation audit
+        run: |
+          set -euo pipefail
+          node --test tests/earth-*.test.mjs tests/ship-missile-technology.test.mjs tests/narn-missile-rack.test.mjs tests/ballistic-battle.test.mjs tests/ballistic-craft-impact.test.mjs tests/ballistic-integration.test.mjs tests/antimatter-flash.test.mjs tests/guided-combat.test.mjs tests/multiple-sensors.test.mjs tests/weapon-catalog.test.mjs tests/fighter-catalog.test.mjs tests/ship-import-schema.test.mjs tests/ship-import.test.mjs tests/ship-import-transaction.test.mjs tests/assemble-scs-bundles.test.mjs | tee /tmp/ea-stage6-tests.log
+          npm run verify:ship-activation
+          npm run audit:assets
+      - name: Commit verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Register five source-reviewed Earth Alliance Stage 6 variants"
+          git log -1 --format='candidate=%H parent=%P'
+          test -z "$(git ls-remote --heads origin refs/heads/ea-stage6-variant-candidate)"
+          git push origin HEAD:refs/heads/ea-stage6-variant-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea-stage6-targeted-results
+          path: /tmp/ea-stage6-tests.log
+          if-no-files-found: warn
