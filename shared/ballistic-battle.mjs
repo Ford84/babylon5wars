@@ -1,4 +1,4 @@
-import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack} from './ship-missile-technology.mjs';
+import {missileCounts,missileType,missileTargetAllowed,missileProfileForType,missileRack,purchaseShipMissiles,publicShipMissileSalvo} from './ship-missile-technology.mjs';
 import {commitEnergyMine,energyMinePublicView} from './narn-mine-rules.mjs';
 import {MAP_PRESETS,boardContains,boardHexes} from './battle-setup.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -26,8 +26,9 @@ export function launcherProfile(mount,t,code=null){
  const reduce=n=>{for(let i=0;i<loss;i++)n=Math.round(n*.8);return n;};
  return {...base,maximumLaunchRange:reduce(base.maximumLaunchRange),maximumTravelRange:reduce(base.maximumTravelRange),...(base.magazine?{rangeLoss:loss}:{})};
 }
-export function initialiseBallisticLaunchers(hull){
- return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId)})]));
+export function initialiseBallisticLaunchers(hull,loadouts={}){
+ const {magazines}=purchaseShipMissiles(hull,loadouts);
+ return Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId),loadout:magazines[m.id]??null})]));
 }
 export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=[]){
  const mounts=ballisticMounts(hull);if(!mounts.length)return t;
@@ -100,9 +101,9 @@ export function ballisticLaunchActors(s,units){
 export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);}
 export function revealBallisticLaunches(s){
  s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
- s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):x);
+ s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):publicShipMissileSalvo(x));
 }
 export function ballisticBattleView(s,playerId,units){
  return {ballisticOptions:s.phase==='ballistic_launch'?ballisticLaunchUnits(s).filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],
- ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{if(x.proximity)return energyMinePublicView(x);const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});return host?{...x,collateralHostId:host.id,collateralHostLabel:host.label}:x;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
+ ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{if(x.proximity)return energyMinePublicView(x);const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});const visible=publicShipMissileSalvo(x,{owner:x.ownerId===playerId,scenarioOver:s.status!=='active'});return host?{...visible,collateralHostId:host.id,collateralHostLabel:host.label}:visible;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.missileType?'Missile':x.name??'Torpedo ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
 }

@@ -101,3 +101,21 @@ export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=
  }
  return {inventory:result,completed,cancelled};
 }
+
+// Fleet setup deliberately exposes only source-reviewed executable payloads.
+const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack']);
+export function purchaseShipMissiles(hull,loadouts={}){
+ check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
+ const mounts=(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId));
+ check(Object.keys(loadouts).every(id=>hull?.faction==='Earth Alliance'&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
+ let points=0;const magazines={};
+ for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});magazines[m.id]=p.counts;points+=p.points;}
+ return {magazines,points};
+}
+// A launch announcement includes the rack, not its selected warhead. Misses
+// retain secrecy until scenario end. M is an explicit public launch exception.
+export function publicShipMissileSalvo(salvo,{owner=false,scenarioOver=false}={}){
+ if(!salvo.missileType||owner||scenarioOver||salvo.missileRevealed||salvo.missileType==='M')return salvo;
+ const {missileType,ammunitionId,maximumTravelRange,missileRevealed,...publicFields}=salvo;
+ return {...publicFields,name:'Missile'};
+}

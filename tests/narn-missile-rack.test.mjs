@@ -31,5 +31,5 @@ test('Natural 20 magazine critical consumes remaining missiles and plans normal 
  assert.deepEqual(r.explosion.volleys,Array(6).fill(10));assert.equal(r.explosion.damage,60);
  assert.equal(r.explosion.shield,false);assert.equal(r.explosion.adaptiveArmour,false);
  assert.equal(r.state.stored,0);assert.equal(state.stored,12);
- const empty=classSMagazineExplosion({state:{...state,stored:0},naturalRoll:20,section:'forward'});assert.deepEqual(empty.explosion.volleys,[]);
+ const empty=classSMagazineExplosion({state:{...state,stored:0,missileCounts:{}},naturalRoll:20,section:'forward'});assert.deepEqual(empty.explosion.volleys,[]);
 });
