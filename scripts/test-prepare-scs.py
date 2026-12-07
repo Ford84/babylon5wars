@@ -294,6 +294,97 @@ class PreparationTests(unittest.TestCase):
         cs=[{'kind':'sensor','labels':['sensors'],'cells':[[100,100,106,106]]}]
         self.assertIsNone(s.assign_sections(cs,charts,items,[])['components'][0]['sectionCandidate'])
 
+    def test_historical_refits_are_separate_and_registered_sources_stay_reviewable(self):
+        r=prep.refits
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with fitz.open() as d:
+                p=d.new_page(width=612,height=792)
+                p.insert_text((25,30),'Point Value: 300',fontsize=9)
+                p.draw_rect(fitz.Rect(100,100,106,106))
+                p.draw_rect(fitz.Rect(480,400,600,700))
+                for y,title,points in [(400,'1985 Refit',320),(530,'2005 Refit (includes 1985 Refit)',340)]:
+                    p.draw_rect(fitz.Rect(480,y,600,y+20),fill=(.1,.1,.1))
+                    p.insert_text((483,y+12),title,fontsize=6,color=(1,1,1))
+                    p.insert_text((483,y+32),'Point Value: '+str(points),fontsize=7)
+                    p.insert_text((483,y+42),'1. Replace Laser 1 with',fontsize=7)
+                    p.insert_text((487,y+50),'Beam 1 and 2',fontsize=7)
+                    p.draw_rect(fitz.Rect(500,y+80,506,y+86))
+                data=d.tobytes()
+            source=root/'historical.pdf';source.write_bytes(data)
+            digest=hashlib.sha256(data).hexdigest()
+            with fitz.open(stream=data,filetype='pdf') as d:
+                p=d[0];cells=prep.audit.rectangles(p)
+                report=r.analyse(p,p.get_drawings(),cells)
+                self.assertEqual([x['year'] for x in report['panels']],[1985,2005])
+                self.assertEqual(report['panels'][1]['includesYears'],[1985])
+                self.assertEqual([x['pointValue'] for x in report['panels']],[320,340])
+                self.assertEqual(report['panels'][0]['instructions'][0]['toPrinted'],'Beam 1 and 2')
+                self.assertEqual([len(x['alternateCells']) for x in report['panels']],[1,1])
+                _,_,base=r.exclude_alternates(report,prep.lines(p),p.get_drawings(),cells)
+                self.assertEqual(len(base),1)
+                self.assertNotIn('340',r.base_text(p,report))
+            result=prep.prepare([source],root/'drafts',[],[])
+            self.assertFalse(result['errors'])
+            draft=json.loads((root/'drafts'/digest/'ship-draft.json').read_text())
+            self.assertEqual(draft['record']['combatPoints'],300)
+            self.assertEqual(len(draft['historicalRefitEvidence']['panels']),2)
+            self.assertFalse(draft['record']['selectable'])
+            self.assertFalse((root/'drafts'/digest/'ship.json').exists())
+            self.assertFalse((root/'drafts'/digest/'source-review.json').exists())
+            registered=[{'id':'existing','source':{'sha256':digest,'page':1},'scs':{'systems':[]}}]
+            result=prep.prepare([source],root/'known',registered,[])
+            self.assertFalse(result['errors']);self.assertFalse(result['drafts'])
+            self.assertEqual(result['historicalRefitReview'][0]['registeredIds'],['existing'])
+            folder=root/'known'/digest
+            self.assertEqual((folder/'source.pdf').read_bytes(),data)
+            self.assertTrue((folder/'refit-review.json').exists())
+            self.assertFalse((folder/'ship.json').exists())
+            self.assertFalse((folder/'source-review.json').exists())
+
+    def test_refit_ratings_and_marked_cells_remain_source_evidence(self):
+        r=prep.refits
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.draw_rect(fitz.Rect(300,100,495,190))
+            for x,y,t in [(304,112,'ARMOR REFIT'),(304,125,'System'),(434,125,'1912'),(470,125,'1966'),
+                          (304,139,'Retro Thrust'),(439,139,'3'),(475,139,'4'),
+                          (304,153,'SENSOR REFIT'),(304,166,'Sensor Rating'),(439,166,'9'),(475,166,'10')]:
+                p.insert_text((x,y),t,fontsize=7)
+            p.insert_text((20,50),'Unreliable (After 2195)',fontsize=8)
+            p.insert_text((20,60),'Vulnerable to Criticals',fontsize=8)
+            p.insert_text((20,80),'Remove shaded and hatched boxes',fontsize=8)
+            p.draw_rect(fitz.Rect(100,200,106,206),fill=(.65,.65,.65))
+            p.draw_rect(fitz.Rect(106,200,112,206))
+            p.draw_rect(fitz.Rect(112,200,118,206))
+            for offset in (0,1.5,3):
+                p.draw_line(fitz.Point(112+offset,200),fitz.Point(115+offset,203))
+            report=r.analyse(p,p.get_drawings(),[(100,200,106,206),(106,200,112,206),(112,200,118,206)])
+            self.assertEqual(report['ratingTables'][0]['years'],[1912,1966])
+            self.assertEqual(report['ratingTables'][0]['rows'][0]['valuesByYear']['1966']['value'],4)
+            self.assertEqual(report['ratingTables'][0]['rows'][1]['valuesByYear']['1912']['value'],9)
+            self.assertEqual(report['conditionalServiceNotes'][0]['year'],2195)
+            self.assertEqual(report['conditionalServiceNotes'][0]['relation'],'after')
+            self.assertEqual([m['marks'] for m in report['markedCells']],[['shaded'],['hatched']])
+            self.assertFalse(report['verified'])
+            # No shading/trait inference is allowed in an otherwise unlabelled drawing.
+            self.assertEqual(r.analyse(p,[],[])['markedCells'],[])
+
+    def test_unbounded_refit_never_excludes_base_geometry(self):
+        r=prep.refits
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.draw_rect(fitz.Rect(480,400,600,420),fill=(.1,.1,.1))
+            p.insert_text((483,412),'2005 Refit',fontsize=7,color=(1,1,1))
+            p.insert_text((483,432),'Point Value: 340',fontsize=7)
+            p.draw_rect(fitz.Rect(500,500,506,506))
+            cells=[(500,500,506,506)]
+            report=r.analyse(p,p.get_drawings(),cells)
+            self.assertEqual(len(report['panels']),1)
+            self.assertFalse(report['panels'][0]['bounded'])
+            self.assertEqual(report['panels'][0]['alternateCells'],[])
+            self.assertEqual(r.exclude_alternates(report,prep.lines(p),p.get_drawings(),cells)[2],cells)
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
