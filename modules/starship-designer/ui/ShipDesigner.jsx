@@ -1,5 +1,6 @@
 import {DESIGNER_VERSION} from '../version.mjs';
 import React,{useMemo,useState,useRef} from 'react';
+import UniversalResearchPanel from './UniversalResearchPanel.jsx';
 import {designerBases,weaponTemplates,systemTemplates,newDraft,materialiseDraft,quoteDraft,parseDraft,reconcileDraftLayout} from '../design/ship-designer.mjs';
 import {designerFighters,raceForHull} from '../technology/race-registry.mjs';
 import './ship-designer.css';
@@ -131,6 +132,7 @@ export default function ShipDesigner({userId,onClose,api,onLaunch,features}){
      <details><summary>Model Warnings ({q.warnings.length})</summary>{q.warnings.map((w,i)=><p key={i}>{w.detail}</p>)}</details>
      {q.validation&&<p className="hint">Research Validation: {q.validation.mape?.toFixed(2)??'—'}% Average Held-Out Price Error. Not A Confidence Interval.</p>}
     </>}
+    <UniversalResearchPanel draft={draft} material={material}/>
    </aside>
   </div>}
  </section>;

@@ -1,0 +1,21 @@
+name: Phase 6 research integration
+on:
+  push:
+    branches: [research-valuation-phase6-integration]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Research reconciliation and existing Designer tests
+        run: node --test modules/starship-designer/tests/*.test.mjs
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
