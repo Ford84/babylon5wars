@@ -98,7 +98,7 @@ export function destroyBaseSection(h,damage,section){
   next.tracks[s.id].marked=systemDamageCapacity(h,s);
  }
  next.destroyedSections=baseDestroyedSections(h,next);
- next.sectionsLost=[...new Set([...(next.sectionsLost??[]),...next.destroyedSections])];
+ next.sectionsLost=[...new Set([...(next.sectionsLost??[]),...(section==='primary'?[]:[section])])];
  next.shipDestroyed=!!next.shipDestroyed||section==='primary';return next;
 }
 export function reconcileBaseReactorDestruction(h,damage){
