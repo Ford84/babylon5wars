@@ -139,12 +139,13 @@ with zipfile.ZipFile(archive) as z:
    assert (num,hp,len(mounts),mega)==expected,(name,num,hp,len(mounts),mega,expected)
    overrides={}
    for sec,ch in charts.items():
+    physical_section=sec if base else 'primary'
     overrides[sec]={}
     for _,_,token in ch:
      if token=='primary':continue
      if token=='section_structure':ids=[sec+'_structure']
      elif token in ('reactor','cargo','hangar','command','sensors'):
-      ids=[s['id'] for s in systems if s['kind']==('sensor' if token=='sensors' else token) and s['section']==sec]
+      ids=[s['id'] for s in systems if s['kind']==('sensor' if token=='sensors' else token) and s['section']==physical_section]
      elif token=='thruster':ids=['pivot_thruster']
      elif any(s['id']==token for s in systems):ids=[token]
      else:ids=[s['id'] for s in systems if s.get('weaponCardId')==token.replace('_','-') and s['section']==sec]
