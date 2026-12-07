@@ -1,3 +1,5 @@
+import {isStarbase,baseBearingSections} from './starbase-rules.mjs';
+import {hullProfile} from './hull-registry.mjs';
 import {scopedDice} from './dice.mjs';
 import {vorchanHitToken} from './vorchan-damage.mjs';
 import {laterTierShieldChoice} from './advanced-defences.mjs';
@@ -25,9 +27,18 @@ export function advanceFighterShipTier(tier,states,choices={},die=null){
   const a=next.attacks[next.attackIndex],state=damage[a.targetId];
   if(!state)throw new RangeError('Missing target damage state');
   if(state.shipDestroyed||next.groupIndex>=a.shots.length){next.attackIndex++;next.groupIndex=0;continue;}
-  const group=a.shots[next.groupIndex],first=group.volleys[0];
+  const group=a.shots[next.groupIndex],first=group.volleys[0],hull=hullProfile(state.libraryId);
+  if(isStarbase(hull)){
+   const eligible=baseBearingSections(hull,a.preview.incoming.relative),key=JSON.stringify([a.attackerId,a.targetId]);
+   next.baseSectionChoices??={};const old=next.baseSectionChoices[key];
+   if(old&&choices.sideChoice&&old!==choices.sideChoice)throw new RangeError('Fighter flight cannot change the selected base section');
+   const section=old??choices.sideChoice??(eligible.length===1?eligible[0]:null);
+   if(section===null)return {tier:next,states:damage,log,pending:{requiresChoice:true,choiceType:'hitChart',choices:eligible,actorId:a.defenderId,targetId:a.targetId}};
+   if(!eligible.includes(section))throw new RangeError('Fighter flight must hit an eligible base section');
+   next.baseSectionChoices[key]=section;choices={...choices,sideChoice:section};
+  }
   if(die?.interactive&&first.primaryRoll==null){
-   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId});
+   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId,baseBearing:a.preview.incoming.relative});
    if(hit.choiceType==='primaryRoll'||!hit.requiresChoice&&state.sectionsLost?.includes(hit.section)){
     const primary=scopedDice(die,{actorId:a.flight?.owner_id??a.flyer?.owner_id,unitId:a.attackerId,targetId:a.targetId,label:'Primary Hit Location'})(20);
     for(const volley of group.volleys)volley.primaryRoll=primary;
