@@ -7,8 +7,8 @@ import {buildShipyardSnapshot,shipyardModels} from '../catalogue/shipyard-snapsh
 import {compileTestHull} from '../catalogue/shipyard-test-hull.mjs';
 import {engineeringReview} from '../engineering/ship-engineering-review.mjs';
 import {quoteResearchDraft} from '../valuation/universal-research.mjs';
-test('all 24 ordinary Minbari references support snapshots and printed costs without combat activation',()=>{
- const bases=designerBases('minbari');assert.equal(bases.length,24);let n=0;
+test('all 23 ordinary Minbari references support snapshots and printed costs without combat activation',()=>{
+ const bases=designerBases('minbari');assert.equal(bases.length,23);assert.throws(()=>newDraft('minbari-grey-sharlin-v2-2e-sf'),/No reconciled published base/);let n=0;
  for(const b of bases){
   const d=newDraft(b.id),h=hullProfile(b.id),before=JSON.stringify(h),m=materialiseDraft(d),q=quoteDraft(d);
   assert.equal(d.raceId,'minbari');assert.equal(q.totalCP,b.cp,b.id);assert.equal(m.design.selectable,false);assert.equal(m.design.automaticCombatReady,false);

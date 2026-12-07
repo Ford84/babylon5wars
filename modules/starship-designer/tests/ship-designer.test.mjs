@@ -65,7 +65,7 @@ test('race profiles isolate references, technology, valuation and approval avail
  for(const capability of Object.keys(m.capabilities))if(capability==='experimentalCombat')assert.throws(()=>requireRaceCapability(m,capability),/unavailable/);else assert.equal(requireRaceCapability(m,capability),m);
  assert.deepEqual(designerBases('centauri'),designerBases());assert.equal(designerBases('centauri').length,33);
  assert.deepEqual(weaponTemplates('centauri'),weaponTemplates());assert.deepEqual(systemTemplates('centauri'),systemTemplates());
- assert.equal(designerBases('minbari').length,24);for(const list of [weaponTemplates,systemTemplates,shipyardModels])assert.ok(list('minbari').length>0);
+ assert.equal(designerBases('minbari').length,23);for(const list of [weaponTemplates,systemTemplates,shipyardModels])assert.ok(list('minbari').length>0);
  assert.throws(()=>designerBases('unknown'),/Unknown designer race/);
  assert.throws(()=>{c.weaponIds.push('foreign');},TypeError);
  assert.equal(raceForHull({faction:'Centauri'}),c);assert.equal(raceForHull({faction:'Centauri Republic'}),c);

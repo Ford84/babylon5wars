@@ -7,7 +7,7 @@ import {HULL_PROFILES} from '../../../../shared/hull-registry.mjs';
 import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../../../../shared/fighter-catalog.mjs';
 import {priceFighters} from '../../valuation/valuation-enhancements.mjs';
 const factions=['Minbari','Minbari Federation'];
-const referenceRows=RESEARCH_REFERENCES.filter(r=>r.race==='M'&&!r.name.startsWith('white-star')).map(r=>[r.id,r.cp]);
+const referenceRows=RESEARCH_REFERENCES.filter(r=>r.race==='M'&&!r.name.startsWith('white-star')&&r.name!=='grey-sharlin').map(r=>[r.id,r.cp]);
 const refs=new Map(referenceRows);
 const eligible=h=>!!h&&refs.get(h.id)===h.combatPoints&&factions.includes(h.faction)&&!h.customRefit&&!h.uniqueVessel&&!h.experimentalTest&&/^[0-9a-f]{64}$/i.test(h.source?.sha256??'')&&Array.isArray(h.scs?.systems)&&h.scs.systems.length>0&&h.scs.systems.every(s=>s.verified===true)&&h.weaponMounts.every(m=>m.arc?.verified===true);
 const hulls=HULL_PROFILES.filter(eligible);
@@ -26,7 +26,7 @@ function minbariFighters(h,entries=[]){
 export const MINBARI_PROFILE=defineRaceProfile({
  id:'minbari',name:'Minbari Federation',factions,
  capabilities:{references:'available',construction:'available',valuation:'available',engineering:'available',experimentalCombat:'research-pending'},
- note:'Source-backed reference drafts and published base/fighter costs only. Modified hardware estimates are research-only; hybrid White Stars, optional enhancements and combat approval remain gated.',
+ note:'Source-backed reference drafts and published base/fighter costs only. Modified hardware estimates are research-only; hybrid White Stars, unique Grey Sharlin, optional enhancements and combat approval remain gated.',
  technology:{
   serviceAvailability:'Recorded reference and donor service years; no inferred earlier technology availability.',
   hullClasses:'Source-derived medium, heavy combat and capital hulls; no free-form new classes.',

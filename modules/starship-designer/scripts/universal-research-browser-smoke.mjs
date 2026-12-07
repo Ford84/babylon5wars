@@ -53,7 +53,7 @@ try{
  await page.setViewportSize({width:1400,height:1000});
  await screen.getByLabel('Designer Race').selectOption('minbari');
  assert.match(await primary.innerText(),/1,825 CP/);
- assert.equal(await screen.getByLabel('Reference Hull').locator('option').count(),24);
+ assert.equal(await screen.getByLabel('Reference Hull').locator('option').count(),23);
  const graph=screen.getByRole('region',{name:'Graphical SCS Editor'});await graph.locator('svg.sd-sheet-canvas').waitFor();
  await graph.getByLabel('Selected Track').selectOption('sensors');await graph.getByLabel('Track Rating').fill('13');
  assert.match(await screen.locator('.sd-quote').innerText(),/Modified Minbari hardware has no approved CP total/);
