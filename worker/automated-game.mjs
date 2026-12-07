@@ -5,6 +5,7 @@ import {DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {enableOperations} from '../shared/vorchan-operations.mjs';
 import {createBattle,executeBattle,battleView,PLAY_PHASES} from '../shared/automated-battle.mjs';
 import {hasBattleChameleon} from '../shared/battle-chameleon.mjs';
+import {cssBattleInspection} from './chameleon-inspection.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const error=(message,status=409)=>json({error:message},status);
 export async function automatedGame({req,db,game,members,user,route}){
@@ -17,7 +18,7 @@ export async function automatedGame({req,db,game,members,user,route}){
  let s=stored?JSON.parse(stored.state_json):null;
  // The restricted CSS research coordinator is not a released multiplayer
  // workflow. Block all alternate routes as well as the main snapshot.
- if(s&&hasBattleChameleon(s))return error('Battle capability is not yet available',409);
+ if(s&&hasBattleChameleon(s))return cssBattleInspection({req,db,game,members,user,route,state:s});
  if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
  if(s&&s.operations!==false)enableOperations(s);
  if(req.method==='GET'){
