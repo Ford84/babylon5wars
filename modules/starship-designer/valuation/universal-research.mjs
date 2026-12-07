@@ -196,7 +196,6 @@ const SPECIALIST_DOMAINS=Object.freeze({
 });
 const sourceDigest=h=>h.source?.sha256??h.scs?.source?.sha256;
 const one=(h,k)=>{const ss=h.scs.systems.filter(s=>s.kind===k);return ss.length===1?ss[0]:null;};
-const numberOrZero=v=>Number.isFinite(v)?v:0;
 const installedPower=(s,card)=>{const n=s?.powerRequired??card?.powerRequired;if(!Number.isFinite(n)||n<0)throw new RangeError('Missing verified nominal system power');return n;};
 function specialistFacts(h){
  return {
@@ -264,12 +263,14 @@ export function quoteSpecialistStudy(id,key){
    }else return fail('Unsupported specialist operation');
    h.extraPower+=powerDelta;after=extractUniversalFeatures(h,{draft:true});
   }
+  const factsBefore=specialistFacts(base),factsAfter=option.action==='descriptor-only'?{...factsBefore,gravitic:false}:specialistFacts(h);
+  const observedChanges=Object.keys(factsBefore).filter(k=>JSON.stringify(factsBefore[k])!==JSON.stringify(factsAfter[k])).map(k=>({field:k,before:factsBefore[k],after:factsAfter[k]}));
   const changes=FEATURE_KEYS.flatMap((k,i)=>Math.abs(after[k]-before[k])>1e-8?[{feature:k,before:before[k],after:after[k],delta:after[k]-before[k],withinFamilyCount:SUPPORT[i][3],inRange:after[k]>=SUPPORT[i][0]-1e-9&&after[k]<=SUPPORT[i][1]+1e-9,refitCoefficient:FORMS.refit.coefficients[i]}]:[]);
   const unsupported=changes.filter(c=>!c.inRange||!c.withinFamilyCount||c.refitCoefficient===null||Math.abs(c.refitCoefficient)<1e-12);
   // Only a subset sum, never presented as a complete price. Do not sum at
   // all if a changed priced variable lies outside support.
   const supported=changes.filter(c=>c.inRange&&c.withinFamilyCount&&c.refitCoefficient!==null&&Math.abs(c.refitCoefficient)>1e-12);
   const partial=changes.some(c=>!c.inRange)?null:supported.length?supported.reduce((n,c)=>n+c.delta*c.refitCoefficient,0):null;
-  return {status:'specialist-sensitivity',combatPoints:null,gameplayApproved:false,constructionApproved:false,domain:option.domain,label:option.label,anchorCP:row.cp,sourceSha256:sourceDigest(base),donor:donor?{id:donor.id,name:donor.name,sourceSha256:sourceDigest(donor)}:null,changes,unsupportedFeatures:unsupported.map(c=>c.feature),modelledSubsetDeltaCP:partial,nominalPowerChange:option.action==='descriptor-only'||option.action==='hangar-package'?null:powerDelta,warnings:[domain.limits,'No total refit price. A modelled subset contribution is not an equipment price, and excludes all unrepresented interactions.','Existing hulls, combat state and fleet budgets are unchanged.']};
+  return {status:'specialist-sensitivity',combatPoints:null,gameplayApproved:false,constructionApproved:false,domain:option.domain,label:option.label,anchorCP:row.cp,sourceSha256:sourceDigest(base),donor:donor?{id:donor.id,name:donor.name,sourceSha256:sourceDigest(donor)}:null,changes,observedChanges,unsupportedFeatures:unsupported.map(c=>c.feature),modelledSubsetDeltaCP:partial,nominalPowerChange:option.action==='descriptor-only'||option.action==='hangar-package'?null:powerDelta,warnings:[domain.limits,...(!changes.length?['Source characteristics differ, but no calibrated descriptor changes; this does not establish zero cost.']:[]),'No total refit price. A modelled subset contribution is not an equipment price, and excludes all unrepresented interactions.','Existing hulls, combat state and fleet budgets are unchanged.']};
  }catch(e){return fail(e.message);}
 }

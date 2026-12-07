@@ -41,6 +41,7 @@ function SpecialistStudy({id,race,open}){
  {q&&<><Result quote={q}/>{q.status==='specialist-sensitivity'&&<>
  <p><strong>No Total Refit Price</strong></p>{Number.isFinite(q.modelledSubsetDeltaCP)&&<p>Modelled Subset Change Only: {cp(q.modelledSubsetDeltaCP)}</p>}
  {q.donor&&<p>Source Donor: {q.donor.name}</p>}{Number.isFinite(q.nominalPowerChange)&&<p>Nominal Spare Power Change: {n(q.nominalPowerChange)}</p>}
+ {q.observedChanges?.length>0&&<details><summary>Source Characteristic Changes ({q.observedChanges.length})</summary>{q.observedChanges.map(c=><div key={c.field}><strong>{c.field}</strong><p>Before: {JSON.stringify(c.before)}</p><p>After: {JSON.stringify(c.after)}</p></div>)}</details>}
  <details><summary>Feature Changes ({q.changes.length})</summary>{q.changes.map(c=><p key={c.feature}>{c.feature}: {n(c.before)} → {n(c.after)} · {c.withinFamilyCount} Varying Families{q.unsupportedFeatures.includes(c.feature)?' · Unpriced':''}</p>)}</details></>}</>}
  </section></details>;
 }

@@ -23,7 +23,7 @@ test('all six specialist domains have source-backed comparisons; no total price 
    // Some single-weapon hulls cannot form a supported extraction after removal.
    if(q.status==='unsupported'){assert.equal(q.combatPoints,null);continue;}
    assert.equal(q.status,'specialist-sensitivity');assert.equal(q.combatPoints,null);assert.equal(q.gameplayApproved,false);assert.equal(q.constructionApproved,false);
-   assert.equal(q.anchorCP,row.cp);assert.equal(q.domain,domain);assert.ok(q.changes.length,row.id+' '+domain);assert.ok(q.warnings.length>=2);
+   assert.equal(q.anchorCP,row.cp);assert.equal(q.domain,domain);assert.ok(q.changes.length||q.observedChanges.length,row.id+' '+domain);if(!q.changes.length){assert.equal(q.modelledSubsetDeltaCP,null);assert.ok(q.warnings.some(w=>w.includes('does not establish zero cost')));}assert.ok(q.warnings.length>=2);
    if(opt.donorId){assert.equal(q.donor.id,opt.donorId);assert.match(q.donor.sourceSha256,/^[a-f0-9]{64}$/i);}
    counts[domain]=(counts[domain]??0)+1;completed++;
   }
