@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {rateReadiness,variableRate} from './weapon-rate-of-fire.mjs';
@@ -44,7 +45,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(trial?.destroyedSystems?.includes(mountId))reasons.push('Mount destroyed');
  if(trial?.powerAllocation?.deactivated?.includes(mountId))reasons.push('Mount deactivated');
  if(!mount.firingArcVerified)reasons.push('Physical SCS firing arc unverified');
- const weapon=hull.weapons.find(w=>w.id===mount.weaponId),guardian=guardianModeForMount(trial,mountId);
+ const weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),mode),guardian=guardianModeForMount(trial,mountId);
  if(modeSwitchingWeapon(weapon)&&guardian?.mode==='switching')reasons.push(weapon.name+' changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
  if(!state||!Number.isInteger(state.lastFiredTurn)||!Number.isInteger(state.lastActivatedTurn))reasons.push('Authoritative per-gun arming history unavailable');

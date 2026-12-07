@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
@@ -34,7 +35,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const id=attackId(shot),source=byId.get(shot.shipId),target=byId.get(shot.targetId),mount=hullProfile(source?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
-  const blockers=[],weapon=hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId);
+  const blockers=[],weapon=weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
   if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
   if(trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
@@ -89,7 +90,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
+  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
  }
  // A collateral attack is a second damage event, never a second shot or weapon expenditure.
  for(const shot of shots)for(const c of collateralShots(shot,ships)){const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id]});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');const {pulseStack,targetIds,...single}=original;results.push({...single,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:true,blockers,breakdown:shield?{shield}:null});}

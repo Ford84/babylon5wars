@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -101,7 +102,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');
- const weapon=shooterHull.weapons.find(w=>w.id===mount.weaponId);
+ const weapon=weaponForMode(shooterHull.weapons.find(w=>w.id===mount.weaponId),mode);
  if(defensiveOnly(weapon))throw new RangeError('Defensive-only weapon has no offensive targeting profile');
  const distance=hexDistance(shooter,target);
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});

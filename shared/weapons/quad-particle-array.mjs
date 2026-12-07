@@ -32,7 +32,7 @@ export default {
   ],
   "source": {
     "publication": "Agents of Gaming — Variants 4, Upgraded Orion Starbase",
-    "revision": "1: 2E/V4",
+    "revision": "3: 2E/V4",
     "page": 1,
     "archiveMember": "Variants-4/earth orion-upgraded starbase.pdf",
     "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",

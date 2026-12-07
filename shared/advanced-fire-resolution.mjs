@@ -1,3 +1,4 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
 // Advanced ship-fire adapters. These work on reviewed cards and immutable
 // snapshots. Catalogue activation and small-craft stack prompts are separate.
@@ -10,6 +11,7 @@ import {adaptiveProtection} from './adaptive-armour.mjs';
 const fail=m=>{throw new RangeError(m)};
 export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},conditions}){
  const mode=order.mode??weapon.modes[0],state=trial.advancedSystems?.sustained?.[mountId];
+ weapon=weaponForMode(weapon,mode);
  if(mode==='Sustained'){
   if(!state)return {ready:false,reason:'Missing sustained state'};
   if(state.turn!==turn)return {ready:false,reason:'Sustained state is from another turn'};
@@ -23,6 +25,7 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
 export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false}){
+ weapon=weaponForMode(weapon,'Pulse');rateOfFireTurns??=weapon.armingTurns;
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
  const option=weapon.firingOptions.find(o=>o.turns===rateOfFireTurns)?.pulse;
@@ -47,7 +50,7 @@ export function sustainedDamage({weapon,trial,mountId,targetId,damage,shield,ada
  const used=state.active?.usedDefences??[];
  const key=id=>'shield:'+targetId+':'+id;
  const r=shield?absorbShieldVolleys({shield},[damage.damage],{mode:'sustained',usedDefences:used,targetId}):{damage:[damage.damage],absorbed:[0],usedDefences:used};
- const cat=weapon.class.toLowerCase();
+ const cat=weaponForMode(weapon,'Sustained').class.toLowerCase();
  return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:cat};
 }
 export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,damage,trace=[]}){

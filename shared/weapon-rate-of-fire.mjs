@@ -1,7 +1,9 @@
+import {weaponForMode} from './weapon-mode-profile.mjs';
 // Rate of fire is independent of damage resolution mode. A turn interval
 // selects a printed firing option; old clients may still send chargeTurns.
-export const variableRate=weapon=>new Set((weapon.firingOptions??[]).map(x=>x.turns)).size>1;
+export const variableRate=weapon=>!weapon.modeProfiles&&new Set((weapon.firingOptions??[]).map(x=>x.turns)).size>1;
 export function firingInterval(weapon,order={}){
+ weapon=weaponForMode(weapon,order.mode);
  const options=weapon.firingOptions??[];
  if(!options.length)throw new RangeError('No firing options');
  const {rateOfFireTurns,chargeTurns}=order;
@@ -13,6 +15,7 @@ export function firingInterval(weapon,order={}){
  return turns;
 }
 export function rateReadiness({weapon,history,turn,order={}}){
+ weapon=weaponForMode(weapon,order.mode);
  const requested=firingInterval(weapon,order);
  const pulse=weapon.modes?.includes('Pulse');
  // A normal Pulsar declaration on the following turn automatically takes
@@ -26,6 +29,7 @@ export function rateReadiness({weapon,history,turn,order={}}){
  return {ready,turns,option,reason:ready?null:'Weapon rearming: insufficiently charged for selected rate of fire'};
 }
 export function selectedFiringOption(weapon,order={}){
+ weapon=weaponForMode(weapon,order.mode);
  return weapon.firingOptions.find(x=>x.turns===firingInterval(weapon,order));
 }
 
