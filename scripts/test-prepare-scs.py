@@ -200,6 +200,37 @@ class PreparationTests(unittest.TestCase):
             result=c.compare_components([candidate],profiles,[{'id':'battle-laser','powerRequired':5}])
             self.assertEqual(result[0]['numericComparisons'][0]['status'],'review-value-difference')
 
+    def test_seven_hex_firing_arc_and_full_circle(self):
+        a=prep.weapon_arcs
+        hub=fitz.Point(100,100)
+        def line(p,q):return ('l',p,q)
+        def hexagon(x,y,i):
+            pts=[fitz.Point(x+u,y+v) for u,v in [(-.85,-1.7),(.85,-1.7),(1.7,0),(.85,1.7),(-.85,1.7),(-1.7,0),(-.85,-1.7)]]
+            return {'items':[line(p,q) for p,q in zip(pts,pts[1:])],'rect':fitz.Rect(x-1.7,y-1.7,x+1.7,y+1.7),'seqno':i,'fill':None}
+        hexes=[hexagon(100+x,100+y,i+10) for i,(x,y) in enumerate([(0,0),(0,-3.4),(0,3.4),(-2.55,-1.7),(2.55,-1.7),(-2.55,1.7),(2.55,1.7)])]
+        left,right,top=fitz.Point(93.25,94.94),fitz.Point(106.75,94.94),fitz.Point(100,91.56)
+        wedge={'rect':fitz.Rect(93.25,91.56,106.75,100),'fill':(.4,.4,.4),'seqno':8,
+               'items':[line(hub,left),('c',left,left,fitz.Point(96,91.56),top),
+                        ('c',top,fitz.Point(104,91.56),right,right),line(right,hub)]}
+        r=a.arc_candidates([wedge]+hexes)
+        self.assertEqual([(x['start'],x['end'],x['coverageDegrees']) for x in r],[(300,60,120)])
+        self.assertFalse(a.arc_candidates([wedge]+hexes[:-1]))
+        with fitz.open() as d:
+            p=d.new_page()
+            p.draw_circle(hub,7,fill=(.4,.4,.4))
+            circle=p.get_drawings()[0]
+            r=a.arc_candidates([circle]+hexes)
+            self.assertEqual(r[0]['coverageDegrees'],360)
+            self.assertFalse(r[0]['verified'])
+
+    def test_mount_assignment_and_shared_arc_ambiguity(self):
+        a=prep.weapon_arcs
+        weapons=[{'rect':[100,100,120,140]},{'rect':[140,100,160,140]}]
+        items=[{'center':[110,90]},{'center':[130,90]}]
+        r=a.unique_assign(items,weapons,lambda t:fitz.Point(t['center']),30,3)
+        self.assertEqual(r,{0:items[0]})
+        self.assertEqual(a.unique_assign([items[0],{'center':[111,91]}],weapons,lambda t:fitz.Point(t['center']),30,3),{})
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
