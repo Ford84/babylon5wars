@@ -141,7 +141,8 @@ with zipfile.ZipFile(archive) as z:
      if token=='side_thrust':ids=[sec+'_thrust'] if sec in ('port','starboard') else ['port_thrust','starboard_thrust']
      elif token=='side_structure':ids=[sec+'_structure']
      elif token=='structure':ids=['primary_structure']
-     elif token in ('retro_thrust','main_thrust'):ids=[s['id'] for s in systems if s['id'].startswith(token)]
+     elif token=='retro_thrust':ids=['retro_thrust_port','retro_thrust_starboard']
+     elif token=='main_thrust':ids=[x[1] for x in defs if x[2]=='thruster' and x[3]=='aft']
      elif token=='jump_engine':ids=['jump_aft_centre']
      elif token=='cargo_a_d':ids=['cargo_a','cargo_d']
      elif token=='cargo_bc_ef':ids=['cargo_b','cargo_c'] if sec=='port' else ['cargo_e','cargo_f']
@@ -150,7 +151,7 @@ with zipfile.ZipFile(archive) as z:
      elif token=='light_weapon':ids=['w_01','w_02']
      elif any(s['id']==token for s in systems):ids=[token]
      else:ids=[s['id'] for s in systems if s.get('weaponCardId')==token.replace('_','-') and s['section']==sec]
-     assert ids and all(any(s['id']==x for x in systems) for x in ids),(name,sec,token)
+     assert ids and set(ids)<=set(x['id'] for x in systems),(name,sec,token,ids,[x['id'] for x in systems])
      overrides[sec][token]=ids
    turn=(1,3) if lcv else (1,1)
    h=dict(schemaVersion=2,id=rid,name=name,faction='Narn Regime',**{'class':'light_combat' if lcv else 'medium' if barge else 'capital'},dataRevision=1,source=dict(publication=f'{name} — '+('Ships of the Fleet' if arc else 'Raiders II'),revision=f'Version {version}: 2E/{edition}',page=1,archiveMember=member,sha256=digest,classification='official-aog'),serviceYear=year,combatPoints=points,rammingFactor=30 if lcv else 60 if barge else 180 if arc else 300,jumpDelay=32 if arc else None,initiativeBonus=4 if lcv else -4 if barge else 0 if arc else -3,extraPower=0,sensorStrength=2 if barge or lcv else 6 if arc else 5,engineEfficiency=dict(power=2 if lcv else 4 if arc else 3,thrust=1),accelerationCost=2 if lcv else 3 if barge else 5 if arc else 4,pivotCost=[1,1] if lcv else [3,3],rollCost=[1,1] if lcv else [2,2] if barge else [3,3],turnCost=[math.ceil(j*turn[0]/turn[1]) for j in range(1,13)],turnDelay=[math.ceil(j*turn[0]/turn[1]) for j in range(1,13)],turnCostRatio=dict(zip(['numerator','denominator'],turn)),turnDelayRatio=dict(zip(['numerator','denominator'],turn)),defence=dict(forward=10 if lcv else 12 if barge else 16,aft=10 if lcv else 12 if barge else 16,port=12 if lcv else 15 if barge else 16 if arc else 18,starboard=12 if lcv else 15 if barge else 16 if arc else 18),shuttles=0,hangarRate=0 if lcv else 6 if bulk else 1,hangar=dict(fighters=0,shuttles=0),fighterComplement=[],weapons=[dict(id=w,mounts=n) for w,n in collections.Counter(m['weaponId'] for m in mounts).items()],weaponMounts=sorted(mounts,key=lambda m:m['mountNumber']),scs=dict(systems=systems,sections=list(dict.fromkeys(s['section'] for s in systems))),hitCharts=charts,hitLocationOverrides=overrides,damageDiagram=dict(status='source-vector-transcribed-reviewed',verifiedIndividualBoxes=True,verifiedArmour=True,totalBoxes=count,sourceSha256=digest),scsImage=f'/images/narn-{key}-v{version}-schematic.svg',selectable=False,automaticCombatReady=False)
