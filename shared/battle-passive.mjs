@@ -33,6 +33,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
+  else if(s.phase==='enormous_ew')command={type:'enormous-ew',redirects:[]};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
   else if(s.podPending)command={type:'pod-security',shift:2};
   else if(s.phase==='movement'&&attachedPod(currentMover(s)))command={type:podMovementOptions(s,currentMover(s)).canDeliver?'pod-deliver':'movement-done'};
