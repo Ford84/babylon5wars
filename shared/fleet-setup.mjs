@@ -7,7 +7,7 @@ import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCa
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
-import {equipPurchasedFighterAmmunition} from './fighter-ammunition.mjs';
+import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
 import {combatFlyerPurchase,combatFlyerCapacity} from './flyer-shuttle.mjs';
 export {combatFlyerCapacity,combatFlyerPurchase};

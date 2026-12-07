@@ -142,7 +142,7 @@ export function recordChaffHit(state,sourceId,turn){
 }
 export function chaffPenalty(unit,turn=unit?.movement?.turn){
  const c=unit?.private_state?.trial?.chaff??unit?.chaff;
- return c?.turn===turn&&Array.isArray(c.sources)?-3*new Set(c.sources).size:0;
+ return !!c&&c.turn===turn&&Array.isArray(c.sources)?-3*new Set(c.sources).size:0;
 }
 
 export function shipMagazineRackIds(hull){return Object.fromEntries([...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)).map(m=>[m.id,m.weaponId]),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>[s.id,'reload-rack'])]);}

@@ -25,7 +25,7 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
 export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false}){
- weapon=weaponForMode(weapon,'Pulse');rateOfFireTurns??=weapon.armingTurns;
+ const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
  // Older resolved attacks omitted the rate for fixed-interval cards. Only
