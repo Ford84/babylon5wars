@@ -19,6 +19,21 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(prep.chart_candidates(items[:-1])['forward']['method'],'incomplete-or-ambiguous')
         self.assertNotEqual(prep.chart_candidates(items+[line('Other',90,110)])['forward']['method'],'positioned-text')
 
+    def test_real_datacard_aliases_and_conflicts(self):
+        # Printed spellings observed in the Centauri archive; synthetic geometry.
+        with fitz.open() as d:
+            p=d.new_page(width=612,height=792)
+            p.insert_text((30,30),'Class: Medium Ship\nInitiative Penalty: -4\nExtra Deficit: -2\nFwd/Aft Def: 12 (15)\nStb/Port Defense: 14')
+            fields=prep.fields_from_page(p,prep.lines(p))
+            self.assertEqual(fields['class']['value'],'medium')
+            self.assertEqual(fields['initiativeBonus']['value'],-4)
+            self.assertEqual(fields['extraPower']['value'],-2)
+            self.assertEqual(fields['shieldedDefence.aft']['value'],15)
+            p.insert_text((30,150),'Initiative Bonus: 12\nExtra Power: 2\nFwd/Aft Defense: 11')
+            fields=prep.fields_from_page(p,prep.lines(p))
+            for key in ('initiativeBonus','extraPower','defence.forward','defence.aft'):
+                self.assertNotIn(key,fields)
+
     def test_groups_and_reference_candidates(self):
         rs=[(10,10,16,16),(16,10,22,16),(50,50,56,56)]
         gs=prep.groups(rs);self.assertEqual([len(g) for g in gs],[2,1])
