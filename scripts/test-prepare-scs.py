@@ -131,6 +131,23 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(r[0]['sourceKindCandidate'],'sensor')
         self.assertEqual(profiles[0]['scs']['systems'][0]['kind'],'engine')
 
+    def test_shuttle_tracks_are_separate_and_require_matching_complement(self):
+        c=prep.components
+        frame={'rect':fitz.Rect(100,100,220,180),'items':[]}
+        items=[{'text':'HANGAR','rect':[103,99,150,113]},
+               {'text':'2 Shuttles: Thrust: 4','rect':[103,115,200,125]}]
+        groups=[[(105,140,111,146),(111,140,117,146)],
+                [(105,150,111,156),(111,150,117,156)],
+                [(300,300,306,306)]]
+        tracks,rest=c.shuttle_track_candidates([frame],items,groups)
+        self.assertEqual(len(tracks),2)
+        self.assertEqual(rest,[groups[-1]])
+        self.assertFalse(tracks[0]['verified'])
+        items[1]['text']='3 Shuttles: Thrust: 4'
+        tracks,rest=c.shuttle_track_candidates([frame],items,groups)
+        self.assertFalse(tracks)
+        self.assertEqual(rest,groups)
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
