@@ -385,6 +385,56 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(report['panels'][0]['alternateCells'],[])
             self.assertEqual(r.exclude_alternates(report,prep.lines(p),p.get_drawings(),cells)[2],cells)
 
+    def test_fighter_fields_tracks_and_source_routing(self):
+        f=prep.fighters
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with fitz.open() as doc:
+                p=doc.new_page(width=612,height=792)
+                p.insert_text((30,25),'Flight Level Combat\nDo not use flight level\ncombat for this unit.\nClass: Heavy Fighters\nPoint Value: 42 each\nFree Thrust: 12\nJinking Limit: 8 Levels\nTurn Cost: 1/3 Speed\nTurn Delay: 0',fontsize=8)
+                p.insert_text((450,40),'Light Particle Gun\nNumber of Guns: 2 (Linked)\nDamage: 1d6+2\nRange Penalty: -2 per hex',fontsize=8)
+                p.insert_text((28,290),'Flight #1',fontsize=8,rotate=90)
+                p.insert_text((93,250),'Ftr #1',fontsize=8)
+                p.insert_text((24,305),'Dropped Out',fontsize=8)
+                p.insert_text((24,317),'Ftr Destroyed',fontsize=8)
+                for r in [(99,254,105,260),(105,254,111,260),(99,260,105,266),(99,298,105,304),(99,310,105,316)]:p.draw_rect(fitz.Rect(r))
+                data=doc.tobytes()
+            source=root/'fighter.pdf';source.write_bytes(data);digest=hashlib.sha256(data).hexdigest()
+            with fitz.open(stream=data,filetype='pdf') as doc:
+                p=doc[0];self.assertTrue(f.classify(p));e=f.analyse(p,prep.audit.rectangles(p))
+                self.assertEqual(e['fieldEvidence']['combatPoints']['value'],42)
+                self.assertEqual(e['fieldEvidence']['freeThrust']['value'],12)
+                self.assertTrue(e['flightLevelCombatProhibited'])
+                self.assertEqual(len(e['weaponCardCandidates']),1)
+                self.assertEqual(e['weaponCardCandidates'][0]['printedFields']['number of guns'],['2 (Linked)'])
+                self.assertEqual(len(e['fighterTracks']),1)
+                self.assertEqual(len(e['fighterTracks'][0]['damageCells']),3)
+                self.assertEqual(e['fighterTracks'][0]['dropoutCell'],[99,298,105,304])
+                self.assertEqual(e['fighterTracks'][0]['destroyedCell'],[99,310,105,316])
+                self.assertFalse(e['verified'])
+            report=prep.prepare([source],root/'out',[],[],fighter_profiles=[{'id':'fighter','source':{'sha256':digest,'page':1},'combatPoints':42}])
+            self.assertFalse(report['errors']);self.assertFalse(report['drafts'])
+            self.assertEqual(len(report['fighterDrafts']),1);self.assertEqual(len(report['registeredFighterAudit']),1)
+            folder=root/'out'/digest
+            self.assertEqual((folder/'source.pdf').read_bytes(),data)
+            draft=json.loads((folder/'fighter-page-1'/'fighter-draft.json').read_text())
+            self.assertFalse(draft['selectable']);self.assertFalse(draft['automaticCombatReady'])
+            self.assertFalse(list(folder.rglob('ship.json')));self.assertFalse(list(folder.rglob('source-review.json')))
+            with fitz.open() as doc:
+                p=doc.new_page();p.insert_text((30,30),'Ftr #1\nFighter Complement: 6\nHangar')
+                self.assertFalse(f.classify(p))
+
+    def test_fighter_source_fields_fail_closed(self):
+        f=prep.fighters
+        fields,conflicts=f.fields('Point Value: 295\nIn Service: Primordial\nFree Thrust: 10\nFree Thrust: 12\nTurn Delay: 1/4 Speed')
+        self.assertNotIn('combatPoints',fields)
+        self.assertEqual(fields['unqualifiedPointValue']['value'],295)
+        self.assertEqual(fields['serviceEra']['value'],'Primordial')
+        self.assertNotIn('serviceYear',fields)
+        self.assertNotIn('freeThrust',fields)
+        self.assertIn('freeThrust',conflicts)
+        self.assertEqual(fields['turnDelayPrinted']['value'],'1/4 Speed')
+
     def test_weapon_candidates_never_silently_override(self):
         cards=[{'name':'Lt Particle Beam','fields':{'damage':'1d10+4'}}]
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])

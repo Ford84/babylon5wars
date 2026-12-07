@@ -291,7 +291,7 @@ def prepare(paths, output, profiles, catalog, font_map=None, fighter_profiles=()
         try:
             with fitz.open(stream=data,filetype='pdf') as doc:
                 fighter_pages=[p.number for p in doc if fighters.classify(p)]
-                if len(doc)==1 and fighter_pages:
+                if len(doc)==1 and fighter_pages and tuple(doc[0].rect)==(0,0,612,792) and not doc[0].rotation:
                     folder=output/digest;folder.mkdir()
                     (folder/'source.pdf').write_bytes(data)
                     prepare_fighter(doc[0],folder,name,digest)
