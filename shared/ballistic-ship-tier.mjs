@@ -111,12 +111,14 @@ export function resolveBallisticShipTier(s,units,die){
   s.ballisticTier={attacks,choices:{},initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber}))});
  }
- const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();
+ const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map(),baseSections=new Map();
  for(let i=0;i<tier.attacks.length;i++){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
-  const options={die,choices:tier.choices[a.salvo.id]??{}};
+  const baseKey=JSON.stringify([a.salvo.sourceId,a.salvo.targetId,a.salvo.origin.q,a.salvo.origin.r]);
+  const options={die,choices:tier.choices[a.salvo.id]??{},baseSection:baseSections.get(baseKey)??null};
   const r=a.craft?advanceBallisticCraftAttack(a,target,states[target.id],{...options,usedSlots:used.get(key)??[]}):advanceBallisticShipAttack(a,states[target.id],{...options,adaptiveArmour:trial(target).advancedSystems?.adaptiveArmour??null});
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
+  if(r.attack.baseSection)baseSections.set(baseKey,r.attack.baseSection);
   tier.attacks[i]=r.attack;states[target.id]=r.state;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
   if(!r.complete){s.ballisticPending=r.pending;return false;}
  }
