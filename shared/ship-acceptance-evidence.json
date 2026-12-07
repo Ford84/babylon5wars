@@ -1051,6 +1051,30 @@
         "schematic": "dd229bf34bdf7fea2711263416b1003eebf0c70af278eb0bcf9382897fbdd05e",
         "editable": "2f4c4bc88adfe82404e3ce31fa1096907da8f4329a8770df704d5fc6b5e33bf2"
       }
+    },
+    "narn-bintak-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-bintak-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "sourceReview": "Original Version 2: 2E/SF Bin'Tak Dreadnought reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 874 hull and 32 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 10% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 21 mounts: six Heavy Lasers, five Twin Arrays, five Light Pulse Cannons, two Ion Torpedoes, two Energy Mines and one Mag Gun. 18 fighters; hangar launch rating 6; sensors 10/6 power and jump engine 5 power.",
+      "recordSha256": "dd58c709145ee734defd707ee584595aba40c11155038c8d274d98b0a7a1dbee",
+      "assets": {
+        "schematic": "2ccc754212c4c831c48c2d7e4ff508638118ff858d56ea0745499aecffa40d50",
+        "editable": "c826f9b2d74cb5f032c7543a03fa7291e71aaaf403d65f3ded2614e3dec713b2"
+      }
+    },
+    "narn-dagkar-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-dagkar-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "b62210cdccdb1d944269826525f8147b6d2793e45b5548123ab40274c6450e7f",
+      "sourceReview": "Original Version 2: 2E/SF Dag'Kar Missile Frigate reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 244 hull and 16 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 33% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 12 separate generated ballistic launchers: six Energy Mines, six Ion Torpedoes; three shared printed forward arc glyphs (one all-mines and two three-torpedo groups). The same 55-box primary structure receives both forward and aft structure hits. No magazine or missile rack (distinct DagKur design deferred).",
+      "recordSha256": "39eb5a2dafb239845713871f6e18acb3e71178abfba837330d89a9f75eee90fc",
+      "assets": {
+        "schematic": "7e75e50510f6a3298e4423a0f7848305f36fb3f58de8cd4a9fd67396e2ab089b",
+        "editable": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd"
+      }
     }
   }
 }
