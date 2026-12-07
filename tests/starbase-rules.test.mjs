@@ -193,3 +193,77 @@ test('Ballistic repeated hits and fighter flight groups preserve one defender ch
  const first=advanceFighterShipTier(tier,{b:state});assert.ok(first.pending.choices.includes('forward_port'));
  const second=advanceFighterShipTier(first.tier,first.states,{sideChoice:'forward_port'});assert.equal(second.pending,null);assert.equal(second.states.b.tracks[st.id].marked,2*(10-st.armour));
 });
+
+import {enormousBlockingHexes,lineOfSight} from '../shared/weapon-targeting.mjs';
+import {enormousEWOptions,commitEnormousEW} from '../shared/enormous-ew.mjs';
+import {collisionAttemptModifier,collisionRammingFactor,collisionDamage,noteEnormousEntry,startEnormousCollisions,advanceEnormousCollision} from '../shared/enormous-collision.mjs';
+test('Enormous unit blocks fire and permits only a legal preserved EW redirect',()=>{
+ const {source,target,turn,shot}=combatFixture();
+ const behind={...structuredClone(source),id:'behind',label:'Behind Base',owner_id:'p2',q:4,r:6};
+ source.private_state.trial.ewAllocation.offensive={behind:6,b:2};
+ const units=[source,target,behind],s={ships:units,turn,phase:'enormous_ew',locks:{},journal:[],elintDisruptions:[{targetId:'a',removed:{behind:2,b:1}}]};
+ assert.deepEqual(enormousBlockingHexes(units).map(u=>u.unitId),['b']);
+ assert.equal(lineOfSight({shooter:source,target:behind,units}).blockedBy.unitId,'b');
+ assert.equal(lineOfSight({shooter:source,target,units}).clear,true);
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:units,turn,fire:{shots:[{...shot,targetId:'behind'}]}}),/Line of sight/);
+ const options=enormousEWOptions(s,'p1');assert.equal(options.length,1);assert.equal(options[0].points,6);assert.equal(options[0].to,'b');
+ assert.throws(()=>commitEnormousEW(s,'p1',[{shipId:'a',from:'behind',to:'invented'}]),/intervening/);
+ commitEnormousEW(s,'p1',[{shipId:'a',from:'behind',to:'b'}]);
+ assert.deepEqual(source.private_state.trial.ewAllocation.offensive,{b:8});
+ assert.deepEqual(s.elintDisruptions[0].removed,{b:3});assert.equal(s.locks.p1,true);
+ target.private_state.trial.condition.damage.shipDestroyed=true;
+ assert.equal(lineOfSight({shooter:source,target:behind,units}).clear,true);
+});
+function contactFixture(){
+ const {source,target,turn}=combatFixture();
+ source.speed=2;target.speed=0;
+ const s={turn,phase:'movement',ships:[source,target],shuttles:[],fighterFlights:[],journal:[],unitMoveOrder:['a']};
+ const before=structuredClone(source),after={...source,q:target.q,r:target.r};
+ noteEnormousEntry(s,before,after);Object.assign(source,after);
+ return {s,source,target,before};
+}
+test('Entering an enormous hex creates a compulsory check, even after continuing through it',()=>{
+ const {s,source,target}=contactFixture();
+ assert.equal(s.collisionEntries.length,1);assert.equal(s.collisionEntries[0].deferred,false);
+ const before=structuredClone(source),after={...source,q:4,r:6};
+ noteEnormousEntry(s,before,after);Object.assign(source,after);
+ assert.equal(collisionAttemptModifier(source,target),11);
+ assert.equal(startEnormousCollisions(s),true);assert.equal(s.collisionPending.stage,'attempt');
+ const p=s.collisionPending,command={type:'collision-action',id:p.id,stage:p.stage};
+ assert.throws(()=>advanceEnormousCollision(s,'p2',command,()=>1),/current compulsory collision/);
+ assert.equal(advanceEnormousCollision(s,'p1',command,()=>1),true);
+ assert.equal(s.collisionResolvedTurn,s.turn);
+ assert.equal(s.journal.find(e=>e.type==='enormous_collision_resolved').trace[0].hit,false);
+ assert.deepEqual(source.private_state.trial.condition.damage,initialVorchanDamage(LIB.id));
+});
+test('Compulsory successful ram uses source ramming factors, weighted raking damage and defender choices',()=>{
+ const {s,source,target}=contactFixture();
+ assert.equal(collisionRammingFactor(source),hullProfile(LIB.id).rammingFactor);
+ assert.equal(collisionRammingFactor(target),bases[1].rammingFactor);
+ assert.deepEqual(collisionDamage(1,0,20,40),{roll:1,modifier:0,total:1,fraction:.25,attackerDamage:10,targetDamage:5});
+ assert.equal(collisionDamage(7,0,20,40).fraction,.5);assert.equal(collisionDamage(13,0,20,40).fraction,.75);assert.equal(collisionDamage(17,0,20,40).fraction,1);
+ assert.equal(startEnormousCollisions(s),true);
+ for(let i=0;s.collisionPending&&i<200;i++){
+  const p=s.collisionPending,command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};
+  advanceEnormousCollision(s,p.actorId,command,()=>p.stage==='attempt'?20:1);
+ }
+ assert.equal(s.collisionPending,null);
+ const result=s.journal.find(e=>e.type==='enormous_collision_resolved');assert.ok(result.trace.some(x=>x.hit&&x.attackerDamage>0&&x.targetDamage>0));
+ assert.ok(result.trace.some(x=>x.targetId==='a'&&x.systemId));assert.ok(result.trace.some(x=>x.targetId==='b'&&x.systemId));
+});
+test('Enormous mover defers smaller-unit contact and cancels it if the smaller unit leaves',()=>{
+ const {source,target,turn}=combatFixture(),s={turn,ships:[source,target],journal:[],unitMoveOrder:['b','a']};
+ const old=structuredClone(target),moved={...target,q:source.q,r:source.r,speed:1};
+ noteEnormousEntry(s,old,moved);Object.assign(target,moved);
+ assert.equal(s.collisionEntries[0].deferred,true);
+ const oldSmall=structuredClone(source),newSmall={...source,q:7,r:3};
+ noteEnormousEntry(s,oldSmall,newSmall);Object.assign(source,newSmall);
+ assert.equal(s.collisionEntries[0].cancelled,true);assert.equal(startEnormousCollisions(s),false);
+});
+test('Two enormous units automatically collide without an attempt roll',()=>{
+ const {target,turn}=combatFixture(),other=structuredClone(target);other.id='other';other.owner_id='p1';other.q=6;other.r=4;other.speed=1;other.facing=3;
+ const s={turn,ships:[other,target],journal:[],unitMoveOrder:['other']};
+ const moved={...other,q:target.q,r:target.r};noteEnormousEntry(s,other,moved);Object.assign(other,moved);
+ assert.equal(s.collisionEntries[0].automatic,true);
+ assert.equal(startEnormousCollisions(s),true);assert.equal(s.collisionPending.stage,'severity');
+});
