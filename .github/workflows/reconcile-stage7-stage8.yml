@@ -24,7 +24,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git fetch origin main stage8-starbase-rules
-          test "$(git rev-parse origin/main)" = '7ecb0979e68c712c9115553694b4f27921f68994'
+          test "$(git rev-parse origin/main)" = '76a5a897575135fbab210d1c1cb002a85ebed968'
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/stage8-starbase-rules)"
           git merge --no-commit --no-ff origin/main || test -f .git/MERGE_HEAD
           python scripts/reconcile-stage7-stage8.py
