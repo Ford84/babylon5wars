@@ -1,4 +1,4 @@
-import {isStarbase,baseBearingSections} from './starbase-rules.mjs';
+import {isStarbase,chooseBaseSection} from './starbase-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {scopedDice} from './dice.mjs';
 import {vorchanHitToken} from './vorchan-damage.mjs';
@@ -19,7 +19,7 @@ export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],int
   if(!preview.ready){skipped.push({...order,reason:'Target unavailable or aspect unresolved'});continue;}
   attacks.push({...prepareFighterShipAttack(flight,target,options,die),attackerId:flight.id,defenderId:target.owner_id});
  }
- return {attacks,skipped,attackIndex:0,groupIndex:0};
+ return {attacks,skipped,turn,attackIndex:0,groupIndex:0};
 }
 export function advanceFighterShipTier(tier,states,choices={},die=null){
  const next=structuredClone(tier),damage=structuredClone(states),log=[];
@@ -29,13 +29,9 @@ export function advanceFighterShipTier(tier,states,choices={},die=null){
   if(state.shipDestroyed||next.groupIndex>=a.shots.length){next.attackIndex++;next.groupIndex=0;continue;}
   const group=a.shots[next.groupIndex],first=group.volleys[0],hull=hullProfile(state.libraryId);
   if(isStarbase(hull)){
-   const eligible=baseBearingSections(hull,a.preview.incoming.relative),key=JSON.stringify([a.attackerId,a.targetId]);
-   next.baseSectionChoices??={};const old=next.baseSectionChoices[key];
-   if(old&&choices.sideChoice&&old!==choices.sideChoice)throw new RangeError('Fighter flight cannot change the selected base section');
-   const section=old??choices.sideChoice??(eligible.length===1?eligible[0]:null);
-   if(section===null)return {tier:next,states:damage,log,pending:{requiresChoice:true,choiceType:'hitChart',choices:eligible,actorId:a.defenderId,targetId:a.targetId}};
-   if(!eligible.includes(section))throw new RangeError('Fighter flight must hit an eligible base section');
-   next.baseSectionChoices[key]=section;choices={...choices,sideChoice:section};
+   const selected=chooseBaseSection({hull,bearing:a.preview.incoming.relative,attackerId:a.attackerId,targetId:a.targetId,turn:next.turn??1,ledger:next.baseSectionChoices??{},selection:choices.sideChoice??undefined,allowDifferentBearing:true});
+   if(selected.requiresChoice)return {tier:next,states:damage,log,pending:{requiresChoice:true,choiceType:'hitChart',choices:selected.choices,actorId:a.defenderId,targetId:a.targetId}};
+   next.baseSectionChoices=selected.ledger;choices={...choices,sideChoice:selected.section};
   }
   if(die?.interactive&&first.primaryRoll==null){
    const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId,baseBearing:a.preview.incoming.relative});
