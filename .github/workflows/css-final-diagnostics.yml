@@ -1,0 +1,64 @@
+name: CSS final release diagnostics
+on:
+  pull_request:
+    paths:
+      - 'shared/chameleon-*.mjs'
+      - 'shared/battle-chameleon.mjs'
+      - 'worker/chameleon-*.mjs'
+      - 'shared/private-fleet.mjs'
+      - 'worker/private-fleet.mjs'
+      - 'src/CSSBattlePreview.jsx'
+      - 'src/ChameleonProgramming.jsx'
+      - 'scripts/css-final-browser.mjs'
+      - '.github/workflows/css-final-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: css-final-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  full-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:game
+  two-client-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Authenticated two-client local Worker acceptance
+        run: |
+          node scripts/dev.mjs > css-worker.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/css-final-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-final-browser
+          path: |
+            browser-screens/css-final/
+            css-worker.log
+          if-no-files-found: warn
