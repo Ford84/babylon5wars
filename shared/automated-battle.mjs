@@ -1,3 +1,4 @@
+import {hullProfile} from './hull-registry.mjs';
 import {refreshSatelliteControl,satellitePivotOptions} from './orbital-satellite.mjs';
 import {reconcileBattleCargo} from './battle-cargo.mjs';
 import {startGravityNet} from './battle-gravity-net.mjs';
@@ -188,7 +189,8 @@ function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,en
 function beginFighterOrders(s){
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
- if(activeFighterFlights(s).length||activeCombatFlyers(s).length||satellitePivotOptions(s,hullProfile,effectiveCondition).length){next(s,'combat_pivot');return;}
+ s.osatPivotOwners=[...new Set(satellitePivotOptions(s,hullProfile,effectiveCondition).map(x=>x.ownerId))];
+ if(activeFighterFlights(s).length||activeCombatFlyers(s).length||s.osatPivotOwners.length){next(s,'combat_pivot');return;}
  openFighterOrders(s);
 }
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
