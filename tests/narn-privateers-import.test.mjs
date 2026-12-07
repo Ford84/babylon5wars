@@ -22,13 +22,8 @@ test('TLaca preserves independent bays but cannot be selected before mixed cargo
  assert.equal(h.sourceMechanics[0].id,'cargo-shuttle-independent-bay');assert.equal(h.verification.implementationPlan.status,'blocked');
  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
 });
-test('six gunboat development records have genuine combined systems and single charts',()=>{
+test('Six gunboat configurations are registered with combined systems',()=>{
  for(const [id,cp,boxes] of [['narn-privateer-lshon-v1-2e-rp2',120,58],['narn-privateer-lshon-pulse-v1-2e-rp2',150,63],['narn-dtarn-plasma-v4-2e-v4',175,80],['narn-dtarn-escort-v4-2e-v4',200,85],['narn-dtarn-pulse-v4-2e-v4',225,81],['narn-dtarn-attack-v4-2e-v4',225,85]]){
-  const h=read(id);assert.equal(hullProfile(id),null);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
-  assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,3);
-  assert.equal(h.scs.systems.length,7);assert.equal(h.sourceMechanics.length,4);
-  assert.ok(h.scs.systems.some(s=>s.kind==='control'));assert.ok(h.scs.systems.some(s=>s.kind==='drive'));assert.ok(!h.scs.systems.some(s=>['engine','sensor','thruster','command'].includes(s.kind)));
-  for(const c of Object.values(h.hitCharts))assert.deepEqual(c,h.hitCharts.primary);
-  assert.equal(h.verification.implementationPlan.status,'blocked');
+  const h=hullProfile(id);assert.ok(h?.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.equal(h.weaponMounts.length,3);assert.equal(h.scs.systems.length,7);assert.deepEqual(Object.keys(h.hitCharts),['primary']);assert.ok(validateShipRecord(h).valid);
  }
 });

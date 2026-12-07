@@ -26,12 +26,8 @@ test('three source reviewed cargo ships preserve cargo capacity and unique nativ
  assert.deepEqual(vorchanHitToken({incoming:'forward',locationRoll:9,libraryId:ids[2]}).candidates,['cargo_a','cargo_d']);
  assert.deepEqual(vorchanHitToken({incoming:'port',locationRoll:7,libraryId:ids[2]}).candidates,['cargo_b','cargo_c']);
 });
-test('DSharda variants remain in development, with combined real physical tracks and explicit blockers',()=>{
+test('DSharda variants are registered with original LCV tracks',()=>{
  for(const [id,cp,boxes] of [['narn-dsharda-v1-2e-rp2',60,63],['narn-dsharda-pulse-v1-2e-rp2',80,67]]){
-  assert.equal(hullProfile(id),null);
-  const h=JSON.parse(readFileSync('ship-imports-pending/'+id+'/ship.json','utf8'));
-  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,boxes);
-  assert.ok(h.scs.systems.some(s=>s.kind==='drive'));assert.ok(h.scs.systems.some(s=>s.kind==='control'));
-  assert.equal(h.verification.implementationPlan.status,'blocked');assert.equal(h.sourceMechanics.length,4);
+  const h=hullProfile(id);assert.ok(h?.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,cp);assert.equal(h.damageDiagram.totalBoxes,boxes);assert.deepEqual(Object.keys(h.hitCharts),['primary']);assert.ok(validateShipRecord(h).valid);
  }
 });
