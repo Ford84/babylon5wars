@@ -5,7 +5,9 @@ export const CARGO_FLYER=Object.freeze({id:'minbari-cargo-flyer',name:'Cargo Fly
 // Narn cargo shuttle: Arcismus 2E/SF; T'Lacran and T'Los 2E/RP2.
 // Compendium Cargo Shuttles, ordinary shuttle initiative and movement.
 export const NARN_CARGO_SHUTTLE=Object.freeze({id:'narn-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:8,armour:1,defence:Object.freeze({forward:10,aft:10,port:12,starboard:12}),initiativeBonus:9,turnFraction:1/3,weapon:null});
-export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:null;}
+// Centauri Lias Supply Ship, Version 2: 2E/SF p.1; five 10-box unarmed cargo shuttles.
+export const CENTAURI_CARGO_SHUTTLE=Object.freeze({id:'centauri-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:10,armour:0,defence:Object.freeze({forward:12,aft:12,port:14,starboard:14}),initiativeBonus:9,turnFraction:1/3,weapon:null});
+export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:id===CENTAURI_CARGO_SHUTTLE.id?CENTAURI_CARGO_SHUTTLE:null;}
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const check=(v,m)=>{if(!v)throw new RangeError(m);};
 export const isCargoFlyer=c=>!!cargoCraftProfile(c?.craftType);
