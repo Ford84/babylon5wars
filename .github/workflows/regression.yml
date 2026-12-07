@@ -30,6 +30,15 @@ jobs:
         run: |
           git diff --check "$BASE" HEAD
           node scripts/validate-fast-change.mjs "$BASE" "$ROUTE"
+      - name: Direct SCS audit tests (only when audit code changes)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/(audit-scs\.(mjs|py)|test-audit-scs\.py)$'; then
+            python -m pip install -r scripts/scs-requirements.txt
+            python scripts/test-audit-scs.py
+          fi
       - if: needs.scope.outputs.mode == 'full'
         run: npm ci --no-audit --no-fund
       - if: needs.scope.outputs.mode == 'full'
