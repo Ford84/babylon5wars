@@ -12,7 +12,7 @@ test('Batch 10 official hulls, deployment limits, physical systems and independe
  for(const [i,h] of hs.entries()){
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.ok(validateShipRecord(h).valid);
   assert.equal(h.scs.systems.length,i===0?40:24);assert.equal(h.weaponMounts.length,i===0?21:12);
-  assert.equal(h.hangar.shuttles,i===0?4:2);assert.equal(h.hangar.fighters,i===0?18:0);assert.equal(fighterOptionsForCarrier(h).length,i===0?2:0);
+  assert.equal(h.hangar.shuttles,i===0?4:2);assert.equal(h.hangar.fighters,i===0?18:0);assert.equal(fighterOptionsForCarrier(h).length,i===0?3:0);
   assert.ok(h.smallCraftDamageTracks.ordinaryShuttles.every(t=>t.length===8));assert.equal(h.sensorStrength,i===0?10:6);
   assert.equal(Object.keys(initialiseBallisticLaunchers(h)).length,i===0?4:12);
   assert.equal(h.modelUrl,undefined);
