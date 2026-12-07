@@ -1,3 +1,4 @@
+import {engineSystem} from './lcv-rules.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {reactorDestroysHull} from './reactor-survival.mjs';
 import {fixedSystemPower,calculateReactorBudget} from './advanced-ship-state.mjs';
@@ -16,15 +17,15 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const destroyed=trial.destroyedSystems??[];
  if(!Array.isArray(destroyed))throw new RangeError('Invalid destroyed systems');
  if(deactivated.some(id=>destroyed.includes(id)))throw new RangeError('Destroyed systems cannot release power');
- const engine=hull.scs.systems.find(s=>s.id==='engine');
- const engineDestroyed=destroyed.includes('engine')||trial.engineDestroyed===true;
+ const engine=engineSystem(hull);
+ const engineDestroyed=destroyed.includes(engine?.id??'engine')||trial.engineDestroyed===true;
  const reactorDestroyed=destroyed.includes('reactor')||trial.reactorDestroyed===true;
  if(reactorDestroyed&&reactorDestroysHull(hull))throw new RangeError('Reactor destroyed: ship is destroyed');
  // Critical effects must be derived from verified rules, not guessed from damage boxes.
  const reactorLoss=trial.verifiedReactorPowerLoss??0;
  const engineLoss=trial.verifiedEngineThrustLoss??0;
  if(!nonnegative(reactorLoss)||!nonnegative(engineLoss))throw new RangeError('Unverified reactor/engine critical');
- if(Object.keys(trial.systemDamage??{}).some(id=>id==='engine'||id==='reactor')&&trial.criticalDamageAdjudicated!==true)throw new RangeError('Engine/reactor damage requires critical adjudication');
+ if(Object.keys(trial.systemDamage??{}).some(id=>id===(engine?.id??'engine')||id==='reactor')&&trial.criticalDamageAdjudicated!==true)throw new RangeError('Engine/reactor damage requires critical adjudication');
  const shutdown=reactorDestroyed||!!(trial.condition&&trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown);
  const reserved=trial.powerAllocation?.turn===turn?trial.powerAllocation.advancedPower??{}:{};
  const {freedPower,availablePower,thrustPower,requiredPower}=calculateReactorBudget({hull,deactivated,destroyedSystems:destroyed,reactorLoss,purchasedThrust,ewPower:extraEWPower,sustainedPower:reserved.sustained??0,tractorPower:reserved.tractor??0,shutdown,maintainingJump:!!trial.jump?.maintaining});

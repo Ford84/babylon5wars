@@ -1,3 +1,4 @@
+import {isLightCombatVessel,validateLcvDriveAllocation} from './lcv-rules.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {speedThrusterSection} from './advanced-movement.mjs';
 import {hullSystems} from './vorchar.mjs';
@@ -11,6 +12,7 @@ const total=a=>Object.values(a).reduce((n,v)=>n+v,0);
 export function validateManoeuvreThrusters({action,oldState,cost,allocation,libraryId,graviticDrive=hullProfile(libraryId)?.graviticDrive===true}){
  if(!action||!oldState||!Number.isInteger(cost)||cost<0||!allocation||typeof allocation!=='object'||Array.isArray(allocation))throw new RangeError('Invalid manoeuvre allocation');
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||total(allocation)!==cost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
+ if(isLightCombatVessel(hullProfile(libraryId)))return validateLcvDriveAllocation(hullProfile(libraryId),allocation,cost);
  if(cost===0)return true;
  const all=thrusterGroups(libraryId),gravitic=graviticDrive===true;
  const {aft,forward,port,starboard}=all,opposite=dir=>dir===1?port:starboard,same=dir=>dir===1?starboard:port,groupForPair={'forward-port':[forward,port],'forward-starboard':[forward,starboard],'aft-port':[aft,port],'aft-starboard':[aft,starboard]};

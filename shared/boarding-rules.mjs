@@ -1,3 +1,4 @@
+import {isLightCombatVessel} from './reactor-survival.mjs';
 // B5W Rules Compendium, Breaching Pods / Marine Missions; Kitchen Sink 9.7–9.7.A, 10.4, 11.6.1.
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const integer=(n,min=0)=>Number.isInteger(n)&&n>=min;
@@ -8,7 +9,7 @@ export function inherentMarines(hull){return hull?.marineComplement??0;}
 export function extraMarineLimit(hull){return Math.ceil(hull.combatPoints/100);}
 // The assault designation is independent of inherent, purchased or defending Marines.
 // Slot availability is validated separately by boardingPurchase.
-export function podLimit(hull){return ({medium:1,heavy_combat:1,hcv:1,capital:2,enormous:4,base:4}[hull?.class]??0)*(hull?.assaultShip===true?2:1);}
+export function podLimit(hull){if(isLightCombatVessel(hull))return 1;return ({medium:1,heavy_combat:1,hcv:1,capital:2,enormous:4,base:4}[hull?.class]??0)*(hull?.assaultShip===true?2:1);}
 export function boardingModifier({attackerCanRam=false,defenderCanRam=false,attackerSoldiers=0,defenderSoldiers=0,destroyedSection=false,delivery=false,casualties=0}={}){
  check([0,1,2].includes(attackerSoldiers)&&[0,1,2].includes(defenderSoldiers)&&integer(casualties),'Invalid soldier quality');
  return Number(defenderCanRam)-Number(attackerCanRam)+(delivery?defenderSoldiers-attackerSoldiers-2*Number(destroyedSection):Number(defenderSoldiers>0)-Number(attackerSoldiers>0))+casualties;
@@ -27,7 +28,7 @@ export function missionOutcome(mission,roll,modifier=0,securityShift=0){
  return {mission,roll,modifier,securityShift,total,outcome,damageDice,damageBonus,temporary,casualtyPenalty};
 }
 export function podAttachment({pod,target,turn,section,attachedCount=0,advancedArmour=false,roll=null}){
- const delta=Math.abs(target.speed)-Math.abs(pod.speed),limit=['light_combat','lcv','osat'].includes(target.class)?1:2;
+ const delta=Math.abs(target.speed)-Math.abs(pod.speed),limit=(isLightCombatVessel(target)||target.class==='osat')?1:2;
  const eligible=pod.status==='deployed'&&pod.q===target.q&&pod.r===target.r&&Math.abs(delta)<=pod.thrust&&!advancedArmour&&(pod.detachedTurn===turn-1||pod.launchedTurn!==turn-1)&&attachedCount<limit;
  if(!eligible)return {eligible:false,attached:false,section};
  if(delta>0&&roll===null)return {eligible:true,needsRoll:true,section};
