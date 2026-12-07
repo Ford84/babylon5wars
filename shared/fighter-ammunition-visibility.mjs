@@ -21,7 +21,7 @@ export function fighterAmmunitionView(flight,profile,observers,playerId,{launchP
  const {navigatorGuidanceTarget,navigatorGuidanceTurn,ballisticCommittedTurn,...rest}=flight;
  return {...rest,fighters:flight.fighters.map(x=>{
   const {ammunition,ammoLaunchTurn,ammoLaunched,lastAmmoReloadTurn,missileObservation,...craft}=x;
-  if(launchPending||level===0)return craft;
+  if(launchPending||level===0||x.destroyed||x.droppedOut)return craft;
   const real=ammunition?.[profile.id]??0,dummy=dummyMissiles(x);
   return {...craft,missileObservation:{total:real+dummy,...(level===2?{real,dummy}:{})}};
  })};

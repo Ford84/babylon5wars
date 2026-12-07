@@ -49,7 +49,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.locks[playerId])fail('Defence already committed');
   const ships=attackShips(s),directions=command.directions||{};
   const fighterAttacks=Object.values(s.fighterOrders||{}).flat().flatMap(o=>{
-   const source=activeFighterFlights(s).find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
+   const source=ships.find(f=>f.kind==='fighter-flight'&&f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
    if(!source||!target||o.role==='defensive')return [];
    const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
    const p=['fighter-flight','shuttle'].includes(target.kind)?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);

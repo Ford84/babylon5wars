@@ -207,3 +207,5 @@ Original Drala Fi v1 and Neshati v1 Reinforcements-1 SCSs, special notes p.1: li
 
 ## Earth Alliance Basic Fighter Missile
 - Official Badger v2 and Thunderbolt v3 FCS p1, original 2E Compendium PDF pp55,59,107,137; Kitchen Sink §§6.4, 8.11.5, 10.1.5.2: independent missile rolls, 10 launch / 30 travel, jammer halves launch only, innate +3, fighter guidance adds OE bonus when primary arc and LOS are maintained and no other weapons fired. 8 CP each, 10 damage, two launches per fighter per turn, reload one per fighter per full turn, lose one loaded missile per damaging volley of at least 2 internal damage. Tests in `tests/earth-fighter-missiles.test.mjs`; navigator and Y-missiles remain separate work.
+
+- Earth Alliance Stage 2: [fighter completion and source decisions](earth-alliance-stage2-completion.md), including separate Badger tail guns, FY dogfight missiles and missile detection (Compendium PDF pp. 58–59, 103; Kitchen Sink §6.10; Small Races 1 p.22).
