@@ -1,3 +1,4 @@
+import {commitEnormousEW,enormousEWActors} from './enormous-ew.mjs';
 import {enormousBlockingHexes} from './weapon-targeting.mjs';
 import {applySatellitePivot,satellitePivotOptions} from './orbital-satellite.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -22,6 +23,7 @@ import {activeSmallCraft,activeFighterFlights,fighterCombatPivot} from './vorcha
 import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
 import {failBattle as fail,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_COMMANDS=Object.freeze({
+ enormous_ew:(s,playerId,command,die,context)=>{if(command.type!=='enormous-ew')fail('Choose whether to redirect blocked offensive EW');commitEnormousEW(s,playerId,command.redirects??[]);if(!enormousEWActors(s).length)context.openFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  weapon_movement:(s,playerId,command,die,context)=>{if(commitGravityNet(s,playerId,command,die))context.beginFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  boarding_approach:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,openFighterOrders}=context;if(command.type==='pod-attach')commitPodAttach(s,playerId,command,die);else if(command.type==='grapple-attach')commitGrapple(s,playerId,command,die);else commitCrash(s,playerId,command,die);if(!crashActors(s).length&&!grappleActors(s).length&&!podActors(s).length)openFighterOrders(s);settleAutomaticActions(s,die);return s;
