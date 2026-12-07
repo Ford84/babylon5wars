@@ -1,5 +1,6 @@
 import React from 'react';
 import FleetSetup from './FleetSetup.jsx';
+import ChameleonProgramming from './ChameleonProgramming.jsx';
 import BattleSetupPanel from './BattleSetupPanel.jsx';
 import BattleLobbyList from './BattleLobbyList.jsx';
 import {SCENARIO_RULES,PLAY_PHASES} from '../shared/battle-phase-data.mjs';
@@ -28,7 +29,8 @@ function ScenarioRules({detail}){
 }
 export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,previewOnly,invite,setInvite}){
  const selected=detail?.game.id===gameId?detail:null;
- const editing=selected?.game.status==='setup'&&!previewOnly;
+ const restricted=Array.isArray(selected?.cssProgramming);
+ const editing=selected?.game.status==='setup'&&!previewOnly&&!restricted;
  const [newMap,setNewMap]=React.useState('standard-rect');
  const selectBattle=g=>openGame(g.id,!(g.id===gameId&&previewOnly&&selected));
  return <>
@@ -48,6 +50,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {previewOnly&&<button disabled={busy} onClick={()=>openGame(gameId)}>Load Selected Battle</button>}
  <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing||!!selected.game.shipyard_test}/>
  <ScenarioRules detail={selected}/>
+ {restricted&&!previewOnly&&<ChameleonProgramming key={gameId} orders={selected.cssProgramming} busy={busy} onSave={order=>action(async()=>{await api('/games/'+gameId+'/css-programming','POST',{...order,expectedRevision:selected.game.revision});})}/>}
  {editing&&<section className="panel"><h2>Battle Participants</h2>
  {selected.game.mode==='solo-test'?<p>The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.</p>:<p>Players · {selected.members.length}/2</p>}
  {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
