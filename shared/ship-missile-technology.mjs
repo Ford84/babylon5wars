@@ -103,7 +103,7 @@ export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=
 }
 
 // Fleet setup deliberately exposes only source-reviewed executable payloads.
-const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack']);
+const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack','class-r-missile-rack','class-so-missile-rack']);
 export function purchaseShipMissiles(hull,loadouts={}){
  check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
  const mounts=[...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];

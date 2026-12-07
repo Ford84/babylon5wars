@@ -1,3 +1,6 @@
+import {ballisticProfile as CLASS_LH_MISSILE_RACK} from './weapons/class-lh-missile-rack.mjs';
+import {ballisticProfile as CLASS_SO_MISSILE_RACK} from './weapons/class-so-missile-rack.mjs';
+import {ballisticProfile as CLASS_R_MISSILE_RACK} from './weapons/class-r-missile-rack.mjs';
 import {ballisticProfile as CLASS_L_MISSILE_RACK} from './weapons/class-l-missile-rack.mjs';
 import {ballisticProfile as CLASS_B_MISSILE_RACK} from './weapons/class-b-missile-rack.mjs';
 import {ballisticProfile as CLASS_A_MISSILE_RACK} from './weapons/class-a-missile-rack.mjs';
@@ -11,8 +14,8 @@ import LIGHT_BALLISTIC_TORPEDO from './weapons/light-ballistic-torpedo.mjs';
 import LIGHT_ION_TORPEDO from './weapons/light-ion-torpedo.mjs';
 import BASIC_FIGHTER_MISSILE from './weapons/basic-fighter-missile.mjs';
 import Y_FIGHTER_MISSILE from './weapons/y-fighter-missile.mjs';
-export {CLASS_L_MISSILE_RACK,CLASS_B_MISSILE_RACK,CLASS_A_MISSILE_RACK,Y_FIGHTER_MISSILE,BASIC_FIGHTER_MISSILE,BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
-const ships=Object.freeze({[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[CLASS_L_MISSILE_RACK.id]:CLASS_L_MISSILE_RACK,[CLASS_B_MISSILE_RACK.id]:CLASS_B_MISSILE_RACK,[CLASS_A_MISSILE_RACK.id]:CLASS_A_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
+export {CLASS_LH_MISSILE_RACK,CLASS_SO_MISSILE_RACK,CLASS_R_MISSILE_RACK,CLASS_L_MISSILE_RACK,CLASS_B_MISSILE_RACK,CLASS_A_MISSILE_RACK,Y_FIGHTER_MISSILE,BASIC_FIGHTER_MISSILE,BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
+const ships=Object.freeze({[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[CLASS_SO_MISSILE_RACK.id]:CLASS_SO_MISSILE_RACK,[CLASS_R_MISSILE_RACK.id]:CLASS_R_MISSILE_RACK,[CLASS_L_MISSILE_RACK.id]:CLASS_L_MISSILE_RACK,[CLASS_B_MISSILE_RACK.id]:CLASS_B_MISSILE_RACK,[CLASS_A_MISSILE_RACK.id]:CLASS_A_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
 const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO,[BASIC_FIGHTER_MISSILE.id]:BASIC_FIGHTER_MISSILE,[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE});
 export const shipBallisticProfile=id=>Object.hasOwn(ships,id)?ships[id]:null;
 export const fighterBallisticProfile=id=>Object.hasOwn(fighterAmmo,id)?fighterAmmo[id]:null;

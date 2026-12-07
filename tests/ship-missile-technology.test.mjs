@@ -114,3 +114,11 @@ test('piercing requires paint, divides fixed damage into three independent paths
  const a={salvo:{id:'pierce',sourceId:'s',targetId:'t',ownerId:'a',missileType:'P'},result:{hits:1},preview:{direction:'forward',defenderId:'b'}};
  const r=advancePiercingMissile(a,d,{die:()=>1});assert.equal(r.attack.piercingRolls.length>0,true);
 });
+
+import {CLASS_SO_MISSILE_RACK,CLASS_R_MISSILE_RACK,CLASS_LH_MISSILE_RACK,shipBallisticProfile} from '../shared/ballistic-profiles.mjs';
+test('SO and R printed cards active, LH pending its separate critical rule',()=>{
+ assert.deepEqual([CLASS_SO_MISSILE_RACK.capacity,CLASS_SO_MISSILE_RACK.armingTurns,CLASS_SO_MISSILE_RACK.fireControl],[12,2,[2,2,2]]);
+ assert.equal(shipBallisticProfile(CLASS_SO_MISSILE_RACK.id),CLASS_SO_MISSILE_RACK);
+ assert.equal(shipBallisticProfile(CLASS_R_MISSILE_RACK.id),CLASS_R_MISSILE_RACK);assert.equal(shipBallisticProfile(CLASS_LH_MISSILE_RACK.id),null);
+ assert.deepEqual([CLASS_R_MISSILE_RACK.capacity,CLASS_R_MISSILE_RACK.armingTurns,CLASS_R_MISSILE_RACK.fireControl],[20,1,[3,3,3]]);assert.deepEqual(CLASS_LH_MISSILE_RACK.fireControl,[4,4,4]);
+});
