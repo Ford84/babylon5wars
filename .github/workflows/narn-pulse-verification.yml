@@ -1,0 +1,26 @@
+name: Narn fixed-rate pulse verification
+on:
+  push:
+    branches: [fix/narn-fixed-rate-pulse]
+    paths: ['.github/workflows/narn-pulse-verification.yml','shared/weapon-resolution.mjs','shared/advanced-fire-resolution.mjs','tests/narn-fixed-rate-pulse.test.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pulse-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Verify fixed-rate attacks, replay and existing variable-rate fire
+        run: node --test tests/narn-fixed-rate-pulse.test.mjs tests/advanced-fire-resolution.test.mjs tests/ship-damage-dice.test.mjs tests/weapon-resolution.test.mjs
+      - name: Run every registered Narn guided battle
+        run: |
+          node --test --test-name-pattern='Complete guided battle acceptance: narn-' tests/hull-battle-acceptance.test.mjs
+      - run: npm run verify:ship-activation
+      - run: npm run build
