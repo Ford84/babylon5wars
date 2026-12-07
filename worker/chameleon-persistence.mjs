@@ -14,7 +14,7 @@ export function cssResearchPersistenceStatements(db,{gameId,state,revision,store
  const view=buildCSSPrivatePreview(s,null,{lookup:hullProfile,condition:effectiveCondition,requiredActors:()=>[]});
  const snapshot=JSON.stringify(s);
  const statements=[stored?db.prepare('UPDATE battle_states SET revision=?,state_json=? WHERE game_id=?').bind(revision,snapshot,gameId):db.prepare('INSERT INTO battle_states(game_id,revision,state_json) VALUES(?,?,?)').bind(gameId,revision,snapshot)];
- statements.push(db.prepare('UPDATE games SET revision=?,phase_id=?,turn=?,status=? WHERE id=?').bind(revision,s.phase,s.turn,s.status,gameId));
+ statements.push(db.prepare('UPDATE games SET revision=?,phase_id=?,turn=?,status=?,private_fleets=1 WHERE id=?').bind(revision,s.phase,s.turn,s.status,gameId));
  for(const u of view.ships){
   const values=[u.owner_id,u.label,u.q,u.r,u.facing,u.speed,JSON.stringify(u.public_state),'{}'];
   statements.push(db.prepare('UPDATE ships SET owner_id=?,label=?,q=?,r=?,facing=?,speed=?,public_state_json=?,private_state_json=? WHERE id=? AND game_id=? AND (owner_id IS NOT ? OR label IS NOT ? OR q IS NOT ? OR r IS NOT ? OR facing IS NOT ? OR speed IS NOT ? OR public_state_json IS NOT ? OR private_state_json IS NOT ?)').bind(...values,u.id,gameId,...values));

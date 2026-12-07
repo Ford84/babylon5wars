@@ -13,7 +13,9 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(['manual-combat-resolution','host-damage-override','initiative','combat-terrain'].includes(route))return error('Manual adjudication is retired. Use the available battle actions.',410);
  // Staging and account flows continue to use their existing routes.
  if(game.status==='setup'&&route!=='start')return null;
- // Check the authoritative state before allowing alternate read routes.
+ // Only private-fleet games can persist CSS research snapshots. Preserve the
+ // ordinary events/image route and query contract for legacy battles.
+ if(game.private_fleets!==1&&req.method==='GET'&&['events','ship-image'].includes(route))return null;
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
  let s=stored?JSON.parse(stored.state_json):null;
  // The restricted CSS research coordinator is not a released multiplayer
@@ -40,7 +42,8 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
-   validateFleet(rows.map(fleetEntryFromStoredShip),members,game.map_preset,game.deployment_mode||'free');
+   const fleet=rows.map(fleetEntryFromStoredShip);
+   try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
    s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true},mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');

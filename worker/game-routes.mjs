@@ -33,7 +33,7 @@ export async function gameRoute({req,env,db,url,path,user}){
 async function dispatch({req,env,db,url,gameId,game,user,route}){
  const members=await memberships(db,gameId),phase=phaseById(game.phase_id);
  const context={req,env,db,url,gameId,game,members,user,phase,route};
- const css=await cssStagingRoute(context);if(css)return css;
+ if(game.private_fleets===1||route==='css-programming'||route==='private-fleet'){const css=await cssStagingRoute(context);if(css)return css;}
  const automatic=await automatedGame({req,db,game,members,user,route});if(automatic)return automatic;
  // Preserve the existing automated dispatcher precedence for retired routes and active games.
  const lobby=await gameLobbyRoute(context);if(lobby)return lobby;

@@ -66,7 +66,7 @@ export function projectedChameleonShip(s,u,playerId,lookup,condition){
  if(!disguise&&!online)return null;
  const real=lookup(t.libraryId),apparent=disguise?lookup(css.disguiseHullId):null;
  const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c});
- return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:p.damage,weaponStatus:p.weaponStatus}};
+ return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus}};
 }
 // Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must
 // be obtained from the ordinary targeting engine. Caller supplies authoritative

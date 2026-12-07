@@ -1,21 +1,34 @@
 import {json,fail,readBody} from './http.mjs';
+import {savePrivateFleet} from './private-fleet.mjs';
+import {privateFleetOwnerView} from '../shared/private-fleet.mjs';
 import {getBuiltinShip,BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
 import {cssStagedRow,cssOwnerProgramming,cssStagingShips,programCSSStagedShip} from '../shared/chameleon-programming.mjs';
 // Called only after game membership has been checked. No client-controlled
 // release flag, host override, or alternative way to create a CSS fleet.
 export async function cssStagingRoute({req,db,gameId,game,members,user,route,phase}){
- if(game.status!=='setup')return route==='css-programming'?fail('Disguise programming is locked',409):null;
- const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(gameId).all()).results;
- if(!rows.some(r=>cssStagedRow(r,getBuiltinShip)))return route==='css-programming'?fail('No eligible programming order',404):null;
  if(!members.some(m=>m.user_id===user.id))return fail('Not a game member',403);
+ if(game.private_fleets!==1||game.status!=='setup')return ['css-programming','private-fleet'].includes(route)?fail('Private fleet orders are unavailable',409):null;
+ if(req.method==='POST'&&route==='private-fleet')return savePrivateFleet({req,db,gameId,game,members,user});
+ const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(gameId).all()).results;
+ const hasCSS=rows.some(r=>cssStagedRow(r,getBuiltinShip));
  const programming=()=>cssOwnerProgramming(rows,user.id,getBuiltinShip,BUILTIN_SHIP_CATALOG);
- // Do not serve old fleet-save events (which can contain true roster/points)
- // or the legacy raw export/image routes for a restricted CSS staging room.
  if(req.method==='GET'&&route==='events')return json([]);
  if(req.method==='GET'&&(!route||route==='css-programming')){
   const own=programming();
   if(route)return json({programming:own,revision:game.revision});
-  return json({game,phase,members,ships:cssStagingShips(rows,user.id),cssProgramming:own,readiness:[],needsAction:false});
+  // Hide even opposing ship count and deployment until the battle starts.
+  const ships=cssStagingShips(rows.filter(r=>r.owner_id===user.id),user.id).map(u=>({...u,public_state:privateFleetOwnerView(u.private_state.trial)}));
+  return json({game,phase,members,ships,cssProgramming:own,privateFleetSetup:true,readiness:members.map(m=>({id:m.user_id,submitted:rows.some(r=>r.owner_id===m.user_id),required:true})),needsAction:false});
+ }
+ // Invitations and battlefield settings remain usable before the first save.
+ if(route==='invite'&&req.method==='POST'&&members.length<2)return null;
+ if(route==='setup'&&req.method==='POST'&&!rows.length)return null;
+ // Normal reviewed hulls may start after both rosters are submitted. CSS stays
+ // gated until the full interactive battle and specialist mechanics are ready.
+ if(route==='start'&&req.method==='POST'){
+  if(hasCSS)return fail('One or more battle capabilities are not released',409);
+  if(members.length!==2||members.some(m=>!rows.some(r=>r.owner_id===m.user_id)))return fail('Both players must save their fleets',409);
+  return null;
  }
  if(req.method==='POST'&&route==='css-programming'){
   let b,privateState;

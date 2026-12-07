@@ -9,8 +9,10 @@ export async function lobbyRoute({req,db,path,user}){
  if(path==='/api/games'&&req.method==='POST'){
   const b=await readBody(req),id=uuid(),title=String(b.title||'New battle').trim().slice(0,100),mapPreset=b.mapPreset??'standard',modelId=b.modelId??'attack-cruiser-rc2',mode=b.mode??'multiplayer';
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId)||!['multiplayer','solo-test'].includes(mode))return fail('Invalid battlefield setup choice');
+  if(b.privateFleets!==undefined&&(typeof b.privateFleets!=='boolean'||b.privateFleets&&mode!=='multiplayer'))return fail('Private fleets require multiplayer');
   const board=storedBoard(mapPreset);
-  const statements=[db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode),db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
+  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets) VALUES(?,?,?,'setup',?,?,?,?,1)").bind(id,title,user.id,board.size,board.shape,modelId,mode):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode);
+  const statements=[create,db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
   if(mode==='solo-test'){
    const passiveId='passive:'+id;
    // No password can authenticate this internal per-battle identity.
