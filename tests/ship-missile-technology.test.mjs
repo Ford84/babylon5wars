@@ -45,3 +45,14 @@ test('actual rack profiles use original cards and the +10-after-tripling rule',(
  }
  assert.equal(ballisticSalvoProfile({weaponId:CLASS_A_MISSILE_RACK.id}).missileFighterModifier,3);
 });
+
+import {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,rollBallisticDamage} from '../shared/ballistic-weapons.mjs';
+test('live launcher consumes selected type, rejects unimplemented payloads, preserves charge and range',()=>{
+ const p=CLASS_L_MISSILE_RACK,state=newBallisticLauncher({profile:p,loadout:{H:1,L:1}}),source={id:'s',owner_id:'a',q:0,r:0},target={id:'t',owner_id:'b',q:20,r:0};
+ const fire=(s,code)=>commitBallisticLaunch({state:s,profile:p,turn:s.turn,source,mountId:'rack',orders:[{targetId:'t',count:1,mode:'normal',missileType:code}],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const fired=fire(state,'H');assert.deepEqual(fired.state.missileCounts,{L:1});assert.equal(fired.salvos[0].maximumTravelRange,40);assert.equal(rollBallisticDamage({salvo:fired.salvos[0],hitIndex:1}).damage,30);
+ assert.throws(()=>fire(state,'F'));assert.throws(()=>fire(updateBallisticPower(fired.state,{turn:2,powered:true,profile:p}),'L'));
+ assert.equal(fire(updateBallisticPower(updateBallisticPower(fired.state,{turn:2,powered:true,profile:p}),{turn:3,powered:true,profile:p}),'L').state.stored,0);
+ const rapid=newBallisticLauncher({profile:CLASS_B_MISSILE_RACK});assert.equal(rapid.stored,60);
+ assert.equal(newBallisticLauncher({profile:CLASS_A_MISSILE_RACK}).missileCounts.A,20);
+});
