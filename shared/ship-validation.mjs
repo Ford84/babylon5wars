@@ -1,3 +1,4 @@
+import {chameleonEquipmentIssues} from './chameleon-sensors.mjs';
 import {isStarbase,validateStarbaseLayout} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {validateMissileMagazineTracks} from './missile-magazine-tracks.mjs';
@@ -15,6 +16,7 @@ export function validateShipRecord(ship){
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
+ for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
  if(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true)bad('combatPoints','Zero requires explicitly provisional unknown printed valuation');
