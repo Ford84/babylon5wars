@@ -124,13 +124,31 @@ function finalize(r){
  console.log(JSON.stringify(info));recordImport(r);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const [stage,path,input]=process.argv.slice(2),r=validateRequest(JSON.parse(readFileSync(path,'utf8')),{localInput:stage==='install'});
- if(stage==='download'){
+ const [stage,path,input]=process.argv.slice(2),request=JSON.parse(readFileSync(path,'utf8')),transfer=request.transfer==='blue-dwarf-rc2',r=validateRequest(request,{localInput:stage==='install'||transfer});
+ if(stage==='download'&&transfer){
+  const bytes=Buffer.concat(Array.from({length:15},(_,i)=>readFileSync('.model-transfer/part-'+String(i).padStart(2,'0'))));
+  assert.equal(bytes.length,4344485);assert.equal(hash(bytes),r.sha256,'Segmented transfer SHA mismatch');
+  writeFileSync(input,bytes);
+ }else if(stage==='download'){
   const res=spawnSync('curl',['--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--max-filesize',String(MAX),'--silent','--show-error','--output',input,r.url],{stdio:'inherit'});
   assert.equal(res.status,0,'Dropbox download failed');
  }else if(stage==='prepare'){prepare(r,input);writeFileSync(path,JSON.stringify(r,null,2)+'\n');}
  else if(stage==='needs-optimisation')console.log(Boolean(r.optimise||TACTICAL_VARIANTS[r.target]));
  else if(stage==='install'){assert.ok(!r.optimise&&!TACTICAL_VARIANTS[r.target],'Existing tactical variant: use the automated preparation workflow to regenerate it safely');prepare(r,input);recordImport(r);}
- else if(stage==='finalize')finalize(r);
+ else if(stage==='finalize'){
+  finalize(r);
+  if(transfer){
+   const hull='shared/ships/minbari/minbari-blue-dwarf-v1-4-r1.mjs',bundle='ship-imports/minbari-blue-dwarf-v1-4-r1/ship.json';
+   const config={mapSize:9,mapScale:0.5,mapRotation:[0,0,0],previewSize:28,previewRotation:[0,0,0]};
+   const runtime=readFileSync(hull,'utf8');assert.ok(runtime.includes(' "modelDeferred": true,'));
+   writeFileSync(hull,runtime.replace(' "modelDeferred": true,',' "modelUrl": '+JSON.stringify(r.target)+',\n "modelFormat": "glb-gzip",\n "modelConfig": '+JSON.stringify(config)+','));
+   const source=readFileSync(bundle,'utf8');assert.ok(source.includes('  "modelDeferred": true,'));
+   writeFileSync(bundle,source.replace('  "modelDeferred": true,','  "modelUrl": '+JSON.stringify(r.target)+',\n  "modelFormat": "glb-gzip",\n  "reuseModel": true,\n  "modelConfig": '+JSON.stringify(config)+','));
+   const git=args=>assert.equal(spawnSync('git',args,{stdio:'inherit'}).status,0,'Git staging failed');
+   git(['add','--',hull,bundle]);
+   git(['rm','-r','--','.model-transfer']);
+   git(['restore','--source=fd1e06e21143eb6aa54d116d9c529853df8d21a8','--staged','--worktree','--','scripts/replace-model.mjs']);
+  }
+ }
  else throw Error('Use install REQUEST LOCAL_FILE, download, prepare or finalize');
 }
