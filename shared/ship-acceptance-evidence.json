@@ -1015,6 +1015,42 @@
         "schematic": "15e1c7b4cbb03f79d4592afa4c0217a7a719bcabb96f2a39f78086353ff08a51",
         "editable": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9"
       }
+    },
+    "narn-shokar-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokar-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "eb3d3e085e0861255b29681fe7a5bc804d15052167b68c8f66bade54445e5439",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kar Light Scout Cruiser reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 422 hull and 16 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. ELINT and 33% limited deployment reuse current EW and fleet availability; sensor 10 costs 6 power.",
+      "recordSha256": "cd24848bad53e94c4a1959319fc3c7a3dc49d300398cdb47120d58206b6040bb",
+      "assets": {
+        "schematic": "6c046f00e1e52174d25d2711fa2cb0920a251bf2f1ad6f621e71f4fcce17c2c1",
+        "editable": "909f214cdec3e9987fa292d1a2acd61758daee55fd5cade9c3b1cc7613feef2a"
+      }
+    },
+    "narn-shokos-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokos-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "2e37075c4118d4e4acdeae45f3c45c7448b2f40e225062dbc3fe6e0742c09b4b",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kos Patrol Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 175 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Printed aft Twin Array discrepancy retained in hit chart, with explicit override to installed light pulse mounts 4 and 5; original SVG unmodified.",
+      "recordSha256": "b94cfcb7dcec6d7ede66e30091f87fc72e909181fba013304aec6f73130ac150",
+      "assets": {
+        "schematic": "86cf7c07019451cd522bea9a54cba65221c7b9fa4a27c4431313620a66c657fc",
+        "editable": "a8cdd18b200f222a813310795291f2b6f8edb6e2e23ef4d2200beecbce05582c"
+      }
+    },
+    "narn-shokov-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "narn-shokov-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "577b0224cd07a5a37e1749ca32bfbd32c3d3363030f57e0985b1069a464c4064",
+      "sourceReview": "Original Version 2: 2E/SF Sho'Kov Torpedo Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 172 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Rare ShoKos variant; three Ion Torpedo launchers.",
+      "recordSha256": "b65fc2d77140ba13a6a12e7b34ab2c6f57e05be785d81aebe033a211f4aa2a09",
+      "assets": {
+        "schematic": "dd229bf34bdf7fea2711263416b1003eebf0c70af278eb0bcf9382897fbdd05e",
+        "editable": "2f4c4bc88adfe82404e3ce31fa1096907da8f4329a8770df704d5fc6b5e33bf2"
+      }
     }
   }
 }
