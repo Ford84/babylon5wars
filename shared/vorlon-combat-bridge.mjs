@@ -37,7 +37,7 @@ export function settleModernDefence({state,playerId,assignments,ballisticAssignm
   if(p?.turn!==state.turn||p.settled)continue;
   const all=canonicalModernShots(ship.id,{shots:p.shots});
   const ids=new Set(assignments.filter(x=>x.shipId===ship.id).map(attackId));
-  check(!ballisticAssignments.some(x=>x.shipId===ship.id),'Vorlon interception of ballistic salvos requires its dedicated resolver');
+  for(const a of ballisticAssignments.filter(x=>x.shipId===ship.id)){const key=attackId(a);check(!ids.has(key),'Defensive shot cannot intercept twice');ids.add(key);}
   const used=all.filter(x=>x.role==='defensive'&&ids.has(attackId(x))).map(x=>x.vorlon.id);
   const settled=settleVorlonDefensiveReservations({...p,ledger:t.vorlonPower},used);
   updates.push([ship,{...t,vorlonPower:settled.ledger,vorlonFirePlan:{...p,settled:true}}]);

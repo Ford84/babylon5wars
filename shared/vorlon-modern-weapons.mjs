@@ -75,7 +75,7 @@ export function activeLightningCriticals(trial){
 }
 export function modernShotModifiers(shot,trial){
  if(!shot?.vorlon)return null;
- if(shot.vorlon.kind==='lightning'){
+ if(shot.vorlon.kind==='lightning'&&shot.vorlon.mountIds.length>1){
   const effects=shot.vorlon.critical?.effects??[];
   return {rangeLoss:effects.includes('range_penalty_worsened')?1:0,damageLoss:effects.includes('damage_minus_2_per_die_minimum_1')?2:0};
  }
@@ -103,4 +103,12 @@ export function rollModernDamage(shot,{dice,...args}){
 }
 export function canonicalModernShots(shipId,plan){
  return plan.shots.map(({id,kind,mountIds,profile,critical,power,...shot})=>({...shot,shipId,vorlon:{id,kind,mountIds:[...mountIds],profile,critical,power}}));
+}
+
+export function modernMountCard(hull,mount){
+ const p=modernProfiles(hull),profile=mount?.weaponId==='lightning-cannon'?p?.lightning?.[0]:mount?.weaponId==='discharge-gun'?p?.discharge:null;
+ if(!profile)return null;
+ const kind=mount.weaponId==='lightning-cannon'?'lightning':'discharge';
+ const card=modernShotCard({mode:profile.modes[0],vorlon:{kind,profile}},null);
+ return {...card,firingOptions:card.firingOptions.map(o=>({...o,shots:kind==='discharge'?4:1}))};
 }

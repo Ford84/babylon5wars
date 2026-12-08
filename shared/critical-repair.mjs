@@ -66,7 +66,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
    if(!Object.hasOwn(c.repairCriticalBases,k))c.repairCriticalBases[k]=get(before,op.path)??(op.type==='flag'?false:'none');
   }
   const id='critical-'+(c.repairCriticals.length+1);
-  c.repairCriticals.push({id,systemId:sys.id,turn,label,criticalTotal:result.total,criticalEventId,cost:sys.kind==='command'?4:1,paid:0,operations:ops});
+  c.repairCriticals.push({id,systemId:sys.id,turn,label,...(hull.powerModel==='capacitor'&&sys.kind==='weapon'&&Number.isInteger(result.total)?{criticalTotal:result.total,criticalEventId}:{}),cost:sys.kind==='command'?4:1,paid:0,operations:ops});
  }
  return after;
 }
