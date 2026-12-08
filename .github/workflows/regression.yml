@@ -30,6 +30,177 @@ jobs:
         run: |
           git diff --check "$BASE" HEAD
           node scripts/validate-fast-change.mjs "$BASE" "$ROUTE"
+      - name: Verify corrected Balciron fonts in Chromium
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^(public/images/centauri-balciron-v3-2e-wcr(-1985|-2005)?-live\.svg|scripts/(restore-balciron-fonts|balciron-font-browser)\.mjs|tests/balciron-fonts\.test\.mjs)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/(audit-scs\.(mjs|py)|test-audit-scs\.py)$'; then
+            python -m pip install -r scripts/scs-requirements.txt
+            python scripts/test-audit-scs.py
+          fi
+      - name: Bulk SCS preparation tests (only when preparation code changes)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/(prepare-scs\.(mjs|py)|test-prepare-scs\.py|scs-components\.py|scs-arcs\.py|scs-sections\.py|scs-refits\.py|scs-fighters\.py|scs-archive-inventory\.py|audit-scs\.py|import-scs\.py)$'; then
+            python -m pip install -r scripts/scs-requirements.txt
+            python scripts/test-prepare-scs.py
+          fi
+      - name: Package reproducible offline SCS validation kit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/validate-scs-archives\.mjs$'; then
+            mkdir -p "$RUNNER_TEMP/scs-validation-kit"
+            git archive --format=tar.gz --output="$RUNNER_TEMP/scs-validation-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json
+            git rev-parse HEAD > "$RUNNER_TEMP/scs-validation-kit/revision.txt"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: scs-validation-kit
+          path: ${{ runner.temp }}/scs-validation-kit/
+          if-no-files-found: ignore
+          retention-days: 1
+      - if: needs.scope.outputs.mode == 'full'
+        run: npm ci --no-audit --no-fund
+      - if: needs.scope.outputs.mode == 'full'
+        run: npm run audit:assets
+      - if: needs.scope.outputs.mode == 'full'
+        run: node scripts/profile-models.mjs --json > model-profile.json
+      - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.mode == 'full'
+        with:
+          name: model-profile
+          path: model-profile.json
+      - name: Verify registered model imports
+        if: needs.scope.outputs.mode == 'full'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/model-import-review.mjs "$BASE"
+      - name: Verify activation registry and fingerprints
+        if: needs.scope.outputs.mode == 'full'
+        run: npm run verify:ship-activation
+      - name: Verify changed review records and historical CI proof
+        if: needs.scope.outputs.mode == 'full' && github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: npm run verify:promotion -- "$BASE"
+      - if: needs.scope.outputs.mode == 'full' && needs.scope.outputs.route != 'gameplay'
+        run: npm run audit:ship-bundles
+      - if: needs.scope.outputs.mode == 'full'
+        run: npm run test:game
+      - name: Build integrated game revision
+        if: needs.scope.outputs.mode == 'full'
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.mode == 'full'
+        with:
+          name: b5w-frontend
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.mode == 'full'
+        with:
+          name: dependency-lock
+          path: package-lock.json
+  converter:
+    name: Ship source converter
+    needs: scope
+    if: needs.scope.outputs.converter == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - run: python scripts/test-import-scs.py
+  browser:
+    name: Acceptance / ${{ matrix.group }}
+    needs: [scope, regression]
+    if: needs.scope.outputs.browser == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+      CI_ROUTE: ${{ needs.scope.outputs.route }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.scope.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Reuse build from the exact tested revision
+        if: contains(fromJSON('["small-craft","interface","api"]'), matrix.group)
+        uses: actions/download-artifact@v4
+        with:
+          name: b5w-frontend
+          path: dist
+      - name: Install isolated browser tooling
+        run: bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Run distinct acceptance cases
+        env:
+          CI_BROWSER_GROUP: ${{ matrix.group }}
+        run: node scripts/run-ci-browser.mjs "$CI_BROWSER_GROUP"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-${{ matrix.group }}
+          path: ci-browser-results/
+          if-no-files-found: warn
+  merge-gate:
+    name: Consolidated merge gate
+    needs: [scope, regression, converter, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every planned check
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          CORE_RESULT: ${{ needs.regression.result }}
+          CONVERTER_REQUIRED: ${{ needs.scope.outputs.converter }}
+          CONVERTER_RESULT: ${{ needs.converter.result }}
+          BROWSER_REQUIRED: ${{ needs.scope.outputs.browser }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} console.log("All applicable checks passed on the integrated revision.");'
+; then
+            node --test tests/balciron-fonts.test.mjs
+            npm ci --no-audit --no-fund
+            bash scripts/install-ci-playwright.sh 1.51.1
+            node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/balciron-vite.log 2>&1 &
+            vite_pid=$!
+            trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+            for attempt in $(seq 1 60); do
+              if curl -fsS http://127.0.0.1:5173/ > /dev/null; then break; fi
+              sleep 1
+            done
+            node scripts/balciron-font-browser.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: balciron-font-previews
+          path: browser-screens/balciron-fonts/
+          if-no-files-found: ignore
       - name: Direct SCS audit tests (only when audit code changes)
         if: github.event_name == 'pull_request'
         env:
