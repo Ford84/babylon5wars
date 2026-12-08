@@ -68,3 +68,27 @@ test('canonical beam journal generates raking and piercing subvolleys for differ
 test('grouped orchestration rejects missing damage targets',()=>{
  assert.throws(()=>resolveCSSGroupedTier({kind:'fighter',entries:[{target:{id:'missing'}}],targets:[],turn:1},()=>1),/Missing authoritative/);
 });
+
+import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+test('CSS grouped fire retains cumulative independent main and tail gun history',()=>{
+ const {target}=setup(),data=FIGHTER_CATALOG.find(f=>f.tailWeapon);
+ assert.ok(data,'expected a reviewed tail-gun fighter');
+ const flight={...newFighterFlight(data.id),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1};
+ const rear=make('rear','p2',-4,1,capital),before=JSON.stringify(flight);
+ const result=resolveCSSGroupedTier({kind:'fighter',entries:[
+  {flight,target,options:{turn:1,weaponId:'primary'}},
+  {flight,target:rear,options:{turn:1,weaponId:'tail'}}
+ ],targets:[target,rear],turn:1},()=>1);
+ assert.equal(result.flightUpdates.length,2);
+ assert.equal(result.flightUpdates[1].weaponHistory.primary,1);
+ assert.equal(result.flightUpdates[1].weaponHistory.tail,1);
+ assert.equal(JSON.stringify(flight),before);
+ assert.equal(result.publicResults.length,2);
+});
+test('CSS grouped tier cannot fire the same ordinary gun twice in a turn',()=>{
+ const {target}=setup(),flight={...newSentriFlight(),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1};
+ const entry={flight,target,options:{turn:1}};
+ assert.throws(()=>resolveCSSGroupedTier({kind:'fighter',entries:[entry,entry],targets:[target],turn:1},()=>1),/unavailable fighter weapon/);
+ assert.equal(flight.lastWeaponTurn,undefined);
+});

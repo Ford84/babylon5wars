@@ -75,11 +75,12 @@ function makeFighterGroup(weapon,index,die){
 // from the tier's immutable geometry; commit only after all attacks finish.
 export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
  if(!['ballistic','fighter'].includes(kind))fail('Unknown CSS grouped tier');
- const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],publicResults=[],privateResults=[],flightUpdates=[];
+ const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],publicResults=[],privateResults=[],flightUpdates=[],readyFlights=new Map();
  for(const [index,e] of entries.entries()){
   const target=targets.find(u=>u.id===e.target.id);
   if(!target||target.owner_id!==e.target.owner_id)fail('Missing authoritative grouped target');
-  const source=kind==='ballistic'?e.args.source:e.flight,actorId=source.owner_id;
+  // Like the normal fighter tier, retain a cumulative private readiness/ammunition snapshot per flight.
+  const source=kind==='ballistic'?e.args.source:readyFlights.get(e.flight.id)??clone(e.flight),actorId=source.owner_id;
   const context={actorId,unitId:source.id,targetId:target.id,label:kind==='ballistic'?'Ballistic Attack':'Fighter Flight Attack'};
   const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
   const roll=visible(20);
@@ -96,16 +97,19 @@ export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
    make=(i,d)=>makeBallisticVolley(args.salvo,i,d);
   }else{
    const options=e.options,intercept=e.interception??0;
+   if(!Number.isInteger(intercept)||intercept>0)fail('Invalid grouped fighter interception modifier');
    if(cssActive(target)){
-    const p=compareFighterShipCSS(e.flight,target,options,roll,intercept);
+    const p=compareFighterShipCSS(source,target,options,roll,intercept);
     actual={preview:p.actualPreview,result:p.actual};apparent={preview:p.apparentPreview,result:p.apparent};
    }else{
-    const preview=fighterShipPreview(e.flight,target,options);
+    const preview=fighterShipPreview(source,target,options);
     if(!preview.ready)fail('Fighter aspect/defence unresolved');
-    actual=apparent={preview,result:resolveFlightAttack(e.flight,preview.chanceToHit+intercept,roll,preview.weapon)};
+    actual=apparent={preview,result:resolveFlightAttack(source,preview.chanceToHit+intercept,roll,preview.weapon)};
    }
    make=(i,d)=>makeFighterGroup(apparent.preview.weapon,i,d);
-   update=recordFighterWeaponFire(fighterFlightData(e.flight.flightType),e.flight,turn,apparent.preview.weapon.id);
+   if(intercept!==0&&!apparent.preview.weapon.interceptable)fail('Weapon cannot be intercepted');
+   update=recordFighterWeaponFire(fighterFlightData(source.flightType),source,turn,apparent.preview.weapon.id);
+   readyFlights.set(source.id,update);
   }
   const groups=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
   prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update});
