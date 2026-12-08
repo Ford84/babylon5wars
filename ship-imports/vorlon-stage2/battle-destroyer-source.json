@@ -215,5 +215,6 @@
   ],
   "firstOneTechnology": true,
   "advancedSensors": true,
-  "advancedArmour": true
+  "advancedArmour": true,
+  "vorlonWeaponProfile": "battleDestroyer"
 }

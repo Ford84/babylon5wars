@@ -1,3 +1,4 @@
+import {isCapacitorHull} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {resolveEnergyMineTier} from './energy-mine-battle.mjs';
@@ -74,7 +75,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];applyBurstJumpReset(t,s.turn);
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
-  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of used.filter(x=>x.shipId===ship.id))if(!isCapacitorHull(hullProfile(t.libraryId)))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
   for(const a of s.defences.flatMap(d=>d.defence.assignments).filter(x=>x.shipId===ship.id)){const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});}
   for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);

@@ -247,3 +247,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Stage 2C sensor/structure follow-up: Compendium PDF pp232–235 (advanced sensor bypass preserves normal defensive EW and shield absorption); lightning cannon dual attachments, Compendium Lightning Cannon weapon description. `tests/vorlon-technology-stage2c.test.mjs` verifies capability and attachment helpers; full battle tests pending.
 
 - Vorlon Stage 2D: Compendium PDF pp89–90, 232–235 and Battle Destroyer/Light Cruiser 2E/SF v2 cards. Modern shot planning and jump energy/range groundwork; see docs/vorlon-stage2d.md. No weapon registration or hull activation.
+
+- Modern Vorlon combat bridge: Compendium Lightning Cannon / Discharge Gun (PDF pp89–90), Battle Destroyer v2. Server-minted per-shot profiles, fire/defence commitments, range, damage dice and tier replay. Import gate retained; see `docs/vorlon-combat-execution.md`.

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {modernShotCard,modernDamageProfile,rollModernDamage,modernInterceptable,canonicalModernShots,activeLightningCriticals,modernShotModifiers,VORLON_MODERN_CARDS} from '../shared/vorlon-modern-weapons.mjs';
+const p=VORLON_MODERN_CARDS.battleDestroyer.lightning[1],shot={mountId:'p1',mode:'Raking',vorlon:{kind:'lightning',profile:p,mountIds:['p1','p2'],critical:{effects:['range_penalty_worsened','damage_minus_2_per_die_minimum_1']}}};
+test('dynamic card uses engine negative range convention',()=>{const w=modernShotCard(shot,null);assert.equal(w.rangePenaltyPerHex,-1);assert.equal(w.rangeHexesPerStep,2);assert.equal(w.class,'Electromagnetic');});
+test('medium damage and raking profile survives declaration',()=>{const d=rollModernDamage(shot,{dice:[4,7],range:6,damageLoss:2});assert.equal(d.damage,23);assert.equal(d.raking,10);assert.equal(d.weaponCategory,'electromagnetic');});
+test('heavy volley size 15 and mega volley size 20',()=>{for(const [i,size] of [[2,15],[3,20]])assert.equal(modernDamageProfile({...shot,vorlon:{...shot.vorlon,profile:VORLON_MODERN_CARDS.lightCruiser.lightning[i]}},{range:8}).raking,size);});
+test('committed critical applies once',()=>assert.deepEqual(modernShotModifiers(shot,{}),{rangeLoss:1,damageLoss:2}));
+test('repair excludes only completed constituents',()=>{const t={condition:{repairCriticals:[{criticalEventId:'e1',criticalTotal:22,systemId:'p1',label:'range_penalty_worsened',completedTurn:2},{criticalEventId:'e1',criticalTotal:22,systemId:'p1',label:'damage_minus_2_per_die_minimum_1'}]}};assert.deepEqual(activeLightningCriticals(t),[{mountId:'p1',total:22,effects:['damage_minus_2_per_die_minimum_1']}]);});
+test('canonical shot identity retains metadata',()=>{const x=canonicalModernShots('v',{shots:[{id:'a',kind:'lightning',mountIds:['p1','p2'],profile:p,critical:null,power:4,mountId:'p1',gun:1,mode:'Raking',role:'offensive'}]})[0];assert.equal(x.shipId,'v');assert.equal(x.vorlon.power,4);assert.equal(x.vorlon.mountIds.length,2);});
+test('printed noninterceptable profile preserved',()=>assert.equal(modernInterceptable({...shot,vorlon:{...shot.vorlon,profile:VORLON_MODERN_CARDS.lightCruiser.lightning[1]}},true),false));
+test('invalid damage dice rejected',()=>assert.throws(()=>rollModernDamage(shot,{dice:[11,2],range:6})));

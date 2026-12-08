@@ -56,3 +56,51 @@ export function settleVorlonDefensiveReservations(plan,usedIds){
  }
  return {...plan,ledger,released,settled:true};
 }
+
+ // Per-shot profiles are minted by the server after validation; normal client
+ // declarations may never provide this field. Only read from committed orders.
+export function modernProfiles(hull){
+ const key=hull?.vorlonWeaponProfile;
+ return Object.hasOwn(VORLON_MODERN_CARDS,key??'')?VORLON_MODERN_CARDS[key]:null;
+}
+export function activeLightningCriticals(trial){
+ const groups=new Map();
+ for(const r of trial.condition?.repairCriticals??[]){
+  if(r.completedTurn!==undefined||!integer(r.criticalTotal,1)||!r.criticalEventId)continue;
+  if(!['range_penalty_worsened','damage_minus_2_per_die_minimum_1'].includes(r.label))continue;
+  const g=groups.get(r.criticalEventId)??{mountId:r.systemId,total:r.criticalTotal,effects:[]};
+  g.effects.push(r.label);groups.set(r.criticalEventId,g);
+ }
+ return [...groups.values()];
+}
+export function modernShotModifiers(shot,trial){
+ if(!shot?.vorlon)return null;
+ if(shot.vorlon.kind==='lightning'){
+  const effects=shot.vorlon.critical?.effects??[];
+  return {rangeLoss:effects.includes('range_penalty_worsened')?1:0,damageLoss:effects.includes('damage_minus_2_per_die_minimum_1')?2:0};
+ }
+ return trial?.condition?.effects?.weapons?.[shot.mountId]??{};
+}
+export function modernShotCard(shot,ordinary){
+ if(!shot?.vorlon)return ordinary;
+ const p=shot.vorlon.profile;
+ check(p&&integer(p.damageDice?.count,1)&&p.damageDice.sides===10&&p.modes.includes(shot.mode),'Invalid committed Vorlon profile');
+ return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',class:'Electromagnetic',modes:[shot.mode],armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
+}
+export function modernInterceptable(shot,ordinary){
+ return shot?.vorlon?shot.vorlon.profile.interceptable===true:ordinary;
+}
+export function modernDamageProfile(shot,{range,damageLoss=0,targetClass=null}){
+ const card=modernShotCard(shot,null),p=shot.vorlon.profile;
+ const piercingLoss=shot.mode==='Piercing'&&['medium','light_combat'].includes(targetClass)?2:0;
+ return {weaponId:card.id,weaponCategory:'electromagnetic',mode:shot.mode,range,formula:{...p.damageDice,perHex:0,damageLoss:damageLoss+piercingLoss,piercingLoss},crewBonus:0,plasma:false,matter:false,plasmaStream:false,raking:shot.mode==='Raking'?p.raking:null,piercing:shot.mode==='Piercing'};
+}
+export function rollModernDamage(shot,{dice,...args}){
+ const p=modernDamageProfile(shot,args),f=p.formula;
+ check(Array.isArray(dice)&&dice.length===f.count&&dice.every(d=>integer(d,1)&&d<=f.sides),'Vorlon damage dice mismatch');
+ const effectiveDice=dice.map(d=>Math.max(1,d-f.damageLoss)),raw=effectiveDice.reduce((a,b)=>a+b,f.bonus);
+ return {...p,dice:[...dice],effectiveDice,raw,damage:raw};
+}
+export function canonicalModernShots(shipId,plan){
+ return plan.shots.map(({id,kind,mountIds,profile,critical,power,...shot})=>({...shot,shipId,vorlon:{id,kind,mountIds:[...mountIds],profile,critical,power}}));
+}

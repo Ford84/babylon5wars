@@ -1,3 +1,5 @@
+import {prepareModernFire,settleModernDefence} from './vorlon-combat-bridge.mjs';
+import {modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {shuttleEffectiveThrust,podCannotCombatPivot} from './breaching-pod-catalog.mjs';
 import {validateBallisticDefence,chooseBallisticDamage,ballisticFighterAttacks} from './ballistic-ship-tier.mjs';
@@ -37,13 +39,17 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='shuttle-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
   const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
-  const ships=attackShips(s),fire=validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
-  if(isCapacitorHull(hullProfile(t.libraryId))&&fire.shots.length)fail('Vorlon variable-power fire execution is not registered');
+  const ships=attackShips(s),modern=isCapacitorHull(hullProfile(t.libraryId));
+  if(!modern&&command.fire?.vorlonOrders!==undefined)fail('Only a verified Vorlon hull may declare modern shots');
+  if(modern&&(!Array.isArray(command.fire?.shots)||command.fire.shots.length))fail('Use modern Vorlon orders, not conventional gun declarations');
+  const prepared=modern?prepareModernFire({ship:ships.find(x=>x.id===ship.id),ships,trial:t,turn:s.turn,orders:command.fire.vorlonOrders??[],ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions}):null;
+  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
   for(const a of s.ballisticSalvos??[])if(cancel.includes(a.id)){a.cancelled=true;record(s,'ballistic_self_destruct',{salvoId:a.id,shipId:ship.id});}
   if(fire.shots.some(x=>x.shipId!==ship.id))fail('Commit this ship’s weapons separately');
-  for(const shot of fire.shots){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
+  for(const shot of fire.shots.filter(x=>!x.vorlon)){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
+  if(prepared)ship.private_state.trial=prepared.trial;
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
   if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='ballistic-choice'&&s.phase==='fire_resolution'&&s.ballisticPending){
@@ -77,7 +83,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(new Set(allocations.map(a=>a.groupId)).size!==allocations.length||allocations.some(a=>groups.get(a.groupId)!==a.flightId))fail('Flight weapon group not reserved for defence');
   const attacks=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>{
    const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   return {id:attackId(x),source,target,targets:shotTargets(x,ships),interceptable:weaponTypeForRecord(weapon,x.mode).interceptable===true};
+   return {id:attackId(x),source,target,targets:shotTargets(x,ships),interceptable:modernInterceptable(x,x.vorlon?false:weaponTypeForRecord(weapon,x.mode).interceptable===true)};
   }));
   const ballisticAttacks=ballisticFighterAttacks(s,ships,playerId),ballisticIds=new Set(ballisticAttacks.map(a=>a.id));
   attacks.push(...fighterAttacks,...ballisticAttacks);
@@ -89,6 +95,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    fighterUpdates.push(result.flight);
    for(const [id,m] of Object.entries(result.modifiers)){const bucket=ballisticIds.has(id)?ballisticFighterModifiers:fighterModifiers;const v=bucket[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   }
+  settleModernDefence({state:s,playerId,assignments:defence.assignments,ballisticAssignments:command.ballisticAssignments??[]});
   s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic,ballisticFighterModifiers}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
  }else if(['critical-roll','critical-ok','critical-choice'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
   if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){const events=applyDeferredStructureArmourLoss(trial(x).condition.damage).events;x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);for(const event of events)record(s,'structure_armour_reduced',{shipId:x.id,...event});record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}

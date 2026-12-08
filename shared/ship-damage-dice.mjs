@@ -1,9 +1,10 @@
+import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {rollDice} from './dice.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 // Single server-owned damage journal contract for guided and automatic fire.
 export function shipDamageDice(weapon,attack,die){
- weapon=weaponForMode(weapon,attack.mode);
+ weapon=attack.vorlon?modernShotCard(attack,null):weaponForMode(weapon,attack.mode);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns}:{}),pulse=attack.mode==='Pulse';
  const checked=sides=>{const n=die(sides);if(!Number.isInteger(n)||n<1||n>sides)throw new RangeError('Invalid server damage die');return n;};
  if(pulse){

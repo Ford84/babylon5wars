@@ -919,6 +919,13 @@
     "advancedArmour": {
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "vorlonWeaponProfile": {
+      "enum": [
+        "battleDestroyer",
+        "lightCruiser"
+      ],
+      "description": "Verified source-specific modern Vorlon card set"
     }
   },
   "required": [

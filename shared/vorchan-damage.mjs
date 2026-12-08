@@ -1,3 +1,4 @@
+import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs';
 import {advancedTrackArmour} from './vorlon-power.mjs';
 import {attachmentSectionsDestroyed} from './vorlon-power.mjs';
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
@@ -75,7 +76,8 @@ export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoi
  }
  return {requiresChoice:false,section,token,candidates:damageSystemCandidates(token,section,libraryId)};
 }
-export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,mode='Standard',libraryId=LIB.id,targetClass=null}){
+export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,mode='Standard',libraryId=LIB.id,targetClass=null,committedShot=null}){
+ if(committedShot?.vorlon)return modernDamageProfile(committedShot,{range,damageLoss,targetClass});
  const hull=hullProfile(libraryId);
  const mount=hull.weaponMounts.find(m=>m.id===mountId);
  if(!mount||!int(range)||!hull.weapons.find(w=>w.id===mount.weaponId).modes.includes(mode))throw new RangeError('Invalid weapon or range');
@@ -90,6 +92,7 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  return {weaponId:weapon.id,...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 export function rollVorchanDamage({dice,...args}){
+ if(args.committedShot?.vorlon)return rollModernDamage(args.committedShot,{dice,...args});
  const {crewBonus,...profile}=vorchanDamageProfile(args),{count,sides,bonus,perHex,damageLoss}=profile.formula;
  const hull=hullProfile(args.libraryId??LIB.id);
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');

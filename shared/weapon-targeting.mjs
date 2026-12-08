@@ -1,3 +1,4 @@
+import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
@@ -133,16 +134,17 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!result)throw new RangeError('Called shot requires a facing base section, eligible system and standard damage weapon');
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
  const mount=shooterHull.weaponMounts.find(m=>m.id===mountId);
  if(!mount)throw new RangeError('Unknown Vorchan mount');
- const weapon=weaponForMode(shooterHull.weapons.find(w=>w.id===mount.weaponId),mode);
+ const weapon=committedShot?.vorlon?modernShotCard(committedShot,null):weaponForMode(shooterHull.weapons.find(w=>w.id===mount.weaponId),mode);
  if(defensiveOnly(weapon))throw new RangeError('Defensive-only weapon has no offensive targeting profile');
  const distance=hexDistance(shooter,target);
  const attackArc=checkMountArc({shooter,target,arc:arc??mount.arc,sameHexPrevious});
+ if(committedShot?.vorlon&&committedShot.vorlon.mountIds.some(id=>!checkMountArc({shooter,target,arc:shooterHull.weaponMounts.find(m=>m.id===id)?.arc,sameHexPrevious}).allowed)){attackArc.allowed=false;attackArc.reason='All combined prongs must bear on the target';}
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};

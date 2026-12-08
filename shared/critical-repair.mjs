@@ -56,6 +56,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
  // The severe power result applies three separate persistent C&C criticals;
  // the engine previously omitted the fire-control effect from the log.
  const labels=[...result.effects];
+ const criticalEventId='event-'+((c.repairCriticals?.length??0)+1);
  if(sys.kind==='command'&&labels.includes('Systems Disabled Next Turn')&&!labels.includes('Fire Control Reduced By 1'))labels.push('Fire Control Reduced By 1 (Severe Power Loss)');
  for(const label of labels){
   const ops=operations(sys,label,hull);if(!ops.length)continue;
@@ -65,7 +66,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
    if(!Object.hasOwn(c.repairCriticalBases,k))c.repairCriticalBases[k]=get(before,op.path)??(op.type==='flag'?false:'none');
   }
   const id='critical-'+(c.repairCriticals.length+1);
-  c.repairCriticals.push({id,systemId:sys.id,turn,label,cost:sys.kind==='command'?4:1,paid:0,operations:ops});
+  c.repairCriticals.push({id,systemId:sys.id,turn,label,criticalTotal:result.total,criticalEventId,cost:sys.kind==='command'?4:1,paid:0,operations:ops});
  }
  return after;
 }
