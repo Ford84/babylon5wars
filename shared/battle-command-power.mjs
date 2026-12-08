@@ -26,7 +26,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next}=context;
  if(command.type==='power'&&s.phase==='power'){
-  const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id);
+  const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
@@ -50,7 +50,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    if(mode.mode==='switching')deactivated=[...new Set([...deactivated,mount.id])];
   }
   if(s.operations&&t.jump?.maintaining){deactivated=[...new Set([...deactivated,...hull.weaponMounts.map(x=>x.id).filter(id=>!e.destroyedSystems.includes(id)),...[]])];if(purchasedThrust||extraEW)fail('Maintaining a jump point uses all spare power');}
-  if(s.operations&&deactivated.includes('jump_aft_centre')&&!jumpDeactivationStatus(hull,t).allowed)fail(jumpDeactivationStatus(hull,t).reason);
+  if(s.operations&&jumpEngine&&deactivated.includes(jumpEngine.id)&&!jumpDeactivationStatus(hull,t).allowed)fail(jumpDeactivationStatus(hull,t).reason);
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(isStarbase(hull)||isOrbitalSatellite(hull)||e.commandDisabled||e.engineShort||e.destroyedSystems.includes(engineSystem(hull)?.id??'engine')))fail('This engine cannot purchase thrust');
   if(extraEW&&(hasMultipleSensors(hull)?e.commandDisabled||e.powerOff||!boostableSensor(hull,sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated})):deactivated.includes(sensorSystem(hull)?.id??'sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
@@ -59,7 +59,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(isStarbase(hull)&&!reactorShutdown){for(const reactor of hull.scs.systems.filter(x=>x.kind==='reactor'&&t.condition.effects.baseReactors?.[x.id]?.containmentBreach&&!e.destroyedSystems.includes(x.id))){const marked=t.condition.damage.tracks[reactor.id].marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Section Reactor Containment · '+reactor.section})(100);record(s,'containment_check',{shipId:ship.id,systemId:reactor.id,section:reactor.section,roll,chance});if(roll<=chance){t.condition.damage=destroyBaseSection(hull,t.condition.damage,reactor.section);record(s,'reactor_explosion',{shipId:ship.id,systemId:reactor.id,section:reactor.section});}}e=effectiveCondition(t,s.turn);}
   if(!isStarbase(hull)&&!reactorShutdown&&reactorOverloadAllowed(hull)&&t.condition.effects.containmentBreach){const marked=t.condition.damage.tracks.reactor.marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Reactor Containment Check',presentation:thresholdExplanation({title:'Reactor Containment Results',threshold:chance,lines:['Containment Breach; Reactor Remains Powered','Reactor Damage Boxes: '+marked,'Explosion Risk: '+chance+'%'],success:'Reactor Explodes; Ship Destroyed',failure:'Reactor Survives This Check'})})(100);record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=hull.scs.systems.find(x=>x.id==='reactor').boxes;t.condition.damage.shipDestroyed=true;record(s,'reactor_explosion',{shipId:ship.id});}}
   const inactive=prepared.allocation.deactivated;
-  if(s.operations){const powered=!reactorShutdown&&!inactive.includes('jump_aft_centre')&&!e.destroyedSystems.includes('jump_aft_centre');if(powered&&t.jump.powered===false)t.jump.readyTurn=jumpRechargeAfterShutdown(hull,s.turn);t.jump.powered=powered;if(!powered)t.jump.maintaining=false;}
+  if(s.operations&&jumpEngine){const powered=!reactorShutdown&&!inactive.includes(jumpEngine.id)&&!e.destroyedSystems.includes(jumpEngine.id);if(powered&&t.jump.powered===false)t.jump.readyTurn=jumpRechargeAfterShutdown(hull,s.turn);t.jump.powered=powered;if(!powered)t.jump.maintaining=false;}
   const previous=t.powerAllocation?.deactivated||[];
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id]??{})){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
   t.powerAllocation=prepared.allocation;
