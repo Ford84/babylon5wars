@@ -33,6 +33,6 @@ test('special tier journal replays effect without physical damage and defers dro
  applyBattleElectroPulseDropouts(s,(_,type,event)=>events.push({type,event}));
  assert.equal(s.fighterFlights[0].fighters[1].droppedOut,true);assert.equal(s.fighterFlights[0].fighters[1].damage,0);
  applyBattleElectroPulseDropouts(s,()=>{throw Error('duplicate application');});assert.equal(events.length,1);
- assert.equal(replayElectroPulseHit({source:shooter,target:f,state:f,attack:a,journal:{epSlot:2,epCriticalRoll:2}}).effect,false);
- assert.throws(()=>replayElectroPulseHit({source:shooter,target:f,state:f,attack:a,journal:{epSlot:1,epCriticalRoll:6}}));
+ assert.equal(replayElectroPulseHit({source:shooter,target:f,state:f,attack:{...a,mountId:'ep_10'},journal:{epSlot:2,epCriticalRoll:2}}).effect,false);
+ assert.throws(()=>replayElectroPulseHit({source:shooter,target:f,state:f,attack:{...a,mountId:'ep_10'},journal:{epSlot:1,epCriticalRoll:6}}));
 });
