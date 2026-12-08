@@ -21,7 +21,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
@@ -29,7 +29,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  const outcomes=[],pending=[],exposures=[],epEffects=[];let ledger=structuredClone(baseSectionLedger);
  const cssStates={},cssPublicOutcomes=[],cssPrivateOutcomes=[];
  const cssActive=ships.some(u=>chameleonDisguised(cssOf(u)));
- if(cssActive&&!cssTrackReplay&&attacks.some(a=>a.mode==='Flash'||a.mode==='Special'&&!isBurstBeam((()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId);})())||a.collateralFor))throw new RangeError('CSS area and specialist damage require independent adjudication');
+ if(cssActive&&!cssTrackReplay&&attacks.some(a=>a.mode==='Flash'||a.mode==='Special'&&!isBurstBeam((()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId);})())&&(()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId)?.id!=='electro-pulse-gun';})()||a.collateralFor))throw new RangeError('CSS area and specialist damage require independent adjudication');
  if(cssActive&&!cssTrackReplay&&attacks.some(a=>chameleonDisguised(cssOf(byId.get(a.targetId)))&&!a.cssComparison))throw new RangeError('Missing dual CSS attack comparison');
  const shots=attacks.filter(a=>a.hit===true||a.cssComparison?.apparentHit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
@@ -55,7 +55,9 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
     if(!r.complete){pending.push({attackId:shot.id,type:'burst',...r.pending});break;}
     states[target.id]=r.state;if(r.dropout)epEffects.push(r.dropout);outcomes.push({...r.result,trace:[]});continue;
    }
-   const result=replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects});
+   if(weapon?.id!=='electro-pulse-gun')throw new RangeError('Unsupported specialist weapon');
+   if(cssEPJournal){const j=cssEPJournal({shot,source:shooter,target,state:states[target.id],effects:epEffects,journal:rolled});if(j.publicPending){pending.push(j.publicPending);break;}rolled=j;}
+   const result={...replayElectroPulseHit({source:shooter,target,state:states[target.id],attack:shot,journal:rolled,effects:epEffects}),targetId:target.id,weaponId:'electro-pulse-gun',...(rolled.epCriticalRoll!==undefined?{criticalRoll:rolled.epCriticalRoll}:{})};
    if(result.effect)epEffects.push(result);outcomes.push({...result,trace:[]});continue;
   }
   if(shot.mode==='Flash'){

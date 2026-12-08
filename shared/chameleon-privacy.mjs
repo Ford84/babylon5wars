@@ -4,7 +4,7 @@ import {CATEGORIES} from './adaptive-armour.mjs';
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
 // Explicit scalar trace fields; never serialize the raw flight or dice context.
-const safeSpecial=o=>o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
+const safeSpecial=o=>o.weaponId==='electro-pulse-gun'?{weaponId:o.weaponId,slot:o.slot,effect:o.effect===true,dropoutAtEndOfTurn:o.dropoutAtEndOfTurn===true,skipped:o.skipped===true,criticalRoll:o.criticalRoll}:o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
 const safeTrace=t=>({systemId:t.systemId,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
 // The restricted preview needs own SCS data, not a copy of every runtime
 // field. In particular do not pass private targeting snapshots, EW records,
@@ -51,7 +51,7 @@ export function cssPublicEvents(events){
 }
 export function cssChoiceView(s,playerId){
  const p=s.pending?.[0],tier=s.cssShipTier;
- if(!p||!tier||p.privateCSS||[...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].find(u=>u.id===p.targetId)?.owner_id!==playerId)return null;
+ if(!p||!tier||p.privateCSS||(p.actorId??[...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].find(u=>u.id===p.targetId)?.owner_id)!==playerId)return null;
  const a=tier.attacks.find(x=>x.id===p.attackId);
  if(!a?.publicId)throw new RangeError('Missing public damage choice identity');
  return {attackId:a.publicId,targetId:p.targetId,type:p.type,choices:clone(p.choices)};

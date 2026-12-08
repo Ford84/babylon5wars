@@ -1,3 +1,4 @@
+import {electroPulseCandidates,electroPulseCriticalCount,electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {prepareCSSBurstJournal} from './chameleon-burst-journal.mjs';
 import {isBurstBeam} from './burst-beam-resolution.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -22,8 +23,8 @@ export function assertCSSStandardTier(s,units){
  if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
  // Standard single-target fire uses the ordinary fighter/shuttle reducer.
  // Pulse stacks, armed-craft orders and attached-pod collateral stay gated.
- if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&(['fighter-flight','shuttle','combat-flyer'].includes(u.kind)&&((a.mode??'Standard')!=='Standard'||u.kind==='combat-flyer'||u.podAttachment)))))fail('CSS specialist fire against small craft is not enabled');
- if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&(!cssReplayMode(a,weaponFor(units,a))||a.calledShot||a.targetIds||a.mode==='Special'&&isStarbase(hullProfile(trial(units.find(u=>u.id===a.targetId)).libraryId)))))fail('CSS specialist-fire orchestration is not enabled');
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&(['fighter-flight','shuttle','combat-flyer'].includes(u.kind)&&(((a.mode??'Standard')!=='Standard'&&!(a.mode==='Special'&&weaponFor(units,a).id==='electro-pulse-gun'&&electroPulseUnitEligible(u)))||u.kind==='combat-flyer'||u.podAttachment)))))fail('CSS specialist fire against small craft is not enabled');
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&(!cssReplayMode(a,weaponFor(units,a))||a.calledShot||a.targetIds||a.mode==='Special'&&isStarbase(hullProfile(units.find(u=>u.id===a.targetId)?.private_state?.trial?.libraryId)))))fail('CSS specialist-fire orchestration is not enabled');
 }
 // Generate the normal, visible attack rolls and apparent damage dice in order.
 // Hidden-only hits borrow subsequent compatible public dice from this tape.
@@ -150,7 +151,17 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null){
   tier.publicTape.push(...visible.map(d=>({...d,turn:tier.turn})));
   return tier.burstJournals[shot.id]={publicJournal:pub,privateJournal:priv};
  };
- const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal};
+ const cssEPJournal=({shot,source,target,state,effects,journal})=>{
+  tier.epJournals??={};if(tier.epJournals[shot.id])return tier.epJournals[shot.id];
+  const slots=electroPulseCandidates(target,state,effects),out={...journal,damageDice:[]};
+  if(!slots.length)out.epSkipped=true;
+  else {
+   if(target.kind==='fighter-flight'){const slot=choices[shot.id]?.epSlot;if(!slots.includes(slot))return {publicPending:{attackId:shot.id,type:'epSlot',actorId:source.owner_id,choices:slots}};out.epSlot=slot;}
+   if(electroPulseCriticalCount(source,shot.mountId)){if(!die)fail('CSS EP requires server dice port');out.epCriticalRoll=rollDice(die,6,1,{actorId:source.owner_id,unitId:source.id,targetId:target.id,label:'Electro-Pulse Effect'})[0];}
+  }
+  return tier.epJournals[shot.id]=out;
+ };
+ const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal,cssEPJournal};
  for(let i=0;i<=tier.attacks.length*3;i++){
   const r=adjudicateVorchanShipTier(args);
   if(r.complete)return {...r,privateChoices};
