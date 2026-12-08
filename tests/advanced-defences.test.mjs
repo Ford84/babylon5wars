@@ -72,3 +72,53 @@ test('adaptive protection is independent from matter/plasma armour and raking pa
  const paid=applyVorchanStandardVolley({...args,adaptiveArmour:1,armourPaid:['primary_structure']});
  assert.equal(paid.trace[0].marked,10);
 });
+
+import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticGeneratorCritical,commitShieldProjectors,strongestShieldProjection,enhanceShieldSnapshot} from '../shared/gravitic-shields.mjs';
+import {calculateReactorBudget,prepareShipPower,advancedDefenceCondition,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+const generatorHull=()=>{
+ const h=hullProfile('minbari-white-star-v3-2e-sf'),arc=h.scs.systems.find(s=>s.id==='shield_port').arc;
+ const gen={id:'fixture_generator',kind:'shield-generator',section:'primary',verified:true,boxes:8,armour:0,iconValue:1,powerRequired:4};
+ const emitter=(id,kind='shield')=>({id,kind,section:'primary',verified:true,boxes:4,armour:0,shieldFactor:2,arc});
+ return {...h,id:'fixture-gravitic',extraPower:12,adaptiveArmour:undefined,weaponMounts:[],weapons:[],initialSustainedMountIds:[],scs:{...h.scs,systems:[gen,emitter('g1'),emitter('g2'),emitter('g3')]}};
+};
+test('gravitic generator purchases extra emitters from the shared reactor and never releases emitter power',()=>{
+ const h=generatorHull(),a=initialiseAdvancedState(h),t={advancedSystems:a,condition:{damage:{tracks:{}}}};
+ const result=prepareShipPower({hull:h,trial:t,turn:1,activeGraviticShields:['g1','g2'],purchasedThrust:0});
+ assert.equal(result.budget.shieldPower,4);assert.equal(result.budget.unusedPower,8);
+ assert.deepEqual(result.allocation.activeGraviticShields,['g1','g2']);
+ assert.ok(!Object.hasOwn(fixedSystemPower(h),'g1'));
+ const snapshot=advancedDefenceCondition(h,{advancedSystems:result.advancedSystems,powerAllocation:result.allocation},1);
+ assert.deepEqual(snapshot.shields.map(x=>x.strength),[2,2,0]);
+ assert.deepEqual(advancedDefenceCondition(h,{advancedSystems:result.advancedSystems,powerAllocation:result.allocation},1,['fixture_generator']).shields.map(x=>x.strength),[0,0,0]);
+ assert.throws(()=>prepareShipPower({hull:{...h,extraPower:3},trial:t,turn:1,activeGraviticShields:['g1','g2']}),/Insufficient reactor power/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:['g1']}),/emitters|deactivation/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:['fixture_generator'],activeGraviticShields:['g1']}),/powered gravitic/);
+});
+test('generator criticals accumulate both rated capacity and additional power demand',()=>{
+ const h=generatorHull(),c=graviticShieldConfig(h),a={graviticGenerators:initialiseGraviticGenerators(c)};
+ assert.deepEqual(graviticGeneratorCritical(a,'fixture_generator',15),[]);
+ graviticGeneratorCritical(a,'fixture_generator',16);graviticGeneratorCritical(a,'fixture_generator',22);graviticGeneratorCritical(a,'fixture_generator',27);
+ assert.deepEqual(a.graviticGenerators.fixture_generator,{powerLoss:4,capacityLoss:2});
+ const p=graviticShieldPowerPlan(c,a,{turn:2,selected:['g1']});
+ assert.equal(p.byGenerator.fixture_generator.capacity,0);assert.equal(p.totalPower,12);
+ assert.equal(graviticShieldPowerPlan(c,a,{turn:2,deactivated:['fixture_generator']}).totalPower,0);
+});
+test('projector EW assignment and fire-time geometry apply only strongest bonus to existing shields',()=>{
+ const h={...generatorHull(),class:'osat'},gen=h.scs.systems[0],c=graviticShieldConfig({...h,scs:{systems:[gen,{...h.scs.systems[1],kind:'shield-projector',id:'projector'}]}});
+ const target={id:'target',owner_id:'p1',q:4,r:0},enemy={...target,id:'enemy',owner_id:'p2'},power={turn:1,deactivated:[],reactorShutdown:false};
+ const source=(id,factor,range)=>{const cfg={...c,emitters:{projector:{...c.emitters.projector,factor}}};let a={graviticGenerators:initialiseGraviticGenerators(cfg),shields:{projector:{criticalLoss:0,absorptionDisabled:false}}};a.graviticPower=graviticShieldPowerPlan(cfg,a,{turn:1,selected:['projector']});const u={id,owner_id:'p1',q:4-range,r:0,cfg};a=commitShieldProjectors(cfg,a,power,{turn:1,orders:{projector:target.id},source:u,targets:[target]});return {...u,private_state:{trial:{advancedSystems:a,powerAllocation:power,condition:{destroyedSystems:[]}}}};};
+ const sources=[source('weak',2,1),source('strong',4,5),source('far',8,6)];
+ const opts={configFor:u=>u.cfg,trialFor:u=>u.private_state.trial,live:()=>true,range:(a,b)=>Math.abs(a.q-b.q),arc:()=>true};
+ assert.deepEqual(strongestShieldProjection(target,sources,1,opts),{strength:4,absorption:4});
+ assert.deepEqual(strongestShieldProjection(target,sources,1,{...opts,arc:a=>a.id!=='strong'}),{strength:2,absorption:2});
+ assert.deepEqual(strongestShieldProjection({...target,enormous:true},sources,1,opts),{strength:0,absorption:0});
+ assert.deepEqual(strongestShieldProjection(enemy,sources,1,opts),{strength:0,absorption:0});
+ const boosted=enhanceShieldSnapshot([{id:'em',strength:2,absorptionDisabled:false},{id:'off',strength:0,absorptionDisabled:false}],{strength:4,absorption:4});
+ assert.equal(boosted[0].strength,6);assert.equal(defensiveDamage({damage:10,shield:boosted[0]}).damage,4);assert.equal(boosted[1].strength,0);
+ assert.deepEqual(enhanceShieldSnapshot([],{strength:4,absorption:4}),[]);
+ const state=sources[1].private_state.trial.advancedSystems;
+ assert.throws(()=>commitShieldProjectors(c,state,power,{turn:1,orders:{projector:'enemy'},source:sources[1],targets:[enemy]}));
+ sources[1].private_state.trial.condition.destroyedSystems=['fixture_generator'];
+ assert.deepEqual(strongestShieldProjection(target,sources,1,opts),{strength:2,absorption:2});
+});

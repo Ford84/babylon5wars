@@ -118,7 +118,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
   }else if(sys.kind==='self-repair'){
    if(selfRepairCritical(m)){e.selfRepair??={};const previous=e.selfRepair[id]?.halvings??0;e.selfRepair[id]={halvings:previous+1};entry.effects.push('Self-Repair Rate Halved');}
-  }else if(['shield','jammer'].includes(sys.kind)){
+  }else if(['shield','jammer','shield-generator','shield-projector'].includes(sys.kind)){
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
   }else if(sys.kind==='engine'||sys.kind==='drive'){
    if(m>=15&&hullProfile(trial.libraryId)?.advancedEngineModule&&!n.advancedEngineModuleDestroyed){n.advancedEngineModuleDestroyed=true;entry.effects.push('Advanced Engine Module Destroyed (Cannot Be Repaired)');}

@@ -1,3 +1,4 @@
+import {shieldProjectionSnapshot} from './advanced-defences.mjs';
 import {finishCSSDefenceCriticals} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {startEnormousCollisions} from './enormous-collision.mjs';
@@ -98,7 +99,7 @@ function checkVictory(s,die=rollDie){
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
-function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
+function attackShips(s){return shieldProjectionSnapshot(s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]),s.turn,{terrain:s.mapEnvironment});}
 function endTurn(s,die){
  refreshPods(s);
  refreshGrapples(s);
@@ -118,7 +119,7 @@ function endTurn(s,die){
  }
  if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(armedShuttleProfile(f)!==COMBAT_FLYER||f.lastDamagedTurn!==s.turn||shuttleBoxes(f)-f.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Combat Flyer Drop-Out',presentation:dropoutExplanation(shuttleBoxes(f)-f.damage)})(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:shuttleBoxes(f)-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=s.ships.filter(x=>live(x,s.turn));
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
   const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{if(!o.weaponId?.startsWith('snap-'))return true;const f=flights.find(x=>x.id===o.attackerId);return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===o.weaponId&&w.ready);});
   const aspects=s.fighterAspects??=[];

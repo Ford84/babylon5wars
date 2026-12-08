@@ -1,3 +1,4 @@
+import {graviticShieldConfig,graviticEmitterOnline,commitShieldProjectors} from './gravitic-shields.mjs';
 import {cssAdaptiveDecisionRequired,apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -80,6 +81,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const hull=hullProfile(t.libraryId),backup=hasBackupCommand(hull);
     // A surviving alternative C&C is a player decision even when current sensors are disabled.
     if(backup&&availableCommandSystems(hull,t).length>1)continue;
+    const g=graviticShieldConfig(hull);if(Object.values(g?.emitters??{}).some(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,s.turn,e.destroyedSystems,t.powerAllocation?.deactivated??[])))continue;
     const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
     if(!adaptiveDecisionRequired(t,s.turn)&&!cssAdaptiveDecisionRequired(t.chameleon,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,{});t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
    }

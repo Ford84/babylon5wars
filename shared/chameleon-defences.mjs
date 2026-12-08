@@ -1,3 +1,5 @@
+import {graviticShieldConfig,graviticShieldPowerPlan} from './gravitic-shields.mjs';
+import {crewFor} from './crew-rules.mjs';
 import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from './adaptive-armour.mjs';
 // Independent simulated shields/jammers. Kitchen Sink 10.6.1, 7.4.1–2.
 // Conventional shields, jammers and source-reviewed adaptive armour.
@@ -8,9 +10,11 @@ import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 const fail=m=>{throw new RangeError(m);};
 const clone=x=>structuredClone(x);
-const systems=h=>h?.scs?.systems?.filter(x=>['shield','jammer'].includes(x.kind))??[];
+const systems=h=>h?.scs?.systems?.filter(x=>['shield','jammer','shield-generator','shield-projector'].includes(x.kind))??[];
 export function cssConventionalDefencesSupported(h){
- return !!h&&!h.shieldGenerator&&!h.graviticShields&&!h.scs?.systems.some(x=>['shield-generator','shield-projector','thought-shield','thought-shield-generator'].includes(x.kind))&&systems(h).every(x=>x.verified===true&&Number.isInteger(x.boxes)&&x.boxes>0&&(x.kind!=='shield'||Number.isInteger(x.shieldFactor)&&x.shieldFactor>=0&&x.arc?.verified===true));
+ if(!h||h.scs?.systems.some(x=>['shield-projector','thought-shield','thought-shield-generator'].includes(x.kind)))return false;
+ try{graviticShieldConfig(h);}catch{return false;}
+ return systems(h).every(x=>x.verified===true&&Number.isInteger(x.boxes)&&x.boxes>0&&(x.kind!=='shield'||Number.isInteger(x.shieldFactor)&&x.shieldFactor>=0&&x.arc?.verified===true));
 }
 function check(css,h){
  if(!chameleonDisguised(css)||h?.id!==css.disguiseHullId||!cssConventionalDefencesSupported(h))fail('Unsupported apparent defence profile');
@@ -20,18 +24,23 @@ export function initialiseCSSDefences(css,h){
  if(!systems(h).length&&!h.adaptiveArmour)return css;
  if(css.apparentDefences)fail('Apparent defences already initialised');
  const a=initialiseAdvancedState(h);
- return {...css,apparentDefences:{revision:1,advancedSystems:{revision:1,shields:clone(a.shields),jammers:clone(a.jammers),adaptiveArmour:clone(a.adaptiveArmour)},announcedAllocated:{},deactivated:[],powerTurn:0,lastCriticalTurn:0}};
+ return {...css,apparentDefences:{revision:1,advancedSystems:{revision:1,shields:clone(a.shields),jammers:clone(a.jammers),adaptiveArmour:clone(a.adaptiveArmour),...(a.graviticGenerators?{graviticGenerators:clone(a.graviticGenerators),graviticPower:null,projectorOrders:null}:{})},announcedAllocated:{},deactivated:[],powerTurn:0,lastCriticalTurn:0}};
 }
 // False equipment choices are independent of actual reactor allocation.
 // This is a limited simulation choice, not a complete apparent reactor budget.
 // Only verified independently powered systems may be switched off.
-export function commitCSSDefencePower(css,h,turn,deactivated){
+export function commitCSSDefencePower(css,h,turn,deactivated,selected){
  check(css,h);
  const d=css.apparentDefences;
  if(d?.revision!==1||!Number.isInteger(turn)||turn<1||d.powerTurn>=turn||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length)fail('Invalid apparent defence power order');
  const fixed=fixedSystemPower(h),ids=new Set(systems(h).filter(x=>Object.hasOwn(fixed,x.id)).map(x=>x.id));
  if(deactivated.some(id=>!ids.has(id)))fail('Unknown or non-switchable apparent defence');
- return {...css,apparentDefences:{...d,powerTurn:turn,deactivated:[...deactivated]}};
+ const config=graviticShieldConfig(h),dead=h.scs.systems.filter(x=>(css.apparentDamage.tracks?.[x.id]?.marked??0)>=x.boxes).map(x=>x.id);
+ const plan=graviticShieldPowerPlan(config,d.advancedSystems,{turn,selected,dead,deactivated,shutdown:dead.includes('reactor')});
+ // A conservative apparent maximum, not the real reactor budget: permit any
+ // legal hypothetical release of other verified fixed loads.
+ if(plan){const maximum=Math.max(0,h.extraPower+crewFor(h).extraPower+Object.entries(fixed).filter(([id])=>!dead.includes(id)&&(!config.generators[id]||deactivated.includes(id))).reduce((n,[,p])=>n+p,0));if(plan.totalPower>maximum)fail('Apparent gravitic shield power exceeds possible reactor output');}
+ return {...css,apparentDefences:{...d,powerTurn:turn,deactivated:[...deactivated],advancedSystems:{...d.advancedSystems,...(plan?{graviticPower:plan}:{})}}};
 }
 export function apparentDefenceTrial(css,h,turn){
  check(css,h);

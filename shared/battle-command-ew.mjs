@@ -1,3 +1,4 @@
+import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
 import {apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {purchasedUsableEW} from './sensor-arrays.mjs';
@@ -37,6 +38,8 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   }
   if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,command.apparentAdaptiveArmour??{});
   else if(Object.hasOwn(command,'apparentAdaptiveArmour'))fail('No active apparent adaptive armour');
+  const shieldConfig=graviticShieldConfig(hull);
+  if(shieldConfig||Object.hasOwn(command,'shieldProjectors'))t.advancedSystems=commitShieldProjectors(shieldConfig,t.advancedSystems,t.powerAllocation,{turn:s.turn,orders:command.shieldProjectors??{},source:ship,targets:attackShips(s).map(u=>({...u,enormous:hullProfile(u.private_state?.trial?.libraryId)?.class==='enormous'})),dead:e.destroyedSystems});
   commitAdaptiveDecision(t,s.turn,command.adaptiveArmour??{});
   if(t.advancedSystems?.adaptiveArmour)record(s,'adaptive_armour_allocated',{shipId:ship.id,allocated:{...t.advancedSystems.adaptiveArmour.allocated}});
   t.ewAllocation={turn:s.turn,...(hasBackupCommand(hull)?{commandSystemId:preview.activeCommandSystemId}:{}),defensive,offensive,elint,available,closeCombatReserve:reserved,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
