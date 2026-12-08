@@ -68,6 +68,8 @@ function prepareLocation(s){
   if(loc){r.chart=loc.section;r.token=loc.token;r.selected=loc.systemId;s.choices[r.attack.id].sideChoice=r.sideChoice;s.choices[r.attack.id].systemChoice=loc.systemId;r.stage='damage_roll';r.actorId=source.owner_id;}
   else prepareChart(s);
  }return;}
+ const podLocation=baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot);
+ if(podLocation){r.chart=podLocation.section;r.token=podLocation.token;r.selected=podLocation.systemId;s.choices[r.attack.id].systemChoice=podLocation.systemId;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital'&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);
@@ -82,6 +84,8 @@ function prepareRakeLocation(s){
   if(loc){r.chart=loc.section;r.token=loc.token;r.selected=loc.systemId;r.subVolleys[r.rakeIndex]={};applyRake(s);}
   else prepareChart(s);
  }return;}
+ const podLocation=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot):null;
+ if(podLocation){r.chart=podLocation.section;r.token=podLocation.token;r.selected=podLocation.systemId;r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  const side=['port','starboard'].includes(r.incoming)&&hullProfile(target.public_state.libraryId)?.class!=='capital'&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
  r.sideChoice=side?(direction.relative<90||direction.relative>270?'forward':'aft'):null;prepareChart(s);

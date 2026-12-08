@@ -1,3 +1,4 @@
+import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
@@ -111,11 +112,17 @@ export function targetFireControlIndex(hullClass){
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!isStarbase(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:o.damageDice)||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
  const alive=s=>(damage?.tracks?.[s.id]?.marked??0)<systemDamageCapacity(h,s);
+ if(!isStarbase(h)){
+  // Compendium p47: exposed systems, -8; Aegis exception +2 (Kitchen Sink 5.13).
+  // Scope to Aegis only; other ordinary ship called shots remain unimplemented.
+  const facing=bearing.requiresChoice?bearing.choices:[bearing.direction];
+  return (h.scs?.systems??[]).filter(s=>s.kind==='aegis-sensor-pod'&&facing.includes(s.section)&&alive(s)).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
+ }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
   ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
@@ -124,13 +131,13 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  return options;
 }
 export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
- if(!isStarbase(hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)))throw new RangeError('Called shots are not enabled for non-base targets');
  if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
  const candidate=allowDestroyed?{...target,private_state:undefined,public_state:{...target.public_state,damage:undefined}}:target;
  const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious});
  const result=options.find(o=>o.section===calledShot.section&&o.systemId===(calledShot.systemId??null));
- if(!result)throw new RangeError('Called shot requires a facing base section, eligible system and standard damage weapon');
+ if(!result)throw new RangeError('Called shot requires a facing reviewed section, eligible system and standard damage weapon');
+ if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
 export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){

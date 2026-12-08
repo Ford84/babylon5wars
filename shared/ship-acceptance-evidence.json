@@ -2191,6 +2191,114 @@
         "schematic": "285ed658732fa4a5e4a83b01e421ed2f1f1b4f5c55da96a3f732b8967943d38e",
         "editable": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed"
       }
+    },
+    "earth-delphi-v1-2e-s3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-delphi-v1-2e-s3",
+      "dataRevision": 1,
+      "sourceSha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+      "sourceReview": "Original Delphi Alpha SCS visually reopened: printed 4/3 manoeuvre tables, defence, 12-strength/6-power sensor, armour, all 17 numbered mounts and 17 arc glyphs, five hit charts and 524 ship plus 40 shuttle cells reviewed. Printed ELINT and 33% deployment preserved. All three weapon cards match existing catalogue. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "a47672461d240b449022b78bbbfbe934cdf3a0d082a80d819a0756d539c09386",
+      "assets": {
+        "schematic": "a9189a0185762cabc17db72d2cb4ecaf9720b2f9986d2eab439d2baf533bb334",
+        "editable": "5fd247b62bfffd3ebcd7a1e6aee38fc23f738ac5a90c2c9fa35fc153ad70cc09"
+      }
+    },
+    "earth-omega-pulse-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-omega-pulse-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "fc7b18b26b01008add471475e578514dbf5385205ebe8333adc13adb646ae796",
+      "sourceReview": "Original Omega Beta SCS visually reopened: printed movement, defence, sensors, armour, all 26 mount numbers, eight open vector pulse arcs and eight enclosed/shared glyphs, five hit charts and 643 ship plus 20 shuttle cells reviewed. Four weapon cards match existing shared catalogue. Every source cell partitioned. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "afbf0aaf060ae50810b9fef4c325026206641acf61acf2607abc4143375b3009",
+      "assets": {
+        "schematic": "cb2cde39d6f0d966c162a65c6e413294f510efaa3f1d497ae2d7cc748bece987",
+        "editable": "64ab7819f1aee58827da253adc8369bea5d8c91bdacee6b8fa6da3609967ff1c"
+      }
+    },
+    "earth-orestes-gamma-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-orestes-gamma-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "e53bfc3349721a9215008a5492b9d9d22f49e043627d9e5770fa07121c04937b",
+      "sourceReview": "Original Orestes Gamma SCS visually reopened: printed movement, defence, sensors, armour, all 14 mount numbers and individual arc glyphs, five hit charts and 493 ship plus 20 shuttle cells reviewed. All six weapon cards match the existing shared catalogue. One silhouette square excluded. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "606f9fa96e8d003fa10b37fac66cc105d484d850f5afe77c14424b8e8da4a2e5",
+      "assets": {
+        "schematic": "cdd187ccf0181903979ad4467d4f365e614542b4aebead422889311957a1f159",
+        "editable": "ef826314b948daf1e9713af8b9018c03ad786d5c32a7ed8723b891793fb9e48c"
+      }
+    },
+    "earth-sagittarius-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-sagittarius-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+      "sourceReview": "Original Sagittarius Beta SCS visually reopened: printed movement, defence, sensors, armour, all 12 numbered mounts and 12 arc glyphs, five hit charts and 435 ship plus 20 shuttle and 240 magazine cells reviewed. Nine silhouette rectangles excluded. Side hit chart racks 5–8 resolved to two physical racks per side. Printed 33% deployment restriction preserved. Class-L card matches existing catalogue. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "081a0186dc944a4f934d36958353efe7fee8dc62d6683a9450f3df8be318882b",
+      "assets": {
+        "schematic": "ae050e4a87247f0fd4d3bd93a08adf39c78bfd08145be500520dd7dabed5bcd9",
+        "editable": "f126ce59d6af913ab565741a7dcc17f8cd2d66b9f4d8887b9a9f66ffaab674cd"
+      }
+    },
+    "earth-nova-alpha-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-nova-alpha-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "sourceReview": "Original Nova Alpha SCS visually reopened: printed movement, defence, sensors, armour, all 22 mount numbers, four open vector laser arcs and 18 enclosed glyphs, five hit charts and 609 ship plus 20 shuttle cells reviewed. Two weapon cards match existing catalogue; signed -5 power shortage and shared 33% Nova family deployment retained. Every source cell partitioned. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "479663019ed4689f17b592043a1c91da6d391a6201c63a945d746cd8e3881ef8",
+      "assets": {
+        "schematic": "20a1a84f5bca6b04384c70ff472ff81ff21e5e7e46cea94c925f1908265a57f0",
+        "editable": "d83a667591779feaaafa0801731f1cf210e4db9138b984d1f7d51fc6551f13ee"
+      }
+    },
+    "earth-omega-command-destroyer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-omega-command-destroyer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+      "sourceReview": "Original Omega Gamma SCS visually reopened: printed movement, defence, sensors, armour, all 24 mount numbers, six open vector array arcs, eight enclosed/shared glyphs and two command systems, five hit charts and 659 ship plus 20 shuttle cells reviewed. Printed heavy dual-mode array, standard particle beam and Mk-II cards match existing shared catalogue. Every source cell partitioned. Canonical vector artwork converted; browser font rendering not tested.",
+      "recordSha256": "a09f714ef6366084f0f174f0471a0cf9a0b368740ceb72d4c887e03b3d991a98",
+      "assets": {
+        "schematic": "cd9556ee0e830628598fa702af24fe012283d473129abadb139393a4fd83aa92",
+        "editable": "6a230a6a55500a3eb55cb0071139eb09334ab98b02e22cbe05ba10d9f475be04"
+      }
+    },
+    "earth-apollo-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-apollo-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+      "sourceReview": "Original EA Apollo Bombardment Cruiser (Alpha Model) SCS reopened; printed statistics, movement, icon ratings, armour, all 20 numbered mounts and arc glyphs (shared side beams where printed), five hit charts and every visible physical cell partitioned. 559 ship cells, 40 shuttle cells, 240 magazine cells. Class-LH printed card and ordinary Compendium magazine critical rule reviewed; no LH-specific exception located. Browser rendering not tested.",
+      "recordSha256": "f58d916109a620d1f9e913163f23e16d701553f006a19c6d37ae0549552b6320",
+      "assets": {
+        "schematic": "f43e55b0f32866ff891a2ab2f5a51ed5fc866aed239238a7dccb8aa235e3e0d9",
+        "editable": "dd8c666e960e4523a27a11948bc501a6f9a284db1a587eeb58a11be3a0d85e0f"
+      }
+    },
+    "earth-warlock-v1-2e-s3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-warlock-v1-2e-s3",
+      "dataRevision": 1,
+      "sourceSha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+      "sourceReview": "Original EA Warlock Advanced Destroyer (Alpha Model) SCS reopened; printed statistics, movement, icon ratings, armour, all 32 numbered mounts and arc glyphs (shared side beams where printed), five hit charts and every visible physical cell partitioned. 837 ship cells, 20 shuttle cells, 80 magazine cells. Class-LH printed card and ordinary Compendium magazine critical rule reviewed; no LH-specific exception located. Browser rendering not tested.",
+      "recordSha256": "88fc62985a4427c790b6d786ccd0d21b94f699985fc8af2150c2a70aa945f87e",
+      "assets": {
+        "schematic": "49dbf790716a6015a776183d7a5aa62e631d8555cf8852e2ee7e0e4801697e3d",
+        "editable": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887"
+      }
+    },
+    "earth-hyperion-aegis-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+      "sourceReview": "Original Hyperion Aegis Cruiser Version 2 2E/SF sheet and Stage 9 physical-track overlay reopened; source identity, two unarmoured five-cell pods with rating three and power two, all weapons, charts and damage tracks compared. Compendium Experimental EW System and Called Shots sections reviewed; independent single-flight allocations, +2 called-shot bonus and critical shutdown retained. Browser rendering not tested.",
+      "recordSha256": "c86ae22ec548d627296a622f2816ca810fb1c8e4c9fa29772d266a3634ef47ed",
+      "assets": {
+        "schematic": "4819cba4b4634ac3545aae20bac0cf8d0838004a9ee37193607ca4292d86062a",
+        "editable": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08"
+      }
     }
   }
 }

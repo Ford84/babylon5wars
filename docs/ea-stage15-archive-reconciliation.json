@@ -1,0 +1,1079 @@
+{
+  "archive": "earth_official.zip",
+  "archiveSha256": "9920894d876e8593efcbf63396aa40ba33c3d7c5a4236b7dccf598341a2f976f",
+  "baselineMain": "1eee1f3ca0c4bcc852f8ec7dbc686207b3d1d240",
+  "summary": {
+    "registered-selectable": 50,
+    "separate-review": 17,
+    "station-artwork-reviewed": 3,
+    "mechanics-review": 6,
+    "development": 2
+  },
+  "rows": [
+    {
+      "member": "Dilgar Invasion/earth hyperion-alpha cruiser.pdf",
+      "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 575,
+      "serviceYear": 2216,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-alpha-v1-2e-dw",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Dilgar Invasion/earth olympus-alpha corvette.pdf",
+      "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 500,
+      "serviceYear": 2200,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-olympus-alpha-v1-2e-dw",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Richard Bax/arctic-a.pdf",
+      "sha256": "8c0bce36f096737da97af52da994c70828aa799e463500c3064c96b4e599375f",
+      "pages": 9,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/avenger.pdf",
+      "sha256": "7b3f85fae8f98e6753f4ec655ed68908e70c72bbb093a9ba688d6a16023bfb68",
+      "pages": 3,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/cotten.pdf",
+      "sha256": "b8fe62663280867991632ef56a5cf9b7308468752e069b56dac2ee292064377b",
+      "pages": 5,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/cyclops-a.pdf",
+      "sha256": "3318e3cef99b6e53432ab6175e97edda2db664f00bda9a90b189757f64700ba1",
+      "pages": 4,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/EA Big Carriers.pdf",
+      "sha256": "3d75e94cf6f24f0d7f452a7202e459a4f0ae01f9b059dd794d8c18695c469c59",
+      "pages": 8,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/ea epimetheus.pdf",
+      "sha256": "f3813774680ce3351530c3d073c5bf8eb1e9c43de5242fd3a02a2e1d876fcc50",
+      "pages": 7,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/EA Tyche-Alpha.pdf",
+      "sha256": "8f83cd3721118c1a302fbdc66906c600d12c13dc2729a3028aab0dc6194692bf",
+      "pages": 2,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/earth fighters.pdf",
+      "sha256": "f30bc15d129401e7a42ba5e63913286a52077a231a2cb51e808ede07bfb2256b",
+      "pages": 21,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/hermes.pdf",
+      "sha256": "a9aad9db9967c11df3ddf2bd7bd88bc995b6494e1525778e4aaf859e17219d7d",
+      "pages": 3,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/hyperion-eta.pdf",
+      "sha256": "26c9149b0db8529a534b458011617d1dca1b95515c959d7bf51f09cc60d81905",
+      "pages": 2,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/kittyhawk.pdf",
+      "sha256": "3027429971290e58c873b63ce1ad87cd694c0d6d9c1805804f3965474f3ec164",
+      "pages": 2,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/laertes.pdf",
+      "sha256": "90d44da4de6372083fc7b08629212e8cc881f5583527d6043d9d54feef7e3d88",
+      "pages": 4,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/nova-dsx.pdf",
+      "sha256": "06edef63ad69805dc49addf5949090decebe422aa575644ac6a58b0c392b3b9e",
+      "pages": 2,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/oracle.pdf",
+      "sha256": "d9607464f573a6289ccaac89bbe7c3ab9a75042eecdd20f73777d3da2115558f",
+      "pages": 4,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/orestes.pdf",
+      "sha256": "8a3bd7888ababc30473d5884c7ce2800543945fb5e0f2ff31ee90fb109f32d42",
+      "pages": 4,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/orion.pdf",
+      "sha256": "60b92a88cac2e4c8ce66bc5ca57129c53e73e777ce63959d943dd91d482f1507",
+      "pages": 4,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Richard Bax/xanthus-alpha.pdf",
+      "sha256": "3a79d9c75e3285e37233234dc12ca31bfc79d8ccfd0d6d0b1f36a23795a18c9f",
+      "pages": 2,
+      "classification": "supplemental-unverified-publication-status",
+      "status": "separate-review",
+      "notes": "Not silently promoted to official catalogue; multi-page source file may include several units or refits."
+    },
+    {
+      "member": "Ships of the Fleet/earth apollo bombardment cruiser.pdf",
+      "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 900,
+      "serviceYear": 2264,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-apollo-v2-2e-sf2",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth artemis escort frigate.pdf",
+      "sha256": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 650,
+      "serviceYear": 2242,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-artemis-escort-frigate-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth artemis heavy frigate.pdf",
+      "sha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 625,
+      "serviceYear": 2190,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-artemis-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth avenger-beta carrier.pdf",
+      "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 480,
+      "serviceYear": 2203,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-avenger-beta-v2-2e-sf2",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth avenger.pdf",
+      "sha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 580,
+      "serviceYear": 2240,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-avenger-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth b5 refitted.pdf",
+      "sha256": "6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Enormous Base",
+      "combatPoints": 3000,
+      "serviceYear": 2259,
+      "status": "station-artwork-reviewed",
+      "notes": "Enormous base, fixed orientation enforced by source hash. Asymmetric sections, cargo/hangars, hit charts and Energy Mine integration still need physical transcription."
+    },
+    {
+      "member": "Ships of the Fleet/earth b5 unrefitted.pdf",
+      "sha256": "fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Enormous Base",
+      "combatPoints": 1000,
+      "serviceYear": 2259,
+      "status": "station-artwork-reviewed",
+      "notes": "Enormous base, fixed orientation enforced by source hash. Independent physical transcription, asymmetric sections and cargo/hangars still required."
+    },
+    {
+      "member": "Ships of the Fleet/earth badger.pdf",
+      "sha256": "1ede9d0ebd04f6246b7789bf9b0a7688daa69e650d0f7b3e9fb37500e3003c61",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 70,
+      "serviceYear": 2255,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-badger-v2-2e-sf",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth cronos attack frigate.pdf",
+      "sha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 800,
+      "serviceYear": 2266,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-cronos-attack-frigate-v2-2e-sf2",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth earthforce one.pdf",
+      "sha256": "f0c17c163cb6c5e6fa912b19c9f2d1e65c3907e8e38130533322dfa0764f00a7",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 350,
+      "serviceYear": 2251,
+      "status": "mechanics-review",
+      "notes": "One per fleet; printed special craft Uni-Pulse Cannon; review special deployment and dedicated small-craft/escape equipment."
+    },
+    {
+      "member": "Ships of the Fleet/earth explorer.pdf",
+      "sha256": "7f717bbe724b87cbbb09ba75d2ebdd2bc28b6c74a7f3715b92436f2c2e344c2f",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Enormous Unit",
+      "combatPoints": 1000,
+      "serviceYear": 2253,
+      "status": "mechanics-review",
+      "notes": "Enormous Unit; ELINT, restricted 10%; connection-strut hits double damage to appropriate structure. Requires source-specific hit handling and layout."
+    },
+    {
+      "member": "Ships of the Fleet/earth hermes.pdf",
+      "sha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 420,
+      "serviceYear": 2168,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hermes-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion aegis cruiser.pdf",
+      "sha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 800,
+      "serviceYear": 2257,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion assault cruiser.pdf",
+      "sha256": "0c32f709ec15c10a0e020ba8b6f58198504f94cea54dd8f7ec107bdde215246b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 600,
+      "serviceYear": 2230,
+      "status": "mechanics-review",
+      "notes": "Printed dedicated EA Breaching Pod with Uni-Pulse Cannon; review armed-pod faction profile, printed craft tracks and boarding purchase integration."
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion command cruiser.pdf",
+      "sha256": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 750,
+      "serviceYear": 2246,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-command-cruiser-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion missile cruiser.pdf",
+      "sha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 650,
+      "serviceYear": 2217,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-missile-cruiser-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion pulse cruiser.pdf",
+      "sha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 740,
+      "serviceYear": 2240,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion rail cruiser.pdf",
+      "sha256": "10ef3d65087b964dbec153f4f55092e5e32b3b394b999bb369634e2a38d8d42f",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 725,
+      "serviceYear": 2246,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-rail-cruiser-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth hyperion.pdf",
+      "sha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 705,
+      "serviceYear": 2246,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-v3-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth nova starfury.pdf",
+      "sha256": "d6416671ea0a2e974f96dfaa6393b0603f69c5412a034ef9482ae88baf3b3fd3",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 52,
+      "serviceYear": 2230,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-nova-starfury-v2-2e-sf2",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth nova-alpha dreadnought.pdf",
+      "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 950,
+      "serviceYear": 2215,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-nova-alpha-v2-2e-sf2",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth nova.pdf",
+      "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 1350,
+      "serviceYear": 2242,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-nova-v3-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth olympus gunship.pdf",
+      "sha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 625,
+      "serviceYear": 2229,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-olympus-gunship-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth olympus.pdf",
+      "sha256": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 600,
+      "serviceYear": 2241,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-olympus-v3-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth omega command destroyer.pdf",
+      "sha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 1100,
+      "serviceYear": 2259,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-omega-command-destroyer-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth omega pulse.pdf",
+      "sha256": "fc7b18b26b01008add471475e578514dbf5385205ebe8333adc13adb646ae796",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Particle",
+      "combatPoints": 950,
+      "serviceYear": 2255,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-omega-pulse-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth omega.pdf",
+      "sha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 925,
+      "serviceYear": 2250,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-omega-v3-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth oracle.pdf",
+      "sha256": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 600,
+      "serviceYear": 2216,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-oracle-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth orestes-gamma.pdf",
+      "sha256": "e53bfc3349721a9215008a5492b9d9d22f49e043627d9e5770fa07121c04937b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 550,
+      "serviceYear": 2219,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-orestes-gamma-v2-2e-sf2",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth orestes.pdf",
+      "sha256": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 650,
+      "serviceYear": 2249,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-orestes-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth orion.pdf",
+      "sha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Enormous Base",
+      "combatPoints": 2400,
+      "serviceYear": 2240,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-orion-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth osat heavy.pdf",
+      "sha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "OSAT",
+      "combatPoints": 700,
+      "serviceYear": 2252,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-osat-heavy-alpha-v2-2e-sf",
+          "type": "hull"
+        },
+        {
+          "id": "earth-osat-heavy-beta-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth osat.pdf",
+      "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "OSAT",
+      "combatPoints": 250,
+      "serviceYear": 2247,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-osat-standard-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth poseidon.pdf",
+      "sha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 950,
+      "serviceYear": 2255,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-poseidon-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth sagittairus.pdf",
+      "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 700,
+      "serviceYear": 2230,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-sagittarius-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth shadow omega.pdf",
+      "sha256": "9720c7b77ac4644e3e5b9a30a0e9212c7781b715e23d8f364d4688b91b12aa47",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 2200,
+      "serviceYear": 2260,
+      "status": "mechanics-review",
+      "notes": "Advanced Armor, normal sensors, special deployment; Light Slicer Beam, Phased Pulse Cannon, Energy Diffuser need source-specific runtime capability review."
+    },
+    {
+      "member": "Ships of the Fleet/earth starfury gamma.pdf",
+      "sha256": "0102fa4166fa05afb36d8c0daf19b970d4beed15e3b162520881292c7bd9600e",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 61,
+      "serviceYear": 2259,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-starfury-gamma-v1-2e-sf2",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth starfury.pdf",
+      "sha256": "7d67a8d3b00c0691122c6fca069358f9cacf824965a8227d6c0e8839f094713b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 57,
+      "serviceYear": 2244,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-starfury-v3-2e-sf",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth tethys escort carrier.pdf",
+      "sha256": "2a2560fec576a8059f323686e23547f9d54f280dc8a691d9429dd7162db6bc8a",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 430,
+      "serviceYear": 2231,
+      "status": "development",
+      "notes": "Standard EA armed shuttle weapon and cost unresolved; mixed hangar implementation incomplete.",
+      "developmentId": "earth-tethys-light-escort-carrier-v2-2e-sf"
+    },
+    {
+      "member": "Ships of the Fleet/earth tethys laser variant.pdf",
+      "sha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 400,
+      "serviceYear": 2219,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tethys-laser-boat-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth tethys missile boat.pdf",
+      "sha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 375,
+      "serviceYear": 2212,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tethys-missile-boat-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth tethys police leader.pdf",
+      "sha256": "3f621f71506a2f20a458301b71c4c32653f6ad909a1c05375061d8fcf356fe35",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 390,
+      "serviceYear": 2243,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tethys-police-leader-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth tethys.pdf",
+      "sha256": "9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 375,
+      "serviceYear": 2246,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tethys-v2-2e-sf",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth thunderbolt.pdf",
+      "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 80,
+      "serviceYear": 2259,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-thunderbolt-v3-2e-sf",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Ships of the Fleet/earth tiger starfury.pdf",
+      "sha256": "89d391b0290cf9839c9a701a302b05fb97141315362d6de5568a3bbed766948e",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Heavy Fighters",
+      "combatPoints": 47,
+      "serviceYear": 2203,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tiger-starfury-v2-2e-sf2",
+          "type": "fighter"
+        }
+      ]
+    },
+    {
+      "member": "Showdowns-10/earth artemis gunship.pdf",
+      "sha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 650,
+      "serviceYear": 2216,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-artemis-gunship-v1-2-2e-s10",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Showdowns-10/earth hephaestus small base.pdf",
+      "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Base",
+      "combatPoints": 1000,
+      "serviceYear": 2190,
+      "status": "station-artwork-reviewed",
+      "notes": "Capital Base class, sector/hangar/cargo mapping and printed Class-S two-turn rate discrepancy remain unresolved."
+    },
+    {
+      "member": "Showdowns-10/earth laertes assault corvette.pdf",
+      "sha256": "d6cd10d3d2a275c87bbff49fa981a7b76578548a55d879e1ef1eee3e9ef3e032",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 250,
+      "serviceYear": 2200,
+      "status": "mechanics-review",
+      "notes": "Marine Barracks source system kind absent from importer allowlist; atmospheric capable; need source-backed reserve and damage behaviour."
+    },
+    {
+      "member": "Showdowns-3/earth delphi advanced scout.pdf",
+      "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 825,
+      "serviceYear": 2268,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-delphi-v1-2e-s3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Showdowns-3/earth laertes corvette.pdf",
+      "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 325,
+      "serviceYear": 2184,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-laertes-police-corvette-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Showdowns-3/earth warlock.pdf",
+      "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 1800,
+      "serviceYear": 2261,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-warlock-v1-2e-s3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-3/earth artemis alpha.pdf",
+      "sha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Hvy Combat Vsl",
+      "combatPoints": 475,
+      "serviceYear": 2168,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-artemis-alpha-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-3/earth hecate-alpha cruiser.pdf",
+      "sha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 615,
+      "serviceYear": 2228,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hecate-alpha-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-3/earth hecate-beta cruiser.pdf",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 650,
+      "serviceYear": 2232,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hecate-beta-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-3/earth oracle light cruiser.pdf",
+      "sha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 600,
+      "serviceYear": 2231,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-oracle-light-cruiser-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-3/earth tethys plasma variant.pdf",
+      "sha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Medium Ship",
+      "combatPoints": 350,
+      "serviceYear": 2191,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-tethys-plasma-boat-v1-2e-v3",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-4/earth hyperion patrol cruiser.pdf",
+      "sha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 750,
+      "serviceYear": 2246,
+      "status": "registered-selectable",
+      "registrations": [
+        {
+          "id": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+          "type": "hull"
+        }
+      ]
+    },
+    {
+      "member": "Variants-4/earth orion-upgraded starbase.pdf",
+      "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Enormous Base",
+      "combatPoints": 3500,
+      "serviceYear": 2257,
+      "status": "development",
+      "notes": "Global -18 power deficit cannot yet be allocated to isolated sections; development bundle already complete.",
+      "developmentId": "earth-orion-upgraded-v3-2e-v4"
+    },
+    {
+      "member": "Variants-4/earth tantalus assault transport.pdf",
+      "sha256": "6bb4aea355b1dec4b5df2a6a6189c2169c70b8e464fd7a186267860c703dc4a2",
+      "pages": 1,
+      "classification": "official-archive-section",
+      "printedClass": "Capital Ship",
+      "combatPoints": 600,
+      "serviceYear": 2238,
+      "status": "mechanics-review",
+      "notes": "Dedicated armed breaching pods, economic cost +25%, limited 33%; review hangar and boarding mechanics."
+    }
+  ],
+  "stage": 15,
+  "reviewStatus": "partial-final-batch"
+}

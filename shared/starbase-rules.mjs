@@ -183,9 +183,9 @@ export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){retur
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
 export function baseCalledSystemLocation(hull,damage,calledShot){
- if(!isStarbase(hull)||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
+ if(!hull||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&x.section===calledShot.section);
- if(!s||s.kind==='structure'||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ if(!s||s.kind==='structure'||(!isStarbase(hull)&&s.kind!=='aegis-sensor-pod')||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
  return {section:s.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
 }
 
