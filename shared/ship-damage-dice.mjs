@@ -1,9 +1,10 @@
+import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {rollDice} from './dice.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 // Single server-owned damage journal contract for guided and automatic fire.
 export function shipDamageDice(weapon,attack,die){
- weapon=weaponForMode(weapon,attack.mode);
+ weapon=attack.vorlon?modernShotCard(attack,null):weaponForMode(weapon,attack.mode);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns}:{}),pulse=attack.mode==='Pulse';
  const checked=sides=>{const n=die(sides);if(!Number.isInteger(n)||n<1||n>sides)throw new RangeError('Invalid server damage die');return n;};
  if(pulse){
@@ -13,6 +14,10 @@ export function shipDamageDice(weapon,attack,die){
  }
  if(attack.mode==='Flash'&&option?.accuracyDamage)return {damageDice:[]};
  const d=option?.damageDice;
+ if(option?.fixedDamage!==undefined){
+  if(attack.mode!=='Standard'||!Number.isSafeInteger(option.fixedDamage)||option.fixedDamage<1||d?.count!==0||d.bonus!==option.fixedDamage||d.perHex!==0)throw new RangeError('Invalid fixed damage profile');
+  return {damageDice:[]};
+ }
  if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
  return {damageDice:rollDice(die,d.sides,d.count)};
 }

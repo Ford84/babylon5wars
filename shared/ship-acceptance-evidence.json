@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 58973)
+Total output lines: 2220
+
 {
   "version": 1,
   "records": {
@@ -245,7 +248,7 @@
       "hullId": "minbari-rolentha-v2-2e-sf2",
       "dataRevision": 1,
       "sourceSha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
-      "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8–9. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+      "sourceReview": "Original Ships of the Fleet V2 2E/SF2 p1; printed Rogata Common (Rare in Minbari service), 725 base +75 and jammer primary hit on 8\u20139. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
       "recordSha256": "f8582e9444350312e165d1acb19faf800bbeb4837c358836f9852e5679874faa",
       "assets": {
         "schematic": "630d0b470f145d405c9166ed313a745fea1c931e9221f5cec207e3c0bb1a662d",
@@ -324,7 +327,7 @@
       "hullId": "minbari-tradana-v1-2e-s3",
       "dataRevision": 1,
       "sourceSha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
-      "sourceReview": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9–10. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
+      "sourceReview": "Original Showdowns 3 V1 2E/S3 p1; Torotha Uncommon (Rare in Minbari service), 525 base +50 and jammer primary hit on 9\u201310. Historical parent registered in deployment-only family registry. Documented in docs/minbari-batch-activation-review.md; automated acceptance for manual gameplay testing, tactical artistic appearance not independently accepted.",
       "recordSha256": "f5f514c81bfa2a41a121f05461de55fa6dd299bd023544e9e18ef8b63226a5f2",
       "assets": {
         "schematic": "1436df223d023e66482a663327af4307041bc99f093908dbed618122e8661c69",
@@ -595,1297 +598,7 @@
         "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
         "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
         "runId": 47690520391,
-        "jobId": 146211696344
-      }
-    },
-    "minbari-rogata-v2-2e-sf": {
-      "hullId": "minbari-rogata-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
-      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari rogata tug.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 650 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 468 distinct source 6.75-point vector damage squares (436 hull, 32 craft), consistent with registered counts and browser coordinate checks; 11 distinct registered mounts. Two Gravity Nets, four tractor systems and two Combat Flyers. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
-      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690541953: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Rolentha Combat Tug (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
-      "recordSha256": "aa5887d1d3ca353f34b2cbc8206d8176ac51a3d3acdd4fd5492ee30bf70190b2",
-      "assets": {
-        "schematic": "f4c1883987a32e75999770c77bbe66a0ad75b96514d9d92c3fd66b20e0da4105",
-        "editable": "b4e31f3f355ec73a5d79d394bf2aa9b80627df405db125dcbded4855827f6e15",
-        "model": "09494b9bfdd932d6709daf934d98abab3e33c40b41bdb7a5b8d1c3e2159b71d8"
-      },
-      "rulesRegression": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "battleAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "browserAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690541953, job 146211768549, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "revisionEvidence": {
-        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
-        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
-        "runId": 47690541953,
-        "jobId": 146211768549
-      }
-    },
-    "minbari-shargoti-v2-2e-sf": {
-      "hullId": "minbari-shargoti-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
-      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari shargoti heavy battlecruiser.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 2500 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 1186 distinct source 6.75-point vector damage squares (1090 hull, 96 craft), consistent with registered counts and browser coordinate checks; 33 distinct registered mounts. Capital ship, printed 10% restricted deployment, 24 fighters and six Combat Flyers; two Gravity Nets, six Neutron Lasers; second printed mount 11 disambiguated as internal mount 33, original artwork unchanged. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
-      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690561194: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Sharlin (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
-      "recordSha256": "3058e474cf49ed1822f1f5dcb27a2b3f50a5515d5dc63e675a212bd7308fe8a8",
-      "assets": {
-        "schematic": "8d1c6789c771af5be883b3e6597eea2c5871ef1ce439dbfc809cd2632acaa6e5",
-        "editable": "1e14d021fed7047d2d8bd900b7b731a81d230195441244256460fa8a7dff151f",
-        "model": "7ca1ad3d27fa90ec9f993e648429025f4777b9099f4825de434b8f88f55e9a50"
-      },
-      "rulesRegression": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "battleAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "browserAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690561194, job 146211834008, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "revisionEvidence": {
-        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
-        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
-        "runId": 47690561194,
-        "jobId": 146211834008
-      }
-    },
-    "minbari-torotha-v2-2e-sf": {
-      "hullId": "minbari-torotha-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44",
-      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari torotha assault frigate.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 550 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 270 distinct source 6.75-point vector damage squares (238 hull, 32 craft), consistent with registered counts and browser coordinate checks; 7 distinct registered mounts. Medium atmospheric-capable assault frigate, two Molecular Disruptors, two 40 CP Assault Flyers with 16 boxes each. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
-      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690580613: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Tradana (inferred reuse; native footprint is large for a medium ship), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
-      "recordSha256": "dcf42bd04cbcdc926743f93285158245d645778b730ace9bcd559eaf4e6f8a79",
-      "assets": {
-        "schematic": "ff93929b85f7c9a15c4ba149d8a8de7a71be92d8afa42d9db86b02d9464a0657",
-        "editable": "987585ae1bc3a264bc0a54ab10cfe81a6ec2fd00cccdef32818be4dedf852bcf",
-        "model": "2683730007a9e8d5ae86f0bf2fc11d5971cfeedb5cd3d8fbaf35cb0fcd51a452"
-      },
-      "rulesRegression": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "battleAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "browserAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690580613, job 146211898292, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "revisionEvidence": {
-        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
-        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
-        "runId": 47690580613,
-        "jobId": 146211898292
-      }
-    },
-    "minbari-troligan-v2-2e-sf": {
-      "hullId": "minbari-troligan-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "42668ddc61f29181aed1fcc8982eaaba07ea464a1dc80562a0704cde56e9677d",
-      "sourceReview": "6 December 2026: inspected original Minbari/Ships of the Fleet/minbari troligan armored cruiser.pdf, Version 2: 2E/SF, p.1 from supplied minbari.zip; original PDF SHA-256 independently matched. Compared printed class, service year, 950 CP, combat/manoeuvring ratings and weapon and hangar complements with registered bundle. Independently counted 574 distinct source 6.75-point vector damage squares (542 hull, 32 craft), consistent with registered counts and browser coordinate checks; 14 distinct registered mounts. Capital ship, six Gravity Nets, eight Fusion Cannons and two Combat Flyers. Review does not certify every firing arc independently or every specialist rule; retained interpretations and deferred operations documented in PR #115.",
-      "visualReview": "Inspected downloaded candidate-acceptance artifact for run 47690600047: clean and marked live SCS, actual textured model preview and tactical screenshots at facings 0 and 3. Visible layout and red damage overlays correspond to original sheet. Browser checked all track coordinates, viewport widths, model identity, anchor and all six facings. Model is Trolata (owner-requested reuse), not a newly sculpted exact hull. Retains existing Minbari native model scale; lower sheet outside captured desktop viewport, all track alignment verified by browser DOM. No claim of canonical sculpt accuracy or fleet-scale recalibration.",
-      "recordSha256": "54620c3e1bd34e7958bd61cc074aa0485b1fa700f637c7c412b87b03d8cf6306",
-      "assets": {
-        "schematic": "9de21df0d58704f83f4e2c9be646008e864a71e5d92f075a481a4398d0ff8731",
-        "editable": "1bbc33c2fc4403165470291091278a654f7819d91229d4a7f0cbe04e68b2216f",
-        "model": "75606451bf3ff1ccb38d2701b3fe112d018157dd1c8af11044b7445a5af4f536"
-      },
-      "rulesRegression": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "battleAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "browserAcceptance": {
-        "result": "passed",
-        "reference": "Ship revision acceptance run 47690600047, job 146211958765, commit 6e7f5ca23427d30275279830ac32a4d7724aacde"
-      },
-      "revisionEvidence": {
-        "testedCommit": "6e7f5ca23427d30275279830ac32a4d7724aacde",
-        "dependencySha256": "024e42a96c29fd7cea3824b3326e8a66b38da3a574af0d01de390920482cdbbd",
-        "runId": 47690600047,
-        "jobId": 146211958765
-      }
-    },
-    "minbari-rolatha-v1-2e-rp2": {
-      "approvalMode": "consolidated-merge-gate",
-      "hullId": "minbari-rolatha-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
-      "sourceReview": "Reopened Agents of Gaming Raiders 2, Rolotha Freighter, Version 1: 2E/RP2, page 1, from the original Minbari archive; PDF SHA-256 matches. Compared printed 180 points, year 1990, medium class, defence 13/14, engine 3/1, extra power 4, manoeuvring table, two side Fusion Cannons (+3/+3/+4), cargo holds and two cargo Flyers, armour, thruster labels and three hit tables with the archived record. Shared primary structure, weapons and cargo mapped to the appropriate forward/aft hit charts; retained printed spelling Rolotha. No source deviation authorised or needed.",
-      "visualReview": "Inspected the actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, model preview and tactical screenshots at facings 0 and 3; correct sheet and texture, visible matching damage overlays and map placement. Browser checks verified exact all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source, not claimed as visible in screenshots.",
-      "recordSha256": "134fd4b23335b4dc6ceb4290c7e1fa9a5c925ea465cee4f3a8dfb6bd6716d8e6",
-      "assets": {
-        "schematic": "1140eac613bb3b447847ce19375787591a8f0a868353eaee0cff38e337e01ed6",
-        "editable": "52d8a2f61dfe74aeb0d6e22d9370454ba8a090b149a7de327dae349844716d03",
-        "model": "96317208d941ed64e1e8e3040c2b05af46a8de0a92171485cc64f44818b2e40c"
-      }
-    },
-    "minbari-shaveen-v1-2e-rpp": {
-      "approvalMode": "consolidated-merge-gate",
-      "hullId": "minbari-shaveen-v1-2e-rpp",
-      "dataRevision": 1,
-      "sourceSha256": "28ac7ef608c87590b7e05d21d5ab9323611dd0023d9d303a4d0e7343317be757",
-      "sourceReview": "Reopened Agents of Gaming Raiders 1, Shaveen Patrol Cutter, Version 1: 2E/RPP, page 1, from original Minbari archive; PDF SHA-256 matches. Compared printed 525 points, year 2254, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, six mounts and their sectors, one combat Flyer, armour and three hit tables with archived record. Confirmed Fusion Cannon +3/+3/+4 (the +3/+3/+3 belongs to Shock Cannon); owner confirmed retention of +4. Reviewed variable tractor power, jammer power 5, sensor power 3; shared primary structure and individual aft thrusters retained. No Fusion Cannon deviation from printed source.",
-      "visualReview": "Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged SCS screenshots, textured supplied Shaveen preview and tactical screenshots at facings 0 and 3. Correct sheet, damage overlays, model and map placement. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source.",
-      "recordSha256": "00cdab92979ac834bf5cc6ffaf2c4fd8bee2400bfabaf7e1499759a302712ea6",
-      "assets": {
-        "schematic": "54d2342c10bedd5f6ce37ad940b10a7f076bda2919cf776f443f087dd8564cde",
-        "editable": "6a791942ed5ac42b04129457b724eeb37ed8de0b723f8509e51f4f0e2a097166",
-        "model": "41e9a8c1b57186db068f2f49927abd55b4790405553bd696bc2a926586a4d0b3"
-      }
-    },
-    "minbari-shaveen-police-leader-v3-2e-v4": {
-      "approvalMode": "consolidated-merge-gate",
-      "hullId": "minbari-shaveen-police-leader-v3-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "be579a536edcdfc9aa114965507cf5b7ec258785f102b7b65691cb2b917e3024",
-      "sourceReview": "Reopened Agents of Gaming Variants 4, Shaveen Police Leader, Version 3: 2E/V4, page 1, original Minbari archive; PDF SHA-256 matches. Compared printed 600 points, year 2254, Uncommon Shaveen variant, medium class, defence 11/13, engine 2/1, initiative +15, agility/gravitic/atmospheric notes, movement table, Molecular Pulsar replacing EP Gun, four Fusion Cannons (+3/+3/+4) and Shock Cannon, side-facing rear mounts, one combat Flyer, armour, and three hit tables. Retained shared primary structure, separate aft thrust tracks and printed specialist power notation.",
-      "visualReview": "Inspected actual run 47706788993 job 146263552815 artifact 16011836270: clean and damaged variant SCS, shared textured Shaveen model preview and tactical screenshots at facings 0 and 3. Correct distinct variant sheet, visible damage overlay and shared model. Browser checks verified all-track coordinates, fonts, viewport bounds and all six tactical facings. Lower sheet portions outside captured viewport reviewed against original source.",
-      "recordSha256": "3e035809eab7a86f64c2f3d18605a3cc2be75dd907c3136b1a42a0aa6054c783",
-      "assets": {
-        "schematic": "5275f7deac83bef2f932b6dd457b03c933c0e2ed375af15c03bda2fc7befb499",
-        "editable": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
-        "model": "41e9a8c1b57186db068f2f49927abd55b4790405553bd696bc2a926586a4d0b3"
-      }
-    },
-    "narn-rongoth-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-rongoth-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "3c4528883aa493f8dc2a3965e19d5c801efd9af6a09726524f6c1ab54887d318",
-      "sourceReview": "Reopened the original Version 2: 2E/SF Rongoth Destroyer page, compared printed points, year, class, movement rows, defence, engine efficiency, signed power, initiative, hangar, hit charts and all eight numbered mounts with the draft. Compared armour circles, system icons and damage rows on the rendered PDF; verified 317 ship cells and 16 shuttle cells against actual PDF vector fills. Shuttle ratings are thrust 4, armour 1, defence 10/12, 8 boxes each. Arcs use normalised hex sectors from the original arc glyphs. Original vector-derived artwork retains the original 612 x 792 page and editable text; outlined artwork was rendered against source. Weapon cards use the original printed power, pulse/plasma/Twin Array rules and the existing catalogue. No model required. No live gameplay acceptance asserted.",
-      "recordSha256": "6b70326cec24b9478f14b43e75bd5383a2b135e5fb85b61723abc5ab827bbbf0",
-      "assets": {
-        "schematic": "3385adb0a9b5cc2860020c9ef877553759d93465e0078b0b3af7a869781ec148",
-        "editable": "072f45b90444970c58280cc99d7787e74afb3321258e5d2c60df7faee15dacf0"
-      }
-    },
-    "narn-rothan-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-rothan-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
-      "sourceReview": "Reopened the original Version 2: 2E/SF Rothan Plasma Destroyer page, compared printed points, year, class, movement rows, defence, engine efficiency, signed power, initiative, hangar, hit charts and all eight numbered mounts with the draft. Compared armour circles, system icons and damage rows on the rendered PDF; verified 321 ship cells and 16 shuttle cells against actual PDF vector fills. Shuttle ratings are thrust 4, armour 1, defence 10/12, 8 boxes each. Arcs use normalised hex sectors from the original arc glyphs. Original vector-derived artwork retains the original 612 x 792 page and editable text; outlined artwork was rendered against source. Weapon cards use the original printed power, pulse/plasma/Twin Array rules and the existing catalogue. No model required. No live gameplay acceptance asserted. Printed Common Rongoth variant and Power Shortage -2 preserved.",
-      "recordSha256": "7c18f6bc406e9b244913f9716e8b4dce99692292fe147e27fb562d057711e5f2",
-      "assets": {
-        "schematic": "e64f7a78de9897ad677c1a01adbc76db5db2cac65ecd85e11e7a76df9535ca4f",
-        "editable": "8ff50ec9ac4598261c32b8d7dd6439f183468aad9f606933ec91cb42003c9d2e"
-      }
-    },
-    "narn-gquan-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gquan-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "5684ae20c3aa5b9b87c92d1dd68a30ddee95031715cae9e538bceae44f595de2",
-      "sourceReview": "Reopened the original Version 3: 2E/SF G'Quan Heavy Cruiser sheet and compared printed class, year, points, manoeuvring, defence, power, hangar, numbered weapons, armour, hit tables and system tracks. Matched 592 hull and 16 shuttle cells one-to-one to the PDF fills. The source-derived arc glyphs use normalised hex-sector endpoints; original 612 x 792 static and editable SVG companions generated by import-scs.py. Printed 12 fighters and 2 shuttles, thrust 4, armour 1, defence 10/12. Source-reviewed shared conventional, Flash and ballistic weapons used. No model or live battle acceptance asserted.",
-      "recordSha256": "359a906649a2c0b2dcdee4a6aed906f2e46948b89e1e08b8783ddf458443c7ed",
-      "assets": {
-        "schematic": "6bfdea2c6928da22b014f8c40304f56dd89b04c14f5d1e1c369210a72bb5affb",
-        "editable": "eab678f9034a6e4140039bdd22e6f3fcdc18aa3b9f77b3914f22f7337bcfab02"
-      }
-    },
-    "narn-glan-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-glan-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "3ac017431f6204d922a2d5276e399c869e30958e8d7df248acca0ada44bc349d",
-      "sourceReview": "Reopened the original Version 2: 2E/SF G'Lan Mag Cruiser sheet and compared printed class, year, points, manoeuvring, defence, power, hangar, numbered weapons, armour, hit tables and system tracks. Matched 600 hull and 16 shuttle cells one-to-one to the PDF fills. The source-derived arc glyphs use normalised hex-sector endpoints; original 612 x 792 static and editable SVG companions generated by import-scs.py. Printed 12 fighters and 2 shuttles, thrust 4, armour 1, defence 10/12. Source-reviewed shared conventional, Flash and ballistic weapons used. No model or live battle acceptance asserted. Printed GQuan variant (Uncommon) retained.",
-      "recordSha256": "603528113c264be96e16c4c2f50cffb67012e22f423bd079ebbd08788c66780e",
-      "assets": {
-        "schematic": "bbd7bb501c22e0f39accb0460bd37e9ae02a64a79d3feaabee3d9851e0fbf79a",
-        "editable": "b0d7cf0a9374c973259fb6738274a8ce0d7d3d80993d1281d8abd924e524e08d"
-      }
-    },
-    "narn-gquonth-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gquonth-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "25cdccb709dc06115fb68eb211228963ea0fb9861abe77baec5c822d3e9a42fc",
-      "sourceReview": "Reopened the original Version 2: 2E/SF G'Quonth Attack Cruiser sheet and compared printed class, year, points, manoeuvring, defence, power, hangar, numbered weapons, armour, hit tables and system tracks. Matched 599 hull and 16 shuttle cells one-to-one to the PDF fills. The source-derived arc glyphs use normalised hex-sector endpoints; original 612 x 792 static and editable SVG companions generated by import-scs.py. Printed 0 fighters and 2 shuttles, thrust 4, armour 1, defence 10/12. Source-reviewed shared conventional, Flash and ballistic weapons used. No model or live battle acceptance asserted. Printed GQuan variant (Uncommon) retained.",
-      "recordSha256": "1bc55a4e121bd5bd8a972ac4f3f4bc9c7b2d37a7e2e90691932845b564e8055f",
-      "assets": {
-        "schematic": "a48902e3330b28dd6d38af0fc0ab42778372ee8a8e18ea26a3e6f62482f4130d",
-        "editable": "969d259d424f9422dbc9339eb5186d364096e4621fd161ad0d48daf3d98c22bf"
-      }
-    },
-    "narn-gtal-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gtal-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "b0f8986bbc8473173e79eefbab7d47fa35e2e4796f5cc2f005d5c07c95418452",
-      "sourceReview": "Reopened the original Version 2: 2E/SF G'Tal Command Cruiser sheet and compared printed class, year, points, manoeuvring, defence, power, hangar, numbered weapons, armour, hit tables and system tracks. Matched 620 hull and 32 shuttle cells one-to-one to the PDF fills. The source-derived arc glyphs use normalised hex-sector endpoints; original 612 x 792 static and editable SVG companions generated by import-scs.py. Printed 12 fighters and 4 shuttles, thrust 4, armour 1, defence 10/12. Source-reviewed shared conventional, Flash and ballistic weapons used. No model or live battle acceptance asserted. Printed GQuan variant (Rare) retained.",
-      "recordSha256": "8a5fa05343712aa61eadb7b93a50ed749f7f3a64776d9612549e7944e24a6ad0",
-      "assets": {
-        "schematic": "bf19fd25873b6f5602ba6792e51359731bb507a27c925083798f66f668e9f010",
-        "editable": "9eae51b1efb6c5da4710b82d3def4acd4b2d925c1fa1ec711515d1baecc8cade"
-      }
-    },
-    "narn-gstor-v2-2e-sf2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gstor-v2-2e-sf2",
-      "dataRevision": 1,
-      "sourceSha256": "57d950b6e9b21c81d2011d51365e147ee00195fe7b43d2119ca54b35f66d8d18",
-      "sourceReview": "Reopened the original Version 2: 2E/SF2 G'Stor Heavy Cruiser sheet and compared printed class, year, points, manoeuvring, defence, power, hangar, numbered weapons, armour, hit tables and system tracks. Matched 594 hull and 16 shuttle cells one-to-one to the PDF fills. The source-derived arc glyphs use normalised hex-sector endpoints; original 612 x 792 static and editable SVG companions generated by import-scs.py. Printed 12 fighters and 2 shuttles, thrust 4, armour 1, defence 10/12. Source-reviewed shared conventional, Flash and ballistic weapons used. No model or live battle acceptance asserted. Printed GQuan variant (Uncommon) retained.",
-      "recordSha256": "47447482741146a928be08f46f57c82efc2c62179141ef4b54dcc6b4ec52de42",
-      "assets": {
-        "schematic": "4f82a24f2d4f61cab6f9df1ea8fcc692ecc8e1ec1588a4b04fede302f4db5a12",
-        "editable": "61e43b29f00c6a78ca5987facb8108dd0f2026f920e8010d1af7eb44b8e3d6ec"
-      }
-    },
-    "narn-tloth-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tloth-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "d3a76c4040dd9b2abe0263ff883e164d2487222195d319b0f26958dc8421aca3",
-      "sourceReview": "Original Version 3: 2E/SF T'Loth Assault Cruiser reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 535 hull and 112 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 12 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Twelve T'Khar assault shuttles (30 CP, 7 thrust, 2 armour, 9/9 defence, +2 offence, +9 initiative, eight boxes, one 1d6+5 particle gun). Four inherent Marines and assault designation from Compendium Purchasing Breaching Pods and Marines; shuttle ramming 8+2 from Kitchen Sink 9.6.",
-      "recordSha256": "02527ed961cf5bcfa21ff7df74030a6a0447bbe7c76a9d1a55620f5f848b8559",
-      "assets": {
-        "schematic": "d9dca2fc74c858f2caa5b19cb18088e363830f7a53f2929b243769ef804dccd0",
-        "editable": "5c67cca2b845f1e73f51897dd46e6f5a41e016ce78b2c5f12316a72942a194d2"
-      }
-    },
-    "narn-trann-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-trann-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "45d3614e3eadb45a520a392b4f6857821b89cd7f241f64197e9a674a39f8b6b9",
-      "sourceReview": "Original Version 2: 2E/SF T'Rann Heavy Carrier reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 530 hull and 16 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 24 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Printed T'Loth variant (Uncommon) retained.",
-      "recordSha256": "226861b87a100b8ef7d55b7c19e9d57dc78703ee9dfebc8e6c00a800e7fa9cb6",
-      "assets": {
-        "schematic": "e32fff3687d41eb0b6c5143cc1aba0d6313a69e2b86ea03aff4b7389a7a69625",
-        "editable": "5a16f1278ae8c10970a070303a2bd0f194b84216d6299584b595aabaa1f2bf45"
-      }
-    },
-    "narn-tnarr-v2-2e-sf2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tnarr-v2-2e-sf2",
-      "dataRevision": 1,
-      "sourceSha256": "b09680a64c2cfd8b6eb8ce649b7361059fedcbea5576367aa3123fb03c188772",
-      "sourceReview": "Original Version 2: 2E/SF2 T'Narr Early Cruiser reopened and visually reviewed. Exact source digest; compared printed cost, service, capital class, ramming, jump, manoeuvring, defence, power, sensor, hangar, weapon cards and mount numbers, hit charts, armour and all 527 hull and 16 small craft cells. All cells assigned once to original PDF vector geometry. Normalised source arc glyphs: narrow port/starboard forward fans and half-plane light weapon arcs. Existing converter generates static and editable SVG from 612 x 792 source. Printed 12 fighters and two eight-box shuttles. No model or live battle acceptance asserted. Printed T'Loth variant (Common) retained.",
-      "recordSha256": "2b8f00a2c9f1d95013da510a651e1c99de0ab052be8c0db9b8627b21a0ac00d5",
-      "assets": {
-        "schematic": "813656aefa7952b6720ceec92d84fc0ce4068e21f29245e9ced27a90600e6425",
-        "editable": "b86bca74322923e290cccb10c4976791389b1961f152557b816091fe6ba4f85c"
-      }
-    },
-    "narn-katoc-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-katoc-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "f0af104f84640279db42f62f379b0a535702d7372994ece4a0a76860cb8fa743",
-      "sourceReview": "Original Version 2: 2E/SF Ka'Toc Battle Destroyer reopened, rendered and compared to printed cost, year, heavy combat vessel class, ramming, movement and defence, engine 3/1, power, sensor, launch rate, weapon cards, seven numbered mounts, armour and hit charts. All 349 hull and 16 shuttle cells assigned once to exact source vector geometry. Both 28-cell forward structure banks form one 56-cell system; the split port thruster group forms one 15-cell system. Six fighters and two eight-box shuttles. Normalised arcs from enlarged source glyphs: 1 forward 120 degrees, 2 port-forward and 3 starboard-forward 120 degrees, 4 and 5 forward 180 degrees, 6 and 7 aft 180 degrees. Original 612 x 792 SVG companions generated by canonical converter. Existing source-reviewed Mag Gun, Heavy Laser, Heavy and Light Pulse Cannon modules; no new mechanics inferred. No model or live battle acceptance asserted.",
-      "recordSha256": "0ca5a34c0f6d82a8cf95d3e003c848dceb205b0302d843aa1d5e8fd5d81bd1b6",
-      "assets": {
-        "schematic": "678785ea74c5db20596aa33ded721957662d89af9660c313b047522a358951bd",
-        "editable": "f3fae8d40bc44ad008ec052e9a095f5ee9a3df0ea1cb544127ec897b9c19e3d8"
-      }
-    },
-    "narn-katan-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-katan-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "0a57231a79bba26b734d6dde7f737802eeff292bde578cb5b34cd771dc198c43",
-      "sourceReview": "Original Version 2: 2E/V4 Ka'Tan Pulse Destroyer reopened, rendered and compared to printed cost, year, heavy combat vessel class, ramming, movement and defence, engine 3/1, power, sensor, launch rate, weapon cards, seven numbered mounts, armour and hit charts. All 342 hull and 16 shuttle cells assigned once to exact source vector geometry. Both 28-cell forward structure banks form one 56-cell system; the split port thruster group forms one 15-cell system. Six fighters and two eight-box shuttles. Normalised arcs from enlarged source glyphs: 1 forward 120 degrees, 2 port-forward and 3 starboard-forward 120 degrees, 4 and 5 forward 180 degrees, 6 and 7 aft 180 degrees. Original 612 x 792 SVG companions generated by canonical converter. Existing source-reviewed Mag Gun, Heavy Laser, Heavy and Light Pulse Cannon modules; no new mechanics inferred. No model or live battle acceptance asserted. Printed Uncommon KaToc variant retained.",
-      "recordSha256": "73e735992b7d34b80421234c7c60043e9a71273b2c2924f8f124c19cee04165d",
-      "assets": {
-        "schematic": "c070da90f9db68ebd7e8db5f95e828e510faa0e44ed47df4dc5b68583f537267",
-        "editable": "8f8b16a3cfa70d529d1d7a3aefc330867e012c095decd465689777a8bb43c8d4"
-      }
-    },
-    "narn-thentus-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-thentus-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "7339d5e61388613b3ba01d1fdb5a33bbc1c388fc0f6c7b373f4fcf2f8600c6ba",
-      "sourceReview": "Original Version 2: 2E/SF Thentus Frigate reopened, rendered and compared to printed cost, year, medium class, Agile Ship, ramming, movement and defence, engine 3/1, power, sensor, launch rate, weapon cards, eight numbered mounts, armour and hit charts. All 222 hull and 16 shuttle cells assigned once to exact source vector geometry. Medium hull uses a single 60-cell primary structure; forward/aft structure chart hits resolve to that same physical track. Normalised arcs from enlarged source glyphs; original 612 x 792 SVG companions generated by canonical converter. Printed agility uses existing agile snap turn, immediate pivot and roll, turn into pivot and skin dance mechanics. No model or live battle acceptance asserted. Burst Beam printed Standard on SCS, Special in detailed Compendium electro-burst rules, pp87–88; uses the existing dedicated guided Special replay rather than physical damage.",
-      "recordSha256": "0274b3fd93a2cd99ef38610ee27ff702aca817ae02c11a9f8f665fe60742ce8d",
-      "assets": {
-        "schematic": "2c9b91c9a6c5a1f7e7415732a35854b9e7872544533f14e14ec386c9cc7f4a8b",
-        "editable": "feb3a7da9c203c81061f8a1424bf1ac1c0c93d228af7325a0f3416d2140e81cb"
-      }
-    },
-    "narn-heavy-thentus-v2-2e-sf2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-heavy-thentus-v2-2e-sf2",
-      "dataRevision": 1,
-      "sourceSha256": "e793423699e916cf9631a1a092bccbecd42aeefde773ebcdeaa93363d6bb0548",
-      "sourceReview": "Original Version 2: 2E/SF2 Heavy Thentus Frigate reopened, rendered and compared to printed cost, year, medium class, Agile Ship, ramming, movement and defence, engine 3/1, power, sensor, launch rate, weapon cards, eight numbered mounts, armour and hit charts. All 222 hull and 16 shuttle cells assigned once to exact source vector geometry. Medium hull uses a single 60-cell primary structure; forward/aft structure chart hits resolve to that same physical track. Normalised arcs from enlarged source glyphs; original 612 x 792 SVG companions generated by canonical converter. Printed agility uses existing agile snap turn, immediate pivot and roll, turn into pivot and skin dance mechanics. No model or live battle acceptance asserted. Printed Uncommon Thentus variant retained; two medium pulse cannons replace burst beams.",
-      "recordSha256": "b2bdb360076f4c79fcd4910fe8e84f03649816450ae07b1c45d644f370045ba6",
-      "assets": {
-        "schematic": "a96151d13f58401c363ad8aa5371af5e1978cd9d03f5baa0936d5596a1fd438e",
-        "editable": "a65838ad23bd9207a312d98886b3c29991eb09f17de72c13eabdad7492180222"
-      }
-    },
-    "narn-gkarith-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gkarith-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "8398e611dbc858141b0e77a0a41f1562df907221ed038f14ac565026f4561bd4",
-      "sourceReview": "Original Version 2: 2E/SF G'Karith Patrol Cruiser reopened, rendered and compared to printed class, points, year, ramming 270, jump delay 20, movement, defence, sensor, power, launch rate, ten numbered mounts, armour and hit charts. All 502 hull and 16 shuttle cells assigned once to exact original vector geometry. Six fighters and two eight-box shuttles. Printed arc glyphs normalised: forward/aft half planes, port and starboard 120 degree fans; GSten heavy pulse 120 degrees forward. Original SVGs regenerated by canonical converter. No model or live battle acceptance asserted. Pulsar Mine detailed rules (Compendium PDF pp74–75, Kitchen Sink 8.2.16) override printed Pulse (Special) label: Standard, automatic enemy craft movement, two-hex zone around ship, no EW/jink/jammer/range modifiers, 18 craft per mount per turn, defender selection before roll; printed arcs retained for display, not used to restrict the automatic zone. Original fighter flight chart independently checked.",
-      "recordSha256": "7bf476f12d48505531eda8ce481713c2d721988d9c5ff42cf031050480893c55",
-      "assets": {
-        "schematic": "1e3fecac6fce377d2b8657795548c91340f084b09c7edcfe58ebf9c750764d9e",
-        "editable": "ebdaa8417320021cc7f403d964c2ce4ad16dcbef865fb8c0be51224047440f9b"
-      }
-    },
-    "narn-gsten-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-gsten-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "a08b6ae1db62ff454037476850a480f6da63e8df769b06a327daa4898aba6a08",
-      "sourceReview": "Original Version 2: 2E/SF G'Sten War Cruiser reopened, rendered and compared to printed class, points, year, ramming 270, jump delay 20, movement, defence, sensor, power, launch rate, ten numbered mounts, armour and hit charts. All 500 hull and 16 shuttle cells assigned once to exact original vector geometry. Six fighters and two eight-box shuttles. Printed arc glyphs normalised: forward/aft half planes, port and starboard 120 degree fans; GSten heavy pulse 120 degrees forward. Original SVGs regenerated by canonical converter. No model or live battle acceptance asserted. Printed Rare GKarith variant retained, different side and aft hit ranges.",
-      "recordSha256": "a45b7e7ca4bbafcb3edcdf0a70b17dac3b1153c7b00b353acdad79fd4ad0002a",
-      "assets": {
-        "schematic": "da9acac8dc8dcc2f408e92291cf3eca1b17eaefd47f27520a08646deca1b2578",
-        "editable": "c5d0e096e58a7e6767ae6aa1ccee634f00946ef1048d11f6018da21d671d8f91"
-      }
-    },
-    "narn-trakk-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-trakk-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "a0fe0e86e3b455b4c7d3d162c7387970f6ffbc991e86bf90488664017bbd68ab",
-      "sourceReview": "Original Version 2: 2E/SF T'Rakk Frigate reopened, rendered and compared to printed cost, year, heavy combat class, ramming 120, turn cost 1/3 speed, delay 1/2 speed, acceleration 2, pivot 1+1, roll 2+2, defence 10/16, engine 3/1, initiative +6, extra power 0, sensor 6 and launch rate 1, weapons, armour and hit charts. All 224 hull and eight shuttle cells assigned once to exact PDF vector geometry. One ordinary eight-box shuttle, no fighters. Printed Atmospheric Capable flag preserved; current tactical maps have no planetary atmospheric combat, so this review covers space combat only. Normalised arcs based on enlarged source glyphs: T Rakk plasma 60-degree forward-side fans versus T Norr pulse 120-degree forward fans, broad 240-degree forward/aft light mounts. Original SVG companions generated by canonical converter. Existing Heavy Plasma, Standard Particle Beam and Pulse Cannon cards. No model or live battle acceptance asserted.",
-      "recordSha256": "063489c8c0f5ec49c3a41294fc96d21a7320c8f45f2ef651e5228e2fc7fa8d18",
-      "assets": {
-        "schematic": "1532e9519b1ac836e429b382abf9dd6b26338534df1fe92d8a24627b0c485b34",
-        "editable": "9ee11038c41b7ed53f83c37e774d2f5ebd1ed16fd94a1a0b5f4fa0da4147f5d2"
-      }
-    },
-    "narn-tnorr-v2-2e-sf2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tnorr-v2-2e-sf2",
-      "dataRevision": 1,
-      "sourceSha256": "43e25888ec6cc7e37a3231075f7e2766add97cc449ccc282afd43c0677e34689",
-      "sourceReview": "Original Version 2: 2E/SF2 T'Norr Frigate reopened, rendered and compared to printed cost, year, heavy combat class, ramming 120, turn cost 1/3 speed, delay 1/2 speed, acceleration 2, pivot 1+1, roll 2+2, defence 10/16, engine 3/1, initiative +6, extra power 0, sensor 6 and launch rate 1, weapons, armour and hit charts. All 220 hull and eight shuttle cells assigned once to exact PDF vector geometry. One ordinary eight-box shuttle, no fighters. Printed Atmospheric Capable flag preserved; current tactical maps have no planetary atmospheric combat, so this review covers space combat only. Normalised arcs based on enlarged source glyphs: T Rakk plasma 60-degree forward-side fans versus T Norr pulse 120-degree forward fans, broad 240-degree forward/aft light mounts. Original SVG companions generated by canonical converter. Existing Heavy Plasma, Standard Particle Beam and Pulse Cannon cards. No model or live battle acceptance asserted. Printed Uncommon T Rakk variant retained.",
-      "recordSha256": "cf58afaa71d5eba5e4dd54215b98a66f0acf22eba84945d31de3c6309e8c4799",
-      "assets": {
-        "schematic": "c984a872e148b2c2c005601df45fb5b7075ddeddf7c3652561b39b66bf676271",
-        "editable": "965517078c9c32de84739e5679c48e52f827147d92b115e4b269186a374b01c3"
-      }
-    },
-    "narn-varnic-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-varnic-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "4a88dbd22808b800d784f24f1a3f2a466f1f0f6bfad913b35c856e3fffa46909",
-      "sourceReview": "Original Version 2: 2E/SF Var'Nic Long-Range Destroyer reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 415 hull and 8 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed six Medium Fighters (class-restricted) and one ordinary eight-box shuttle. Source inconsistency: printed port chart 5–7 Ion Torpedo maps to actual Medium Laser mounts 3 and 4, verified against diagram and icon recognition. Original hit chart wording and original SVG retained.",
-      "recordSha256": "49021361c895addc874cf4a5d03dd2307cf3498aa3c4b4a3feb8fac46d3ab614",
-      "assets": {
-        "schematic": "103d33a0be060c731856227d44fa149a4b0e467feb0ed6fe7b870d92434628a2",
-        "editable": "6f3f940f3259e52e0247d6bfafbeb2781fd1bb809ce80ca86dffaf95ba2df1db"
-      }
-    },
-    "narn-varloth-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-varloth-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "ced31b621773748e7ae232bccdf324ff9a7a15d45e4843ea342bedfa8ca7f62e",
-      "sourceReview": "Original Version 2: 2E/SF Var'Loth Assault Destroyer reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 411 hull and 56 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed Uncommon VarNic variant retained. Six T Khar Assault Shuttles and one ordinary shuttle. Capital troop carrier designation and four inherent Marine contingents inferred from assault shuttle complement and Compendium Assault Shuttles / Purchasing Breaching Pods and Marines. Existing individual armed shuttle profile reused; troop delivery and optional pod/conversion rules remain outstanding.",
-      "recordSha256": "dc7c994dc98a4ff304213102f8e73fbf8ba8de16ae536af08a693453dc7ecc82",
-      "assets": {
-        "schematic": "d12d900b6e3745dd843b2232fabcc6aa8d9e757d8fd2e4c5e2208b57fe235702",
-        "editable": "d8a485346994a434c88a6dc14a407966fdbbeee8946e9d467b1388d8801cc45e"
-      }
-    },
-    "narn-vakar-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-vakar-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "100b4118682d53b7d3dd8e95cdf99924592274296f0659d65e86453078593050",
-      "sourceReview": "Original Version 2: 2E/V4 Va'Kar Long-Range Scout reopened, rendered and compared to printed class, cost, year, manoeuvring, engine 2/1, ramming 210, jump 20, defence 14/14, initiative +2, power, sensor, hangar, eight numbered mounts, armour and all 418 hull and 8 small craft cells. All original vector fills assigned exactly once. Split jump drive is one physical system. Normalised arcs from enlarged glyphs; original SVGs regenerated. No model or live battle acceptance asserted. Printed six Medium Fighters (class-restricted) and one ordinary eight-box shuttle. Printed Uncommon VarNic variant retained. Printed ELINT and Limited Deployment 33% use existing scout EW and fleet availability rules.",
-      "recordSha256": "ca5bb6a8439b6d848b8cdddaa64a29750b923c0f778c29f637c67fa961288072",
-      "assets": {
-        "schematic": "15e1c7b4cbb03f79d4592afa4c0217a7a719bcabb96f2a39f78086353ff08a51",
-        "editable": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9"
-      }
-    },
-    "narn-shokar-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-shokar-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "eb3d3e085e0861255b29681fe7a5bc804d15052167b68c8f66bade54445e5439",
-      "sourceReview": "Original Version 2: 2E/SF Sho'Kar Light Scout Cruiser reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 422 hull and 16 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. ELINT and 33% limited deployment reuse current EW and fleet availability; sensor 10 costs 6 power.",
-      "recordSha256": "cd24848bad53e94c4a1959319fc3c7a3dc49d300398cdb47120d58206b6040bb",
-      "assets": {
-        "schematic": "6c046f00e1e52174d25d2711fa2cb0920a251bf2f1ad6f621e71f4fcce17c2c1",
-        "editable": "909f214cdec3e9987fa292d1a2acd61758daee55fd5cade9c3b1cc7613feef2a"
-      }
-    },
-    "narn-shokos-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-shokos-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "2e37075c4118d4e4acdeae45f3c45c7448b2f40e225062dbc3fe6e0742c09b4b",
-      "sourceReview": "Original Version 2: 2E/SF Sho'Kos Patrol Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 175 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Printed aft Twin Array discrepancy retained in hit chart, with explicit override to installed light pulse mounts 4 and 5; original SVG unmodified.",
-      "recordSha256": "b94cfcb7dcec6d7ede66e30091f87fc72e909181fba013304aec6f73130ac150",
-      "assets": {
-        "schematic": "86cf7c07019451cd522bea9a54cba65221c7b9fa4a27c4431313620a66c657fc",
-        "editable": "a8cdd18b200f222a813310795291f2b6f8edb6e2e23ef4d2200beecbce05582c"
-      }
-    },
-    "narn-shokov-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-shokov-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "577b0224cd07a5a37e1749ca32bfbd32c3d3363030f57e0985b1069a464c4064",
-      "sourceReview": "Original Version 2: 2E/SF Sho'Kov Torpedo Cutter reopened and rendered. Printed points, service, class, manoeuvring, engine, defence, ramming, jump, initiative, power, complement, armour, system icon ratings, numbered mounts and hit-location ranges compared. Assigned all 172 hull and 8 shuttle cells once to exact PDF vector geometry. Every arc endpoint independently measured from the corresponding vector glyph and rounded to the nearest 30 degrees; visually checked mount ownership. Canonical converter retains source artwork. Existing weapon mechanics; no model or live gameplay acceptance asserted. Medium ship: single 48-cell primary structure for both aspects. Agile pivot/roll printed single 2/1 costs encoded in existing two-entry format; immediate manoeuvre charges first value only. Atmospheric capability retained as metadata; no atmospheric combat map. Rare ShoKos variant; three Ion Torpedo launchers.",
-      "recordSha256": "b65fc2d77140ba13a6a12e7b34ab2c6f57e05be785d81aebe033a211f4aa2a09",
-      "assets": {
-        "schematic": "dd229bf34bdf7fea2711263416b1003eebf0c70af278eb0bcf9382897fbdd05e",
-        "editable": "2f4c4bc88adfe82404e3ce31fa1096907da8f4329a8770df704d5fc6b5e33bf2"
-      }
-    },
-    "narn-bintak-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-bintak-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
-      "sourceReview": "Original Version 2: 2E/SF Bin'Tak Dreadnought reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 874 hull and 32 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 10% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 21 mounts: six Heavy Lasers, five Twin Arrays, five Light Pulse Cannons, two Ion Torpedoes, two Energy Mines and one Mag Gun. 18 fighters; hangar launch rating 6; sensors 10/6 power and jump engine 5 power.",
-      "recordSha256": "dd58c709145ee734defd707ee584595aba40c11155038c8d274d98b0a7a1dbee",
-      "assets": {
-        "schematic": "2ccc754212c4c831c48c2d7e4ff508638118ff858d56ea0745499aecffa40d50",
-        "editable": "c826f9b2d74cb5f032c7543a03fa7291e71aaaf403d65f3ded2614e3dec713b2"
-      }
-    },
-    "narn-dagkar-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dagkar-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "b62210cdccdb1d944269826525f8147b6d2793e45b5548123ab40274c6450e7f",
-      "sourceReview": "Original Version 2: 2E/SF Dag'Kar Missile Frigate reopened and rendered; compared all printed class, service, points, manoeuvring, defence, engine, jump, power, sensor, hangar, individual numbered weapons, armour and hit charts. Assigned all 244 hull and 16 shuttle cells exactly once to PDF vector fills; independently measured corresponding gray arc glyph endpoints, normalised to nearest 30 degrees. Regenerated both SVGs with canonical converter; existing fleet percentage limit 33% retained, original printed wording preserved. Existing Energy Mine, Ion Torpedo and other source-reviewed weapon modules; no model or live gameplay acceptance asserted. 12 separate generated ballistic launchers: six Energy Mines, six Ion Torpedoes; three shared printed forward arc glyphs (one all-mines and two three-torpedo groups). The same 55-box primary structure receives both forward and aft structure hits. No magazine or missile rack (distinct DagKur design deferred).",
-      "recordSha256": "39eb5a2dafb239845713871f6e18acb3e71178abfba837330d89a9f75eee90fc",
-      "assets": {
-        "schematic": "7e75e50510f6a3298e4423a0f7848305f36fb3f58de8cd4a9fd67396e2ab089b",
-        "editable": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd"
-      }
-    },
-    "narn-arcismus-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-arcismus-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
-      "sourceReview": "Original Arcismus Supply Ship Version 2: 2E/SF rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 436 physical hull boxes plus 32 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted.",
-      "recordSha256": "25b2eb8815a594a34c8d19cef0e06415367b3014ca4efc42c3202f8637f0d0f2",
-      "assets": {
-        "schematic": "60c81ec63575287dc56d480ebccbceb6f37f4c5dba5b84ab94cd3f0dc9d61f8a",
-        "editable": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699"
-      }
-    },
-    "narn-tlacran-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tlacran-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
-      "sourceReview": "Original T'Lacran Barge Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 276 physical hull boxes plus 8 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Unarmoured cargo A: no armour circle printed, zero protection per general armour rule. Both aft and primary cargo hits resolve to this same 150-box track. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
-      "recordSha256": "87d9107ac6f568f77ba0110d6fbea2d6311386fdc054697d4546eca8bf281538",
-      "assets": {
-        "schematic": "bb8656f23ddac3ddf877756e602350c57f78dfb0cedaddaaf3ff93068bc6f9c5",
-        "editable": "a7e86fb5810033740a59bf05976799a7fa4bac0386a17e4cd7a97cb0fb4a8398"
-      }
-    },
-    "narn-tlos-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tlos-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
-      "sourceReview": "Original T'Los Bulk Freighter Version 1: 2E/RP2 rendered and compared to printed stats, weapons, armour, icon values, hit locations and all 721 physical hull boxes plus 80 dedicated eight-box cargo shuttle boxes. All physical source vector cells assigned once; separate historical inset excluded if present. Original arcs measured from gray vectors and normalised to hex-sector angles. Cargo hold transfer ratings are printed numbers, not armour. Dedicated cargo craft reuse reviewed cargo-transfer/recovery logic with printed eight-box, thrust 4, armour 1 and 10/12 defence; shuttle initiative +9 from Compendium. No model or live battle acceptance asserted. Cargo A/D forward chart spans both forward cargo bays; side BC/EF resolves to the respective side pair. Quarters are two separately armoured passive civilian compartment tracks; no inferred passenger transfer rate or headcount. The printed early-service particle-beam inset is not a modern mount. Only the 2244+ pulse configuration is enabled by this bundle; historical reconstruction remains pending.",
-      "recordSha256": "47f6db338eb15bdcddaa2f7cfbe5e42553e554a43f051770bc5eecd2b4b0c93a",
-      "assets": {
-        "schematic": "b9f337e51c2e222e27858b8259139a897974c075eb231cd5c9bc5b7a1fb37ebc",
-        "editable": "9275e67d1b78d7b7658e98d99d5529c99f1aed558e06999bcf35b98b59f02c4d"
-      }
-    },
-    "narn-privateer-lkarus-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-lkarus-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
-      "sourceReview": "Original Privateer LKarus Raider Cruiser v1 2E/RP2 reopened, rendered and compared to printed class, service 2231, 450 CP pulse configuration (servicePeriod 2244 onward), 270 ramming, 32 jump delay, turn and delay 1x, accel 3, pivot 3+3, roll 2+2, defence 14/16, engine 3/1 with 12 free thrust, sensor 5/3 power, power and initiative 0, limited availability 33%, six fighters and two ordinary eight-box shuttles. Reviewed all eight numbered mounts, their original arc glyph vectors, individual armour and hit charts. All 475 hull boxes and 16 shuttle boxes assigned once to original coordinates; two-box historic inset excluded. Cargo A ten boxes transfer rate 2; jump drive aft per printed chart. Existing weapon, cargo, movement and jump mechanics. Original converter exports both SVGs. Historical 430 CP refit remains separate; no model or live gameplay acceptance claimed.",
-      "recordSha256": "4c2e5d867ffd3ddc34431a2dc51ffa66c6a4693bf15a58faf099cba8cb4338de",
-      "assets": {
-        "schematic": "673a51da969680df29bfaecfc7baf7d7821c99b91e0a86390eb60091625da9f7",
-        "editable": "c057a8baeea01424de0a96dbdabefb12e5d1c1252f1f3bfe29d1790d5a86d605"
-      }
-    },
-    "narn-lkarus-v1-2e-rpp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-lkarus-v1-2e-rpp2",
-      "dataRevision": 1,
-      "sourceSha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
-      "sourceReview": "Independently reopened original 2E/RPP2 p1 and compared printed stats, all hit chart ranges, all ten numbered weapons, system armour and ratings, 496 hull cells and 16 shuttle cells with the coordinate-overlay and both rendered SVG companions. Static sheet matches original printed geometry and labels; editable sheet preserves geometry and positioned source glyphs with existing game font mappings. Generic fallback renderer has encoded numerals/title spacing issues; actual in-game font display remains unverified. Existing heavy/medium plasma and light particle cards match printed damage, fire control, interception, range and charge; 20-box cargo hold rate 2, primary jump engine power 3, six fighters, two shuttles, no model required. This is source review, not gameplay or browser acceptance.",
-      "recordSha256": "e30e4c1d8a6f1f759fdcbb7fae327f3c92413d8ad1e707d6a34f1ddacdb6ad87",
-      "assets": {
-        "schematic": "963bc27b860ce0fb723233095863a014469e82712dd7e645987dac9a184220d2",
-        "editable": "237ce7cd69fb5074551eca03aebc198e77d87c3ed06233c827fbedec1c33a811"
-      }
-    },
-    "minbari-ashinar-v1-2e-babcom": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-ashinar-v1-2e-babcom",
-      "dataRevision": 1,
-      "sourceSha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
-      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2066; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
-      "recordSha256": "0958c61c3a2eabc416539b293aa668a2a4a119b9649f6b63e83031c6354416b8",
-      "assets": {
-        "schematic": "d316cebee32c9f1efd3fe9e35ac8203193d6c5eea61e0d968c2dfc72aeb56851",
-        "editable": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40"
-      }
-    },
-    "minbari-ashinar-v1-2e-babcom-2067": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-ashinar-v1-2e-babcom-2067",
-      "dataRevision": 1,
-      "sourceSha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
-      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2066; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
-      "recordSha256": "55d88c6f379614156d1d3b31288f3094cf01f5a2eef6f18baa01fe96a9f7df6c",
-      "assets": {
-        "schematic": "d316cebee32c9f1efd3fe9e35ac8203193d6c5eea61e0d968c2dfc72aeb56851",
-        "editable": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40"
-      }
-    },
-    "minbari-tinshara-v1-2e-babcom": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-tinshara-v1-2e-babcom",
-      "dataRevision": 1,
-      "sourceSha256": "d56978b7fd24c3469d2192d0d3ab5bb4c06db136ddb86651f9769f98d5ef6727",
-      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2052; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Molecular Disruptor retains the existing rules-text Raking-only interpretation of the printed R/P discrepancy (Rules Compendium, Molecular Disruptor; current shared weapon module). Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
-      "recordSha256": "104c2b937e0e1dc8eedb67012efc0eb36fa6fcf070cc4448a8c990834db170ef",
-      "assets": {
-        "schematic": "d6d9d000ee6a8175487513514817dbecfb25bd159f033d5d199111c8821af0ba",
-        "editable": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2"
-      }
-    },
-    "minbari-tinshara-v1-2e-babcom-2053": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-tinshara-v1-2e-babcom-2053",
-      "dataRevision": 1,
-      "sourceSha256": "d56978b7fd24c3469d2192d0d3ab5bb4c06db136ddb86651f9769f98d5ef6727",
-      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. The printed rarity changes after 2052; represented by two nonoverlapping inclusive servicePeriod records, keeping the same printed service year and parent. Historical selection relies on choosing the appropriate period; no new automatic scenario-year enforcement is claimed. Both use the registered Tinashi parent model. Molecular Disruptor retains the existing rules-text Raking-only interpretation of the printed R/P discrepancy (Rules Compendium, Molecular Disruptor; current shared weapon module). Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
-      "recordSha256": "a2d737814b5606023ed5bc6484cbef4dbebf5de422752c4810208628c8468932",
-      "assets": {
-        "schematic": "d6d9d000ee6a8175487513514817dbecfb25bd159f033d5d199111c8821af0ba",
-        "editable": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2"
-      }
-    },
-    "minbari-torotha-upgraded-v1-r1": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-torotha-upgraded-v1-r1",
-      "dataRevision": 1,
-      "sourceSha256": "3968469514fedb36b6a5e0e801ce7e3a16a43ca0ada19473d6aa0ac84c047a32",
-      "sourceReview": "Second source reading: visually compared the rendered original PDF with the transcribed specifications, manoeuvring and combat datacards, each numbered mount and arc, system armour and damage tracks, hangar and craft cards, and all printed hit-location rows. Re-extracted source vector rectangles and sectors and checked the individual coordinates and angles against the assembled record. Original PDF bytes match archive member and SHA-256. Static SVG equals regenerated PDF path export; live SVG retains the original vector elements and text with established project font mappings. Compared weapon cards with current shared catalogue and craft complement with existing Minbari craft profiles. Side thrusters are primary damage systems with explicit thrustSection; both forward and aft structure results route to the single primary structure. Assault ship status retained from the official parent Torotha, whose printed hangar and identical Assault Flyer card establish the same role. The shared model is inherited from that registered parent. Source classification remains provisional expanded official under project policy. This is source review, not a successful game importer or runtime test.",
-      "recordSha256": "9c991b13567e208857d9e0218eb2342249708b2a6be83da80da8ed3e2f0798f9",
-      "assets": {
-        "schematic": "fbc67b57f74e13b7413dcf256102e50c1e5239aedc495ea10f9c20ee2b71b855",
-        "editable": "363090bb7231588ba3af8ded674fdaf24f0868244d2d1ec26879a3342ff87b40"
-      }
-    },
-    "minbari-neshati-v1-r1": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-neshati-v1-r1",
-      "dataRevision": 1,
-      "sourceSha256": "0738977fcbebc2f7f920215ecb25713571b916235740fd97f97c6bfd780fff14",
-      "sourceReview": "Reopened and visually compared the original PDF p.1 with the printed header statistics, manoeuvre tables, weapons and numbers, sections, armour, hangar, system power marks, craft cards, arc sectors and hit chart rows. Source bytes match the exact Minbari archive member. Independently re-extracted all 761 source vector damage rectangles, including craft tracks; one-to-one coordinate match within 0.001 points. Static SVG equals regenerated outlined PDF SVG; editable SVG preserves all non-text geometry and original text, with replacement-character separators normalised to spaces where applicable. No new fonts. Weapon cards match existing catalogue. Common Neshatan variant, 2263, 2000 points, 33% deployment; printed two Improved Neutron Lasers initially sustained charged. Existing Stage 9 engine and registered initial-sustained-charge mechanic applies; normal double power is retained (7 each, 14 total). No automatic hit or cooldown exception. Jammer printed power 5. Expanded-source classification remains provisional, not certified official publication. Source review only; see separate engine and importer validation results. Registered variant parent model reuse is requested; full checkout must verify model asset bytes before apply.",
-      "recordSha256": "762984ba92c0344f03cb7477e68194189735abfe8dc68982ac2863afe184a02e",
-      "assets": {
-        "schematic": "0eb3a66e5fd149e9aa83d3f79f0d5a1686a699402530327bb758978b6558a37e",
-        "editable": "6072ddeb497b82387f7b1a0b07bb2c8127d692b1702c7b6661b1822e9ed09964"
-      }
-    },
-    "minbari-sharzha-v1-2e-babcom": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-sharzha-v1-2e-babcom",
-      "dataRevision": 1,
-      "sourceSha256": "7d55c6cc06364cc62878d147f8033b4fdfb0829d2d817813783a5ac1e0c85004",
-      "sourceReview": "Reopened and visually compared the original PDF p.1 with the printed header statistics, manoeuvre tables, weapons and numbers, sections, armour, hangar, system power marks, craft cards, arc sectors and hit chart rows. Source bytes match the exact Minbari archive member. Independently re-extracted all 1000 source vector damage rectangles, including craft tracks; one-to-one coordinate match within 0.001 points. Static SVG equals regenerated outlined PDF SVG; editable SVG preserves all non-text geometry and original text, with replacement-character separators normalised to spaces where applicable. No new fonts. Weapon cards match existing catalogue. Rare Sharlin variant, 2268, 3000 points, restricted deployment 10%. Four EM shields factor 2 and printed arcs; defence 15/19, shielded 13/17. Tractor power mark ? is variable, matching standard tractor mechanics, not a fixed value. Jammer printed power 5. Both side charts retain printed 4–6 Molecular Pulsar, with no side Pulsar installed; ordinary damage falls back to facing structure and Flash rerolls using tested registered rule, not a claimed erratum. Expanded-source classification remains provisional, not certified official publication. Source review only; see separate engine and importer validation results. Registered variant parent model reuse is requested; full checkout must verify model asset bytes before apply.",
-      "recordSha256": "5ce8edaa954f182b4a0650382db86d5299548ba537e6cace78d13086f3b46fa5",
-      "assets": {
-        "schematic": "a0c794e7bcf18510e5518f50410eb8ca6931e0ce46602e7b7168b40c3b5e4f2c",
-        "editable": "6b4deef25f2c86c0c6a9ddcd630cbbe604b3e10fbc99d6a18de83654207ed252"
-      }
-    },
-    "minbari-black-star-ii-v1-2e-g": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-black-star-ii-v1-2e-g",
-      "dataRevision": 1,
-      "sourceSha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
-      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 287 unique source vector boxes matched within 0.000032pt. Existing font mappings only. Point value printed ?; user authorised provisional metadata zero. 81 CP per Combat Flyer, 2 flyers. Sensor power 3, jammer power 7; tractor variable, not invented. No jump engine. Single primary structure and forward/aft charts, printed 1/3 manoeuvre ratios derived using standard rounding. No unrelated model assigned. Expanded-source provenance remains provisional.",
-      "recordSha256": "6af81e26d97e10b3eb6bd0928dc41c40129a0b5adc2771358fba07940fc120d8",
-      "assets": {
-        "schematic": "0441a233d7b01f5a1b3aa42faa91e401c9838ba20f2e45f4d983509531c2554a",
-        "editable": "2c7ecd7884499c80e5cdbdb4b3ed92d671160a37fd12171ef851774c0d1a4ea6"
-      }
-    },
-    "minbari-blue-dwarf-v1-4-r1": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-blue-dwarf-v1-4-r1",
-      "dataRevision": 1,
-      "sourceSha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
-      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 104 unique source vector boxes matched within 0.000027pt. Existing font mappings only. 350 points per independent ship, 33% except IA service. All-round shield factor 2, jump shutdown allowed, Control 8, Drive 9, shortage 3. Source shows four identical units; top-left is the single active vessel on the full source sheet. Combined systems, chart and jump rules supported; secondary arc-priority added across guided, standard, beam, ballistic, fighter and burst paths. Actual source hull tests cover standard-volley arc priority. General called shots remain unsupported across the game; do not represent this as fully tested in battle. Expanded-source provenance remains provisional.",
-      "recordSha256": "ceb136e6b4c528617d463fa3d09d8b9a8bcdcc6611ae0902318e6b3e1cde32e4",
-      "assets": {
-        "schematic": "025581635a9b3cdf31a1e630b02cb80b3526c141d6e06925c008b9262a6ea235",
-        "editable": "843fdf395a4179b0b78a3a6d87a00db6e6ead845e6a3c7657ee886c7b4cc92ca"
-      }
-    },
-    "minbari-drala-fi-v1-r1": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-drala-fi-v1-r1",
-      "dataRevision": 1,
-      "sourceSha256": "15cb3e1fbeb4ec95e4609aceae71044c1f783f3a6b548851e79058a2970261d8",
-      "sourceReview": "Reopened original SCS p1 and compared visible stats, system icons, mount numbers, printed arcs, charts, armour and craft cards. Exact original archive bytes and 1190 unique source vector boxes matched within 0.000020pt. Existing font mappings only. Unique Shargoti variant: 2750 points, +1 scenario-wide Minbari initiative. Printed forward 12–13 EP Gun has no corresponding mount; map that printed token to the two otherwise unreachable Shock Cannons (project adjudication, NOT confirmed errata). Both side Gravity Net tokens remain unchanged and use normal missing-system fallback. The local importer used a deferred model; this transfer bundle requests the existing Shargoti parent model, subject to full-checkout asset verification. Expanded-source provenance remains provisional.",
-      "recordSha256": "e4d370b94a3f1f9c60e79d00c7b818c03ef22c1f747285a44dd21785712d911c",
-      "assets": {
-        "schematic": "bbf3a10a109520c2cfeb1237a6fa26eda46db7667a466ed8621269b78607792c",
-        "editable": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3"
-      }
-    },
-    "narn-dsharda-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dsharda-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "3138f9dad0486a838312ed2085f73fd8a15a5c85ba87997e3cde3bd34894be7a",
-      "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
-      }
-    },
-    "narn-dsharda-pulse-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dsharda-pulse-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "561a473ae98ac69c2232884a1013dc8df51a485eac06c20c2f2ff784fef43b02",
-      "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
-      }
-    },
-    "narn-dtarn-plasma-v4-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dtarn-plasma-v4-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
-      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 175 CP, service 2213, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 80 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "5a32edd97027a9082f27f78d21428c414a8d32136570b4efed559d91a9c3a836",
-      "assets": {
-        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
-        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
-      }
-    },
-    "narn-dtarn-escort-v4-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dtarn-escort-v4-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
-      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 200 CP, service 2236, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 85 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "b607e6aa575c113de998c0449dca9460444642c7088bdebf891d03abdce8f208",
-      "assets": {
-        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
-        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
-      }
-    },
-    "narn-dtarn-pulse-v4-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dtarn-pulse-v4-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
-      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 225 CP, service 2241, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 81 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "2d6a48e208fdb901861ebcb52ec3f93dfc4c8e72300248ea699ad1389477fa10",
-      "assets": {
-        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
-        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
-      }
-    },
-    "narn-dtarn-attack-v4-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dtarn-attack-v4-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
-      "sourceReview": "Original Version 4: 2E/V4 p.1 reopened and rendered; reviewed printed 225 CP, service 2246, initiative +14, 5 Control EW, 8 Drive thrust, manoeuvre notation and all physical tracks. The 85 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "11828ffe90bf67926c59236e4190f27b57d478f5b7515fda55c3d3d9f1d485b8",
-      "assets": {
-        "schematic": "4c9015779b18c149d5fb77cb5787a36fe5e5abd0adbc4ca87c3247b092ccde70",
-        "editable": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407"
-      }
-    },
-    "narn-privateer-lshon-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-lshon-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 120 CP, service 2223, initiative +8, 3 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 58 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "81df9ae61d2fc7d93547b3ef5464caef4f3d55ae5a49ddf202cffc85c818896d",
-      "assets": {
-        "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
-        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
-      }
-    },
-    "narn-privateer-lshon-pulse-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-lshon-pulse-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 150 CP, service 2244, initiative +8, 3 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "ddd01e9819777d676d66159b7753022e7f972f831f9b204a3f72d2001c6dad66",
-      "assets": {
-        "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
-        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
-      }
-    },
-    "narn-dagkur-v1-2e-s9": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-dagkur-v1-2e-s9",
-      "dataRevision": 1,
-      "sourceSha256": "f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8",
-      "sourceReview": "Original Dag'Kur Version 1: 2E/S9 p.1 reopened and rendered; 725 CP, 2218, Medium Ship, defence 14 all aspects, initiative +12, printed manoeuvring table, 33% limited deployment and Common Dag'Kar variant, eight 6-box forward Class-S racks and 20 missiles per rack, separate 222 physical boxes and 16 shuttle boxes. Basic Missile 20 Standard damage, range 15, no defensive interception rating, +3/+3/+3 rack fire control, one missile per two turns. Regenerated source geometry and both SVGs match staged assets, and 160 independent ammunition rectangles match source. Compendium PDF pp.102–104 confirms +3 missile guidance, 45 travel, finite ammunition and natural-20 magazine critical. Full basic loadout only. Browser font fidelity, specialist ammunition and optional 3D model remain separate work.",
-      "recordSha256": "5f8de9452e3ab3e55011c5864c76c93e819873e7869fd4073146b37fc6e5c088",
-      "assets": {
-        "schematic": "1f045f898fa42a9ee6c3849f054dc6b83a142328092543945cde1f50920809ed",
-        "editable": "21d08960af205d4e214bf8036a325291da520cddcddf64bea8192a8783ce475b"
-      }
-    },
-    "narn-privateer-tlaca-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-tlaca-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
-      "sourceReview": "Original Raiders II Privateer T'Laca Version 1 2E/RP2 p.1 reopened and rendered. Printed 300 CP pulse refit from 2244, original service 2226, 280 CP earlier light particle version not activated; Medium, defence 12/15, initiative -4, acceleration 3, engine 3/1, pivot 3+3 and roll 2+2. Four installed weapon mounts, 151 hull boxes and eight cargo craft boxes, printed hit charts and both independent hangars match reproduced source. Primary bay capacity/rate 1, aft pod capacity 12/rate 6; one unarmed Cargo Shuttle, thrust 4, armour 1, defence 10/12. All original rectangles retained, cargo track retyped rather than duplicated. No invented cargo hold, model, or earlier refit. Both staged SVGs match regenerated artwork.",
-      "recordSha256": "6833837e842228b9a23e1762f4826b96f266b065e9d1333eaf002e89d648dd9f",
-      "assets": {
-        "schematic": "a38c73f803a709ecc26209a1e8739ca5c6337279736a5ed816d8124235723cc7",
-        "editable": "e88fe9f178f211e6996190088e5efbc2a4bbbf513867fcc6ac233e0da26dd022"
-      }
-    },
-    "narn-privateer-lkarus-early-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-lkarus-early-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
-      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2231–2243, 430 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 4 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 475 minus 8 equals 467; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
-      "recordSha256": "2be784282b90c7fd68dea273220ed46838534e8f89c5255c7aebd346493de67d",
-      "assets": {
-        "schematic": "d4afcc8c4cefe7f620bdb79dd9672fec176ae16d35b60a8d1adf6c7e76fdc207",
-        "editable": "48c564cc3bcfef1f9ab1268d8ed2fcd8a53a21e443667d78442d5caddc737b4b"
-      }
-    },
-    "narn-privateer-tlaca-early-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-privateer-tlaca-early-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
-      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2226–2243, 280 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 2 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 151 minus 4 equals 147; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
-      "recordSha256": "a028e7dec7e53218c10b263e4a6312d7001648255a14e52aef9e78150197c337",
-      "assets": {
-        "schematic": "3f6ea228877de98911c98519bb4b5dabbad0ca05f2f56d1054806c66d0d5eff6",
-        "editable": "0b390a9c340690d8bbdbcce2667090f01f366c6f312980750a4e62e5e726dcca"
-      }
-    },
-    "narn-tlacran-early-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tlacran-early-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
-      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2217–2243, 110 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 2 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 276 minus 4 equals 272; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
-      "recordSha256": "86efc7cba0ba327ae401d408886e5e5e7181ad945e6da654d104ab5c0fceb59f",
-      "assets": {
-        "schematic": "d7303abccfc22ccd4aac14bdb91278bed24ba0dc9b18f895d72ceea1f157e168",
-        "editable": "23a4c1865be0536ef0980420abb9fa0b6b511427c4ce699f4acd77f1459a4004"
-      }
-    },
-    "narn-tlos-early-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tlos-early-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
-      "sourceReview": "Original Raiders II Version 1: 2E/RP2 p.1 reopened and rendered. Printed note specifies 2223–2243, 240 CP and Light Particle Beams in place of Light Pulse Cannons. Original inset has a 15.75 x 33 point vector icon and two 6.75-point vertically aligned boxes; exactly 4 numbered later pulse mounts replaced, keeping printed mount centres, armour, orientation, arcs and hit-chart roll ranges. Source weapon card: 1d10+4 standard damage, -2/hex, +3/+3/+3 fire control, -2 interception, one shot per turn. Original source hash checked, later mount tracks verified against source drawing coordinates. Hull total 721 minus 8 equals 713; nonweapon systems, hangars and cargo unchanged. Both source-derived SVGs explicitly mark later card not installed, show new damage boxes and correct points/chart. Parent remains selectable from 2244; early record inherits deployment limits and points. Other rules and artwork unchanged. Early configuration is derived from the printed inset, not an independent original PDF. Browser rendering acceptance and dedicated models remain separate.",
-      "recordSha256": "d699cc4fd394d525bd40208e13a9a6346f289ab6be2ad9c21c225a30d9b51989",
-      "assets": {
-        "schematic": "cfafb5563b7b98b3720d2d0e48e5cff4c7b4240a86dc830d255f501f118696e5",
-        "editable": "2362d42f3261b4aea5bb5209ebb720b19fb18db522a3c04634943b571e9ad83b"
-      }
-    },
-    "centauri-phalanx-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-phalanx-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
-      "sourceReview": "Reviewed original four-copy satellite SCS: service date, points, defence, initiative, ramming, sensor rating, weapon cards and arc glyphs, armour, exact first-diagram cells and printed d20 chart. Source member SHA-256 checked; shared stationary and unmanned satellite mechanics, no invented engine or C&C.",
-      "recordSha256": "19b94142ac714a666e11eb23a8c386166e4cfa279377309904c34eb8602162ed",
-      "assets": {
-        "schematic": "5604e6a7dd22fcded682840f257544f330173389af7f7c77e7214c564f165f41",
-        "editable": "538ae358e6e40c0f71db6de4e5fd5f1067b94d3dff646842198f6ef126063e1a"
-      }
-    },
-    "minbari-sheganna-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "minbari-sheganna-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "6b0116261e4f9d05bc4c20f3cd3afa05261c027f6e5c806a8949a2244307b841",
-      "sourceReview": "Reviewed original four-copy satellite SCS: service date, points, defence, initiative, ramming, sensor rating, weapon cards and arc glyphs, armour, exact first-diagram cells and printed d20 chart. Source member SHA-256 checked; shared stationary and unmanned satellite mechanics, no invented engine or C&C.",
-      "recordSha256": "84693276db5127504c4704591814054e03d374092fa6fe508f230da6d657590e",
-      "assets": {
-        "schematic": "9a7bda35ca17ede06739f8d1e9974a05c32cd341b5dab3c2e14372d6606ff7cf",
-        "editable": "8762914496c3e023944c306961222b661362927edae316e3a1d97f61dcd05a95"
-      }
-    },
-    "narn-tgan-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-tgan-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "59edef437711f7322a3770bb35417f8d6a9d7c59c721296888434b0fdb1c9005",
-      "sourceReview": "Compared original 2E/SF T’Gan sheet: 225 CP, 2242, defence 10, EW 6, initiative +12, ramming 20, five weapons, 76 individual cells in first of four identical diagrams, primary hit chart. Printed arcs, armour and damage tracks unchanged from verified source transcription. Compendium printed p170 and Kitchen Sink 9.8 support stationary operations, combat pivots, control and tow restrictions.",
-      "recordSha256": "607eb1d42c8f493cc6fc1a9a188d80ed1185ffb8ba6f1cbc6cee6a9b80154cbd",
-      "assets": {
-        "schematic": "e703ebc9f7affa219a98c8b83e586a6edb40dc8d314c2e16afde43e08c1c2a3e",
-        "editable": "df6a70ff136174c6df8c14aa4d92d71b73c81df1280c733223ea4f236da7eb1b"
-      }
-    },
-    "centauri-javelin-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-javelin-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000040 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Cargo A transfer rate 1 and separate quarters retained; three Twin Arrays have 240-degree arcs. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "a430f1c5e74d28f8aa1d16143314de5c53bd5394af65daf3071552a5b43edb12",
-      "assets": {
-        "schematic": "0c1d7e99858d19fb529ec4fe1438df540c6959eb860a3ff804ce66e03924cec2",
-        "editable": "181f5ecfca3b1e45c1e4f7783e2e78e605ca696d11910537be14ee9afbbd8be0"
-      }
-    },
-    "centauri-jenas-v3-2e-wcr": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-jenas-v3-2e-wcr",
-      "dataRevision": 1,
-      "sourceSha256": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "e0de0c7fa9964fb294353e4cf98d259bb9e0ac1470de683e6b41e679bd3f520d",
-      "assets": {
-        "schematic": "3978c0390e1116a943db9890d6c6be4ab429c4551a3a435797689edfc0ba786c",
-        "editable": "4073b8de3691a25530013e84c7d9f0cc8df536376ded5964836d17c5f483c806"
-      }
-    },
-    "centauri-lupa-escort-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-lupa-escort-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "6a54d03ce26a0045946248fbfccf52a3e6b5603691d72b5d596d50af79effbe0",
-      "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
-      }
-    },
-    "centauri-lupa-matter-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-lupa-matter-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "5782ae04f31afbcf6d8ef40841ceb15444b9b529a8c084b55923b4eb50e45106",
-      "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
-      }
-    },
-    "centauri-lupa-particle-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-lupa-particle-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "892ca41a9a3bb0d875a333f970bcbfee61b5fa54a90b1886a6bc68c9219a4bb9",
-      "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
-      }
-    },
-    "centauri-lupa-plasma-v2-2e-v4": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-lupa-plasma-v2-2e-v4",
-      "dataRevision": 1,
-      "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000047 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "4ba5d99cb71e9049c5c5aa44b8da9811218189beb823e3ceff99d9dfafaabbce",
-      "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
-      }
-    },
-    "centauri-plasma-kutai-v1-2e-s5": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-plasma-kutai-v1-2e-s5",
-      "dataRevision": 1,
-      "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "89b6f27f4d02ae190ade1a2a526863106e3bfa957c095e522f0b29879a761ceb",
-      "assets": {
-        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
-      }
-    },
-    "centauri-plasma-kutai-v1-2e-s5-2206": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
-      "dataRevision": 1,
-      "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "aa8037262e4b41a359a214e56a7a4a1a134c0f8d02cafa14a9dc6c7e91e88135",
-      "assets": {
-        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
-      }
-    },
-    "centauri-privateer-mogortha-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-privateer-mogortha-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000039 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Centauri Privateer identity retained within Centauri Republic faction; Plasma Accelerator uses existing three arming options. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "91a19bbe533ef6681b73836445f5c26d6cf6139a6516880e8964012966f433c8",
-      "assets": {
-        "schematic": "131ed92b8d1d24f32ea66d484aa9c492a83c4fcbb11266b7d3a01b45d280af47",
-        "editable": "164b0ba2acb174246d0faadfd3cc988f2f2399f165c0623caf07edad4f3b53b1"
-      }
-    },
-    "centauri-tatros-v3-2e-wcr": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-tatros-v3-2e-wcr",
-      "dataRevision": 1,
-      "sourceSha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Common Jenas variant; shared forward arc for mounts 1–2, defensive-only Sentinels 4–5. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "974b10a083962c7612d1c09a73d8fb4a8d9bf0f5f01a0ec322e0b2204ed8f084",
-      "assets": {
-        "schematic": "ee2609ee848e68042568847c19c19c689f911dd497c74083ecceef18dc97a6e4",
-        "editable": "5ed15ef44de1929f38cf12f45fea7d31f4758b505b3957fdab88a9a4700653e9"
-      }
-    },
-    "centauri-navask-v2-2e-wcr": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-navask-v2-2e-wcr",
-      "dataRevision": 1,
-      "sourceSha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 317 distinct active original vector rectangles match to within 0.0000044 pt; 8 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. The base and refit have separate inclusive service periods. 1966 base: sensor 6, retro armour 3, main thrust armour 2, two Particle Projectors; four refit inset weapons inactive. Sentinel point defence is defensive only. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "2f1510cf6a352d84ca6c67b3c7d41bb560c277b8c1143c493c6ce8ac5dbcb0a1",
-      "assets": {
-        "schematic": "31adef24a83b14d0268fc8b8f263939f472b55958d0c9973be5bd3b19cbe3459",
-        "editable": "a5f9f238e5710dba4db388125d60fac07c03f1b2186c0ef92793494e885afc7f"
-      }
-    },
-    "centauri-navask-v2-2e-wcr-2002": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-navask-v2-2e-wcr-2002",
-      "dataRevision": 1,
-      "sourceSha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 313 distinct active original vector rectangles match to within 0.0000044 pt; 12 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. The base and refit have separate inclusive service periods. 2002 inset replaces original two Particle Projectors with four Light Particle Beams, using the inset original damage tracks and printed shared arcs. Sensor 7, retro armour 4 and main thrust armour 3. Original projector boxes inactive. Sentinel point defence is defensive only. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "054278d09ca8aca810aac162f2e0751b8070e7257b462db99ef59c5c35d025b4",
-      "assets": {
-        "schematic": "31adef24a83b14d0268fc8b8f263939f472b55958d0c9973be5bd3b19cbe3459",
-        "editable": "a5f9f238e5710dba4db388125d60fac07c03f1b2186c0ef92793494e885afc7f"
-      }
-    },
-    "centauri-privateer-alzara-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-privateer-alzara-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 355 distinct active original vector rectangles match to within 0.0000039 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Matter Cannon 2d10+2; five Twin Arrays. Cargo A transfer 2, 6 medium fighters and 1 shuttle. Sensor rating 6 power 5. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "f54e4516e62439826d0d12446accbe87c2260f6e07381de1a8bd8865c25fe049",
-      "assets": {
-        "schematic": "60b090de5bb62e6bda3fd89e50563ed458b7b325179c4862e33fe7c2e8cfccae",
-        "editable": "6c98493e940c92b8aed0108aa810af2bc0e3935cbb3ef25a2d4dfd247fdb9a27"
-      }
-    },
-    "centauri-privateer-lessara-v1-2e-rp2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-privateer-lessara-v1-2e-rp2",
-      "dataRevision": 1,
-      "sourceSha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 507 distinct active original vector rectangles match to within 0.0000049 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Cargo A/B each transfer 4; 18 light fighters and 2 shuttles; single hangar launch 6; jump delay 48, jump power 5, sensor rating 6 power 3. Side charts independently mapped to their port/starboard systems. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "dc9eb1178d0957ec3c384d952e5df446ccfa24e0f02a1eabf8e4cdabf062bd99",
-      "assets": {
-        "schematic": "8dde485b0759850814a3d3d64aec96d4b1940d7a48a1dff5cdb1563180fc437f",
-        "editable": "f780e299bcbd6508e4edc5a93c14cc57265558d3ce4d7fe42c2bed2c2cfc8c2f"
-      }
-    },
-    "centauri-balciron-v3-2e-wcr": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balciron-v3-2e-wcr",
-      "dataRevision": 1,
-      "sourceSha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 339 distinct active original vector rectangles match to within 0.0000045 pt; 12 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Printed original year 1850 and price 400; 1985 price 425 and 2005 price 450. Inclusive service periods and separate records preserve both refit insets. Base: sensor 6, retro/side/aft/centre/outer main armour 3/3/3/3/2; mounts 4/5 light plasma, 6/7/8 projectors. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "ffc3448554b392760a96bf3a4f7255503ffd0fc5e4d9f1cb1b89cddafb3589b4",
-      "assets": {
-        "schematic": "b57a1674928d979706269031366e4b5cec116ebdb975cb3f0a64c4574d015f8d",
-        "editable": "d1c7992761dc7369d54a0bf3cc7ebfa9b3f3b0a8943a7e10c6da7f2f8f25c20e"
-      }
-    },
-    "centauri-balciron-v3-2e-wcr-1985": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balciron-v3-2e-wcr-1985",
-      "dataRevision": 1,
-      "sourceSha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 333 distinct active original vector rectangles match to within 0.0000038 pt; 18 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Printed original year 1850 and price 400; 1985 price 425 and 2005 price 450. Inclusive service periods and separate records preserve both refit insets. 1985: sensor 7; armour 3/4/4/3/3; 8/9 and 4/5 use inset light beams; original replaced squares excluded. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "37ba7e78a6351448ac9331e278c0ce782a6cf90d2c81077cd4960c829400b9fe",
-      "assets": {
-        "schematic": "b57a1674928d979706269031366e4b5cec116ebdb975cb3f0a64c4574d015f8d",
-        "editable": "d1c7992761dc7369d54a0bf3cc7ebfa9b3f3b0a8943a7e10c6da7f2f8f25c20e"
-      }
-    },
-    "centauri-balciron-v3-2e-wcr-2005": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balciron-v3-2e-wcr-2005",
-      "dataRevision": 1,
-      "sourceSha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 325 distinct active original vector rectangles match to within 0.0000038 pt; 26 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Printed original year 1850 and price 400; 1985 price 425 and 2005 price 450. Inclusive service periods and separate records preserve both refit insets. 2005: sensor 7; armour 4/4/4/4/3; 6/7 replaced by inset light beams as well as the 1985 changes; original replaced squares excluded. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "d9eec622d785b2cb9c20156bb1d80e7329879e7daba30008a01006957534c84e",
-      "assets": {
-        "schematic": "b57a1674928d979706269031366e4b5cec116ebdb975cb3f0a64c4574d015f8d",
-        "editable": "d1c7992761dc7369d54a0bf3cc7ebfa9b3f3b0a8943a7e10c6da7f2f8f25c20e"
-      }
-    },
-    "centauri-balcirax-v3-2e-wcr": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balcirax-v3-2e-wcr",
-      "dataRevision": 1,
-      "sourceSha256": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 331 distinct active original vector rectangles match to within 0.0000050 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Uncommon Balciron variant, +1 extra power, sensor 7. Eight mounts including heavy plasma cannon. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "33c36fdd5c4643960c125f391932514b150801d7019ed74c3606ba9ff180fa0b",
-      "assets": {
-        "schematic": "b4bb82aae415be42b7dc3288f089999593b0bc426c2cf7f214d0b18ef840e5a8",
-        "editable": "db50e590202d5d63456a667592d65c46799865bdde1507510ed4ae68d29064dd"
-      }
-    },
-    "centauri-balsavor-v1-2e-v6": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balsavor-v1-2e-v6",
-      "dataRevision": 1,
-      "sourceSha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 322 distinct active original vector rectangles match to within 0.0000050 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Rare Balciron variant, four tactical lasers and two light particle beams, sensor 7. Original 6.45 pt damage-square grid rather than WCR 6.75 pt; dark radial arc vectors verified. 1985 retro and centre main thrust armour 3, 430 points. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "bf6b886fbe43382622300a662834a501897410a3bde31c1e1684b6f9028a7538",
-      "assets": {
-        "schematic": "45e6f89eb63fccdbfbc0b2c8605fa736415281510232872a812ec0b1cf181fa2",
-        "editable": "934610f903a26d6648eb1b4b66f3c2e98ccbb1dd81a37058056486cba9888dbd"
-      }
-    },
-    "centauri-balsavor-v1-2e-v6-2005": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-balsavor-v1-2e-v6-2005",
-      "dataRevision": 1,
-      "sourceSha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
-      "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 322 distinct active original vector rectangles match to within 0.0000050 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Rare Balciron variant, four tactical lasers and two light particle beams, sensor 7. Original 6.45 pt damage-square grid rather than WCR 6.75 pt; dark radial arc vectors verified. 2005 armour refit retro and centre main thrust 4, 435 points. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
-      "recordSha256": "2298be8b5b07e1abb3c73c49555440eadbaa53c3645f8adbf7e204373b15833d",
-      "assets": {
-        "schematic": "45e6f89eb63fccdbfbc0b2c8605fa736415281510232872a812ec0b1cf181fa2",
-        "editable": "934610f903a26d6648eb1b4b66f3c2e98ccbb1dd81a37058056486cba9888dbd"
-      }
-    },
-    "narn-jadul-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-jadul-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "87c8e445bbb1e4f84d2d4d3916d3b1ca89fea1d9e826f1c423fc1d62e23e57e8",
-      "sourceReview": "Second inspection of original 2E/SF p1 from the project Narn archive: service 2242, 1500 points, ramming 520, sensor total 8, defence 20, no printed manoeuvres or engine, zero surplus. Compared numbered weapon mounts, inherited section armour, arc glyphs, primary and side d20 charts, 21 mounts, 671 physical cells / 878 weighted points, separate reactor and C&C/sensor tracks, 18 fighter spaces and 3 shuttles with their printed bays and shuttle tracks. Reproduced identical pending JSON, static and editable SVG from the byte-matched original with pinned converter; checked 612x792 coordinates and live text. Shared weapon cards checked against SCS damage, power, rate, FC, interception and range; Ja'Stat pulse cards use existing pulse resolution despite printed Class Pulse / Mode Standard. Compendium PDF pp48,115–117 and Kitchen Sink 9.4 support implemented base geometry, stationary rotation, section damage and local reactor rules. No model required; generic tactical token. Original PDFs excluded from Git.",
-      "recordSha256": "24c0c05379f3483b5b1ffa13ef980d5a5e8d119de3196dbe171960b11adf0cae",
-      "assets": {
-        "schematic": "c3c3d658c0fa9446824e09a50f0b50a66da32c3740b169c0ad4d711006c4e23d",
-        "editable": "a4ae3319ff481dbc5a3cf352f3b403e5b06bf13c8518342c0ad72671a7e044aa"
-      }
-    },
-    "narn-jastat-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "narn-jastat-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
-      "sourceReview": "Second inspection of original 2E/SF p1 from the project Narn archive: service 2243, 5000 points, ramming 650, sensor total 16, defence 20, no printed manoeuvres or engine, zero surplus. Compared numbered weapon mounts, inherited section armour, arc glyphs, primary and side d20 charts, 47 mounts, 1160 physical cells / 1448 weighted points, separate reactor and C&C/sensor tracks, 30 fighter spaces and 5 shuttles with their printed bays and shuttle tracks. Reproduced identical pending JSON, static and editable SVG from the byte-matched original with pinned converter; checked 612x792 coordinates and live text. Shared weapon cards checked against SCS damage, power, rate, FC, interception and range; Ja'Stat pulse cards use existing pulse resolution despite printed Class Pulse / Mode Standard. Compendium PDF pp48,115–117 and Kitchen Sink 9.4 support implemented base geometry, stationary rotation, section damage and local reactor rules. No model required; generic tactical token. Original PDFs excluded from Git.",
-      "recordSha256": "4689e0ab8754af71f9a5aa17cd03ff86a7fb44fd6dc26c55617011c0cc5c020f",
-      "assets": {
-        "schematic": "78b81040a626372caf355b915257071a93e108968d760c09f269ed8617bd9e6d",
-        "editable": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3"
-      }
-    },
-    "centauri-varilon-v1-2e-v6": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-varilon-v1-2e-v6",
-      "dataRevision": 1,
-      "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
-      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 1985 configuration 345 CP, retro and centre main armour 3. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
-      "recordSha256": "a439a3e0bce6107cac79df20e02f93769ff7032d44c4dc59725e1c8a8289a1a9",
-      "assets": {
-        "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
-        "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
-      }
-    },
-    "centauri-varilon-v1-2e-v6-2005": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-varilon-v1-2e-v6-2005",
-      "dataRevision": 1,
-      "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
-      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 2005 refit 350 CP, retro and centre main armour 4. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
-      "recordSha256": "bdee42423ef5a5ded0a31df31895f0e615bd0f51686432ecda953f6538d84e16",
-      "assets": {
-        "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
-        "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
-      }
-    },
-    "centauri-privateer-pillum-v1-2e-v6": {
-      "approvalMode": "source-reviewed",
-      "hullId": "centauri-privateer-pillum-v1-2e-v6",
-      "dataRevision": 1,
-      "sourceSha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
-      "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 412 original vector damage rectangles accounted for; maximum coordinate error 0.0000049 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. 400 CP, 1972, limited deployment 33%, 12 fighters, one shuttle, independent cargo A/B rate 1, jump engine 3 power and 40 turns. No extra command benefit printed; no invented command ability. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
-      "recordSha256": "26c3edecf75e4750d2add2427fa5a73a5f119311e4d7c8c7fd8a06afa184f879",
-      "assets": {
-        "schematic": "999c0f7dfe3933e0a6c26dad1c440f66d4945440e9dd2180e636acef4efd0169",
-        "editable": "a53821158b7ec5eefc14f308c5e32f6d285d8500c9ba73b4a22af9533eb8e508"
-      }
-    },
-    "earth-artemis-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-artemis-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
-      "sourceReview": "Second source reading of original Version 2: 2E/SF Artemis Heavy Frigate (Beta Model) p1: compared extracted printed service, cost, class, ramming, manoeuvre tables, unprotected defence, engine, sensor, craft complement, weapon cards and three d20 charts to JSON. Rendered original SCS with labels at the transcribed tracks and checked all physical assignments and armour, mount numbers and arc glyphs; 330 hull boxes and 12 mounts. Static SVG locally regenerated byte-identically from original PDF; editable SVG text and viewBox inspected. Explicitly assigned physical port/starboard thrust direction without changing primary hit section. Mk-I uses shared passive web and mode lifecycle, not protected defence as base. Model omitted; standard counter.",
-      "recordSha256": "bcd304149183560bc448df4309a1200756c9dc7b4b0745e1f202fc61cf936439",
-      "assets": {
-        "schematic": "8d08005e9e3fd7880104c66d263273ebb31341ac3650bda43a896ecb5e9346d4",
-        "editable": "c6da2b737ce9b74e22d585f2d3dac5c01b9b74c0b5930833aa658864b648564a"
-      }
-    },
-    "earth-hermes-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-hermes-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
-      "sourceReview": "Second source reading of original Version 2: 2E/SF Hermes Priority Transport (Beta Model) p1: compared extracted printed service, cost, class, ramming, manoeuvre tables, unprotected defence, engine, sensor, craft complement, weapon cards and three d20 charts to JSON. Rendered original SCS with labels at the transcribed tracks and checked all physical assignments and armour, mount numbers and arc glyphs; 335 hull boxes and 8 mounts. Static SVG locally regenerated byte-identically from original PDF; editable SVG text and viewBox inspected. Explicitly assigned physical port/starboard thrust direction without changing primary hit section. Mk-I uses shared passive web and mode lifecycle, not protected defence as base. Model omitted; standard counter. Two 20-round Class-S magazine tracks preserved separately from hull damage. Basic missile standard 20 damage, range 15/45, 2-turn firing cycle; Compendium PDF p104 natural 20 magazine explosion uses remaining rounds. Owner-only SCS ammo display.",
-      "recordSha256": "d69afff0c7c69aef81ebbc9146e1f5980928ea5e405e943ff19ce84b904790b3",
-      "assets": {
-        "schematic": "2bde0ce60ae247f82d810833c74014f81d3826cd31ee3cabbea7a11be8ea92c0",
-        "editable": "1ff77599576b6a6dd542653eb7b1396df3220c481553fb79920ac8e2fca83051"
-      }
-    },
-    "earth-olympus-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-olympus-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
-      "sourceReview": "Second source reading of original Version 3: 2E/SF Olympus Corvette (Delta Model) p1: compared extracted printed service, cost, class, ramming, manoeuvre tables, unprotected defence, engine, sensor, craft complement, weapon cards and three d20 charts to JSON. Rendered original SCS with labels at the transcribed tracks and checked all physical assignments and armour, mount numbers and arc glyphs; 341 hull boxes and 10 mounts. Static SVG locally regenerated byte-identically from original PDF; editable SVG text and viewBox inspected. Explicitly assigned physical port/starboard thrust direction without changing primary hit section. Mk-I uses shared passive web and mode lifecycle, not protected defence as base. Model omitted; standard counter. Two 20-round Class-S magazine tracks preserved separately from hull damage. Basic missile standard 20 damage, range 15/45, 2-turn firing cycle; Compendium PDF p104 natural 20 magazine explosion uses remaining rounds. Owner-only SCS ammo display. Printed port natural 20 command hit applied in ordinary and Flash hit-location paths.",
-      "recordSha256": "6db990f45158e248481474199a6673c08949cff9413deed7b4aac949860cd370",
-      "assets": {
-        "schematic": "21c1fc715a0ca73ab18ab55c5396d324a78faf92035049415c7fb10f71ab2a28",
-        "editable": "0a918181ae55432634a2b1c892717f0bc4dbea7baecf4ef992c58b143acb8296"
-      }
-    },
-    "earth-tethys-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-tethys-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2",
-      "sourceReview": "Second source reading of original Version 2: 2E/SF Tethys Police Cutter (Kappa Model) p1: compared extracted printed service, cost, class, ramming, manoeuvre tables, unprotected defence, engine, sensor, craft complement, weapon cards and three d20 charts to JSON. Rendered original SCS with labels at the transcribed tracks and checked all physical assignments and armour, mount numbers and arc glyphs; 177 hull boxes and 8 mounts. Static SVG locally regenerated byte-identically from original PDF; editable SVG text and viewBox inspected. Explicitly assigned physical port/starboard thrust direction without changing primary hit section. Mk-I uses shared passive web and mode lifecycle, not protected defence as base. Model omitted; standard counter.",
-      "recordSha256": "e9433d27b98c685cb43517e134f8e8699f38fde2776289b70c38cec448a0f227",
-      "assets": {
-        "schematic": "9eb72c2c63bb12354133fd95e4677dd9440ce0d74f637d11c8f9df01d3cf87fd",
-        "editable": "dd733ae5acda1beefdfd8b9d80f63359997e22f06b7c09cd65922f987411c58c"
-      }
-    },
-    "earth-hyperion-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-hyperion-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
-      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth hyperion.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 529 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 16 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis.  Source review does not certify browser rendering or full battle acceptance.",
-      "recordSha256": "4ed739bbf2aed8cd0b92f464eefed579e7e6e3fffccc49d442c62cf8caf10bf2",
-      "assets": {
-        "schematic": "dfef16558fb2fc1f7632d5853859eeb83acb2d603d992470c87760175d2663e2",
-        "editable": "4a22c7b9f10788f3dffc95ab9011d67b006057797cafa2636555e370b26d920b"
-      }
-    },
-    "earth-nova-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-nova-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
-      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth nova.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 691 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 22 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. 33% limited deployment grouped under exact Nova base ID; one physical mount per hybrid array; turn delay ceil(4/3 × speed). Source review does not certify browser rendering or full battle acceptance.",
-      "recordSha256": "43fecc3e0cef6669e499ce9c7b9704290d74ab8ea3bf27581c6d7e035b971c4b",
-      "assets": {
-        "schematic": "984c93e25602ec8b4bae6b54ff90a1d11fd8ab2ffe34dc1d1163a0b79e476d96",
-        "editable": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553"
-      }
-    },
-    "earth-omega-v3-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-omega-v3-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
-      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth omega.pdf, Version 3: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 639 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 24 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis.  Source review does not certify browser rendering or full battle acceptance.",
-      "recordSha256": "799ae658c0e648daef8d12285661ff9f796ae516d1f392c0244fd2a656d7afdc",
-      "assets": {
-        "schematic": "bc976b0d9c22d12edb38838869720a1248370cee5c2c657536c788cec370979e",
-        "editable": "914ec82a0781d9fc9f2fc8e8d7041c439bd64716130c1b69acd57d3fddc10084"
-      }
-    },
-    "earth-oracle-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-oracle-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
-      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth oracle.pdf, Version 2: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 486 hull cells and 60 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 13 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. Independent sensors: forward 4 and primary 6; ELINT, 33% limit, 20-cell rack 13 magazine canonical track. Source review does not certify browser rendering or full battle acceptance.",
-      "recordSha256": "dacb9cc1f95517930d720472fdcb6939ebb1bc0994d0786648eb6011dac83439",
-      "assets": {
-        "schematic": "2715d71608e6d9bb99b55ea126579ee015e3af20427a54a44ebfc24dcde98649",
-        "editable": "2110f9935ba15a17b0cbf5a22fddc48e34c29fa01a860dd2f464c14b13ca06f8"
-      }
-    },
-    "earth-orestes-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-orestes-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
-      "sourceReview": "Second comparison against the original supplied Ships of the Fleet/earth orestes.pdf, Version 2: 2E/SF, page 1. Reopened and rendered source, compared printed data card (service year, points, class, defence before interceptor protection, jump, movement, initiative, power, hangar), system icon ratings, armour, physical systems and printed d20 charts to the record. Matched 495 hull cells and 20 separate craft/ammunition cells against all original vector cell coordinates with no duplicate rectangles; recalculated all 14 mount arcs from the source wedge paths and checked numbered mount/system assignments. Compared static SVG to direct PDF vector export; editable SVG retains all original path and positioned text geometry, mapped to existing role-specific project faces (no new fonts). Shared weapon cards compared with printed card power, fire control, range, damage, mode and rate. Existing EA mechanics and importer capability tests form implementation basis. Aft main thruster rating 5, armour 4 (printed diagram). Source review does not certify browser rendering or full battle acceptance.",
-      "recordSha256": "a823e2459e99ec66815d822384e94883a18d3116097a07d7eec00c6e44e0b5cc",
-      "assets": {
-        "schematic": "ecf3bec490656e143c299de054f8d90f038815ef8871bdd8c13911a44e96475d",
-        "editable": "53bd0384296e604b0f1ca6c13d26b3daa9c49fdae1fe9cc98c48f2257a7d16ac"
-      }
-    },
-    "earth-artemis-escort-frigate-v2-2e-sf": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-artemis-escort-frigate-v2-2e-sf",
-      "dataRevision": 1,
-      "sourceSha256": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
-      "sourceReview": "Original official Artemis Escort Frigate (Zeta Model), Version 2: 2E/SF, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 312 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Six medium pulse mounts, four standard particle beams, two Mk-I interceptors; pulse mount numbers 3 and 4 resolve on primary chart.",
-      "recordSha256": "bf44a075bbd34e69e645738cd75362d7bc13e5acebf27b6beb2f736a9fa43b9f",
-      "assets": {
-        "schematic": "01bfc4a8f8426b01b7e4c9392bc9411a18450642a6d952f4f7796a9d98f57c35",
-        "editable": "37ca578a7c337ba62b47a9603953cbd528e1d6b9268ed87d748142af3212e26d"
-      }
-    },
-    "earth-cronos-attack-frigate-v2-2e-sf2": {
-      "approvalMode": "source-reviewed",
-      "hullId": "earth-cronos-attack-frigate-v2-2e-sf2",
-      "dataRevision": 1,
-      "sourceSha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
-      "sourceReview": "Original official Cronos Attack Frigate (Alpha Model), Version 2: 2E/SF2, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 379 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Three heavy pulse mounts, four railguns, four standard particle beams, four Mk-II interceptors; railguns 4/5 on forward chart; no jump engine.",
+…38973 tokens truncated… ranges/physical-system targets against the new record. Numbered source overlay inspected; all 379 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Three heavy pulse mounts, four railguns, four standard particle beams, four Mk-II interceptors; railguns 4/5 on forward chart; no jump engine.",
       "recordSha256": "97f573883191590efaf4640ab26d07939d8812887219e0db699d7520dbd5854e",
       "assets": {
         "schematic": "9acf5e059a93be4085980da9ef35e21bad8495fa087ecb582d63c0caad36cb3d",
@@ -1926,6 +639,282 @@
       "assets": {
         "schematic": "5e97644afc0d1171306678abce971ccf670292228d34d2d9acd4b2531e65be76",
         "editable": "f804ca6d5b702a8758a9a4276fa49132be690439935bb19a2d1094c15106c1da"
+      }
+    },
+    "earth-olympus-gunship-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-olympus-gunship-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "sourceReview": "Second independent comparison on 8 December 2026 against original Ships of the Fleet EA Olympus Gunship (Beta Model), Version 2: 2E/SF p1, SHA-256 verified from source.pdf. Reopened source text, original full-page vector render and individual cell overlay: 2229, 625 CP, heavy combat vessel, ram 150, no jump drive, initiative +6, power shortage -4 (extraPower -4, powerShortage 4), sensors 6 (power 4), thrust 8, efficiency 2/1, turn cost 2/3 and delay 1 x speed with all 12 entries, acceleration 2, pivot/roll 2+2, unprotected defence 15 and Mk-I protected defence 12 all aspects, two ten-box shuttles (thrust 3, armour 1, defence 8/10), no fighters. Compared all 26 system labels, sections, printed armour/rating circles, numbered weapon mounts and printed arc glyphs, all 60 chart results and their physical system mappings; canonical audit-scs.py recovered 361 unique source squares, all 341 ship and 20 shuttle cells matched one-to-one within 0.002 points, with zero other square candidates. Compared all three weapon cards against actual shared catalogue (medium laser cannon 4, particle cannon 4, Mk-I 2; modes, damage, power, range, fire control, intercept rating and arming matched). Port natural-20 C&C direct hit uses existing source-hit-location rule; interceptor web uses existing -3 generation, not shieldedDefence. Source prints Olympus Variant (Uncommon/Rare) without a condition; applied the stricter Rare deployment classification as a conservative provisional choice, not a historical assertion; literal retained. Compendium PDF pp73 and 114 for interceptor and variant limits. Re-ran actual pinned repository converter and reproduced both reviewed SVGs byte-for-byte; inspected original path schematic and editable geometry against the source. Standalone Chromium fallback-font title overlap is documented; actual application project-font rendering remains unverified and must be checked in integration. No original PDF or font added to repository; model deferred; no claim of gameplay, merged or deployed acceptance.",
+      "recordSha256": "5e7fd1782dc2ec220a58bf9260343ec7f1c962de93f3abc52acd04fb6dc9f3ee",
+      "assets": {
+        "schematic": "d0b256291dbb6413a4cfa57694fe30acdbfefbe0c840d0b045363d5ad371edf1",
+        "editable": "aff8f06d10f628ddc474317280d5fa21be2069d809f8859ab9551f1baf1c6569"
+      }
+    },
+    "earth-artemis-gunship-v1-2-2e-s10": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-artemis-gunship-v1-2-2e-s10",
+      "dataRevision": 1,
+      "sourceSha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "sourceReview": "Second reading of Agents of Gaming \u2014 Showdowns-10 Version 1.2: 2E/S10 p1: inspected original rendered page and original page with red physical-cell and blue shuttle overlays. Compared printed datacard, all 3 d20 charts, group ownership, circled armour, system ratings and power diamonds, each numbered weapon and shaded seven-hex arc, and the two separate ten-box shuttle tracks. Artemis: 324 ship cells, 20 shuttle cells; six 8-box particle cannons, four 4-box standard particle beams, two 4-box Mk-I interceptors. Mounts 1 and 3 forward; 2 and 4 primary; 5 and 6 aft. Sensor rating 5, power 3, power shortage 2. Uncommon variant. Checked printed weapon-card stats against executable shared weapon definitions; Mk-I web uses unprotected printed defence, not parenthetical protected defence (Compendium PDF p73). Static SVG matched original path-based PDF conversion; live SVG retained all original vector elements and editable text on 612x792 viewBox using pinned converter. Overlay verified source geometry; integrated browser font appearance not checked. No new rule or model required.",
+      "recordSha256": "fc0086198eef836cae2d0ca3fc5eb02874c392c4cafbee3c2a8f57be7e091f80",
+      "assets": {
+        "schematic": "d237b97e3b140ac318a6efe1a9b508b6768671a8f1d6713c3513b733a945644b",
+        "editable": "ae712810686a300a795873f707aaa4af51baa3bf8f660863a45e76d83c043832"
+      }
+    },
+    "earth-tethys-plasma-boat-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-plasma-boat-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "sourceReview": "Second reading of Agents of Gaming \u2014 Variants-3 Version 1: 2E/V3 p1: inspected original rendered page and original page with red physical-cell and blue shuttle overlays. Compared printed datacard, all 3 d20 charts, group ownership, circled armour, system ratings and power diamonds, each numbered weapon and shaded seven-hex arc, and the two separate ten-box shuttle tracks. Tethys: 169 ship cells, 20 shuttle cells; excluded five unrelated small squares in the upper-left illustration. Two 5-box medium plasma cannons, four 4-box standard particle beams, two 4-box Mk-I interceptors; reactor has nine cells in two offset rows. Common variant. Checked printed weapon-card stats against executable shared weapon definitions; Mk-I web uses unprotected printed defence, not parenthetical protected defence (Compendium PDF p73). Static SVG matched original path-based PDF conversion; live SVG retained all original vector elements and editable text on 612x792 viewBox using pinned converter. Overlay verified source geometry; integrated browser font appearance not checked. No new rule or model required.",
+      "recordSha256": "1a1d0f07ec6b0fcd33f246f698061a1303c2d411c6a4307844fd4134932862e8",
+      "assets": {
+        "schematic": "4a6afca3e9d4454695ad693aa1515b31d9d1bf26d1ca08669f9a4b6a03fd53bb",
+        "editable": "ea0f491df0dac98fc16a477c34f346ea266fcf767573271661738d779fcca3d7"
+      }
+    },
+    "earth-oracle-light-cruiser-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-oracle-light-cruiser-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "sourceReview": "Original p1: 600 CP, 2231, 24-turn jump, 6 sensor rating, 3/1 engine, 13/16 bare defence. 14 mounts; 12 detected arc glyphs, two open-path 60-degree laser sectors read directly from vectors and rendered crop (port 300\u20130, starboard 0\u201360). All 519 grid cells mapped including 40 ordinary shuttle cells. One printed SIDE HITS chart represented separately for port/starboard. Second comparison: inspected the original rendered page and coloured source-coordinate overlay; checked each system outline, armour circle, icon rating, numbered weapon, arcs, shuttle and (where present) ammunition rows, movement tables, hit charts and printed deployment. Compared the printed weapon cards against the executable catalogue (plasma, laser, standard particle, interceptor and Class-S as applicable). Static SVG matches the original path-based PDF conversion byte-for-byte; live SVG has original viewBox and editable text from the pinned converter. Actual project font rendering remains unverified. Models omitted.",
+      "recordSha256": "7c62a0f4d71fcda52ef57671462f1b5cd61170f455591d365aa9d9eb662a1ec2",
+      "assets": {
+        "schematic": "3615cc0bf6c356e847a53272b7da46a9bcba2565dd2a5a24a1e33c96c4330d6d",
+        "editable": "e89939eed06dd1a1c5d01bea20a59eeb1ff5c3ebaa76b4a937e46cb482ef07ac"
+      }
+    },
+    "earth-tethys-missile-boat-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-missile-boat-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+      "sourceReview": "Original p1: 375 CP, 2212, engine 3/1, extra +3, Rare; all 8 numbered weapons and 3 magazine rows, 20 shuttle cells. 5 tiny silhouette squares excluded (not damage tracks). Printed 13 (10) stored as unprotected 13. All cells and arcs extracted from original vector paths. Second comparison: inspected the original rendered page and coloured source-coordinate overlay; checked each system outline, armour circle, icon rating, numbered weapon, arcs, shuttle and (where present) ammunition rows, movement tables, hit charts and printed deployment. Compared the printed weapon cards against the executable catalogue (plasma, laser, standard particle, interceptor and Class-S as applicable). Static SVG matches the original path-based PDF conversion byte-for-byte; live SVG has original viewBox and editable text from the pinned converter. Actual project font rendering remains unverified. Models omitted.",
+      "recordSha256": "e714538bbd0808f481862195435f264d861a08b2a54821f18fdfe43d3e7ccec6",
+      "assets": {
+        "schematic": "866a3b9c109c22cd2a89b607eef10e79e74eac1f5e21519a3aec11d89a5bbcdf",
+        "editable": "36733eda1738b90f6946aa2127f2ed55c98834d9b0cabc509fde5edc29953abc"
+      }
+    },
+    "earth-artemis-alpha-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-artemis-alpha-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "sourceReview": "Original p1 reviewed: Alpha 2168 475 CP, HCV, 140 ram, 2/1 engine, +6 initiative, 14/15 bare defence (parenthetical prototype web 12/13), Common Artemis variant. 6 plasma, 4 light particle beam, 2 prototype interceptor cards and all 12 arcs. Aft hit table assigns all four light beams to aft despite two adjacent to divider above it. Both ordinary shuttle tracks exact. Two square details in upper-left ship silhouette excluded, not damage tracks. Second visual reading of the original PDF and colour-coded damage overlay confirmed all printed component armour, ratings, physical ownership, arcs, d20 tables and shuttle tracks; each track square unique. Re-ran the canonical converter; both SVGs byte-identical to the initial conversion. Existing promoted plasma/particle and prototype interceptor cards match printed power, damage, range, fire control, intercept and arming. No model supplied; original sheets remain local. Standalone browser font fidelity has not been independently checked.",
+      "recordSha256": "e1526b421e30cc4361381a0e73aeacb6e8cedb195ab36bd133684fcb1db71dc9",
+      "assets": {
+        "schematic": "75b58ebc93cb51d158b0a2e087deb6ed8cea0429ea31c5724473137b4c413a45",
+        "editable": "2b869bc3b25b025057d53ca40e2d5490f72964c226750f03c0292d362acb9839"
+      }
+    },
+    "earth-laertes-police-corvette-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-laertes-police-corvette-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "sourceReview": "Original p1 reviewed: Gamma, 2184, 325 CP, medium, 50 ram, 2/1 engine, +12 initiative, 12 (10) defences stored as 12 unprotected; atmosphere flag; all 8 arcs and physical tracks, two shuttle tracks. Printed forward/aft structure entries refer to the single primary structure; engine is physically aft and listed on aft chart. No printed variant restriction. Second visual reading of the original PDF and colour-coded damage overlay confirmed all printed component armour, ratings, physical ownership, arcs, d20 tables and shuttle tracks; each track square unique. Re-ran the canonical converter; both SVGs byte-identical to the initial conversion. Existing promoted plasma/particle and prototype interceptor cards match printed power, damage, range, fire control, intercept and arming. No model supplied; original sheets remain local. Standalone browser font fidelity has not been independently checked.",
+      "recordSha256": "0d7594909cd9ac16b338b747b9ebf4fc212b7e5a680f3e179304f64333fe9d5d",
+      "assets": {
+        "schematic": "344b65a942e34891944cfb1847d06edf7fdd9ad49c31752a50789adffaa202fe",
+        "editable": "b036615cc333123b805a8eb53407c36388d4b5c60efdb560be1c4a5ec0b1f34f"
+      }
+    },
+    "earth-hecate-alpha-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hecate-alpha-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "sourceReview": "2228, 615 CP. Printed Restricted Deployment (10%) mapped to existing limitedDeploymentPercent 10, with Alpha as the family anchor for subsequent Beta review. Three medium lasers, four medium plasma cannons, three standard particle beams, four Mk-I interceptors; side medium laser narrow arcs from open paths 863 and 851. Forward structure armour 4; engine rating 6, 17 cells, reactor 20, side thrust rating 4, sensors 16 cells rating 6, all aft thrusters rating 2. Six fighter spaces and two ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "7fc71202b91f72ae768642b045f8eb539a31352c033a005e1e83ed1b61d31d8d",
+      "assets": {
+        "schematic": "cc30645d2259c5a35cc3bb00211c026b7a013c4674e43a884a961c093c8f874e",
+        "editable": "852a1768ae9cd2a2857396364f5404913e174a262488b908f979ded187cbaedd"
+      }
+    },
+    "earth-hyperion-patrol-cruiser-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "sourceReview": "Common Hyperion variant, 2246, 750 CP. Two heavy laser cannons with Raking/Sustained modes, seven medium pulse cannons, three standard particle beams and four Mk-I interceptors. Source page positions the 10\u201311 medium pulse cannon row in the aft chart even though PDF text extraction appends it at end; maps to mounts 8 and 9 with printed 240-degree arcs. Centre aft thrust rating 2, command 24 cells. Six fighter spaces and two ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "564718c0797c770be4808689c2b07d45a8628962762c82156865195dec2295e1",
+      "assets": {
+        "schematic": "b819724c3eb28d0a17b7ea48ace4dbda6ee006c07e6c14741beee1c6147aa144",
+        "editable": "3f1fcd79d629056ae6ca5f6cc0cf990409207b08909d0356686a5b286b186e23"
+      }
+    },
+    "earth-hyperion-pulse-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+      "sourceReview": "Uncommon Hyperion variant, 2240, 740 CP. Four heavy pulse cannon mounts with narrow 60-degree arcs (open shaded vector paths 886/904/874/895); three medium pulse cannons, two medium plasma cannons, three standard particle beams and four Mk-I interceptors. Reactor 23 cells, engine 18 and command 16; source chart split single roll 8 restored from printed table. Six fighter spaces and two separate ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "c0efc8b7dd34e4c28306ea8cfda7ec2e5e384a8090a1e9419007708ba6e69067",
+      "assets": {
+        "schematic": "22d85db93fb276e980ef6784839d193b9e2d0ab345ce19d4ffb2f0e085f609bb",
+        "editable": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9"
+      }
+    },
+    "earth-olympus-alpha-v1-2e-dw": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-olympus-alpha-v1-2e-dw",
+      "dataRevision": 1,
+      "sourceSha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "sourceReview": "2200, 500 CP, 3/1 engine efficiency, sensor 5, engine rating 6; four medium plasma cannons, one railgun, two 12-round Class-SO racks and two Mk-I interceptors, mount 9 printed full-circle. All 24 ammunition cells independent of ship damage. Port natural 20 C&C override retained. No variant rarity or retirement year printed; Alpha retained as distinct original configuration, not an inferred time-bounded refit. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "9aa22f1dcad978894521cf0b998d9d8810df405bb9c15ec8f4d5597bb76e57c7",
+      "assets": {
+        "schematic": "7b96234de750a9a210c1ca6e3293cb5d7e49cda05e709d4e54494b85ba8c24c2",
+        "editable": "06abc75a677d4c360ead8fb5366405ca308bc7307286f124663d60ec6b3bdb57"
+      }
+    },
+    "earth-hyperion-alpha-v1-2e-dw": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-alpha-v1-2e-dw",
+      "dataRevision": 1,
+      "sourceSha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "sourceReview": "Original Dilgar Invasion v1 2E/DW p1. Historical Alpha configuration: 575 CP, 2216, no printed rarity or retirement date. 499 ship cells and two 10-cell shuttle tracks, 32 systems, 14 weapon mounts. Two Particle Cannon narrow arcs manually recovered from open vector paths 862 (300\u20130) and 850 (0\u201360). Five medium plasma cannons, three central standard particle beams sharing full-circle glyph, four Mk-I interceptors. Forward, primary, engine/reactor/command/sensor and hangar armour 4; thrust ratings 3/4/2 and engine rating 6, sensors rating 6 power 3. Six fighters, two shuttles. No inferred service end or availability label. Reopened rendered original and damage overlay; compared all printed armour/rating labels, numbered weapon types and arcs, hit-chart rows, movement, defence and hangar. Exact one-to-one vector cell partition independently checked against raw rectangle extraction; both canonical SVGs reproduced byte-for-byte. Existing catalogue cards compared with printed power, damage, modes, range, FC, intercept and rate. No model supplied. Integrated browser font fidelity and full battle regression not verified.",
+      "recordSha256": "ca8aec305935924d7332aac0a10a18e6bc1af12a74e092f5c96e579b19bf0ace",
+      "assets": {
+        "schematic": "a3ce2487ed5afcfd3ef7bde578c8b60e8be1521e269213a9004ffa028fde2a34",
+        "editable": "1c90317bd9f41b5a11055f0474d8c75482e256866d26c42d69ecf6ac91c89412"
+      }
+    },
+    "earth-hyperion-missile-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-missile-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+      "sourceReview": "Original Ships of the Fleet v2 2E/SF p1. 650 CP, 2217, Uncommon Hyperion variant, +4 extra power, zero fighters, two shuttles, hangar rating 2. 494 ship cells, 20 separate shuttle cells, 140 launcher and 80 reload ammunition cells. Seven 20-space Class-S racks and one nine-box armour-5 reload rack; each source magazine associated with its exact printed number. Twelve numbered mounts, independent front/side/aft arc glyphs. Upper-left illustration single 3.4pt square excluded, not a damage track. Reopened rendered original and damage overlay; compared all printed armour/rating labels, numbered weapon types and arcs, hit-chart rows, movement, defence and hangar. Exact one-to-one vector cell partition independently checked against raw rectangle extraction; both canonical SVGs reproduced byte-for-byte. Existing catalogue cards compared with printed power, damage, modes, range, FC, intercept and rate. No model supplied. Integrated browser font fidelity and full battle regression not verified.",
+      "recordSha256": "cdcd1f36894cd6f55f1792992798cbd86c753dccd59150cfd8300932768e03b3",
+      "assets": {
+        "schematic": "949fed72173ec5cbc5a6de8d0df258e5bc93f6db9a5d808c694ae9a01ee82ac4",
+        "editable": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35"
+      }
+    },
+    "earth-hecate-beta-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hecate-beta-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "sourceReview": "Stage 11 reopened exact Variants-3 Hecate Beta PDF, visually compared Stage 9 track overlay to original (528 ship and 20 shuttle cells), compared printed stats, chart rows and three fixed-damage Bolter cards, verified both SVGs by byte-for-byte canonical regeneration. Unique ship retained; no separate historical retirement or family percentage invented. Kitchen Sink \u00a7\u00a77.3, 8.2.22 supplies flat-damage critical and Standard mode rules. Integrated browser presentation still requires merge-gate testing.",
+      "recordSha256": "0e576b460f55debda4d283430f20676d7f2f1f30c3d369ef8c2a20dd5307f09d",
+      "assets": {
+        "schematic": "443df6629181f37f4b51cae1a8240c8068e043fbde04e857cb25041301494eeb",
+        "editable": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008"
+      }
+    },
+    "earth-avenger-beta-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-avenger-beta-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth avenger-beta carrier.pdf, Version 2: 2E/SF2 p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 512 ship cells and 20 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 17 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance.",
+      "recordSha256": "a8ccf1fe18560915bc9eb967643fdb8e9ad6fcc86b1ad96de9896c1b9fcb75fc",
+      "assets": {
+        "schematic": "b969c1646c174bb3a08ba96572c9412966bf5ec9554b27e00476ab48f64c23a2",
+        "editable": "5cdc77e51e04eb3da9c0c21721139948afc1c6536553dc5b90a5de26e4af39d8"
+      }
+    },
+    "earth-avenger-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-avenger-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth avenger.pdf, Version 2: 2E/SF p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 535 ship cells and 20 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 17 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance.",
+      "recordSha256": "f2aa043a86fe651e1f0f148b4a9f14464d0a37a32dd42e61dc9dee8c03d5d78e",
+      "assets": {
+        "schematic": "3edf91797747a87cc5c655b49d3f9b386a48cb53670eb2bb40188762378a4a7c",
+        "editable": "577ae8f2f8689993ba3f822512dfd7df02a6bccdcc5f59267c881615a0a3aa87"
+      }
+    },
+    "earth-poseidon-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-poseidon-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth poseidon.pdf, Version 2: 2E/SF p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 790 ship cells and 40 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 18 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance. Printed 10% restricted deployment and +1 initiative to EA ships in scenario retained; scenario-faction-ships scope excludes small craft.",
+      "recordSha256": "54cec5733f00e9daa62fc39b28cfc85e66508bb8dafdb346771f3437ca715aaa",
+      "assets": {
+        "schematic": "0264bd0a33d984235bfb0c89abca46de5036b7f1320137d1b098795986b61103",
+        "editable": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23"
+      }
+    },
+    "earth-osat-standard-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-standard-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 80 ship cells and 120 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "43c55ceb84f34629eb371bec2ac964a95a2133140f88e462edbce9625b7a3260",
+      "assets": {
+        "schematic": "1796f2898a44ac1f87a77a1ed1258fcc8b90cbd3e8cb95622c96574d5be8feb0",
+        "editable": "9d95389b01a63cb4022efd50a492a1e4d708c3e330fd7de12f37146b59da2c94"
+      }
+    },
+    "earth-osat-heavy-alpha-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-heavy-alpha-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 232 ship cells and 240 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "eeb422c0dd6ef651160513b864e7610cdfd796786334858b2feec46b12dd8d01",
+      "assets": {
+        "schematic": "e97617d1f07a506c6014e9c0e8aabc0f6f1f2ab179fb5b423c91108210f6937f",
+        "editable": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43"
+      }
+    },
+    "earth-osat-heavy-beta-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-heavy-beta-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 228 ship cells and 240 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "398d54514bc04aa92bf54296e5927297a132c0b6e3a3b53214fd48ba8114e85f",
+      "assets": {
+        "schematic": "e97617d1f07a506c6014e9c0e8aabc0f6f1f2ab179fb5b423c91108210f6937f",
+        "editable": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43"
+      }
+    },
+    "earth-orion-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-orion-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+      "sourceReview": "Original PDF reopened: printed statistics, section armour, all 32 mount numbers and weapon glyphs, seven shaded firing arcs, two six-point sensors, seven reactors, cargo, seven hangars and all charts checked. All 835 ship cells including 46 printed 10-point megaboxes and 60 shuttle cells partitioned from the original vector rectangles; external 60-round magazines for eight Class-B mounts explicitly required by printed note. Full original artwork retained. Game-font browser integration pending.",
+      "recordSha256": "4e536cb0bc29512122fc63ceb54516956f8cf535d11c259314435f56279d9dcf",
+      "assets": {
+        "schematic": "1265af78d6bbb5fa3a5f751a5bf34625206fa46ccc9d490c499f56ec8b076810",
+        "editable": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44"
+      }
+    },
+    "earth-hyperion-command-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-command-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+      "sourceReview": "Original Epsilon SCS reopened: source ratings, 14 mount numbers and weapon types, 10 shared or individual arc glyphs plus two open laser glyphs, five hit charts, all 521 ship and 20 shuttle cells compared with original vector paths. One 3.4 pt silhouette square excluded. No separate fleet initiative bonus printed. Original PDF artwork reproduced; integrated font rendering not tested.",
+      "recordSha256": "387105a80567bfebf0474886acf48c99a8f474dac4a936efad05b694d6a9cd8c",
+      "assets": {
+        "schematic": "285ed658732fa4a5e4a83b01e421ed2f1f1b4f5c55da96a3f732b8967943d38e",
+        "editable": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed"
+      }
+    },
+    "vorlon-battle-destroyer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-battle-destroyer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
+      "sourceReview": "Compared the original Agents of Gaming Vorlon Battle Destroyer Version 2: 2E/SF SCS against the exact source record and both converted SVGs. Checked all 473 ship and 24 shuttle damage rectangles, printed ratings, shield and weapon arc glyphs, hit charts, adaptive armour, and system labels. Compendium PDF pp89\u201390 and 232\u2013235 support the implemented rules; HCV prong survival and two-step autonomous shuttle handling are documented interpretations, and full initial charge is the explicit standard fleet scenario convention. Source-specific normal-space and supported hyperspace-current mechanics tested; no assertion of support for unimplemented general terrain or other Vorlon hulls.",
+      "recordSha256": "f835ea2e517b9bd6672a98f7856d0235bf58b23e4d1f576ad693979470410c4d",
+      "assets": {
+        "schematic": "4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97",
+        "editable": "5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5"
       }
     },
     "centauri-lias-v2-2e-sf": {

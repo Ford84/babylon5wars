@@ -11,6 +11,9 @@ test('visual size targets retain the agreed linear proportions',()=>{
 test('registered hull catalogue assigns every current hull and preserves variants',()=>{
  const rows=visualSizeCatalogue(HULL_PROFILES),missing=rows.filter(r=>!r.size);
  assert.deepEqual(missing.map(r=>r.id),[]);
+ assert.equal(rows.find(r=>r.id==='vorlon-battle-destroyer-v2-2e-sf')?.size?.id,'destroyer');
+ assert.equal(rows.find(r=>r.id==='earth-tethys-v2-2e-sf')?.size?.id,'patrol');
+ assert.equal(rows.find(r=>r.id==='earth-omega-v3-2e-sf')?.size?.id,'battlecruiser');
  const byId=new Map(rows.map(r=>[r.id,r]));
  for(const [id,parent] of [['centauri-privateer-alzara-v1-2e-rp2','centauri-altarian-v2-2e-sf'],['centauri-plasma-kutai-v1-2e-s5','centauri-kutai-v2-2e-sf'],['minbari-letann-v2-2e-sf2','minbari-tinashi-v3-2e-sf'],['narn-gquonth-v2-2e-sf','narn-gquan-v3-2e-sf']])assert.equal(byId.get(id)?.size,byId.get(parent)?.size,id);
  for(const fighter of FIGHTER_CATALOG)assert.equal(visualSizeFor(fighter,{kind:'fighter'}).percent,12);

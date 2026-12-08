@@ -149,8 +149,8 @@ jobs:
         with:
           name: b5w-frontend
           path: dist
-      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - name: Install isolated browser tooling
+        run: bash scripts/install-ci-playwright.sh 1.51.1
       - name: Run distinct acceptance cases
         env:
           CI_BROWSER_GROUP: ${{ matrix.group }}

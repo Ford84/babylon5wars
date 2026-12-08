@@ -127,7 +127,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const choices=lcvFacingHitCandidates({hull:h,candidates:override?override.candidates.filter(alive):token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive),attacker:originFor(u),target:u});
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
-    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened&&!h.specialRules?.advancedArmour&&!h.advancedArmour});
+    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened,weaponCategory:category,attackerProfile:hull(source)});
     s=r.state;next[u.id]=s;amount=r.remaining;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral,chart:override?.section??chart,roll,token,remaining:amount})));
    }
    next[u.id]=s;

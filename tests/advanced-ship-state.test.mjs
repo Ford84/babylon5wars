@@ -5,6 +5,9 @@ import {fixedSystemPower,initialiseAdvancedState,prepareShipPower,calculateReact
 import {resolveSustainedShot} from '../shared/sustained-fire.mjs';
 import {advancedSystemConfig} from '../shared/advanced-ship-state.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {isStarbase} from '../shared/starbase-rules.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {isCapacitorHull} from '../shared/vorlon-power.mjs';
 const source=JSON.parse(readFileSync(new URL('../ship-imports/white-star/ship.json',import.meta.url)));
 const cards=JSON.parse(readFileSync(new URL('../ship-imports/white-star/weapons.source.json',import.meta.url)));
 const hull={...source,weapons:source.weapons.map(w=>({...w,...cards.find(c=>c.id===w.id)}))};
@@ -80,7 +83,14 @@ test('duplicate power and missing in-progress state rejected',()=>{
  assert.throws(()=>power({libraryId:hull.id},{turn:2,deactivated:['jammer']}),/missing/);
 });
 test('legacy hulls retain original shape and cannot reserve phantom power',()=>{
- for(const h of HULL_PROFILES){if(initialiseAdvancedState(h))continue;const r=prepareShipPower({hull:h,trial:{libraryId:h.id},turn:1});assert.equal(r.advancedSystems,null);assert.equal(Object.hasOwn(r.allocation,'advancedPower'),false);assert.throws(()=>prepareShipPower({hull:h,trial:{libraryId:h.id},turn:1,tractorReserve:{tractor:1}}));}
+ for(const h of HULL_PROFILES){if(initialiseAdvancedState(h)||isStarbase(h)||isCapacitorHull(h))continue;const r=prepareShipPower({hull:h,trial:{libraryId:h.id},turn:1});assert.equal(r.advancedSystems,null);assert.equal(Object.hasOwn(r.allocation,'advancedPower'),false);assert.throws(()=>prepareShipPower({hull:h,trial:{libraryId:h.id},turn:1,tractorReserve:{tractor:1}}));}
+});
+test('Orion section reactors require real damage state and reject phantom tractor power',()=>{
+ const h=HULL_PROFILES.find(x=>x.id==='earth-orion-v2-2e-sf');assert.ok(h&&isStarbase(h));
+ const trial={libraryId:h.id,condition:newCondition(h.id)};
+ const r=prepareShipPower({hull:h,trial,turn:1});assert.equal(r.budget.baseNetwork.valid,true);assert.equal(r.budget.baseNetwork.sections.length,7);
+ assert.throws(()=>prepareShipPower({hull:h,trial:{libraryId:h.id},turn:1}),/Section reactor state/);
+ assert.throws(()=>prepareShipPower({hull:h,trial,turn:1,tractorReserve:{phantom:1}}),/Unknown advanced power mount/);
 });
 test('movement budget recomputes same cost including private advanced reservations',()=>{
  const d=['jammer','pulsar_2','pulsar_3','pulsar_4','pulsar_5'];

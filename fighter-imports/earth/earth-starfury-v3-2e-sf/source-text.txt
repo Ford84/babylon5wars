@@ -1,0 +1,133 @@
+EA Starfury Heavy Fighters
+MANEUVERING
+Turn Cost:	 1/3 Speed
+Turn Delay: 0
+Accel/Decel Cost: 1 Thrust
+Pivot Cost: 1 Thrust
+Roll Cost: 1 Thrust
+Flight Level Combat
+5 or more above = 0 Hit
+3-4 above = 1/6 Hit
+1-2 above = 1/3 Hit
+0-2 below = 1/2 Hit
+3-4 below = 2/3 Hit
+5-6 below = 5/6 Hit
+7 or more below = All Hit
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #1
+SPECS
+Class: Heavy Fighters
+In Service: 2244
+Point Value: 57 each
+Ramming Factor: 22
+Jinking Limit: 6 Levels
+COMBAT STATS
+Fwd/Aft Defense: 8
+Stb/Port Defense: 6
+Free Thrust: 12
+Offensive Bonus: +5
+Initiative Bonus: +16
+3
+2
+2
+2
+ARMOR
+TM &  C  2000 WARNER BROS.
+PERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #2
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #3
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #4
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #5
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #6
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #7
+Ftr #1
+Dropped Out
+Ftr Destroyed
+Ftr #2 Ftr #3
+Ftr #4 Ftr #5 Ftr #6
+Flight #8
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+Initiative
+Speed
+Thrust Used
+Jinking
+Notes
+SPECIAL NOTES
+Non-atmospheric
+WEAPON DATA
+Uni-Pulse Cannon
+Number of Guns: 2 (Linked)
+Class: Particle
+Damage: 1d6+4
+Range Penalty: -2 per hex
+Fire Control: n/a
+Rate of Fire: Once per turn
+Version 3: 2E/SF

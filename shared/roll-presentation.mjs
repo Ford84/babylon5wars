@@ -30,6 +30,7 @@ export function damageCalculation(result){
  if(result.flash)return {formula:'('+result.multiplier+' × X) + '+result.bonus,arithmetic:'X = '+result.x+' · '+result.raw+' Damage · '+result.collateral+' Collateral Per Other Unit'};
  if(result.pulse)return {formula:'1d'+result.dieSides+' Pulses',arithmetic:`Roll ${result.volleyRoll} + ${result.bonus} Accuracy Bonus · ${result.pulseCount} Pulses · ${result.raw} Raw − ${result.shieldAbsorbed} Shield = ${damage}`};
  if(!f)return {formula:'Damage Dice',arithmetic:`${(dice??[]).join(' + ')} · Total ${damage}`};
+ if(f.fixedDamage!==undefined){const reduced=Math.max(1,f.fixedDamage-(f.damageLoss??0));return {formula:String(f.fixedDamage)+' Fixed Damage',arithmetic:String(f.fixedDamage)+(f.damageLoss?' − '+f.damageLoss+' Critical Damage (Minimum 1) = '+reduced:'')+(result.shieldAbsorbed?' − '+result.shieldAbsorbed+' Shield':'')+' = '+damage,penalty:f.damageLoss?'Critical Damage Applies Once Per Shot':null};}
  const rangeLoss=weaponDamageRangeModifier(range,f);
  const formula=`${f.count}d${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(rangeLoss)+' Range':''}`;
  const adjusted=result.effectiveDice??(dice??[]).map(n=>Math.max(1,n-(f.damageLoss??0)));
@@ -81,6 +82,7 @@ export function damagePreviewLines(profile){
  if(!profile)return [];
  if(profile.pulse)return ['Roll 1D'+profile.dieSides+' For Pulse Count',...(profile.damageLoss?['Critical Damage: −'+profile.damageLoss+' Per Pulse (Minimum 1)']:[]),...damageRuleNotes(profile)];
  const f=profile.formula;if(!f)return [];
+ if(f.fixedDamage!==undefined)return [f.fixedDamage+' Fixed Damage (No Damage Dice)',...(f.damageLoss?['Critical Damage: −'+f.damageLoss+' Per Shot (Minimum 1)']:[]),...damageRuleNotes(profile)];
  const lines=[`Roll ${f.count}D${f.sides}${f.bonus?' '+term(f.bonus):''}${f.perHex?' '+term(weaponDamageRangeModifier(profile.range,f))+' Range ('+profile.range+' Hexes'+(f.rangeHexesPerStep>1?', '+Math.abs(f.perHex)+' Per '+f.rangeHexesPerStep+' Hexes':'')+')':''}`];
  if(f.piercingLoss)lines.push('Piercing Against Small Hull: −'+f.piercingLoss+' Per Die');
  if(f.damageLoss-f.piercingLoss>0)lines.push('Critical Damage: −'+(f.damageLoss-f.piercingLoss)+' Per Die');

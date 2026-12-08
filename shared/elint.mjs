@@ -1,3 +1,4 @@
+import {sensorBypasses} from './advanced-defences.mjs';
 import {jammerBlocksLink,defenceState} from './advanced-defences.mjs';
 // Second Edition Rules Compendium: Offensive / Defensive / Disruption ELINT,
 // Blanket Protection and Identification. Clear-space LOS; no guessed hidden units.
@@ -23,7 +24,7 @@ export function validateElint({ship,units,offensive,elint={},fixed=false}){
    if(!Number.isInteger(n)||n<0)fail('ELINT allocations must be non-negative integers');if(!n)continue;
    const targets=units.filter(u=>ewKey(u)===key);if(!targets.length)fail('Unknown ELINT target');
    if(field==='defensive'&&(!fixed&&n<2||targets.some(u=>u.owner_id!==ship.owner_id||u.id===ship.id||!fixed&&!within(ship,u,50))))fail('Defensive ELINT needs two EW and another friendly unit within 50 hexes');
-   if(field==='disruption'&&(!fixed&&n<3||targets.some(u=>u.owner_id===ship.owner_id||u.kind==='shuttle'||!fixed&&!within(ship,u,30))))fail('Disruption needs three EW and an enemy ship within 30 hexes');
+   if(field==='disruption'&&(!fixed&&n<3||targets.some(u=>u.owner_id===ship.owner_id||u.kind==='shuttle'||!fixed&&(!within(ship,u,30)||sensorBypasses(u,ship)))))fail('Disruption needs three EW and an enemy ship within 30 hexes');
    out[field][key]=n;
   }
  }
@@ -37,7 +38,7 @@ export function ewPositionSnapshot(units){return units.map(({id,kind,carrierId,o
 export function disruptionQueue(units,die){
  const queue=[],journal=[];
  for(const target of units.filter(u=>u.kind!=='shuttle')){
-  const candidates=scouts(units).filter(u=>u.owner_id!==target.owner_id&&alloc(u).elint?.disruption?.[target.id]>=3&&within(u,target,30));
+  const candidates=scouts(units).filter(u=>u.owner_id!==target.owner_id&&!sensorBypasses(target,u)&&alloc(u).elint?.disruption?.[target.id]>=3&&within(u,target,30));
   if(!candidates.length)continue;
   const best=Math.max(...candidates.map(u=>alloc(u).elint.disruption[target.id])),tied=candidates.filter(u=>alloc(u).elint.disruption[target.id]===best);
   const roll=tied.length>1?die(tied.length):1,scout=tied[roll-1];if(!scout)fail('Invalid ELINT tie-break roll');
@@ -54,7 +55,7 @@ export function selectDisruption(record,removed){
 }
 export function effectiveOwnOEW(unit,key,units,initial,disruptions=[]){
  let removed=0;const active=[];
- for(const r of disruptions){const scout=scouts(units).find(x=>x.id===r.scoutId);if(r.targetId===unit.id&&r.removed&&scout&&rangeAtBoth(scout,unit,initial,30)){removed+=r.removed[key]||0;if(r.removed[key])active.push(r.scoutId);}}
+ for(const r of disruptions){const scout=scouts(units).find(x=>x.id===r.scoutId);if(r.targetId===unit.id&&r.removed&&scout&&!sensorBypasses(unit,scout)&&rangeAtBoth(scout,unit,initial,30)){removed+=r.removed[key]||0;if(r.removed[key])active.push(r.scoutId);}}
  return {value:Math.max(0,(alloc(unit).offensive?.[key]||0)-removed),removed,scoutIds:active};
 }
 export function elintAttackEffects({shooter,target,units,initial=units,disruptions=[],baseDefence}){
@@ -67,14 +68,16 @@ export function elintAttackEffects({shooter,target,units,initial=units,disruptio
   if(scout.owner_id===shooter.owner_id&&scout.id!==shooter.id&&!e.blanket&&o.value>=2&&rangeAtBoth(scout,shooter,initial,30)&&rangeAtBoth(scout,target,initial,30)&&own(scout,ewKey(shooter)).value>=1&&clear(scout,shooter)&&clear(scout,target)&&clear(shooter,target)){
    const bonus=Math.floor(own(scout,ewKey(target)).value/(shooter.kind==='shuttle'?4:2));if(bonus>offensive){offensive=bonus;offensiveScoutId=scout.id;}
   }
-  if(scout.owner_id===target.owner_id){
+  if(scout.owner_id===target.owner_id&&!sensorBypasses(shooter,scout)){
    if(scout.id!==target.id&&rangeAtBoth(scout,target,initial,50)&&clear(scout,target)){const bonus=Math.floor((e.defensive?.[ewKey(target)]||0)/2);loanedDefence+=bonus;if(bonus)defensiveSources.push({scoutId:scout.id,bonus});}
    if(within(scout,target,20))blanket=Math.max(blanket,Math.floor((e.blanket||0)/4));
   }
  }
  const ownDefence=alloc(target).defensive||0,defensive=Math.min(loanedDefence+blanket,Math.max(0,baseDefence-ownDefence));
  const closeCombat=(target.kind==='shuttle'||target.kind==='fighter-flight')&&within(shooter,target,10)?(alloc(shooter).closeCombatTargets?.[ewKey(target)]||0):0;
- return {ownOffensive:o.value+closeCombat,closeCombat,disrupted:o.removed,disruptorIds:o.scoutIds,offensive,offensiveScoutId,defensive,loanedDefence,blanket,defensiveSources};
+ const aegis=target.kind==='fighter-flight'&&within(shooter,target,10)?(alloc(shooter).aegisTargets?.[ewKey(target)]||0):0;
+ const isolated=aegis>0&&!o.value&&!closeCombat?aegis:0;
+ return {ownOffensive:o.value+closeCombat+isolated,closeCombat:closeCombat+isolated,...(isolated?{aegis:isolated}:{}),disrupted:o.removed,disruptorIds:o.scoutIds,offensive,offensiveScoutId,defensive,loanedDefence,blanket,defensiveSources};
 }
 
 // Lost units release their now unusable fixed allocation into self defence.

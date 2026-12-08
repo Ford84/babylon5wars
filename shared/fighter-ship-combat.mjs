@@ -5,7 +5,7 @@ import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
-import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack} from './advanced-defences.mjs';
+import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
@@ -33,9 +33,10 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
- const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
- return {allowed,ready:allowed&&!!direction,weapon,hitGeometry:{attacker:{id:flight.id,q:flight.q,r:flight.r,facing:flight.facing,sameHexPrevious:flight.sameHexPrevious},target:{id:ship.id,q:ship.q,r:ship.r,facing:ship.facing,public_state:{rolled:ship.private_state?.trial?.movement?.state?.rolled??ship.public_state?.rolled??false}}},range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
+ const weaponCategory=category?.toLowerCase(),firstOneWeapon=fighterFlightData(flight.flightType).firstOneTechnology===true;
+ const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory}:null;
+ const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=sensorBypasses(flight,ship)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
+ return {allowed,ready:allowed&&!!direction,weapon,hitGeometry:{attacker:{id:flight.id,q:flight.q,r:flight.r,facing:flight.facing,sameHexPrevious:flight.sameHexPrevious},target:{id:ship.id,q:ship.q,r:ship.r,facing:ship.facing,public_state:{rolled:ship.private_state?.trial?.movement?.state?.rolled??ship.public_state?.rolled??false}}},range,incoming,direction,weaponCategory,firstOneWeapon,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
@@ -100,7 +101,7 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
  const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
- return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+ return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
@@ -115,7 +116,7 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
   if(current.shipDestroyed)break;
   const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
   if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});
-  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
   if(result.requiresChoice)return result;
   linkedLocation??=result.hit;
   current=result.state;results.push(result);

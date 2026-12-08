@@ -18,6 +18,9 @@ export function validateHangarBays(h){
   if(!int(b.capacity)||b.capacity<1||b.capacity!==s.boxes||b.section!==s.section)bad(p,'Capacity or section differs from physical SCS');
   if(!int(b.launchRate)||b.launchRate<1||s.iconValue!=null&&s.iconValue!==b.launchRate)bad(p,'Invalid printed launch rate');
   if(types.some(k=>!int(b[k]??0))||types.reduce((n,k)=>n+(b[k]??0),0)!==b.capacity)bad(p,'Typed complement does not equal physical boxes');
+  if(b.shuttleOnly!==undefined&&typeof b.shuttleOnly!=='boolean')bad(p+'.shuttleOnly','Expected boolean');
+  if(b.shuttleOnly===true&&(b.shuttles!==b.capacity||types.filter(k=>k!=='shuttles').some(k=>(b[k]??0)!==0)))bad(p,'Shuttle-only bay must contain only ordinary/armed shuttle spaces');
+  if(b.externalShuttleTracks!==undefined&&(!int(b.externalShuttleTracks)||b.externalShuttleTracks>(b.shuttles??0)))bad(p+'.externalShuttleTracks','External track count exceeds shuttle spaces');
   if(b.fighterRestriction!=null&&!/^\d+ (?:Medium Fighters|Med\. Fighters|Fighters \(Rutarian-Capable\))$/.test(b.fighterRestriction)&&!Array.isArray(b.allowedFighterClasses)&&!Array.isArray(b.allowedFighterIds))bad(p,'Unmapped printed fighter restriction');
  }
  if(ids.size!==systems.length)bad('hangar.bays','Every physical hangar needs one bay descriptor');
@@ -60,6 +63,9 @@ export function bayAcceptsFighter(h,b,f){
  return true;
 }
 function permitted(h,b,c,k){
+ // A printed shuttle-only bay is not a fighter, assault, cargo or pod bay.
+ if(b.shuttleOnly===true)return k==='shuttles'&&['shuttle','standardArmedShuttle'].includes(c.kind);
+ if(c.kind==='standardArmedShuttle')return k==='shuttles';
  if(c.kind==='cargoFlyer')return k==='cargoFlyers'&&(!c.craftType||c.craftType===h.hangar?.cargoFlyerProfile);
  if(c.kind==='fighter')return k==='fighters'&&bayAcceptsFighter(h,b,{id:c.flightType,class:c.fighterClass});
  if(c.kind==='assaultShuttle')return k==='assaultShuttles';
@@ -129,12 +135,13 @@ export function configureCarrierHangar(h,selection={}){
  if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.values(selection).some(n=>!Number.isSafeInteger(n)))fail('Invalid hangar conversions');
  const entries=Object.entries(selection).filter(([,n])=>n!==0);
  if(!entries.length)return {hull:h,points:0};
- if(!hasIndependentBays(h)||h.faction!=='Centauri Republic'||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
+ if(!hasIndependentBays(h)||!['Centauri Republic','Earth Alliance'].includes(h.faction)||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
  const source=h.hangar.bays;
  if(Object.keys(selection).some(id=>!source.some(b=>b.systemId===id)))fail('Unknown hangar conversion bay');
  const configured=source.map(b=>{
   const n=selection[b.systemId]??0;
   if(n>(b.fighters??0)||-n>(b.assaultShuttles??0))fail('Hangar conversion exceeds printed slots');
+  if(n&&b.shuttleOnly)fail('Shuttle-only bay cannot convert');
   if(n>0&&(b.allowedFighterIds?.length||b.allowedFighterClasses&&!b.allowedFighterClasses.includes('medium fighter')))fail('Assault shuttles require medium-capable fighter boxes');
   if(!n)return {...b};
   const result={...b,fighters:(b.fighters??0)-n,assaultShuttles:(b.assaultShuttles??0)+n};
@@ -144,7 +151,7 @@ export function configureCarrierHangar(h,selection={}){
  });
  const hangar={...h.hangar,bays:configured,fighters:configured.reduce((n,b)=>n+(b.fighters??0),0),assaultShuttles:configured.reduce((n,b)=>n+(b.assaultShuttles??0),0)};
  // Larisi statistics come from the existing reviewed Centauri armed-shuttle profile.
- const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:9}:undefined;
+ const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:h.faction==='Earth Alliance'?'earth-hades-assault-shuttle':'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:h.faction==='Earth Alliance'?10:9}:undefined;
  return {hull:{...h,hangar,...(assaultShuttleComplement?{assaultShuttleComplement}:{})},points:5*entries.reduce((n,[,v])=>n+Math.abs(v),0)};
 }
 export const configuredCarrierHull=(h,selection)=>configureCarrierHangar(h,selection??{}).hull;

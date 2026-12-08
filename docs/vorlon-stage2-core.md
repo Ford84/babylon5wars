@@ -1,0 +1,11 @@
+# Vorlon stage 2 — core power and importer groundwork
+
+Base 12dfdc2741349e580e1bfa8fa303cc38f66e51a5. Official Rules Compendium PDF pp232–235 takes precedence. Doubled recharge at power declaration; normal recharge before movement. Detailed capacitor paragraph requires jump opening cost every turn held open. Odd EM armour example explicitly gives 7 damage against armour 5, so effective armour is ceil(5/2)=3, retaining stage 1 rounding. Odd capacitor critical loss rounds lost half down. Charge packing is a convention; starting charge is scenario-provided. Repaired critical restores recharge, not energy. No reactor explosion on capacitor hulls.
+
+New shared/vorlon-power.mjs contains state transitions, validation, armour/sensor policy and autonomy. 19 direct JavaScript checks passed in the initial helper run; the EM rounding assertion was subsequently corrected against the source example. Equivalent Node tests included, not run against repository. Schema accepts capacitor metadata and ancient labels; validation rejects premature activation. Capability report explicitly blocks registration. No live activation.
+
+Next: initialize private ledger from scenario, declare shutdown in power command, pay EW before normal recharge and thrust at actual purchase, before movement recharge hook, debit real fire orders including defence, apply critical effects and repair, project owner-only state. Connect armour to damage boundaries, sensors to targeting/ELINT, autonomy to effectiveCondition, shields, repair and hangar; jump maintenance debit and no ordinary forced deactivation. Base networks and fighter rules remain blocked. No production changes.
+
+Battle Destroyer source evidence is in ship-imports/vorlon-stage2/battle-destroyer-source.json, deliberately not ship.json. Charts and ratings re-read from original SCS; class ID candidate, geometry and weapon catalogue pending. No source-review receipt until independently checked.
+
+Follow-up schema inspection: the dependency-free evaluator does not support `uniqueItems`; dual attachments are instead checked for distinct section IDs by semantic validation. The runtime initializer is independent of the importer activation flag; the importer remains fail-closed. Additional four Node test cases added; these have not yet been run. The printed HCV class maps to the existing `heavy_combat` class.

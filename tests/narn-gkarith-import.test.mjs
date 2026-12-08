@@ -14,7 +14,7 @@ test('GKarith and GSten retain original systems, weapon mounts, fighter compleme
  for(const h of hs){
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.ok(validateShipRecord(h).valid);
   assert.equal(h.class,'capital');assert.equal(h.rammingFactor,270);assert.equal(h.jumpDelay,20);assert.equal(h.initiativeBonus,1);
-  assert.equal(h.scs.systems.length,28);assert.equal(h.weaponMounts.length,10);assert.equal(h.hangar.fighters,6);assert.equal(h.hangarRate,6);assert.equal(fighterOptionsForCarrier(h).length,2);
+  assert.equal(h.scs.systems.length,28);assert.equal(h.weaponMounts.length,10);assert.equal(h.hangar.fighters,6);assert.equal(h.hangarRate,6);assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
   assert.equal(h.scs.systems.find(s=>s.id==='forward_structure').boxes,54);
   assert.equal(h.scs.systems.find(s=>s.id==='port_structure').boxes,56);
   assert.ok(h.smallCraftDamageTracks.ordinaryShuttles.every(t=>t.length===8));

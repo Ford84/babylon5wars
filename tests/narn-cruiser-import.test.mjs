@@ -14,7 +14,7 @@ test('five reviewed GQuan family imports, variants, hangars and weapon profiles'
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.ok(validateShipRecord(h).valid);
   assert.equal(h.hangar.fighters,i===2?0:12);assert.equal(h.hangar.shuttles,i===3?4:2);
   assert.equal(h.hangar.shuttleDamageBoxes,8);
-  assert.equal(fighterOptionsForCarrier(h).length,i===2?0:2);
+  assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),i===2?[]:['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
   if(i)assert.equal(h.variantOf,ids[0]);
   assert.equal(h.modelUrl,undefined);
   const launchers=initialiseBallisticLaunchers(h);

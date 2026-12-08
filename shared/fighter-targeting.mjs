@@ -1,5 +1,5 @@
 import {chaffPenalty} from './ship-missile-technology.mjs';
-import {jammerBlocksLink} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses,sensorProfile} from './advanced-defences.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 import {shuttleDefence} from './flyer-shuttle.mjs';
@@ -27,7 +27,7 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty)||0;
  const rangePenalty=baseRangePenalty+(jammerPenalty<ew.targetJinking?jammerPenalty:0);
  const adjustedEW={...ew,targetJinking:jammerPenalty<ew.targetJinking?0:ew.targetJinking,total:ew.total-ew.targetJinking+(jammerPenalty<ew.targetJinking?0:ew.targetJinking)};
- const stealth=target.kind==='fighter-flight'?fighterOperationalStats(target).specialRules?.stealth===true:target.specialRules?.stealth===true;
+ const stealth=!sensorBypasses(attacker,target)&&(target.kind==='fighter-flight'?fighterOperationalStats(target).specialRules?.stealth===true:sensorProfile(target)?.specialRules?.stealth===true||target.specialRules?.stealth===true);
  const stealthModifier=stealthDefenceModifier({stealth,lockedOn});
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex),chaff=chaffPenalty(attacker);
  return {baseDefence:defence,lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,...(chaff?{chaff}:{}),chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total+chaff};

@@ -1,0 +1,228 @@
+{
+  "status": "exact source rectangles and matching SVGs staged; development only",
+  "idCandidate": "vorlon-battle-destroyer",
+  "source": {
+    "publication": "Ships of the Fleet",
+    "revision": "2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Vorlons/Ships of the Fleet/vorlon battle destroyer.pdf",
+    "sha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92"
+  },
+  "serviceYear": null,
+  "serviceLabel": "Ancient",
+  "combatPoints": 850,
+  "class": "heavy_combat",
+  "rammingFactor": 220,
+  "jumpDelay": 12,
+  "initiativeBonus": 8,
+  "extraPower": 0,
+  "powerModel": "capacitor",
+  "engineEfficiency": {
+    "power": 3,
+    "thrust": 1
+  },
+  "accelerationCost": 3,
+  "pivotCost": [
+    2,
+    2
+  ],
+  "rollCost": [
+    1,
+    1
+  ],
+  "turnCost": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "turnDelay": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "defence": {
+    "forward": 14,
+    "aft": 14,
+    "port": 17,
+    "starboard": 17
+  },
+  "shieldedDefence": {
+    "forward": 10,
+    "aft": 10,
+    "port": 13,
+    "starboard": 13
+  },
+  "adaptiveArmour": {
+    "pool": 5,
+    "maximumPerWeaponType": 2,
+    "preAvailable": 2
+  },
+  "sensorStrength": 12,
+  "graviticDrive": true,
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 2
+  },
+  "verifiedIconReadings": {
+    "capacitorRecharge": 12,
+    "selfRepairRate": 4,
+    "engineThrust": 12,
+    "sensorStrength": 12,
+    "shieldFactor": 4,
+    "shieldMountNumbers": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "lightningProngs": [
+      1,
+      2
+    ],
+    "dischargeGunMount": [
+      3
+    ],
+    "jumpPower": 5
+  },
+  "hitChartEvidence": {
+    "forward": [
+      [
+        1,
+        5,
+        "Retro Thrust"
+      ],
+      [
+        6,
+        7,
+        "Lightning Cannon"
+      ],
+      [
+        8,
+        8,
+        "Discharge Gun"
+      ],
+      [
+        9,
+        10,
+        "EM Shield"
+      ],
+      [
+        11,
+        18,
+        "Forward Struct"
+      ],
+      [
+        19,
+        20,
+        "PRIMARY Hit"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        6,
+        "Main Thrust"
+      ],
+      [
+        7,
+        8,
+        "Jump Drive"
+      ],
+      [
+        9,
+        10,
+        "EM Shield"
+      ],
+      [
+        11,
+        18,
+        "Aft Struct"
+      ],
+      [
+        19,
+        20,
+        "PRIMARY Hit"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        8,
+        "Primary Struct"
+      ],
+      [
+        9,
+        11,
+        "Port/Stb Thrust"
+      ],
+      [
+        12,
+        12,
+        "Self-Repair"
+      ],
+      [
+        13,
+        14,
+        "Sensors"
+      ],
+      [
+        15,
+        16,
+        "Engine"
+      ],
+      [
+        17,
+        17,
+        "Hangar"
+      ],
+      [
+        18,
+        19,
+        "Power Capacitor"
+      ],
+      [
+        20,
+        20,
+        "C & C"
+      ]
+    ]
+  },
+  "selectable": false,
+  "automaticCombatReady": false,
+  "unresolved": [
+    "independent source arc review and HCV dual attachment interpretation",
+    "limited autonomy and EM specialist coverage",
+    "scenario initial charge and cross-module acceptance",
+    "faction activation gates"
+  ],
+  "firstOneTechnology": true,
+  "advancedSensors": true,
+  "advancedArmour": true,
+  "vorlonWeaponProfile": "battleDestroyer",
+  "draftPath": "ship-imports/vorlon-stage2/battle-destroyer.draft.json",
+  "physicalSystemCount": 25,
+  "physicalSystemBoxes": 473,
+  "shuttleBoxes": 24,
+  "assetGitBlobs": {
+    "live": "7057c9be8bd21e6d223f5a7ba0ad321c4cac4cd5",
+    "schematic": "8036947d31ff3fbb15a0c18ddd27c67be50e2608"
+  }
+}
