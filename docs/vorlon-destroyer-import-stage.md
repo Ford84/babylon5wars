@@ -16,3 +16,6 @@ Verified GitHub workflow 48042328733: 232/232 focused tests including two-step a
 
 
 Workflow 48043036928: 246/246 tests passed, including source Battle Destroyer Flash and hyperspace movement tests. A further command-dispatch guided full-turn test uses the actual source record via the scoped experimental registry, explicit full scenario charge, and standard combat commands, without enabling the hull. Test execution pending. Original sheet visually rechecked for ratings and structural arrangement; not a formal independent activation receipt.
+
+## Stage 3A and importer preflight
+Workflow 48054339425 passed 247/247 focused tests, including the actual complete guided combat turn. Fixed conventional readiness-based phase skipping for capacitor weapons. Standard Fleet Battle now explicitly opts into the full capacitor starting-charge scenario convention; custom scenarios may choose per-ship charge. This is a scenario convention, not a printed universal starting value. Add a diagnostic capability report to the existing source tests to identify every remaining registration blocker. No activation receipt or manifest modification yet.

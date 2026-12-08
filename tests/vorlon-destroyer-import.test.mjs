@@ -12,3 +12,10 @@ test('original destroyer passes v2 schema and exact damage track count',()=>{ass
 test('dynamic-only cards exist and align with source-specific modern mount profile',()=>{for(const m of raw.weaponMounts){const w=WEAPON_CATALOG[m.weaponId],p=modernMountCard(raw,m);assert.equal(w.vorlonDynamicOnly,true);assert.equal(w.verification.registeredForShipFire,false);assert.equal(w.powerRequired,p.powerRequired);assert.deepEqual(w.fireControl,p.fireControl);assert.equal(w.firingOptions[0].shots,p.firingOptions[0].shots);}});
 test('assets exactly match locally converted source',()=>{for(const [name,sha] of [['vorlon-battle-destroyer-live.svg','5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5'],['vorlon-battle-destroyer-v2-schematic.svg','4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97']]){const b=readFileSync(new URL(name,dir));assert.equal(createHash('sha256').update(b).digest('hex'),sha);}});
 test('import capability still fails closed',()=>{const r=shipCapabilityReport(raw);assert.ok(r.findings.some(f=>f.capability==='power'&&f.status==='unsupported'));assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);});
+
+// Actual importer preflight, not a schema-only check. Retain the fail-closed
+// result until all capability findings are reviewed and executable.
+test('report all remaining original Battle Destroyer import capability blockers',()=>{
+ const r=shipCapabilityReport(raw); console.log('VORLON_IMPORT_PREFLIGHT '+JSON.stringify({counts:r.counts,blockers:r.activation.blockers}));
+ assert.ok(r.activation.blockers.length>0);assert.equal(raw.selectable,false);
+});

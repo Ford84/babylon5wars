@@ -164,3 +164,13 @@ test('source Battle Destroyer completes a normal guided combat turn through auth
  assert.equal(capacitorCharge(s.ships.find(x=>x.id==='v').private_state.trial.vorlonPower),14);
  assert.ok(Object.values(s.ships.find(x=>x.id==='b').private_state.trial.condition.damage.tracks).some(x=>x.marked>0));
 });
+
+test('default fleet battle explicitly starts capacitor hull at full charge',async()=>{
+ const {createBattle}=await import('../shared/automated-battle.mjs');
+ setClientBattleHulls([h]);
+ const row=(hull,id,owner,q,facing)=>({id,label:hull.name,owner_id:owner,q,r:10,facing,speed:0,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:{},fighterComplement:[]}}});
+ const state=createBattle([row(h,'v','p1',5,1),row(enemy,'b','p2',9,4)],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true});
+ assert.equal(state.scenario.vorlonStartingChargePolicy,'full');
+ assert.equal(capacitorCharge(state.ships[0].private_state.trial.vorlonPower),24);
+ assert.equal(h.selectable,false);
+});
