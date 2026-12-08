@@ -71,3 +71,26 @@ test('apparent acceleration bound and gun count are based on reviewed hull data'
  assert.equal(apparentWeaponsCompatible(fake,[...shots,...shots]),false);
  assert.equal(apparentWeaponsCompatible(fake,[{weaponId:'uninstalled'}]),false);
 });
+
+test('false weapon announcement is owner-controlled, validated, persistent and independent of actual power',()=>{
+ let s=fresh();
+ const apparent=hullProfile(fake.id),ids=apparent.weaponMounts.map(m=>m.id);
+ const status=Object.fromEntries(ids.map((id,i)=>[id,i!==0]));
+ const ordinary=cssResearchView(s,'p2').ships[0].public_state.weaponStatus;
+ assert.ok(ordinary&&Object.keys(ordinary).length===ids.length);
+ assert.throws(()=>act(s,'p1',{type:'power',apparentWeaponStatus:status}));
+ assert.throws(()=>act(s,'p2',{type:'power',apparentWeaponStatus:{...status,forged:true}}));
+ assert.throws(()=>act(s,'p2',{type:'power',apparentWeaponStatus:{}}));
+ s=act(s,'p1',{type:'power'});
+ s=act(s,'p2',{type:'power',apparentWeaponStatus:status});
+ s=JSON.parse(JSON.stringify(s));
+ assert.deepEqual(cssResearchView(s,'p1').ships[1].public_state.weaponStatus,status);
+ assert.deepEqual(cssResearchView(s,'p2').ships[1].private_state.trial.chameleon.apparentWeaponStatus,status);
+ assert.deepEqual(s.ships[1].private_state.trial.powerAllocation.deactivated,[]);
+ assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(real.id));
+ const t=s.ships[1].private_state.trial;
+ t.chameleon.revealed=true;
+ assert.equal(cssResearchView(s,'p1').ships[1].public_state.weaponStatus,null);
+ t.powerAllocation.deactivated=[t.chameleon.sensorSystemId];
+ assert.ok(cssResearchView(s,'p1').ships[1].public_state.weaponStatus);
+});

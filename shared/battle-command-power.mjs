@@ -1,3 +1,4 @@
+import {setChameleonSignature} from './chameleon-sensors.mjs';
 import {isStarbase,destroyBaseSection} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorArrayStates,boostableSensor} from './sensor-arrays.mjs';
@@ -48,6 +49,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.operations){const powered=!reactorShutdown&&!inactive.includes('jump_aft_centre')&&!e.destroyedSystems.includes('jump_aft_centre');if(powered&&t.jump.powered===false)t.jump.readyTurn=jumpRechargeAfterShutdown(hull,s.turn);t.jump.powered=powered;if(!powered)t.jump.maintaining=false;}
   const previous=t.powerAllocation?.deactivated||[];
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id]??{})){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
+  if(Object.hasOwn(command,'apparentWeaponStatus'))t.chameleon=setChameleonSignature(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),command.apparentWeaponStatus);
   t.powerAllocation=prepared.allocation;
   t=commitShipMissileTransfers(hull,t,s.turn,command.missileTransfers??[],e,prepared.allocation);
   t=powerBallisticLaunchers(t,hull,s.turn,t.powerAllocation,e.destroyedSystems);

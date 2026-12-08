@@ -3,6 +3,8 @@ import {Power} from './PowerActions.jsx';
 import {Movement} from './MovementActions.jsx';
 import {EWActions,ElintDisruption} from './ElintActions.jsx';
 import {Weapons} from './WeaponActions.jsx';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {apparentSignature} from '../shared/chameleon-sensors.mjs';
 import {labelSystem} from '../shared/ship-condition.mjs';
 function Defence({detail,ship,send,busy}){
  const r=detail.researchDefence,[assignments,setAssignments]=useState({}),[directions,setDirections]=useState({});
@@ -13,6 +15,11 @@ function Defence({detail,ship,send,busy}){
  return <><h3>Incoming Fire</h3>{r.incoming.map(a=><p key={a.id}>{name(a.shipId)} · {a.weaponId} · {a.mode}</p>)}{r.directions.map(d=><label key={d.id}>{name(d.sourceId)} — Incoming Direction<select value={directions[d.id]??''} onChange={e=>setDirections(old=>({...old,[d.id]:e.target.value}))}><option value="">Select Direction</option>{d.choices.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{r.reserves.map(a=><label key={key(a)}>{labelSystem(a.mountId,ship.public_state.libraryId)} · Gun {a.gun}<select value={assignments[key(a)]??''} onChange={e=>setAssignments(old=>({...old,[key(a)]:e.target.value}))}><option value="">Do Not Intercept</option>{r.incoming.map(x=><option key={x.id} value={x.id}>{name(x.shipId)} · {x.weaponId}</option>)}</select></label>)}
  <button disabled={busy||r.directions.some(d=>!directions[d.id])} onClick={()=>send({type:'defence',directions,assignments:r.reserves.filter(a=>assignments[key(a)]).map(a=>({...a,attackId:assignments[key(a)]}))})}>Lock Defence And Resolve Fire</button></>;
 }
+function SignaturePower({t,send,...props}){
+ const css=t.chameleon,apparent=css?.disguiseHullId&&!css.revealed?hullProfile(css.disguiseHullId):null;
+ const [status,setStatus]=useState(()=>apparent?apparentSignature(css,apparent):{});
+ return <>{apparent&&<fieldset disabled={props.busy}><legend>Private False Weapon Signature</legend><p>Choose Which Apparent Weapons Seem Powered. This Does Not Change Actual Power Or Arming.</p>{apparent.weaponMounts.map(m=><label key={m.id}><input type="checkbox" checked={status[m.id]??true} onChange={e=>setStatus(old=>({...old,[m.id]:e.target.checked}))}/>{labelSystem(m.id,apparent.id)}</label>)}</fieldset>}<Power {...props} t={t} send={c=>send(apparent?{...c,apparentWeaponStatus:status}:c)}/></>;
+}
 export default function CSSResearchActions({detail,userId,send,busy}){
  const phase=detail.game.phase_id,[penalty,setPenalty]=useState(0);
  const ship=detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
@@ -20,7 +27,7 @@ export default function CSSResearchActions({detail,userId,send,busy}){
  if(!detail.needsAction)return <section className="panel"><h2>Waiting For Opponent</h2></section>;
  const props={ship,t,turn:detail.turn,detail,busy,send:c=>send({...c,shipId:ship.id})};
  return <section className="panel"><h2>Research Battle Actions</h2>
- {phase==='power'&&<Power {...props}/>}
+ {phase==='power'&&<SignaturePower {...props}/>}
  {phase==='initiative'&&<><label>Voluntary Initiative Modifier<input type="number" min="-20" max="0" value={penalty} onChange={e=>setPenalty(Math.max(-20,Math.min(0,Number(e.target.value)||0)))}/></label><button disabled={busy} onClick={()=>props.send({type:'initiative',unitId:ship.id,voluntaryPenalty:penalty})}>Roll Initiative</button></>}
  {phase==='ew_commit'&&<EWActions {...props}/>}
  {phase==='ew_disruption'&&<ElintDisruption {...props} userId={userId}/>}

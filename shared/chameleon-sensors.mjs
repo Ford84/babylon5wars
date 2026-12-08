@@ -80,6 +80,16 @@ export function takeChameleonHiddenDamage(state,attackId){
  return {state:{...state,hiddenDamage:state.hiddenDamage.filter(x=>x.attackId!==attackId)},attack:clone(item)};
 }
 
+// The false announcement is an owner order, never a modification of real power.
+export function setChameleonSignature(state,apparent,status){
+ requireCSS(chameleonDisguised(state)&&apparent?.id===state.disguiseHullId,"No active disguise for weapon signature");
+ const ids=(apparent.weaponMounts??[]).map(m=>m.id);
+ requireCSS(status&&typeof status==="object"&&!Array.isArray(status)&&Object.keys(status).length===ids.length&&ids.every(id=>Object.hasOwn(status,id)&&typeof status[id]==="boolean"),"Invalid apparent weapon signature");
+ return {...state,apparentWeaponStatus:Object.fromEntries(ids.map(id=>[id,status[id]]))};
+}
+export function apparentSignature(state,apparent){
+ return Object.fromEntries((apparent?.weaponMounts??[]).map(m=>[m.id,state.apparentWeaponStatus?.[m.id]??true]));
+}
 export function chameleonPublicIdentity(state,{real,apparent,realDamage,condition={},realWeaponStatus=null,apparentWeaponStatus=null}){
  const disguised=chameleonDisguised(state),online=chameleonOnline(state,condition),hull=disguised?apparent:real;
  requireCSS(!disguised||online,"Reconcile disabled Chameleon Sensors before projection");

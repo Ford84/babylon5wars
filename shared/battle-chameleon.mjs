@@ -1,6 +1,6 @@
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
-import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage} from './chameleon-sensors.mjs';
+import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
 import {impossibleApparentAcceleration,apparentWeaponsCompatible} from './chameleon-observation.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 const trial=u=>u.private_state?.trial;
@@ -68,6 +68,11 @@ export function revealForObservedGuns(s,u,shots,lookup){
  const observed=shots.map(shot=>({weaponId:real.weaponMounts.find(m=>m.id===shot.mountId)?.weaponId,mode:shot.mode}));
  if(!apparentWeaponsCompatible(apparent,observed))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
+// Ordinary activation announcements disclose power, not readiness or charge history.
+export function publicWeaponActivation(u,hull,turn,condition){
+ const c=chameleonCondition(u,turn,condition);
+ return Object.fromEntries((hull?.weaponMounts??[]).map(m=>[m.id,!c.shipDestroyed&&!c.reactorShutdown&&!c.destroyedSystems.includes(m.id)&&!c.deactivated.includes(m.id)]));
+}
 // This is a ship-only projection, not a complete battle view or journal redactor.
 export function projectedChameleonShip(s,u,playerId,lookup,condition){
  const t=trial(u),css=t?.chameleon;
@@ -76,7 +81,7 @@ export function projectedChameleonShip(s,u,playerId,lookup,condition){
  const disguise=chameleonDisguised(css),online=chameleonOnline(css,c);
  if(!disguise&&!online)return null;
  const real=lookup(t.libraryId),apparent=disguise?lookup(css.disguiseHullId):null;
- const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c});
+ const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:disguise?apparentSignature(css,apparent):null});
  return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus}};
 }
 // Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must
