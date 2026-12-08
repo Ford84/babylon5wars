@@ -1,0 +1,67 @@
+// Kitchen Sink §§5.6.5, 10.6.1. Reuse the exact Flash reducer for both
+// signatures; the real journal never contains another recipient's damage.
+import {flashRecipients,replayFlashAttack} from './flash-damage.mjs';
+import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
+import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
+import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
+import {hullProfile} from './hull-registry.mjs';
+const fail=m=>{throw new RangeError(m);};
+const disguised=u=>chameleonDisguised(cssOf(u));
+const clone=x=>structuredClone(x);
+export function assertCSSFlashRecipients(units,shot){
+ const target=units.find(u=>u.id===shot.targetId),source=units.find(u=>u.id===shot.shipId);
+ if(!target||!source)fail('Missing CSS Flash endpoints');
+ const recipients=flashRecipients(units,target);
+ // The published CSS rules do not specify how to conceal a differing
+ // apparent blast on ordinary third parties. Fail closed until adjudicated.
+ if(disguised(target)&&recipients.some(u=>!disguised(u)))fail('CSS Flash direct hit with ordinary collateral requires referee policy');
+ if(recipients.some(u=>u.id===source.id&&disguised(u)))fail('CSS Flash self-collateral requires separate source snapshot');
+ if(recipients.some(u=>u.podAttachment))fail('CSS Flash attached-pod collateral not supported');
+}
+export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJournal,privateJournal,incoming,choices={},progress,publicDie,privateDie}){
+ assertCSSFlashRecipients(ships,shot);
+ const target=ships.find(u=>u.id===shot.targetId),recipients=flashRecipients(ships,target),hidden=recipients.filter(disguised),hiddenIds=new Set(hidden.map(u=>u.id)),source=ships.find(u=>u.id===shot.shipId);
+ const currentCSS=u=>cssStates[u.id]??cssOf(u);
+ const shown=shot.cssComparison?.apparent??shot,actual=shot.cssComparison?.actual??shot;
+ const publicUnits=ships.map(u=>hiddenIds.has(u.id)?chameleonCombatTarget(u):u);
+ const apparentStates={...states,...Object.fromEntries(hidden.map(u=>[u.id,currentCSS(u).apparentDamage]))};
+ // Store only journal entries (not partially mutated states) across a pause.
+ // Real choices use owner preferences or a deterministic private fallback.
+ const drive=(args,entries,priv,owner)=>{
+  for(let i=0;i<2048;i++){
+   const result=replayFlashAttack({...args,journal:entries});
+   if(result.complete)return result;
+   const p=result.pending,index=entries.length;
+   let value;
+   if(p.type==='location')value=priv?privateDie(p.targetId):publicDie(p.targetId);
+   else if(priv)value=(currentCSS(owner).defenderPreferences??[]).find(x=>p.choices.includes(x))??p.choices[0];
+   else {
+    if(!Object.hasOwn(choices,index))return {pending:{attackId:shot.id,targetId:p.targetId,actorId:p.actorId,type:'flashChoice',index,choices:p.choices}};
+    value=choices[index];
+   }
+   if(p.type!=='location'&&!p.choices.includes(value))fail('Invalid CSS Flash defender choice');
+   entries.push({type:p.type,targetId:p.targetId,value});
+  }
+  fail('CSS Flash journal limit exceeded');
+ };
+ const base={attack:shown,weapon,turn,incoming,units:publicUnits,states:apparentStates,damageDice:publicJournal.damageDice??[]};
+ let pub=null;
+ if(shown.hit){pub=drive(base,progress.public,false,null);if(pub.pending)return {publicPending:pub.pending};}
+ const realRows=[],apparentRows=[],next={...states},updates={},exposures=[];
+ const row=(result,u)=>({attackId:shot.id,targetId:u.id,damage:u.id===target.id?result.damage.damage:result.damage.collateral,flash:true,collateral:u.id!==target.id,trace:result.trace.filter(t=>t.targetId===u.id)});
+ if(pub){
+  for(const u of recipients){
+   if(hiddenIds.has(u.id))updates[u.id]=recordCSSAdaptiveExposures(commitApparentDamage(currentCSS(u),pub.states[u.id]),pub.exposures.filter(e=>e.targetId===u.id),turn);
+   else {next[u.id]=pub.states[u.id];exposures.push(...pub.exposures.filter(e=>e.targetId===u.id));}
+   apparentRows.push(row(pub,u));
+  }
+ }
+ if(actual.hit)for(const u of hidden){
+  const entries=progress.private[u.id]??=[];
+  const priv=drive({attack:actual,weapon,turn,incoming,units:ships,states,damageDice:(privateJournal??publicJournal).damageDice??[],recipientIds:[u.id]},entries,true,u);
+  next[u.id]=priv.states[u.id];realRows.push(row(priv,u));exposures.push(...priv.exposures);
+ }
+ // Ordinary recipients have a single physical record; their public results
+ // are not applied a second time. No private row is published by the caller.
+ return {states:next,cssStates:updates,publicOutcomes:apparentRows,privateOutcomes:realRows,exposures};
+}

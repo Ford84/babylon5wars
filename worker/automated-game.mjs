@@ -4,6 +4,8 @@ import {validateFleet} from '../shared/fleet-setup.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {enableOperations} from '../shared/vorchan-operations.mjs';
 import {createBattle,executeBattle,battleView,PLAY_PHASES} from '../shared/automated-battle.mjs';
+import {hasBattleChameleon} from '../shared/battle-chameleon.mjs';
+import {cssBattleInspection} from './chameleon-inspection.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const error=(message,status=409)=>json({error:message},status);
 export async function automatedGame({req,db,game,members,user,route}){
@@ -11,10 +13,16 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(['manual-combat-resolution','host-damage-override','initiative','combat-terrain'].includes(route))return error('Manual adjudication is retired. Use the available battle actions.',410);
  // Staging and account flows continue to use their existing routes.
  if(game.status==='setup'&&route!=='start')return null;
- // Journal and image reads are handled by the outer router, not the battle snapshot.
- if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
+ // Only private-fleet games can persist CSS research snapshots. Preserve the
+ // ordinary events/image route and query contract for legacy battles.
+ if(game.private_fleets!==1&&req.method==='GET'&&['events','ship-image'].includes(route))return null;
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
- let s=stored?JSON.parse(stored.state_json):null;if(s&&s.operations!==false)enableOperations(s);
+ let s=stored?JSON.parse(stored.state_json):null;
+ // The restricted CSS research coordinator is not a released multiplayer
+ // workflow. Block all alternate routes as well as the main snapshot.
+ if(s&&hasBattleChameleon(s))return cssBattleInspection({req,db,game,members,user,route,state:s});
+ if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
+ if(s&&s.operations!==false)enableOperations(s);
  if(req.method==='GET'){
   if(!s){if(!route)return json({game,members,ships:[],automated:false,legacy:true,phases:PLAY_PHASES,readiness:[],needsAction:false});return null;}
   const view=battleView(s,user.id);
@@ -34,12 +42,14 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
-   validateFleet(rows.map(fleetEntryFromStoredShip),members,game.map_preset,game.deployment_mode||'free');
+   const fleet=rows.map(fleetEntryFromStoredShip);
+   try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
    s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true},mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);
   }
+  if(hasBattleChameleon(s))return error('Battle capability is not yet available',409);
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);

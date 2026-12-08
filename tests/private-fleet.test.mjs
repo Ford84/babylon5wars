@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readdirSync,readFileSync} from 'node:fs';
+import worker from '../worker/index.mjs';
+import {defaultFleetPosition} from '../shared/fleet-setup.mjs';
+import {validatePrivateFleet} from '../shared/private-fleet.mjs';
+const hull='centauri-vorchan-v3-2e-sf';
+test('owner-scoped fleet validation preserves deployment sides and rejects foreign or hidden runtime fields',()=>{
+ const members=[{user_id:'h'},{user_id:'g'}],entry={ownerId:'g',catalogId:hull,fighterFlights:{},...defaultFleetPosition(1,0,'standard','free')};
+ assert.equal(validatePrivateFleet([entry],members,'g','standard','free')[0].ownerId,'g');
+ assert.throws(()=>validatePrivateFleet([entry],members,'h','standard','free'));
+ assert.throws(()=>validatePrivateFleet([{...entry,chameleonDisguiseHullId:null}],members,'g','standard','free'));
+ assert.throws(()=>validatePrivateFleet([{...entry,chameleon:{}}],members,'g','standard','free'));
+});
+test('authenticated private fleets isolate both rosters, protect legacy routes and start ordinary battles',async()=>{
+ const sqlite=new DatabaseSync(':memory:');
+ try{
+  for(const file of readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+  const prepare=sql=>{const stmt=sqlite.prepare(sql);let args=[];const run=()=>({meta:{changes:Number(stmt.run(...args).changes)}});return {bind(...a){args=a;return this;},async first(){return stmt.get(...args)||null;},async all(){return {results:stmt.all(...args)};},async run(){return run();},runSync:run};};
+  const env={DB:{prepare,async batch(stmts){sqlite.exec('BEGIN');try{const rows=stmts.map(s=>s.runSync());sqlite.exec('COMMIT');return rows;}catch(e){sqlite.exec('ROLLBACK');throw e;}}}};
+  const call=async(path,{token,body,status=200}={})=>{const response=await worker.fetch(new Request('https://private.test'+path,{method:body===undefined?'GET':'POST',headers:{...(token?{authorization:'Bearer '+token}:{}),...(body!==undefined?{'content-type':'application/json'}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);const data=await response.json();assert.equal(response.status,status,path+': '+JSON.stringify(data));return data;};
+  const account=async name=>{const body={name,password:'test-password-12345'};await call('/api/register',{body,status:201});return call('/api/login',{body});};
+  const host=await account('Private Host'),guest=await account('Private Guest'),other=await account('Private Outsider');
+  const created=await call('/api/games',{token:host.token,body:{title:'Blind Fleet Test',mapPreset:'standard',privateFleets:true},status:201});
+  const path='/api/games/'+created.id;
+  const invitation=await call(path+'/invite',{token:host.token,body:{}});
+  await call('/api/invitations/redeem',{token:guest.token,body:{token:invitation.token}});
+  const first=await call(path,{token:host.token});
+  assert.equal(first.privateFleetSetup,true);assert.equal(first.ships.length,0);
+  const h={ownerId:host.user.id,catalogId:hull,fighterFlights:{},...defaultFleetPosition(0,0,'standard','free')};
+  const g={ownerId:guest.user.id,catalogId:hull,fighterFlights:{},...defaultFleetPosition(1,0,'standard','free')};
+  await call(path+'/private-fleet',{token:host.token,body:{entries:[g],expectedRevision:first.game.revision},status:400});
+  const saved=await call(path+'/private-fleet',{token:host.token,body:{entries:[h],expectedRevision:first.game.revision},status:201});
+  const opposing=await call(path,{token:guest.token});
+  assert.equal(opposing.ships.length,0);assert.equal(opposing.readiness.find(x=>x.id===host.user.id).submitted,true);
+  assert.equal(JSON.stringify(opposing).includes(hull),false);
+  await call(path+'/export',{token:host.token,status:409});
+  await call(path+'/ship-image?shipId=not-a-ship',{token:guest.token,status:409});
+  assert.deepEqual(await call(path+'/events',{token:guest.token}),[]);
+  await call(path,{token:other.token,status:403});
+  await call(path+'/start',{token:host.token,body:{expectedRevision:saved.revision},status:409});
+  await call(path+'/private-fleet',{token:guest.token,body:{entries:[g],expectedRevision:first.game.revision},status:409});
+  const both=await call(path+'/private-fleet',{token:guest.token,body:{entries:[g],expectedRevision:opposing.game.revision},status:201});
+  const own=await call(path,{token:host.token});
+  assert.equal(own.ships.length,1);assert.equal(own.ships[0].owner_id,host.user.id);assert.equal(own.ships[0].public_state.libraryId,hull);
+  assert.equal(own.readiness.every(x=>x.submitted),true);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM ships WHERE game_id=?').get(created.id).n,2);
+  assert.ok(sqlite.prepare('SELECT public_state_json FROM ships WHERE game_id=?').all(created.id).every(x=>x.public_state_json==='{}'));
+  await call(path+'/start',{token:host.token,body:{expectedRevision:both.revision}});
+  const active=await call(path,{token:guest.token});assert.equal(active.automated,true);assert.equal(active.ships.length,2);
+  await call(path+'/private-fleet',{token:guest.token,body:{entries:[g],expectedRevision:active.game.revision},status:409});
+ }finally{sqlite.close();}
+});

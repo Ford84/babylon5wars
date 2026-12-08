@@ -1,0 +1,68 @@
+name: Centauri Stage 8C import and SCS acceptance
+on:
+  pull_request:
+    paths:
+      - 'ship-imports-prepared/centauri-*/**'
+      - 'ship-imports-pending/centauri-dargan-v2-2e-sf/**'
+      - 'shared/ships/centauri/centauri-lias-v2-2e-sf*.mjs'
+      - 'shared/ship-activations.json'
+      - 'tests/centauri-stage8*.test.mjs'
+      - 'scripts/centauri-stage8c-browser.mjs'
+      - 'tests/fixtures/centauri-stage8c-scs.*'
+      - '.github/workflows/centauri-stage8c-import.yml'
+permissions:
+  contents: read
+jobs:
+  import-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual Lias registration and Dargan development import
+        run: |
+          node --input-type=module -e "import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs'; import {verifyActivation} from './scripts/verify-ship-activation.mjs'; import assert from 'node:assert/strict'; const h=IMPORTED_SHIP_SOURCES.find(x=>x.id==='centauri-lias-v2-2e-sf'); assert.ok(h?.automaticCombatReady); assert.deepEqual(await verifyActivation(h),[]);"
+          node scripts/import-ship.mjs ship-imports-pending/centauri-dargan-v2-2e-sf --refresh
+          node --test tests/centauri-stage8-source-candidates.test.mjs tests/centauri-stage8c-operations.test.mjs
+          git diff --exit-code
+      - name: Minimal source checkout for local original-PDF import
+        run: |
+          mkdir -p /tmp/centauri-import
+          git archive HEAD shared scripts ship-imports/ship.schema.json ship-imports-prepared package.json public/models/ships/centauri-lias.glb.gz | tar -x -C /tmp/centauri-import
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centauri-import-source
+          path: /tmp/centauri-import/
+          retention-days: 1
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise real SCS rendering and cargo overlay in local fixtures
+        run: |
+          cmp ship-imports-prepared/centauri-lias-v2-2e-sf/lias-live.svg public/images/lias-live.svg
+          cmp ship-imports-prepared/centauri-lias-v2-2e-sf/lias-v2-schematic.svg public/images/lias-v2-schematic.svg
+          cp ship-imports-pending/centauri-dargan-v2-2e-sf/*.svg public/images/
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/stage8c-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/stage8c-vite.log' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:5173/tests/fixtures/centauri-stage8c-scs.html >/dev/null && break; sleep 1; done
+          node scripts/centauri-stage8c-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-stage8c-browser
+          path: browser-screens/centauri-stage8c/
+          if-no-files-found: warn

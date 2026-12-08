@@ -1,0 +1,7 @@
+# Source-reviewed candidates, not active imports
+
+The Lias and Dargan records in this directory are deliberately outside both the playable catalogue and the importer-managed pending directory. The original PDFs are in centauri_official.zip (see each source digest). All original system/weapon geometry was independently re-read at full sheet scale; rectangle coordinates are rounded to 0.001 PDF point. The Lias has 542 system boxes plus 50 cargo shuttle boxes; the Dargan has 479 system boxes plus 20 ordinary shuttle boxes.
+
+Both use canonical weapon IDs, exact printed armour, movement, hit charts and mount sectors. The Dargan hangar accepts only Rutarian fighters, but the player may purchase fewer than 12 (Compendium Hangars: capacity/type, not compulsory purchase). The 10% restricted deployment is preserved via the existing fleet percentage mechanism. SourceMechanics keeps CSS explicitly unsupported for release.
+
+Original artwork must accompany the record at import. Use the supplied source archive and the existing scripts/import-scs.py converter (PyMuPDF 1.26.7) to generate each schematic and live SVG. Use npm run import:ship -- BUNDLE --development to preview; do not apply a playable import without checking all reported blockers and the final artwork. No source review receipt has been fabricated. The existing Lias model is an unregistered preview asset; its map scale and linking are a separate optional review.

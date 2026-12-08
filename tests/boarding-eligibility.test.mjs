@@ -50,7 +50,8 @@ test('Centauri registered hulls retain their source-designated class limits in f
   "centauri-balsavor-v1-2e-v6-2005": 1,
   "centauri-varilon-v1-2e-v6": 1,
   "centauri-varilon-v1-2e-v6-2005": 1,
-  "centauri-privateer-pillum-v1-2e-v6": 2
+  "centauri-privateer-pillum-v1-2e-v6": 2,
+  "centauri-lias-v2-2e-sf": 2
 });
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){
@@ -60,6 +61,7 @@ test('Centauri registered hulls retain their source-designated class limits in f
   assert.equal(podPurchaseLimit(publicHull),limit,hull.id+' public catalogue');
   assert.equal(hull.assaultShip===true,['centauri-secundus-v2-2e-sf','centauri-decurion-v2-2e-sf'].includes(hull.id));
   assert.equal(publicHull.assaultShip===true,hull.assaultShip===true);
+  if(hull.id==='centauri-lias-v2-2e-sf'){assert.equal(boardingPurchase(hull,{}).count,0);assert.throws(()=>boardingPurchase(hull,{shuttles:1}));continue;}
   const selection=hull.hangar?.breachingPods?{dedicated:Math.min(limit,hull.hangar.breachingPods),assault:Math.max(0,limit-hull.hangar.breachingPods)}:hull.assaultShip?{assault:limit}:{shuttles:Math.min(limit,hull.hangar.shuttles),fighters:Math.max(0,limit-hull.hangar.shuttles)};
   assert.equal(boardingPurchase(hull,selection).count,limit,hull.id);
   assert.equal(boardingPurchase(publicHull,selection).count,limit,hull.id+' public catalogue');

@@ -123,3 +123,17 @@ test('adding public presentation metadata preserves old saved dice checkpoints',
  s=executeWithDice(s,'p1',{type:'dice-ok',requestId:s.diceRequest.id},()=>{throw Error('Must not reroll');},upgraded);
  assert.equal(s.first,7);assert.equal(s.second,4);
 });
+
+test('automatic CSS research uses public checkpoints but private rolls never create a request or serial gap',()=>{
+ let calls=0;
+ const initial={interactiveDice:true,combatFlow:'automatic',cssInteractiveResearch:1,turn:1,phase:'fire_resolution',journal:[]};
+ const execute=(s,p,c,die)=>({...s,publicRoll:scopedDice(die,{actorId:'p1',label:'Attack Roll'})(20),secretRoll:scopedDice(die,{privateTo:'p2',label:'Private CSS Adjudication'})(10),second:scopedDice(die,{actorId:'p2',label:'Weapon Damage'})(6),journal:[]});
+ const step=(s,p,c)=>executeWithDice(s,p,c,()=>{calls++;return 1;},execute);
+ let s=step(initial,'p1',{type:'defence'});assert.equal(s.diceRequest.id,'1');assert.equal(calls,0);
+ s=step(s,'p1',{type:'dice-roll',requestId:'1'});
+ s=step(restored(s),'p1',{type:'dice-ok',requestId:'1'});assert.equal(s.diceRequest.id,'2');assert.equal(calls,2);assert.equal(s.diceRequest.actorId,'p2');
+ assert.equal(JSON.stringify(diceRequestView(s)).includes('Private CSS'),false);
+ s=step(s,'p2',{type:'dice-roll',requestId:'2'});
+ s=step(restored(s),'p2',{type:'dice-ok',requestId:'2'});assert.equal(calls,3);assert.equal(s.secretRoll,1);assert.equal(s.diceRequest,null);assert.equal(s.diceSerial,2);
+ assert.equal(step({...initial,cssInteractiveResearch:undefined},'p1',{type:'defence'}).diceRequest,undefined);
+});

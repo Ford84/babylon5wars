@@ -22,6 +22,8 @@ import {applyDeferredStructureArmourLoss} from './deferred-structure-armour.mjs'
 import {advanceCriticals} from './guided-criticals.mjs';
 import {advanceGuidedCombat} from './guided-combat.mjs';
 import {attackId} from './weapon-resolution.mjs';
+import {revealForObservedGuns} from './battle-chameleon.mjs';
+import {cssChoiceCommand} from './chameleon-privacy.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from './fire-orders.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -51,7 +53,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   for(const shot of fire.shots.filter(x=>!x.vorlon)){const r=weaponReadiness({mountId:shot.mountId,gun:shot.gun,turn:s.turn,trial:projectTrial(t,s.turn),chargeTurns:shot.chargeTurns??null,rateOfFireTurns:shot.rateOfFireTurns??null,mode:shot.mode});if(!r.ready)fail(r.reasons.join('; '));}
   if(prepared)ship.private_state.trial=prepared.trial;
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
-  if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
+  if(members(s).every(p=>s.locks[p])){for(const u of s.ships)revealForObservedGuns(s,u,s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.shipId===u.id&&x.role==='offensive')),hullProfile);next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='ballistic-choice'&&s.phase==='fire_resolution'&&s.ballisticPending){
   chooseBallisticDamage(s,playerId,command);combat(s,die);
  }else if(command.type==='defence'&&s.phase==='fire_resolution'&&!s.combatStarted){
@@ -102,9 +104,11 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){
   if(advanceGuidedCombat(s,playerId,command,die))resolveTier(s,die);
  }else if(command.type==='damage-choice'&&s.phase==='fire_resolution'&&s.combatStarted){
-  const pending=s.pending[0];if(!pending||[...s.ships,...(s.fighterFlights||[])].find(x=>x.id===pending.targetId)?.owner_id!==playerId||command.attackId!==pending.attackId||!pending.choices.includes(command.value))fail('Select a currently eligible defender choice');
-  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot'}[pending.type];if(!key)fail('Unsupported damage decision');
-  s.choices[pending.attackId]={...s.choices[pending.attackId],[key]:command.value};record(s,'defender_choice',{attackId:pending.attackId,choice:key,value:command.value});combat(s,die);
+  if(s.cssShipTier)command=cssChoiceCommand(s,playerId,command);
+  const pending=s.pending[0];if(!pending||(pending.actorId??[...s.ships,...(s.fighterFlights||[]),...(s.shuttles||[])].find(x=>x.id===pending.targetId)?.owner_id)!==playerId||command.attackId!==pending.attackId||!pending.choices.includes(command.value))fail('Select a currently eligible defender choice');
+  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot',burstChoice:'burstChoices',epSlot:'epSlot',flashChoice:'flashChoices'}[pending.type];if(!key)fail('Unsupported damage decision');
+  const old=s.choices[pending.attackId]??{};
+  s.choices[pending.attackId]={...old,[key]:['burstChoice','flashChoice'].includes(pending.type)?{...old[key],[pending.index]:command.value}:command.value};record(s,'defender_choice',{attackId:pending.attackId,choice:key,value:command.value});combat(s,die);
  }else return false;
  return true;
 }

@@ -1,0 +1,128 @@
+// Local-only acceptance, using two independent authenticated browser contexts.
+// The CSS hull is a synthetic research fixture, never enabled in the catalogue.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {initialiseChameleon,revealChameleon} from '../shared/chameleon-sensors.mjs';
+import {cssResearchPersistenceStatements} from '../worker/chameleon-persistence.mjs';
+import {hullAssets} from '../shared/ship-assets.mjs';
+const origin='http://127.0.0.1:5173',dir='browser-screens/css-final';
+const fake=hullProfile('centauri-vorchan-v3-2e-sf'),real=hullProfile('centauri-centurion-v2-2e-sf');
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const contexts=await Promise.all([browser.newContext({viewport:{width:1280,height:900}}),browser.newContext({viewport:{width:1280,height:900}})]);
+const [host,guest]=await Promise.all(contexts.map(c=>c.newPage()));
+const errors=[],results=[];for(const p of [host,guest]){p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));}
+const heading=(p,name)=>p.getByRole('heading',{name,exact:true});
+const button=(p,name)=>p.getByRole('button',{name,exact:true});
+const uid=Date.now().toString(36),title='Blind Fleet '+uid,fixtureTitle='CSS Research '+uid,password='Local-only-test-password-2026';
+let h,g,gameId,fixtureId,sqlite;
+async function check(name,fn){try{await fn();results.push({name,passed:true});console.log('PASS '+name);}catch(e){results.push({name,passed:false,error:String(e)});console.error('FAIL '+name,e);throw e;}finally{await writeFile(dir+'/results.json',JSON.stringify(results,null,2));}}
+async function api(p,path,{body,status=200,method=body===undefined?'GET':'POST'}={}){
+ const token=await p.evaluate(()=>sessionStorage.getItem('b5w_token'));
+ const r=await p.request.fetch(origin+'/api'+path,{method,headers:{authorization:'Bearer '+token},...(body!==undefined?{data:body}:{})});
+ const data=await r.json();assert.equal(r.status(),status,path+': '+JSON.stringify(data));return data;
+}
+async function login(p,name){
+ await p.goto(origin);await p.getByLabel('Player Name').fill(name);await p.getByLabel('Password').fill(password);await button(p,'Create Account').click();await heading(p,'Battle Lobby').waitFor();
+ return api(p,'/me');
+}
+async function open(p,name){
+ const row=p.locator('.battle-lobby-open').filter({hasText:name});await row.click();await button(p,'Load Selected Battle').waitFor();await button(p,'Load Selected Battle').click();
+}
+async function choose(p,id){
+ await p.getByLabel('Fleet Race').selectOption('centauri');
+ await p.getByLabel('Fleet Ship List').selectOption(id);
+ await button(p,'Add Ship To This Fleet').click();
+}
+async function save(p){
+ const pending=p.waitForResponse(r=>r.url().endsWith('/private-fleet')&&r.request().method()==='POST');
+ await button(p,'Save My Fleet Privately').click();const response=await pending;assert.equal(response.status(),201,await response.text());
+}
+function txPersist(state,revision,stored,events){
+ const db={prepare(sql){const statement=sqlite.prepare(sql);return {bind(...args){return ()=>statement.run(...args);}};}};
+ const steps=cssResearchPersistenceStatements(db,{gameId:fixtureId,state,revision,stored,events,actorId:g.id});
+ sqlite.exec('BEGIN');try{steps.forEach(fn=>fn());sqlite.exec('COMMIT');}catch(e){sqlite.exec('ROLLBACK');throw e;}
+}
+function markedDamage(hull){
+ const d=newCondition(hull.id).damage;const track=hull.scs.systems.find(s=>s.verified&&s.boxes>=3&&d.tracks[s.id]);d.tracks[track.id].marked=3;return d;
+}
+async function sheet(p,side,expected,marks){
+ const item=p.locator('.ship-status-grid button').filter({hasText:side});
+ // Exactly one ship per fleet in the fixture.
+ assert.equal(await item.count(),1);await item.click();
+ const dialog=p.getByRole('dialog'),svg=dialog.locator('svg.live-scs-page');
+ await svg.waitFor();assert.match(await dialog.locator('h2').innerText(),new RegExp(expected.name,'i'));
+ await svg.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ assert.equal(await svg.locator('g > rect[fill="#df1538"]').count(),marks);
+ await p.screenshot({path:dir+'/'+(p===host?'host':'guest')+'-'+expected.id+'-'+marks+'.png'});
+ await dialog.getByRole('button',{name:'Close',exact:true}).click();
+}
+async function rendered(p,expected,absent=null){
+ await p.waitForFunction(({expected,absent})=>{const el=document.querySelector('.map3d-viewport');const ids=JSON.parse(el?.dataset.renderedHullIds||'[]');return ids.includes(expected)&&(!absent||!ids.includes(absent));},{expected,absent},{timeout:90000});
+}
+try{
+ await check('Two independent authenticated players',async()=>{
+  [h,g]=await Promise.all([login(host,'CSS Host '+uid),login(guest,'CSS Guest '+uid)]);assert.notEqual(h.id,g.id);
+ });
+ await check('Private fleet selection, concealment, and ordinary start through UI',async()=>{
+  await host.getByLabel('Battle Name').fill(title);await host.getByLabel('New Battle Map').selectOption('standard');
+  const created=host.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');await button(host,'Create Private Fleet Battle').click();const response=await created;assert.equal(response.status(),201);gameId=(await response.json()).id;
+  await button(host,'Create Invitation').click();const invitation=host.getByLabel('Single-Use Invitation Code');await invitation.waitFor();
+  await guest.getByLabel('Invitation Code').fill(await invitation.inputValue());await button(guest,'Join Battle').click();await button(guest,'Load Selected Battle').waitFor();await button(guest,'Load Selected Battle').click();
+  await Promise.all([heading(host,'Your Private Fleet').waitFor(),heading(guest,'Your Private Fleet').waitFor()]);
+  // Begin the guest draft before the other player saves. Its controls and
+  // unsaved purchases must survive the opposing player's revision update.
+  await choose(guest,real.id);
+  await choose(host,fake.id);await save(host);
+  const unseen=await api(guest,'/games/'+gameId);assert.equal(unseen.ships.length,0);assert.ok(!JSON.stringify(unseen).includes(fake.id));
+  assert.equal(await button(host,'Start Battle With Saved Fleets').isDisabled(),true);
+  await guest.getByRole('region',{name:'Battle Information'}).getByText('CSS Host '+uid+' · Fleet Saved Privately',{exact:true}).waitFor();
+  assert.equal(await guest.locator('.fleet-entry').count(),1,'Opposing save discarded guest draft');
+  assert.match(await guest.locator('.fleet-entry').innerText(),/Centurion/i);
+  await save(guest);
+  const own=await api(host,'/games/'+gameId);assert.equal(own.ships.length,1);assert.equal(own.ships[0].public_state.libraryId,fake.id);assert.ok(!JSON.stringify(own).includes(real.id));
+  await host.screenshot({path:dir+'/host-private-fleet.png'});await guest.screenshot({path:dir+'/guest-private-fleet.png'});
+  await button(host,'Start Battle With Saved Fleets').click();await Promise.all([heading(host,'Tactical Battlefield').waitFor(),heading(guest,'Tactical Battlefield').waitFor()]);
+  assert.equal((await api(guest,'/games/'+gameId)).ships.length,2);
+ });
+ await check('Persist isolated CSS research snapshot via actual SQLite transaction',async()=>{
+  const created=await api(host,'/games',{body:{title:fixtureTitle,mapPreset:'standard',privateFleets:true},status:201});fixtureId=created.id;
+  const invite=await api(host,'/games/'+fixtureId+'/invite',{body:{}});await api(guest,'/invitations/redeem',{body:{token:invite.token}});
+  const mk=(id,owner,hull,q,facing)=>({id,owner_id:owner,label:hull.name,q,r:10,facing,speed:0,public_state:{libraryId:hull.id},private_state:{trial:{libraryId:hull.id,condition:newCondition(hull.id)}}});
+  const ships=[mk('fixture-host-'+uid,h.id,fake,3,0),mk('fixture-guest-'+uid,g.id,real,15,3)];
+  const t=ships[1].private_state.trial,twin={...real,elint:true,chameleonSensors:{sensorSystemId:real.scs.systems.find(s=>s.kind==='sensor').id}};
+  t.condition.damage=markedDamage(real);t.chameleon={...initialiseChameleon(twin,fake,newCondition(fake.id).damage),combatJournal:[{turn:1,attack:{hit:true},marker:'PRIVATE-CSS-'+uid}]};
+  const s={turn:1,phase:'movement',status:'active',mapPreset:'standard',mapEnvironment:'normal-space',ships,journal:[],diceTransaction:{secret:'PRIVATE-TAPE-'+uid},attacks:[]};
+  sqlite=new DatabaseSync('.local-dev/battle.sqlite');sqlite.exec('PRAGMA busy_timeout=5000');
+  for(const u of ships)sqlite.prepare('INSERT INTO ships(id,game_id,owner_id,label,q,r,facing,speed,public_state_json,private_state_json) VALUES(?,?,?,?,?,?,?,?,?,?)').run(u.id,fixtureId,u.owner_id,u.label,u.q,u.r,u.facing,u.speed,'{}','{}');
+  txPersist(s,1,null,[{type:'power_committed',turn:1,phase:'power',secret:'PRIVATE-TAPE-'+uid}]);
+  const mirror=sqlite.prepare('SELECT label,public_state_json,private_state_json FROM ships WHERE game_id=?').all(fixtureId);assert.ok(!JSON.stringify(mirror).includes(real.id));assert.ok(mirror.every(x=>x.private_state_json==='{}'));
+ });
+ await check('Authenticated owner/opponent projections, actual models and independent SCS marks',async()=>{
+  await Promise.all([button(host,'Battle Lobby').click(),button(guest,'Battle Lobby').click()]);
+  await Promise.all([open(host,fixtureTitle),open(guest,fixtureTitle)]);await Promise.all([heading(host,'Restricted Battlefield Inspection').waitFor(),heading(guest,'Restricted Battlefield Inspection').waitFor()]);
+  const enemy=await api(host,'/games/'+fixtureId),owner=await api(guest,'/games/'+fixtureId);
+  assert.equal(enemy.ships[1].public_state.libraryId,fake.id);assert.equal(owner.ships[1].public_state.libraryId,real.id);assert.ok(!JSON.stringify(enemy).includes(real.id));assert.ok(!JSON.stringify(enemy).includes('PRIVATE-CSS-'));assert.ok(!JSON.stringify(owner).includes('PRIVATE-TAPE-'));
+  assert.deepEqual(await api(host,'/games/'+fixtureId+'/export'),enemy);
+  assert.deepEqual(await api(host,'/games/'+fixtureId+'/events'),[]);
+  await api(host,'/games/'+fixtureId+'/ship-image',{status:409});
+  await api(guest,'/games/'+fixtureId+'/battle-command',{body:{expectedRevision:1,command:{type:'power'}},status:409});
+  await Promise.all([rendered(host,fake.id,real.id),rendered(guest,real.id)]);
+  await sheet(host,'Opposing Fleet',fake,0);await sheet(guest,'Your Fleet',real,3);
+ });
+ await check('Revelation updates opponent model and SCS on next authenticated sync',async()=>{
+  const stored=sqlite.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').get(fixtureId),state=JSON.parse(stored.state_json),t=state.ships[1].private_state.trial;
+  t.chameleon=revealChameleon(t.chameleon,'proximity',1);
+  txPersist(state,2,stored,[{type:'chameleon_revealed',turn:1,phase:'movement',shipId:state.ships[1].id}]);
+  await rendered(host,real.id);await sheet(host,'Opposing Fleet',real,3);
+  const view=await api(host,'/games/'+fixtureId);assert.equal(view.ships[1].public_state.libraryId,real.id);assert.ok(!JSON.stringify(view).includes('PRIVATE-CSS-'));
+  assert.equal((await api(host,'/games/'+fixtureId+'/events'))[0].event_type,'chameleon_revealed');
+ });
+ assert.deepEqual(errors,[],'Browser page errors');
+ console.log('PASS all restricted CSS inspection and private fleet acceptance cases; live CSS remains disabled');
+}catch(e){for(const [i,p] of [host,guest].entries())await p.screenshot({path:dir+'/failure-'+i+'.png'}).catch(()=>{});throw e;}
+finally{sqlite?.close();await browser.close();}

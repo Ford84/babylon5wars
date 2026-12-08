@@ -1,3 +1,4 @@
+import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
 import {sensorBypassesTechnology} from './vorlon-power.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
@@ -22,7 +23,8 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){
   const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
-  return advancedDefenceCondition(hull,t,turn,dead);
+  const d=advancedDefenceCondition(hull,t,turn,dead,unit.shieldTerrain);
+  return d?{...d,shields:enhanceShieldSnapshot(d.shields,unit.projectedShieldBonus?.turn===turn?unit.projectedShieldBonus:null)}:d;
  }
  return t?null:unit?.public_state?.advancedDefence??null;
 }
@@ -71,7 +73,7 @@ export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(tar
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
- const coveringIds=hull.scs.systems.filter(s=>s.kind==='shield'&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
+ const coveringIds=hull.scs.systems.filter(s=>['shield','shield-projector'].includes(s.kind)&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
  return selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId});
 }
 export function shieldForAttack(args){
@@ -107,7 +109,8 @@ export function applyExposure(t,{attackId,weaponCategory,damageBeforeArmour,turn
 }
 export function applyDefensiveCritical(state,systemId,kind,total){
  if(!state||!Number.isInteger(total)||total<1)throw new RangeError('Invalid specialist critical state');
- if(kind==='shield'){
+ if(kind==='shield-generator')return graviticGeneratorCritical(state,systemId,total);
+ if(kind==='shield'||kind==='shield-projector'){
   const s=state.shields[systemId];if(!s)throw new RangeError('Unknown shield');
   const effects=[];
   if(total>=16&&total<=19||total>=25){s.criticalLoss++;effects.push('Shield Strength Reduced By 1');}
@@ -131,4 +134,20 @@ export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unit
  if(selectedId!=null&&selection.choices.some(x=>x.id===selectedId))return selectedId;
  if(selection.requiresChoice)throw new RangeError('Defender shield selection required for later combat tier');
  return selection.shield?.id??null;
+}
+
+// Rebuild the projection bonus from current authoritative geometry at each
+// combat tier. The snapshot contains only a scalar bonus, not the source trial.
+export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={}){
+ units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'?{...clean,shieldTerrain:terrain}:clean;});
+ if(!units.some(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn&&Object.keys(trial(u).advancedSystems.projectorOrders.targets).length))return units;
+ const sources=units.filter(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn).map(u=>{
+  const t=trial(u),h=unitHull(u),c=effectiveCondition(t,turn);
+  return {...u,private_state:{trial:{...t,condition:{...t.condition,destroyedSystems:c.destroyedSystems}}},projectionLive:!u.withdrawn&&!c.shipDestroyed&&!c.powerOff};
+ });
+ return units.map(u=>{
+  if(unitHull(u)?.class==='enormous'||u.withdrawn)return u;
+  const p=strongestShieldProjection(u,sources,turn,{configFor:v=>graviticShieldConfig(unitHull(v)),trialFor:trial,live:v=>v.projectionLive,range:hexDistance,units,arc:(a,b,arc)=>physicalMountArc({shooter:a,target:b,arc,sameHexPrevious:a.sameHexPrevious?.[b.id]}).allowed,terrain});
+  return p.strength?{...u,projectedShieldBonus:{turn,...p}}:u;
+ });
 }

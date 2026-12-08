@@ -1,0 +1,137 @@
+import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
+// Restricted CSS grouped-fire orchestration. Authoritative input only.
+import {rollDice} from './dice.mjs';
+import {cssOf} from './chameleon-combat.mjs';
+import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
+import {ballisticShipPreview,compareBallisticShipCSS,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
+import {rollBallisticDamage,saturationHits} from './ballistic-weapons.mjs';
+import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
+import {fighterShipPreview,compareFighterShipCSS,applyFighterShipGroup} from './fighter-ship-combat.mjs';
+import {resolveFlightAttack,fighterFlightStatus,fighterFlightData} from './centauri-combat-data.mjs';
+import {rollFighterWeaponDamage,recordFighterWeaponFire} from './fighter-weapons.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {isStarbase} from './starbase-rules.mjs';
+const fail=m=>{throw new RangeError(m);};
+const clone=x=>structuredClone(x);
+const t=u=>u.private_state.trial;
+const cssActive=u=>chameleonDisguised(cssOf(u));
+function initialTargets(units){
+ return Object.fromEntries(units.map(u=>{
+  if(!u.private_state?.trial?.condition?.damage||isStarbase(hullProfile(t(u).libraryId)))fail('CSS grouped tier requires ordinary ship targets');
+  return [u.id,{real:clone(t(u).condition.damage),css:cssOf(u)?clone(cssOf(u)):null}];
+ }));
+}
+// Public rolls in chronological order, with a per-target consumption ledger.
+// Missing compatible rolls use the already documented private umpire policy.
+function diceTape(die,turn){
+ const tape=[],used=new Map();
+ const visible=(context)=>sides=>{const value=rollDice(die,sides,1,context)[0];tape.push({turn,sides,value});return value;};
+ const hidden=(target,start)=>sides=>{
+  const taken=used.get(target.id)??new Set();used.set(target.id,taken);
+  const index=tape.findIndex((d,i)=>i>=start&&!taken.has(i)&&d.sides===sides);
+  if(index>=0){taken.add(index);return tape[index].value;}
+  return rollDice(die,sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Adjudication'})[0];
+ };
+ return {tape,visible,hidden};
+}
+function choose(p,target,privateTrack){
+ const key={system:'systemChoice',hitChart:'sideChoice'}[p.choiceType??p.type];
+ if(!key||!p.choices?.length)fail('Unsupported grouped damage choice');
+ const prefs=privateTrack?cssOf(target)?.defenderPreferences??[]:[];
+ return [key,prefs.find(x=>p.choices.includes(x))??p.choices[0]];
+}
+function resolveBallistic(attack,state,volleys,target,turn,privateTrack){
+ const choices={};let result;
+ for(let i=0;i<=attack.result.hits*3;i++){
+  result=advanceBallisticShipAttack({...attack,volleys},state,{die:()=>fail('Missing recorded ballistic dice'),choices,adaptiveArmour:privateTrack||!cssActive(target)?t(target).advancedSystems?.adaptiveArmour??null:apparentAdaptiveArmour(cssOf(target)),turn});
+  if(result.complete)return result;
+  const p=result.pending,[key,value]=choose(p,target,privateTrack);
+  if(choices[p.hitIndex]?.[key]===value)fail('Repeated ballistic choice');
+  choices[p.hitIndex]={...choices[p.hitIndex],[key]:value};
+ }
+ fail('Ballistic choice limit exceeded');
+}
+function resolveFighter(preview,state,groups,target,privateTrack){
+ let current=clone(state);const trace=[],exposures=[];
+ for(let i=0;i<groups.length&&!current.shipDestroyed;i++){
+  const choices={};let result;
+  for(let attempt=0;attempt<4;attempt++){
+   result=applyFighterShipGroup(current,preview,groups[i],choices);
+   if(!result.requiresChoice)break;
+   const [key,value]=choose(result,target,privateTrack);
+   if(choices[key]===value)fail('Repeated fighter choice');choices[key]=value;
+  }
+  if(result.requiresChoice)fail('Fighter choice limit exceeded');
+  current=result.state;trace.push(...result.trace);
+  exposures.push(...(result.exposures??[]).map(e=>({...e,group:i})));
+ }
+ return {state:current,trace,exposures};
+}
+const makeBallisticVolley=(salvo,index,die)=>({...rollBallisticDamage({salvo,hitIndex:index+1,die,damageLoss:salvo.damageLoss??0}),locationRoll:die(20),primaryRoll:die(20)});
+function makeFighterGroup(weapon,index,die){
+ const locationRoll=die(20),primaryRoll=die(20);
+ return {hitIndex:index+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
+}
+// Generate public journals first, then private extra hits. Replay every attack
+// from the tier's immutable geometry; commit only after all attacks finish.
+export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
+ if(!['ballistic','fighter'].includes(kind))fail('Unknown CSS grouped tier');
+ const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],publicResults=[],privateResults=[],flightUpdates=[],readyFlights=new Map();
+ for(const [index,e] of entries.entries()){
+  const target=targets.find(u=>u.id===e.target.id);
+  if(!target||target.owner_id!==e.target.owner_id)fail('Missing authoritative grouped target');
+  // Like the normal fighter tier, retain a cumulative private readiness/ammunition snapshot per flight.
+  const source=kind==='ballistic'?e.args.source:readyFlights.get(e.flight.id)??clone(e.flight),actorId=source.owner_id;
+  const context={actorId,unitId:source.id,targetId:target.id,label:kind==='ballistic'?'Ballistic Attack':'Fighter Flight Attack'};
+  const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
+  const roll=visible(20);
+  let actual,apparent,make,update=null;
+  if(kind==='ballistic'){
+   const args={...e.args,target};
+   if(cssActive(target)){const p=compareBallisticShipCSS(args,roll);actual=p.actual;apparent=p.apparent;}
+   else{
+    const preview=ballisticShipPreview(args);
+    if(!preview.ready)fail('Ballistic aspect/defence unresolved');
+    const result={roll:preview.automaticMiss?null:roll,hits:preview.automaticMiss?0:saturationHits({count:args.salvo.count,targetNumber:preview.targetNumber,roll,step:ballisticSalvoProfile(args.salvo).saturationStep})};
+    actual=apparent={salvo:args.salvo,preview,result,volleys:[]};
+   }
+   make=(i,d)=>makeBallisticVolley(args.salvo,i,d);
+  }else{
+   const options=e.options,intercept=e.interception??0;
+   if(!Number.isInteger(intercept)||intercept>0)fail('Invalid grouped fighter interception modifier');
+   if(cssActive(target)){
+    const p=compareFighterShipCSS(source,target,options,roll,intercept);
+    actual={preview:p.actualPreview,result:p.actual};apparent={preview:p.apparentPreview,result:p.apparent};
+   }else{
+    const preview=fighterShipPreview(source,target,options);
+    if(!preview.ready)fail('Fighter aspect/defence unresolved');
+    actual=apparent={preview,result:resolveFlightAttack(source,preview.chanceToHit+intercept,roll,preview.weapon)};
+   }
+   make=(i,d)=>makeFighterGroup(apparent.preview.weapon,i,d);
+   if(intercept!==0&&!apparent.preview.weapon.interceptable)fail('Weapon cannot be intercepted');
+   update=recordFighterWeaponFire(fighterFlightData(source.flightType),source,turn,apparent.preview.weapon.id);
+   readyFlights.set(source.id,update);
+  }
+  const groups=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
+  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update});
+ }
+ for(const p of prepared){
+  const row=states[p.target.id],disguise=cssActive(p.target);
+  const shared=Math.min(p.groups.length,p.actual.result.hits),realGroups=p.groups.slice(0,shared).map(clone);
+  const hidden=port.hidden(p.target,p.start);
+  for(let i=shared;i<p.actual.result.hits;i++)realGroups.push(p.make(i,hidden));
+  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack);
+  let apparent;
+  if(disguise){
+   apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);
+   row.css=recordCSSAdaptiveExposures(commitApparentDamage(row.css,apparent.state),(apparent.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})),turn);
+  }
+  const real=replay(p.actual,row.real,realGroups,disguise);
+  row.real=real.state;apparent??=real;
+  publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,trace:apparent.trace});
+  if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,trace:real.trace});
+  row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
+  if(p.update)flightUpdates.push(p.update);
+ }
+ return {states,publicResults,privateResults,flightUpdates,publicTape:port.tape};
+}

@@ -72,3 +72,104 @@ test('adaptive protection is independent from matter/plasma armour and raking pa
  const paid=applyVorchanStandardVolley({...args,adaptiveArmour:1,armourPaid:['primary_structure']});
  assert.equal(paid.trace[0].marked,10);
 });
+
+import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticGeneratorCritical,commitShieldProjectors,strongestShieldProjection,enhanceShieldSnapshot} from '../shared/gravitic-shields.mjs';
+import {calculateReactorBudget,prepareShipPower,advancedDefenceCondition,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+const generatorHull=()=>{
+ const h=hullProfile('minbari-white-star-v3-2e-sf'),arc=h.scs.systems.find(s=>s.id==='shield_port').arc;
+ const gen={id:'fixture_generator',kind:'shield-generator',section:'primary',verified:true,boxes:8,armour:0,iconValue:1,powerRequired:4};
+ const emitter=(id,kind='shield')=>({id,kind,section:'primary',verified:true,boxes:4,armour:0,shieldFactor:2,arc});
+ return {...h,id:'fixture-gravitic',extraPower:12,adaptiveArmour:undefined,weaponMounts:[],weapons:[],initialSustainedMountIds:[],scs:{...h.scs,systems:[gen,emitter('g1'),emitter('g2'),emitter('g3')]}};
+};
+test('gravitic generator purchases extra emitters from the shared reactor and never releases emitter power',()=>{
+ const h=generatorHull(),a=initialiseAdvancedState(h),t={advancedSystems:a,condition:{damage:{tracks:{}}}};
+ const result=prepareShipPower({hull:h,trial:t,turn:1,activeGraviticShields:['g1','g2'],purchasedThrust:0});
+ assert.equal(result.budget.shieldPower,4);assert.equal(result.budget.unusedPower,8);
+ assert.deepEqual(result.allocation.activeGraviticShields,['g1','g2']);
+ assert.ok(!Object.hasOwn(fixedSystemPower(h),'g1'));
+ const snapshot=advancedDefenceCondition(h,{advancedSystems:result.advancedSystems,powerAllocation:result.allocation},1);
+ assert.deepEqual(snapshot.shields.map(x=>x.strength),[2,2,0]);
+ assert.deepEqual(advancedDefenceCondition(h,{advancedSystems:result.advancedSystems,powerAllocation:result.allocation},1,['fixture_generator']).shields.map(x=>x.strength),[0,0,0]);
+ assert.throws(()=>prepareShipPower({hull:{...h,extraPower:3},trial:t,turn:1,activeGraviticShields:['g1','g2']}),/Insufficient reactor power/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:['g1']}),/emitters|deactivation/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:['fixture_generator'],activeGraviticShields:['g1']}),/powered gravitic/);
+});
+test('generator criticals accumulate both rated capacity and additional power demand',()=>{
+ const h=generatorHull(),c=graviticShieldConfig(h),a={graviticGenerators:initialiseGraviticGenerators(c)};
+ assert.deepEqual(graviticGeneratorCritical(a,'fixture_generator',15),[]);
+ graviticGeneratorCritical(a,'fixture_generator',16);graviticGeneratorCritical(a,'fixture_generator',22);graviticGeneratorCritical(a,'fixture_generator',27);
+ assert.deepEqual(a.graviticGenerators.fixture_generator,{powerLoss:4,capacityLoss:2});
+ const p=graviticShieldPowerPlan(c,a,{turn:2,selected:['g1']});
+ assert.equal(p.byGenerator.fixture_generator.capacity,0);assert.equal(p.totalPower,12);
+ assert.equal(graviticShieldPowerPlan(c,a,{turn:2,deactivated:['fixture_generator']}).totalPower,0);
+});
+test('projector EW assignment and fire-time geometry apply only strongest bonus to existing shields',()=>{
+ const h={...generatorHull(),class:'osat'},gen=h.scs.systems[0],c=graviticShieldConfig({...h,scs:{systems:[gen,{...h.scs.systems[1],kind:'shield-projector',id:'projector'}]}});
+ const target={id:'target',owner_id:'p1',q:4,r:0},enemy={...target,id:'enemy',owner_id:'p2'},power={turn:1,deactivated:[],reactorShutdown:false};
+ const source=(id,factor,range)=>{const cfg={...c,emitters:{projector:{...c.emitters.projector,factor}}};let a={graviticGenerators:initialiseGraviticGenerators(cfg),shields:{projector:{criticalLoss:0,absorptionDisabled:false}}};a.graviticPower=graviticShieldPowerPlan(cfg,a,{turn:1,selected:['projector']});const u={id,owner_id:'p1',q:4-range,r:0,cfg};a=commitShieldProjectors(cfg,a,power,{turn:1,orders:{projector:target.id},source:u,targets:[target]});return {...u,private_state:{trial:{advancedSystems:a,powerAllocation:power,condition:{destroyedSystems:[]}}}};};
+ const sources=[source('weak',2,1),source('strong',4,5),source('far',8,6)];
+ const opts={configFor:u=>u.cfg,trialFor:u=>u.private_state.trial,live:()=>true,range:(a,b)=>Math.abs(a.q-b.q),arc:()=>true};
+ assert.deepEqual(strongestShieldProjection(target,sources,1,opts),{strength:4,absorption:4});
+ assert.deepEqual(strongestShieldProjection(target,sources,1,{...opts,arc:a=>a.id!=='strong'}),{strength:2,absorption:2});
+ assert.deepEqual(strongestShieldProjection({...target,enormous:true},sources,1,opts),{strength:0,absorption:0});
+ assert.deepEqual(strongestShieldProjection(enemy,sources,1,opts),{strength:0,absorption:0});
+ const boosted=enhanceShieldSnapshot([{id:'em',strength:2,absorptionDisabled:false},{id:'off',strength:0,absorptionDisabled:false}],{strength:4,absorption:4});
+ assert.equal(boosted[0].strength,6);assert.equal(defensiveDamage({damage:10,shield:boosted[0]}).damage,4);assert.equal(boosted[1].strength,0);
+ assert.deepEqual(enhanceShieldSnapshot([],{strength:4,absorption:4}),[]);
+ const state=sources[1].private_state.trial.advancedSystems;
+ assert.throws(()=>commitShieldProjectors(c,state,power,{turn:1,orders:{projector:'enemy'},source:sources[1],targets:[enemy]}));
+ sources[1].private_state.trial.condition.destroyedSystems=['fixture_generator'];
+ assert.deepEqual(strongestShieldProjection(target,sources,1,opts),{strength:2,absorption:2});
+});
+
+test('a powered projector protects its platform only until an EW projection order',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const t={advancedSystems:a,powerAllocation:p},source={id:'platform',owner_id:'p1'},target={id:'friend',owner_id:'p1'};
+ assert.equal(advancedDefenceCondition(h,t,1).shields[0].strength,2);
+ t.advancedSystems=commitShieldProjectors(g,a,p,{turn:1,source,targets:[target],orders:{g1:'friend'}});
+ assert.equal(advancedDefenceCondition(h,t,1).shields[0].strength,0);
+});
+test('projector shuttle groups are limited to six and must remain in a single hex at fire',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const source={id:'platform',owner_id:'p1',q:0,r:0},craft=Array.from({length:7},(_,i)=>({id:'s'+i,kind:'shuttle',owner_id:'p1',q:2,r:0,status:'deployed'}));
+ const commit=ids=>commitShieldProjectors(g,a,p,{turn:1,source,targets:craft,orders:{g1:ids}});
+ assert.throws(()=>commit(craft.map(x=>x.id)),/Invalid shield projector/);
+ const t={advancedSystems:commit(['s0','s1']),powerAllocation:p,condition:{destroyedSystems:[]}};
+ const opts={configFor:()=>g,trialFor:()=>t,live:()=>true,range:()=>2,arc:()=>true,units:craft};
+ assert.equal(strongestShieldProjection(craft[0],[source],1,opts).strength,2);
+ craft[1].q=3;
+ assert.equal(strongestShieldProjection(craft[0],[source],1,opts).strength,0);
+});
+
+import {concealUnannouncedProjectorOrders} from '../shared/gravitic-shields.mjs';
+import {passivePowerChoices} from '../shared/advanced-ship-state.mjs';
+test('projector EW choices are not visible early through apparent local shield loss',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const source={id:'platform',owner_id:'p1',q:4,r:4,facing:1},target={id:'friend',owner_id:'p1'};
+ const t={advancedSystems:commitShieldProjectors(g,a,p,{turn:1,source,targets:[target],orders:{g1:'friend'}}),powerAllocation:p,condition:{damage:{tracks:{}}}};
+ const u={...source,private_state:{trial:t}},before=JSON.stringify(u);
+ const enemy=concealUnannouncedProjectorOrders(u,'p2',false);
+ assert.equal(defenceState(enemy,1,h).shields[0].strength,2);
+ assert.equal(defenceState(concealUnannouncedProjectorOrders(u,'p1',false),1,h).shields[0].strength,0);
+ assert.equal(defenceState(concealUnannouncedProjectorOrders(u,'p2',true),1,h).shields[0].strength,0);
+ assert.equal(JSON.stringify(u),before);
+});
+test('actual White Star shield targeting consumes an external projector bonus without changing base EM rating',()=>{
+ const target=unit(),attacker={id:'a',q:4,r:3};target.projectedShieldBonus={turn:1,strength:3,absorption:3};
+ const boosted=shieldForAttack({attacker,target,hull,turn:1});assert.equal(boosted.strength,5);assert.equal(defensiveDamage({damage:10,shield:boosted}).damage,5);
+ assert.equal(shieldForAttack({attacker,target:{...target,projectedShieldBonus:{...target.projectedShieldBonus,turn:2}},hull,turn:1}).strength,2);
+ assert.equal(advancedDefenceCondition(hull,t(target),1,[],'nebula').shields[0].strength,2);
+ const h=generatorHull(),a=initialiseAdvancedState(h),p={turn:1,deactivated:[],reactorShutdown:false};
+ a.graviticPower=graviticShieldPowerPlan(graviticShieldConfig(h),a,{turn:1});
+ assert.equal(advancedDefenceCondition(h,{advancedSystems:a,powerAllocation:p},1,[],'nebula').shields[0].strength,1);
+});
+test('passive generator power pays deficiency or deactivates the generator',()=>{
+ const h={...generatorHull(),extraPower:0},a=initialiseAdvancedState(h);graviticGeneratorCritical(a,'fixture_generator',16);
+ const trial={advancedSystems:a,condition:{damage:{tracks:{}},effects:{}}};
+ const choice=passivePowerChoices(h,trial,1,[],0);
+ assert.ok(choice.deactivated.includes('fixture_generator'));assert.equal(choice.shutdown,false);
+});

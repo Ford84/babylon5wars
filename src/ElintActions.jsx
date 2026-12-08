@@ -1,3 +1,4 @@
+import {graviticShieldConfig,graviticEmitterOnline} from '../shared/gravitic-shields.mjs';
 import {isLightCombatVessel,validateLcvEW} from '../shared/lcv-rules.mjs';
 import {purchasedUsableEW} from '../shared/sensor-arrays.mjs';
 import {hasBackupCommand,availableCommandSystems,currentCommandSystem,chooseCommandSystem} from '../shared/command-systems.mjs';
@@ -23,6 +24,11 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.owner_id!==ship.owner_id)];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
  const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
+ const g=graviticShieldConfig(hull),projectors=Object.values(g?.emitters??{}).filter(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,turn,e.destroyedSystems,t.powerAllocation?.deactivated??[]));
+ const friendlyTargets=[...units,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'&&x.owner_id===ship.owner_id)].filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id&&hullProfile(x.public_state?.libraryId)?.class!=='enormous');
+ const shuttleGroups=Object.values(friendlyTargets.filter(x=>x.kind==='shuttle').reduce((o,x)=>{(o[x.q+':'+x.r]??=[]).push(x);return o;},{})).filter(a=>a.length>1&&a.length<=6);
+ const projectorTargets=[...friendlyTargets.map(x=>({key:x.id,label:x.label,target:x.id})),...shuttleGroups.map(a=>({key:JSON.stringify(a.map(x=>x.id)),label:a.length+' Shuttles At '+a[0].q+', '+a[0].r,target:a.map(x=>x.id)}))];
+ const [projectorOrders,setProjectorOrders]=useState({});
  const fixed=fixedEWForUnits(e.ewLock,units);
  const [defensive,setDefensive]=useState(fixed?.defensive||0),[offensive,setOffensive]=useState(fixed?.offensive||{}),[elint,setElint]=useState(fixed?.elint||{defensive:{},disruption:{},blanket:0});
  const [closeCombatReserve,setCloseCombatReserve]=useState(0);
@@ -46,9 +52,10 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  <h3>Disruption</h3><p>Each 3 EW cancels one enemy OEW. After all EW is revealed, you choose which allocations to break before movement. Maximum range 30 hexes. The strongest scout applies to each enemy.</p>
  {enemies.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&(hexDistance(ship,x)<=30||elint.disruption?.[x.id])).map(x=><Amount key={x.id} label={'Disrupt OEW · '+x.label} min={e.ewLock?1:3} value={elint.disruption?.[x.id]||0} max={available} onChange={n=>update('disruption',x.id,n)}/>)}</>}
  </fieldset>}
+ {projectors.length>0&&<fieldset><legend>Shield Projectors · Public EW Announcement</legend><p>Choose A Friendly Target Now. At Fire It Must Be Within Five Hexes And The Projector's Arc. A Projecting Emitter Cannot Protect Its Own Platform.</p>{projectors.map(x=><label key={x.id}>{x.id.replaceAll('_',' ')}<select value={projectorOrders[x.id]??''} onChange={ev=>setProjectorOrders(old=>({...old,[x.id]:ev.target.value}))}><option value="">Protect Own Platform</option>{projectorTargets.map(y=><option key={y.key} value={y.key}>{y.label}</option>)}</select></label>)}</fieldset>}
  {adaptiveRequired&&<fieldset><legend>Adaptive Armour · Permanent Public Allocation</legend><p>{adaptive.remaining-adaptiveSpent} Of {armour.pool} Points Remaining · Separate From Sensor EW</p>{Object.entries(armour.allocated).map(([c,n])=><p key={c}>{weaponType(c).label} +{n} Armour</p>)}{Object.entries(adaptive.available).filter(([,n])=>n>0).map(([c,n])=><Amount key={c} label={'Add '+weaponType(c).label+' Armour'} value={adaptiveArmour[c]??0} max={Math.min(n,adaptive.remaining-adaptiveSpent+(adaptiveArmour[c]??0))} onChange={v=>setAdaptiveArmour(old=>({...old,[c]:v}))}/>)}{!Object.values(adaptive.available).some(Boolean)&&<p>No New Eligible Exposure This Turn.</p>}</fieldset>}
  {error&&<p className="error">{error}</p>}
- <button disabled={busy||!!error||spent>available||attack>limit||!!adaptive&&(adaptiveSpent>adaptive.remaining||priorSpent>adaptive.preRemaining)} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint,...(adaptiveRequired?{adaptiveArmour}:{})})}>Lock EW Allocation</button></>;
+ <button disabled={busy||!!error||spent>available||attack>limit||!!adaptive&&(adaptiveSpent>adaptive.remaining||priorSpent>adaptive.preRemaining)} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint,...(projectors.length?{shieldProjectors:Object.fromEntries(Object.entries(projectorOrders).filter(([,key])=>projectorTargets.some(y=>y.key===key)).map(([id,key])=>[id,projectorTargets.find(y=>y.key===key).target]))}:{}),...(adaptiveRequired?{adaptiveArmour}:{})})}>Lock EW Allocation</button></>;
 }
 export function ElintDisruption({detail,userId,send,busy}){
  const r=detail.elintDisruption,[removed,setRemoved]=useState({});if(!r)return null;

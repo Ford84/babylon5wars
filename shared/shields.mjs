@@ -32,7 +32,7 @@ export function absorbShieldVolleys(selection,volleys,{mode='standard',usedDefen
  const shield=selection.shield;
  if(mode==='sustained'&&shield)require(typeof targetId==='string'&&targetId.length>0,'Sustained target required');
  const key=shield?`shield:${targetId??''}:${shield.id}`:null;
- const strength=shield?.absorptionDisabled||(mode==='sustained'&&usedDefences.includes(key))?0:shield?.strength??0;
+ const strength=shield?.absorptionDisabled||(mode==='sustained'&&usedDefences.includes(key))?0:shield?.absorptionStrength??shield?.strength??0;
  const damage=volleys.map(v=>Math.max(0,v-strength));
  const absorbed=volleys.map((v,i)=>v-damage[i]);
  return {damage,absorbed,shieldId:shield?.id??null,usedDefences:mode==='sustained'&&key&&absorbed.some(Boolean)?[...new Set([...usedDefences,key])]:[...usedDefences]};
