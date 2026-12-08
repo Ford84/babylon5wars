@@ -63,7 +63,7 @@ export function debitVorlon(state,{turn,eventId,purpose,cost,payment}){
  assert(payment&&typeof payment==='object'&&!Array.isArray(payment)&&Object.keys(payment).every(id=>Object.hasOwn(state.capacitors,id)),'Invalid routing');
  const n=clone(state);let paid=0;
  for(const [id,c] of Object.entries(n.capacitors)){const amount=payment[id]??0;assert(int(amount)&&amount<=c.charge,'Insufficient charge');paid+=amount;c.charge-=amount}
- assert(paid===cost,'Incorrect payment');n.payments={...n.payments,[eventId]:{purpose,cost}};return n;
+ assert(paid===cost,'Incorrect payment');n.payments={...n.payments,[eventId]:{purpose,cost,routing:{...payment}}};return n;
 }
 
 export function vorlonCapacitorCritical(state,id,roll){
@@ -165,3 +165,16 @@ export function attachmentSectionsDestroyed(mount,sections){
  const attached=mount.attachedSections??[mount.section];
  return attached.every(section=>sections.includes(section));
 }
+
+export function vorlonJumpCost(hull,trial,turn){
+ const engine=hull?.scs?.systems?.find(s=>s.kind==='jump-engine');
+ assert(isCapacitorHull(hull)&&engine&&int(engine.powerRequired)&&engine.powerRequired>0,'Verified jump engine power required');
+ assert(trial.vorlonPower?.turn===turn&&trial.condition?.damage?.tracks?.[engine.id]?.marked<engine.boxes,'Jump engine unavailable');
+ return engine.powerRequired;
+}
+export function payVorlonJump(hull,trial,turn){
+ const cost=vorlonJumpCost(hull,trial,turn);
+ return {...trial,vorlonPower:payVorlon(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),{turn,eventId:'jump-point',purpose:'jump',cost})};
+}
+export const jumpPointRange=hull=>isCapacitorHull(hull)?12:4;
+export const jumpPointMayMaintain=(hull,trial,turn,activeTurn)=>isCapacitorHull(hull)?!vorlonAutonomous(hull,trial):turn<activeTurn+3;

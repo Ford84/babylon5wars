@@ -245,3 +245,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Vorlon stage 2C: Compendium PDF pp232–235; capacitor power allocation, pre-movement recharge, owner-private energy, command loss, shield/repair rate and capacitor critical repair wired into shared engine. See `docs/vorlon-stage2c.md`. Weapon and jump execution remain explicitly blocked pending verified profiles and lifecycle integration.
 
 - Stage 2C sensor/structure follow-up: Compendium PDF pp232–235 (advanced sensor bypass preserves normal defensive EW and shield absorption); lightning cannon dual attachments, Compendium Lightning Cannon weapon description. `tests/vorlon-technology-stage2c.test.mjs` verifies capability and attachment helpers; full battle tests pending.
+
+- Vorlon Stage 2D: Compendium PDF pp89–90, 232–235 and Battle Destroyer/Light Cruiser 2E/SF v2 cards. Modern shot planning and jump energy/range groundwork; see docs/vorlon-stage2d.md. No weapon registration or hull activation.

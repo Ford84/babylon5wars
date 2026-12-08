@@ -1,4 +1,5 @@
-import {isCapacitorHull,prepareVorlonAllocation} from './vorlon-power.mjs';
+import {closePoint} from './jump-operations.mjs';
+import {isCapacitorHull,prepareVorlonAllocation,payVorlonJump,vorlonJumpCost,capacitorCharge} from './vorlon-power.mjs';
 import {isStarbase,destroyBaseSection} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorArrayStates,boostableSensor} from './sensor-arrays.mjs';
@@ -28,9 +29,14 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id);
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
   if(isCapacitorHull(hull)){
-   if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length||t.jump?.maintaining)fail('Unsupported capacitor system order');
+   if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
    const prepared=prepareVorlonAllocation({hull,trial:t,turn:s.turn,condition:e,shutdown,purchasedThrust,extraEW});
-   const n=projectTrial({...t,vorlonPower:prepared.state,powerAllocation:prepared.allocation},s.turn);
+   let n={...t,vorlonPower:prepared.state,powerAllocation:prepared.allocation};
+   if(t.jump?.maintaining){const p=s.jumpPoints?.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('Missing maintained jump point');
+    let paid=false;try{const cost=vorlonJumpCost(hull,n,s.turn);if(!p.forcedClose&&capacitorCharge(n.vorlonPower)>=cost&&n.powerAllocation.unusedPower>=cost){n=payVorlonJump(hull,n,s.turn);n.powerAllocation={...n.powerAllocation,unusedPower:n.powerAllocation.unusedPower-cost};paid=true;}}catch(err){if(!(err instanceof RangeError))throw err;}
+    if(!paid){ship.private_state.trial=n;closePoint(s,p);n=ship.private_state.trial;}
+   }
+   n=projectTrial(n,s.turn);
    ship.private_state.trial=n;record(s,'power_committed',{shipId:ship.id,allocation:{turn:s.turn,deactivated:prepared.allocation.deactivated,capacitorShutdown:shutdown}});lock();
    if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
   }
