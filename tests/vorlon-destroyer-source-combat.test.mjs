@@ -179,3 +179,43 @@ test('advanced sensors retain the First Ones masking exception and ignore younge
  const {sensorBypasses}=await import('../shared/advanced-defences.mjs');
  const x=setup();assert.equal(sensorBypasses(x.v,x.b),true);assert.equal(sensorBypasses(x.b,x.v),false);assert.equal(sensorBypasses(x.v,x.v),false);
 });
+
+test('actual Destroyer jump point uses 12 hex range and five stored energy; autonomy cannot sustain',async()=>{
+ const {openJumpPoint,vortexClosure}=await import('../shared/jump-operations.mjs');
+ const x=setup();x.v.q=5;x.v.r=10;x.v.label='Vorlon Battle Destroyer';x.v.private_state.trial.jump={readyTurn:1,powered:true};
+ const state={ships:x.ships,turn:1,phase:'jump_formation',mapPreset:'standard',mapEnvironment:'normal-space',journal:[],jumpPoints:[]};
+ assert.throws(()=>openJumpPoint(state,x.v,{q:18,r:10,facing:4},()=>{throw Error('Unexpected die');}),/permitted range/);
+ openJumpPoint(state,x.v,{q:17,r:10,facing:4},()=>{throw Error('Intact jump engine needs no roll');});
+ assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),19);
+ assert.equal(state.jumpPoints[0].activeTurn,2);
+ state.turn=2;state.phase='vortex_closure';state.jumpPoints[0].status='open';
+ vortexClosure(state,x.v,true);assert.equal(x.v.private_state.trial.jump.maintaining,true);
+ x.v.private_state.trial.condition.damage.tracks.command.marked=16;
+ assert.throws(()=>vortexClosure(state,x.v,true),/must close/);
+ vortexClosure(state,x.v,false);assert.equal(state.jumpPoints[0].status,'closed');assert.equal(x.v.private_state.trial.jump.readyTurn,14);
+});
+test('actual capacitor damage and critical repair restore capacity and recharge but never spent energy',async()=>{
+ const {resolveShipCritical}=await import('../shared/ship-condition.mjs');
+ const {snapshotRepairTurn,commitRepairOrders}=await import('../shared/battle-self-repair.mjs');
+ const x=setup();let t=x.v.private_state.trial;t.condition.damage.tracks.power_capacitor.marked=4;
+ const c=resolveShipCritical(t,1,{systemId:'power_capacitor',kind:'damage',excess:0},20);
+ assert.equal(c.result.total,24);assert.equal(c.trial.vorlonPower.capacitors.power_capacitor.intact,20);
+ assert.equal(capacitorCharge(c.trial.vorlonPower),10);assert.equal(c.trial.vorlonPower.capacitors.power_capacitor.penalty,2);
+ x.v.private_state.trial=c.trial;
+ const state={ships:x.ships,turn:2,phase:'adjust',status:'active',journal:[]};
+ snapshotRepairTurn(state);
+ const old=x.v.private_state.trial.condition.repairCriticals.find(r=>r.systemId==='power_capacitor');assert.ok(old);
+ commitRepairOrders(state,'p1',{shipId:'v',allocations:[{repairSystemId:'self_repair',systemId:'power_capacitor',boxes:3},{repairSystemId:'self_repair',criticalId:old.id,points:1}]});
+ t=x.v.private_state.trial;
+ assert.equal(t.condition.damage.tracks.power_capacitor.marked,1);assert.equal(t.vorlonPower.capacitors.power_capacitor.intact,23);assert.equal(t.vorlonPower.capacitors.power_capacitor.penalty,0);assert.equal(capacitorCharge(t.vorlonPower),10);
+});
+test('younger plasma, matter, EM and ballistic direct damage use the actual forward armour',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const x=setup(),state=x.t.condition.damage,base={state,attacker:x.b,target:x.v,incoming:'forward',locationRoll:16,damage:10};
+ const hit=fields=>applyVorchanStandardVolley({...base,...fields}).state.tracks.forward_structure.marked;
+ assert.equal(hit({plasma:true,weaponCategory:'plasma'}),5);
+ assert.equal(hit({matter:true,weaponCategory:'matter'}),7);
+ assert.equal(hit({weaponCategory:'ballistic'}),3);
+ assert.equal(hit({weaponCategory:'electromagnetic-ignore'}),7);
+ assert.equal(hit({attacker:x.v,plasma:true,weaponCategory:'plasma'}),8);
+});

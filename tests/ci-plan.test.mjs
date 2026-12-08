@@ -35,3 +35,7 @@ test('all distinct legacy and new browser cases are registered exactly once, wit
  for(const [id,period] of [['centauri-accelerator-primus-v1-2e-s5','2090-2205'],['centauri-accelerator-primus-v1-2e-s5-2206','2206+'],['centauri-kendari-upgraded-v2-2e-sf2','2193-2195'],['centauri-kendari-upgraded-v2-2e-sf2-2196','2196+']])assert.ok(cases.some(c=>c.id===id&&c.args.includes('--period='+period)));
  for(const script of ['showcase-scs-browser','minbari-scs-browser','minbari-tactical-acceptance','small-craft-tactical-browser','tactical-lod-browser','stage3-fleet-performance','stage3-worker-performance','carrier-browser-acceptance','self-repair-browser-smoke','secundus-shuttle-browser-smoke','breaching-pod-browser-smoke','churio-browser-smoke','churio-boarding-browser-acceptance','white-star-browser-smoke','map-environment-browser-smoke','solo-circle-browser-smoke','lobby-preview-browser-smoke','hyperspace-current-browser-smoke'])assert.ok(cases.some(c=>c.script===script+'.mjs'),script);
 });
+
+test('new capacitor power architecture plus ship data needs full integrated release verification',()=>{
+ const p=planPaths(['shared/vorlon-power.mjs','shared/vorlon-combat-bridge.mjs','ship-imports/vorlon-stage2/battle-destroyer.draft.json']);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);
+});
