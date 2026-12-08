@@ -1,3 +1,5 @@
+import {apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {purchasedUsableEW} from './sensor-arrays.mjs';
 import {isLightCombatVessel,validateLcvEW} from './lcv-rules.mjs';
 import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
@@ -33,6 +35,8 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
    const pe=previous.elint||{};if(elint.blanket>(pe.blanket||0)||['defensive','disruption'].some(k=>Object.entries(elint[k]).some(([id,n])=>n>(pe[k]?.[id]||0))))fail('Command damage fixes ELINT allocations too');
    if(defensive>previous.defensive+lost||Object.entries(offensive).some(([id,v])=>v>(previous.offensive[id]||0))||spent!==Math.min(available,original))fail('Command damage fixes last turn’s EW; reduce allocations only if current output requires it');
   }
+  if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,command.apparentAdaptiveArmour??{});
+  else if(Object.hasOwn(command,'apparentAdaptiveArmour'))fail('No active apparent adaptive armour');
   commitAdaptiveDecision(t,s.turn,command.adaptiveArmour??{});
   if(t.advancedSystems?.adaptiveArmour)record(s,'adaptive_armour_allocated',{shipId:ship.id,allocated:{...t.advancedSystems.adaptiveArmour.allocated}});
   t.ewAllocation={turn:s.turn,...(hasBackupCommand(hull)?{commandSystemId:preview.activeCommandSystemId}:{}),defensive,offensive,elint,available,closeCombatReserve:reserved,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();

@@ -139,8 +139,50 @@ test('apparent shield/jammer criticals are separate, once per turn, and publicly
  const event=cssPublicEvents([{turn:1,phase:'fire_resolution',type:'css_apparent_defence_criticals',shipId:'b',results:r.results.map(x=>({...x,realHull:real.id}))}]);
  assert.equal(event[0].results.length,2);assert.ok(!JSON.stringify(event).includes(real.id));
 });
-test('advanced apparent defence adapter fails closed without state or with adaptive armour',()=>{
+test('advanced apparent defence adapter fails closed without state or with unsupported shield generators',()=>{
  const {h,t}=defenceFixture();
  assert.throws(()=>apparentDefenceTrial({...t.chameleon,apparentDefences:undefined},h,1),/independent CSS defensive state/);
- assert.throws(()=>initialiseCSSDefences({...t.chameleon,apparentDefences:undefined},hullProfile(h.id)),/Unsupported apparent defence/);
+ assert.throws(()=>initialiseCSSDefences({...t.chameleon,apparentDefences:undefined},{...h,shieldGenerator:true}),/Unsupported apparent defence/);
+});
+
+import {apparentAdaptiveArmour,commitCSSAdaptiveEW,recordCSSAdaptiveExposures,announceCSSAdaptiveEW,publicCSSAdaptiveArmour} from '../shared/chameleon-defences.mjs';
+import {adaptiveOptions,createAdaptiveArmour} from '../shared/adaptive-armour.mjs';
+function armourFixture(){
+ const {source,target,ships}=setup(),h=hullProfile('minbari-white-star-v3-2e-sf'),t=target.private_state.trial;
+ t.chameleon=initialiseCSSDefences({...t.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ return {source,target,ships,h,t};
+}
+test('apparent adaptive armour releases only post-shield damaging individual attacks at later EW and is permanent',()=>{
+ const {h,t}=armourFixture(),before=JSON.stringify(t.condition);
+ const events=[{attackId:'laser',weaponCategory:'laser',damageBeforeArmour:10},{attackId:'laser',weaponCategory:'laser',damageBeforeArmour:5},{attackId:'blocked',weaponCategory:'particle',damageBeforeArmour:0}];
+ let css=recordCSSAdaptiveExposures(t.chameleon,events,1);
+ assert.equal(Object.keys(apparentAdaptiveArmour(css).seen).length,1);
+ assert.equal(adaptiveOptions(apparentAdaptiveArmour(css),1).available.laser,0);
+ assert.throws(()=>commitCSSAdaptiveEW(css,h,1,{laser:1}));
+ css=commitCSSAdaptiveEW(css,h,1,{});
+ assert.equal(adaptiveOptions(apparentAdaptiveArmour(css),2).available.laser,1);
+ assert.throws(()=>commitCSSAdaptiveEW(css,h,2,{laser:2}));
+ css=commitCSSAdaptiveEW(css,h,2,{laser:1});
+ assert.deepEqual(publicCSSAdaptiveArmour(css),{});
+ css=announceCSSAdaptiveEW(JSON.parse(JSON.stringify(css)),2);
+ assert.deepEqual(publicCSSAdaptiveArmour(css),{laser:1});
+ assert.equal(defensiveDamage({damage:10,adaptiveArmour:apparentAdaptiveArmour(css),weaponCategory:'laser'}).adaptiveArmour,1);
+ assert.throws(()=>commitCSSAdaptiveEW(css,h,2,{}));
+ assert.throws(()=>commitCSSAdaptiveEW(css,h,3,{laser:-1}));
+ assert.equal(JSON.stringify(t.condition),before);
+});
+test('dual ship adjudication learns on apparent-only hits and real-only hits never release false points',()=>{
+ for(const [actual,shown] of [[6,9],[9,6],[9,9]]){
+  const {ships,t}=armourFixture(),comparison=pair(actual,shown);
+  const args={ships,attacks:[{...comparison.actual,cssComparison:comparison}],rollJournal:[rolls],cssDamageJournal:{[id]:rolls},defenderChoices:{[id]:{incoming:'forward'}},cssDefenderChoices:{[id]:{incoming:'forward'}}};
+  let result=adjudicateVorchanShipTier(args);
+  for(let i=0;!result.complete&&i<12;i++){
+   const p=result.pending[0],key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming'}[p.type];assert.ok(key,JSON.stringify(p));
+   (p.privateCSS?args.cssDefenderChoices:args.defenderChoices)[id][key]=p.choices[0];result=adjudicateVorchanShipTier(args);
+  }
+  assert.equal(result.complete,true,JSON.stringify(result.pending));
+  const armour=apparentAdaptiveArmour(result.cssStates.b??t.chameleon);
+  assert.equal(Object.keys(armour.seen).length,shown>=7?1:0);
+  assert.equal(Object.keys(apparentAdaptiveArmour(t.chameleon).seen).length,0);
+ }
 });

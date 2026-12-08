@@ -123,3 +123,24 @@ test('interactive research fire uses owner-only saved public dice, never a raw r
  assert.equal(s.turn,2);assert.equal(s.diceRequest,null);
  assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(real.id));
 });
+
+import {initialiseCSSDefences,recordCSSAdaptiveExposures,apparentAdaptiveArmour} from '../shared/chameleon-defences.mjs';
+test('provisioned adaptive CSS research EW validates owner choice and publishes only committed apparent allocations',()=>{
+ let s=fresh(),h=hullProfile('minbari-white-star-v3-2e-sf'),t=s.ships[1].private_state.trial;
+ t.chameleon=initialiseCSSDefences({...t.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ // Earlier-turn exposure; no actual armour exists on this Centurion fixture.
+ t.chameleon=recordCSSAdaptiveExposures(t.chameleon,[{attackId:'previous-hit',weaponCategory:'particle',damageBeforeArmour:5}],1);
+ s.turn=2;s.phase='ew_commit';s.locks={};
+ assert.equal(cssResearchInteractive(s),true);
+ assert.throws(()=>act(s,'p1',{type:'ew',apparentAdaptiveArmour:{particle:1}}));
+ assert.throws(()=>act(s,'p2',{type:'ew',apparentAdaptiveArmour:{laser:1}}));
+ s=act(s,'p2',{type:'ew',apparentAdaptiveArmour:{particle:1}});
+ assert.deepEqual(cssResearchView(s,'p1').ships[1].public_state.adaptiveArmour,{});
+ assert.equal(cssResearchView(s,'p2').ships[1].private_state.trial.chameleon.apparentDefences.advancedSystems.adaptiveArmour.allocated.particle,1);
+ s=act(JSON.parse(JSON.stringify(s)),'p1',{type:'ew'});
+ const enemy=cssResearchView(s,'p1');
+ assert.deepEqual(enemy.ships[1].public_state.adaptiveArmour,{particle:1});
+ assert.ok(!JSON.stringify(enemy).includes(real.id));
+ assert.ok(!JSON.stringify(enemy).includes('previous-hit'));
+ assert.ok(!s.ships[1].private_state.trial.advancedSystems);
+});

@@ -1,9 +1,10 @@
+import {CATEGORIES} from './adaptive-armour.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
 // Explicit scalar trace fields; never serialize the raw flight or dice context.
-const safeTrace=t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
+const safeTrace=t=>({systemId:t.systemId,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
 // The restricted preview needs own SCS data, not a copy of every runtime
 // field. In particular do not pass private targeting snapshots, EW records,
 // hidden-damage contexts, or dice transactions through an owner payload.
@@ -36,6 +37,7 @@ export function cssPublicEvents(events){
   if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
   if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
   if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
+  if(e.type==='css_apparent_adaptive_allocated')return [{...base,shipId:e.shipId,allocated:Object.fromEntries(CATEGORIES.filter(c=>Number.isSafeInteger(e.allocated?.[c])&&e.allocated[c]>0).map(c=>[c,e.allocated[c]]))}];
   if(e.type==='css_apparent_defence_criticals')return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
   if(e.type==='phase_advanced')return [{...base,to:e.to}];

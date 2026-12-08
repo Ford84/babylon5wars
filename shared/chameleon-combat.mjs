@@ -1,4 +1,4 @@
-import {apparentDefenceTrial} from './chameleon-defences.mjs';
+import {apparentDefenceTrial,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 // CSS combat adapters: authoritative snapshots and canonical reducers, never public payloads.
 import {chameleonDisguised,classifyChameleonHit,commitApparentDamage,queueChameleonHiddenDamage,observeChameleonDie,takeChameleonHiddenDamage} from './chameleon-sensors.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -50,7 +50,7 @@ export function replayCSSShipAttack({unit,ships,pair,realDamage,publicJournal,pr
  // supply the real hit-location journal (it may need additional location rolls).
  const actual=apply(compare.actual,unit,realDamage,privateJournal,privateChoices);
  if(!actual.complete)return {complete:false,privatePending:actual.pending,publicResult:{hit:compare.apparentHit}};
- return {complete:true,css:compare.apparentHit?commitApparentDamage(css,apparent.state):css,realDamage:actual.state,publicResult:{hit:compare.apparentHit,outcomes:apparent.outcomes},privateResult:{hit:compare.actualHit,outcomes:actual.outcomes,exposures:actual.exposures}};
+ return {complete:true,css:compare.apparentHit?recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),apparent.exposures,turn):css,realDamage:actual.state,publicResult:{hit:compare.apparentHit,outcomes:apparent.outcomes},privateResult:{hit:compare.actualHit,outcomes:actual.outcomes,exposures:actual.exposures}};
 }
 // Standard hidden-only hits can obtain a complete private journal from later
 // public dice. A matching-sided roll is consumed exactly once per queued attack

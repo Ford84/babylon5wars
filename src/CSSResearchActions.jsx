@@ -1,3 +1,5 @@
+import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
+import {weaponType} from '../shared/weapon-types.mjs';
 import React,{useState} from 'react';
 import {Power} from './PowerActions.jsx';
 import {Movement} from './MovementActions.jsx';
@@ -20,6 +22,13 @@ function SignaturePower({t,send,...props}){
  const [status,setStatus]=useState(()=>apparent?apparentSignature(css,apparent):{});
  return <>{apparent&&<fieldset disabled={props.busy}><legend>Private False Weapon Signature</legend><p>Choose Which Apparent Weapons Seem Powered. This Does Not Change Actual Power Or Arming.</p>{apparent.weaponMounts.map(m=><label key={m.id}><input type="checkbox" checked={status[m.id]??true} onChange={e=>setStatus(old=>({...old,[m.id]:e.target.checked}))}/>{labelSystem(m.id,apparent.id)}</label>)}</fieldset>}<Power {...props} t={t} send={c=>send(apparent?{...c,apparentWeaponStatus:status}:c)}/></>;
 }
+function ApparentEW({t,turn,send,busy,...props}){
+ const armour=!t.chameleon?.revealed?t.chameleon?.apparentDefences?.advancedSystems?.adaptiveArmour:null;
+ const [additions,setAdditions]=useState({}),opts=armour?adaptiveOptions(armour,turn):null;
+ const spent=Object.values(additions).reduce((a,b)=>a+b,0),preSpent=Object.entries(additions).reduce((a,[c,n])=>a+Math.max(0,n-(opts?.learned[c]??0)),0);
+ const invalid=!!opts&&(spent>opts.remaining||preSpent>opts.preRemaining);
+ return <>{armour&&<fieldset disabled={busy}><legend>Private Simulated Adaptive Armour · Announced With EW</legend><p>{opts.remaining-spent} Of {armour.pool} Points Remaining. Separate From Real Armour And Sensor EW.</p>{Object.entries(armour.allocated).map(([c,n])=><p key={c}>{weaponType(c).label} +{n}</p>)}{Object.entries(opts.available).filter(([,n])=>n>0).map(([c,n])=><label key={c}>Add {weaponType(c).label} Armour<select value={additions[c]??0} onChange={e=>setAdditions(old=>({...old,[c]:Number(e.target.value)}))}>{Array.from({length:n+1},(_,i)=><option key={i} value={i}>{i}</option>)}</select></label>)}{invalid&&<p className="error">Apparent Armour Pool Or Starting Allowance Exceeded</p>}</fieldset>}<EWActions {...props} t={t} turn={turn} busy={busy||invalid} send={c=>send(armour?{...c,apparentAdaptiveArmour:additions}:c)}/></>;
+}
 export default function CSSResearchActions({detail,userId,send,busy}){
  const phase=detail.game.phase_id,[penalty,setPenalty]=useState(0);
  const ship=detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
@@ -29,7 +38,7 @@ export default function CSSResearchActions({detail,userId,send,busy}){
  return <section className="panel"><h2>Research Battle Actions</h2>
  {phase==='power'&&<SignaturePower {...props}/>}
  {phase==='initiative'&&<><label>Voluntary Initiative Modifier<input type="number" min="-20" max="0" value={penalty} onChange={e=>setPenalty(Math.max(-20,Math.min(0,Number(e.target.value)||0)))}/></label><button disabled={busy} onClick={()=>props.send({type:'initiative',unitId:ship.id,voluntaryPenalty:penalty})}>Roll Initiative</button></>}
- {phase==='ew_commit'&&<EWActions {...props}/>}
+ {phase==='ew_commit'&&<ApparentEW {...props}/>}
  {phase==='ew_disruption'&&<ElintDisruption {...props} userId={userId}/>}
  {phase==='movement'&&<Movement {...props}/>}
  {phase==='fire_commit'&&<><p>Standard, Raking, Piercing And Single-Target Pulse Only. No Called Shots.</p><Weapons {...props}/></>}

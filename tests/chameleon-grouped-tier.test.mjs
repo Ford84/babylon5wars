@@ -92,3 +92,21 @@ test('CSS grouped tier cannot fire the same ordinary gun twice in a turn',()=>{
  assert.throws(()=>resolveCSSGroupedTier({kind:'fighter',entries:[entry,entry],targets:[target],turn:1},()=>1),/unavailable fighter weapon/);
  assert.equal(flight.lastWeaponTurn,undefined);
 });
+
+import {initialiseCSSDefences,apparentAdaptiveArmour} from '../shared/chameleon-defences.mjs';
+test('grouped fighter and ballistic apparent exposures stay in the apparent ledger',()=>{
+ for(const kind of ['fighter','ballistic']){
+  const {source,target,ships}=setup(),h=hullProfile('minbari-white-star-v3-2e-sf'),t=target.private_state.trial;
+  t.chameleon=initialiseCSSDefences({...t.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+  const flight={...newSentriFlight(),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1};
+  const launch=commitBallisticLaunch({state:newBallisticLauncher(),turn:1,source,mountId:'fixture',targets:[target],orders:[{targetId:'b',count:2,mode:'saturation'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+  const entries=kind==='fighter'?[{flight,target,options:{turn:1}}]:[{target,args:{salvo:launch.salvos[0],source,target,units:ships,turn:1}}];
+  const seen=[],r=resolveCSSGroupedTier({kind,entries,targets:[target],turn:1},dice(1,seen));
+  const a=apparentAdaptiveArmour(r.states.b.css);
+  assert.ok(r.publicResults[0].hits>0);
+  assert.ok(Object.keys(a.seen).length>0);
+  assert.ok(Object.values(a.seen).every(c=>c===(kind==='fighter'?'particle':'ballistic')));
+  assert.equal(Object.keys(apparentAdaptiveArmour(t.chameleon).seen).length,0);
+  assert.equal(t.advancedSystems,undefined);
+ }
+});

@@ -1,3 +1,4 @@
+import {cssConventionalDefencesSupported,apparentAdaptiveArmour} from './chameleon-defences.mjs';
 // Server-provisioned, ship-only research mode. Never enabled by a client,
 // fleet purchase, production start, or a normal CSS save. A complete ordinary
 // game view is still required before release.
@@ -19,7 +20,7 @@ const allowedPhases=['power','initiative','ew_commit','ew_disruption','movement'
 export function cssResearchInteractive(s){
  return s?.cssInteractiveResearch===1&&hasBattleChameleon(s)&&s.operations!==true&&s.combatFlow==='automatic'&&!s.passivePlayerId&&s.mapEnvironment==='normal-space'&&s.ships.length===2&&new Set(s.ships.map(u=>u.owner_id)).size===2&&s.ships.every(u=>{
   const t=trial(u),h=hullProfile(t.libraryId),apparent=t.chameleon?.disguiseHullId?hullProfile(t.chameleon.disguiseHullId):null;
-  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&!Object.keys(t.ballisticLaunchers??{}).length&&(!apparent||!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer'].includes(x.kind)));
+  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&!Object.keys(t.ballisticLaunchers??{}).length&&(!apparent||!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer'].includes(x.kind))||cssConventionalDefencesSupported(apparent)&&!!apparent.adaptiveArmour&&!!apparentAdaptiveArmour(t.chameleon));
  });
 }
 // Public declarations describe weapon types; actual mount identifiers and

@@ -1,3 +1,4 @@
+import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {isStarbase,baseBearingSections,chooseBaseSection} from './starbase-rules.mjs';
 import {harmAttackModifier,piercingMissileEligibility} from './ship-missile-technology.mjs';
 import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
@@ -84,11 +85,11 @@ export function replayBallisticShipCSS({target,comparison,realDamage,publicVolle
   try{return advanceBallisticShipAttack({...attack,volleys},state,{die:missing,choices,adaptiveArmour,turn});}
   catch(e){if(e.code==='CSS_MISSING_DICE')return {complete:false,pending:{type:'additional-dice'}};throw e;}
  };
- const apparent=replay(comparison.apparent,css.apparentDamage,publicVolleys,publicChoices,null);
+ const apparent=replay(comparison.apparent,css.apparentDamage,publicVolleys,publicChoices,apparentAdaptiveArmour(css));
  if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
  const actual=replay(comparison.actual,realDamage,privateVolleys,privateChoices,target.private_state.trial.advancedSystems?.adaptiveArmour??null);
  if(!actual.complete)return {complete:false,privatePending:actual.pending};
- return {complete:true,css:commitApparentDamage(css,apparent.state),realDamage:actual.state,publicResult:{hits:comparison.apparent.result.hits,trace:apparent.trace},privateResult:{hits:comparison.actual.result.hits,trace:actual.trace,exposures:actual.exposures}};
+ return {complete:true,css:recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),apparent.exposures,turn),realDamage:actual.state,publicResult:{hits:comparison.apparent.result.hits,trace:apparent.trace},privateResult:{hits:comparison.actual.result.hits,trace:actual.trace,exposures:actual.exposures}};
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.

@@ -1,3 +1,4 @@
+import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 // Restricted CSS grouped-fire orchestration. Authoritative input only.
 import {rollDice} from './dice.mjs';
 import {cssOf} from './chameleon-combat.mjs';
@@ -42,7 +43,7 @@ function choose(p,target,privateTrack){
 function resolveBallistic(attack,state,volleys,target,turn,privateTrack){
  const choices={};let result;
  for(let i=0;i<=attack.result.hits*3;i++){
-  result=advanceBallisticShipAttack({...attack,volleys},state,{die:()=>fail('Missing recorded ballistic dice'),choices,adaptiveArmour:privateTrack||!cssActive(target)?t(target).advancedSystems?.adaptiveArmour??null:null,turn});
+  result=advanceBallisticShipAttack({...attack,volleys},state,{die:()=>fail('Missing recorded ballistic dice'),choices,adaptiveArmour:privateTrack||!cssActive(target)?t(target).advancedSystems?.adaptiveArmour??null:apparentAdaptiveArmour(cssOf(target)),turn});
   if(result.complete)return result;
   const p=result.pending,[key,value]=choose(p,target,privateTrack);
   if(choices[p.hitIndex]?.[key]===value)fail('Repeated ballistic choice');
@@ -123,7 +124,7 @@ export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
   let apparent;
   if(disguise){
    apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);
-   row.css=commitApparentDamage(row.css,apparent.state);
+   row.css=recordCSSAdaptiveExposures(commitApparentDamage(row.css,apparent.state),(apparent.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})),turn);
   }
   const real=replay(p.actual,row.real,realGroups,disguise);
   row.real=real.state;apparent??=real;

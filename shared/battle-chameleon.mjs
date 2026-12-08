@@ -1,4 +1,4 @@
-import {initialiseCSSDefences,cssConventionalDefencesSupported} from './chameleon-defences.mjs';
+import {initialiseCSSDefences,cssConventionalDefencesSupported,publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
 import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
@@ -90,7 +90,7 @@ export function projectedChameleonShip(s,u,playerId,lookup,condition){
  if(!disguise&&!online)return null;
  const real=lookup(t.libraryId),apparent=disguise?lookup(css.disguiseHullId):null;
  const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:disguise?apparentSignature(css,apparent):null});
- return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus}};
+ return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus,...(publicCSSAdaptiveArmour(css)!==null?{adaptiveArmour:publicCSSAdaptiveArmour(css)}:{})}};
 }
 // Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must
 // be obtained from the ordinary targeting engine. Caller supplies authoritative

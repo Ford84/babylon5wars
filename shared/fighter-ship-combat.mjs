@@ -1,3 +1,4 @@
+import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
 import {cssOf,chameleonCombatTarget,compareCSSFighterAttack} from './chameleon-combat.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
@@ -74,7 +75,7 @@ export function compareFighterShipCSS(flight,ship,options,roll,interception=0){
  const apparentPreview=fighterShipPreview(flight,chameleonCombatTarget(ship),{...options,selectedShieldId:null});
  return {...compareCSSFighterAttack({flight,roll,actualPreview,apparentPreview,interception}),actualPreview,apparentPreview};
 }
-export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={}}){
+export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={},turn=ship.private_state?.trial?.ewAllocation?.turn??1,attackId=null}){
  const css=cssOf(ship);
  if(!chameleonDisguised(css))throw new RangeError('No active CSS disguise');
  const replay=(state,preview,groups,choices,hits)=>{
@@ -91,7 +92,9 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
  if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
  const actual=replay(realDamage,comparison.actualPreview,privateGroups,privateChoices,comparison.actual.hits);
  if(!actual.complete)return {complete:false,privatePending:actual.pending};
- return {complete:true,css:commitApparentDamage(css,apparent.state),realDamage:actual.state,publicResult:{hits:comparison.apparent.hits,results:apparent.results},privateResult:{hits:comparison.actual.hits,results:actual.results}};
+ const exposures=apparent.results.flatMap((r,i)=>(r.exposures??[]).map(e=>({...e,attackId:attackId?JSON.stringify([attackId,i,e.gun]):null})));
+ if(css.apparentDefences?.advancedSystems?.adaptiveArmour&&exposures.length&&!attackId)throw new RangeError('Stable fighter attack ID required for apparent adaptive exposure');
+ return {complete:true,css:recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),exposures,turn),realDamage:actual.state,publicResult:{hits:comparison.apparent.hits,results:apparent.results},privateResult:{hits:comparison.actual.hits,results:actual.results}};
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
