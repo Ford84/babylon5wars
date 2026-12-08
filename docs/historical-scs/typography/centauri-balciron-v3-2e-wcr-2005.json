@@ -1,0 +1,50 @@
+{
+  "sourceSha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+  "sourceReview": "Original WCR Balciron PDF font list and the pre-reconstruction editable SVG establish the four ancillary face identities. Restored live glyph positions and fills are checked against the reviewed standalone vector artwork. City body text retained. Static fallback still uses the original renderer's outline substitutions; it has not been certified as typography-correct.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Centauri Balciron Destroyer",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 450"
+      ]
+    }
+  ]
+}
