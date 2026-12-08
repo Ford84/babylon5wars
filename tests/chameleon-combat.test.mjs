@@ -84,3 +84,63 @@ test('ballistic saturation uses the same roll and separate impact journals',()=>
  const r=replayBallisticShipCSS({target,comparison:p,realDamage:target.private_state.trial.condition.damage,publicVolleys:volleys(p.apparent),privateVolleys:volleys(p.actual),turn:1});
  assert.equal(r.complete,true,JSON.stringify(r));assert.equal(marked(r.realDamage)>0,p.actual.result.hits>0);assert.equal(marked(r.css.apparentDamage)>0,p.apparent.result.hits>0);
 });
+
+import {initialiseCSSDefences,commitCSSDefencePower,apparentDefenceTrial,finishCSSDefenceCriticals} from '../shared/chameleon-defences.mjs';
+import {advancedDefenceCondition} from '../shared/advanced-ship-state.mjs';
+import {shieldForAttack,defensiveDamage} from '../shared/advanced-defences.mjs';
+import {cssPublicEvents} from '../shared/chameleon-privacy.mjs';
+// The White Star fixture uses its verified EM shield/jammer geometry, with
+// adaptive armour omitted to exercise this deliberately narrower adapter.
+const defenceFixture=()=>{
+ const {target}=setup(),h={...hullProfile('minbari-white-star-v3-2e-sf'),adaptiveArmour:undefined},t=target.private_state.trial;
+ t.chameleon={...t.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage};
+ t.chameleon=initialiseCSSDefences(t.chameleon,h);
+ return {target,h,t,lookup:id=>id===h.id?h:hullProfile(id)};
+};
+test('apparent shield and jammer use only the false hull defensive state',()=>{
+ const {target,h,t,lookup}=defenceFixture();
+ target.q=4;target.r=4;target.facing=1;
+ const before=JSON.stringify(t.condition),attacker={id:'a',q:4,r:3};
+ const shown=chameleonCombatTarget(target,lookup),a=shown.private_state.trial;
+ assert.equal(a.libraryId,h.id);assert.equal(a.advancedSystems.adaptiveArmour,null);
+ assert.equal(shieldForAttack({attacker,target:shown,hull:h,turn:1}).strength,2);
+ assert.equal(defensiveDamage({damage:10,shield:shieldForAttack({attacker,target:shown,hull:h,turn:1})}).damage,8);
+ assert.equal(advancedDefenceCondition(h,a,1).jammers.jammer.powered,true);
+ a.advancedSystems.shields.shield_port.criticalLoss=2;
+ assert.equal(t.chameleon.apparentDefences.advancedSystems.shields.shield_port.criticalLoss,0);
+ assert.equal(JSON.stringify(t.condition),before);
+});
+test('false shield power is independently validated and saved; destroyed false shields go offline',()=>{
+ const {target,h,t,lookup}=defenceFixture();
+ target.q=4;target.r=4;target.facing=1;
+ const attacker={id:'a',q:4,r:3};
+ assert.throws(()=>commitCSSDefencePower(t.chameleon,h,1,['secret-real-system']));
+ t.chameleon=commitCSSDefencePower(t.chameleon,h,1,['shield_port']);
+ assert.throws(()=>commitCSSDefencePower(t.chameleon,h,1,[]));
+ t.chameleon=JSON.parse(JSON.stringify(t.chameleon));
+ assert.equal(shieldForAttack({attacker,target:chameleonCombatTarget(target,lookup),hull:h,turn:1}),null);
+ t.chameleon=commitCSSDefencePower(t.chameleon,h,2,[]);t.ewAllocation.turn=2;
+ const shield=h.scs.systems.find(x=>x.id==='shield_port');
+ t.chameleon.apparentDamage.tracks.shield_port.marked=shield.boxes;
+ assert.equal(shieldForAttack({attacker,target:chameleonCombatTarget(target,lookup),hull:h,turn:2}),null);
+});
+test('apparent shield/jammer criticals are separate, once per turn, and publicly sanitised',()=>{
+ const {h,t}=defenceFixture(),css=t.chameleon;
+ css.apparentDamage.tracks.shield_port.marked=1;css.apparentDamage.tracks.jammer.marked=3;
+ css.apparentDamage.criticalCandidates=['shield_port','jammer','shield_port','command'];
+ const before=JSON.stringify(t.condition),dice=[19,20];let i=0;
+ const r=finishCSSDefenceCriticals(css,h,1,()=>dice[i++]);
+ assert.equal(i,2);assert.equal(r.css.apparentDefences.advancedSystems.shields.shield_port.absorptionDisabled,true);
+ assert.equal(r.css.apparentDefences.advancedSystems.jammers.jammer.critical,'burnout');
+ assert.deepEqual(r.css.apparentDamage.criticalCandidates,['command']);
+ assert.deepEqual(finishCSSDefenceCriticals(r.css,h,1,()=>{throw Error('duplicate die');}).results,[]);
+ assert.equal(JSON.stringify(t.condition),before);
+ assert.equal(css.apparentDefences.advancedSystems.jammers.jammer.critical,'none');
+ const event=cssPublicEvents([{turn:1,phase:'fire_resolution',type:'css_apparent_defence_criticals',shipId:'b',results:r.results.map(x=>({...x,realHull:real.id}))}]);
+ assert.equal(event[0].results.length,2);assert.ok(!JSON.stringify(event).includes(real.id));
+});
+test('advanced apparent defence adapter fails closed without state or with adaptive armour',()=>{
+ const {h,t}=defenceFixture();
+ assert.throws(()=>apparentDefenceTrial({...t.chameleon,apparentDefences:undefined},h,1),/independent CSS defensive state/);
+ assert.throws(()=>initialiseCSSDefences({...t.chameleon,apparentDefences:undefined},hullProfile(h.id)),/Unsupported apparent defence/);
+});

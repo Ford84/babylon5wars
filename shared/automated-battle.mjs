@@ -1,3 +1,4 @@
+import {finishCSSDefenceCriticals} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {startEnormousCollisions} from './enormous-collision.mjs';
 import {enormousEWActors} from './enormous-ew.mjs';
@@ -179,7 +180,10 @@ function endTurn(s,die){
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
- for(const ship of s.ships){const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
+ for(const ship of s.ships){const t=trial(ship);if(chameleonDisguised(t.chameleon)&&t.chameleon.apparentDefences){
+  const apparent=finishCSSDefenceCriticals(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=apparent.css;
+  if(apparent.results.length)record(s,'css_apparent_defence_criticals',{shipId:ship.id,results:apparent.results});
+ }const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
 }
 function resolveFighterShipDamage(s,choices,die=null){

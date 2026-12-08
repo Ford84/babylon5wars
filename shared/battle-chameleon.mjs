@@ -1,3 +1,4 @@
+import {initialiseCSSDefences,cssConventionalDefencesSupported} from './chameleon-defences.mjs';
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
 import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
@@ -12,7 +13,9 @@ export function prepareChameleonTrial(hull,design,lookup,newDamage){
  if(supplied&&(typeof design!=='string'||!design||design.startsWith('custom-test:')))fail('Choose a registered apparent ship class');
  const apparent=supplied?lookup(design):null;
  if(supplied&&!chameleonDisguiseAllowed(hull,apparent))fail('Ineligible Chameleon disguise');
- return initialiseChameleon(hull,apparent,apparent?newDamage(apparent.id):null);
+ const css=initialiseChameleon(hull,apparent,apparent?newDamage(apparent.id):null);
+ // Existing unsupported-hull programming and release guards are unchanged.
+ return apparent&&cssConventionalDefencesSupported(apparent)?initialiseCSSDefences(css,apparent):css;
 }
 export const hasBattleChameleon=s=>(s.ships??[]).some(u=>!!trial(u)?.chameleon);
 export function chameleonCondition(u,turn,condition){

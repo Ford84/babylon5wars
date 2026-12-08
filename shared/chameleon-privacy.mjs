@@ -9,7 +9,7 @@ const safeTrace=t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effec
 // hidden-damage contexts, or dice transactions through an owner payload.
 function ownerPreviewTrial(t){
  const css=t.chameleon;
- return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),apparentWeaponStatus:clone(css.apparentWeaponStatus??{}),combatJournal:clone(css.combatJournal??[])}}:{})};
+ return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),apparentWeaponStatus:clone(css.apparentWeaponStatus??{}),apparentDefences:clone(css.apparentDefences),combatJournal:clone(css.combatJournal??[])}}:{})};
 }
 export function cssPublicAttack(a,units,lookup){
  const shown=a.cssComparison?.apparent??a;
@@ -36,6 +36,7 @@ export function cssPublicEvents(events){
   if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
   if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
   if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
+  if(e.type==='css_apparent_defence_criticals')return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
   if(e.type==='phase_advanced')return [{...base,to:e.to}];
   if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];

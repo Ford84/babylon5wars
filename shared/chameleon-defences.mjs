@@ -1,0 +1,63 @@
+// Independent simulated shields/jammers. Kitchen Sink 10.6.1, 7.4.1–2.
+// Only conventional shield emitters and jammers are supported by this adapter.
+// No real power, real criticals, real system IDs or real armour allocations enter it.
+import {initialiseAdvancedState,fixedSystemPower} from './advanced-ship-state.mjs';
+import {applyDefensiveCritical} from './advanced-defences.mjs';
+import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+const fail=m=>{throw new RangeError(m);};
+const clone=x=>structuredClone(x);
+const systems=h=>h?.scs?.systems?.filter(x=>['shield','jammer'].includes(x.kind))??[];
+export function cssConventionalDefencesSupported(h){
+ return !!h&&!h.adaptiveArmour&&!h.shieldGenerator&&!h.graviticShields&&!h.scs?.systems.some(x=>['shield-generator','shield-projector','thought-shield','thought-shield-generator'].includes(x.kind))&&systems(h).every(x=>x.verified===true&&Number.isInteger(x.boxes)&&x.boxes>0&&(x.kind!=='shield'||Number.isInteger(x.shieldFactor)&&x.shieldFactor>=0&&x.arc?.verified===true));
+}
+function check(css,h){
+ if(!chameleonDisguised(css)||h?.id!==css.disguiseHullId||!cssConventionalDefencesSupported(h))fail('Unsupported apparent defence profile');
+}
+export function initialiseCSSDefences(css,h){
+ check(css,h);
+ if(!systems(h).length)return css;
+ if(css.apparentDefences)fail('Apparent defences already initialised');
+ const a=initialiseAdvancedState(h);
+ return {...css,apparentDefences:{revision:1,advancedSystems:{revision:1,shields:clone(a.shields),jammers:clone(a.jammers),adaptiveArmour:null},deactivated:[],powerTurn:0,lastCriticalTurn:0}};
+}
+// False equipment choices are independent of actual reactor allocation.
+// This is a limited simulation choice, not a complete apparent reactor budget.
+// Only verified independently powered systems may be switched off.
+export function commitCSSDefencePower(css,h,turn,deactivated){
+ check(css,h);
+ const d=css.apparentDefences;
+ if(d?.revision!==1||!Number.isInteger(turn)||turn<1||d.powerTurn>=turn||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length)fail('Invalid apparent defence power order');
+ const fixed=fixedSystemPower(h),ids=new Set(systems(h).filter(x=>Object.hasOwn(fixed,x.id)).map(x=>x.id));
+ if(deactivated.some(id=>!ids.has(id)))fail('Unknown or non-switchable apparent defence');
+ return {...css,apparentDefences:{...d,powerTurn:turn,deactivated:[...deactivated]}};
+}
+export function apparentDefenceTrial(css,h,turn){
+ check(css,h);
+ if(!systems(h).length)return {};
+ const d=css.apparentDefences;
+ if(d?.revision!==1||!d.advancedSystems||!Array.isArray(d.deactivated)||d.powerTurn>turn)fail('Apparent special defences require independent CSS defensive state');
+ return {advancedSystems:clone(d.advancedSystems),powerAllocation:{turn,deactivated:[...d.deactivated],reactorShutdown:h.scs.systems.some(x=>x.kind==='reactor'&&(css.apparentDamage.tracks?.[x.id]?.marked??0)>=x.boxes)}};
+}
+// Run only shield/jammer criticals on the apparent damage record. The caller
+// supplies the public dice port, not the real damage/critical journal.
+// Other apparent criticals and apparent power budget remain separate work.
+export function finishCSSDefenceCriticals(css,h,turn,die){
+ check(css,h);
+ if(!systems(h).length)return {css,results:[]};
+ const d=css.apparentDefences;
+ if(d?.revision!==1||!Number.isInteger(turn)||turn<1||d.lastCriticalTurn>turn)fail('Invalid apparent defence critical state');
+ if(d.lastCriticalTurn===turn)return {css,results:[]};
+ const n=clone(css),a=n.apparentDefences.advancedSystems,results=[],ids=new Set(systems(h).map(x=>x.id));
+ if(!n.apparentDamage.shipDestroyed)for(const id of new Set(n.apparentDamage.criticalCandidates??[])){
+  const sys=systems(h).find(x=>x.id===id),marked=n.apparentDamage.tracks?.[id]?.marked??0;
+  if(!sys||marked<=0||marked>=sys.boxes)continue;
+  const roll=die(20);
+  if(!Number.isInteger(roll)||roll<1||roll>20)fail('Invalid apparent critical die');
+  const modifier=marked+enhancementCriticalModifier(h,{condition:{damage:n.apparentDamage}},id),total=roll+modifier;
+  results.push({systemId:id,roll,modifier,total,effects:applyDefensiveCritical(a,id,sys.kind,total)});
+ }
+ n.apparentDamage.criticalCandidates=(n.apparentDamage.criticalCandidates??[]).filter(id=>!ids.has(id));
+ n.apparentDefences.lastCriticalTurn=turn;
+ return {css:n,results};
+}

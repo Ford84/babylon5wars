@@ -1,3 +1,4 @@
+import {apparentDefenceTrial} from './chameleon-defences.mjs';
 // CSS combat adapters: authoritative snapshots and canonical reducers, never public payloads.
 import {chameleonDisguised,classifyChameleonHit,commitApparentDamage,queueChameleonHiddenDamage,observeChameleonDie,takeChameleonHiddenDamage} from './chameleon-sensors.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -12,11 +13,11 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const css=cssOf(unit);if(!chameleonDisguised(css))return unit;
  const h=lookup(css.disguiseHullId);
  if(!h)fail('Missing registered CSS apparent hull');
- if(h.adaptiveArmour||h.scs?.systems.some(x=>['shield','jammer'].includes(x.kind)))fail('Apparent special defences require private CSS defensive allocation');
  const t=unit.private_state.trial;
+ const defences=apparentDefenceTrial(css,h,t.ewAllocation?.turn??t.powerAllocation?.turn??1);
  return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,
  public_state:{libraryId:h.id,hullClass:h.class,rolled:unit.public_state?.rolled},
- private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{...newCondition(h.id),damage:structuredClone(css.apparentDamage)}}}};
+ private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{...newCondition(h.id),damage:structuredClone(css.apparentDamage)},...defences}}};
 }
 // A pair contains both outcomes and breakdowns. Only the apparent result is
 // eligible for opponent publication; the real result is server/owner private.
