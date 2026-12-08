@@ -1,5 +1,5 @@
 {
-  "status": "source-transcription-in-progress; not importable",
+  "status": "physical SCS transcribed; disabled import draft",
   "idCandidate": "vorlon-battle-destroyer",
   "source": {
     "publication": "Ships of the Fleet",
@@ -208,13 +208,17 @@
   "selectable": false,
   "automaticCombatReady": false,
   "unresolved": [
-    "exact damage rectangles and per-system boxes",
-    "verified firing arcs and hit-location system IDs",
-    "catalogue weapon execution",
-    "live integration gates"
+    "independent arc and geometry review",
+    "HCV Lightning Cannon dual attachment interpretation",
+    "weapon catalogue registration and live SVG",
+    "faction and runtime activation gates"
   ],
   "firstOneTechnology": true,
   "advancedSensors": true,
   "advancedArmour": true,
-  "vorlonWeaponProfile": "battleDestroyer"
+  "vorlonWeaponProfile": "battleDestroyer",
+  "draftPath": "ship-imports/vorlon-stage2/battle-destroyer.draft.json",
+  "physicalSystemCount": 25,
+  "physicalSystemBoxes": 473,
+  "shuttleBoxes": 24
 }
