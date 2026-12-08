@@ -115,13 +115,13 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
-export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null}){
+export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null}){
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
  const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,isStarbase(hull)?{...system,boxes:systemDamageCapacity(hull,system)}:system]));
  const chart=hitCharts(state.libraryId);
- const advanced=hull?.advancedArmour===true||hull?.specialRules?.advancedArmour===true,attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=attackerHull?.firstOneTechnology===true;
+ const advanced=hull?.advancedArmour===true||hull?.specialRules?.advancedArmour===true,attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=(attackerProfile??attackerHull)?.firstOneTechnology===true;
  const armourContext={advanced,firstOneWeapon,weaponCategory};
  const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const lostBaseSection=isStarbase(hull)&&!noOverkill&&state.sectionsLost?.includes(forcedChart??sideChoice);
@@ -140,7 +140,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  let structure=medium?'primary_structure':systems.has(hit.section+'_structure')?hit.section+'_structure':'primary_structure';
  if(shock&&advanced&&!firstOneWeapon){
   // Direct damage still applies; the ordinary EM power-drain conversion is suppressed.
-  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,weaponCategory:'electromagnetic-ignore'});
+  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponCategory:'electromagnetic-ignore'});
  }
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;

@@ -219,3 +219,19 @@ test('younger plasma, matter, EM and ballistic direct damage use the actual forw
  assert.equal(hit({weaponCategory:'electromagnetic-ignore'}),7);
  assert.equal(hit({attacker:x.v,plasma:true,weaponCategory:'plasma'}),8);
 });
+
+test('source Destroyer takes full advanced armour against younger fighter plasma but normal half armour from First Ones',async()=>{
+ const {applyFighterShipVolley}=await import('../shared/fighter-ship-combat.mjs');
+ const x=setup(),state=x.t.condition.damage,volley={damage:10,locationRoll:16,primaryRoll:16};
+ const preview={weaponCategory:'plasma',direction:'forward',advancedDefence:{weaponCategory:'plasma',adaptiveArmour:{allocated:{}}}};
+ assert.equal(applyFighterShipVolley(state,preview,volley).state.tracks.forward_structure.marked,5);
+ assert.equal(applyFighterShipVolley(state,{...preview,firstOneWeapon:true},volley).state.tracks.forward_structure.marked,8);
+ assert.equal(applyFighterShipVolley(state,{...preview,weaponCategory:'matter',advancedDefence:{...preview.advancedDefence,weaponCategory:'matter'}},volley).state.tracks.forward_structure.marked,7);
+});
+test('molecular deferred armour loss respects the First Ones exception',async()=>{
+ const {queueStructureArmourLoss}=await import('../shared/deferred-structure-armour.mjs');
+ const x=setup(),d=x.t.condition.damage,weapon={behaviour:{deferredStructureArmourReduction:true}};
+ const input={weapon,attackId:'molecular',targetHull:h,incoming:'forward'};
+ assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:enemy}),d);
+ assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:h}).pendingStructureArmourLoss[0].systemId,'forward_structure');
+});

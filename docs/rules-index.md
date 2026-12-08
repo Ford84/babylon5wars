@@ -263,3 +263,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Stage 3B cross-tier targeting, Compendium PDF p233: First Ones defensive masking exception retained even against legacy faction penetration; advanced sensor fighter and ballistic stealth handling. Registered reviewed Battle Destroyer capacitor, structural prong survival and ordinary shuttle autonomy mechanic IDs against passing actual source-hull tests; no hull-level activation bypass.
 
 - Stage 3 source acceptance: Compendium PDF pp232,234–235 and Destroyer Version 2: 2E/SF. Actual-hull jump range/cost/autonomy closure, capacitor critical/repair and younger-vs-First Ones armour tests. Full release check required for new power architecture combined with ship import.
+
+- Compendium PDF pp232–233: fighter-to-ship armour class, deferred molecular armour reduction, and combat flyer shield hit modifier use shared advanced technology rules. `tests/vorlon-destroyer-source-combat.test.mjs`. HARM is a ballistic missile on the printed missile table, not explicitly classified as an electromagnetic weapon; no additional immunity inferred.
