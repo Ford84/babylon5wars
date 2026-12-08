@@ -71,6 +71,8 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
  if(capacitor)unsupported('power','powerModel','Capacitor lifecycle staged; live fire, EW, jump, defence and UI integration required before registration');
+ if(h.advancedArmour===true||h.firstOneTechnology===true)unsupported('defence','advancedArmour','First Ones armour and secondary electromagnetic effects are not fully integrated; do not activate');
+ if(h.advancedSensors===true)unsupported('ew','advancedSensors','Advanced ship targeting staged; full cross-tier and fighter verification pending');
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');

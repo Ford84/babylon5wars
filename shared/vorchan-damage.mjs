@@ -1,4 +1,4 @@
-import {attachmentSectionsDestroyed,isCapacitorHull} from './vorlon-power.mjs';
+import {attachmentSectionsDestroyed} from './vorlon-power.mjs';
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';

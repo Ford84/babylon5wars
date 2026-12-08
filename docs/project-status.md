@@ -209,3 +209,6 @@ Registration commit ba0c83a03c50b8350fb04ca5c2c27c482ceb2524: all six disabled c
 
 ### Mobile Minbari tactical acceptance correction
 Run 47686328822, job 146199234009: all six editable SCS/damage overlays and model previews passed; six tactical footprint checks failed because the test treated nominal mapSize as a normalisation target. Map3D preserves native Minbari GLB scale (with optional mapScale), unlike normalised non-Minbari GLBs. Corrected the test to independently load the registered GLB and compare its native horizontal bounding extent times configured mapScale against the actual map instance. Retain URL, mesh, hex anchor, six facings and constant footprint checks; log measured and expected sizes. No model bytes, scaling conventions, gameplay data or activation altered. New integrated CI pending.
+
+## Vorlon development branch (8 December 2026)
+Stage 2C power/condition/repair and partial sensors/structure wiring committed on `vorlon-stage2-core`, not main or production. 34 helper test cases passed in JS harness; full repository tests not run. Import activation remains blocked. See `docs/vorlon-stage2c.md` for remaining weapon/jump, armour and fighter integration.
