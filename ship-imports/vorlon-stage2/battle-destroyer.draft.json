@@ -5326,5 +5326,31 @@
     "totalSmallCraftBoxes": 24,
     "sourceSha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92"
   },
-  "scsImage": "/images/vorlon-battle-destroyer-v2-schematic.svg"
+  "scsImage": "/images/vorlon-battle-destroyer-v2-schematic.svg",
+  "sourceMechanics": [
+    {
+      "id": "vorlon-capacitor-power",
+      "kind": "mechanic",
+      "description": "Scenario starting charge and full capacitor lifecycle acceptance",
+      "sourceReference": "Rules Compendium PDF pp234–235"
+    },
+    {
+      "id": "vorlon-lightning-attachment",
+      "kind": "mechanic",
+      "description": "Confirm Lightning Cannon survival for HCV with no side structure blocks",
+      "sourceReference": "Rules Compendium PDF pp89–90; Battle Destroyer v2 SCS"
+    },
+    {
+      "id": "vorlon-limited-autonomy",
+      "kind": "mechanic",
+      "description": "Remaining autonomous hangar duration and command effects",
+      "sourceReference": "Rules Compendium PDF pp234–235"
+    },
+    {
+      "id": "first-one-advanced-armour",
+      "kind": "mechanic",
+      "description": "Complete specialist electromagnetic immunity and combat tier coverage",
+      "sourceReference": "Rules Compendium PDF pp232–233"
+    }
+  ]
 }
