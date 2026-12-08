@@ -1,0 +1,57 @@
+name: EA Olympus candidate validation (temporary branch only)
+on:
+  push:
+    branches: [ea-olympus-gunship-source-review]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise canonical data and capability validators
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {prepareShipData} from './scripts/import-ship.mjs';
+          import {shipCapabilityReport} from './scripts/ship-capability-report.mjs';
+          import {HULL_PROFILES} from './shared/hull-registry.mjs';
+          import {validateVariantCounts} from './shared/variant-deployment.mjs';
+          import {sourceHitLocationOverride} from './shared/source-hit-location.mjs';
+          const raw=JSON.parse(readFileSync('docs/ea-review/earth-olympus-gunship-v2-2e-sf.candidate.json','utf8')).candidate;
+          const report=shipCapabilityReport(raw,{existing:HULL_PROFILES});
+          console.log(JSON.stringify({counts:report.counts,blockers:report.activation.blockers},null,2));
+          assert.deepEqual(report.activation.blockers,[]);
+          const result=prepareShipData(raw);
+          assert.equal(result.verification.valid,true);
+          assert.equal(result.verification.systemCount,26);
+          assert.equal(result.verification.damageBoxCount,341);
+          assert.equal(result.verification.mountCount,10);
+          assert.equal(result.selectable,false);
+          assert.equal(result.automaticCombatReady,false);
+          assert.deepEqual(sourceHitLocationOverride(result,'port',20)?.candidates,['command']);
+          assert.equal(sourceHitLocationOverride(result,'starboard',20),null);
+          assert.equal(sourceHitLocationOverride(result,'port',19),null);
+          assert.equal(validateVariantCounts([{record:result,count:1}]),true);
+          assert.throws(()=>validateVariantCounts([{record:result,count:2}]),/Rare variant deployment/);
+          console.log('Canonical data and capability checks passed; no assets or source receipt tested, no registration performed.');
+          JS
+      - name: Package offline importer code (no source PDFs or fonts)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/ea-importer-kit"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/ea-importer-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json
+          git rev-parse HEAD > "$RUNNER_TEMP/ea-importer-kit/revision.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ea-olympus-importer-kit
+          path: ${{ runner.temp }}/ea-importer-kit/
+          if-no-files-found: error
+          retention-days: 3
