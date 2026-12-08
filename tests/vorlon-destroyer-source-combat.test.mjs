@@ -132,3 +132,34 @@ test('actual Battle Destroyer movement phase applies First Ones current without 
  assert.equal(x.v.facing,1);assert.equal(x.b.facing,3);
  assert.equal(state.hyperspaceCurrent.speedPercent,80);assert.equal(x.v.private_state.trial.hyperspaceCurrent.speedPercent,90);
 });
+
+test('source Battle Destroyer completes a normal guided combat turn through authoritative commands',async()=>{
+ const {createBattle,executeBattle,requiredActors,battleView}=await import('../shared/automated-battle.mjs');
+ const {runPassiveActions}=await import('../shared/battle-passive.mjs');
+ const {activeShuttles,activeFighterFlights,shuttleCombatUnit}=await import('../shared/vorchan-operations.mjs');
+ setClientBattleHulls([h]);
+ const players=[{user_id:'p1'},{user_id:'p2'}];
+ const row=(hull,id,owner,q,facing)=>({id,label:hull.name,owner_id:owner,q,r:10,facing,speed:0,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:{},fighterComplement:[]}}});
+ let s=createBattle([row(h,'v','p1',5,1),row(enemy,'b','p2',9,4)],players,'standard',{operations:true,combatFlow:'guided',scenario:{id:'vorlon-source-acceptance',terrain:'Clear Space',vorlonStartingChargePolicy:'full'}});
+ assert.equal(capacitorCharge(s.ships[0].private_state.trial.vorlonPower),24);
+ assert.equal(s.shuttles.filter(c=>c.carrierId==='v').length,2);
+ const units=state=>[...state.ships,...activeShuttles(state).map(shuttleCombatUnit),...activeFighterFlights(state)].map(x=>({...x,sameHexPrevious:state.approaches?.[x.id]??{}}));
+ let steps=0,attacked=false;const phases=new Set();
+ while(s.status==='active'&&s.turn===1&&steps++<240){
+  phases.add(s.phase);const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+  const view=battleView(s,actor);
+  let command;
+  runPassiveActions({...s,passivePlayerId:actor},undefined,{requiredActors:x=>command?[]:requiredActors(x),attackShips:units,ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),executeCommand:(x,who,action)=>{command=action;return {...x,journal:[]};}});
+  assert.ok(command,'No default command in '+s.phase);
+  if(s.phase==='ew_commit'&&actor==='p1')command={...command,offensive:{b:4},adaptiveArmour:{particle:2}};
+  if(s.phase==='fire_commit'&&actor==='p1'){
+   command={...command,fire:{shots:[],vorlonOrders:[{id:'m',kind:'lightning',mountIds:['lightning_port','lightning_starboard'],role:'offensive',targetId:'b',order:1,mode:'Raking'},{id:'d',kind:'discharge',mountId:'discharge_forward',powerLevel:3,role:'offensive',targetId:'b',order:2,mode:'Raking'}]}};
+   attacked=true;
+  }
+  try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,command,n=>s.phase==='initiative'&&n===20?(actor==='p1'?2:19):1);}catch(err){throw new Error(s.phase+' / '+actor+' / '+JSON.stringify(command)+': '+err.message,{cause:err});}
+ }
+ assert.ok(attacked);assert.ok(phases.has('movement'));assert.ok(phases.has('fire_resolution'));assert.ok(phases.has('hangar'));
+ assert.equal(s.turn,2,'Complete turn without injecting phase or state');
+ assert.equal(capacitorCharge(s.ships.find(x=>x.id==='v').private_state.trial.vorlonPower),14);
+ assert.ok(Object.values(s.ships.find(x=>x.id==='b').private_state.trial.condition.damage.tracks).some(x=>x.marked>0));
+});
