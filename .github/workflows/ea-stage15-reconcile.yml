@@ -22,7 +22,8 @@ jobs:
           base=1eee1f3ca0c4bcc852f8ec7dbc686207b3d1d240
           main=1e8b94da4873b3534fcccc2df8fe1e2a6539947e
           ea=6eb55e9514825c33c3ad0ddd9e3285b7582c7a06
-          test "$(git rev-parse HEAD^)" = "$ea"
+          git merge-base --is-ancestor "$ea" HEAD
+          test "$(git diff --name-only "$ea" HEAD)" = .github/workflows/ea-stage15-reconcile.yml
           test "$(git rev-parse origin/main)" = "$main"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -83,6 +84,14 @@ jobs:
           m=get('MAIN',p)
           m=replace(m,'Object.keys(WEAPON_CATALOG).length,69','Object.keys(WEAPON_CATALOG).length,70')
           put(p,replace(m,"'heavy-particle-cannon'])","'heavy-particle-cannon','class-lh-missile-rack'])"))
+          p='shared/weapon-targeting.mjs'
+          m,e,b=[get(ref,p) for ref in ('MAIN','EA','BASE')]
+          a='export function baseCalledShotOptions('
+          z='export function vorchanTargetingPreview('
+          assert m[m.index(a):m.index(z)]==b[b.index(a):b.index(z)]
+          m=m[:m.index(a)]+e[e.index(a):e.index(z)]+m[m.index(z):]
+          m="import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';\n"+m
+          put(p,m)
           # Remaining overlapping files were reviewed: independent edits must auto-merge.
           unresolved=sp.check_output(['git','diff','--name-only','--diff-filter=U'],text=True)
           assert not unresolved.strip(),unresolved
