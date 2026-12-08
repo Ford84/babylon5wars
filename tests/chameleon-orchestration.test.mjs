@@ -269,3 +269,28 @@ test('Flash hidden-only hit has no visible dice or apparent damage',()=>{
  f.args.shot={...f.shot,cssComparison:{apparent:shown,actual:f.shot,apparentHit:false,actualHit:true}};
  const result=f.run();assert.equal(f.rolls(),0);assert.equal(result.publicOutcomes.length,0);assert.equal(result.cssStates.b,undefined);assert.ok(marked(result.states.b)>0);
 });
+
+test('CSS simultaneous tier uses registered Bin\'Tak Mag Gun against both signatures without standard location dice',()=>{
+ const s=setup(),h=hullProfile('narn-bintak-v2-2e-sf'),source=make('a','p1',0,1,h),t=source.private_state.trial;
+ for(const guns of Object.values(t.weaponReadiness))for(const gun of Object.values(guns)){gun.lastFiredTurn=-3;gun.lastActivatedTurn=-3;}
+ t.ewAllocation.offensive.b=6;s.ships[0]=source;
+ s.declarations[0].fire.shots=[{shipId:'a',targetId:'b',mountId:'w_01',gun:1,role:'offensive',mode:'Flash',order:1}];
+ const seen=[],die=(sides,context={})=>{seen.push({sides,...context});return sides===20&&context.label==='Flash Hit Location'?12:sides===20&&context.label==='Private CSS Flash Location'?12:1;};
+ const ctx={attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{}};
+ coordinateCombat(s,die,ctx);
+ for(let i=0;s.pending?.length&&i<30;i++){
+  const p=s.pending[0],v=buildCSSPrivatePreview(s,p.actorId??'p2',options).damageChoice;
+  assert.equal(p.type,'flashChoice');assert.ok(v);
+  const c=cssChoiceCommand(s,p.actorId??'p2',{type:'damage-choice',attackId:v.attackId,value:v.choices[0]});
+  (s.choices[c.attackId]??={}).flashChoices={...s.choices[c.attackId].flashChoices,[p.index]:c.value};coordinateCombat(s,die,ctx);
+ }
+ assert.equal(s.cssShipTier,undefined);
+ const target=s.ships[1].private_state.trial;
+ assert.ok(marked(target.condition.damage)>0);assert.ok(marked(target.chameleon.apparentDamage)>0);
+ assert.equal(seen.filter(x=>x.sides===10).length,8);
+ assert.equal(seen.filter(x=>x.sides===20&&x.label==='Weapon Damage').length,0);
+ const view=buildCSSPrivatePreview(s,'p1',options),o=view.events.find(e=>e.type==='css_public_damage').outcomes;
+ assert.equal(o[0].flash,true);assert.ok(o[0].trace.length);
+ assert.ok(!JSON.stringify(view).includes(real.id));
+ assert.ok(target.chameleon.combatJournal.some(x=>x.dice?.flashJournal?.length));
+});
