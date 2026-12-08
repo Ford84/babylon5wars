@@ -2,6 +2,8 @@
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
+// Explicit scalar trace fields; never serialize the raw flight or dice context.
+const safeTrace=t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
 // The restricted preview needs own SCS data, not a copy of every runtime
 // field. In particular do not pass private targeting snapshots, EW records,
 // hidden-damage contexts, or dice transactions through an owner payload.
@@ -20,11 +22,11 @@ export function cssPublicOutcome(o,aliases){
  const attackId=aliases[o.attackId];
  if(!attackId)throw new RangeError('Missing public CSS outcome identity');
  // The incoming outcome must already be selected from the apparent track.
- const trace=(o.trace??[]).map(t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed}));
+ const trace=(o.trace??[]).map(safeTrace);
  return {attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
 }
 const safeAttack=a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,weaponId:a.weaponId,mode:a.mode,order:a.order,roll:a.roll,targetNumber:a.targetNumber,hit:a.hit});
-const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(t=>({systemId:t.systemId,armour:t.armour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed}))});
+const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
 // A small audited event vocabulary. Anything not explicitly mapped is private
 // until the full ordinary journal has a corresponding safe projection.
 // No raw details, labels, system names, initiative bonuses or real CP totals.
@@ -44,7 +46,7 @@ export function cssPublicEvents(events){
 }
 export function cssChoiceView(s,playerId){
  const p=s.pending?.[0],tier=s.cssShipTier;
- if(!p||!tier||p.privateCSS||s.ships.find(u=>u.id===p.targetId)?.owner_id!==playerId)return null;
+ if(!p||!tier||p.privateCSS||[...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].find(u=>u.id===p.targetId)?.owner_id!==playerId)return null;
  const a=tier.attacks.find(x=>x.id===p.attackId);
  if(!a?.publicId)throw new RangeError('Missing public damage choice identity');
  return {attackId:a.publicId,targetId:p.targetId,type:p.type,choices:clone(p.choices)};

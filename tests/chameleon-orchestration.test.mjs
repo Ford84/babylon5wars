@@ -118,3 +118,41 @@ test('restricted standard coordinator rejects specialist modes before generating
  const s=setup();s.declarations[0].fire.shots[0].mode='Flash';
  assert.throws(()=>prepareCSSStandardTier(s,s.ships,()=>{throw Error('unexpected die');}),/specialist-fire/);
 });
+
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
+import {shuttleCombatUnit,SHUTTLE} from '../shared/small-craft-state.mjs';
+function mixedCraft(kind){
+ const s=setup();s.operations=true;
+ const common={id:'craft',owner_id:'p2',carrierId:'b',label:'Craft',q:2,r:0,facing:4,speed:0,status:'deployed'};
+ if(kind==='fighter-flight'){s.fighterFlights=[{...newSentriFlight(),...common,kind}];s.shuttles=[];}
+ else{s.fighterFlights=[];s.shuttles=[{...common,kind:'shuttle',damage:0,stats:SHUTTLE}];}
+ s.declarations[0].fire.shots.push({...s.declarations[0].fire.shots[0],gun:2,targetId:'craft',order:2});
+ const units=()=>[...s.ships,...s.fighterFlights,...s.shuttles.map(shuttleCombatUnit)];
+ return {s,units};
+}
+for(const kind of ['fighter-flight','shuttle'])test('CSS mixed simultaneous Standard ship fire commits '+kind+' damage and hides the real hull',()=>{
+ const {s,units}=mixedCraft(kind);const seen=[];
+ const die=(sides,context={})=>{const value=sides===20?1:sides;seen.push({sides,context,value});return value;};
+ const ctx={attackShips:units,members:()=>['p1','p2'],endTurn:()=>{}};
+ coordinateCombat(s,die,ctx);
+ for(let i=0;s.pending?.length&&i<10;i++){
+  const p=s.pending[0],v=buildCSSPrivatePreview(s,'p2',options).damageChoice;
+  assert.ok(v);assert.equal(buildCSSPrivatePreview(s,'p1',options).damageChoice,null);
+  const c=cssChoiceCommand(s,'p2',{type:'damage-choice',attackId:v.attackId,value:v.choices[0]});
+  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot'}[p.type];
+  assert.ok(key);s.choices[c.attackId]={...s.choices[c.attackId],[key]:c.value};coordinateCombat(s,die,ctx);
+ }
+ assert.equal(s.cssShipTier,undefined);
+ assert.ok(s.journal.some(e=>e.type==='css_public_damage'));
+ if(kind==='fighter-flight')assert.ok(s.fighterFlights[0].fighters.some(f=>f.damage>0&&f.lastDamagedTurn===1));
+ else assert.ok(s.shuttles[0].damage>0);
+ assert.ok(!JSON.stringify(buildCSSPrivatePreview(s,'p1',options)).includes(real.id));
+ const outcome=s.journal.find(e=>e.type==='css_public_damage').outcomes.find(o=>o.targetId==='craft');
+ assert.ok(outcome?.trace.length);
+ if(kind==='fighter-flight')assert.ok(Number.isInteger(outcome.trace[0].slot));
+ assert.equal(seen.filter(x=>x.context.targetId==='craft'&&x.sides===20).length,1);
+});
+test('CSS small-craft specialist modes fail before dice are generated',()=>{
+ const {s,units}=mixedCraft('fighter-flight');s.declarations[0].fire.shots[1].mode='Pulse';
+ assert.throws(()=>prepareCSSStandardTier(s,units(),()=>{throw Error('unexpected die');}),/specialist fire against small craft/);
+});

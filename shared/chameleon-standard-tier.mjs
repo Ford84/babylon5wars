@@ -16,7 +16,9 @@ const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shi
 // do not silently resolve those weapons as conventional single volleys.
 export function assertCSSStandardTier(s,units){
  if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
- if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&['fighter-flight','shuttle','combat-flyer'].includes(u.kind))))fail('CSS ship fire against small craft is not enabled');
+ // Standard single-target fire uses the ordinary fighter/shuttle reducer.
+ // Pulse stacks, armed-craft orders and attached-pod collateral stay gated.
+ if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&(['fighter-flight','shuttle','combat-flyer'].includes(u.kind)&&((a.mode??'Standard')!=='Standard'||u.kind==='combat-flyer'||u.podAttachment)))))fail('CSS specialist fire against small craft is not enabled');
  if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&(!['Standard','Raking','Piercing','Pulse'].includes(a.mode??'Standard')||a.calledShot||a.targetIds)))fail('CSS specialist-fire orchestration is not enabled');
 }
 // Generate the normal, visible attack rolls and apparent damage dice in order.
@@ -47,7 +49,8 @@ export function prepareCSSStandardTier(s,units,die){
   const journal={...base,hit:apparent.hit,damageDice:[]};
   if(apparent.hit){
    const visibleDie=sides=>{const value=rollDice(die,sides,1,{actorId:base.playerId,unitId:a.shipId,targetId:a.targetId,label:'Weapon Damage'})[0];publicTape.push({turn:s.turn,sides,value});return value;};
-   if(!cssBeamMode(a)){journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);}
+   const target=snapshot.find(u=>u.id===a.targetId);
+   if(!cssBeamMode(a)&&!['fighter-flight','shuttle'].includes(target.kind)){journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);}
    Object.assign(journal,shipDamageDice(weaponFor(snapshot,a),apparent,visibleDie));
   }
   publicJournal.push(journal);

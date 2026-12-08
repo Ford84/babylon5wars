@@ -44,6 +44,17 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
  if(!adjudication.complete)return;
  // Commit only after both damage tracks and every ordinary defender choice
  // are resolved, preserving the simultaneous tier's original firing snapshot.
+ // Mirror ordinary ship-tier small-craft damage and interceptor firing history.
+ if(s.operations){
+  for(const craft of activeShuttles(s)){const d=adjudication.states[craft.id];if(d)applyShuttleDamageState(craft,d,s.turn);}
+  for(const flight of s.fighterFlights??[]){
+   const d=adjudication.states[flight.id];if(d)Object.assign(flight,stampFighterDamage(flight,d,s.turn));
+   for(const update of s.defences.flatMap(x=>x.fighterUpdates??[]).filter(x=>x.id===flight.id)){
+    if(update.lastWeaponTurn!=null)flight.lastWeaponTurn=Math.max(flight.lastWeaponTurn??0,update.lastWeaponTurn);
+    for(const [key,value] of Object.entries(update.weaponHistory??{}))(flight.weaponHistory??={})[key]=Math.max(flight.weaponHistory?.[key]??0,value);
+   }
+  }
+ }
  for(const ship of s.ships){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];
   if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];
