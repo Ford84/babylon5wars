@@ -19,9 +19,11 @@ try{
    const cdp=await context.newCDPSession(page);
    await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
    await cdp.send('Performance.enable');
+   // Preserve resource timings beyond the default buffer in the large Vite module graph.
+   await page.addInitScript(()=>performance.setResourceTimingBufferSize(10000));
    const start=Date.now();
    await page.goto('http://127.0.0.1:5173/tests/fixtures/stage3-performance.html?ships='+ships+'&mode='+mode);
-   await page.waitForFunction(()=>{const s=window.latestSample,c=window.benchmarkConfig;return s&&c&&s.units===c.expectedUnits&&s.hullFactories===c.hulls.length&&s.fighterFactories===1&&s.shuttleFactories===1;},null,{timeout:180000});
+   await page.waitForFunction(()=>{const s=window.latestSample,c=window.benchmarkConfig;return s&&c&&s.units===c.expectedUnits&&s.hullFactories===c.hulls.length&&s.fighterFactories===1&&s.shuttleFactories===1&&s.triangles>0&&s.calls>0;},null,{timeout:180000});
    const readyMs=Date.now()-start;
    const canvas=page.locator('.map3d-viewport canvas');
    await canvas.waitFor({state:'visible'});
@@ -38,7 +40,7 @@ try{
     return {config:window.benchmarkConfig,samples:window.samples,intervals,models,decoders,latest:window.latestSample};
    },compare?8:16);
    assert.ok(measured.samples.length>=(compare?8:16),'Insufficient real render samples');
-   assert.ok(measured.latest.triangles>0&&measured.latest.calls>0&&measured.models.length>0);
+   assert.ok(measured.latest.triangles>0&&measured.latest.calls>0&&measured.models.length>0,'Missing measured rendering or model transfers: '+JSON.stringify({config:measured.config,latest:measured.latest,models:measured.models.length}));
    assert.deepEqual(errors,[]);
    assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));
    const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
