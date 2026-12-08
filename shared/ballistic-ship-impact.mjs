@@ -92,7 +92,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});

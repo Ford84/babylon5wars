@@ -41,11 +41,12 @@ export function planVorlonFire({hull,trial,turn,orders,profiles,eligibleMounts,c
   ledger=payVorlon(ledger,{turn,eventId:'fire:'+o.id,purpose:'weapon',cost:p.power});
   shots.push({id:o.id,kind:o.kind,role:o.role,mountIds:[...mountIds],mountId:mountIds[0],gun:number,mode:o.mode,power:p.power,profile:structuredClone(p),critical,...(o.role==='offensive'?{targetId:o.targetId,order:o.order}:{})});
  }
- return {shots,ledger};
+ return {shots,ledger,settled:false};
 }
 // Offensive energy is never refunded. Defensive energy is reserved before reveal,
 // then unused reservations are released at assignment. Caller must commit once.
 export function settleVorlonDefensiveReservations(plan,usedIds){
+ check(plan.settled===false,'Defensive reservations already settled');
  check(Array.isArray(usedIds)&&new Set(usedIds).size===usedIds.length&&usedIds.every(id=>plan.shots.some(s=>s.id===id&&s.role==='defensive')),'Invalid defensive assignments');
  const ledger=structuredClone(plan.ledger);let released=0;
  for(const shot of plan.shots.filter(s=>s.role==='defensive'&&!usedIds.includes(s.id))){
@@ -53,5 +54,5 @@ export function settleVorlonDefensiveReservations(plan,usedIds){
   for(const [id,amount] of Object.entries(payment.routing)){const c=ledger.capacitors[id];c.charge=Math.min(c.intact,c.charge+amount);}
   delete ledger.payments[key];released+=shot.power;
  }
- return {ledger,released};
+ return {...plan,ledger,released,settled:true};
 }

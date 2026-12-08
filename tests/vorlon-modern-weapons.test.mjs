@@ -19,3 +19,5 @@ test('atomic overspend',()=>{const t=trial(0);assert.throws(()=>plan([dis('s1',3
 test('worst critical keeps both effects',()=>{const c=worstLightningCritical([{mountId:'p1',total:19,effects:['damage']},{mountId:'p2',total:22,effects:['range','damage']}],['p1','p2']);assert.equal(c.mountId,'p2');assert.equal(c.effects.length,2);});
 test('jump cost and duplicate',()=>{const t=trial(),n=payVorlonJump(hull,t,1);assert.equal(capacitorCharge(n.vorlonPower),27);assert.throws(()=>payVorlonJump(hull,n,1));});
 test('advanced range and autonomy',()=>{assert.equal(jumpPointRange(hull),12);assert.equal(jumpPointRange({}),4);assert.equal(jumpPointMayMaintain(hull,trial(),20,1),true);const t=trial();t.condition.damage.tracks.command.marked=4;assert.equal(jumpPointMayMaintain(hull,t,1,1),false);});
+
+test('settled reservation cannot be replayed',()=>{const p=plan([dis('s1',3,'defensive')]);const settled=settleVorlonDefensiveReservations(p,[]);assert.throws(()=>settleVorlonDefensiveReservations(settled,[]));});

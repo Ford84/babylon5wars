@@ -178,3 +178,10 @@ export function payVorlonJump(hull,trial,turn){
 }
 export const jumpPointRange=hull=>isCapacitorHull(hull)?12:4;
 export const jumpPointMayMaintain=(hull,trial,turn,activeTurn)=>isCapacitorHull(hull)?!vorlonAutonomous(hull,trial):turn<activeTurn+3;
+
+ // Shared per-track armour boundary. Weapon class is server-owned.
+export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,alreadyPaid,erodesArmour,ignoresArmour}){
+ if(alreadyPaid)return {armour:0,adaptive:0,allowErosion:!(advanced&&!firstOneWeapon)&&erodesArmour};
+ const result=advancedArmourPolicy({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,erodesArmour,ignoresArmour});
+ return {armour:result.effective-adaptive,adaptive,allowErosion:result.allowErosion};
+}

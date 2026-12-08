@@ -67,7 +67,7 @@ export function prepareFighterShipAttack(flight,ship,options,die){
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
  const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
- return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+ return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.advancedDefence?.weaponCategory,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
@@ -82,7 +82,7 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
   if(current.shipDestroyed)break;
   const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
   if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});
-  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.advancedDefence?.weaponCategory,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
   if(result.requiresChoice)return result;
   linkedLocation??=result.hit;
   current=result.state;results.push(result);
