@@ -97,3 +97,15 @@ test('ordinary shuttle launch and recovery take two autonomous hangar steps with
  const interrupted=autonomousShuttlePlan(h,{...t,autonomousShuttleOperation:recover.pending},2,{...o,aboard:[],recover:[],lossOptions:[]},{launch:[],recover:[],loss:[]});
  assert.equal(interrupted.cancelled,true);assert.deepEqual(interrupted.recover,[]);
 });
+
+test('actual Destroyer hangar delays launch, completes next turn, and delays recovery',async()=>{
+ const {enableOperations,applyHangar,hangarOptions}=await import('../shared/vorchan-operations.mjs');
+ const x=setup({commandLost:true}),state={ships:x.ships,turn:1,phase:'hangar',journal:[],lastHexEntry:{},locks:{},scenario:{}};
+ enableOperations(state);
+ const shuttle=state.shuttles.find(c=>c.carrierId==='v');
+ assert.equal(shuttle.stats.boxes,12);assert.equal(shuttle.stats.thrust,6);assert.equal(shuttle.stats.armour,4);
+ applyHangar(state,x.v,{launch:[shuttle.id]});assert.equal(shuttle.status,'aboard');assert.equal(hangarOptions(state,x.v).autonomousShuttleOperation.completeTurn,2);
+ state.turn=2;applyHangar(state,x.v,{});assert.equal(shuttle.status,'deployed');assert.equal(shuttle.launchedTurn,2);assert.equal(x.v.private_state.trial.autonomousShuttleOperation,undefined);
+ state.turn=3;applyHangar(state,x.v,{recover:[shuttle.id]});assert.equal(shuttle.status,'deployed');
+ state.turn=4;applyHangar(state,x.v,{});assert.equal(shuttle.status,'aboard');assert.equal(shuttle.recoveredTurn,4);
+});
