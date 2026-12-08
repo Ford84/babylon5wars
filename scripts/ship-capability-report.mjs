@@ -70,7 +70,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
- if(capacitor)unsupported('power','powerModel','Capacitor lifecycle staged; live fire, EW, jump, defence and UI integration required before registration');
+ if(capacitor)unsupported('power','powerModel','Capacitor lifecycle and modern shot bridge staged; verify complete SCS, source cards, runtime coverage, UI and full battle tests before registration');
  if(h.advancedArmour===true||h.firstOneTechnology===true)unsupported('defence','advancedArmour','First Ones armour and secondary electromagnetic effects are not fully integrated; do not activate');
  if(h.advancedSensors===true)unsupported('ew','advancedSensors','Advanced ship targeting staged; full cross-tier and fighter verification pending');
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));

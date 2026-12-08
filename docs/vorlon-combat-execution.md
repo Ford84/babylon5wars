@@ -4,3 +4,6 @@ Base 59e2a620963293d2106627a0c74773d1e69051bc. Re-read Compendium pp89–90 and 
 8 new helper tests executed in JS harness; full Node and browser tests not run. No production deployment.
 
 Single-prong Lightning Cannon uses its ordinary persistent critical modifiers; combined shots use the highest still-unrepaired critical event. Physical mount display-card adapter supplied for weapon history initialization; not a catalogue registration. No source-backed playable hull yet.
+
+## Verification
+65 accumulated checks passed in a JS harness executing the exact fetched power, modern profile, weapon-mode/rate and shared dice code. Eight amended server modules parsed. Local GitHub checkout is still blocked by DNS, so Node repository and browser tests were not run. Five additional cross-module Node tests are included in `tests/vorlon-combat-bridge.integration.test.mjs` using an isolated synthetic HCV (no source SCS claim). They exercise actual bridge/targeting/dice/tier replay, defence/interception, profile-forgery rejection and reservation accounting; execution remains pending. Before enabling a source hull, run the full suite and verify the original SCS, catalogue and importer coverage, all target classes, earlier-tier cancellation refunds, and remaining EM immunity. No main/deployment change.

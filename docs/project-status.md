@@ -212,3 +212,6 @@ Run 47686328822, job 146199234009: all six editable SCS/damage overlays and mode
 
 ## Vorlon development branch (8 December 2026)
 Stage 2C power/condition/repair and partial sensors/structure wiring committed on `vorlon-stage2-core`, not main or production. 34 helper test cases passed in JS harness; full repository tests not run. Import activation remains blocked. See `docs/vorlon-stage2c.md` for remaining weapon/jump, armour and fighter integration.
+
+## Vorlon modern weapons combat bridge
+Development branch `vorlon-stage2-core`: canonical Lightning Cannon and Discharge Gun shot profiles connected to server fire commitments, targeting, guided/automatic damage, defensive reservations and ballistic interception. 65 focused checks passed; 5 further integration tests prepared (not executed). Source hull registration and full regression pending; no activation or production deployment.
