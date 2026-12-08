@@ -1,0 +1,48 @@
+{
+  "id": "earth-hades-assault-shuttle",
+  "name": "Hades-Class Assault Shuttle",
+  "faction": "Earth Alliance",
+  "kind": "assault-shuttle",
+  "source": {
+    "publication": "Babylon 5 Wars Second Edition Rules Compendium",
+    "printedPage": 120,
+    "pdfPage": 121,
+    "sha256": "3fabcf1ef4f89bc26c3395f7e1a9a3f6077d091e0f1c6ce4df01aa4c0dfb3cd3"
+  },
+  "combatPoints": 30,
+  "thrust": 6,
+  "structureBoxes": 10,
+  "armour": 2,
+  "defence": {
+    "forward": 8,
+    "aft": 8,
+    "port": 8,
+    "starboard": 8
+  },
+  "offensiveBonus": 3,
+  "initiativeBonus": 9,
+  "rammingFactor": 12,
+  "rammingFactorSource": "ordinary shuttle structure plus armour, Compendium printed p119",
+  "weapon": {
+    "id": "uni-pulse-cannon",
+    "guns": 1,
+    "linked": false,
+    "damage": "1d6+4",
+    "rangePenaltyPerHex": -2,
+    "shotsPerTurn": 1,
+    "firingArc": "standard-fighter-forward"
+  },
+  "hangarRules": {
+    "ordinaryShuttleSlotAllowed": false,
+    "dedicatedAssaultShuttleSlot": true,
+    "fighterSlotConversionCost": 5,
+    "minimumFighterSize": "medium"
+  },
+  "selectable": false,
+  "implementationRequired": [
+    "Register dedicated EA assault shuttle in shared armed-shuttle engine",
+    "Integrate eligible carrier hangar complement and fighter-slot conversion",
+    "Verify actual attack, launch, recovery, damage, purchase and boarding",
+    "Do not use as standard armed shuttle upgrade or Tethys aft shuttle substitute"
+  ]
+}

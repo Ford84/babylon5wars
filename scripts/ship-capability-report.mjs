@@ -1,4 +1,4 @@
-import {isStarbase,validateStarbaseLayout} from '../shared/starbase-rules.mjs';
+import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {compatibleInterceptorGeneration} from '../shared/interceptor-rules.mjs';
 import {hasMultipleSensors} from '../shared/sensor-arrays.mjs';
@@ -70,6 +70,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  const base=isStarbase(h);
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
+ if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
  if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
  check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
@@ -111,12 +112,15 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}
  safe('power','advancedSystemConfig',()=>{fixedSystemPower(h);initialiseAdvancedState(h);});
  for(const i of validateHangarBays(h))add('hangar','missing-or-invalid',i.path,i.message);
+ // A source-only mixed-bay description is not an executable upgrade or external track UI.
+ if(list(h.hangar?.bays).some(b=>b.shuttleOnly===true))unsupported('hangar','hangar.bays.shuttleOnly','Standard armed-shuttle purchase/profile, hidden identification, and recovery lifecycle require integration before activation');
+ if(list(h.hangar?.bays).some(b=>(b.externalShuttleTracks??0)>0))unsupported('hangar','hangar.bays.externalShuttleTracks','Separate craft damage records and UI required; do not invent SCS rectangles');
  if(list(h.specialNotes).length)review('source','ship.specialNotes','Review printed special rules for any unimplemented mechanics');
  if(h.faction==='Earth Alliance'){const interceptors=list(h.weapons).filter(w=>['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery'].includes(w.id));if(interceptors.length)check('defence','ship.defence',compatibleInterceptorGeneration(interceptors)&&Object.values(h.defence??{}).every(x=>Number.isInteger(x)&&x>Math.abs(interceptors[0].intercept??0)),'Use one interceptor generation (Mk-II and heavy battery may coexist) and valid unprotected base defence ratings. Source review must compare the printed unprotected ratings.');}
  if(h.historicalReliability!=null)unsupported('reliability','ship.historicalReliability','Choose separately derived unconditional historical service records; no runtime scenario-year rule');
  if(ofKind('command').length>1)check('command','scs.systems.command',ofKind('command').every(s=>integer(s.boxes,1))&&new Set(ofKind('command').map(s=>s.id)).size===ofKind('command').length,'Each independent C&C requires its own valid system and damage track');
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
- if(h.fleetInitiativeScope!=null)check('initiative','fleetInitiativeScope',h.fleetInitiativeScope==='scenario-faction-units'&&Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0,'Scenario faction initiative scope requires a positive fleet command bonus');
+ if(h.fleetInitiativeScope!=null)check('initiative','fleetInitiativeScope',['scenario-faction-units','scenario-faction-ships'].includes(h.fleetInitiativeScope)&&Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0,'Scenario faction initiative scope requires a positive fleet command bonus');
  if(h.initialSustainedMountIds!=null)check('power','initialSustainedMountIds',Array.isArray(h.initialSustainedMountIds)&&h.initialSustainedMountIds.length>0&&new Set(h.initialSustainedMountIds).size===h.initialSustainedMountIds.length&&h.initialSustainedMountIds.every(id=>h.weaponMounts?.some(m=>m.id===id&&h.weapons?.some(w=>w.id===m.weaponId&&w.modes?.includes('Sustained')))),'Initial sustained charge must identify unique installed sustained weapons');
  if(h.deployment==='Specialty'){
   if(h.id==='centauri-emperors-transport-v2-2e-sf'&&h.uniqueVessel===true&&h.variantOf==='centauri-primus-v3-2e-sf')check('deployment','deployment',true,'');

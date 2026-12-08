@@ -1,0 +1,58 @@
+[
+  {
+    "name": "EA Upgraded Orion Starbase (Epsilon Model)",
+    "sourceFile": "earth orion-upgraded starbase.pdf",
+    "revision": "Version 3: 2E/V4",
+    "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+    "combatPoints": 3500,
+    "serviceYear": 2257,
+    "printedClass": "Enormous Base",
+    "status": "source-reviewed-artwork-only; not a canonical ship bundle; not activated",
+    "blockers": [
+      "Printed power shortage -18; current base power network requires nonnegative explicit section supply matching global extraPower. Need source-backed shortage distribution or pooled deficit rule.",
+      "Ten independent 60-round off-sheet Class-B magazines; external-magazine foundation implemented, but mount ownership and final ID must be verified."
+    ]
+  },
+  {
+    "name": "Babylon 5 Battle Station",
+    "sourceFile": "earth b5 refitted.pdf",
+    "revision": "Version 2: 2E/SF",
+    "sha256": "6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805",
+    "combatPoints": 3000,
+    "serviceYear": 2259,
+    "printedClass": "Enormous Base",
+    "status": "source-reviewed-artwork-only; not a canonical ship bundle; not activated",
+    "blockers": [
+      "Rules Compendium Bases/Rotation explicitly forbids Babylon 5 rotation.",
+      "Asymmetric source section/hangar arrangements and shared hit-chart allocations need full physical mapping; do not copy Orion layout."
+    ]
+  },
+  {
+    "name": "Babylon 5 Diplomatic Station",
+    "sourceFile": "earth b5 unrefitted.pdf",
+    "revision": "Version 2: 2E/SF",
+    "sha256": "fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875",
+    "combatPoints": 1000,
+    "serviceYear": 2259,
+    "printedClass": "Enormous Base",
+    "status": "source-reviewed-artwork-only; not a canonical ship bundle; not activated",
+    "blockers": [
+      "Rules Compendium Bases/Rotation explicitly forbids Babylon 5 rotation.",
+      "Different armament and physical sections from Battle Station; independent source mapping required."
+    ]
+  },
+  {
+    "name": "EA Hephaestus Small Base (Zeta Model)",
+    "sourceFile": "earth hephaestus small base.pdf",
+    "revision": "Version 1.2: 2E/S10",
+    "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+    "combatPoints": 1000,
+    "serviceYear": 2190,
+    "printedClass": "Capital Base",
+    "status": "source-reviewed-artwork-only; not a canonical ship bundle; not activated",
+    "blockers": [
+      "Current base validator requires enormous class. Capital base must retain printed class, including applicable smaller-base critical rules.",
+      "Separate section and cargo/hangar mapping needed; no guessed enormous-base conversion."
+    ]
+  }
+]

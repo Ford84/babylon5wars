@@ -42,7 +42,7 @@ import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
 import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 
 import {initialiseBattle} from './battle-initialisation.mjs';
-import {closeCombatTargets} from './close-combat-ew.mjs';
+import {closeCombatTargets,shipAegisOptions,activeAegisTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterWeaponReadiness as currentFighterWeaponReadiness} from './fighter-weapons.mjs';
@@ -93,7 +93,7 @@ function checkVictory(s,die=rollDie){
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
-function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
+function attackShips(s){return s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);}
 function endTurn(s,die){
  refreshPods(s);
  refreshGrapples(s);
@@ -207,7 +207,7 @@ function beginFighterOrders(s){
  openFighterOrders(s);
 }
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
-function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length);}
+function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&(effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length||shipAegisOptions(x,ccewUnits(s),s.turn)?.targets.length));}
 function openFighterOrders(s){
  if(s.enormousEWTurn!==s.turn){s.enormousEWTurn=s.turn;s.locks={};if(enormousEWActors(s).length){next(s,'enormous_ew');return;}}
  if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}

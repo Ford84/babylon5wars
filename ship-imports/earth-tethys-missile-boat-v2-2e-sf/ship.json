@@ -1,0 +1,3091 @@
+{
+  "schemaVersion": 2,
+  "id": "earth-tethys-missile-boat-v2-2e-sf",
+  "name": "Tethys Missile Boat (Zeta Model)",
+  "faction": "Earth Alliance",
+  "class": "medium",
+  "dataRevision": 1,
+  "source": {
+    "publication": "Agents of Gaming \u2014 Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Ships of the Fleet/earth tethys missile boat.pdf",
+    "sha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+    "classification": "official-aog"
+  },
+  "serviceYear": 2212,
+  "combatPoints": 375,
+  "rammingFactor": 40,
+  "jumpDelay": null,
+  "initiativeBonus": 12,
+  "extraPower": 3,
+  "sensorStrength": 5,
+  "engineEfficiency": {
+    "power": 3,
+    "thrust": 1
+  },
+  "accelerationCost": 2,
+  "pivotCost": [
+    1,
+    1
+  ],
+  "rollCost": [
+    1,
+    1
+  ],
+  "turnCost": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4
+  ],
+  "turnDelay": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6
+  ],
+  "turnCostRatio": {
+    "numerator": 1,
+    "denominator": 3
+  },
+  "turnDelayRatio": {
+    "numerator": 1,
+    "denominator": 2
+  },
+  "defence": {
+    "forward": 13,
+    "aft": 13,
+    "port": 13,
+    "starboard": 13
+  },
+  "shuttles": 2,
+  "hangarRate": 2,
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 2,
+    "shuttleThrust": 3,
+    "shuttleArmour": 1,
+    "shuttleDefence": [
+      8,
+      10
+    ],
+    "shuttleDamageBoxes": 10
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": "class-s-missile-rack",
+      "mounts": 3
+    },
+    {
+      "id": "standard-particle-beam",
+      "mounts": 3
+    },
+    {
+      "id": "interceptor-mk-i",
+      "mounts": 2
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": "w_01",
+      "mountNumber": 1,
+      "weaponId": "class-s-missile-rack",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 1 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_02",
+      "mountNumber": 2,
+      "weaponId": "class-s-missile-rack",
+      "section": "forward",
+      "armour": 3,
+      "damageBoxes": 6,
+      "arc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 2 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_03",
+      "mountNumber": 3,
+      "weaponId": "class-s-missile-rack",
+      "section": "aft",
+      "armour": 2,
+      "damageBoxes": 6,
+      "arc": {
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 3 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_04",
+      "mountNumber": 4,
+      "weaponId": "standard-particle-beam",
+      "section": "forward",
+      "armour": 2,
+      "damageBoxes": 4,
+      "arc": {
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 4 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_05",
+      "mountNumber": 5,
+      "weaponId": "standard-particle-beam",
+      "section": "aft",
+      "armour": 2,
+      "damageBoxes": 4,
+      "arc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 5 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_06",
+      "mountNumber": 6,
+      "weaponId": "standard-particle-beam",
+      "section": "aft",
+      "armour": 2,
+      "damageBoxes": 4,
+      "arc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 6 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_07",
+      "mountNumber": 7,
+      "weaponId": "interceptor-mk-i",
+      "section": "forward",
+      "armour": 2,
+      "damageBoxes": 4,
+      "arc": {
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 7 printed arc glyph"
+      }
+    },
+    {
+      "id": "w_08",
+      "mountNumber": 8,
+      "weaponId": "interceptor-mk-i",
+      "section": "aft",
+      "armour": 2,
+      "damageBoxes": 4,
+      "arc": {
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Tethys Missile Boat (Zeta Model) Version 2: 2E/SF p1 mount 8 printed arc glyph"
+      }
+    }
+  ],
+  "scs": {
+    "sections": [
+      "forward",
+      "primary",
+      "aft"
+    ],
+    "systems": [
+      {
+        "id": "retro_thrust_port",
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          3,
+          3,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "retro_thrust_port:1",
+            "rect": [
+              234.0,
+              271.0,
+              240.75,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_port:2",
+            "rect": [
+              240.75,
+              271.0,
+              247.5,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_port:3",
+            "rect": [
+              247.5,
+              271.0,
+              254.25,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_port:4",
+            "rect": [
+              234.0,
+              277.75,
+              240.75,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_port:5",
+            "rect": [
+              240.75,
+              277.75,
+              247.5,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_port:6",
+            "rect": [
+              247.5,
+              277.75,
+              254.25,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_port:7",
+            "rect": [
+              240.75,
+              284.5,
+              247.5,
+              291.25
+            ]
+          }
+        ],
+        "iconValue": 3
+      },
+      {
+        "id": "retro_thrust_starboard",
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 7,
+        "rows": [
+          3,
+          3,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "retro_thrust_starboard:1",
+            "rect": [
+              369.0,
+              271.0,
+              375.75,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:2",
+            "rect": [
+              375.75,
+              271.0,
+              382.5,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:3",
+            "rect": [
+              382.5,
+              271.0,
+              389.25,
+              277.75
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:4",
+            "rect": [
+              369.0,
+              277.75,
+              375.75,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:5",
+            "rect": [
+              375.75,
+              277.75,
+              382.5,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:6",
+            "rect": [
+              382.5,
+              277.75,
+              389.25,
+              284.5
+            ]
+          },
+          {
+            "id": "retro_thrust_starboard:7",
+            "rect": [
+              375.75,
+              284.5,
+              382.5,
+              291.25
+            ]
+          }
+        ],
+        "iconValue": 3
+      },
+      {
+        "id": "command",
+        "kind": "command",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 9,
+        "rows": [
+          3,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "command:1",
+            "rect": [
+              263.25,
+              388.021,
+              270.0,
+              394.771
+            ]
+          },
+          {
+            "id": "command:2",
+            "rect": [
+              270.0,
+              388.021,
+              276.75,
+              394.771
+            ]
+          },
+          {
+            "id": "command:3",
+            "rect": [
+              276.75,
+              388.021,
+              283.5,
+              394.771
+            ]
+          },
+          {
+            "id": "command:4",
+            "rect": [
+              263.25,
+              394.771,
+              270.0,
+              401.521
+            ]
+          },
+          {
+            "id": "command:5",
+            "rect": [
+              270.0,
+              394.771,
+              276.75,
+              401.521
+            ]
+          },
+          {
+            "id": "command:6",
+            "rect": [
+              276.75,
+              394.771,
+              283.5,
+              401.521
+            ]
+          },
+          {
+            "id": "command:7",
+            "rect": [
+              263.25,
+              401.521,
+              270.0,
+              408.271
+            ]
+          },
+          {
+            "id": "command:8",
+            "rect": [
+              270.0,
+              401.521,
+              276.75,
+              408.271
+            ]
+          },
+          {
+            "id": "command:9",
+            "rect": [
+              276.75,
+              401.521,
+              283.5,
+              408.271
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hangar",
+        "kind": "hangar",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 2,
+        "rows": [
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "hangar:1",
+            "rect": [
+              335.25,
+              390.25,
+              342.0,
+              397.0
+            ]
+          },
+          {
+            "id": "hangar:2",
+            "rect": [
+              342.0,
+              390.25,
+              348.75,
+              397.0
+            ]
+          }
+        ],
+        "iconValue": 2
+      },
+      {
+        "id": "port_thrust",
+        "kind": "thruster",
+        "section": "primary",
+        "armour": 3,
+        "verified": true,
+        "boxes": 13,
+        "rows": [
+          2,
+          3,
+          3,
+          3,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "port_thrust:1",
+            "rect": [
+              195.75,
+              391.5,
+              202.5,
+              398.25
+            ]
+          },
+          {
+            "id": "port_thrust:2",
+            "rect": [
+              202.5,
+              391.5,
+              209.25,
+              398.25
+            ]
+          },
+          {
+            "id": "port_thrust:3",
+            "rect": [
+              195.75,
+              398.25,
+              202.5,
+              405.0
+            ]
+          },
+          {
+            "id": "port_thrust:4",
+            "rect": [
+              202.5,
+              398.25,
+              209.25,
+              405.0
+            ]
+          },
+          {
+            "id": "port_thrust:5",
+            "rect": [
+              209.25,
+              398.25,
+              216.0,
+              405.0
+            ]
+          },
+          {
+            "id": "port_thrust:6",
+            "rect": [
+              195.75,
+              405.0,
+              202.5,
+              411.75
+            ]
+          },
+          {
+            "id": "port_thrust:7",
+            "rect": [
+              202.5,
+              405.0,
+              209.25,
+              411.75
+            ]
+          },
+          {
+            "id": "port_thrust:8",
+            "rect": [
+              209.25,
+              405.0,
+              216.0,
+              411.75
+            ]
+          },
+          {
+            "id": "port_thrust:9",
+            "rect": [
+              195.75,
+              411.75,
+              202.5,
+              418.5
+            ]
+          },
+          {
+            "id": "port_thrust:10",
+            "rect": [
+              202.5,
+              411.75,
+              209.25,
+              418.5
+            ]
+          },
+          {
+            "id": "port_thrust:11",
+            "rect": [
+              209.25,
+              411.75,
+              216.0,
+              418.5
+            ]
+          },
+          {
+            "id": "port_thrust:12",
+            "rect": [
+              195.75,
+              418.5,
+              202.5,
+              425.25
+            ]
+          },
+          {
+            "id": "port_thrust:13",
+            "rect": [
+              202.5,
+              418.5,
+              209.25,
+              425.25
+            ]
+          }
+        ],
+        "iconValue": 4,
+        "thrustSection": "port"
+      },
+      {
+        "id": "starboard_thrust",
+        "kind": "thruster",
+        "section": "primary",
+        "armour": 3,
+        "verified": true,
+        "boxes": 13,
+        "rows": [
+          2,
+          3,
+          3,
+          3,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard_thrust:1",
+            "rect": [
+              414.0,
+              393.75,
+              420.75,
+              400.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:2",
+            "rect": [
+              420.75,
+              393.75,
+              427.5,
+              400.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:3",
+            "rect": [
+              407.25,
+              400.5,
+              414.0,
+              407.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:4",
+            "rect": [
+              414.0,
+              400.5,
+              420.75,
+              407.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:5",
+            "rect": [
+              420.75,
+              400.5,
+              427.5,
+              407.25
+            ]
+          },
+          {
+            "id": "starboard_thrust:6",
+            "rect": [
+              407.25,
+              407.25,
+              414.0,
+              414.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:7",
+            "rect": [
+              414.0,
+              407.25,
+              420.75,
+              414.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:8",
+            "rect": [
+              420.75,
+              407.25,
+              427.5,
+              414.0
+            ]
+          },
+          {
+            "id": "starboard_thrust:9",
+            "rect": [
+              407.25,
+              414.0,
+              414.0,
+              420.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:10",
+            "rect": [
+              414.0,
+              414.0,
+              420.75,
+              420.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:11",
+            "rect": [
+              420.75,
+              414.0,
+              427.5,
+              420.75
+            ]
+          },
+          {
+            "id": "starboard_thrust:12",
+            "rect": [
+              414.0,
+              420.75,
+              420.75,
+              427.5
+            ]
+          },
+          {
+            "id": "starboard_thrust:13",
+            "rect": [
+              420.75,
+              420.75,
+              427.5,
+              427.5
+            ]
+          }
+        ],
+        "iconValue": 4,
+        "thrustSection": "starboard"
+      },
+      {
+        "id": "engine",
+        "kind": "engine",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 11,
+        "rows": [
+          3,
+          5,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "engine:1",
+            "rect": [
+              303.75,
+              430.75,
+              310.5,
+              437.5
+            ]
+          },
+          {
+            "id": "engine:2",
+            "rect": [
+              310.5,
+              430.75,
+              317.25,
+              437.5
+            ]
+          },
+          {
+            "id": "engine:3",
+            "rect": [
+              317.25,
+              430.75,
+              324.0,
+              437.5
+            ]
+          },
+          {
+            "id": "engine:4",
+            "rect": [
+              297.0,
+              437.5,
+              303.75,
+              444.25
+            ]
+          },
+          {
+            "id": "engine:5",
+            "rect": [
+              303.75,
+              437.5,
+              310.5,
+              444.25
+            ]
+          },
+          {
+            "id": "engine:6",
+            "rect": [
+              310.5,
+              437.5,
+              317.25,
+              444.25
+            ]
+          },
+          {
+            "id": "engine:7",
+            "rect": [
+              317.25,
+              437.5,
+              324.0,
+              444.25
+            ]
+          },
+          {
+            "id": "engine:8",
+            "rect": [
+              324.0,
+              437.5,
+              330.75,
+              444.25
+            ]
+          },
+          {
+            "id": "engine:9",
+            "rect": [
+              303.75,
+              444.25,
+              310.5,
+              451.0
+            ]
+          },
+          {
+            "id": "engine:10",
+            "rect": [
+              310.5,
+              444.25,
+              317.25,
+              451.0
+            ]
+          },
+          {
+            "id": "engine:11",
+            "rect": [
+              317.25,
+              444.25,
+              324.0,
+              451.0
+            ]
+          }
+        ],
+        "iconValue": 8
+      },
+      {
+        "id": "reactor",
+        "kind": "reactor",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 13,
+        "rows": [
+          3,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "reactor:1",
+            "rect": [
+              303.75,
+              484.75,
+              310.5,
+              491.5
+            ]
+          },
+          {
+            "id": "reactor:2",
+            "rect": [
+              310.5,
+              484.75,
+              317.25,
+              491.5
+            ]
+          },
+          {
+            "id": "reactor:3",
+            "rect": [
+              317.25,
+              484.75,
+              324.0,
+              491.5
+            ]
+          },
+          {
+            "id": "reactor:4",
+            "rect": [
+              297.0,
+              491.5,
+              303.75,
+              498.25
+            ]
+          },
+          {
+            "id": "reactor:5",
+            "rect": [
+              303.75,
+              491.5,
+              310.5,
+              498.25
+            ]
+          },
+          {
+            "id": "reactor:6",
+            "rect": [
+              310.5,
+              491.5,
+              317.25,
+              498.25
+            ]
+          },
+          {
+            "id": "reactor:7",
+            "rect": [
+              317.25,
+              491.5,
+              324.0,
+              498.25
+            ]
+          },
+          {
+            "id": "reactor:8",
+            "rect": [
+              324.0,
+              491.5,
+              330.75,
+              498.25
+            ]
+          },
+          {
+            "id": "reactor:9",
+            "rect": [
+              297.0,
+              498.25,
+              303.75,
+              505.0
+            ]
+          },
+          {
+            "id": "reactor:10",
+            "rect": [
+              303.75,
+              498.25,
+              310.5,
+              505.0
+            ]
+          },
+          {
+            "id": "reactor:11",
+            "rect": [
+              310.5,
+              498.25,
+              317.25,
+              505.0
+            ]
+          },
+          {
+            "id": "reactor:12",
+            "rect": [
+              317.25,
+              498.25,
+              324.0,
+              505.0
+            ]
+          },
+          {
+            "id": "reactor:13",
+            "rect": [
+              324.0,
+              498.25,
+              330.75,
+              505.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sensors",
+        "kind": "sensor",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 10,
+        "rows": [
+          2,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "sensors:1",
+            "rect": [
+              308.25,
+              541.0,
+              315.0,
+              547.75
+            ]
+          },
+          {
+            "id": "sensors:2",
+            "rect": [
+              315.0,
+              541.0,
+              321.75,
+              547.75
+            ]
+          },
+          {
+            "id": "sensors:3",
+            "rect": [
+              301.5,
+              547.75,
+              308.25,
+              554.5
+            ]
+          },
+          {
+            "id": "sensors:4",
+            "rect": [
+              308.25,
+              547.75,
+              315.0,
+              554.5
+            ]
+          },
+          {
+            "id": "sensors:5",
+            "rect": [
+              315.0,
+              547.75,
+              321.75,
+              554.5
+            ]
+          },
+          {
+            "id": "sensors:6",
+            "rect": [
+              321.75,
+              547.75,
+              328.5,
+              554.5
+            ]
+          },
+          {
+            "id": "sensors:7",
+            "rect": [
+              301.5,
+              554.5,
+              308.25,
+              561.25
+            ]
+          },
+          {
+            "id": "sensors:8",
+            "rect": [
+              308.25,
+              554.5,
+              315.0,
+              561.25
+            ]
+          },
+          {
+            "id": "sensors:9",
+            "rect": [
+              315.0,
+              554.5,
+              321.75,
+              561.25
+            ]
+          },
+          {
+            "id": "sensors:10",
+            "rect": [
+              321.75,
+              554.5,
+              328.5,
+              561.25
+            ]
+          }
+        ],
+        "iconValue": 5,
+        "sensorStrength": 5,
+        "powerRequired": 3
+      },
+      {
+        "id": "primary_structure",
+        "kind": "structure",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 38,
+        "rows": [
+          12,
+          14,
+          12
+        ],
+        "damageBoxes": [
+          {
+            "id": "primary_structure:1",
+            "rect": [
+              272.25,
+              586.0,
+              279.0,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:2",
+            "rect": [
+              279.0,
+              586.0,
+              285.75,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:3",
+            "rect": [
+              285.75,
+              586.0,
+              292.5,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:4",
+            "rect": [
+              292.5,
+              586.0,
+              299.25,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:5",
+            "rect": [
+              299.25,
+              586.0,
+              306.0,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:6",
+            "rect": [
+              306.0,
+              586.0,
+              312.75,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:7",
+            "rect": [
+              312.75,
+              586.0,
+              319.5,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:8",
+            "rect": [
+              319.5,
+              586.0,
+              326.25,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:9",
+            "rect": [
+              326.25,
+              586.0,
+              333.0,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:10",
+            "rect": [
+              333.0,
+              586.0,
+              339.75,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:11",
+            "rect": [
+              339.75,
+              586.0,
+              346.5,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:12",
+            "rect": [
+              346.5,
+              586.0,
+              353.25,
+              592.75
+            ]
+          },
+          {
+            "id": "primary_structure:13",
+            "rect": [
+              265.5,
+              592.75,
+              272.25,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:14",
+            "rect": [
+              272.25,
+              592.75,
+              279.0,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:15",
+            "rect": [
+              279.0,
+              592.75,
+              285.75,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:16",
+            "rect": [
+              285.75,
+              592.75,
+              292.5,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:17",
+            "rect": [
+              292.5,
+              592.75,
+              299.25,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:18",
+            "rect": [
+              299.25,
+              592.75,
+              306.0,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:19",
+            "rect": [
+              306.0,
+              592.75,
+              312.75,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:20",
+            "rect": [
+              312.75,
+              592.75,
+              319.5,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:21",
+            "rect": [
+              319.5,
+              592.75,
+              326.25,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:22",
+            "rect": [
+              326.25,
+              592.75,
+              333.0,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:23",
+            "rect": [
+              333.0,
+              592.75,
+              339.75,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:24",
+            "rect": [
+              339.75,
+              592.75,
+              346.5,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:25",
+            "rect": [
+              346.5,
+              592.75,
+              353.25,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:26",
+            "rect": [
+              353.25,
+              592.75,
+              360.0,
+              599.5
+            ]
+          },
+          {
+            "id": "primary_structure:27",
+            "rect": [
+              272.25,
+              599.5,
+              279.0,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:28",
+            "rect": [
+              279.0,
+              599.5,
+              285.75,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:29",
+            "rect": [
+              285.75,
+              599.5,
+              292.5,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:30",
+            "rect": [
+              292.5,
+              599.5,
+              299.25,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:31",
+            "rect": [
+              299.25,
+              599.5,
+              306.0,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:32",
+            "rect": [
+              306.0,
+              599.5,
+              312.75,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:33",
+            "rect": [
+              312.75,
+              599.5,
+              319.5,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:34",
+            "rect": [
+              319.5,
+              599.5,
+              326.25,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:35",
+            "rect": [
+              326.25,
+              599.5,
+              333.0,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:36",
+            "rect": [
+              333.0,
+              599.5,
+              339.75,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:37",
+            "rect": [
+              339.75,
+              599.5,
+              346.5,
+              606.25
+            ]
+          },
+          {
+            "id": "primary_structure:38",
+            "rect": [
+              346.5,
+              599.5,
+              353.25,
+              606.25
+            ]
+          }
+        ]
+      },
+      {
+        "id": "main_thrust_port",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 8,
+        "rows": [
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "main_thrust_port:1",
+            "rect": [
+              247.5,
+              700.75,
+              254.25,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_port:2",
+            "rect": [
+              254.25,
+              700.75,
+              261.0,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_port:3",
+            "rect": [
+              261.0,
+              700.75,
+              267.75,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_port:4",
+            "rect": [
+              267.75,
+              700.75,
+              274.5,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_port:5",
+            "rect": [
+              247.5,
+              707.5,
+              254.25,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_port:6",
+            "rect": [
+              254.25,
+              707.5,
+              261.0,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_port:7",
+            "rect": [
+              261.0,
+              707.5,
+              267.75,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_port:8",
+            "rect": [
+              267.75,
+              707.5,
+              274.5,
+              714.25
+            ]
+          }
+        ],
+        "iconValue": 4
+      },
+      {
+        "id": "main_thrust_starboard",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 8,
+        "rows": [
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "main_thrust_starboard:1",
+            "rect": [
+              351.0,
+              700.75,
+              357.75,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:2",
+            "rect": [
+              357.75,
+              700.75,
+              364.5,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:3",
+            "rect": [
+              364.5,
+              700.75,
+              371.25,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:4",
+            "rect": [
+              371.25,
+              700.75,
+              378.0,
+              707.5
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:5",
+            "rect": [
+              351.0,
+              707.5,
+              357.75,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:6",
+            "rect": [
+              357.75,
+              707.5,
+              364.5,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:7",
+            "rect": [
+              364.5,
+              707.5,
+              371.25,
+              714.25
+            ]
+          },
+          {
+            "id": "main_thrust_starboard:8",
+            "rect": [
+              371.25,
+              707.5,
+              378.0,
+              714.25
+            ]
+          }
+        ],
+        "iconValue": 4
+      },
+      {
+        "id": "w_01",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_01:1",
+            "rect": [
+              199.291,
+              339.654,
+              206.041,
+              346.404
+            ]
+          },
+          {
+            "id": "w_01:2",
+            "rect": [
+              206.041,
+              339.654,
+              212.791,
+              346.404
+            ]
+          },
+          {
+            "id": "w_01:3",
+            "rect": [
+              199.291,
+              346.404,
+              206.041,
+              353.154
+            ]
+          },
+          {
+            "id": "w_01:4",
+            "rect": [
+              206.041,
+              346.404,
+              212.791,
+              353.154
+            ]
+          },
+          {
+            "id": "w_01:5",
+            "rect": [
+              199.291,
+              353.154,
+              206.041,
+              359.904
+            ]
+          },
+          {
+            "id": "w_01:6",
+            "rect": [
+              206.041,
+              353.154,
+              212.791,
+              359.904
+            ]
+          }
+        ],
+        "weaponCardId": "class-s-missile-rack",
+        "mountNumber": 1
+      },
+      {
+        "id": "w_02",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 3,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          2,
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_02:1",
+            "rect": [
+              411.418,
+              339.654,
+              418.168,
+              346.404
+            ]
+          },
+          {
+            "id": "w_02:2",
+            "rect": [
+              418.168,
+              339.654,
+              424.918,
+              346.404
+            ]
+          },
+          {
+            "id": "w_02:3",
+            "rect": [
+              411.418,
+              346.404,
+              418.168,
+              353.154
+            ]
+          },
+          {
+            "id": "w_02:4",
+            "rect": [
+              418.168,
+              346.404,
+              424.918,
+              353.154
+            ]
+          },
+          {
+            "id": "w_02:5",
+            "rect": [
+              411.418,
+              353.154,
+              418.168,
+              359.904
+            ]
+          },
+          {
+            "id": "w_02:6",
+            "rect": [
+              418.168,
+              353.154,
+              424.918,
+              359.904
+            ]
+          }
+        ],
+        "weaponCardId": "class-s-missile-rack",
+        "mountNumber": 2
+      },
+      {
+        "id": "w_03",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 2,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_03:1",
+            "rect": [
+              300.438,
+              716.5,
+              307.188,
+              723.25
+            ]
+          },
+          {
+            "id": "w_03:2",
+            "rect": [
+              307.188,
+              716.5,
+              313.938,
+              723.25
+            ]
+          },
+          {
+            "id": "w_03:3",
+            "rect": [
+              313.938,
+              716.5,
+              320.688,
+              723.25
+            ]
+          },
+          {
+            "id": "w_03:4",
+            "rect": [
+              300.438,
+              723.25,
+              307.188,
+              730.0
+            ]
+          },
+          {
+            "id": "w_03:5",
+            "rect": [
+              307.188,
+              723.25,
+              313.938,
+              730.0
+            ]
+          },
+          {
+            "id": "w_03:6",
+            "rect": [
+              313.938,
+              723.25,
+              320.688,
+              730.0
+            ]
+          }
+        ],
+        "weaponCardId": "class-s-missile-rack",
+        "mountNumber": 3
+      },
+      {
+        "id": "w_04",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 2,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_04:1",
+            "rect": [
+              308.25,
+              199.0,
+              315.0,
+              205.75
+            ]
+          },
+          {
+            "id": "w_04:2",
+            "rect": [
+              308.25,
+              205.75,
+              315.0,
+              212.5
+            ]
+          },
+          {
+            "id": "w_04:3",
+            "rect": [
+              308.25,
+              212.5,
+              315.0,
+              219.25
+            ]
+          },
+          {
+            "id": "w_04:4",
+            "rect": [
+              308.25,
+              219.25,
+              315.0,
+              226.0
+            ]
+          }
+        ],
+        "weaponCardId": "standard-particle-beam",
+        "mountNumber": 4
+      },
+      {
+        "id": "w_05",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 2,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_05:1",
+            "rect": [
+              186.75,
+              644.406,
+              193.5,
+              651.156
+            ]
+          },
+          {
+            "id": "w_05:2",
+            "rect": [
+              193.5,
+              644.406,
+              200.25,
+              651.156
+            ]
+          },
+          {
+            "id": "w_05:3",
+            "rect": [
+              200.25,
+              644.406,
+              207.0,
+              651.156
+            ]
+          },
+          {
+            "id": "w_05:4",
+            "rect": [
+              207.0,
+              644.406,
+              213.75,
+              651.156
+            ]
+          }
+        ],
+        "weaponCardId": "standard-particle-beam",
+        "mountNumber": 5
+      },
+      {
+        "id": "w_06",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 2,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_06:1",
+            "rect": [
+              411.75,
+              644.344,
+              418.5,
+              651.094
+            ]
+          },
+          {
+            "id": "w_06:2",
+            "rect": [
+              418.5,
+              644.344,
+              425.25,
+              651.094
+            ]
+          },
+          {
+            "id": "w_06:3",
+            "rect": [
+              425.25,
+              644.344,
+              432.0,
+              651.094
+            ]
+          },
+          {
+            "id": "w_06:4",
+            "rect": [
+              432.0,
+              644.344,
+              438.75,
+              651.094
+            ]
+          }
+        ],
+        "weaponCardId": "standard-particle-beam",
+        "mountNumber": 6
+      },
+      {
+        "id": "w_07",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 2,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_07:1",
+            "rect": [
+              303.75,
+              284.5,
+              310.5,
+              291.25
+            ]
+          },
+          {
+            "id": "w_07:2",
+            "rect": [
+              310.5,
+              284.5,
+              317.25,
+              291.25
+            ]
+          },
+          {
+            "id": "w_07:3",
+            "rect": [
+              303.75,
+              291.25,
+              310.5,
+              298.0
+            ]
+          },
+          {
+            "id": "w_07:4",
+            "rect": [
+              310.5,
+              291.25,
+              317.25,
+              298.0
+            ]
+          }
+        ],
+        "weaponCardId": "interceptor-mk-i",
+        "mountNumber": 7
+      },
+      {
+        "id": "w_08",
+        "kind": "weapon",
+        "section": "aft",
+        "armour": 2,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          2,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "w_08:1",
+            "rect": [
+              304.25,
+              651.25,
+              311.0,
+              658.0
+            ]
+          },
+          {
+            "id": "w_08:2",
+            "rect": [
+              311.0,
+              651.25,
+              317.75,
+              658.0
+            ]
+          },
+          {
+            "id": "w_08:3",
+            "rect": [
+              304.25,
+              658.0,
+              311.0,
+              664.75
+            ]
+          },
+          {
+            "id": "w_08:4",
+            "rect": [
+              311.0,
+              658.0,
+              317.75,
+              664.75
+            ]
+          }
+        ],
+        "weaponCardId": "interceptor-mk-i",
+        "mountNumber": 8
+      }
+    ]
+  },
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        6,
+        "retro_thrust"
+      ],
+      [
+        7,
+        8,
+        "class_s_missile_rack"
+      ],
+      [
+        9,
+        9,
+        "standard_particle_beam"
+      ],
+      [
+        10,
+        11,
+        "interceptor_mk_i"
+      ],
+      [
+        12,
+        17,
+        "primary_structure"
+      ],
+      [
+        18,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        8,
+        "main_thrust"
+      ],
+      [
+        9,
+        9,
+        "class_s_missile_rack"
+      ],
+      [
+        10,
+        11,
+        "standard_particle_beam"
+      ],
+      [
+        12,
+        13,
+        "interceptor_mk_i"
+      ],
+      [
+        14,
+        17,
+        "primary_structure"
+      ],
+      [
+        18,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        8,
+        "side_thrust"
+      ],
+      [
+        9,
+        11,
+        "sensors"
+      ],
+      [
+        12,
+        14,
+        "engine"
+      ],
+      [
+        15,
+        16,
+        "hangar"
+      ],
+      [
+        17,
+        19,
+        "reactor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ]
+  },
+  "hitLocationOverrides": {
+    "forward": {
+      "retro_thrust": [
+        "retro_thrust_port",
+        "retro_thrust_starboard"
+      ],
+      "class_s_missile_rack": [
+        "w_01",
+        "w_02"
+      ],
+      "standard_particle_beam": [
+        "w_04"
+      ],
+      "interceptor_mk_i": [
+        "w_07"
+      ],
+      "primary_structure": [
+        "primary_structure"
+      ]
+    },
+    "aft": {
+      "main_thrust": [
+        "main_thrust_port",
+        "main_thrust_starboard"
+      ],
+      "class_s_missile_rack": [
+        "w_03"
+      ],
+      "standard_particle_beam": [
+        "w_05",
+        "w_06"
+      ],
+      "interceptor_mk_i": [
+        "w_08"
+      ],
+      "primary_structure": [
+        "primary_structure"
+      ]
+    },
+    "primary": {
+      "side_thrust": [
+        "port_thrust",
+        "starboard_thrust"
+      ],
+      "sensors": [
+        "sensors"
+      ],
+      "engine": [
+        "engine"
+      ],
+      "hangar": [
+        "hangar"
+      ],
+      "reactor": [
+        "reactor"
+      ],
+      "command": [
+        "command"
+      ]
+    }
+  },
+  "smallCraftDamageTracks": {
+    "ordinaryShuttles": [
+      [
+        {
+          "id": "shuttle_1:1",
+          "rect": [
+            405.0,
+            209.0,
+            411.75,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:2",
+          "rect": [
+            411.75,
+            209.0,
+            418.5,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:3",
+          "rect": [
+            418.5,
+            209.0,
+            425.25,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:4",
+          "rect": [
+            425.25,
+            209.0,
+            432.0,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:5",
+          "rect": [
+            432.0,
+            209.0,
+            438.75,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:6",
+          "rect": [
+            438.75,
+            209.0,
+            445.5,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:7",
+          "rect": [
+            445.5,
+            209.0,
+            452.25,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:8",
+          "rect": [
+            452.25,
+            209.0,
+            459.0,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:9",
+          "rect": [
+            459.0,
+            209.0,
+            465.75,
+            215.75
+          ]
+        },
+        {
+          "id": "shuttle_1:10",
+          "rect": [
+            465.75,
+            209.0,
+            472.5,
+            215.75
+          ]
+        }
+      ],
+      [
+        {
+          "id": "shuttle_2:1",
+          "rect": [
+            405.0,
+            218.0,
+            411.75,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:2",
+          "rect": [
+            411.75,
+            218.0,
+            418.5,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:3",
+          "rect": [
+            418.5,
+            218.0,
+            425.25,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:4",
+          "rect": [
+            425.25,
+            218.0,
+            432.0,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:5",
+          "rect": [
+            432.0,
+            218.0,
+            438.75,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:6",
+          "rect": [
+            438.75,
+            218.0,
+            445.5,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:7",
+          "rect": [
+            445.5,
+            218.0,
+            452.25,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:8",
+          "rect": [
+            452.25,
+            218.0,
+            459.0,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:9",
+          "rect": [
+            459.0,
+            218.0,
+            465.75,
+            224.75
+          ]
+        },
+        {
+          "id": "shuttle_2:10",
+          "rect": [
+            465.75,
+            218.0,
+            472.5,
+            224.75
+          ]
+        }
+      ]
+    ]
+  },
+  "damageDiagram": {
+    "status": "source-vector-partition-reviewed",
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": true,
+    "totalBoxes": 177,
+    "smallCraftBoxes": 20,
+    "sourceSha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5"
+  },
+  "sourceMechanics": [
+    {
+      "id": "interceptor-mk-i",
+      "kind": "weapon",
+      "description": "Mk-I interceptor modes and passive web",
+      "sourceReference": "Tethys Missile Boat v2 2E/SF p1"
+    },
+    {
+      "id": "ship-missile-magazines",
+      "kind": "mechanic",
+      "description": "Three Class-S racks with 20 missiles each",
+      "sourceReference": "Tethys Missile Boat v2 2E/SF p1; Compendium PDF pp102\u2013104"
+    }
+  ],
+  "scsImage": "/images/earth-tethys-missile-boat-v2-schematic.svg",
+  "selectable": false,
+  "automaticCombatReady": false,
+  "variantOf": "earth-tethys-v2-2e-sf",
+  "deployment": "Rare",
+  "specialNotes": [
+    "Tethys Variant (Rare)"
+  ],
+  "modelDeferred": true,
+  "missileMagazines": [
+    {
+      "mountId": "w_01",
+      "capacity": 20,
+      "rectangles": [
+        {
+          "id": "missiles_1:1",
+          "rect": [
+            504.0,
+            676.562,
+            512.437,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:2",
+          "rect": [
+            512.437,
+            676.562,
+            520.875,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:3",
+          "rect": [
+            520.875,
+            676.562,
+            529.312,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:4",
+          "rect": [
+            529.312,
+            676.562,
+            537.75,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:5",
+          "rect": [
+            537.75,
+            676.562,
+            546.187,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:6",
+          "rect": [
+            549.0,
+            676.562,
+            557.437,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:7",
+          "rect": [
+            557.437,
+            676.562,
+            565.875,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:8",
+          "rect": [
+            565.875,
+            676.562,
+            574.312,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:9",
+          "rect": [
+            574.312,
+            676.562,
+            582.75,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:10",
+          "rect": [
+            582.75,
+            676.562,
+            591.187,
+            685.0
+          ]
+        },
+        {
+          "id": "missiles_1:11",
+          "rect": [
+            504.0,
+            687.812,
+            512.437,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:12",
+          "rect": [
+            512.437,
+            687.812,
+            520.875,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:13",
+          "rect": [
+            520.875,
+            687.812,
+            529.312,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:14",
+          "rect": [
+            529.312,
+            687.812,
+            537.75,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:15",
+          "rect": [
+            537.75,
+            687.812,
+            546.187,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:16",
+          "rect": [
+            549.0,
+            687.812,
+            557.437,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:17",
+          "rect": [
+            557.437,
+            687.812,
+            565.875,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:18",
+          "rect": [
+            565.875,
+            687.812,
+            574.312,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:19",
+          "rect": [
+            574.312,
+            687.812,
+            582.75,
+            696.25
+          ]
+        },
+        {
+          "id": "missiles_1:20",
+          "rect": [
+            582.75,
+            687.812,
+            591.187,
+            696.25
+          ]
+        }
+      ]
+    },
+    {
+      "mountId": "w_02",
+      "capacity": 20,
+      "rectangles": [
+        {
+          "id": "missiles_2:1",
+          "rect": [
+            504.0,
+            705.812,
+            512.437,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:2",
+          "rect": [
+            512.437,
+            705.812,
+            520.875,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:3",
+          "rect": [
+            520.875,
+            705.812,
+            529.312,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:4",
+          "rect": [
+            529.312,
+            705.812,
+            537.75,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:5",
+          "rect": [
+            537.75,
+            705.812,
+            546.187,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:6",
+          "rect": [
+            549.0,
+            705.812,
+            557.437,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:7",
+          "rect": [
+            557.437,
+            705.812,
+            565.875,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:8",
+          "rect": [
+            565.875,
+            705.812,
+            574.312,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:9",
+          "rect": [
+            574.312,
+            705.812,
+            582.75,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:10",
+          "rect": [
+            582.75,
+            705.812,
+            591.187,
+            714.25
+          ]
+        },
+        {
+          "id": "missiles_2:11",
+          "rect": [
+            504.0,
+            717.062,
+            512.437,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:12",
+          "rect": [
+            512.437,
+            717.062,
+            520.875,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:13",
+          "rect": [
+            520.875,
+            717.062,
+            529.312,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:14",
+          "rect": [
+            529.312,
+            717.062,
+            537.75,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:15",
+          "rect": [
+            537.75,
+            717.062,
+            546.187,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:16",
+          "rect": [
+            549.0,
+            717.062,
+            557.437,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:17",
+          "rect": [
+            557.437,
+            717.062,
+            565.875,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:18",
+          "rect": [
+            565.875,
+            717.062,
+            574.312,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:19",
+          "rect": [
+            574.312,
+            717.062,
+            582.75,
+            725.5
+          ]
+        },
+        {
+          "id": "missiles_2:20",
+          "rect": [
+            582.75,
+            717.062,
+            591.187,
+            725.5
+          ]
+        }
+      ]
+    },
+    {
+      "mountId": "w_03",
+      "capacity": 20,
+      "rectangles": [
+        {
+          "id": "missiles_3:1",
+          "rect": [
+            504.0,
+            735.062,
+            512.437,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:2",
+          "rect": [
+            512.437,
+            735.062,
+            520.875,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:3",
+          "rect": [
+            520.875,
+            735.062,
+            529.312,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:4",
+          "rect": [
+            529.312,
+            735.062,
+            537.75,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:5",
+          "rect": [
+            537.75,
+            735.062,
+            546.187,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:6",
+          "rect": [
+            549.0,
+            735.062,
+            557.437,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:7",
+          "rect": [
+            557.437,
+            735.062,
+            565.875,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:8",
+          "rect": [
+            565.875,
+            735.062,
+            574.312,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:9",
+          "rect": [
+            574.312,
+            735.062,
+            582.75,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:10",
+          "rect": [
+            582.75,
+            735.062,
+            591.187,
+            743.5
+          ]
+        },
+        {
+          "id": "missiles_3:11",
+          "rect": [
+            504.0,
+            746.312,
+            512.437,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:12",
+          "rect": [
+            512.437,
+            746.312,
+            520.875,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:13",
+          "rect": [
+            520.875,
+            746.312,
+            529.312,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:14",
+          "rect": [
+            529.312,
+            746.312,
+            537.75,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:15",
+          "rect": [
+            537.75,
+            746.312,
+            546.187,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:16",
+          "rect": [
+            549.0,
+            746.312,
+            557.437,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:17",
+          "rect": [
+            557.437,
+            746.312,
+            565.875,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:18",
+          "rect": [
+            565.875,
+            746.312,
+            574.312,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:19",
+          "rect": [
+            574.312,
+            746.312,
+            582.75,
+            754.75
+          ]
+        },
+        {
+          "id": "missiles_3:20",
+          "rect": [
+            582.75,
+            746.312,
+            591.187,
+            754.75
+          ]
+        }
+      ]
+    }
+  ]
+}

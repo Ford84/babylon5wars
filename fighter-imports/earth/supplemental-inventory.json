@@ -1,0 +1,1540 @@
+{
+  "source": {
+    "archiveMember": "Richard Bax/earth fighters.pdf",
+    "sha256": "f30bc15d129401e7a42ba5e63913286a52077a231a2cb51e808ede07bfb2256b",
+    "pages": 21,
+    "classification": "Richard Bax supplement; credits/designer notes p9; HRT/EW or RLB/EW revisions; not independently established as official Agents of Gaming Ships of the Fleet records"
+  },
+  "candidates": [
+    {
+      "page": 10,
+      "name": "Belt Alliance Alpha Series Space Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Light Fighter",
+          "printed": [
+            "Class: Light Fighter"
+          ]
+        },
+        "serviceYear": {
+          "value": 2123,
+          "printed": [
+            "In Service: 2123"
+          ]
+        },
+        "combatPoints": {
+          "value": 7,
+          "printed": [
+            "Point Value: 7 each"
+          ]
+        },
+        "rammingFactor": {
+          "value": 10,
+          "printed": [
+            "Ramming Value: 10"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 10,
+          "printed": [
+            "Jinking Limit: 10 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 6,
+          "printed": [
+            "Free Thrust: 6"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 2,
+          "printed": [
+            "Offensive Bonus: +2"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 16,
+          "printed": [
+            "Initiative Bonus: +16"
+          ]
+        },
+        "defence.forward": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.port": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.starboard": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Gatling Cannon",
+          "printedFields": {
+            "number of guns": [
+              "1"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6"
+            ],
+            "range penalty": [
+              "-3 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 1,
+          "linkedCandidate": false,
+          "arcDiagramCandidateIndex": 0
+        }
+      ],
+      "structureBoxCounts": {
+        "6": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nNon-Atmospheric\n6 ammunition for gun\n(shown in Notes)\n"
+    },
+    {
+      "page": 11,
+      "name": "Belt Alliance Beta Series Aerospace Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Light Fighter",
+          "printed": [
+            "Class: Light Fighter"
+          ]
+        },
+        "serviceYear": {
+          "value": 2126,
+          "printed": [
+            "In Service: 2126"
+          ]
+        },
+        "combatPoints": {
+          "value": 7,
+          "printed": [
+            "Point Value: 7 each"
+          ]
+        },
+        "rammingFactor": {
+          "value": 10,
+          "printed": [
+            "Ramming Value: 10"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 10,
+          "printed": [
+            "Jinking Limit: 10 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 6,
+          "printed": [
+            "Free Thrust: 6"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 2,
+          "printed": [
+            "Offensive Bonus: +2"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 17,
+          "printed": [
+            "Initiative Bonus: +17"
+          ]
+        },
+        "defence.forward": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.port": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.starboard": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Gatling Cannon",
+          "printedFields": {
+            "number of guns": [
+              "1"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6"
+            ],
+            "range penalty": [
+              "-3 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 1,
+          "linkedCandidate": false,
+          "arcDiagramCandidateIndex": 0
+        }
+      ],
+      "structureBoxCounts": {
+        "6": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\n6 ammunition for gun\n(shown in Notes)\n"
+    },
+    {
+      "page": 12,
+      "name": "EA Raptor Aerospace Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Light Fighter",
+          "printed": [
+            "Class: Light Fighter"
+          ]
+        },
+        "serviceYear": {
+          "value": 2130,
+          "printed": [
+            "In Service: 2130"
+          ]
+        },
+        "rammingFactor": {
+          "value": 10,
+          "printed": [
+            "Ramming Value: 10"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 10,
+          "printed": [
+            "Jinking Limit: 10 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 7,
+          "printed": [
+            "Free Thrust: 7"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 2,
+          "printed": [
+            "Offensive Bonus: +2"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 18,
+          "printed": [
+            "Initiative Bonus: +18"
+          ]
+        },
+        "defence.forward": {
+          "value": 5,
+          "printed": [
+            "Fwd/Aft Defense: 5"
+          ]
+        },
+        "defence.port": {
+          "value": 5,
+          "printed": [
+            "Stb/Port Defense: 5"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 5,
+          "printed": [
+            "Fwd/Aft Defense: 5"
+          ]
+        },
+        "defence.starboard": {
+          "value": 5,
+          "printed": [
+            "Stb/Port Defense: 5"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Gatling Gun",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6"
+            ],
+            "range penalty": [
+              "-3 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true,
+          "arcDiagramCandidateIndex": 0
+        }
+      ],
+      "structureBoxCounts": {
+        "7": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\n4 ammunition for gun\n(shown in Notes)\n"
+    },
+    {
+      "page": 13,
+      "name": "Belt Alliance Gamma Series Light Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Light Fighter",
+          "printed": [
+            "Class: Light Fighter"
+          ]
+        },
+        "rammingFactor": {
+          "value": 11,
+          "printed": [
+            "Ramming Value: 11"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 10,
+          "printed": [
+            "Jinking Limit: 10 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 7,
+          "printed": [
+            "Free Thrust: 7"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 2,
+          "printed": [
+            "Offensive Bonus: +2"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 18,
+          "printed": [
+            "Initiative Bonus: +18"
+          ]
+        },
+        "defence.forward": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.port": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 6,
+          "printed": [
+            "Fwd/Aft Defense: 6"
+          ]
+        },
+        "defence.starboard": {
+          "value": 6,
+          "printed": [
+            "Stb/Port Defense: 6"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Gatling Gun",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6"
+            ],
+            "range penalty": [
+              "-3 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true,
+          "arcDiagramCandidateIndex": 0
+        }
+      ],
+      "structureBoxCounts": {
+        "7": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\n6 ammunition for gun\n(shown in Notes)\n"
+    },
+    {
+      "page": 14,
+      "name": "EA/BA Delta Multi-Roll Light Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Light Fighter",
+          "printed": [
+            "Class: Light Fighter"
+          ]
+        },
+        "rammingFactor": {
+          "value": 11,
+          "printed": [
+            "Ramming Value: 11"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 10,
+          "printed": [
+            "Jinking Limit: 10 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 8,
+          "printed": [
+            "Free Thrust: 8"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 2,
+          "printed": [
+            "Offensive Bonus: +2"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 19,
+          "printed": [
+            "Initiative Bonus: +19"
+          ]
+        },
+        "defence.forward": {
+          "value": 5,
+          "printed": [
+            "Fwd/Aft Defense: 5"
+          ]
+        },
+        "defence.port": {
+          "value": 5,
+          "printed": [
+            "Stb/Port Defense: 5"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 5,
+          "printed": [
+            "Fwd/Aft Defense: 5"
+          ]
+        },
+        "defence.starboard": {
+          "value": 5,
+          "printed": [
+            "Stb/Port Defense: 5"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Ultralight Particle Beam",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6+1"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true,
+          "arcDiagramCandidateIndex": 0
+        }
+      ],
+      "structureBoxCounts": {
+        "7": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": null
+    },
+    {
+      "page": 15,
+      "name": "EA Aries-Class Starfury Heavy Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Heavy Fighter",
+          "printed": [
+            "Class: Heavy Fighter"
+          ]
+        },
+        "serviceYear": {
+          "value": 2168,
+          "printed": [
+            "In Service: 2168"
+          ]
+        },
+        "combatPoints": {
+          "value": 39,
+          "printed": [
+            "Point Value: 39 each"
+          ]
+        },
+        "rammingFactor": {
+          "value": 16,
+          "printed": [
+            "Ramming Value: 16"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 6,
+          "printed": [
+            "Jinking Limit: 6 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 5,
+          "printed": [
+            "Free Thrust: 5"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 3,
+          "printed": [
+            "Offensive Bonus: +3"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 14,
+          "printed": [
+            "Initiative Bonus: +14"
+          ]
+        },
+        "defence.forward": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.port": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.starboard": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Light Particle Beam",
+          "printedFields": {
+            "number of guns": [
+              "1"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d10+4"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 1,
+          "linkedCandidate": false
+        }
+      ],
+      "structureBoxCounts": {
+        "12": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nNon-Atmospheric\n+1 to dropout bonus\n+3 Thrust for\nAccel/Decel Only\nARMOR\n1\n1\n1\n1\nFlight #1\nFlight #2\nFlight #3\nFlight #4\nFlight #5\nFlight #6\nFlight #7\nFlight #8\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nThrust Used\nThrust Used\nThrust Used\nThrust Used\nThrus"
+    },
+    {
+      "page": 16,
+      "name": "EA Flying Fox-Class Starfury Heavy Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Heavy Fighter",
+          "printed": [
+            "Class: Heavy Fighter"
+          ]
+        },
+        "serviceYear": {
+          "value": 2180,
+          "printed": [
+            "In Service: 2180"
+          ]
+        },
+        "rammingFactor": {
+          "value": 1,
+          "printed": [
+            "Ramming Value: 1"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 6,
+          "printed": [
+            "Jinking Limit: 6 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 5,
+          "printed": [
+            "Free Thrust: 5"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 3,
+          "printed": [
+            "Offensive Bonus: +3"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 15,
+          "printed": [
+            "Initiative Bonus: +15"
+          ]
+        },
+        "defence.forward": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.port": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.starboard": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Light Particle Beam",
+          "printedFields": {
+            "number of guns": [
+              "1"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d10+4"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 1,
+          "linkedCandidate": false
+        }
+      ],
+      "structureBoxCounts": {
+        "13": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nNon-Atmospheric\n+3 Thrust for\nAccel/Decel Only\nARMOR\n2\n1\n1\n1\nFlight #1\nFlight #2\nFlight #3\nFlight #4\nFlight #5\nFlight #6\nFlight #7\nFlight #8\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #1\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #2\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #4\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #3\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #5\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nFtr #6\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nDropped Out\nFtr Destroyed\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nInitative\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nSpeed\nThrust Used\nThrust Used\nThrust Used\nThrust Used\nThrust Used\nThrust Used\nT"
+    },
+    {
+      "page": 17,
+      "name": "EA Atlas Torpedo Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "class": {
+          "value": "Heavy Fighter",
+          "printed": [
+            "Class: Heavy Fighter"
+          ]
+        },
+        "rammingFactor": {
+          "value": 17,
+          "printed": [
+            "Ramming Value: 17"
+          ]
+        },
+        "jinkingLimit": {
+          "value": 6,
+          "printed": [
+            "Jinking Limit: 6 Levels"
+          ]
+        },
+        "freeThrust": {
+          "value": 5,
+          "printed": [
+            "Free Thrust: 5"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 3,
+          "printed": [
+            "Offensive Bonus: +3"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 15,
+          "printed": [
+            "Initiative Bonus: +15"
+          ]
+        },
+        "defence.forward": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.port": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 8,
+          "printed": [
+            "Fwd/Aft Defense: 8"
+          ]
+        },
+        "defence.starboard": {
+          "value": 9,
+          "printed": [
+            "Stb/Port Defense: 9"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Uni-Pulse Cannon",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6+4"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true
+        },
+        {
+          "name": "Basic Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "8"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "10"
+            ],
+            "max range": [
+              "10 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        },
+        {
+          "name": "Class-Y Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "2"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "6"
+            ],
+            "max range": [
+              "8 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        }
+      ],
+      "structureBoxCounts": {
+        "13": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nNon-Atmospheric\n+2 Thrust for\nAccel/Decel Only\nCan carry 8 Y-missiles\nLaunch rate 2 per turn\nAtlas Fighter\nAfter Y2234, the Atlas was\nrefit to carry either Y-missiles\nor Basic missiles. 1 Basic\nmissile per 2 Y-missiles.\n(Y2234)\nLaunch rate 2 Y-missiles or\n1 Basic missile per turn.\n"
+    },
+    {
+      "page": 18,
+      "name": "EA Valkyrie Medium Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "serviceYear": {
+          "value": 2237,
+          "printed": [
+            "In Service: 2237"
+          ]
+        },
+        "freeThrust": {
+          "value": 9,
+          "printed": [
+            "Free Thrust: 9"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 4,
+          "printed": [
+            "Offensive Bonus: +4"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 18,
+          "printed": [
+            "Initiative Bonus: +18"
+          ]
+        },
+        "defence.forward": {
+          "value": 7,
+          "printed": [
+            "Fwd/Aft Defense: 7"
+          ]
+        },
+        "defence.port": {
+          "value": 7,
+          "printed": [
+            "Stb/Port Defense: 7"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 7,
+          "printed": [
+            "Fwd/Aft Defense: 7"
+          ]
+        },
+        "defence.starboard": {
+          "value": 7,
+          "printed": [
+            "Stb/Port Defense: 7"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Uni-Pulse Cannon",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6+4"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true
+        },
+        {
+          "name": "Basic Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "8"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "10"
+            ],
+            "max range": [
+              "10 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        },
+        {
+          "name": "Class-Y Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "2"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "6"
+            ],
+            "max range": [
+              "8 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        }
+      ],
+      "structureBoxCounts": {
+        "9": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nCan carry 4 Y-missiles\nMay replace Y-missiles\nwith Basic missile at\n1 Basic per 2 Y-missiles\nLaunch rate 2 Y-missiles\nor 1 Basic per turn\n"
+    },
+    {
+      "page": 19,
+      "name": "EA Sabre Export Fighter",
+      "status": "supplemental-unreviewed-not-registered",
+      "fieldEvidence": {
+        "serviceYear": {
+          "value": 2264,
+          "printed": [
+            "In Service: 2264"
+          ]
+        },
+        "freeThrust": {
+          "value": 12,
+          "printed": [
+            "Free Thrust: 12"
+          ]
+        },
+        "offensiveBonus": {
+          "value": 5,
+          "printed": [
+            "Offensive Bonus: +5"
+          ]
+        },
+        "initiativeBonus": {
+          "value": 18,
+          "printed": [
+            "Initiative Bonus: +18"
+          ]
+        },
+        "defence.forward": {
+          "value": 7,
+          "printed": [
+            "Fwd/Aft Defense: 7"
+          ]
+        },
+        "defence.port": {
+          "value": 7,
+          "printed": [
+            "Stb/Port Defense: 7"
+          ]
+        },
+        "accelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        },
+        "pivotCost": {
+          "value": 1,
+          "printed": [
+            "Pivot Cost: 1 Thrust"
+          ]
+        },
+        "rollCost": {
+          "value": 1,
+          "printed": [
+            "Roll Cost: 1 Thrust"
+          ]
+        },
+        "turnCostPrinted": {
+          "value": "1/3 Speed",
+          "printed": [
+            "Turn Cost: 1/3 Speed"
+          ]
+        },
+        "turnDelayPrinted": {
+          "value": 0,
+          "printed": [
+            "Turn Delay: 0"
+          ]
+        },
+        "defence.aft": {
+          "value": 7,
+          "printed": [
+            "Fwd/Aft Defense: 7"
+          ]
+        },
+        "defence.starboard": {
+          "value": 7,
+          "printed": [
+            "Stb/Port Defense: 7"
+          ]
+        },
+        "decelerationCost": {
+          "value": 1,
+          "printed": [
+            "Accel/Decel Cost: 1 Thrust"
+          ]
+        }
+      },
+      "conflictingFields": {},
+      "weaponCardCandidates": [
+        {
+          "name": "Uni-Pulse Cannon",
+          "printedFields": {
+            "number of guns": [
+              "2 (Linked)"
+            ],
+            "class": [
+              "Particle"
+            ],
+            "damage": [
+              "1d6+4"
+            ],
+            "range penalty": [
+              "-2 per hex"
+            ],
+            "fire control": [
+              "n/a"
+            ],
+            "rate of fire": [
+              "Once per turn"
+            ]
+          },
+          "verified": false,
+          "gunCountCandidate": 2,
+          "linkedCandidate": true
+        },
+        {
+          "name": "Basic Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "8"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "10"
+            ],
+            "max range": [
+              "10 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        },
+        {
+          "name": "Class-Y Fighter Missile",
+          "printedFields": {
+            "cost": [
+              "2"
+            ],
+            "class": [
+              "Ballistic"
+            ],
+            "damage": [
+              "6"
+            ],
+            "max range": [
+              "8 hexes"
+            ],
+            "fire control": [
+              "n/a"
+            ]
+          },
+          "verified": false
+        }
+      ],
+      "structureBoxCounts": {
+        "11": 48
+      },
+      "trackCount": 48,
+      "sourceSpecialNotes": "SPECIAL NOTES\nCan carry 4 Y-missiles\nMay replace Y-missiles\nwith Basic missile at\n1 Basic per 2 Y-missiles\nLaunch rate 2 Y-missiles\nor 1 Basic per turn\n"
+    }
+  ],
+  "otherPages": {
+    "1\u20139": "history and credits",
+    "20\u201321": "counter sheets"
+  },
+  "registrationAllowed": false
+}
