@@ -1,17 +1,20 @@
+import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {isStarbase,baseBearingSections,chooseBaseSection} from './starbase-rules.mjs';
 import {harmAttackModifier,piercingMissileEligibility} from './ship-missile-technology.mjs';
+import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
+import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 // Impact targeting and standard damage adapter, deliberately independent of the
 // ordinary ship-fire engine. All positions, EW and defensive choices are server-owned.
-import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage} from './ballistic-weapons.mjs';
+import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage,saturationHits} from './ballistic-weapons.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {facingDirections,targetFireControlIndex,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
-import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack} from './advanced-defences.mjs';
+import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
@@ -44,7 +47,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
- const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
+ const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
@@ -54,11 +57,43 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  return {ready:true,impact,origin,targetGeometry:{id:target.id,q:target.q,r:target.r,facing:target.facing,public_state:{rolled:target.private_state?.trial?.movement?.state?.rolled??target.public_state?.rolled??false}},incoming,direction:selected,shield:shield.shield,targetNumber,breakdown,interception,defenderId:target.owner_id};
 }
 export function prepareBallisticShipAttack(args,die){
+ if(chameleonDisguised(cssOf(args.target)))fail('CSS ballistic attack requires private dual-salvo adjudication');
  const preview=ballisticShipPreview(args),salvo=args.salvo;
  if(!preview.ready)fail(preview.reason);
  if(preview.automaticMiss)return {salvo,preview,result:{roll:null,hits:0},volleys:[]};
  const result=rollBallisticShipSalvo({salvo,target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
  return {salvo,preview,result,volleys:[]};
+}
+// Use the same salvo roll and the existing saturation table on each signature.
+export function compareBallisticShipCSS(args,roll){
+ const {target,salvo}=args;
+ if(!chameleonDisguised(cssOf(target))||!Number.isInteger(roll)||roll<1||roll>20)fail('Invalid CSS ballistic comparison');
+ const actual=ballisticShipPreview(args);
+ const apparentArgs={...args,target:chameleonCombatTarget(target),shieldId:null};
+ let apparent=ballisticShipPreview(apparentArgs);
+ // Use the existing strongest-covering-shield research policy for a false overlap;
+ // never copy the real defender's shield ID into the simulated hull.
+ if(!apparent.ready&&apparent.shieldChoices?.length){const best=[...apparent.shieldChoices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0];apparent=ballisticShipPreview({...apparentArgs,shieldId:best.id});}
+ if(!actual.ready||!apparent.ready)fail('Both CSS ballistic previews must be ready');
+ const result=p=>({roll:p.automaticMiss?null:roll,hits:p.automaticMiss?0:saturationHits({count:salvo.count,targetNumber:p.targetNumber,roll,step:profile(salvo).saturationStep})});
+ return {actual:{salvo,preview:actual,result:result(actual),volleys:[]},apparent:{salvo,preview:apparent,result:result(apparent),volleys:[]}};
+}
+// Reuse the existing ballistic impact reducer, but require pre-recorded dice
+// on both tracks. If the reducer needs more dice it pauses instead of rolling
+// publicly; caller must provide a private journal and retry from the snapshot.
+export function replayBallisticShipCSS({target,comparison,realDamage,publicVolleys=[],privateVolleys=[],publicChoices={},privateChoices={},turn}){
+ const css=cssOf(target);if(!chameleonDisguised(css))fail('No active CSS disguise');
+ const replay=(attack,state,volleys,choices,adaptiveArmour)=>{
+  if(!state.shipDestroyed&&(volleys.length!==attack.result.hits||volleys.some(v=>!Number.isInteger(v.locationRoll)||v.locationRoll<1||v.locationRoll>20||!Number.isInteger(v.damage)||v.damage<0)))return {complete:false,pending:{type:'volley-dice',required:attack.result.hits,recorded:volleys.length}};
+  const missing=()=>{const e=new Error('CSS journal requires additional dice');e.code='CSS_MISSING_DICE';throw e;};
+  try{return advanceBallisticShipAttack({...attack,volleys},state,{die:missing,choices,adaptiveArmour,turn});}
+  catch(e){if(e.code==='CSS_MISSING_DICE')return {complete:false,pending:{type:'additional-dice'}};throw e;}
+ };
+ const apparent=replay(comparison.apparent,css.apparentDamage,publicVolleys,publicChoices,apparentAdaptiveArmour(css));
+ if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
+ const actual=replay(comparison.actual,realDamage,privateVolleys,privateChoices,target.private_state.trial.advancedSystems?.adaptiveArmour??null);
+ if(!actual.complete)return {complete:false,privatePending:actual.pending};
+ return {complete:true,css:recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),apparent.exposures,turn),realDamage:actual.state,publicResult:{hits:comparison.apparent.result.hits,trace:apparent.trace},privateResult:{hits:comparison.actual.result.hits,trace:actual.trace,exposures:actual.exposures}};
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.
@@ -92,7 +127,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});

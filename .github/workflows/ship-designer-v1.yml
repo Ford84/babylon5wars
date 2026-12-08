@@ -47,8 +47,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false playwright@1.57.0
-      - run: npx playwright install --with-deps chromium
+      - name: Install isolated browser tooling
+        run: bash scripts/install-ci-playwright.sh 1.57.0
       - run: npm run build
       - run: |
           node scripts/dev.mjs --port 5173 > /tmp/designer-preview.log 2>&1 &
@@ -83,8 +83,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false playwright@1.57.0
-      - run: npx playwright install --with-deps chromium
+      - name: Install isolated browser tooling
+        run: bash scripts/install-ci-playwright.sh 1.57.0
       - run: npm run build
       - run: npx wrangler d1 migrations apply b5w-private --local --persist-to /tmp/shipyard-workerd
       - run: |

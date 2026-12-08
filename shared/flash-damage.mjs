@@ -41,7 +41,7 @@ export function flashRecipients(units,target){
  return [target,...units.filter(x=>x.id!==target.id&&!x.withdrawn&&x.q===target.q&&x.r===target.r).sort((a,b)=>a.id.localeCompare(b.id))];
 }
 class AwaitFlash extends Error{constructor(prompt){super('Flash decision required');this.prompt=prompt;}}
-export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null,missileFlash=null,baseSectionLedger={}}){
+export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],incoming=null,damageDice=[],areaPlan=null,missileFlash=null,baseSectionLedger={},recipientIds=null}){
  if(!Array.isArray(journal)||!Array.isArray(units))fail('Invalid Flash journal');
  const source=units.find(x=>x.id===attack.shipId),target=units.find(x=>x.id===attack.targetId);
  if(!source||!target)fail('Unknown Flash attack endpoints');
@@ -71,7 +71,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
   const r=resolveFighterVolleys(s,{slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{})});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{
-  if(damage.raw>0)for(const u of areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)){
+  if(damage.raw>0)for(const u of (areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)).filter(u=>recipientIds===null||recipientIds.includes(u.id))){
    let s=next[u.id],collateral=!areaPlan&&u.id!==target.id,amount=areaPlan?areaFor(u).damage:collateral?damage.collateral:damage.raw;
    if(!active(u,s)||!amount)continue;
    if(u.kind==='shuttle'||u.kind==='combat-flyer'){
@@ -127,7 +127,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const choices=lcvFacingHitCandidates({hull:h,candidates:override?override.candidates.filter(alive):token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive),attacker:originFor(u),target:u});
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
-    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened&&!h.specialRules?.advancedArmour&&!h.advancedArmour});
+    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened,weaponCategory:category,attackerProfile:hull(source)});
     s=r.state;next[u.id]=s;amount=r.remaining;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral,chart:override?.section??chart,roll,token,remaining:amount})));
    }
    next[u.id]=s;

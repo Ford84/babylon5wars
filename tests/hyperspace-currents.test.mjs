@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HYPERSPACE_CURRENT_TABLE,HYPERSPACE_DIRECTION_TABLE,resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost,describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
+import {hyperspaceCurrentForUnit,HYPERSPACE_CURRENT_TABLE,HYPERSPACE_DIRECTION_TABLE,resolveHyperspaceCurrent,rollHyperspaceCurrent,beginHyperspaceCurrent,currentMotion,currentThrusterRating,smallCraftTurnCost,describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
@@ -77,4 +77,19 @@ test('manual hyperspace current and direction show the correct table through rep
  assert.equal(state.current.turnSteps,-1);
  assert.equal(state.current.speedPercent,80);
  assert.equal(values.length,0);
+});
+
+test('First Ones interpret every shared hyperspace current roll without rerolling',()=>{
+ const ancient={firstOneTechnology:true},young={firstOneTechnology:false};
+ for(let roll=1;roll<=20;roll++)for(const secondary of [16,17,20].includes(roll)?Array.from({length:20},(_,i)=>i+1):[null]){
+  const ordinary={turn:1,...resolveHyperspaceCurrent(roll,secondary)},c=hyperspaceCurrentForUnit(ordinary,ancient);
+  assert.equal(c.thrusterPenalty,0);assert.equal(c.smallCraftTurnDivisor,3);assert.equal(c.speedPercent,roll>=18?90:100);
+  const ignore=secondary!==null&&((secondary>=6&&secondary<=10)||(secondary>=16&&secondary<=20));
+  assert.equal(c.turnSteps,ignore?0:ordinary.turnSteps);assert.equal(hyperspaceCurrentForUnit(ordinary,young),ordinary);
+  assert.equal(ordinary.speedPercent,roll>=18?80:100);
+ }
+});
+test('First Ones combined current maintains reverse movement and pivot heading with reduced speed loss',()=>{
+ const current=hyperspaceCurrentForUnit(resolveHyperspaceCurrent(20,7),{firstOneTechnology:true});
+ assert.deepEqual(currentMotion({speed:-10,facing:0,motionFacing:2},current),{speed:-9,facing:0,motionFacing:2});
 });

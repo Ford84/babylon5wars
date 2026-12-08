@@ -1,3 +1,4 @@
+import {isCapacitorHull,settleVorlonMovement} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
@@ -8,13 +9,14 @@ import {crewFor,crewTurnDelay} from './crew-rules.mjs';
 import {tractorTargetLink,tractorSourceLink,breakTractorByThrust,releaseTractorForCondition,movementHull} from './battle-tractors.mjs';
 import {beginSustainedMovement,sampleSustainedMovement} from './sustained-movement-history.mjs';
 import {projectTrial,rollDie} from './ship-condition.mjs';
-import {beginHyperspaceCurrent,currentMotion} from './hyperspace-currents.mjs';
+import {beginHyperspaceCurrent,currentMotion,hyperspaceCurrentForUnit} from './hyperspace-currents.mjs';
 import {vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
 import {adjustTurnDelay} from './speed-integration.mjs';
 import {hullSystems,hullProfile} from './vorchar.mjs';
 import {thrusterGroups} from './manoeuvre-thrusters.mjs';
 import {speedThrusterSection} from './advanced-movement.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
 import {activeShuttles,activeFighterFlights,newShuttleMovement,newFighterMovement} from './vorchan-operations.mjs';
 import {newStagedMovement} from './staged-movement.mjs';
 import {orientationAtMovementStart,normaliseHaltedPivot} from './orientation-stage.mjs';
@@ -30,11 +32,13 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  const beforeGrappleMovement=new Map(s.ships.map(x=>[x.id,structuredClone(x)]));
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
+  const powerHull=hullProfile(t.libraryId);if(isCapacitorHull(powerHull))Object.assign(t,settleVorlonMovement(powerHull,t,s.turn));
   const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
   if(base||immobile&&!t.osatTowed)ship.speed=0;
-  if(current&&!immobile)t.hyperspaceCurrent=current;
+  const unitCurrent=hyperspaceCurrentForUnit(current,powerHull);
+  if(unitCurrent&&!immobile)t.hyperspaceCurrent=unitCurrent;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
-  if(current&&!immobile){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,current));state.remaining=Math.abs(state.speed);
+  if(current&&!immobile){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,unitCurrent));state.remaining=Math.abs(state.speed);
    if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=crewTurnDelay(vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),state.speed,hull);state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
   }
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
@@ -61,7 +65,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(sourceGrapple(s,ship.id)){state.remaining=0;state.extendedTurn=null;}
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(attachedPod(x)){x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newFighterMovement(x,s.turn);}}
+ if(s.operations){for(const x of activeShuttles(s)){if(current)Object.assign(x,currentMotion(x,current),{hyperspaceCurrent:current});newShuttleMovement(x,s.turn);if(attachedPod(x)){x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){const c=hyperspaceCurrentForUnit(current,fighterFlightData(x.flightType));if(c)Object.assign(x,currentMotion(x,c),{hyperspaceCurrent:c});newFighterMovement(x,s.turn);}}
  for(const ship of s.ships)if(ship.private_state?.trial?.grappleMovement)followGrapples(s,beforeGrappleMovement.get(ship.id),ship);
  refreshPods(s);sampleSustainedMovement(s);
  checkVictory(s);

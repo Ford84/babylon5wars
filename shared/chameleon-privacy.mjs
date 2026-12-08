@@ -1,0 +1,79 @@
+import {CATEGORIES} from './adaptive-armour.mjs';
+// CSS output boundary. Construct public objects explicitly; never recursively
+// scrub an authoritative snapshot or reuse private result objects in API JSON.
+import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
+const clone=x=>structuredClone(x);
+// Explicit scalar trace fields; never serialize the raw flight or dice context.
+const safeSpecial=o=>o.weaponId==='electro-pulse-gun'?{weaponId:o.weaponId,slot:o.slot,effect:o.effect===true,dropoutAtEndOfTurn:o.dropoutAtEndOfTurn===true,skipped:o.skipped===true,criticalRoll:o.criticalRoll}:o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
+const safeTrace=t=>({systemId:t.systemId,targetId:t.targetId,collateral:t.collateral,chart:t.chart,roll:t.roll,reroll:t.reroll,remaining:t.remaining,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
+// The restricted preview needs own SCS data, not a copy of every runtime
+// field. In particular do not pass private targeting snapshots, EW records,
+// hidden-damage contexts, or dice transactions through an owner payload.
+function ownerPreviewTrial(t){
+ const css=t.chameleon;
+ return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),apparentWeaponStatus:clone(css.apparentWeaponStatus??{}),apparentDefences:clone(css.apparentDefences),apparentConditionEffects:clone(css.apparentConditionEffects),combatJournal:clone(css.combatJournal??[])}}:{})};
+}
+export function cssPublicAttack(a,units,lookup){
+ const shown=a.cssComparison?.apparent??a;
+ const source=units.find(u=>u.id===a.shipId),h=lookup(source?.private_state?.trial?.libraryId??source?.public_state?.libraryId);
+ const mount=h?.weaponMounts?.find(m=>m.id===a.mountId);
+ if(!a.publicId||!mount)throw new RangeError('Missing public CSS attack identity');
+ return {id:a.publicId,shipId:a.shipId,targetId:a.targetId,weaponId:mount.weaponId,mode:shown.mode,order:shown.order,roll:shown.roll,targetNumber:shown.targetNumber,hit:shown.hit};
+}
+export function cssPublicOutcome(o,aliases){
+ const attackId=aliases[o.attackId];
+ if(!attackId)throw new RangeError('Missing public CSS outcome identity');
+ // The incoming outcome must already be selected from the apparent track.
+ const trace=(o.trace??[]).map(safeTrace);
+ return {attackId,targetId:o.targetId,damage:o.damage,...(o.flash===true?{flash:true,collateral:o.collateral===true}:{}),...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
+}
+const safeAttack=a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,weaponId:a.weaponId,mode:a.mode,order:a.order,roll:a.roll,targetNumber:a.targetNumber,hit:a.hit});
+const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,...(o.flash===true?{flash:true,collateral:o.collateral===true}:{}),...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
+// A small audited event vocabulary. Anything not explicitly mapped is private
+// until the full ordinary journal has a corresponding safe projection.
+// No raw details, labels, system names, initiative bonuses or real CP totals.
+export function cssPublicEvents(events){
+ return events.flatMap(e=>{
+  const base={turn:e.turn,phase:e.phase,type:e.type};
+  if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
+  if(e.type==='css_public_burst_journal')return [{...base,attacks:(e.attacks??[]).map(a=>({attackId:a.attackId,entries:(a.entries??[]).filter(x=>['location','primary','aspect','section','system'].includes(x.kind)&&(typeof x.value==='string'||Number.isSafeInteger(x.value))).map(x=>({kind:x.kind,value:x.value}))}))}];
+  if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
+  if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
+  if(e.type==='css_apparent_adaptive_allocated')return [{...base,shipId:e.shipId,allocated:Object.fromEntries(CATEGORIES.filter(c=>Number.isSafeInteger(e.allocated?.[c])&&e.allocated[c]>0).map(c=>[c,e.allocated[c]]))}];
+  if(['css_apparent_defence_criticals','css_apparent_burst_criticals'].includes(e.type))return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
+  if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
+  if(e.type==='phase_advanced')return [{...base,to:e.to}];
+  if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(['fire_committed','defence_committed'].includes(e.type))return [{...base,playerId:e.playerId}];
+  if(e.type==='ship_withdrew')return [{...base,shipId:e.shipId}];
+  return [];
+ });
+}
+export function cssChoiceView(s,playerId){
+ const p=s.pending?.[0],tier=s.cssShipTier;
+ if(!p||!tier||p.privateCSS||(p.actorId??[...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].find(u=>u.id===p.targetId)?.owner_id)!==playerId)return null;
+ const a=tier.attacks.find(x=>x.id===p.attackId);
+ if(!a?.publicId)throw new RangeError('Missing public damage choice identity');
+ return {attackId:a.publicId,targetId:p.targetId,type:p.type,choices:clone(p.choices)};
+}
+export function cssChoiceCommand(s,playerId,command){
+ const p=cssChoiceView(s,playerId);
+ if(!p||command.attackId!==p.attackId||!p.choices.includes(command.value))throw new RangeError('Select a currently eligible defender choice');
+ return {...command,attackId:s.pending[0].attackId};
+}
+// Explicitly limited CSS server preview. Not yet the normal interactive view:
+// its shape differs and must not be used to signal the presence of CSS.
+export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActors}){
+ const ships=s.ships.map(u=>{
+  const t=u.private_state.trial,own=u.owner_id===playerId;
+  const projected=projectedChameleonShip(s,u,playerId,lookup,condition);
+  if(projected)return {...projected,public_state:{...projected.public_state,condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
+  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),weaponStatus:publicWeaponActivation(u,lookup(t.libraryId),s.turn,condition),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t)}}:{})};
+ });
+ const tier=s.cssShipTier;
+ const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);
+ // No authoritative snapshot, raw declarations, raw event log, dice transaction,
+ // private opponent conditions, hidden journals or unredacted attack IDs.
+ const dice=tier?tier.publicJournal.map(d=>({attackId:tier.attacks.find(a=>a.id===d.attackId)?.publicId,playerId:d.playerId,roll:d.roll,hit:d.hit,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:clone(d.damageDice)})):[];
+ return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
+}

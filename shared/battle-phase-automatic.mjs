@@ -1,3 +1,7 @@
+import {graviticShieldConfig,graviticEmitterOnline,commitShieldProjectors} from './gravitic-shields.mjs';
+import {cssAdaptiveDecisionRequired,apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+import {modernFireAvailable} from './vorlon-combat-bridge.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {initiativeOrder} from './battle-initiative.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
@@ -46,7 +50,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
   if(!(s.operations&&true))return false;
   let changed=false;
   const {members,markShip,checkVictory,startMovement}=context;
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!effectiveCondition(trial(ship),s.turn).destroyedSystems.includes('jump_aft_centre'))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&effectiveCondition(trial(ship),s.turn).destroyedSystems.includes(x.id)))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
    if(checkVictory(s)){changed=true;}else if(members(s).every(p=>s.locks[p])){startMovement(s,die);changed=true;}
 
   return changed;
@@ -64,7 +68,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
   if(!(s.operations&&true))return false;
   let changed=false;
   const {members,markShip,completeTurn}=context;
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.autonomousShuttleOperation&&!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
    if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
 
   return changed;
@@ -78,8 +82,9 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const hull=hullProfile(t.libraryId),backup=hasBackupCommand(hull);
     // A surviving alternative C&C is a player decision even when current sensors are disabled.
     if(backup&&availableCommandSystems(hull,t).length>1)continue;
+    const g=graviticShieldConfig(hull);if(Object.values(g?.emitters??{}).some(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,s.turn,e.destroyedSystems,t.powerAllocation?.deactivated??[])))continue;
     const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
-    if(!adaptiveDecisionRequired(t,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
+    if(!adaptiveDecisionRequired(t,s.turn)&&!cssAdaptiveDecisionRequired(t.chameleon,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,{});t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
    }
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
 
@@ -104,7 +109,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
    for(const ship of ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
-    const any=hull.weaponMounts.some(m=>{
+    const any=hull.powerModel==='capacitor'?modernFireAvailable(ship,s.turn):hull.weaponMounts.some(m=>{
      if(ballisticProfile(m.weaponId)||['gravity-net','pulsar-mine'].includes(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);

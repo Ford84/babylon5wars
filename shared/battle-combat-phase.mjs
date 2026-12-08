@@ -1,3 +1,5 @@
+import {modernShotModifiers} from './vorlon-modern-weapons.mjs';
+import {isCapacitorHull} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {resolveEnergyMineTier} from './energy-mine-battle.mjs';
@@ -17,11 +19,84 @@ import {facingDirections} from './weapon-targeting.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
 import {activeFighterFlights,activeShuttles} from './vorchan-operations.mjs';
 import {projectTrial} from './ship-condition.mjs';
+import {hasBattleChameleon,refreshBattleChameleons,revealForObservedGuns} from './battle-chameleon.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {prepareCSSStandardTier,replayCSSStandardTier} from './chameleon-standard-tier.mjs';
+import {cssPublicAttack,cssPublicOutcome} from './chameleon-privacy.mjs';
 const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
+// This restricted conventional-fire route is exercised by server-side tests.
+// CSS remains barred from public Worker battles until every phase is safe.
+function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
+ if(!s.cssShipTier){
+  s.cssShipTier=prepareCSSStandardTier(s,attackShips(s),die);
+  s.combatStarted=true;
+  s.fireSnapshot=s.cssShipTier.snapshot;
+  // Public-facing summaries use the apparent hit only. The snapshot and dual
+  // journals are authoritative private data, never serialized by a view.
+  s.dice=s.cssShipTier.publicJournal.map(d=>({attackId:d.attackId,playerId:d.playerId,roll:d.roll,hit:d.hit,damageDice:[...d.damageDice],locationRoll:d.locationRoll,primaryRoll:d.primaryRoll}));
+  s.attacks=s.cssShipTier.attacks.map(a=>cssPublicAttack(a,s.cssShipTier.snapshot,hullProfile));
+  record(s,'css_public_fire',{attacks:s.attacks});
+ }
+ const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die);
+ const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
+ tier.privateChoices=adjudication.privateChoices;
+ s.pending=adjudication.pending.map(x=>({...x,targetId:x.targetId??tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
+ if(!adjudication.complete)return;
+ // Commit only after both damage tracks and every ordinary defender choice
+ // are resolved, preserving the simultaneous tier's original firing snapshot.
+ // Mirror ordinary ship-tier small-craft damage and interceptor firing history.
+ if(s.operations){
+  for(const craft of activeShuttles(s)){const d=adjudication.states[craft.id];if(d)applyShuttleDamageState(craft,d,s.turn);}
+  for(const flight of s.fighterFlights??[]){
+   const d=adjudication.states[flight.id];if(d)Object.assign(flight,stampFighterDamage(flight,d,s.turn));
+   for(const update of s.defences.flatMap(x=>x.fighterUpdates??[]).filter(x=>x.id===flight.id)){
+    if(update.lastWeaponTurn!=null)flight.lastWeaponTurn=Math.max(flight.lastWeaponTurn??0,update.lastWeaponTurn);
+    for(const [key,value] of Object.entries(update.weaponHistory??{}))(flight.weaponHistory??={})[key]=Math.max(flight.weaponHistory?.[key]??0,value);
+   }
+  }
+ }
+ for(const ship of s.ships){
+  const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];
+  if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];
+  for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
+  const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
+  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of tier.attacks.filter(x=>x.shipId===ship.id)){
+   const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId);
+   const out=adjudication.outcomes.find(x=>x.attackId===a.id);
+   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
+  }
+  if(t.chameleon){
+   const privateRows=tier.attacks.filter(a=>a.mode!=='Flash'&&a.targetId===ship.id&&a.cssComparison).map(a=>{
+    const actual=a.cssComparison.actual,d=tier.burstJournals?.[a.id]?.privateJournal??tier.beamJournals?.[a.id]?.privateJournal??tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
+    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice],...(d.subVolleys?{subVolleys:d.subVolleys}:{}),...(d.burstJournal?{burstJournal:d.burstJournal}:{}),...(d.volleyRoll!==undefined?{volleyRoll:d.volleyRoll}:{})}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
+   });
+   for(const row of (adjudication.cssPrivateOutcomes??[]).filter(o=>o.targetId===ship.id&&tier.attacks.some(a=>a.id===o.attackId&&a.mode==='Flash'))){const a=tier.attacks.find(a=>a.id===row.attackId),j=tier.flashJournals?.[a.id]?.private?.[ship.id]??[];privateRows.push({turn:s.turn,attack:{id:a.publicId,shipId:a.shipId,targetId:ship.id,mode:'Flash',hit:true},dice:{attackId:a.publicId,damageDice:[...(tier.privateJournal[a.id]??tier.publicJournal.find(d=>d.attackId===a.id))?.damageDice??[]],flashJournal:j},outcomes:row.outcomes.map(o=>cssPublicOutcome(o,aliases))});}
+   t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
+  }
+  applyBurstJumpReset(t,s.turn);
+  ship.private_state.trial=projectTrial(t,s.turn);
+ }
+ s.baseSectionChoices=adjudication.baseSectionLedger;
+ const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&(a.cssComparison||a.mode==='Flash'))),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
+ record(s,'css_public_damage',{outcomes:publicOutcomes});
+ if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
+ const burst=tier.attacks.filter(a=>tier.burstJournals?.[a.id]&&a.mode==='Special'&&(a.cssComparison?.apparent??a).hit).map(a=>({attackId:a.publicId,entries:tier.burstJournals?.[a.id]?.publicJournal?.burstJournal??[]}));
+ if(burst.length)record(s,'css_public_burst_journal',{attacks:burst});
+ delete s.cssShipTier;s.pending=[];s.damageRolled=true;
+ refreshBattleChameleons(s,effectiveCondition);endTurn(s,die);
+}
 export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
+ if(hasBattleChameleon(s)){
+  // Defensive guns are observed only when actually allocated, not reserved.
+  for(const u of s.ships)revealForObservedGuns(s,u,[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive'&&x.shipId===u.id)),...s.defences.flatMap(d=>d.defence.assignments.filter(x=>x.shipId===u.id))],hullProfile);
+  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
+  if(s.energyMinePending||s.energyMineTier||(s.ballisticSalvos??[]).some(a=>a.proximity&&!a.cancelled&&!a.resolved))fail('CSS area-effect orchestration is not enabled');
+  return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
+ }
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
@@ -29,6 +104,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
+ if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
  const ships=attackShips(s);
  if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId)))&&beginGuidedCombat(s,ships))return;
  if(s.resolution)return;
@@ -54,7 +130,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   record(s,'weapons_fired',{attacks:fire.results.map(attack=>{
    const source=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId),dice=s.dice.find(r=>r.attackId===attack.id);
    const range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
-   const damage=attack.hit?rollVorchanDamage({libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,damageLoss:trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0}):null;
+   const damage=attack.hit?rollVorchanDamage({committedShot:attack,libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,damageLoss:modernShotModifiers(attack,trial(source))?.damageLoss??(trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0)}):null;
    return {...attack,from:{q:source.q,r:source.r},to:{q:target.q,r:target.r},effect:['Raking','Piercing','Sustained'].includes(attack.mode)?'beam':hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===hullProfile(source.public_state.libraryId).weaponMounts.find(m=>m.id===attack.mountId)?.weaponId)?.class==='Plasma'?'plasma':'pulse',damageDice:dice.damageDice,damageResult:damage,damage:damage?.damage??null};
   })});
  }
@@ -71,10 +147,10 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  s.baseSectionChoices=adjudication.baseSectionLedger;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const ship of s.ships){
-  const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];applyBurstJumpReset(t,s.turn);
+  const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];applyBurstJumpReset(t,s.turn);
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
-  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of used.filter(x=>x.shipId===ship.id))if(!isCapacitorHull(hullProfile(t.libraryId)))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
   for(const a of s.defences.flatMap(d=>d.defence.assignments).filter(x=>x.shipId===ship.id)){const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});}
   for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);

@@ -1,3 +1,6 @@
+import {visualSizeFor} from '../shared/visual-size-catalogue.mjs';
+import {hullModel} from '../shared/ship-assets.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
 import {SMALL_CRAFT_ASSETS} from '../shared/ship-assets.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {chromium} from 'playwright';
@@ -48,6 +51,9 @@ try{
   });
   assert.ok(fonts.length>0,'No editable text font requests');
   assert.ok(fonts.every(f=>f.loaded),'Missing exact font face: '+JSON.stringify(fonts.filter(f=>!f.loaded)));
+  const substitutions=await art.locator('[data-source-font-family]').evaluateAll(nodes=>nodes.map(n=>({source:n.getAttribute('data-source-font-family'),rendered:n.getAttribute('font-family')})));
+  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);assert.equal(f.rendered,'City');}
+  if(substitutions.length)console.log('Explicit SCS ancillary font substitutions '+id+': '+JSON.stringify([...new Set(substitutions.map(f=>f.source))]));
   const marks=sheet.locator('g > rect[fill="#df1538"]');
   assert.equal(await marks.count(),0);
   await page.locator('#damage-all').click();
@@ -85,7 +91,8 @@ try{
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
   const whiteStar=initial.entries.find(u=>u.id==='white-star');
   assert.equal(whiteStar.url,'/models/ships/minbari-white-star-textured.glb.gz');
-  assert.ok(close(whiteStar.extent,14,0.05),'White Star must fit its 14-unit tactical footprint: '+JSON.stringify(whiteStar));
+  const whiteStarSize=visualSizeFor(hullProfile('minbari-white-star-v3-2e-sf'),{lookup:hullProfile});
+  assert.ok(close(whiteStar.extent,whiteStarSize.mapSize,0.05),'White Star must fit its standard tactical footprint: '+JSON.stringify(whiteStar));
   assert.ok(close(whiteStar.yaw,facingYawRadians(3)-Math.PI/2),'White Star must use the negative-X source nose correction');
   assert.ok(close(whiteStar.x,whiteStar.anchor.x)&&close(whiteStar.z,whiteStar.anchor.z),'White Star tactical anchor shifted');
   const handle=await canvas.elementHandle();
@@ -119,7 +126,7 @@ try{
  });
  if(only&&!sheetOnly)await check('candidate-model-'+only,async()=>{
   await page.goto('http://127.0.0.1:5173/');await page.locator('#model-race-choice').selectOption(await page.evaluate(async id=>{const {shipRaceId}=await import('/shared/ship-races.mjs');const {SHOWCASE_MODELS}=await import('/shared/ship-assets.mjs');return shipRaceId(SHOWCASE_MODELS.find(m=>m.id===id));},only));await page.locator('#vorchan-model-choice').selectOption(only);
-  await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+  await page.getByTestId('model-3d-preview').click();await page.locator('.model-viewer-status').filter({hasText:hullModel(only)?.format==='token'?'temporary tactical counter (3D model pending)':'drag to rotate'}).waitFor({timeout:60000});
   await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
   const preview=page.locator('.model-showcase-canvas canvas');await preview.scrollIntoViewIfNeeded();
   await preview.screenshot({path:dir+'/'+only+'-model.png'});
@@ -131,8 +138,8 @@ try{
   assert.equal(initial.row.assetId,only);assert.equal(initial.row.renderedUrl,initial.model.url);
   assert.ok(Number.isFinite(initial.row.extent)&&initial.row.extent>0);
   assert.ok(close(initial.row.x,initial.row.anchor.x)&&close(initial.row.z,initial.row.anchor.z));
-  // Minbari assets use their native geometry scale, unlike normalised hulls.
-  // Measure the independent registered GLB, not the on-map audit itself.
+  // Measure the independent registered GLB, retaining the legacy native-scale
+  // expectation only where the visual catalogue has no approved category.
   const expected=await page.evaluate(async id=>{
    const THREE=await import('/node_modules/.vite/deps/three.js').catch(()=>import('three'));
    const {hullModel}=await import('/shared/ship-assets.mjs');
@@ -140,13 +147,15 @@ try{
    const model=hullModel(id),lease=acquireModelAsset(model);
    try{
     const source=(await lease.ready).clone(true);
-    source.position.set(0,0,0);source.rotation.set(0,0,0);
+    source.position.set(0,0,0);source.rotation.set(...(model.mapRotation??[0,0,0]));
     source.updateMatrixWorld(true);
     const size=new THREE.Box3().setFromObject(source).getSize(new THREE.Vector3());
-    return {nativeExtent:Math.max(size.x,size.z),scale:model.mapScale??1,mapSize:model.mapSize};
+    return {nativeExtent:Math.max(size.x,size.z),maxAxisExtent:Math.max(size.x,size.y,size.z),scale:model.mapScale??1,mapSize:model.mapSize};
    }finally{lease.release();}
   },only);
-  const footprint=expected.nativeExtent*expected.scale;
+  const size=visualSizeFor(hullProfile(only),{lookup:hullProfile});
+  assert.ok(Number.isFinite(expected.nativeExtent)&&expected.nativeExtent>0,'Invalid source geometry');
+  const footprint=size&&!size.provisional?size.mapSize*expected.nativeExtent/expected.maxAxisExtent:expected.nativeExtent*expected.scale;
   assert.ok(Number.isFinite(footprint)&&footprint>0,'Invalid registered asset footprint');
   assert.ok(Math.abs(initial.row.extent-footprint)<.05,'Incorrect tactical footprint: '+JSON.stringify({actual:initial.row.extent,expected:footprint,...expected}));
   console.log('CANDIDATE_TACTICAL_FOOTPRINT '+JSON.stringify({id:only,actual:initial.row.extent,expected:footprint,...expected}));

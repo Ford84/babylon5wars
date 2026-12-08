@@ -7,7 +7,7 @@ import {electroPulseUnitEligible,electroPulseCandidates,replayElectroPulseHit,ap
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {beginGuidedCombat,guidedCombatView,advanceGuidedCombat} from '../shared/guided-combat.mjs';
 const fighter=()=>({...newSentriFlight(),id:'f',kind:'fighter-flight',owner_id:'b',status:'deployed',q:1,r:0,facing:0});
-const shooter={id:'s',owner_id:'a',private_state:{trial:{condition:{damage:{tracks:{}},effects:{weapons:{ep:{damageLoss:2}}}}}}};
+const shooter={id:'s',owner_id:'a',public_state:{libraryId:'minbari-tinashi-v3-2e-sf'},private_state:{trial:{libraryId:'minbari-tinashi-v3-2e-sf',condition:{damage:{tracks:{}},effects:{weapons:{ep_10:{damageLoss:2}}}}}}};
 const a={id:'s:ep:1',shipId:'s',targetId:'f',mountId:'ep',gun:1,order:1,mode:'Special',hit:true,blockers:[]};
 test('registered special card forces guided processing without conventional damage',()=>{
  assert.equal(weaponRecord('electro-pulse-gun').class,'Electromagnetic');
@@ -27,12 +27,12 @@ test('guided queue chooses an individual fighter before rolling',()=>{
 test('special tier journal replays effect without physical damage and defers dropout',()=>{
  const f=fighter();f.fighters[0].damage=10;f.fighters[0].destroyed=true;
  assert.deepEqual(electroPulseCandidates(f,f),[2,3,4,5,6]);
- const r=adjudicateVorchanShipTier({ships:[shooter,f],attacks:[a],rollJournal:[{attackId:a.id,epSlot:2,epCriticalRoll:3}],initialDamage:{s:{tracks:{}},f}});
+ const r=adjudicateVorchanShipTier({ships:[shooter,f],attacks:[{...a,mountId:'ep_10'}],rollJournal:[{attackId:a.id,epSlot:2,epCriticalRoll:3}],initialDamage:{s:{tracks:{}},f}});
  assert.equal(r.complete,true);assert.equal(r.epEffects.length,1);assert.equal(r.states.f.fighters[1].droppedOut,false);
  const s={turn:2,fighterFlights:[r.states.f],shuttles:[],electroPulseDropouts:{turn:2,shots:[],index:0,effects:r.epEffects,applied:false}},events=[];
  applyBattleElectroPulseDropouts(s,(_,type,event)=>events.push({type,event}));
  assert.equal(s.fighterFlights[0].fighters[1].droppedOut,true);assert.equal(s.fighterFlights[0].fighters[1].damage,0);
  applyBattleElectroPulseDropouts(s,()=>{throw Error('duplicate application');});assert.equal(events.length,1);
- assert.equal(replayElectroPulseHit({source:shooter,target:f,state:f,attack:a,journal:{epSlot:2,epCriticalRoll:2}}).effect,false);
- assert.throws(()=>replayElectroPulseHit({source:shooter,target:f,state:f,attack:a,journal:{epSlot:1,epCriticalRoll:6}}));
+ assert.equal(replayElectroPulseHit({source:shooter,target:f,state:f,attack:{...a,mountId:'ep_10'},journal:{epSlot:2,epCriticalRoll:2}}).effect,false);
+ assert.throws(()=>replayElectroPulseHit({source:shooter,target:f,state:f,attack:{...a,mountId:'ep_10'},journal:{epSlot:1,epCriticalRoll:6}}));
 });

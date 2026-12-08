@@ -31,5 +31,5 @@ export const PHASE_ACTORS=Object.freeze({
  critical_resolution:s=>s.criticalResolution?[s.criticalResolution.actorId]:null,
  ew_disruption:s=>[s.elintDisruptions.find(x=>x.removed===null)?.actorId].filter(Boolean),
  movement:s=>{if(s.operations){const unit=currentMover(s);return unit?[unit.owner_id]:[];}return (s.moveOrder||[]).filter(id=>!s.locks[id]&&liveShip(s.ships.find(x=>x.owner_id===id),s.turn)).slice(0,1);},
- fire_resolution:s=>s.resolution?[s.resolution.actorId]:s.combatStarted?distinct((s.pending||[]).map(x=>[...s.ships,...(s.fighterFlights||[])].find(y=>y.id===x.targetId)?.owner_id).filter(Boolean)):null
+ fire_resolution:s=>s.resolution?[s.resolution.actorId]:s.combatStarted?distinct((s.pending||[]).map(x=>x.actorId??[...s.ships,...(s.fighterFlights||[]),...(s.shuttles||[])].find(y=>y.id===x.targetId)?.owner_id).filter(Boolean)):null
 });

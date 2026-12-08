@@ -5,13 +5,22 @@ export const CARGO_FLYER=Object.freeze({id:'minbari-cargo-flyer',name:'Cargo Fly
 // Narn cargo shuttle: Arcismus 2E/SF; T'Lacran and T'Los 2E/RP2.
 // Compendium Cargo Shuttles, ordinary shuttle initiative and movement.
 export const NARN_CARGO_SHUTTLE=Object.freeze({id:'narn-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:8,armour:1,defence:Object.freeze({forward:10,aft:10,port:12,starboard:12}),initiativeBonus:9,turnFraction:1/3,weapon:null});
-export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:null;}
+// Centauri Lias Supply Ship, Version 2: 2E/SF p.1; five 10-box unarmed cargo shuttles.
+export const CENTAURI_CARGO_SHUTTLE=Object.freeze({id:'centauri-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:10,armour:0,defence:Object.freeze({forward:12,aft:12,port:14,starboard:14}),initiativeBonus:9,turnFraction:1/3,weapon:null});
+export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:id===CENTAURI_CARGO_SHUTTLE.id?CENTAURI_CARGO_SHUTTLE:null;}
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const check=(v,m)=>{if(!v)throw new RangeError(m);};
 export const isCargoFlyer=c=>!!cargoCraftProfile(c?.craftType);
 export const cargoHolds=h=>(h?.scs?.systems??[]).filter(x=>x.kind==='cargo');
 export const nativeCargoCapacity=h=>h?.hangar?.cargoFlyers??0;
 export const cargoBayCompatible=h=>h?.hangar?.bays?.length?h.hangar.bays.some(b=>(b.cargoFlyers??0)>0):(nativeCargoCapacity(h)>0||(!h?.hangar?.assaultShuttles&&!h?.hangar?.flyers&&!h?.hangar?.breachingPods&&!h?.hangar?.lifeboats&&!h?.hangar?.yachts&&((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2));
+// A dedicated typed bay cannot silently accept a different racial cargo
+// profile (8, 10 and 16-box craft are not interchangeable installations).
+// A non-native ordinary bay retains the reviewed two-box recovery rule.
+export function cargoRecoveryCompatible(c,h){
+ if(!isCargoFlyer(c)||!cargoBayCompatible(h))return false;
+ return !nativeCargoCapacity(h)||c.craftType===h.hangar?.cargoFlyerProfile;
+}
 export const hangarBoxCost=(c,h)=>isCargoFlyer(c)&&!nativeCargoCapacity(h)?2:1;
 export function cargoCapacity(c){const profile=cargoCraftProfile(c?.craftType);check(profile&&int(c.damage)&&c.damage<=profile.boxes,'Invalid cargo craft damage');return c.status==='destroyed'?0:profile.boxes-c.damage;}
 export function carrierCargoFlyers(ship,hull){

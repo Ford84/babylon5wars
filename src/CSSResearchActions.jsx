@@ -1,0 +1,55 @@
+import {graviticShieldConfig,graviticShieldPowerPlan} from '../shared/gravitic-shields.mjs';
+import {fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
+import {weaponType} from '../shared/weapon-types.mjs';
+import React,{useState} from 'react';
+import {Power} from './PowerActions.jsx';
+import {Movement} from './MovementActions.jsx';
+import {EWActions,ElintDisruption} from './ElintActions.jsx';
+import {Weapons} from './WeaponActions.jsx';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {apparentSignature} from '../shared/chameleon-sensors.mjs';
+import {labelSystem} from '../shared/ship-condition.mjs';
+function Defence({detail,ship,send,busy}){
+ const r=detail.researchDefence,[assignments,setAssignments]=useState({}),[directions,setDirections]=useState({});
+ if(detail.damageChoice){const p=detail.damageChoice;return <><p>Allocate The Apparent Hit</p>{p.choices.map(value=><button key={value} disabled={busy} onClick={()=>send({type:'damage-choice',attackId:p.attackId,value})}>{String(value).replaceAll('_',' ')}</button>)}</>;}
+ if(!r)return <p>Waiting For Combat Resolution.</p>;
+ const key=a=>a.mountId+':'+a.gun;
+ const name=id=>detail.ships.find(s=>s.id===id)?.label??'Vessel';
+ return <><h3>Incoming Fire</h3>{r.incoming.map(a=><p key={a.id}>{name(a.shipId)} · {a.weaponId} · {a.mode}</p>)}{r.directions.map(d=><label key={d.id}>{name(d.sourceId)} — Incoming Direction<select value={directions[d.id]??''} onChange={e=>setDirections(old=>({...old,[d.id]:e.target.value}))}><option value="">Select Direction</option>{d.choices.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{r.reserves.map(a=><label key={key(a)}>{labelSystem(a.mountId,ship.public_state.libraryId)} · Gun {a.gun}<select value={assignments[key(a)]??''} onChange={e=>setAssignments(old=>({...old,[key(a)]:e.target.value}))}><option value="">Do Not Intercept</option>{r.incoming.map(x=><option key={x.id} value={x.id}>{name(x.shipId)} · {x.weaponId}</option>)}</select></label>)}
+ <button disabled={busy||r.directions.some(d=>!directions[d.id])} onClick={()=>send({type:'defence',directions,assignments:r.reserves.filter(a=>assignments[key(a)]).map(a=>({...a,attackId:assignments[key(a)]}))})}>Lock Defence And Resolve Fire</button></>;
+}
+function SignaturePower({t,send,...props}){
+ const css=t.chameleon,apparent=css?.disguiseHullId&&!css.revealed?hullProfile(css.disguiseHullId):null;
+ const [status,setStatus]=useState(()=>apparent?apparentSignature(css,apparent):{});
+ const defences=css?.apparentDefences,config=apparent&&defences?graviticShieldConfig(apparent):null;
+ const fixed=apparent&&defences?fixedSystemPower(apparent):{},switchable=apparent&&defences?apparent.scs.systems.filter(x=>['shield','jammer','shield-generator'].includes(x.kind)&&Object.hasOwn(fixed,x.id)):[];
+ const dead=apparent?apparent.scs.systems.filter(x=>(css.apparentDamage?.tracks?.[x.id]?.marked??0)>=x.boxes).map(x=>x.id):[];
+ const [inactive,setInactive]=useState(()=>defences?.deactivated??[]),[emitters,setEmitters]=useState(null);
+ const eligible=Object.values(config?.emitters??{}).filter(x=>!dead.includes(x.id)&&!dead.includes(x.generatorId)&&!inactive.includes(x.generatorId));
+ const plan=config?graviticShieldPowerPlan(config,defences.advancedSystems,{turn:props.turn,selected:emitters===null?undefined:emitters.filter(id=>eligible.some(x=>x.id===id)),dead,deactivated:inactive,shutdown:dead.includes('reactor')}):null;
+ return <>{apparent&&<fieldset disabled={props.busy}><legend>Private False Weapon Signature</legend><p>Choose Which Apparent Weapons Seem Powered. This Does Not Change Actual Power Or Arming.</p>{apparent.weaponMounts.map(m=><label key={m.id}><input type="checkbox" checked={status[m.id]??true} onChange={e=>setStatus(old=>({...old,[m.id]:e.target.checked}))}/>{labelSystem(m.id,apparent.id)}</label>)}</fieldset>}{switchable.length>0&&<fieldset disabled={props.busy}><legend>Private Apparent Defensive Power</legend>{switchable.map(x=><label key={x.id}><input type="checkbox" checked={!inactive.includes(x.id)&&!dead.includes(x.id)} disabled={dead.includes(x.id)} onChange={ev=>setInactive(old=>ev.target.checked?old.filter(id=>id!==x.id):[...old,x.id])}/>{labelSystem(x.id,apparent.id)}</label>)}{plan&&<><p>Apparent Additional Shield Demand {plan.totalPower}</p>{eligible.map(x=><label key={x.id}><input type="checkbox" checked={plan.active.includes(x.id)} onChange={ev=>setEmitters(ev.target.checked?[...plan.active,x.id]:plan.active.filter(id=>id!==x.id))}/>{labelSystem(x.id,apparent.id)}</label>)}</>}</fieldset>}<Power {...props} t={t} send={c=>send(apparent?{...c,apparentWeaponStatus:status,...(defences?{apparentDefenceDeactivated:inactive}:{}),...(plan?{apparentActiveGraviticShields:plan.active}:{})}:c)}/></>;
+}
+function ApparentEW({t,turn,send,busy,...props}){
+ const armour=!t.chameleon?.revealed?t.chameleon?.apparentDefences?.advancedSystems?.adaptiveArmour:null;
+ const [additions,setAdditions]=useState({}),opts=armour?adaptiveOptions(armour,turn):null;
+ const spent=Object.values(additions).reduce((a,b)=>a+b,0),preSpent=Object.entries(additions).reduce((a,[c,n])=>a+Math.max(0,n-(opts?.learned[c]??0)),0);
+ const invalid=!!opts&&(spent>opts.remaining||preSpent>opts.preRemaining);
+ return <>{armour&&<fieldset disabled={busy}><legend>Private Simulated Adaptive Armour · Announced With EW</legend><p>{opts.remaining-spent} Of {armour.pool} Points Remaining. Separate From Real Armour And Sensor EW.</p>{Object.entries(armour.allocated).map(([c,n])=><p key={c}>{weaponType(c).label} +{n}</p>)}{Object.entries(opts.available).filter(([,n])=>n>0).map(([c,n])=><label key={c}>Add {weaponType(c).label} Armour<select value={additions[c]??0} onChange={e=>setAdditions(old=>({...old,[c]:Number(e.target.value)}))}>{Array.from({length:n+1},(_,i)=><option key={i} value={i}>{i}</option>)}</select></label>)}{invalid&&<p className="error">Apparent Armour Pool Or Starting Allowance Exceeded</p>}</fieldset>}<EWActions {...props} t={t} turn={turn} busy={busy||invalid} send={c=>send(armour?{...c,apparentAdaptiveArmour:additions}:c)}/></>;
+}
+export default function CSSResearchActions({detail,userId,send,busy}){
+ const phase=detail.game.phase_id,[penalty,setPenalty]=useState(0);
+ const ship=detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
+ if(!t||detail.game.status!=='active')return null;
+ if(!detail.needsAction)return <section className="panel"><h2>Waiting For Opponent</h2></section>;
+ const props={ship,t,turn:detail.turn,detail,busy,send:c=>send({...c,shipId:ship.id})};
+ return <section className="panel"><h2>Research Battle Actions</h2>
+ {phase==='power'&&<SignaturePower {...props}/>}
+ {phase==='initiative'&&<><label>Voluntary Initiative Modifier<input type="number" min="-20" max="0" value={penalty} onChange={e=>setPenalty(Math.max(-20,Math.min(0,Number(e.target.value)||0)))}/></label><button disabled={busy} onClick={()=>props.send({type:'initiative',unitId:ship.id,voluntaryPenalty:penalty})}>Roll Initiative</button></>}
+ {phase==='ew_commit'&&<ApparentEW {...props}/>}
+ {phase==='ew_disruption'&&<ElintDisruption {...props} userId={userId}/>}
+ {phase==='movement'&&<Movement {...props}/>}
+ {phase==='fire_commit'&&<><p>Standard, Raking, Piercing, Single-Target Pulse, Ship-Target Burst Beam And Reviewed Flash Weapons. No Called Shots.</p><Weapons {...props}/></>}
+ {phase==='fire_resolution'&&<Defence {...props}/>}
+ </section>;
+}

@@ -85,9 +85,12 @@
       "description": "Inclusive selected service period, independent of original printed serviceYear. Null end is open-ended."
     },
     "serviceYear": {
-      "type": "integer",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0,
-      "description": "Printed year in service"
+      "description": "Printed year; null only for explicit Ancient or Primordial service label on capacitor drafts"
     },
     "combatPoints": {
       "type": "integer",
@@ -893,6 +896,51 @@
     "unmanned": {
       "type": "boolean",
       "description": "Source-reviewed unmanned orbital satellite"
+    },
+    "powerModel": {
+      "enum": [
+        "reactor",
+        "capacitor"
+      ]
+    },
+    "serviceLabel": {
+      "enum": [
+        "Ancient",
+        "Primordial"
+      ]
+    },
+    "firstOneTechnology": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "advancedSensors": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "advancedArmour": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "vorlonWeaponProfile": {
+      "enum": [
+        "battleDestroyer",
+        "lightCruiser"
+      ],
+      "description": "Verified source-specific modern Vorlon card set"
+    },
+    "chameleonSensors": {
+      "type": "object",
+      "required": [
+        "sensorSystemId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sensorSystemId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Source-verified Chameleon Sensor Suite installation. Runtime activation remains blocked."
     }
   },
   "required": [
@@ -1029,7 +1077,7 @@
           },
           "minItems": 4,
           "maxItems": 4,
-          "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+          "description": "Original 612 \u00d7 792 rectangle [x1,y1,x2,y2]"
         }
       },
       "required": [
@@ -1264,6 +1312,10 @@
             "starboard"
           ],
           "description": "Physical thrust direction, when different from the printed damage section (e.g. Tinashi primary side thrusters)."
+        },
+        "rechargeRate": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -1315,6 +1367,15 @@
         },
         "arc": {
           "$ref": "#/$defs/arc"
+        },
+        "attachedSections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
         }
       },
       "required": [
@@ -1372,15 +1433,6 @@
           "minimum": 0,
           "description": "Dedicated pod slots"
         },
-        "shuttleOnly": {
-          "type": "boolean",
-          "description": "Printed bay restricted to ordinary or standard armed shuttles; not assault shuttles"
-        },
-        "externalShuttleTracks": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Number of shuttle spaces without individual printed craft damage tracks; separate craft records required"
-        },
         "fighterRestriction": {
           "type": "string",
           "minLength": 1,
@@ -1411,6 +1463,15 @@
           "type": "integer",
           "minimum": 0,
           "description": "Dedicated cargo craft slots"
+        },
+        "shuttleOnly": {
+          "type": "boolean",
+          "description": "Printed bay restricted to ordinary or standard armed shuttles; not assault shuttles"
+        },
+        "externalShuttleTracks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of shuttle spaces without individual printed craft damage tracks; separate craft records required"
         }
       },
       "required": [
@@ -1539,7 +1600,8 @@
         "cargoFlyerProfile": {
           "enum": [
             "minbari-cargo-flyer",
-            "narn-cargo-shuttle"
+            "narn-cargo-shuttle",
+            "centauri-cargo-shuttle"
           ],
           "description": "Source-reviewed dedicated cargo craft"
         },
@@ -1547,7 +1609,8 @@
           "type": "integer",
           "enum": [
             8,
-            16
+            16,
+            10
           ]
         }
       },

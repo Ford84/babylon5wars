@@ -133,12 +133,14 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free'){
- if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<2||entries.length>MAX_BATTLE_SHIPS||members.length!==2)throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null}={}){
+ const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
+ if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
- for(const m of members){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
+ for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
- for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!members.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+ for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+  if(ship.chameleonSensors!==undefined||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
@@ -146,10 +148,10 @@ export function validateFleet(entries,members,mapPreset,mode='free'){
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
- fleetDeploymentLimits(entries,members);
- for(const m of members){const flights=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>{const h=getBuiltinShip(x.catalogId);if(h?.faction!=='Earth Alliance')return [];return h.fixedFighterComplement?[{id:h.fixedFighterComplement.id,count:Math.ceil(h.fixedFighterComplement.count/6)}]:Object.entries(x.fighterFlights??{}).map(([id,count])=>({id,count}));});validateBadgerDeployment(flights);}
+ fleetDeploymentLimits(entries,selected);
+ for(const m of selected){const flights=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>{const h=getBuiltinShip(x.catalogId);if(h?.faction!=='Earth Alliance')return [];return h.fixedFighterComplement?[{id:h.fixedFighterComplement.id,count:Math.ceil(h.fixedFighterComplement.count/6)}]:Object.entries(x.fighterFlights??{}).map(([id,count])=>({id,count}));});validateBadgerDeployment(flights);}
  // Count each purchased flight; shared family cap applies to rare and uncommon variants.
- for(const m of members){const counts=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>Object.entries(x.fighterFlights??{}).filter(([,n])=>n>0).map(([id,count])=>({record:FIGHTER_CATALOG.find(f=>f.id===id),count})));validateVariantCounts(counts,id=>FIGHTER_CATALOG.find(f=>f.id===id)?.name??id);}
+ for(const m of selected){const counts=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>Object.entries(x.fighterFlights??{}).filter(([,n])=>n>0).map(([id,count])=>({record:FIGHTER_CATALOG.find(f=>f.id===id),count})));validateVariantCounts(counts,id=>FIGHTER_CATALOG.find(f=>f.id===id)?.name??id);}
  if(mode==='meeting')for(const a of entries.filter(x=>x.ownerId===members[0].user_id))for(const b of entries.filter(x=>x.ownerId===members[1].user_id))if(hexDistance(a,b)<30)throw new RangeError('Meeting Engagement fleets must start at least 30 hexes apart');
  return entries.map(x=>({...x,...(x.fleetService==='interstellar-alliance'?{fleetService:x.fleetService}:{}),speed:x.speed??0,fighterFlights:{...x.fighterFlights},...(combatFlyerCapacity(configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull)?{combatFlyers:x.combatFlyers??0}:{})}));
 }

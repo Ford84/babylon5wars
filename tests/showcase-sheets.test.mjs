@@ -36,7 +36,10 @@ test('prepared preview disappears only for its matching registered hull with liv
  assert.equal(preparedModelSuperseded(model,[{...hull,verification:{liveScsPending:true}}]),false);
 });
 
-test('Lias has its own model-only listing and Lessara keeps its own SCS',()=>{
- const lias=SHOWCASE_MODELS.find(m=>m.id==='centauri-lias'),lessara=SHOWCASE_MODELS.find(m=>m.id==='centauri-privateer-lessara-v1-2e-rp2');
- assert.ok(lias?.sheetPending);assert.equal(showcaseSheet(lias),null);assert.equal(lessara.url,lias.url);assert.equal(showcaseSheet(lessara).id,lessara.id);
+test('registered Lias has its own live sheet and Lessara keeps its own SCS',()=>{
+ const lias=SHOWCASE_MODELS.find(m=>m.id==='centauri-lias-v2-2e-sf'),lessara=SHOWCASE_MODELS.find(m=>m.id==='centauri-privateer-lessara-v1-2e-rp2');
+ assert.ok(lias&&!lias.sheetPending);assert.equal(showcaseSheet(lias).url,'/images/lias-v2-schematic.svg');
+ assert.equal(SHOWCASE_MODELS.some(m=>m.id==='centauri-lias'),false);
+ assert.equal(lessara.url,lias.url);assert.equal(showcaseSheet(lessara).id,lessara.id);
+ assert.notEqual(showcaseSheet(lessara).url,showcaseSheet(lias).url);
 });

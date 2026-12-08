@@ -1,8 +1,11 @@
+import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSFighterAttack} from './chameleon-combat.mjs';
+import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
-import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack} from './advanced-defences.mjs';
+import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
@@ -30,9 +33,10 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
- const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:category?.toLowerCase()}:null;
- const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
- return {allowed,ready:allowed&&!!direction,weapon,hitGeometry:{attacker:{id:flight.id,q:flight.q,r:flight.r,facing:flight.facing,sameHexPrevious:flight.sameHexPrevious},target:{id:ship.id,q:ship.q,r:ship.r,facing:ship.facing,public_state:{rolled:ship.private_state?.trial?.movement?.state?.rolled??ship.public_state?.rolled??false}}},range,incoming,direction,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
+ const weaponCategory=category?.toLowerCase(),firstOneWeapon=fighterFlightData(flight.flightType).firstOneTechnology===true;
+ const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory}:null;
+ const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=sensorBypasses(flight,ship)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
+ return {allowed,ready:allowed&&!!direction,weapon,hitGeometry:{attacker:{id:flight.id,q:flight.q,r:flight.r,facing:flight.facing,sameHexPrevious:flight.sameHexPrevious},target:{id:ship.id,q:ship.q,r:ship.r,facing:ship.facing,public_state:{rolled:ship.private_state?.trial?.movement?.state?.rolled??ship.public_state?.rolled??false}}},range,incoming,direction,weaponCategory,firstOneWeapon,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
 }
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
@@ -45,6 +49,7 @@ export function fighterShipInterception({flight,ship,options,declarations,defenc
 }
 // Compendium: Flight Level Combat Resolution; one roll per grouped weapon attack.
 export function prepareFighterShipAttack(flight,ship,options,die){
+ if(chameleonDisguised(cssOf(ship)))throw new RangeError('CSS fighter attack requires a private dual-group journal');
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
  const {weapon}=preview;
@@ -64,10 +69,39 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  });
  return {attackId:attack.id,preview,presentation,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }
+// Opt-in server/research adapter; the live fighter tier remains gated.
+export function compareFighterShipCSS(flight,ship,options,roll,interception=0){
+ if(!chameleonDisguised(cssOf(ship)))throw new RangeError('No active CSS disguise');
+ const actualPreview=fighterShipPreview(flight,ship,options);
+ const apparentPreview=fighterShipPreview(flight,chameleonCombatTarget(ship),{...options,selectedShieldId:null});
+ return {...compareCSSFighterAttack({flight,roll,actualPreview,apparentPreview,interception}),actualPreview,apparentPreview};
+}
+export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={},turn=ship.private_state?.trial?.ewAllocation?.turn??1,attackId=null}){
+ const css=cssOf(ship);
+ if(!chameleonDisguised(css))throw new RangeError('No active CSS disguise');
+ const replay=(state,preview,groups,choices,hits)=>{
+  if(groups.length!==hits&&!state.shipDestroyed)return {complete:false,pending:{type:'group-dice',required:hits,recorded:groups.length}};
+  let current=structuredClone(state);const results=[];
+  for(let i=0;i<hits&&!current.shipDestroyed;i++){
+   const r=applyFighterShipGroup(current,preview,groups[i],choices[i]??{});
+   if(r.requiresChoice)return {complete:false,pending:{...r,hitIndex:i}};
+   current=r.state;results.push(r);
+  }
+  return {complete:true,state:current,results};
+ };
+ const apparent=replay(css.apparentDamage,comparison.apparentPreview,publicGroups,publicChoices,comparison.apparent.hits);
+ if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
+ const actual=replay(realDamage,comparison.actualPreview,privateGroups,privateChoices,comparison.actual.hits);
+ if(!actual.complete)return {complete:false,privatePending:actual.pending};
+ const preview=comparison.apparentPreview,stableId=attackId??(preview.hitGeometry?.attacker?.id?JSON.stringify(['fighter-flight',preview.hitGeometry.attacker.id,turn,preview.weapon.id]):null);
+ const exposures=apparent.results.flatMap((r,i)=>(r.exposures??[]).map(e=>({...e,attackId:stableId?JSON.stringify([stableId,i,e.gun]):null})));
+ if(css.apparentDefences?.advancedSystems?.adaptiveArmour&&exposures.length&&!stableId)throw new RangeError('Stable fighter attack ID required for apparent adaptive exposure');
+ return {complete:true,css:recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),exposures,turn),realDamage:actual.state,publicResult:{hits:comparison.apparent.hits,results:apparent.results},privateResult:{hits:comparison.actual.hits,results:actual.results}};
+}
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
  const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
- return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+ return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
@@ -82,7 +116,7 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
   if(current.shipDestroyed)break;
   const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
   if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});
-  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
   if(result.requiresChoice)return result;
   linkedLocation??=result.hit;
   current=result.state;results.push(result);

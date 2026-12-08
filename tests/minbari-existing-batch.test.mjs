@@ -54,6 +54,6 @@ test('Rolentha uses the tall-fin alternate, retaining the Morshin carrier and Ro
  assert.equal(SHOWCASE_MODELS.find(m=>m.id===tug.id).url,tug.url);
  assert.equal(showcaseSheet(tug).url,'/images/rolentha-v2-schematic.svg');
  assert.equal(showcaseSheet(freighter).url,'/images/rolotha-v1-schematic.svg');
- assert.equal(tug.mapSize,20);assert.equal(tug.previewSize,28);
+ assert.equal(tug.mapSize,4.9);assert.equal(tug.previewSize,9.8);
  assert.deepEqual(tug.mapRotation,[0,0,0]);assert.deepEqual(tug.previewRotation,[0,0,0]);
 });

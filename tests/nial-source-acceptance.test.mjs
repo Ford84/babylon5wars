@@ -12,7 +12,7 @@ import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
 const f=()=>({...newFighterFlight(n.id),id:'n',owner_id:'p1',kind:'fighter-flight',status:'deployed',speed:3,facing:1,motionFacing:0,q:0,r:0});
 test('original Nial FCS: Minbari carrier can purchase four six-craft flights',()=>{
  const h={faction:'Minbari',hangar:{fighters:24}};
- assert.deepEqual(fighterOptionsForCarrier(h).map(x=>x.id),[n.id,'minbari-tishat-v2-2e-sf']);
+ assert.deepEqual(fighterOptionsForCarrier(h).map(x=>x.id),[n.id,'minbari-tishat-v2-2e-sf','minbari-tishann-v1-r1']);
  const p=fighterPurchase(h,{[n.id]:4});
  assert.equal(p.count,24);assert.equal(p.points,2544);assert.equal(p.flights.length,4);
  assert.throws(()=>fighterPurchase(h,{[n.id]:5}));

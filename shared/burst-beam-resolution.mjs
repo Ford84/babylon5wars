@@ -1,3 +1,5 @@
+import {graviticShieldConfig} from './gravitic-shields.mjs';
+import {advancedEMImmune} from './vorlon-power.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // AoG 2E Compendium PDF pp87–88; Kitchen Sink 8.6.2.
 import {hullProfile} from './hull-registry.mjs';
@@ -29,6 +31,8 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
  };
  const done=(next,result,dropout=null)=>{if(cursor!==journal.length)fail('Unused Burst Beam decisions');return {complete:true,state:next,result,dropout,pending:null};};
  const result={attackId:attack.id,targetId:target.id,damage:0,weaponId:'burst-beam'};
+ const targetProfile=target.kind==='fighter-flight'?fighterFlightData(target.flightType):hull(target);
+ if(advancedEMImmune(targetProfile,hull(source)))return done(state,{...result,immune:true,skipped:true});
  try{
   if(target.kind==='fighter-flight'){
    const slots=burstFighterChoices({activeSlots:fighterFlightStatus(state).activeSlots,alreadyForced:effects.filter(e=>e.targetId===target.id).map(e=>e.slot)});
@@ -43,7 +47,7 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
   const selectedShield=attack.breakdown?.shield?.id,shield=byId.get(selectedShield);
   // Current standard shield generators are EM; never treat an explicitly
   // different shield type as EM. Additional shield classes require acceptance.
-  const em=shield?.kind==='shield'&&!/gravitic|energy|shading/i.test(String(shield.shieldType??shield.displayName??''));
+  const em=shield?.kind==='shield'&&!graviticShieldConfig(h)&&!/gravitic|energy|shading/i.test(String(shield.shieldType??shield.displayName??''));
   let selected=em&&alive(selectedShield)?selectedShield:null;
   if(!selected){
    const dir=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]}),direction=dir.requiresChoice?(dir.choices.includes(incoming)?incoming:read('aspect',dir.choices)):dir.direction;

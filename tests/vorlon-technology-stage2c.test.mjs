@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sensorBypassesTechnology,attachmentBlocked,attachmentSectionsDestroyed} from '../shared/vorlon-power.mjs';
+test('advanced sensors bypass younger shields and masking but not First Ones',()=>{assert.equal(sensorBypassesTechnology({advancedSensors:true},{}),true);assert.equal(sensorBypassesTechnology({advancedSensors:true},{firstOneTechnology:true}),false);assert.equal(sensorBypassesTechnology({},{}),false);});
+test('hybrid advanced armour is not First One weapon technology',()=>{assert.equal(sensorBypassesTechnology({advancedSensors:true},{advancedArmour:true}),true);assert.equal(attachmentBlocked({advancedArmour:true},{advancedArmour:true}),true);assert.equal(attachmentBlocked({advancedArmour:true},{firstOneTechnology:true}),false);});
+test('dual attachment remains until both sections lost',()=>{const m={section:'forward',attachedSections:['forward','primary']};assert.equal(attachmentSectionsDestroyed(m,['forward']),false);assert.equal(attachmentSectionsDestroyed(m,['primary']),false);assert.equal(attachmentSectionsDestroyed(m,['primary','forward']),true);assert.equal(attachmentSectionsDestroyed({section:'aft'},['aft']),true);});

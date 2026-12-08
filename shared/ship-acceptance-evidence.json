@@ -2192,6 +2192,30 @@
         "editable": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed"
       }
     },
+    "vorlon-battle-destroyer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-battle-destroyer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
+      "sourceReview": "Compared the original Agents of Gaming Vorlon Battle Destroyer Version 2: 2E/SF SCS against the exact source record and both converted SVGs. Checked all 473 ship and 24 shuttle damage rectangles, printed ratings, shield and weapon arc glyphs, hit charts, adaptive armour, and system labels. Compendium PDF pp89–90 and 232–235 support the implemented rules; HCV prong survival and two-step autonomous shuttle handling are documented interpretations, and full initial charge is the explicit standard fleet scenario convention. Source-specific normal-space and supported hyperspace-current mechanics tested; no assertion of support for unimplemented general terrain or other Vorlon hulls.",
+      "recordSha256": "f835ea2e517b9bd6672a98f7856d0235bf58b23e4d1f576ad693979470410c4d",
+      "assets": {
+        "schematic": "4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97",
+        "editable": "5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5"
+      }
+    },
+    "centauri-lias-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lias-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+      "sourceReview": "Compared original Centauri Lias Supply Ship, Ships of the Fleet Version 2: 2E/SF p.1, with source record and original schematic and editable SVG. Rechecked printed statistics, all five hit charts, system locations, armour and ratings, four numbered Twin Array sectors, five 10-box unarmed cargo shuttles and four cargo holds. Exact one-to-one source geometry audit of 542 system plus 50 craft cells (0.002 PDF point tolerance); original PDF matched supplied archive member. Actual SVG/model and cargo scenario tests passed on PR 162 commit 6d394e6 (Centauri Stage 8C workflow 48017692987). Centauri shuttle profile and cargo handling use shared rules. Source review completed 8 December 2026.",
+      "recordSha256": "cdd46fe56d155e52d98b7d999285dce4afc5063a738a02eecb30493c6e3881df",
+      "assets": {
+        "schematic": "50f77758cfd9c07e1f69c6432e87430755f18d3a7a88404e9ee5d342be1a80e5",
+        "editable": "ec69af023870bc6a5be3f05a3562b86b424d5f0d91bf470fdcfa777a35e3315e"
+      }
+    },
     "earth-delphi-v1-2e-s3": {
       "approvalMode": "source-reviewed",
       "hullId": "earth-delphi-v1-2e-s3",

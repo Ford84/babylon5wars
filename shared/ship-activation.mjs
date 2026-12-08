@@ -23,6 +23,7 @@ export function activationEvidenceProblems(h){
  return issues;
 }
 export function gateImportedActivation(h){
+ if(h.chameleonSensors!==undefined)return {...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:[...(h.verification?.activationBlocked??[]),'Chameleon Sensors require complete private battle-view and combat-tier integration']}};
  if(h.importContractVersion!==2||!h.selectable&&!h.automaticCombatReady)return h;
  const issues=activationEvidenceProblems(h);
  return issues.length?{...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:issues}}:h;

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {capacitorHullIssues,createVorlonPower,reconcileCapacitors,beginVorlonPower,beforeVorlonMovement,debitVorlon,vorlonCapacitorCritical,repairCapacitorRecharge,vorlonRepairRate,vorlonAutonomy,advancedArmourPolicy,advancedSensorPolicy} from '../shared/vorlon-power.mjs';
+const fixture={"powerModel":"capacitor","extraPower":0,"serviceYear":null,"serviceLabel":"Ancient","selectable":false,"automaticCombatReady":false,"scs":{"sections":["primary"],"systems":[{"id":"cap","kind":"capacitor","boxes":20,"rechargeRate":12}]}};
+test("valid physical capacitor",()=>assert.equal((()=>capacitorHullIssues(fixture).length===0)(),true));
+test("no reactor",()=>assert.equal((()=>capacitorHullIssues({...fixture,scs:{...fixture.scs,systems:[...fixture.scs.systems,{kind:'reactor'}]}}).length>0)(),true));
+test("no premature activation",()=>assert.equal((()=>capacitorHullIssues({...fixture,selectable:true}).length>0)(),true));
+test("normal recharge after power",()=>assert.equal((()=>{let n=beginVorlonPower(createVorlonPower(fixture,{cap:3}),1);return n.capacitors.cap.charge===3&&beforeVorlonMovement(n,1).capacitors.cap.charge===15})(),true));
+test("shutdown immediately",()=>assert.equal((()=>beginVorlonPower(createVorlonPower(fixture,{cap:0}),1,true).capacitors.cap.charge===20)(),true));
+test("autonomous recharge",()=>assert.equal((()=>beginVorlonPower(createVorlonPower(fixture,{cap:0}),1,true,true).capacitors.cap.charge===18)(),true));
+test("damage clamps charge",()=>assert.equal((()=>reconcileCapacitors(fixture,createVorlonPower(fixture,{cap:19}),{damage:{tracks:{cap:{marked:16}}}}).capacitors.cap.charge===4)(),true));
+test("repair restores capacity not energy",()=>assert.equal((()=>{let n=createVorlonPower(fixture,{cap:3});n=reconcileCapacitors(fixture,n,{damage:{tracks:{cap:{marked:16}}}});return reconcileCapacitors(fixture,n,{damage:{tracks:{cap:{marked:0}}}}).capacitors.cap.charge===3})(),true));
+test("critical odd energy loss",()=>assert.equal((()=>vorlonCapacitorCritical(createVorlonPower(fixture,{cap:9}),'cap',23).capacitors.cap.charge===5)(),true));
+test("critical recovery never restores energy",()=>assert.equal((()=>{let n=vorlonCapacitorCritical(createVorlonPower(fixture,{cap:9}),'cap',28);n=repairCapacitorRecharge(n,'cap',4);return n.capacitors.cap.charge===0&&n.capacitors.cap.penalty===0})(),true));
+test("atomic debit",()=>assert.equal((()=>{let n=beginVorlonPower(createVorlonPower(fixture,{cap:6}),1);let m=debitVorlon(n,{turn:1,eventId:'w1',purpose:'weapon',cost:4,payment:{cap:4}});return m.capacitors.cap.charge===2&&n.capacitors.cap.charge===6})(),true));
+test("duplicate debit rejected",()=>assert.equal((()=>{let n=beginVorlonPower(createVorlonPower(fixture,{cap:6}),1);let p={turn:1,eventId:'w1',purpose:'weapon',cost:2,payment:{cap:2}};n=debitVorlon(n,p);try{debitVorlon(n,p);return false}catch{return true}})(),true));
+test("shutdown disallows weapons",()=>assert.equal((()=>{try{debitVorlon(beginVorlonPower(createVorlonPower(fixture,{cap:6}),1,true),{turn:1,eventId:'w1',purpose:'weapon',cost:2,payment:{cap:2}});return false}catch{return true}})(),true));
+test("EM odd armour follows official example",()=>assert.equal((()=>advancedArmourPolicy({advanced:true,category:'electromagnetic',permanent:5,ignoresArmour:true}).effective===3)(),true));
+test("ballistic bonus applied once",()=>assert.equal((()=>advancedArmourPolicy({advanced:true,category:'ballistic',permanent:5,adaptive:2}).effective===9)(),true));
+test("First One bypass",()=>assert.equal((()=>advancedArmourPolicy({advanced:true,firstOneWeapon:true,category:'matter',permanent:5,ordinaryPermanent:0,adaptive:2}).effective===2)(),true));
+test("sensor preserves EW and absorption",()=>assert.equal((()=>{let p=advancedSensorPolicy({advanced:true});return p.bypassMasking&&!p.ignoreDefensiveEW&&!p.ignoreShieldAbsorption})(),true));
+test("repair multipliers combine",()=>assert.equal((()=>vorlonRepairRate(4,{shutdown:true,autonomous:true,halvings:1})===2)(),true));
+test("autonomy",()=>assert.equal((()=>vorlonAutonomy({initiative:8,thrust:12,sensors:12,shield:4,hangarDuration:1}).thrust===9)(),true));
+
+test('runtime initializer independent of import release flag',()=>assert.equal(createVorlonPower({...fixture,selectable:true,automaticCombatReady:true},{cap:8}).capacitors.cap.charge,8));
+test('duplicate capacitor IDs rejected',()=>assert.ok(capacitorHullIssues({...fixture,scs:{...fixture.scs,systems:[...fixture.scs.systems,...fixture.scs.systems]}}).length));
+test('failed debit leaves ledger untouched',()=>{const n=beginVorlonPower(createVorlonPower(fixture,{cap:2}),1);assert.throws(()=>debitVorlon(n,{turn:1,eventId:'bad',purpose:'weapon',cost:3,payment:{cap:3}}));assert.equal(n.capacitors.cap.charge,2);assert.deepEqual(n.payments,{});});
+test('duplicate normal recharge rejected',()=>{let n=beforeVorlonMovement(beginVorlonPower(createVorlonPower(fixture,{cap:0}),1),1);assert.throws(()=>beforeVorlonMovement(n,1));});

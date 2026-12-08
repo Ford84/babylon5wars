@@ -1,0 +1,111 @@
+import {burstPowerConstraints} from './burst-beam-rules.mjs';
+import {initialiseCSSDefences,cssConventionalDefencesSupported,publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
+// Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
+// No client input can replace an already programmed false identity.
+import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
+import {impossibleApparentAcceleration,apparentWeaponsCompatible,apparentMovementStep} from './chameleon-observation.mjs';
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
+const trial=u=>u.private_state?.trial;
+const fail=m=>{throw new RangeError(m);};
+export function prepareChameleonTrial(hull,design,lookup,newDamage){
+ const supplied=design!==undefined&&design!==null;
+ if(hull.chameleonSensors===undefined){if(supplied)fail('This hull has no Chameleon Sensors');return undefined;}
+ if(chameleonEquipmentIssues(hull).length)fail('Invalid Chameleon Sensor installation');
+ if(supplied&&(typeof design!=='string'||!design||design.startsWith('custom-test:')))fail('Choose a registered apparent ship class');
+ const apparent=supplied?lookup(design):null;
+ if(supplied&&!chameleonDisguiseAllowed(hull,apparent))fail('Ineligible Chameleon disguise');
+ const css=initialiseChameleon(hull,apparent,apparent?newDamage(apparent.id):null);
+ // Existing unsupported-hull programming and release guards are unchanged.
+ return apparent&&cssConventionalDefencesSupported(apparent)?initialiseCSSDefences(css,apparent):css;
+}
+export const hasBattleChameleon=s=>(s.ships??[]).some(u=>!!trial(u)?.chameleon);
+export function chameleonCondition(u,turn,condition){
+ const t=trial(u),c=condition(t,turn),power=t.powerAllocation;
+ return {destroyedSystems:c.destroyedSystems??[],deactivated:power?.turn===turn?power.deactivated??[]:[],reactorShutdown:c.powerOff===true,shipDestroyed:c.shipDestroyed===true};
+}
+function storeReveal(s,u,old,next){
+ trial(u).chameleon=next;
+ if(old!==next&&!old.revealed&&next.revealed){
+  s.journal??=[];
+  s.journal.push({turn:s.turn,phase:s.phase,type:'chameleon_revealed',shipId:u.id});
+ }
+}
+function observers(s,condition,position=null){
+ const ships=(s.ships??[]).map(u=>({id:u.id,ownerId:u.owner_id,kind:'ship',q:u.q,r:u.r,active:!u.withdrawn&&!u.escaped&&!condition(trial(u),s.turn).shipDestroyed}));
+ const craft=[...(s.shuttles??[]),...(s.fighterFlights??[])].map(u=>({id:u.id,ownerId:u.owner_id,kind:u.kind==='fighter-flight'?'fighter':'shuttle',q:u.q,r:u.r,active:u.status==='deployed'&&u.escapedTurn!==s.turn&&(u.kind!=='fighter-flight'||u.fighters?.length>0&&fighterFlightStatus(u).activeCount>0)}));
+ return [...ships,...craft].map(u=>position?.id===u.id?{...u,q:position.q,r:position.r}:u);
+}
+// Call on the authoritative state, including individual visited hexes of a batched move.
+// Detection is automatic when eligible opposing units get within the source radius.
+export function refreshBattleChameleons(s,condition,position=null){
+ if(!hasBattleChameleon(s))return s;
+ const units=observers(s,condition,position);
+ for(const u of s.ships){
+  const old=trial(u)?.chameleon;if(!chameleonDisguised(old))continue;
+  let next=reconcileChameleon(old,chameleonCondition(u,s.turn,condition),s.turn);
+  const point=units.find(x=>x.id===u.id);
+  if(chameleonDisguised(next)&&point?.active&&chameleonObservers(point,units).length)next=revealChameleon(next,'proximity',s.turn);
+  if(next!==old)storeReveal(s,u,old,next);
+ }
+ return s;
+}
+export function revealForObservedManoeuvre(s,u,action,lookup,observedSpeed=null){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const pivot=['pivot-start','pivot-halt','agile-pivot'].includes(action?.type);
+ const roll=['roll-start','roll-halt','agile-roll'].includes(action?.type);
+ if(impossibleApparentAcceleration(h,action)||pivot&&h.pivotCost===null||roll&&h.rollCost===null||action?.type?.startsWith('agile-')&&!h.agile||action?.retainPivot===true&&!h.graviticDrive||action?.type==='turn'&&(action.steps??1)>1&&!h.agile){
+  storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));return;
+ }
+ if(Number.isSafeInteger(observedSpeed)){
+  const result=apparentMovementStep(h,old.apparentMovement,{turn:s.turn,speed:observedSpeed,action});
+  const next={...old,apparentMovement:result.state};
+  storeReveal(s,u,old,result.impossible?revealChameleon(next,'incompatible-action',s.turn):next);
+ }
+}
+export function revealForObservedWeapon(s,u,weaponId,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ if(!h.weaponMounts?.some(m=>m.weaponId===weaponId))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Called only once the relevant offensive or actually used defensive guns
+// are observed. Reservations and arming are still masked.
+export function revealForObservedGuns(s,u,shots,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old)||!shots.length)return;
+ const real=lookup(trial(u).libraryId),apparent=lookup(old.disguiseHullId);
+ if(!real||!apparent)fail('Missing Chameleon weapon profile');
+ const observed=shots.map(shot=>({weaponId:real.weaponMounts.find(m=>m.id===shot.mountId)?.weaponId,mode:shot.mode}));
+ if(!apparentWeaponsCompatible(apparent,observed))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Ordinary activation announcements disclose power, not readiness or charge history.
+export function publicWeaponActivation(u,hull,turn,condition){
+ const c=chameleonCondition(u,turn,condition);
+ return Object.fromEntries((hull?.weaponMounts??[]).map(m=>[m.id,!c.shipDestroyed&&!c.reactorShutdown&&!c.destroyedSystems.includes(m.id)&&!c.deactivated.includes(m.id)]));
+}
+// This is a ship-only projection, not a complete battle view or journal redactor.
+export function projectedChameleonShip(s,u,playerId,lookup,condition){
+ const t=trial(u),css=t?.chameleon;
+ if(!css||u.owner_id===playerId)return null;
+ const c=chameleonCondition(u,s.turn,condition);
+ const disguise=chameleonDisguised(css),online=chameleonOnline(css,c);
+ if(!disguise&&!online)return null;
+ const real=lookup(t.libraryId),apparent=disguise?lookup(css.disguiseHullId):null;
+ const signature=disguise?apparentSignature(css,apparent):null;
+ if(signature){
+  const forced=burstPowerConstraints({condition:{damage:css.apparentDamage}},s.turn).forced;
+  for(const id of forced)if(Object.hasOwn(signature,id))signature[id]=false;
+ }
+ const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:signature});
+ return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus,...(disguise&&css.apparentDefences?.advancedSystems?.graviticPower?.turn===s.turn?{activeGraviticShields:[...css.apparentDefences.advancedSystems.graviticPower.active]}:{}),...(publicCSSAdaptiveArmour(css)!==null?{adaptiveArmour:publicCSSAdaptiveArmour(css)}:{})}};
+}
+// Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must
+// be obtained from the ordinary targeting engine. Caller supplies authoritative
+// damage adjudication; never apply apparent damage to the real ship.
+export function resolveChameleonAttack(css,{roll,apparentThreshold,actualThreshold,realDamage,applyApparent,applyActual}){
+ if(!chameleonDisguised(css))fail('No active disguise to resolve');
+ const hits=classifyChameleonHit({roll,apparentThreshold,actualThreshold});
+ let next=css,actual=realDamage;
+ if(hits.apparentHit)next=commitApparentDamage(css,applyApparent(structuredClone(css.apparentDamage)));
+ if(hits.actualHit&&!hits.hiddenOnly)actual=applyActual(structuredClone(realDamage));
+ return {css:next,realDamage:actual,publicHit:hits.apparentHit,hiddenDamageRequired:hits.hiddenOnly};
+}

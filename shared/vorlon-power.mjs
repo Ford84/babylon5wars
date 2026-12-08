@@ -1,0 +1,218 @@
+// B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
+const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
+const int=n=>Number.isSafeInteger(n)&&n>=0;
+const clone=x=>JSON.parse(JSON.stringify(x));
+export const isCapacitorHull=h=>h?.powerModel==='capacitor';
+// This is an explicit reviewed runtime profile, not general Vorlon activation.
+// More capacitors, special craft, weapon types or hull revisions need new review.
+export function reviewedBattleDestroyerProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
+ return h?.id==='vorlon-battle-destroyer-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='battleDestroyer'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===12&&systems.length===25&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon').length===2&&mounts.filter(m=>m.weaponId==='discharge-gun').length===1&&h.hangar?.fighters===0&&h.hangar?.shuttles===2&&!h.hangar.breachingPods&&!h.hangar.assaultShuttles&&!h.hangar.flyers&&!h.hangar.cargoFlyers;
+}
+export function capacitorHullIssues(h,{allowActive=false}={}){
+ const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
+ if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}
+ if(new Set(caps.map(c=>c.id)).size!==caps.length||caps.some(c=>typeof c.id!=='string'||!c.id))bad('scs.systems','Unique capacitor IDs required');
+ if(!caps.length||s.some(x=>x.kind==='reactor'))bad('scs.systems','Require capacitor and no conventional reactor');
+ for(const c of caps)if(!int(c.boxes)||!c.boxes||!int(c.rechargeRate)||!c.rechargeRate)bad('scs.systems.'+c.id,'Printed capacity and recharge required');
+ if(h.extraPower!==0)bad('extraPower','Capacitor hull has no conventional surplus');
+ if(h.serviceYear===null&&!['Ancient','Primordial'].includes(h.serviceLabel))bad('serviceLabel','Printed service label required');
+ for(const m of h.weaponMounts??[])if(m.attachedSections!==undefined&&(!Array.isArray(m.attachedSections)||m.attachedSections.length!==2||new Set(m.attachedSections).size!==2||!m.attachedSections.includes(m.section)||m.attachedSections.some(x=>!h.scs?.sections?.includes(x))))bad('weaponMounts.'+m.id,'Two verified attachment sections required');
+ if(!allowActive&&(h.selectable!==false||h.automaticCombatReady!==false))bad('selectable','Capacitor combat activation is not yet supported');
+ return issues;
+}
+
+export function createVorlonPower(h,initialCharge){
+ assert(isCapacitorHull(h)&&!capacitorHullIssues(h,{allowActive:true}).length,'Invalid capacitor hull');
+ const caps=h.scs.systems.filter(s=>s.kind==='capacitor');
+ assert(initialCharge&&typeof initialCharge==='object'&&!Array.isArray(initialCharge)&&Object.keys(initialCharge).length===caps.length&&caps.every(c=>Object.hasOwn(initialCharge,c.id)),'Explicit scenario starting charge for every capacitor');
+ return {revision:1,turn:0,shutdown:false,recharged:false,capacitors:Object.fromEntries(caps.map(c=>{const charge=initialCharge[c.id];assert(int(charge)&&charge<=c.boxes,'Invalid starting charge');return [c.id,{capacity:c.boxes,intact:c.boxes,rechargeRate:c.rechargeRate,penalty:0,charge}]})),payments:{}};
+}
+
+export function reconcileCapacitors(h,state,condition){
+ const n=clone(state);
+ for(const [id,c] of Object.entries(n.capacitors)){
+  const track=condition?.damage?.tracks?.[id],system=h.scs.systems.find(s=>s.id===id&&s.kind==='capacitor');
+  assert(system&&track&&int(track.marked)&&track.marked<=system.boxes,'Missing or invalid capacitor damage track');
+  c.intact=system.boxes-track.marked;c.charge=Math.min(c.charge,c.intact);
+ }
+ return n;
+}
+
+function rechargeVorlon(state,autonomous=false){
+ assert(!state.recharged,'Already recharged this turn');
+ const n=clone(state);
+ for(const c of Object.values(n.capacitors)){
+  let rate=Math.max(0,c.rechargeRate-c.penalty);
+  if(autonomous)rate=Math.floor(rate*.8);
+  if(n.shutdown)rate*=2;c.charge=Math.min(c.intact,c.charge+rate);
+ }
+ n.recharged=true;return n;
+}
+
+export function beginVorlonPower(state,turn,shutdown=false,autonomous=false){
+ assert(int(turn)&&turn===state.turn+1&&typeof shutdown==='boolean','Invalid or duplicate power turn');
+ const n={...clone(state),turn,shutdown,recharged:false,payments:{}};
+ return shutdown?rechargeVorlon(n,autonomous):n;
+}
+
+export function beforeVorlonMovement(state,turn,autonomous=false){
+ assert(state.turn===turn&&turn>0,'Power turn mismatch');
+ if(state.shutdown){assert(state.recharged,'Shutdown recharge missing');return state}
+ return rechargeVorlon(state,autonomous);
+}
+
+export function debitVorlon(state,{turn,eventId,purpose,cost,payment}){
+ assert(state.turn===turn&&turn>0&&typeof eventId==='string'&&eventId.length>0&&!Object.hasOwn(state.payments,eventId),'Invalid or duplicate power event');
+ assert(['weapon','thrust','ew','jump','system'].includes(purpose)&&int(cost),'Invalid payment purpose or cost');
+ assert(!state.shutdown||purpose!=='weapon','Weapons offline this turn');
+ assert(payment&&typeof payment==='object'&&!Array.isArray(payment)&&Object.keys(payment).every(id=>Object.hasOwn(state.capacitors,id)),'Invalid routing');
+ const n=clone(state);let paid=0;
+ for(const [id,c] of Object.entries(n.capacitors)){const amount=payment[id]??0;assert(int(amount)&&amount<=c.charge,'Insufficient charge');paid+=amount;c.charge-=amount}
+ assert(paid===cost,'Incorrect payment');n.payments={...n.payments,[eventId]:{purpose,cost,routing:{...payment}}};return n;
+}
+
+export function vorlonCapacitorCritical(state,id,roll){
+ assert(Object.hasOwn(state.capacitors,id)&&Number.isSafeInteger(roll),'Invalid capacitor critical');
+ const n=clone(state),c=n.capacitors[id];
+ if(roll>=28){c.penalty+=4;c.charge=0}else if(roll>=23){c.penalty+=2;c.charge-=Math.floor(c.charge/2)}else if(roll>=18)c.penalty++;
+ return n;
+}
+
+export function repairCapacitorRecharge(state,id,penalty){
+ assert(Object.hasOwn(state.capacitors,id)&&[1,2,4].includes(penalty)&&state.capacitors[id].penalty>=penalty,'Invalid repaired critical');
+ const n=clone(state);n.capacitors[id].penalty-=penalty;return n;
+}
+
+export function vorlonRepairRate(rate,{shutdown=false,autonomous=false,halvings=0}={}){
+ assert(int(rate)&&int(halvings),'Invalid repair rate');return Math.floor(rate*(shutdown?2:1)*(autonomous?.5:1)/2**halvings);
+}
+
+export function vorlonAutonomy({initiative,thrust,sensors,shield,hangarDuration}){
+ return {initiative:initiative-2,thrust:Math.floor(thrust*.75),sensors:Math.max(0,sensors-2),shield:Math.max(0,shield-1),hangarDuration:hangarDuration*2,maxJumpTurns:1};
+}
+
+export function advancedArmourPolicy({advanced=false,firstOneWeapon=false,category,permanent,adaptive=0,ordinaryPermanent=permanent,ignoresArmour=false,erodesArmour=false}){
+ assert([permanent,adaptive,ordinaryPermanent].every(int),'Invalid armour values');
+ if(!advanced||firstOneWeapon)return {effective:ordinaryPermanent+adaptive,allowEM:true,allowErosion:erodesArmour,allowAttachment:true};
+ let p=ordinaryPermanent;if(category==='plasma'||erodesArmour)p=permanent;
+ if(category==='matter')p=Math.max(0,permanent-2);
+ if(category==='electromagnetic'&&ignoresArmour)p=Math.ceil(permanent/2);
+ return {effective:p+adaptive+(category==='ballistic'?2:0),allowEM:false,allowErosion:false,allowAttachment:false};
+}
+
+export function advancedSensorPolicy({advanced=false,defenceFirstOne=false}){
+ const bypass=advanced&&!defenceFirstOne;return {bypassMasking:bypass,bypassDefensiveElint:bypass,immuneElintDisruption:bypass,bypassShieldHitModifier:bypass,bypassPassiveDefenceModifier:bypass,ignoreDefensiveEW:false,ignoreShieldAbsorption:false,ignoreDefensiveFire:false};
+}
+
+ // Source: Rules Compendium PDF pp234–235. Charge ledger is private.
+export function vorlonAutonomous(hull,trial){
+ if(!isCapacitorHull(hull))return false;
+ const command=hull.scs.systems.filter(s=>s.kind==='command');
+ return trial.vorlonAutonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes);
+}
+export const capacitorCharge=state=>Object.values(state.capacitors).reduce((n,c)=>n+c.charge,0);
+// Stable automatic routing; initial Battle Destroyer has one capacitor.
+// Multiple independent capacitor networks require source review before enabling.
+export function payVorlon(state,{turn,eventId,purpose,cost}){
+ assert(int(cost)&&cost<=capacitorCharge(state),'Insufficient stored capacitor power');
+ let remaining=cost;const payment={};
+ for(const id of Object.keys(state.capacitors).sort()){
+  const amount=Math.min(remaining,state.capacitors[id].charge);payment[id]=amount;remaining-=amount;
+ }
+ return debitVorlon(state,{turn,eventId,purpose,cost,payment});
+}
+export function initialiseVorlonTrial(hull,trial,scenarioCharge){
+ if(!isCapacitorHull(hull))return trial;
+ assert(scenarioCharge!==undefined,'Vorlon starting charge requires scenario definition');
+ return {...trial,vorlonPower:createVorlonPower(hull,scenarioCharge)};
+}
+export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=false,purchasedThrust=0,extraEW=0}){
+ assert(isCapacitorHull(hull)&&trial.vorlonPower&&int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Invalid or missing Vorlon power state');
+ assert(int(purchasedThrust)&&int(extraEW)&&typeof shutdown==='boolean','Invalid Vorlon power choices');
+ assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
+ assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
+ const autonomous=vorlonAutonomous(hull,trial);
+ let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous);
+ const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
+ // EW is committed before ordinary recharge. Thrust is reserved now and
+ // settled immediately after the recharge, before movement begins.
+ if(ewPower)state=payVorlon(state,{turn,eventId:'ew',purpose:'ew',cost:ewPower});
+ const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
+ const preview=shutdown?state:beforeVorlonMovement(state,turn,autonomous);
+ assert(int(thrustPower)&&thrustPower<=capacitorCharge(preview),'Insufficient power for reserved thrust');
+ const deactivated=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):[];
+ return {state,allocation:{turn,purchasedThrust,extraEW,deactivated,reactorShutdown:false,capacitorShutdown:shutdown,thrustPower,ewPower,availablePower:capacitorCharge(preview),unusedPower:capacitorCharge(preview)-thrustPower}};
+}
+export function settleVorlonMovement(hull,trial,turn){
+ if(!isCapacitorHull(hull))return trial;
+ const p=trial.powerAllocation;
+ assert(p?.turn===turn&&trial.vorlonPower?.turn===turn,'Missing committed capacitor allocation');
+ let state=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
+ assert(!Object.hasOwn(state.payments,'movement-thrust'),'Movement power already settled');
+ state=beforeVorlonMovement(state,turn,vorlonAutonomous(hull,trial));
+ state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:p.thrustPower});
+ return {...trial,vorlonPower:state};
+}
+export function vorlonRepairCondition(hull,trial,turn){
+ if(!isCapacitorHull(hull))return trial.condition;
+ return {...trial.condition,vorlonRepairModifiers:{turn,shutdown:trial.vorlonPower?.turn===turn&&trial.vorlonPower.shutdown===true,autonomous:vorlonAutonomous(hull,trial)}};
+}
+
+ // Explicit sheet-backed capabilities. Hybrid ships are not First Ones unless
+ // separately verified as such, even when they possess advanced armour.
+export function sensorBypassesTechnology(shooterProfile,defenceProfile){
+ return shooterProfile?.advancedSensors===true&&defenceProfile?.firstOneTechnology!==true;
+}
+export function attachmentBlocked(targetProfile,sourceProfile){
+ return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+}
+export function attachmentSectionsDestroyed(mount,sections){
+ const attached=mount.attachedSections??[mount.section];
+ return attached.every(section=>sections.includes(section));
+}
+
+export function vorlonJumpCost(hull,trial,turn){
+ const engine=hull?.scs?.systems?.find(s=>s.kind==='jump-engine');
+ assert(isCapacitorHull(hull)&&engine&&int(engine.powerRequired)&&engine.powerRequired>0,'Verified jump engine power required');
+ assert(trial.vorlonPower?.turn===turn&&trial.condition?.damage?.tracks?.[engine.id]?.marked<engine.boxes,'Jump engine unavailable');
+ return engine.powerRequired;
+}
+export function payVorlonJump(hull,trial,turn){
+ const cost=vorlonJumpCost(hull,trial,turn);
+ return {...trial,vorlonPower:payVorlon(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),{turn,eventId:'jump-point',purpose:'jump',cost})};
+}
+export const jumpPointRange=hull=>isCapacitorHull(hull)?12:4;
+export const jumpPointMayMaintain=(hull,trial,turn,activeTurn)=>isCapacitorHull(hull)?!vorlonAutonomous(hull,trial):turn<activeTurn+3;
+
+ // Shared per-track armour boundary. Weapon class is server-owned.
+export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,alreadyPaid,erodesArmour,ignoresArmour}){
+ if(alreadyPaid)return {armour:0,adaptive:0,allowErosion:!(advanced&&!firstOneWeapon)&&erodesArmour};
+ const result=advancedArmourPolicy({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,erodesArmour,ignoresArmour});
+ return {armour:result.effective-adaptive,adaptive,allowErosion:result.allowErosion};
+}
+
+ // Compendium PDF p232: only secondary effects of younger-race EM weapons
+ // are ignored. First Ones weapons and direct damage retain their usual rules.
+export function advancedEMImmune(targetProfile,sourceProfile){
+ return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+}
+// Whole-turn hangar services use the existing multiplicative slow count.
+// Launch/recovery throughput is a separate operation; do not silently halve it.
+export function vorlonHangarSlow(hull,trial,slow=0){
+ assert(int(slow),'Invalid hangar slow count');
+ return slow+(vorlonAutonomous(hull,trial)?1:0);
+}
+// A scenario can explicitly set starting charge, or elect the full-charge
+// convention for all capacitor hulls. Never accept charge from a ship order.
+export function vorlonScenarioCharge(hull,scenario,shipId){
+ const explicit=scenario?.vorlonStartingCharge?.[shipId];
+ if(explicit!==undefined)return explicit;
+ if(scenario?.vorlonStartingChargePolicy==='full')return Object.fromEntries(hull.scs.systems.filter(s=>s.kind==='capacitor').map(s=>[s.id,s.boxes]));
+ return undefined;
+}
+export function publicVorlonScenario(scenario){
+ if(!scenario||!Object.hasOwn(scenario,'vorlonStartingCharge'))return scenario;
+ const {vorlonStartingCharge,...publicScenario}=scenario;
+ return publicScenario;
+}

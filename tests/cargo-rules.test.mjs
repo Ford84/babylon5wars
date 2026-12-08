@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CARGO_FLYER,carrierCargoFlyers,initialiseCargoHolds,reconcileHold,reconcileFlyer,planCargoTransfers,cargoLossValid,passiveCargoLoss,hangarBoxCost} from '../shared/cargo-rules.mjs';
+import {CENTAURI_CARGO_SHUTTLE,cargoCraftProfile,cargoCapacity,CARGO_FLYER,carrierCargoFlyers,initialiseCargoHolds,reconcileHold,reconcileFlyer,planCargoTransfers,cargoLossValid,passiveCargoLoss,hangarBoxCost} from '../shared/cargo-rules.mjs';
 const systems=[{id:'cargo_a',kind:'cargo',verified:true,boxes:35,transferRate:5},{id:'cargo_c',kind:'cargo',verified:true,boxes:20,transferRate:4}];
 const hull={scs:{systems:[...systems,{id:'hangar',kind:'hangar',boxes:4}]},hangar:{cargoFlyers:4,cargoFlyerProfile:CARGO_FLYER.id,cargoFlyerDamageBoxes:16}};
 const ship={id:'retlata',owner_id:'p1',label:'Retlata',q:2,r:3,facing:1};
@@ -12,3 +12,24 @@ test('hold rate is shared by every flyer and rejected atomically',()=>{const s=s
 test('hold damage destroys equivalent cargo fraction, repair restores capacity only',()=>{const h={units:20,damageAccounted:0,lost:0};const x=reconcileHold(h,systems[1],5);assert.equal(x.units,15);assert.equal(x.lost,5);assert.deepEqual(reconcileHold(x,systems[1],5),x);assert.equal(reconcileHold(x,systems[1],0).units,15);});
 test('cargo flyer damage destroys one carried unit per box, no double loss',()=>{const c={...setup().flyers[0],cargoUnits:8,damage:3};const x=reconcileFlyer(c);assert.equal(x.cargoUnits,5);assert.equal(x.cargoLost,3);assert.deepEqual(reconcileFlyer(x),x);assert.equal(reconcileFlyer({...x,status:'destroyed'}).cargoUnits,0);});
 test('ordinary hangar needs two boxes; loss of either destroys the craft',()=>{const c=setup().flyers[0];assert.equal(hangarBoxCost(c,hull),1);assert.equal(hangarBoxCost(c,{hangar:{shuttles:2}}),2);const opts=[{id:c.id,boxes:2}];assert.equal(cargoLossValid(opts,[c.id],1),true);assert.deepEqual(passiveCargoLoss(opts,1),[c.id]);});
+
+test('Lias uses five dedicated Centauri cargo shuttles with the printed stats',()=>{
+ const profile=CENTAURI_CARGO_SHUTTLE;
+ assert.equal(cargoCraftProfile('centauri-cargo-shuttle'),profile);
+ const h={scs:{systems:[...systems,{id:'hangar',kind:'hangar',boxes:5}]},hangar:{cargoFlyers:5,cargoFlyerProfile:profile.id,cargoFlyerDamageBoxes:10}};
+ const flyers=carrierCargoFlyers({...ship,id:'lias',label:'Lias'},h);
+ assert.equal(flyers.length,5);assert.equal(new Set(flyers.map(c=>c.id)).size,5);
+ for(const c of flyers){
+  assert.equal(c.craftType,profile.id);assert.equal(c.stats.thrust,4);assert.equal(c.stats.boxes,10);
+  assert.equal(c.stats.armour,0);assert.deepEqual(c.stats.defence,{forward:12,aft:12,port:14,starboard:14});
+  assert.equal(c.stats.initiativeBonus,9);assert.equal(c.stats.weapon,null);
+  assert.equal(cargoCapacity(c),10);assert.equal(hangarBoxCost(c,h),1);
+  assert.equal(hangarBoxCost(c,{hangar:{shuttles:2}}),2);
+ }
+ const loaded=planCargoTransfers({holds:initialiseCargoHolds(h,{tracks:{}},{cargo_a:20}),systems,flyers,turn:2,orders:[{craftId:flyers[0].id,holdId:'cargo_a',direction:'load'}]});
+ assert.equal(loaded.flyers[0].cargoUnits,1);assert.equal(loaded.holds.cargo_a.units,19);
+ const damaged=reconcileFlyer({...loaded.flyers[0],cargoUnits:10,damage:3});
+ assert.equal(cargoCapacity(damaged),7);assert.equal(damaged.cargoUnits,7);assert.equal(damaged.cargoLost,3);
+ assert.throws(()=>carrierCargoFlyers(ship,{...h,hangar:{...h.hangar,cargoFlyerDamageBoxes:8}}));
+ assert.equal(cargoCraftProfile('unknown-cargo-shuttle'),null);
+});

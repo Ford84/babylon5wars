@@ -12,6 +12,7 @@ import {loadModelAsset} from '../../src/model-loaders.js';
 import {BUILTIN_SHIP_CATALOG} from '../../shared/ship-catalog.mjs';
 import {scsSystems} from '../../shared/scs-markers.mjs';
 import {hullProfile} from '../../shared/hull-registry.mjs';
+import {isStarbase,systemDamageCapacity} from '../../shared/starbase-rules.mjs';
 import {hullModel} from '../../shared/ship-assets.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
 import {hexWorld} from '../../shared/map-camera.mjs';
@@ -31,8 +32,11 @@ function Sheet(){
  for(const system of scsSystems(h.id)){
   const track=damage.tracks[system.id];
   if(!track)continue;
-  if(marked)track.marked=system.boxes;
-  rects.push(...system.damageBoxes.slice(0,system.boxes).map(b=>b.rect));
+  if(marked)track.marked=systemDamageCapacity(h,system);
+  // A fully damaged base marks all ten-point cells before ordinary cells.
+  const megas=new Set(isStarbase(h)?h.sourceMechanics.find(m=>m.id==='base-megabox-damage')?.printedData?.megaboxIdsBySystem?.[system.id]??[]:[]);
+  const cells=system.damageBoxes.slice(0,system.boxes);
+  rects.push(...[...cells.filter(b=>megas.has(b.id)),...cells.filter(b=>!megas.has(b.id))].map(b=>b.rect));
  }
  const yachts=carrierYachts({id:'acceptance',label:h.name,owner_id:'p1',q:5,r:10,facing:0},h);
  if(marked)for(const y of yachts)y.damage=y.stats.boxes;

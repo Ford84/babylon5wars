@@ -12,7 +12,7 @@ import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {prepareShip} from '../scripts/import-ship.mjs';
 const id='centauri-covran-v2-2e-sf';
 test('race filtering groups every model explicitly and leaves existing fleet entries untouched',()=>{
- assert.deepEqual(SHIP_RACES.map(r=>r.label),['Centauri','Minbari','Civilian']);
+ assert.deepEqual(SHIP_RACES.map(r=>r.label),['Centauri','Minbari','Narn','Earth Alliance','Vorlon','Civilian','Shadows']);
  assert.ok(SHOWCASE_MODELS.every(m=>shipRaceId(m)), 'Every model needs a declared race');
  const minbari=shipsForRace(SHOWCASE_MODELS,'minbari');
  assert.deepEqual(minbari.map(m=>m.id).sort(),SHOWCASE_MODELS.filter(m=>m.faction==='Minbari').map(m=>m.id).sort());
