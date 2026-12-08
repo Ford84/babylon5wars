@@ -122,3 +122,24 @@ test('projector EW assignment and fire-time geometry apply only strongest bonus 
  sources[1].private_state.trial.condition.destroyedSystems=['fixture_generator'];
  assert.deepEqual(strongestShieldProjection(target,sources,1,opts),{strength:2,absorption:2});
 });
+
+test('a powered projector protects its platform only until an EW projection order',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const t={advancedSystems:a,powerAllocation:p},source={id:'platform',owner_id:'p1'},target={id:'friend',owner_id:'p1'};
+ assert.equal(advancedDefenceCondition(h,t,1).shields[0].strength,2);
+ t.advancedSystems=commitShieldProjectors(g,a,p,{turn:1,source,targets:[target],orders:{g1:'friend'}});
+ assert.equal(advancedDefenceCondition(h,t,1).shields[0].strength,0);
+});
+test('projector shuttle groups are limited to six and must remain in a single hex at fire',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const source={id:'platform',owner_id:'p1',q:0,r:0},craft=Array.from({length:7},(_,i)=>({id:'s'+i,kind:'shuttle',owner_id:'p1',q:2,r:0,status:'deployed'}));
+ const commit=ids=>commitShieldProjectors(g,a,p,{turn:1,source,targets:craft,orders:{g1:ids}});
+ assert.throws(()=>commit(craft.map(x=>x.id)),/Invalid shield projector/);
+ const t={advancedSystems:commit(['s0','s1']),powerAllocation:p,condition:{destroyedSystems:[]}};
+ const opts={configFor:()=>g,trialFor:()=>t,live:()=>true,range:()=>2,arc:()=>true,units:craft};
+ assert.equal(strongestShieldProjection(craft[0],[source],1,opts).strength,2);
+ craft[1].q=3;
+ assert.equal(strongestShieldProjection(craft[0],[source],1,opts).strength,0);
+});

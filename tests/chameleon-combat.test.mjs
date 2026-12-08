@@ -207,3 +207,19 @@ test('canonical dual ship damage applies allocated false armour without reducing
  assert.ok(marked(protectedResult.cssStates.b.apparentDamage)<marked(bare.cssStates.b.apparentDamage));
  assert.deepEqual(protectedResult.states.b,bare.states.b);
 });
+
+import {graviticShieldConfig,graviticShieldPowerPlan,graviticGeneratorCritical,initialiseGraviticGenerators,enhanceShieldSnapshot} from '../shared/gravitic-shields.mjs';
+test('gravitic false shield orders and generator criticals do not change real power or defence',()=>{
+ const {h:base,t}=armourFixture(),arc=base.scs.systems.find(s=>s.id==='shield_port').arc;
+ const h={...base,adaptiveArmour:undefined,extraPower:10,scs:{...base.scs,systems:[...base.scs.systems.filter(x=>x.kind!=='shield'),{id:'gen',kind:'shield-generator',section:'primary',verified:true,boxes:8,armour:0,iconValue:1,powerRequired:4},...['g1','g2'].map(id=>({id,kind:'shield',section:'primary',verified:true,boxes:4,armour:0,shieldFactor:2,arc}))]}};
+ const css=initialiseCSSDefences({...t.chameleon,apparentDefences:undefined,apparentDamage:{...t.chameleon.apparentDamage,tracks:{...t.chameleon.apparentDamage.tracks,gen:{marked:1},g1:{marked:0},g2:{marked:0}}}},h);
+ const before=JSON.stringify(t.condition),chosen=commitCSSDefencePower(css,h,1,[],['g1','g2']);
+ assert.equal(chosen.apparentDefences.advancedSystems.graviticPower.totalPower,4);
+ assert.deepEqual(chosen.apparentDefences.advancedSystems.graviticPower.active,['g1','g2']);
+ const damaged={...chosen,apparentDamage:{...chosen.apparentDamage,criticalCandidates:['gen']}};
+ const result=finishCSSDefenceCriticals(damaged,h,1,()=>20);
+ assert.equal(result.css.apparentDefences.advancedSystems.graviticGenerators.gen.powerLoss,2);
+ assert.equal(JSON.stringify(t.condition),before);
+ const off=commitCSSDefencePower(result.css,h,2,['gen'],[]);
+ assert.deepEqual(off.apparentDefences.advancedSystems.graviticPower.active,[]);
+});

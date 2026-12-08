@@ -1,3 +1,5 @@
+import {graviticShieldConfig,graviticShieldPowerPlan} from '../shared/gravitic-shields.mjs';
+import {fixedSystemPower} from '../shared/advanced-ship-state.mjs';
 import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import {weaponType} from '../shared/weapon-types.mjs';
 import React,{useState} from 'react';
@@ -20,7 +22,13 @@ function Defence({detail,ship,send,busy}){
 function SignaturePower({t,send,...props}){
  const css=t.chameleon,apparent=css?.disguiseHullId&&!css.revealed?hullProfile(css.disguiseHullId):null;
  const [status,setStatus]=useState(()=>apparent?apparentSignature(css,apparent):{});
- return <>{apparent&&<fieldset disabled={props.busy}><legend>Private False Weapon Signature</legend><p>Choose Which Apparent Weapons Seem Powered. This Does Not Change Actual Power Or Arming.</p>{apparent.weaponMounts.map(m=><label key={m.id}><input type="checkbox" checked={status[m.id]??true} onChange={e=>setStatus(old=>({...old,[m.id]:e.target.checked}))}/>{labelSystem(m.id,apparent.id)}</label>)}</fieldset>}<Power {...props} t={t} send={c=>send(apparent?{...c,apparentWeaponStatus:status}:c)}/></>;
+ const defences=css?.apparentDefences,config=apparent&&defences?graviticShieldConfig(apparent):null;
+ const fixed=apparent&&defences?fixedSystemPower(apparent):{},switchable=apparent&&defences?apparent.scs.systems.filter(x=>['shield','jammer','shield-generator'].includes(x.kind)&&Object.hasOwn(fixed,x.id)):[];
+ const dead=apparent?apparent.scs.systems.filter(x=>(css.apparentDamage?.tracks?.[x.id]?.marked??0)>=x.boxes).map(x=>x.id):[];
+ const [inactive,setInactive]=useState(()=>defences?.deactivated??[]),[emitters,setEmitters]=useState(null);
+ const eligible=Object.values(config?.emitters??{}).filter(x=>!dead.includes(x.id)&&!dead.includes(x.generatorId)&&!inactive.includes(x.generatorId));
+ const plan=config?graviticShieldPowerPlan(config,defences.advancedSystems,{turn:props.turn,selected:emitters===null?undefined:emitters.filter(id=>eligible.some(x=>x.id===id)),dead,deactivated:inactive,shutdown:dead.includes('reactor')}):null;
+ return <>{apparent&&<fieldset disabled={props.busy}><legend>Private False Weapon Signature</legend><p>Choose Which Apparent Weapons Seem Powered. This Does Not Change Actual Power Or Arming.</p>{apparent.weaponMounts.map(m=><label key={m.id}><input type="checkbox" checked={status[m.id]??true} onChange={e=>setStatus(old=>({...old,[m.id]:e.target.checked}))}/>{labelSystem(m.id,apparent.id)}</label>)}</fieldset>}{switchable.length>0&&<fieldset disabled={props.busy}><legend>Private Apparent Defensive Power</legend>{switchable.map(x=><label key={x.id}><input type="checkbox" checked={!inactive.includes(x.id)&&!dead.includes(x.id)} disabled={dead.includes(x.id)} onChange={ev=>setInactive(old=>ev.target.checked?old.filter(id=>id!==x.id):[...old,x.id])}/>{labelSystem(x.id,apparent.id)}</label>)}{plan&&<><p>Apparent Additional Shield Demand {plan.totalPower}</p>{eligible.map(x=><label key={x.id}><input type="checkbox" checked={plan.active.includes(x.id)} onChange={ev=>setEmitters(ev.target.checked?[...plan.active,x.id]:plan.active.filter(id=>id!==x.id))}/>{labelSystem(x.id,apparent.id)}</label>)}</>}</fieldset>}<Power {...props} t={t} send={c=>send(apparent?{...c,apparentWeaponStatus:status,...(defences?{apparentDefenceDeactivated:inactive}:{}),...(plan?{apparentActiveGraviticShields:plan.active}:{})}:c)}/></>;
 }
 function ApparentEW({t,turn,send,busy,...props}){
  const armour=!t.chameleon?.revealed?t.chameleon?.apparentDefences?.advancedSystems?.adaptiveArmour:null;

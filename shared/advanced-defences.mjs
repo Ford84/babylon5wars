@@ -142,7 +142,7 @@ export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={})
  });
  return units.map(u=>{
   if(unitHull(u)?.class==='enormous'||u.withdrawn)return u;
-  const p=strongestShieldProjection(u,sources,turn,{configFor:v=>graviticShieldConfig(unitHull(v)),trialFor:trial,live:v=>v.projectionLive,range:hexDistance,arc:(a,b,arc)=>physicalMountArc({shooter:a,target:b,arc,sameHexPrevious:a.sameHexPrevious?.[b.id]}).allowed,terrain});
+  const p=strongestShieldProjection(u,sources,turn,{configFor:v=>graviticShieldConfig(unitHull(v)),trialFor:trial,live:v=>v.projectionLive,range:hexDistance,units,arc:(a,b,arc)=>physicalMountArc({shooter:a,target:b,arc,sameHexPrevious:a.sameHexPrevious?.[b.id]}).allowed,terrain});
   return p.strength?{...u,projectedShieldBonus:{turn,...p}}:u;
  });
 }

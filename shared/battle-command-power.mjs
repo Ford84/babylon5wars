@@ -51,7 +51,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   const previous=t.powerAllocation?.deactivated||[];
   for(const m of hull.weaponMounts)if(inactive.includes(m.id)||previous.includes(m.id))for(const h of Object.values(t.weaponReadiness[m.id]??{})){h.lastActivatedTurn=s.turn;h.lastFiredTurn=s.turn-1;}
   if(Object.hasOwn(command,'apparentWeaponStatus'))t.chameleon=setChameleonSignature(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),command.apparentWeaponStatus);
-  if(Object.hasOwn(command,'apparentDefenceDeactivated'))t.chameleon=commitCSSDefencePower(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),s.turn,command.apparentDefenceDeactivated);
+  if(Object.hasOwn(command,'apparentDefenceDeactivated')||Object.hasOwn(command,'apparentActiveGraviticShields')||chameleonDisguised(t.chameleon)&&t.chameleon.apparentDefences?.advancedSystems?.graviticGenerators)t.chameleon=commitCSSDefencePower(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),s.turn,command.apparentDefenceDeactivated??t.chameleon?.apparentDefences?.deactivated??[],command.apparentActiveGraviticShields);
   t.powerAllocation=prepared.allocation;
   t=commitShipMissileTransfers(hull,t,s.turn,command.missileTransfers??[],e,prepared.allocation);
   t=powerBallisticLaunchers(t,hull,s.turn,t.powerAllocation,e.destroyedSystems);

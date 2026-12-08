@@ -69,15 +69,17 @@ export function commitShieldProjectors(config,state,power,{turn,orders={},source
  const projectors=Object.values(config?.emitters??{}).filter(e=>e.projector);
  if(!projectors.length){if(Object.keys(orders).length)fail('No shield projectors installed');return state;}
  if(state?.projectorOrders?.turn===turn)fail('Shield projectors already committed');
- for(const [id,targetId] of Object.entries(orders)){
-  const e=projectors.find(x=>x.id===id),t=targets.find(x=>x.id===targetId);
-  if(!e||!graviticEmitterOnline(config,state,power,id,turn,dead,power?.deactivated??[])||!t||t.id===source.id||t.owner_id!==source.owner_id||t.withdrawn||t.enormous===true||t.public_state?.hullClass==='enormous'||t.public_state?.condition?.shipDestroyed||t.private_state?.trial?.condition?.damage?.shipDestroyed||t.status&&t.status!=='deployed')fail('Invalid shield projector assignment');
+ const selected={};
+ for(const [id,choice] of Object.entries(orders)){
+  const e=projectors.find(x=>x.id===id),group=Array.isArray(choice),ids=group?choice:[choice],members=ids.map(targetId=>targets.find(x=>x.id===targetId));
+  if(!e||!graviticEmitterOnline(config,state,power,id,turn,dead,power?.deactivated??[])||!ids.length||ids.length>6||new Set(ids).size!==ids.length||members.some(t=>!t||t.id===source.id||t.owner_id!==source.owner_id||t.withdrawn||t.enormous===true||t.public_state?.hullClass==='enormous'||t.public_state?.condition?.shipDestroyed||t.private_state?.trial?.condition?.damage?.shipDestroyed||t.status&&t.status!=='deployed')||group&&members.some(t=>t.kind!=='shuttle'||t.q!==members[0].q||t.r!==members[0].r))fail('Invalid shield projector assignment');
+  selected[id]=group?[...ids]:choice;
  }
- return {...state,projectorOrders:{turn,targets:{...orders}}};
+ return {...state,projectorOrders:{turn,targets:selected}};
 }
 // Current geometry is injected from the canonical hex / arc engine. Only a
 // single strongest live projector applies, and no projector grants a shield.
-export function strongestShieldProjection(target,sources,turn,{configFor,trialFor,live,range,arc,terrain='normal-space'}){
+export function strongestShieldProjection(target,sources,turn,{configFor,trialFor,live,range,arc,units=[],terrain='normal-space'}){
  let best={strength:0,absorption:0};
  if(!target||target.enormous===true||target.public_state?.hullClass==='enormous'||target.withdrawn)return best;
  for(const source of sources){
@@ -85,9 +87,10 @@ export function strongestShieldProjection(target,sources,turn,{configFor,trialFo
   const c=configFor(source),t=trialFor(source),a=t?.advancedSystems,p=t?.powerAllocation;
   if(!c||a?.projectorOrders?.turn!==turn)continue;
   const dead=t.condition?.destroyedSystems??[];
-  for(const [id,targetId] of Object.entries(a.projectorOrders.targets)){
-   const e=c.emitters[id],s=a.shields?.[id];
-   if(targetId!==target.id||!e?.projector||!s||!graviticEmitterOnline(c,a,p,id,turn,dead,p?.deactivated??[])||!arc(source,target,e.arc))continue;
+  for(const [id,choice] of Object.entries(a.projectorOrders.targets)){
+   const group=Array.isArray(choice),ids=group?choice:[choice],e=c.emitters[id],s=a.shields?.[id];
+   if(group&&ids.some(member=>!units.some(u=>u.id===member&&u.kind==='shuttle'&&u.status==='deployed'&&u.owner_id===target.owner_id&&u.q===target.q&&u.r===target.r)))continue;
+   if(!ids.includes(target.id)||!e?.projector||!s||!graviticEmitterOnline(c,a,p,id,turn,dead,p?.deactivated??[])||!arc(source,target,e.arc))continue;
    const strength=Math.max(0,e.factor-(s.criticalLoss??0)-(terrain==='nebula'?1:0)),absorption=s.absorptionDisabled?0:strength;
    if(strength>best.strength||strength===best.strength&&absorption>best.absorption)best={strength,absorption};
   }
