@@ -54,3 +54,49 @@ test('dual damage adapter dispatches each hit to the correct independent record'
   assert.equal(css(s).apparentDamage.tracks['fake-structure'].marked,0);
  }
 });
+
+import {apparentEngineUpperBound,apparentMovementStep} from '../shared/chameleon-observation.mjs';
+const conventional={...apparent,scs:{systems:[{id:'engine',kind:'engine',iconValue:5}]},extraPower:0,engineEfficiency:{power:1,thrust:1},accelerationCost:2,turnCost:Array(12).fill(2),turnDelay:Array(12).fill(3)};
+const observe=(previous,action,speed=4,turn=1,h=conventional)=>apparentMovementStep(h,previous,{turn,speed,action});
+test('apparent conventional thrust is cumulative and ignores actual secret thrust inputs',()=>{
+ assert.equal(apparentEngineUpperBound(conventional),5);
+ let a=observe(null,{type:'speed',change:1,spent:99,thrusters:{secret:99}},3);
+ assert.equal(a.impossible,false);assert.equal(a.state.variants[0].spent,2);
+ a=observe(a.state,{type:'slide',direction:1,cost:100});assert.equal(a.impossible,false);
+ a=observe(a.state,{type:'advance',hexes:1});
+ a=observe(a.state,{type:'turn',direction:1,spent:99,shortenBy:2});
+ assert.equal(a.impossible,false);assert.equal(a.state.variants.length,1);
+ assert.equal(observe(a.state,{type:'slide',direction:1}).impossible,true);
+});
+test('apparent turn delay tracks every affordable hidden shortening rather than actual shortening',()=>{
+ let a=observe(null,{type:'turn',direction:1,shortenBy:0});
+ assert.deepEqual(a.state.variants.map(x=>x.delay),[3,2,1]);
+ const saved=JSON.parse(JSON.stringify(a.state));
+ a=observe(saved,{type:'advance',hexes:1});
+ assert.equal(observe(a.state,{type:'turn',direction:1}).impossible,true);
+ let b=observe(null,{type:'turn',direction:1},4,1,{...conventional,extraPower:2});
+ b=observe(b.state,{type:'advance',hexes:1},4,1,{...conventional,extraPower:2});
+ assert.equal(observe(b.state,{type:'turn',direction:1},4,1,{...conventional,extraPower:2}).impossible,false);
+ // New turn resets spent thrust but carries unsatisfied delay.
+ assert.equal(observe(saved,{type:'turn',direction:1},4,2).impossible,true);
+ let c=observe(saved,{type:'advance',hexes:3},4,2);
+ assert.equal(observe(c.state,{type:'turn',direction:1},4,2).impossible,false);
+});
+test('unsupported movement is conservatively skipped and cannot force a false reveal',()=>{
+ const a=observe(null,{type:'extended-start',initialThrust:1});
+ assert.equal(a.state.skipped,true);assert.equal(observe(a.state,{type:'turn',direction:1}).impossible,false);
+ const b=observe(null,{type:'turn',direction:1},4,1,{...conventional,agile:true});
+ assert.equal(b.state.skipped,true);
+});
+test('authoritative movement observation reveals only when no affordable apparent sequence remains',()=>{
+ const s=setup(),u=s.ships[0],lookup=id=>id===apparent.id?conventional:real;
+ revealForObservedManoeuvre(s,u,{type:'speed',change:1},lookup,3);
+ revealForObservedManoeuvre(s,u,{type:'slide',direction:1},lookup,4);
+ revealForObservedManoeuvre(s,u,{type:'advance',hexes:1},lookup,4);
+ revealForObservedManoeuvre(s,u,{type:'turn',direction:1},lookup,4);
+ assert.equal(css(s).revealed,false);
+ revealForObservedManoeuvre(s,u,{type:'slide',direction:1},lookup,4);
+ assert.equal(css(s).reveal.reason,'incompatible-action');
+ assert.equal(s.journal.filter(e=>e.type==='chameleon_revealed').length,1);
+ assert.equal(JSON.stringify(projectedChameleonShip(s,u,'p2',lookup,condition)).includes('apparentMovement'),false);
+});

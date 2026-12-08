@@ -1,7 +1,7 @@
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
 import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
-import {impossibleApparentAcceleration,apparentWeaponsCompatible} from './chameleon-observation.mjs';
+import {impossibleApparentAcceleration,apparentWeaponsCompatible,apparentMovementStep} from './chameleon-observation.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
@@ -45,14 +45,19 @@ export function refreshBattleChameleons(s,condition,position=null){
  }
  return s;
 }
-export function revealForObservedManoeuvre(s,u,action,lookup){
+export function revealForObservedManoeuvre(s,u,action,lookup,observedSpeed=null){
  const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
  const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
  const pivot=['pivot-start','pivot-halt','agile-pivot'].includes(action?.type);
  const roll=['roll-start','roll-halt','agile-roll'].includes(action?.type);
- // These are unambiguous capability contradictions only. A speed/turn-cost
- // contradiction requires a separate apparent movement budget, not a guessed limit.
- if(impossibleApparentAcceleration(h,action)||pivot&&h.pivotCost===null||roll&&h.rollCost===null||action?.type?.startsWith('agile-')&&!h.agile||action?.retainPivot===true&&!h.graviticDrive)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+ if(impossibleApparentAcceleration(h,action)||pivot&&h.pivotCost===null||roll&&h.rollCost===null||action?.type?.startsWith('agile-')&&!h.agile||action?.retainPivot===true&&!h.graviticDrive||action?.type==='turn'&&(action.steps??1)>1&&!h.agile){
+  storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));return;
+ }
+ if(Number.isSafeInteger(observedSpeed)){
+  const result=apparentMovementStep(h,old.apparentMovement,{turn:s.turn,speed:observedSpeed,action});
+  const next={...old,apparentMovement:result.state};
+  storeReveal(s,u,old,result.impossible?revealChameleon(next,'incompatible-action',s.turn):next);
+ }
 }
 export function revealForObservedWeapon(s,u,weaponId,lookup){
  const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;

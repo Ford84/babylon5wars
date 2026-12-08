@@ -37,7 +37,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;const cssPresent=hasBattleChameleon(s);
-  const track=(before,r)=>{noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);if(cssPresent){for(const point of r.movement.history.at(-1)?.path??[])refreshBattleChameleons(s,effectiveCondition,{id:before.id,...point});if(trial(ship).chameleon)r.nextPrivateState.trial.chameleon=trial(ship).chameleon;}if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
+  const track=(before,r)=>{noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);if(cssPresent){const observed=r.movement.history.at(-1);for(const point of observed?.path??[])refreshBattleChameleons(s,effectiveCondition,{id:before.id,...point});if(!s.operations&&s.mapEnvironment==='normal-space'&&observed)revealForObservedManoeuvre(s,ship,observed,hullProfile,before.speed);if(trial(ship).chameleon)r.nextPrivateState.trial.chameleon=trial(ship).chameleon;}if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
