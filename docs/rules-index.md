@@ -238,3 +238,6 @@ Stage 4C completion candidate: all nine Compendium types connect to the ballisti
 
 ## EA Stage 4D
 See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs. Source-reviewed QPA 4 independent guns and criticals; LPA and heavy LPA per-mode card, shared physical charge, normal interception and sustained adapter. Actual source hulls and exact-head checks pending.
+
+## Vorlon / First Ones preparation
+- Rules Compendium 2E, PDF pp232–235: Advanced Armor, Self-Repair Systems, Advanced Sensors, Vorlon Technology, Limited Autonomy and Power Capacitors. Stage 2 source interpretation and outstanding integration gates: [vorlon-stage2-core.md](vorlon-stage2-core.md). Focused tests: `tests/vorlon-power-stage2.test.mjs`. Capacitor state transition helper and importer preparation only; no live faction activation. The explicit EM damage example sets effective permanent armour to floor(armour / 2) for otherwise armour-ignoring younger-race EM fire. The loss of half stored capacitor energy rounds the lost portion down. Separate doubled immediate recharge from normal pre-movement recharge. The detailed capacitor paragraph requires payment each turn a jump point is held open.

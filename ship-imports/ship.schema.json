@@ -1341,8 +1341,7 @@
             "minLength": 1
           },
           "minItems": 2,
-          "maxItems": 2,
-          "uniqueItems": true
+          "maxItems": 2
         }
       },
       "required": [

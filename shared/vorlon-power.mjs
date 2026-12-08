@@ -3,22 +3,23 @@ const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const isCapacitorHull=h=>h?.powerModel==='capacitor';
-export function capacitorHullIssues(h){
- const s=h?.scs?.systems??[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
+export function capacitorHullIssues(h,{allowActive=false}={}){
+ const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}
+ if(new Set(caps.map(c=>c.id)).size!==caps.length||caps.some(c=>typeof c.id!=='string'||!c.id))bad('scs.systems','Unique capacitor IDs required');
  if(!caps.length||s.some(x=>x.kind==='reactor'))bad('scs.systems','Require capacitor and no conventional reactor');
  for(const c of caps)if(!int(c.boxes)||!c.boxes||!int(c.rechargeRate)||!c.rechargeRate)bad('scs.systems.'+c.id,'Printed capacity and recharge required');
  if(h.extraPower!==0)bad('extraPower','Capacitor hull has no conventional surplus');
  if(h.serviceYear===null&&!['Ancient','Primordial'].includes(h.serviceLabel))bad('serviceLabel','Printed service label required');
- for(const m of h.weaponMounts??[])if(m.attachedSections!==undefined&&(!Array.isArray(m.attachedSections)||m.attachedSections.length!==2||new Set(m.attachedSections).size!==2||!m.attachedSections.includes(m.section)||m.attachedSections.some(x=>!h.scs.sections.includes(x))))bad('weaponMounts.'+m.id,'Two verified attachment sections required');
- if(h.selectable!==false||h.automaticCombatReady!==false)bad('selectable','Capacitor combat activation is not yet supported');
+ for(const m of h.weaponMounts??[])if(m.attachedSections!==undefined&&(!Array.isArray(m.attachedSections)||m.attachedSections.length!==2||new Set(m.attachedSections).size!==2||!m.attachedSections.includes(m.section)||m.attachedSections.some(x=>!h.scs?.sections?.includes(x))))bad('weaponMounts.'+m.id,'Two verified attachment sections required');
+ if(!allowActive&&(h.selectable!==false||h.automaticCombatReady!==false))bad('selectable','Capacitor combat activation is not yet supported');
  return issues;
 }
 
 export function createVorlonPower(h,initialCharge){
- assert(isCapacitorHull(h)&&!capacitorHullIssues(h).length,'Invalid capacitor hull');
+ assert(isCapacitorHull(h)&&!capacitorHullIssues(h,{allowActive:true}).length,'Invalid capacitor hull');
  const caps=h.scs.systems.filter(s=>s.kind==='capacitor');
- assert(initialCharge&&Object.keys(initialCharge).length===caps.length,'Explicit scenario starting charge for every capacitor');
+ assert(initialCharge&&typeof initialCharge==='object'&&!Array.isArray(initialCharge)&&Object.keys(initialCharge).length===caps.length&&caps.every(c=>Object.hasOwn(initialCharge,c.id)),'Explicit scenario starting charge for every capacitor');
  return {revision:1,turn:0,shutdown:false,recharged:false,capacitors:Object.fromEntries(caps.map(c=>{const charge=initialCharge[c.id];assert(int(charge)&&charge<=c.boxes,'Invalid starting charge');return [c.id,{capacity:c.boxes,intact:c.boxes,rechargeRate:c.rechargeRate,penalty:0,charge}]})),payments:{}};
 }
 
@@ -62,7 +63,7 @@ export function debitVorlon(state,{turn,eventId,purpose,cost,payment}){
  assert(payment&&typeof payment==='object'&&!Array.isArray(payment)&&Object.keys(payment).every(id=>Object.hasOwn(state.capacitors,id)),'Invalid routing');
  const n=clone(state);let paid=0;
  for(const [id,c] of Object.entries(n.capacitors)){const amount=payment[id]??0;assert(int(amount)&&amount<=c.charge,'Insufficient charge');paid+=amount;c.charge-=amount}
- assert(paid===cost,'Incorrect payment');n.payments[eventId]={purpose,cost};return n;
+ assert(paid===cost,'Incorrect payment');n.payments={...n.payments,[eventId]:{purpose,cost}};return n;
 }
 
 export function vorlonCapacitorCritical(state,id,roll){
