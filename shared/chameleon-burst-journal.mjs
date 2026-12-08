@@ -5,14 +5,17 @@ import {hullProfile} from './hull-registry.mjs';
 import {newCondition,criticalChecksForShip,resolveShipCritical} from './ship-condition.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 const fail=m=>{throw new RangeError(m);};
-export function prepareCSSBurstJournal({shot,source,target,state,journal,incoming,turn,die,preferences=[]}){
- const out={...structuredClone(journal),damageDice:[],burstJournal:[]};
+export function prepareCSSBurstJournal({shot,source,target,state,journal,incoming,turn,die,preferences=[],requireChoice=false,choices={}}){
+ const out={...structuredClone(journal),damageDice:[],burstJournal:structuredClone(journal.burstJournal??[])};delete out.pending;
  if(!shot.hit||state.shipDestroyed)return out;
  for(let i=0;i<16;i++){
   const r=replayBurstBeamHit({source,target,state,attack:shot,turn,journal:out.burstJournal,incoming});
   if(r.complete)return out;
   const p=r.pending;
-  const value=['location','primary'].includes(p.kind)?die(20):preferences.find(x=>p.choices.includes(x))??p.choices[0];
+  const isRoll=['location','primary'].includes(p.kind),index=out.burstJournal.length;
+  if(!isRoll&&requireChoice&&!Object.hasOwn(choices,index))return {...out,pending:{attackId:shot.id,type:'burstChoice',index,choices:p.choices}};
+  const value=isRoll?die(20):requireChoice?choices[index]:preferences.find(x=>p.choices.includes(x))??p.choices[0];
+  if(!isRoll&&!p.choices.includes(value))fail('Invalid CSS Burst Beam defender choice');
   if(value===undefined)fail('Incomplete CSS Burst Beam decision');
   out.burstJournal.push({kind:p.kind,value});
  }

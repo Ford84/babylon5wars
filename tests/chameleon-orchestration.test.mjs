@@ -191,3 +191,23 @@ test('hidden-only Burst Beam journals never announce damage or private location 
  assert.ok(own.ships[1].private_state.trial.chameleon.combatJournal[0].dice.burstJournal.length);
  assert.ok(!JSON.stringify(enemy).includes(real.id));
 });
+
+test('public Burst Beam defender choice is owner-only, survives save and never rerolls the apparent location',()=>{
+ const s=setup(),h=hullProfile('narn-shokos-v2-2e-sf'),source=make('a','p1',0,1,h),t=source.private_state.trial;
+ for(const guns of Object.values(t.weaponReadiness))for(const gun of Object.values(guns)){gun.lastFiredTurn=0;gun.lastActivatedTurn=0;}
+ t.ewAllocation.offensive.b=6;s.ships[0]=source;
+ s.declarations[0].fire.shots=[{shipId:'a',targetId:'b',mountId:'w_02',gun:1,role:'offensive',mode:'Special',order:1}];
+ const seen=[],die=(sides,context={})=>{assert.equal(sides,20);seen.push(context);return seen.length===1?1:6;};
+ coordinateCombat(s,die,{attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{}});
+ assert.equal(s.pending[0]?.type,'burstChoice',JSON.stringify(s.pending));
+ const saved=JSON.parse(JSON.stringify(s)),p=buildCSSPrivatePreview(saved,'p2',options).damageChoice;
+ assert.ok(p.choices.length>1);assert.equal(buildCSSPrivatePreview(saved,'p1',options).damageChoice,null);
+ assert.throws(()=>cssChoiceCommand(saved,'p1',{type:'damage-choice',attackId:p.attackId,value:p.choices[0]}));
+ const c=cssChoiceCommand(saved,'p2',{type:'damage-choice',attackId:p.attackId,value:p.choices[0]});
+ saved.choices[c.attackId]={burstChoices:{[saved.pending[0].index]:c.value}};
+ coordinateCombat(saved,die,{attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{}});
+ assert.equal(saved.cssShipTier,undefined);
+ assert.equal(seen.filter(c=>c.label==='Burst Beam Hit Location').length,1);
+ const journal=buildCSSPrivatePreview(saved,'p1',options).events.find(e=>e.type==='css_public_burst_journal');
+ assert.ok(journal.attacks[0].entries.some(e=>e.kind==='system'&&e.value===p.choices[0]));
+});

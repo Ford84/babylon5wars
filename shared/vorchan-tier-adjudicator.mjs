@@ -39,7 +39,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    const css=cssStates[target.id]??cssOf(target),unit={...target,private_state:{trial:{...target.private_state.trial,chameleon:css}}};
    let privateJournal=cssDamageJournal[shot.id]??(shot.mode==='Standard'&&shot.cssComparison.apparentHit&&shot.cssComparison.actualHit?rolled:null);
    if(cssBeamJournal&&['Raking','Piercing','Pulse'].includes(shot.mode)){const journals=cssBeamJournal({shot,source:shooter,target:unit,realDamage:states[target.id],publicJournal:rolled,privateJournal,incoming:defenderChoices[shot.id]?.incoming});rolled=journals.publicJournal;privateJournal=journals.privateJournal;}
-   if(cssBurstJournal&&shot.mode==='Special'){const journals=cssBurstJournal({shot,source:shooter,target:unit,realDamage:states[target.id],publicJournal:rolled,privateJournal,incoming:defenderChoices[shot.id]?.incoming});rolled=journals.publicJournal;privateJournal=journals.privateJournal;}
+   if(cssBurstJournal&&shot.mode==='Special'){const journals=cssBurstJournal({shot,source:shooter,target:unit,realDamage:states[target.id],publicJournal:rolled,privateJournal,incoming:defenderChoices[shot.id]?.incoming});if(journals.publicPending){pending.push(journals.publicPending);break;}rolled=journals.publicJournal;privateJournal=journals.privateJournal;}
    const r=replayCSSShipAttack({unit,ships,pair:shot.cssComparison,realDamage:states[target.id],publicJournal:rolled,privateJournal,publicChoices:defenderChoices[shot.id]??{},privateChoices:cssDefenderChoices[shot.id]??{},turn,adjudicate:args=>adjudicateVorchanShipTier({...args,cssTrackReplay:true})});
    if(!r.complete){pending.push(...(r.publicPending??[]),...(r.privatePending??[]).map(x=>({...x,privateCSS:true})));break;}
    states[target.id]=r.realDamage;cssStates[target.id]=r.css;
@@ -50,7 +50,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(shot.mode==='Special'){
    const h=hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId),mount=h?.weaponMounts.find(m=>m.id===shot.mountId),weapon=h?.weapons.find(w=>w.id===mount?.weaponId);
    if(isBurstBeam(weapon)){
-    if(cssBurstJournal)rolled=cssBurstJournal({shot,source:shooter,target,realDamage:states[target.id],publicJournal:rolled,privateJournal:null,incoming:defenderChoices[shot.id]?.incoming}).publicJournal;
+    if(cssBurstJournal){const journals=cssBurstJournal({shot,source:shooter,target,realDamage:states[target.id],publicJournal:rolled,privateJournal:null,incoming:defenderChoices[shot.id]?.incoming});if(journals.publicPending){pending.push(journals.publicPending);break;}rolled=journals.publicJournal;}
     const r=replayBurstBeamHit({source:shooter,target,state:states[target.id],attack:shot,turn,journal:rolled.burstJournal??[],effects:epEffects,incoming:defenderChoices[shot.id]?.incoming});
     if(!r.complete){pending.push({attackId:shot.id,type:'burst',...r.pending});break;}
     states[target.id]=r.state;if(r.dropout)epEffects.push(r.dropout);outcomes.push({...r.result,trace:[]});continue;

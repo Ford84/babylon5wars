@@ -126,9 +126,13 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null){
  const cssBurstJournal=({shot,source,target,realDamage,publicJournal,privateJournal,incoming})=>{
   tier.burstJournals??={};if(tier.burstJournals[shot.id])return tier.burstJournals[shot.id];
   if(!die)fail('CSS Burst Beam requires server dice port');
-  const pair=shot.cssComparison,css=cssOf(target),shown=pair?.apparent??shot,visible=[];
-  const publicDie=sides=>{const value=rollDice(die,sides,1,{actorId:source.owner_id,unitId:source.id,targetId:target.id,label:'Burst Beam Hit Location'})[0];visible.push({sides,value});return value;};
-  const pub=prepareCSSBurstJournal({shot:shown,source,target:pair?chameleonCombatTarget(target):target,state:pair?css.apparentDamage:realDamage,journal:publicJournal,incoming,turn:tier.turn,die:publicDie});
+  const pair=shot.cssComparison,css=cssOf(target),shown=pair?.apparent??shot;
+  tier.burstProgress??={};
+  const publicDie=sides=>rollDice(die,sides,1,{actorId:source.owner_id,unitId:source.id,targetId:target.id,label:'Burst Beam Hit Location'})[0];
+  const pub=prepareCSSBurstJournal({shot:shown,source,target:pair?chameleonCombatTarget(target):target,state:pair?css.apparentDamage:realDamage,journal:tier.burstProgress[shot.id]??publicJournal,incoming,turn:tier.turn,die:publicDie,requireChoice:true,choices:choices[shot.id]?.burstChoices??{}});
+  if(pub.pending){tier.burstProgress[shot.id]=pub;return {publicPending:pub.pending};}
+  delete tier.burstProgress[shot.id];
+  const visible=pub.burstJournal.filter(e=>['location','primary'].includes(e.kind)).map(e=>({sides:20,value:e.value}));
   let priv=privateJournal;
   if(pair?.actualHit){
    let cursor=0;const used=new Set(tier.hiddenUsed?.[target.id]??[]);
