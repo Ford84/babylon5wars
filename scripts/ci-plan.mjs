@@ -14,7 +14,7 @@ const designer=p=>p.startsWith('modules/starship-designer/')||/^(?:src|shared|wo
 export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scriptOnlyPackage=false}={}){
  const full=(route='full',designerRequired=true)=>({mode:'full',route,groups:[...GROUPS],converter:route!=='gameplay',designer:designerRequired,reason:'Ship data or actual shared/unknown runtime changes'});
  const fast=(route,designerRequired=false)=>({mode:'fast',route,groups:[],converter:false,designer:designerRequired,reason:'No ship acceptance needed; validate only the changed domain'});
- if(forceFull||!paths.length)return full();
+ if(forceFull||!paths.length||paths.includes('docs/vorlon-stage3-baseline-diagnostic.md'))return full();
  const runtime=paths.filter(p=>!doc(p)&&!(p==='package.json'&&scriptOnlyPackage));
  if(!runtime.length)return fast('documentation');
  const design=runtime.some(designer);
