@@ -83,3 +83,17 @@ test('earlier-tier loss cancels combined shot and refunds only unfired reserved 
  assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),18);
  filterAfterBallistics(state);assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),18);
 });
+
+test('ordinary shuttle launch and recovery take two autonomous hangar steps without reducing rate',async()=>{
+ const {autonomousShuttlePlan}=await import('../shared/vorlon-autonomous-shuttles.mjs');
+ const {t}=setup({commandLost:true}),o={available:true,rate:2,capacity:2,aboard:['s1','s2'],recover:[],lossOptions:[{id:'s1'},{id:'s2'}]};
+ const start=autonomousShuttlePlan(h,t,1,o,{launch:['s1','s2'],recover:[],loss:[]});
+ assert.equal(start.defer,true);assert.equal(start.pending.completeTurn,2);
+ const next={...t,autonomousShuttleOperation:start.pending};
+ assert.throws(()=>autonomousShuttlePlan(h,next,1,o,{launch:[],recover:[],loss:[]}),/not ready/);
+ const finish=autonomousShuttlePlan(h,next,2,o,{launch:[],recover:[],loss:[]});
+ assert.equal(finish.completed,true);assert.deepEqual(finish.launch,['s1','s2']);
+ const recover=autonomousShuttlePlan(h,t,1,{...o,aboard:[],recover:['s1'],lossOptions:[]},{launch:[],recover:['s1'],loss:[]});
+ const interrupted=autonomousShuttlePlan(h,{...t,autonomousShuttleOperation:recover.pending},2,{...o,aboard:[],recover:[],lossOptions:[]},{launch:[],recover:[],loss:[]});
+ assert.equal(interrupted.cancelled,true);assert.deepEqual(interrupted.recover,[]);
+});
