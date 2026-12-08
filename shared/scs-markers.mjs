@@ -27,3 +27,16 @@ export function carrierSmallCraftMarkers(hull,carrierId,craft=[]){
   return track.map((b,j)=>({...b,slot:n,craftType:type,purchased:!!c&&!replacement,marked:!replacement&&j<marked,replaced:!!replacement,replacementId:replacement?.id,first:j===0,status:replacement?'replaced-by-pod':c?.status??'not-purchased',...(c?{craftId:c.id}:{})}));
  }));
 }
+
+// A source sheet may print a bay but omit its individual craft tracks.
+// Supply separate semantic damage records, never fabricated PDF coordinates.
+// The caller supplies the authorised craft view; this function does not reveal hidden units.
+export function carrierExternalShuttleTracks(hull,carrierId,craft=[]){
+ const bays=(hull?.hangar?.bays??[]).filter(b=>b.externalShuttleTracks>0);
+ return bays.map(b=>({bayId:b.systemId,capacity:b.externalShuttleTracks,craft:craft.filter(c=>c.carrierId===carrierId&&c.hangarBayId===b.systemId).map(c=>{
+  const boxes=c.stats?.boxes??hull.hangar.shuttleDamageBoxes;
+  if(!Number.isSafeInteger(boxes)||boxes<1)throw new RangeError('Invalid external shuttle damage track');
+  const damage=Math.max(0,Math.min(boxes,c.status==='destroyed'?boxes:Math.floor(c.public_state?.damage?.shuttleDamage??c.damage??0)));
+  return {id:c.id,label:c.label,status:c.status,boxes,damage,markers:Array.from({length:boxes},(_,i)=>({number:i+1,marked:i<damage}))};
+ })}));
+}

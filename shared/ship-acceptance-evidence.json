@@ -1928,6 +1928,270 @@
         "editable": "f804ca6d5b702a8758a9a4276fa49132be690439935bb19a2d1094c15106c1da"
       }
     },
+    "earth-olympus-gunship-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-olympus-gunship-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "sourceReview": "Second independent comparison on 8 December 2026 against original Ships of the Fleet EA Olympus Gunship (Beta Model), Version 2: 2E/SF p1, SHA-256 verified from source.pdf. Reopened source text, original full-page vector render and individual cell overlay: 2229, 625 CP, heavy combat vessel, ram 150, no jump drive, initiative +6, power shortage -4 (extraPower -4, powerShortage 4), sensors 6 (power 4), thrust 8, efficiency 2/1, turn cost 2/3 and delay 1 x speed with all 12 entries, acceleration 2, pivot/roll 2+2, unprotected defence 15 and Mk-I protected defence 12 all aspects, two ten-box shuttles (thrust 3, armour 1, defence 8/10), no fighters. Compared all 26 system labels, sections, printed armour/rating circles, numbered weapon mounts and printed arc glyphs, all 60 chart results and their physical system mappings; canonical audit-scs.py recovered 361 unique source squares, all 341 ship and 20 shuttle cells matched one-to-one within 0.002 points, with zero other square candidates. Compared all three weapon cards against actual shared catalogue (medium laser cannon 4, particle cannon 4, Mk-I 2; modes, damage, power, range, fire control, intercept rating and arming matched). Port natural-20 C&C direct hit uses existing source-hit-location rule; interceptor web uses existing -3 generation, not shieldedDefence. Source prints Olympus Variant (Uncommon/Rare) without a condition; applied the stricter Rare deployment classification as a conservative provisional choice, not a historical assertion; literal retained. Compendium PDF pp73 and 114 for interceptor and variant limits. Re-ran actual pinned repository converter and reproduced both reviewed SVGs byte-for-byte; inspected original path schematic and editable geometry against the source. Standalone Chromium fallback-font title overlap is documented; actual application project-font rendering remains unverified and must be checked in integration. No original PDF or font added to repository; model deferred; no claim of gameplay, merged or deployed acceptance.",
+      "recordSha256": "5e7fd1782dc2ec220a58bf9260343ec7f1c962de93f3abc52acd04fb6dc9f3ee",
+      "assets": {
+        "schematic": "d0b256291dbb6413a4cfa57694fe30acdbfefbe0c840d0b045363d5ad371edf1",
+        "editable": "aff8f06d10f628ddc474317280d5fa21be2069d809f8859ab9551f1baf1c6569"
+      }
+    },
+    "earth-artemis-gunship-v1-2-2e-s10": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-artemis-gunship-v1-2-2e-s10",
+      "dataRevision": 1,
+      "sourceSha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "sourceReview": "Second reading of Agents of Gaming — Showdowns-10 Version 1.2: 2E/S10 p1: inspected original rendered page and original page with red physical-cell and blue shuttle overlays. Compared printed datacard, all 3 d20 charts, group ownership, circled armour, system ratings and power diamonds, each numbered weapon and shaded seven-hex arc, and the two separate ten-box shuttle tracks. Artemis: 324 ship cells, 20 shuttle cells; six 8-box particle cannons, four 4-box standard particle beams, two 4-box Mk-I interceptors. Mounts 1 and 3 forward; 2 and 4 primary; 5 and 6 aft. Sensor rating 5, power 3, power shortage 2. Uncommon variant. Checked printed weapon-card stats against executable shared weapon definitions; Mk-I web uses unprotected printed defence, not parenthetical protected defence (Compendium PDF p73). Static SVG matched original path-based PDF conversion; live SVG retained all original vector elements and editable text on 612x792 viewBox using pinned converter. Overlay verified source geometry; integrated browser font appearance not checked. No new rule or model required.",
+      "recordSha256": "fc0086198eef836cae2d0ca3fc5eb02874c392c4cafbee3c2a8f57be7e091f80",
+      "assets": {
+        "schematic": "d237b97e3b140ac318a6efe1a9b508b6768671a8f1d6713c3513b733a945644b",
+        "editable": "ae712810686a300a795873f707aaa4af51baa3bf8f660863a45e76d83c043832"
+      }
+    },
+    "earth-tethys-plasma-boat-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-plasma-boat-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "sourceReview": "Second reading of Agents of Gaming — Variants-3 Version 1: 2E/V3 p1: inspected original rendered page and original page with red physical-cell and blue shuttle overlays. Compared printed datacard, all 3 d20 charts, group ownership, circled armour, system ratings and power diamonds, each numbered weapon and shaded seven-hex arc, and the two separate ten-box shuttle tracks. Tethys: 169 ship cells, 20 shuttle cells; excluded five unrelated small squares in the upper-left illustration. Two 5-box medium plasma cannons, four 4-box standard particle beams, two 4-box Mk-I interceptors; reactor has nine cells in two offset rows. Common variant. Checked printed weapon-card stats against executable shared weapon definitions; Mk-I web uses unprotected printed defence, not parenthetical protected defence (Compendium PDF p73). Static SVG matched original path-based PDF conversion; live SVG retained all original vector elements and editable text on 612x792 viewBox using pinned converter. Overlay verified source geometry; integrated browser font appearance not checked. No new rule or model required.",
+      "recordSha256": "1a1d0f07ec6b0fcd33f246f698061a1303c2d411c6a4307844fd4134932862e8",
+      "assets": {
+        "schematic": "4a6afca3e9d4454695ad693aa1515b31d9d1bf26d1ca08669f9a4b6a03fd53bb",
+        "editable": "ea0f491df0dac98fc16a477c34f346ea266fcf767573271661738d779fcca3d7"
+      }
+    },
+    "earth-oracle-light-cruiser-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-oracle-light-cruiser-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "sourceReview": "Original p1: 600 CP, 2231, 24-turn jump, 6 sensor rating, 3/1 engine, 13/16 bare defence. 14 mounts; 12 detected arc glyphs, two open-path 60-degree laser sectors read directly from vectors and rendered crop (port 300–0, starboard 0–60). All 519 grid cells mapped including 40 ordinary shuttle cells. One printed SIDE HITS chart represented separately for port/starboard. Second comparison: inspected the original rendered page and coloured source-coordinate overlay; checked each system outline, armour circle, icon rating, numbered weapon, arcs, shuttle and (where present) ammunition rows, movement tables, hit charts and printed deployment. Compared the printed weapon cards against the executable catalogue (plasma, laser, standard particle, interceptor and Class-S as applicable). Static SVG matches the original path-based PDF conversion byte-for-byte; live SVG has original viewBox and editable text from the pinned converter. Actual project font rendering remains unverified. Models omitted.",
+      "recordSha256": "7c62a0f4d71fcda52ef57671462f1b5cd61170f455591d365aa9d9eb662a1ec2",
+      "assets": {
+        "schematic": "3615cc0bf6c356e847a53272b7da46a9bcba2565dd2a5a24a1e33c96c4330d6d",
+        "editable": "e89939eed06dd1a1c5d01bea20a59eeb1ff5c3ebaa76b4a937e46cb482ef07ac"
+      }
+    },
+    "earth-tethys-missile-boat-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-missile-boat-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+      "sourceReview": "Original p1: 375 CP, 2212, engine 3/1, extra +3, Rare; all 8 numbered weapons and 3 magazine rows, 20 shuttle cells. 5 tiny silhouette squares excluded (not damage tracks). Printed 13 (10) stored as unprotected 13. All cells and arcs extracted from original vector paths. Second comparison: inspected the original rendered page and coloured source-coordinate overlay; checked each system outline, armour circle, icon rating, numbered weapon, arcs, shuttle and (where present) ammunition rows, movement tables, hit charts and printed deployment. Compared the printed weapon cards against the executable catalogue (plasma, laser, standard particle, interceptor and Class-S as applicable). Static SVG matches the original path-based PDF conversion byte-for-byte; live SVG has original viewBox and editable text from the pinned converter. Actual project font rendering remains unverified. Models omitted.",
+      "recordSha256": "e714538bbd0808f481862195435f264d861a08b2a54821f18fdfe43d3e7ccec6",
+      "assets": {
+        "schematic": "866a3b9c109c22cd2a89b607eef10e79e74eac1f5e21519a3aec11d89a5bbcdf",
+        "editable": "36733eda1738b90f6946aa2127f2ed55c98834d9b0cabc509fde5edc29953abc"
+      }
+    },
+    "earth-artemis-alpha-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-artemis-alpha-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "sourceReview": "Original p1 reviewed: Alpha 2168 475 CP, HCV, 140 ram, 2/1 engine, +6 initiative, 14/15 bare defence (parenthetical prototype web 12/13), Common Artemis variant. 6 plasma, 4 light particle beam, 2 prototype interceptor cards and all 12 arcs. Aft hit table assigns all four light beams to aft despite two adjacent to divider above it. Both ordinary shuttle tracks exact. Two square details in upper-left ship silhouette excluded, not damage tracks. Second visual reading of the original PDF and colour-coded damage overlay confirmed all printed component armour, ratings, physical ownership, arcs, d20 tables and shuttle tracks; each track square unique. Re-ran the canonical converter; both SVGs byte-identical to the initial conversion. Existing promoted plasma/particle and prototype interceptor cards match printed power, damage, range, fire control, intercept and arming. No model supplied; original sheets remain local. Standalone browser font fidelity has not been independently checked.",
+      "recordSha256": "e1526b421e30cc4361381a0e73aeacb6e8cedb195ab36bd133684fcb1db71dc9",
+      "assets": {
+        "schematic": "75b58ebc93cb51d158b0a2e087deb6ed8cea0429ea31c5724473137b4c413a45",
+        "editable": "2b869bc3b25b025057d53ca40e2d5490f72964c226750f03c0292d362acb9839"
+      }
+    },
+    "earth-laertes-police-corvette-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-laertes-police-corvette-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "sourceReview": "Original p1 reviewed: Gamma, 2184, 325 CP, medium, 50 ram, 2/1 engine, +12 initiative, 12 (10) defences stored as 12 unprotected; atmosphere flag; all 8 arcs and physical tracks, two shuttle tracks. Printed forward/aft structure entries refer to the single primary structure; engine is physically aft and listed on aft chart. No printed variant restriction. Second visual reading of the original PDF and colour-coded damage overlay confirmed all printed component armour, ratings, physical ownership, arcs, d20 tables and shuttle tracks; each track square unique. Re-ran the canonical converter; both SVGs byte-identical to the initial conversion. Existing promoted plasma/particle and prototype interceptor cards match printed power, damage, range, fire control, intercept and arming. No model supplied; original sheets remain local. Standalone browser font fidelity has not been independently checked.",
+      "recordSha256": "0d7594909cd9ac16b338b747b9ebf4fc212b7e5a680f3e179304f64333fe9d5d",
+      "assets": {
+        "schematic": "344b65a942e34891944cfb1847d06edf7fdd9ad49c31752a50789adffaa202fe",
+        "editable": "b036615cc333123b805a8eb53407c36388d4b5c60efdb560be1c4a5ec0b1f34f"
+      }
+    },
+    "earth-hecate-alpha-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hecate-alpha-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "sourceReview": "2228, 615 CP. Printed Restricted Deployment (10%) mapped to existing limitedDeploymentPercent 10, with Alpha as the family anchor for subsequent Beta review. Three medium lasers, four medium plasma cannons, three standard particle beams, four Mk-I interceptors; side medium laser narrow arcs from open paths 863 and 851. Forward structure armour 4; engine rating 6, 17 cells, reactor 20, side thrust rating 4, sensors 16 cells rating 6, all aft thrusters rating 2. Six fighter spaces and two ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "7fc71202b91f72ae768642b045f8eb539a31352c033a005e1e83ed1b61d31d8d",
+      "assets": {
+        "schematic": "cc30645d2259c5a35cc3bb00211c026b7a013c4674e43a884a961c093c8f874e",
+        "editable": "852a1768ae9cd2a2857396364f5404913e174a262488b908f979ded187cbaedd"
+      }
+    },
+    "earth-hyperion-patrol-cruiser-v2-2e-v4": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+      "dataRevision": 1,
+      "sourceSha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "sourceReview": "Common Hyperion variant, 2246, 750 CP. Two heavy laser cannons with Raking/Sustained modes, seven medium pulse cannons, three standard particle beams and four Mk-I interceptors. Source page positions the 10–11 medium pulse cannon row in the aft chart even though PDF text extraction appends it at end; maps to mounts 8 and 9 with printed 240-degree arcs. Centre aft thrust rating 2, command 24 cells. Six fighter spaces and two ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "564718c0797c770be4808689c2b07d45a8628962762c82156865195dec2295e1",
+      "assets": {
+        "schematic": "b819724c3eb28d0a17b7ea48ace4dbda6ee006c07e6c14741beee1c6147aa144",
+        "editable": "3f1fcd79d629056ae6ca5f6cc0cf990409207b08909d0356686a5b286b186e23"
+      }
+    },
+    "earth-hyperion-pulse-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+      "sourceReview": "Uncommon Hyperion variant, 2240, 740 CP. Four heavy pulse cannon mounts with narrow 60-degree arcs (open shaded vector paths 886/904/874/895); three medium pulse cannons, two medium plasma cannons, three standard particle beams and four Mk-I interceptors. Reactor 23 cells, engine 18 and command 16; source chart split single roll 8 restored from printed table. Six fighter spaces and two separate ordinary shuttle tracks. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "c0efc8b7dd34e4c28306ea8cfda7ec2e5e384a8090a1e9419007708ba6e69067",
+      "assets": {
+        "schematic": "22d85db93fb276e980ef6784839d193b9e2d0ab345ce19d4ffb2f0e085f609bb",
+        "editable": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9"
+      }
+    },
+    "earth-olympus-alpha-v1-2e-dw": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-olympus-alpha-v1-2e-dw",
+      "dataRevision": 1,
+      "sourceSha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "sourceReview": "2200, 500 CP, 3/1 engine efficiency, sensor 5, engine rating 6; four medium plasma cannons, one railgun, two 12-round Class-SO racks and two Mk-I interceptors, mount 9 printed full-circle. All 24 ammunition cells independent of ship damage. Port natural 20 C&C override retained. No variant rarity or retirement year printed; Alpha retained as distinct original configuration, not an inferred time-bounded refit. Second reading of original page and colour-coded overlay confirmed system ownership, armour/rating labels, printed movement/defence/power values, numbered arc glyphs, complete d20 charts and all individual source cells. Existing weapon cards checked against printed damage, power, fire control, range, firing rate, modes and interception. Reproduced both canonical SVGs byte-for-byte. Upper-left illustration single 3.4pt square excluded on both Hyperions, not a damage track. No model supplied. Integrated browser font fidelity not tested.",
+      "recordSha256": "9aa22f1dcad978894521cf0b998d9d8810df405bb9c15ec8f4d5597bb76e57c7",
+      "assets": {
+        "schematic": "7b96234de750a9a210c1ca6e3293cb5d7e49cda05e709d4e54494b85ba8c24c2",
+        "editable": "06abc75a677d4c360ead8fb5366405ca308bc7307286f124663d60ec6b3bdb57"
+      }
+    },
+    "earth-hyperion-alpha-v1-2e-dw": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-alpha-v1-2e-dw",
+      "dataRevision": 1,
+      "sourceSha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "sourceReview": "Original Dilgar Invasion v1 2E/DW p1. Historical Alpha configuration: 575 CP, 2216, no printed rarity or retirement date. 499 ship cells and two 10-cell shuttle tracks, 32 systems, 14 weapon mounts. Two Particle Cannon narrow arcs manually recovered from open vector paths 862 (300–0) and 850 (0–60). Five medium plasma cannons, three central standard particle beams sharing full-circle glyph, four Mk-I interceptors. Forward, primary, engine/reactor/command/sensor and hangar armour 4; thrust ratings 3/4/2 and engine rating 6, sensors rating 6 power 3. Six fighters, two shuttles. No inferred service end or availability label. Reopened rendered original and damage overlay; compared all printed armour/rating labels, numbered weapon types and arcs, hit-chart rows, movement, defence and hangar. Exact one-to-one vector cell partition independently checked against raw rectangle extraction; both canonical SVGs reproduced byte-for-byte. Existing catalogue cards compared with printed power, damage, modes, range, FC, intercept and rate. No model supplied. Integrated browser font fidelity and full battle regression not verified.",
+      "recordSha256": "ca8aec305935924d7332aac0a10a18e6bc1af12a74e092f5c96e579b19bf0ace",
+      "assets": {
+        "schematic": "a3ce2487ed5afcfd3ef7bde578c8b60e8be1521e269213a9004ffa028fde2a34",
+        "editable": "1c90317bd9f41b5a11055f0474d8c75482e256866d26c42d69ecf6ac91c89412"
+      }
+    },
+    "earth-hyperion-missile-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-missile-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+      "sourceReview": "Original Ships of the Fleet v2 2E/SF p1. 650 CP, 2217, Uncommon Hyperion variant, +4 extra power, zero fighters, two shuttles, hangar rating 2. 494 ship cells, 20 separate shuttle cells, 140 launcher and 80 reload ammunition cells. Seven 20-space Class-S racks and one nine-box armour-5 reload rack; each source magazine associated with its exact printed number. Twelve numbered mounts, independent front/side/aft arc glyphs. Upper-left illustration single 3.4pt square excluded, not a damage track. Reopened rendered original and damage overlay; compared all printed armour/rating labels, numbered weapon types and arcs, hit-chart rows, movement, defence and hangar. Exact one-to-one vector cell partition independently checked against raw rectangle extraction; both canonical SVGs reproduced byte-for-byte. Existing catalogue cards compared with printed power, damage, modes, range, FC, intercept and rate. No model supplied. Integrated browser font fidelity and full battle regression not verified.",
+      "recordSha256": "cdcd1f36894cd6f55f1792992798cbd86c753dccd59150cfd8300932768e03b3",
+      "assets": {
+        "schematic": "949fed72173ec5cbc5a6de8d0df258e5bc93f6db9a5d808c694ae9a01ee82ac4",
+        "editable": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35"
+      }
+    },
+    "earth-hecate-beta-v1-2e-v3": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hecate-beta-v1-2e-v3",
+      "dataRevision": 1,
+      "sourceSha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "sourceReview": "Stage 11 reopened exact Variants-3 Hecate Beta PDF, visually compared Stage 9 track overlay to original (528 ship and 20 shuttle cells), compared printed stats, chart rows and three fixed-damage Bolter cards, verified both SVGs by byte-for-byte canonical regeneration. Unique ship retained; no separate historical retirement or family percentage invented. Kitchen Sink §§7.3, 8.2.22 supplies flat-damage critical and Standard mode rules. Integrated browser presentation still requires merge-gate testing.",
+      "recordSha256": "0e576b460f55debda4d283430f20676d7f2f1f30c3d369ef8c2a20dd5307f09d",
+      "assets": {
+        "schematic": "443df6629181f37f4b51cae1a8240c8068e043fbde04e857cb25041301494eeb",
+        "editable": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008"
+      }
+    },
+    "earth-avenger-beta-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-avenger-beta-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth avenger-beta carrier.pdf, Version 2: 2E/SF2 p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 512 ship cells and 20 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 17 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance.",
+      "recordSha256": "a8ccf1fe18560915bc9eb967643fdb8e9ad6fcc86b1ad96de9896c1b9fcb75fc",
+      "assets": {
+        "schematic": "b969c1646c174bb3a08ba96572c9412966bf5ec9554b27e00476ab48f64c23a2",
+        "editable": "5cdc77e51e04eb3da9c0c21721139948afc1c6536553dc5b90a5de26e4af39d8"
+      }
+    },
+    "earth-avenger-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-avenger-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth avenger.pdf, Version 2: 2E/SF p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 535 ship cells and 20 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 17 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance.",
+      "recordSha256": "f2aa043a86fe651e1f0f148b4a9f14464d0a37a32dd42e61dc9dee8c03d5d78e",
+      "assets": {
+        "schematic": "3edf91797747a87cc5c655b49d3f9b386a48cb53670eb2bb40188762378a4a7c",
+        "editable": "577ae8f2f8689993ba3f822512dfd7df02a6bccdcc5f59267c881615a0a3aa87"
+      }
+    },
+    "earth-poseidon-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-poseidon-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "sourceReview": "Second source comparison against rendered original Ships of the Fleet/earth poseidon.pdf, Version 2: 2E/SF p1. Compared printed service/points, class, manoeuvre, base defence before interceptors, engine ratio, jump, sensor, power, armour, hangar and complete hit chart. All 790 ship cells and 40 separate shuttle cells matched original vector grid partition and reviewed colour overlay with no duplicate or unassigned groups. All 18 mount arcs recovered from printed seven-hex vector sectors and mapped to numbered weapon mounts. Original weapon card statistics compared with shared catalogue. Nine distinct hangar systems with original capacity and launch ratings preserved. Generated SVGs from original PDF with pinned converter. Offline source review does not establish browser font or full battle acceptance. Printed 10% restricted deployment and +1 initiative to EA ships in scenario retained; scenario-faction-ships scope excludes small craft.",
+      "recordSha256": "54cec5733f00e9daa62fc39b28cfc85e66508bb8dafdb346771f3437ca715aaa",
+      "assets": {
+        "schematic": "0264bd0a33d984235bfb0c89abca46de5036b7f1320137d1b098795986b61103",
+        "editable": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23"
+      }
+    },
+    "earth-osat-standard-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-standard-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 80 ship cells and 120 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "43c55ceb84f34629eb371bec2ac964a95a2133140f88e462edbce9625b7a3260",
+      "assets": {
+        "schematic": "1796f2898a44ac1f87a77a1ed1258fcc8b90cbd3e8cb95622c96574d5be8feb0",
+        "editable": "9d95389b01a63cb4022efd50a492a1e4d708c3e330fd7de12f37146b59da2c94"
+      }
+    },
+    "earth-osat-heavy-alpha-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-heavy-alpha-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 232 ship cells and 240 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "eeb422c0dd6ef651160513b864e7610cdfd796786334858b2feec46b12dd8d01",
+      "assets": {
+        "schematic": "e97617d1f07a506c6014e9c0e8aabc0f6f1f2ab179fb5b423c91108210f6937f",
+        "editable": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43"
+      }
+    },
+    "earth-osat-heavy-beta-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-osat-heavy-beta-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "sourceReview": "Original 2E/SF PDF reopened; selected diagram and its printed armour, six sensor rating, power, mount numbers, shaded arc vector glyphs, hit chart, unprotected defence, service year, points, ramming and unmanned rules compared with source record. Independent source vector-cell audit matched all 228 ship cells and 240 independent ammunition cells with no overlap. Canonical static/editable SVGs generated from entire original page; only selected diagram and corresponding magazine are live, other printed copies remain unmarked. Actual game-font browser integration not tested.",
+      "recordSha256": "398d54514bc04aa92bf54296e5927297a132c0b6e3a3b53214fd48ba8114e85f",
+      "assets": {
+        "schematic": "e97617d1f07a506c6014e9c0e8aabc0f6f1f2ab179fb5b423c91108210f6937f",
+        "editable": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43"
+      }
+    },
+    "earth-orion-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-orion-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+      "sourceReview": "Original PDF reopened: printed statistics, section armour, all 32 mount numbers and weapon glyphs, seven shaded firing arcs, two six-point sensors, seven reactors, cargo, seven hangars and all charts checked. All 835 ship cells including 46 printed 10-point megaboxes and 60 shuttle cells partitioned from the original vector rectangles; external 60-round magazines for eight Class-B mounts explicitly required by printed note. Full original artwork retained. Game-font browser integration pending.",
+      "recordSha256": "4e536cb0bc29512122fc63ceb54516956f8cf535d11c259314435f56279d9dcf",
+      "assets": {
+        "schematic": "1265af78d6bbb5fa3a5f751a5bf34625206fa46ccc9d490c499f56ec8b076810",
+        "editable": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44"
+      }
+    },
+    "earth-hyperion-command-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-command-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+      "sourceReview": "Original Epsilon SCS reopened: source ratings, 14 mount numbers and weapon types, 10 shared or individual arc glyphs plus two open laser glyphs, five hit charts, all 521 ship and 20 shuttle cells compared with original vector paths. One 3.4 pt silhouette square excluded. No separate fleet initiative bonus printed. Original PDF artwork reproduced; integrated font rendering not tested.",
+      "recordSha256": "387105a80567bfebf0474886acf48c99a8f474dac4a936efad05b694d6a9cd8c",
+      "assets": {
+        "schematic": "285ed658732fa4a5e4a83b01e421ed2f1f1b4f5c55da96a3f732b8967943d38e",
+        "editable": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed"
+      }
+    },
     "vorlon-battle-destroyer-v2-2e-sf": {
       "approvalMode": "source-reviewed",
       "hullId": "vorlon-battle-destroyer-v2-2e-sf",

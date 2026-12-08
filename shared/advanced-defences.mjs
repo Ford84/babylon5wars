@@ -12,12 +12,12 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
 import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
+import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
 export const sensorProfile=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType):unitHull(u)??hullProfile(u?.libraryId);
 export const sensorBypasses=(attacker,defender)=>sensorBypassesTechnology(sensorProfile(attacker),sensorProfile(defender));
-const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
+const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':armedShuttleProfile(u)===HADES?'Earth Alliance':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){

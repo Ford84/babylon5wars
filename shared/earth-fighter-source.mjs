@@ -8,6 +8,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
  {
   ...{
     "id": "earth-tiger-starfury-v2-2e-sf2",
+    "scsImage": "/images/earth-tiger-starfury-v2-schematic.svg",
     "name": "Tiger-Class Starfury Heavy Fighter",
     "faction": "Earth Alliance",
     "class": "heavy fighter",
@@ -61,6 +62,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
  {
   ...{
     "id": "earth-nova-starfury-v2-2e-sf2",
+    "scsImage": "/images/earth-nova-starfury-v2-schematic.svg",
     "name": "Nova-Class Starfury Heavy Fighter",
     "faction": "Earth Alliance",
     "class": "heavy fighter",
@@ -114,6 +116,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
  {
   ...{
     "id": "earth-starfury-v3-2e-sf",
+    "scsImage": "/images/earth-starfury-v3-schematic.svg",
     "name": "Starfury Heavy Fighter",
     "faction": "Earth Alliance",
     "class": "heavy fighter",
@@ -167,6 +170,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
  {
   ...{
     "id": "earth-badger-v2-2e-sf",
+    "scsImage": "/images/earth-badger-v2-schematic.svg",
     "name": "Badger Long-Range Fighter",
     "faction": "Earth Alliance",
     "class": "heavy fighter",
@@ -240,6 +244,7 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
  {
   ...{
     "id": "earth-thunderbolt-v3-2e-sf",
+    "scsImage": "/images/earth-thunderbolt-v3-schematic.svg",
     "name": "Thunderbolt Assault Fighter",
     "faction": "Earth Alliance",
     "class": "heavy fighter",
@@ -301,13 +306,15 @@ export const EARTH_FIGHTER_SOURCES=Object.freeze([
     }
   },
   navigatorOption:Object.freeze({points:10,initiativeBonus:1,missileGuidance:true}),
-  ammunitionWeapon:basicFighterMissileInstallation(6),
+  // Atlas of EA Wars p32: both missiles launched by one fighter in a turn must share a target.
+  ammunitionWeapon:Object.freeze({...basicFighterMissileInstallation(6),oneTargetPerFighter:true}),
   weapon:fighterWeapon('gatling-pulse-cannon',1,false,{firingArc:'standard-fighter-forward'}),
   flightLevelCombat:flightChart.map(row=>({...row}))
  },
  {
   ...{
     "id": "earth-starfury-gamma-v1-2e-sf2",
+    "scsImage": "/images/earth-starfury-gamma-v1-schematic.svg",
     "name": "Anti-Raider Starfury (Aurora Gamma Model)",
     "faction": "Earth Alliance",
     "class": "heavy fighter",

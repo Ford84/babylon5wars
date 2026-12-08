@@ -1,0 +1,17 @@
+# EA Stage 13 — historical cruiser and station preparation
+
+## Activated locally
+
+EA Hyperion Command Cruiser (Epsilon), Version 2: 2E/SF, 750 CP, 2246, Uncommon Hyperion variant. Printed +1 initiative and +2 extra power. Six fighters and two shuttles. All 32 systems, 14 mounts and 521 ship cells plus 20 shuttle cells partitioned from the source. One 3.375 pt silhouette square is not a damage box. Both narrow laser glyphs checked visually; heavy pulse mounts 3–4 have 60-degree arcs, medium pulse mount 5 has 240-degree forward arc. Original source forward hit roll 8 is medium pulse, not heavy. No inferred fleet-wide initiative bonus. Canonical importer applied and activation fingerprint verified. Source PDF remains local.
+
+## Upgraded Orion Epsilon — formal development only
+
+Version 3: 2E/V4, 3500 CP, 2257, Common Orion variant. 65 systems, 40 mounts, 919 visible ship cells including 46 ten-point megaboxes (1333 total system damage points), 60 shuttle cells, 600 off-sheet missiles. 6 heavy pulse cannons, 10 Class-B missile racks, 6 heavy particle cannons, 12 Mk-II interceptors, 6 quad particle arrays (printed Quad Particle Beam). Two seven-point sensors, power 5 each. Seven section arcs, all source hit charts, seven independent hangars, 36 fighters and six ordinary shuttles. Nine hidden vector rectangles under cargo A excluded after rendering the exact source. The raw source has extraPower -18 and powerShortage 18; no allocation is invented. The canonical development importer accepts this exact original source with disabled flags; capability report and runtime power network reject activation. The Compendium Bases/Reactors and Kitchen Sink 9.4.7 permit pooling intact reactors but do not specify a section-by-section distribution of the printed -18. A source-backed allocation or explicit adjudicated policy is required before activation. No change to ordinary zero-surplus base calculations.
+
+## Babylon 5 and Hephaestus
+
+Compendium Bases/Rotation explicitly prohibits Babylon 5 rotation. The shared server deployment and runtime rotation check now recognizes the exact original fingerprints for both Babylon 5 sheets and accepts fixed orientation only. Both station records still require complete source transcription. The Hephaestus is a Capital Base: existing base reactor critical logic uses +1 per marked box for capital versus +1 per two boxes for enormous; tests confirm this distinction. Its full layout and size-specific integration remain outstanding; no capital base activation was asserted. Source also prints a Class-S rate of fire of one per two turns, unlike the normal shared rack: review that discrepancy before import. Aegis called shots/UI, standard armed shuttle and Badger rear missiles remain open. Hades UI and integrated SCS font rendering remain unverified.
+
+## Verification and limitations
+
+100 targeted tests (93 carried forward, 7 new); Stage 12 registry test checks its four exact unit identities instead of a fixed overall count, and Stage 13 asserts 36 enabled EA units. Both new SVG pairs independently reproduced by the pinned canonical converter. Offline importer kit lacks full tests and frontend checkout; no consolidated CI or browser test. No GitHub transfer, production deployment, model or original PDF/font commits. The cumulative patch targets original importer kit ce3245c4240bdc567b36d10a9d9f2305bbf6eb43; reconcile against current main before applying remotely.

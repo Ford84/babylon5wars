@@ -1,4 +1,5 @@
 import {isCapacitorHull,vorlonAutonomous,reconcileCapacitors,vorlonCapacitorCritical} from './vorlon-power.mjs';
+import {aegisCritical} from './aegis-sensor-pods.mjs';
 import {isStarbase,systemDamageCapacity,baseReactorCritical,baseSensorStrength} from './starbase-rules.mjs';
 import {isOrbitalSatellite,satelliteWeaponsLocked} from './orbital-satellite.mjs';
 import {harmLossForTurn} from './ship-missile-technology.mjs';
@@ -125,6 +126,8 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    const previous=n.vorlonPower.capacitors[id];n.vorlonPower=vorlonCapacitorCritical(n.vorlonPower,id,m);const current=n.vorlonPower.capacitors[id];
    if(current.penalty>previous.penalty)entry.effects.push('Capacitor Recharge Reduced By '+(current.penalty-previous.penalty));
    if(current.charge<previous.charge)entry.effects.push('Stored Power Lost: '+(previous.charge-current.charge));
+  }else if(sys.kind==='aegis-sensor-pod'){
+   if(aegisCritical(m)){e.aegisPods??={};e.aegisPods[id]={disabled:true};entry.effects.push('Aegis Sensor Pod Disabled');}
   }else if(sys.kind==='self-repair'){
    if(selfRepairCritical(m)){e.selfRepair??={};const previous=e.selfRepair[id]?.halvings??0;e.selfRepair[id]={halvings:previous+1};entry.effects.push('Self-Repair Rate Halved');}
   }else if(['shield','jammer'].includes(sys.kind)){

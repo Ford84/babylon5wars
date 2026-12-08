@@ -41,7 +41,7 @@ export function selectedFiringOption(weapon,order={}){
   const charged=known?Math.max(0,Math.min(turn-history.lastFiredTurn,turn-history.lastActivatedTurn+1)):null;
   const rows=(weapon.firingOptions??[]).map(o=>{
    const d=o.damageDice,p=o.pulse;
-   const damage=p?'1D'+p.baseDice.sides+' Pulses'+(p.volleyCountBonus?' + Accuracy Bonus':''):d?d.count+'D'+d.sides+(d.bonus>0?' + '+d.bonus:d.bonus<0?' − '+Math.abs(d.bonus):'')+(d.perHex?' '+(d.perHex<0?'− ':'+ ')+Math.abs(d.perHex)+(d.rangeHexesPerStep>1?' Per '+d.rangeHexesPerStep+' Hexes':' Per Hex'):''):o.accuracyDamage?weapon.damage:weapon.specialRules?.offensiveFire===false?'Defensive Only':weapon.damage??'See Weapon Card';
+   const damage=o.fixedDamage!==undefined?String(o.fixedDamage):p?'1D'+p.baseDice.sides+' Pulses'+(p.volleyCountBonus?' + Accuracy Bonus':''):d?d.count+'D'+d.sides+(d.bonus>0?' + '+d.bonus:d.bonus<0?' − '+Math.abs(d.bonus):'')+(d.perHex?' '+(d.perHex<0?'− ':'+ ')+Math.abs(d.perHex)+(d.rangeHexesPerStep>1?' Per '+d.rangeHexesPerStep+' Hexes':' Per Hex'):''):o.accuracyDamage?weapon.damage:weapon.specialRules?.offensiveFire===false?'Defensive Only':weapon.damage??'See Weapon Card';
    const readiness=known?rateReadiness({weapon,history,turn,order:variableRate(weapon)?{rateOfFireTurns:o.turns}:{}}):null;
    const ready=!!(powered&&readiness?.ready&&readiness.turns===o.turns);
    const earliest=known&&powered?Math.max(turn,history.lastFiredTurn+o.turns,history.lastActivatedTurn+o.turns-1):null;

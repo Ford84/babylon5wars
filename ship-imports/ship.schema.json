@@ -812,7 +812,8 @@
     },
     "fleetInitiativeScope": {
       "enum": [
-        "scenario-faction-units"
+        "scenario-faction-units",
+        "scenario-faction-ships"
       ],
       "description": "Source-backed scope; omitted preserves ordinary fleet-only ship support."
     },
@@ -1448,6 +1449,15 @@
           "type": "integer",
           "minimum": 0,
           "description": "Dedicated cargo craft slots"
+        },
+        "shuttleOnly": {
+          "type": "boolean",
+          "description": "Printed bay restricted to ordinary or standard armed shuttles; not assault shuttles"
+        },
+        "externalShuttleTracks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of shuttle spaces without individual printed craft damage tracks; separate craft records required"
         }
       },
       "required": [
