@@ -13,7 +13,7 @@ import {ballisticLaunchActors,commitShipBallistics,revealBallisticLaunches,unitL
 import {tractorActors,commitTractorOrders,resolveTractorOrders,tractorTargetLink} from './battle-tractors.mjs';
 import {activeCombatFlyers,flyerCombatPivotForShuttle} from './flyer-shuttle.mjs';
 import {validateCombatFlyerOrders} from './flyer-fire.mjs';
-import {allocateCloseCombatEW} from './close-combat-ew.mjs';
+import {allocateCloseCombatEW,allocateShipAegis} from './close-combat-ew.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 import {commitFighterOrders,fighterOrdersReady} from './fighter-orders.mjs';
@@ -58,7 +58,9 @@ export const PHASE_COMMANDS=Object.freeze({
   const {settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,combat}=context;
   const ship=ccewEligible(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id));
   if(command.type!=='close-combat-ew'||!ship)fail('Choose eligible ship');
-  s.closeCombatEW[ship.id]=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions),command.allocation);
+  const ordinary=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions),command.allocation);
+  const aegis=allocateShipAegis(ship,ccewUnits(s),s.turn,command.aegis??{},ordinary.targets);
+  s.closeCombatEW[ship.id]={...ordinary,...(Object.keys(aegis.assignments).length?{aegis}:{})};
   if(ccewEligible(s).every(x=>Object.hasOwn(s.closeCombatEW,x.id))){record(s,'close_combat_ew_revealed',{allocations:s.closeCombatEW});startFighterDeclarations(s);}
   settleAutomaticActions(s,die);return s;
 

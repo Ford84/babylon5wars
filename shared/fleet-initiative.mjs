@@ -4,6 +4,8 @@ import {fighterFlightData} from './fighter-catalog.mjs';
 // Primus Maximus 2E/V4 p1, Kitchen Sink 9.2 Leader/Command Ship.
 // Same fleet (owner) and faction, including the command ship itself.
 // No range requirement. Strongest operational command source applies.
+// Poseidon SCS: all EA ships in the scenario, not small craft.
+export function commandScopeAllows(scope,craft,sameOwner){return scope==='scenario-faction-units'||(!craft&&(scope==='scenario-faction-ships'||sameOwner));}
 export function fleetInitiativeSupport(state,recipient){
  const none={bonus:0,sources:[]};
  if(!recipient||recipient.withdrawn)return none;
@@ -29,7 +31,7 @@ export function fleetInitiativeSupport(state,recipient){
   const t=ship.private_state?.trial,h=hullProfile(t?.libraryId),n=h?.fleetInitiativeBonus;
   if(h?.faction!==faction||!Number.isSafeInteger(n)||n<=0)continue;
   // Drala Fi SCS: all Minbari units in scenario, interpreted literally.
-  if(h.fleetInitiativeScope!=='scenario-faction-units'&&(craft||ship.owner_id!==recipient.owner_id))continue;
+  if(!commandScopeAllows(h.fleetInitiativeScope,craft,ship.owner_id===recipient.owner_id))continue;
   const c=effectiveCondition(t,state.turn);
   if(c.shipDestroyed||c.commandDisabled||c.powerOff)continue;
   if(n>bonus){bonus=n;sources=[ship.id];}

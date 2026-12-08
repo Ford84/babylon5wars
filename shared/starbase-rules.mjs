@@ -6,6 +6,17 @@ const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
 const mod=n=>((n%360)+360)%360;
 export const isStarbase=h=>!!data(h,'base-section-arcs')?.sections;
 export const baseSections=h=>Object.keys(data(h,'base-section-arcs')?.sections??{});
+// The printed Epsilon power shortage is a global figure, not a published
+// seven-section rating. Preserve it in a disabled source record without
+// making up a distribution or permitting an executable power network.
+export function baseHasUnallocatedPrintedShortage(h){
+ const note=data(h,'base-global-power-shortage');
+ return isStarbase(h)&&h.id==='earth-orion-upgraded-v3-2e-v4'&&h.source?.sha256==='2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471'&&h.extraPower===-18&&h.powerShortage===18&&note?.powerShortage===18&&note.sectionSupply===null;
+}
+// Rules Compendium, Bases / Rotation: Babylon 5 cannot rotate. Select on
+// exact reviewed source rather than name, class or a user-configured label.
+const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805','fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875']);
+export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[];
@@ -131,6 +142,7 @@ export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previo
 // section-level allocation; no invented division of a global rating.
 export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={}}){
  validateStarbaseLayout(hull);
+ if(baseHasUnallocatedPrintedShortage(hull))fail('Printed section power allocation is unresolved; this base is development only');
  const sections=baseSections(hull);
  if(!Object.values(systemPower).every(n=>integer(n))||Object.keys(systemPower).some(id=>!systems(hull).some(s=>s.id===id)))fail('Invalid installed system power');
  if([...Object.keys(extraDemand),...Object.keys(extraSupply)].some(sec=>!sections.includes(sec))||![...Object.values(extraDemand),...Object.values(extraSupply)].every(n=>integer(n)))fail('Invalid section power allocation');
@@ -149,7 +161,7 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
 }
 export function validateBaseDeployment(h,speed,rotation='fixed'){
  if(!isStarbase(h))return;
- if(speed!==0||!['fixed','clockwise','anticlockwise'].includes(rotation))fail('Base requires speed zero and a fixed scenario rotation direction');
+ if(speed!==0||!baseRotationOptions(h).includes(rotation))fail('Base requires speed zero and a source-permitted scenario rotation direction');
 }
 export function rotateStarbase(h,ship,turn){
  if(!isStarbase(h))fail('Expected base');
