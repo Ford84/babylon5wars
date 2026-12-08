@@ -28,7 +28,23 @@ Dargan SHA-256: e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1
 
 Lias: four Twin Arrays, five unarmed cargo shuttles (ten boxes each, thrust 4, armour 0, defence 12/14), four cargo holds (28, 28, 40, 40 boxes; rating 4 each). Dedicated Centauri cargo shuttle profile exists in shared/cargo-rules.mjs; it still needs a verified Lias hull import and scenario acceptance.
 
-Dargan: three Matter Cannons, two Battle Lasers, five Twin Arrays; 12 Rutarian Fighters, two shuttles (ten boxes each, thrust 4, armour 0, defence 8/10). ELINT, Chameleon Sensors, restricted deployment (10%). The independent candidate system-track assignment accounted for all 499 extracted cells. Lias assignment accounted for all 592. No unassigned cells or count discrepancies. Independent armour, weapon sector and canonical importer review remain required.
+Dargan: three Matter Cannons, two Battle Lasers, five Twin Arrays; 12 Rutarian Fighters, two shuttles (ten boxes each, thrust 4, armour 0, defence 8/10). ELINT, Chameleon Sensors, restricted deployment (10%). The independent candidate system-track assignment accounts for all 499 extracted cells. Lias assignment accounts for all 592. No unassigned cells or count discrepancies.
+
+
+### Dargan v2 printed-stat and mount audit
+
+The original one-page PDF extracted from the supplied `centauri_official.zip` was re-opened and rendered for a separate visual comparison on 8 December 2026. Its SHA-256 is `e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1`, matching both the source declaration and the prepared hull's source hash. The printed movement/defence values, all five hit charts, weapon cards, numbered mounts, per-mount armour and system-box counts were compared with the candidate JSON and schematic.
+
+| Printed mounts | Weapon | SCS location | Armour | Boxes per mount | Candidate arc relative to bow |
+|---|---|---|---:|---:|---|
+| 1–3 | Matter Cannon | Forward, port, starboard | 3 | 7 | 1: 300–60°; 2: 240–0°; 3: 0–120° |
+| 4–5 | Battle Laser | Port, starboard | 3 | 6 | 4: 240–0°; 5: 0–120° |
+| 6–9 | Twin Array | Forward | 3 | 6 | 6–7: 180–60°; 8–9: 300–180° |
+| 10 | Twin Array | Primary | 4 | 6 | 90–270° |
+
+The source card values also match: Battle Laser (6 power, Raking/Piercing, 4d10+12, −1 per 4 hexes, FC +4/+3/−3, 1 per 3 turns); Matter Cannon (4 power, Standard, 2d10+2, −1 per 2 hexes, FC +3/+3/−2, 1 per 2 turns); Twin Array (2 power, Standard, 1d10+4, −2 per hex, FC +4/+5/+6, intercept −2, 2 per turn). The hit charts map to the printed forward, side, aft and primary ranges. The candidate has 479 ship boxes and 20 shuttle boxes, matching the 499 printed cells.
+
+The prepared Dargan still has `sourceReviewed: false`, `readyForCombat: false`, `selectable: false` and `automaticCombatReady: false`. This comparison records the source-data audit; it does not create the evidence-bound registration receipt or clear the CSS mechanics gate. The PR's canonical development-import and SCS acceptance workflow must pass again for this revision before the source/asset preparation is considered complete.
 
 ## Interactive research boundary
 
