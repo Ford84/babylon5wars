@@ -6216,12 +6216,28 @@
     "cargoFlyerBoxes": 50
   },
   "scsImage": "/images/lias-v2-schematic.svg",
-  "modelDeferred": true,
   "selectable": false,
   "automaticCombatReady": false,
   "verification": {
     "sourceReviewed": false,
     "readyForCombat": false,
     "sourceReviewScope": "Candidate source transcription, rectangles rounded to 0.001 PDF point; SVG and importer acceptance required."
+  },
+  "modelUrl": "/models/ships/centauri-lias.glb.gz",
+  "modelFormat": "glb-gzip",
+  "reuseModel": true,
+  "modelConfig": {
+    "mapSize": 14,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewSize": 28,
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
   }
 }

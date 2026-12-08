@@ -14,6 +14,13 @@ export const isCargoFlyer=c=>!!cargoCraftProfile(c?.craftType);
 export const cargoHolds=h=>(h?.scs?.systems??[]).filter(x=>x.kind==='cargo');
 export const nativeCargoCapacity=h=>h?.hangar?.cargoFlyers??0;
 export const cargoBayCompatible=h=>h?.hangar?.bays?.length?h.hangar.bays.some(b=>(b.cargoFlyers??0)>0):(nativeCargoCapacity(h)>0||(!h?.hangar?.assaultShuttles&&!h?.hangar?.flyers&&!h?.hangar?.breachingPods&&!h?.hangar?.lifeboats&&!h?.hangar?.yachts&&((h?.hangar?.shuttles??0)+(h?.hangar?.fighters??0))>=2));
+// A dedicated typed bay cannot silently accept a different racial cargo
+// profile (8, 10 and 16-box craft are not interchangeable installations).
+// A non-native ordinary bay retains the reviewed two-box recovery rule.
+export function cargoRecoveryCompatible(c,h){
+ if(!isCargoFlyer(c)||!cargoBayCompatible(h))return false;
+ return !nativeCargoCapacity(h)||c.craftType===h.hangar?.cargoFlyerProfile;
+}
 export const hangarBoxCost=(c,h)=>isCargoFlyer(c)&&!nativeCargoCapacity(h)?2:1;
 export function cargoCapacity(c){const profile=cargoCraftProfile(c?.craftType);check(profile&&int(c.damage)&&c.damage<=profile.boxes,'Invalid cargo craft damage');return c.status==='destroyed'?0:profile.boxes-c.damage;}
 export function carrierCargoFlyers(ship,hull){

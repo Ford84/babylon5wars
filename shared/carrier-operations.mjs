@@ -1,5 +1,5 @@
 import {shuttleEffectiveThrust} from './breaching-pod-catalog.mjs';
-import {cargoBayCompatible,nativeCargoCapacity,isCargoFlyer,hangarBoxCost,cargoLossValid} from './cargo-rules.mjs';
+import {cargoRecoveryCompatible,nativeCargoCapacity,isCargoFlyer,hangarBoxCost,cargoLossValid} from './cargo-rules.mjs';
 import {cargoHangarView,prepareBattleCargoTransfer,commitBattleCargoTransfer,reconcileBattleCargo} from './battle-cargo.mjs';
 import {planFighterLaunches,launchFighterGroup,fighterRendezvousOptions,validateFighterRendezvous,applyFighterRendezvous,collectLaunchedFighters} from './partial-fighter-launch.mjs';
 import {isYacht,yachtCapacity} from './armed-yacht.mjs';
@@ -37,7 +37,7 @@ export function hangarOptions(s,ship){
  if(bays&&t.automaticRecovery?.turn===s.turn)for(const b of bays){b.automaticRecoveries=t.automaticRecovery.bays[b.systemId]??0;b.rate=Math.max(0,b.rate-b.automaticRecoveries);}
  const rate=bays?bays.reduce((n,b)=>n+b.rate,0):quality==='standard'?baseRate:crewHangarRate(baseRate,complement,quality);
  if(!rate&&(!bays||!bays.some(b=>b.available)))reasons.push('Launch / Recovery Rate Reduced To Zero');
- const compatibleCargo=x=>isCargoFlyer(x)?cargoBayCompatible(hull):independent||!nativeCargoCapacity(hull);
+ const compatibleCargo=x=>isCargoFlyer(x)?cargoRecoveryCompatible(x,hull):independent||!nativeCargoCapacity(hull);
  const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
  const recover=activeShuttles(s).filter(x=>compatibleCargo(x)&&!attachedPod(x)&&(!isBreachingPod(x)||x.originalCarrierId===ship.id)&&!tractorTargetLink(s,x.id)&&x.owner_id===ship.owner_id&&(isBreachingPod(x)||!isCombatFlyer(x)||x.carrierId===ship.id&&(isEliteArmedShuttle(x)||isYacht(x)&&x.originalCarrierId===ship.id&&yachtCapacity(hull)>0||x.craftType===carrierArmedShuttleProfile(hull).id))&&(!hullProfile(t.libraryId)?.combatFlyers||isCombatFlyer(x)||isBreachingPod(x))&&x.q===ship.q&&x.r===ship.r&&heading(x)===heading({...ship,motionFacing:m.motionFacing})&&Math.abs(x.speed)>=Math.abs(ship.speed)&&Math.abs(x.speed)<=Math.abs(ship.speed)+shuttleEffectiveThrust(x,SHUTTLE.thrust));
  const fighterAboard=(s.fighterFlights||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
