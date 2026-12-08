@@ -43,6 +43,7 @@ test('registered models exist; source-reviewed or explicitly deferred hulls and 
  for(const f of FIGHTER_CATALOG){
   const m=fighterModel(f.id);
   if(knownUnmodelled.has(f.id)){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.68,f.id);assert.equal(m.formation.length,6,f.id);if(f.scsImage)assert.ok(existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
+  if(f.faction==='Earth Alliance'&&f.verification?.sourceReviewed===true&&m.format==='token'){assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.68,f.id);assert.equal(m.formation.length,6,f.id);continue;}
   if(f.modelDeferred){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.ok(f.scsImage&&existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
   assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);
  }

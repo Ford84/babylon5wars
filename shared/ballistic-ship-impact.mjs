@@ -11,7 +11,7 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {facingDirections,targetFireControlIndex,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
-import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack} from './advanced-defences.mjs';
+import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
@@ -44,7 +44,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
  const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
- const stealth=stealthDefenceModifier({stealth:th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
+ const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
  const interception=ballisticInterception(intercepts);
@@ -92,7 +92,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});

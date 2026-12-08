@@ -9,7 +9,7 @@ import {elintAttackEffects} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
-import {jammerBlocksLink} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
 export function expandBallisticSalvo(s){
@@ -29,7 +29,7 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
  const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn),missile=ballisticSalvoProfile(salvo).missileAttackBonus??0;
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
- const stealth=stealthDefenceModifier({stealth:data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
+ const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const warheadModifier=flight?(ballisticSalvoProfile(salvo).missileFighterModifier??0):0;
  const targetNumber=defence+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Ship Missile Attack':ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});

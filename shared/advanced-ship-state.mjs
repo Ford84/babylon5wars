@@ -1,3 +1,4 @@
+import {isCapacitorHull,vorlonAutonomous} from './vorlon-power.mjs';
 import {isStarbase,basePowerNetwork,baseSectionPowerDemand} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorBoostPlan} from './sensor-arrays.mjs';
@@ -66,6 +67,7 @@ export function initialiseAdvancedState(hull){
 // All extra demands compete for the SAME surplus. Base weapon power is already
 // included in the printed SCS deficit. Zero-power diamonds release zero.
 export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shutdown=false,maintainingJump=false,allowShutdown=false,baseTrial=null,baseDemand=null}){
+ check(!isCapacitorHull(hull),'Use capacitor power allocation');
  const fixed=generalSystemPower(hull);
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length&&deactivated.every(id=>Object.hasOwn(fixed,id)),'Invalid power deactivation');
  check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
@@ -152,8 +154,9 @@ export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[]){
  if(!trial.advancedSystems)return null;
  const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
  const p=trial.powerAllocation,off=dead.has('reactor')||p?.turn===turn&&p.reactorShutdown;
+ const autonomous=vorlonAutonomous(hull,trial);
  const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
- return {shields:shieldSnapshot(c.shields.map(s=>({...s,...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!inactive(s.id)}))),
+ return {shields:shieldSnapshot(c.shields.map(s=>({...s,...a.shields[s.id],strength:Math.max(0,s.strength-(autonomous?1:0)),destroyed:dead.has(s.id),deactivated:!!inactive(s.id)}))),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),
  adaptiveArmour:{...a.adaptiveArmour?.allocated}};
 }
@@ -166,6 +169,7 @@ export function publicPowerJournal(allocation){
 // Passive player never fires weapons. Preserve a legal reactor budget,
 // rather than needlessly shutting down a deficit hull each turn.
 export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0){
+ if(isCapacitorHull(hull))return {deactivated:[],shutdown:true,purchasedThrust:0,extraEW:0};
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);

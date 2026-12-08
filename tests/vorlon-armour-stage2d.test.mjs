@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advancedTrackArmour} from '../shared/vorlon-power.mjs';
+const a=(category,other={})=>advancedTrackArmour({advanced:true,firstOneWeapon:false,category,permanent:5,ordinaryPermanent:2,adaptive:2,alreadyPaid:false,erodesArmour:false,ignoresArmour:false,...other});
+test('plasma cannot halve advanced permanent armour',()=>assert.deepEqual(a('plasma'),{armour:5,adaptive:2,allowErosion:false}));
+test('matter removes two permanent armour only',()=>assert.equal(a('matter',{ordinaryPermanent:0}).armour,3));
+test('ballistic adds two once',()=>assert.equal(a('ballistic',{ordinaryPermanent:5}).armour,7));
+test('erosion suppressed',()=>assert.equal(a('plasma',{erodesArmour:true}).allowErosion,false));
+test('First One weapons use ordinary armour rules',()=>assert.equal(a('plasma',{firstOneWeapon:true}).armour,2));
+test('already paid raking armour not repeated',()=>assert.equal(a('ballistic',{alreadyPaid:true}).armour,0));
+test('EM otherwise ignores only half advanced armour',()=>assert.equal(a('electromagnetic',{ignoresArmour:true}).armour,3));

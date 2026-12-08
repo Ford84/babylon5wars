@@ -4,7 +4,7 @@ import {hullProfile,hullSystems} from './hull-registry.mjs';
 const directions=['forward','aft','port','starboard'];
 const side=direction=>direction==='port'||direction==='starboard';
 const advanced=h=>h?.advancedArmour===true||h?.specialRules?.advancedArmour===true||h?.specialRules?.advancedArmor===true||h?.traits?.includes('advanced-armour');
-const advancedRace=h=>h?.advancedRace===true||h?.specialRules?.advancedRace===true;
+const advancedRace=h=>h?.firstOneTechnology===true||h?.advancedRace===true||h?.specialRules?.advancedRace===true;
 export function facingStructure(h,incoming,relative,sideChoice){
  if(!h||!directions.includes(incoming))throw new RangeError('Invalid facing structure aspect');
  const systems=h.scs.systems,has=id=>systems.some(x=>x.id===id&&x.kind==='structure');

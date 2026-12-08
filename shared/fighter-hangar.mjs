@@ -1,3 +1,4 @@
+import {vorlonHangarSlow} from './vorlon-power.mjs';
 import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {ammunitionReloadOptions,reloadFighterAmmunition,carrierAmmunitionStocks,carrierAmmunitionStock,setCarrierAmmunitionStock} from './fighter-ammunition.mjs';
@@ -13,9 +14,9 @@ const active=f=>f.fighters.filter(x=>survivingFighter(x,fighterFlightData(f.flig
 const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
 const fail=m=>{throw new RangeError(m);};
 export function fighterHangarOptions(s,ship,hull,available,bays=null){
- const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarSlow??0;
+ const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=vorlonHangarSlow(hull,t,t.condition.effects.hangarSlow??0);
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hullProfile(t.libraryId)?.hangar?.fighters??hull.hangar?.fighters??0)/2);
- const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow:slow;
+ const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?vorlonHangarSlow(hull,t,hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow):slow;
  const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
  const pilots=available&&reserve?aboard.filter(f=>f.owner_id===ship.owner_id&&availableFor(f)&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(2,quality,slowFor(f))).flatMap(f=>[...active(f).filter(x=>x.pilot==='injured'),...f.fighters.filter(x=>x.derelictRecovered&&!x.destroyed&&x.pilot==='killed')].map(x=>slot(f,x))):[];
@@ -45,7 +46,7 @@ export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots
 function freshId(s,ship){let i=1,id;do{id=ship.id+'-flight-serviced-'+s.turn+'-'+i++;}while(s.fighterFlights.some(f=>f.id===id));return id;}
 export function applyFighterHangar(s,ship,o,orders,log){
  const t=ship.private_state.trial;
- for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),r=reloadFighterAmmunition(f,p,carrierAmmunitionStock(t,p.id),items,s.turn,crewQuality(hullProfile(t.libraryId)),hangarBayCriticals(hullProfile(t.libraryId),t.condition.effects,f.hangarBayId).slow);Object.assign(f,r.flight);setCarrierAmmunitionStock(t,p.id,r.stock);log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,weaponId:p.id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
+ for(const id of new Set((orders.ammunition??[]).map(x=>x.flightId))){const f=s.fighterFlights.find(x=>x.id===id),p=fighterFlightData(f.flightType).ammunitionWeapon,items=orders.ammunition.filter(x=>x.flightId===id),r=reloadFighterAmmunition(f,p,carrierAmmunitionStock(t,p.id),items,s.turn,crewQuality(hullProfile(t.libraryId)),vorlonHangarSlow(hullProfile(t.libraryId),t,hangarBayCriticals(hullProfile(t.libraryId),t.condition.effects,f.hangarBayId).slow));Object.assign(f,r.flight);setCarrierAmmunitionStock(t,p.id,r.stock);log(s,'fighter_ammunition_reloaded',{shipId:ship.id,flightId:id,weaponId:p.id,rounds:items.reduce((n,x)=>n+x.count,0),remaining:r.stock});}
  if(orders.pilots.length)t.replacementPilots=o.fighterSupport.reserve-orders.pilots.length;
  for(const x of orders.pilots){const f=s.fighterFlights.find(f=>f.id===x.flightId);const craft=f.fighters.find(y=>y.slot===x.slot);delete craft.pilot;if(craft.derelictRecovered){delete craft.derelictRecovered;craft.droppedOut=false;}log(s,'fighter_pilot_replaced',{shipId:ship.id,flightId:f.id,slot:x.slot});}
  for(const x of orders.combine){const [a,b]=x.flightIds.map(id=>s.fighterFlights.find(f=>f.id===id)),fighters=[...active(a),...active(b)].map((x,i)=>({...x,slot:i+1})),ca=a.flightCriticals??{},cb=b.flightCriticals??{};

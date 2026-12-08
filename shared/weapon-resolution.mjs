@@ -1,3 +1,4 @@
+import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
@@ -20,7 +21,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>s.collateralFor?collateralKey(s):[s.shipId,s.mountId,s.gun].join(':');
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
@@ -36,18 +37,18 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const id=attackId(shot),source=byId.get(shot.shipId),target=byId.get(shot.targetId),mount=hullProfile(source?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
-  const blockers=[],weapon=weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
+  const blockers=[],weapon=shot.vorlon?modernShotCard(shot,null):weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
   if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
-  if(trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
+  if(!shot.vorlon&&trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
   if(!trial||!hullProfile(trial.libraryId)?.weaponMounts.some(m=>m.id===shot.mountId))blockers.push('Missing authoritative Vorchan state');
   if(trial?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
   if(trial?.powerAllocation?.reactorShutdown)blockers.push('Reactor shut down');
   if(trial?.powerAllocation?.deactivated?.includes(shot.mountId))blockers.push('Weapon deactivated');
   const history=trial?.weaponReadiness?.[shot.mountId]?.[shot.gun];
-  if(!history||!Number.isInteger(history.lastFiredTurn)||!Number.isInteger(history.lastActivatedTurn))blockers.push('Missing per-gun arming history');
+  if(!shot.vorlon&&(!history||!Number.isInteger(history.lastFiredTurn)||!Number.isInteger(history.lastActivatedTurn)))blockers.push('Missing per-gun arming history');
   let firingRate=null,automaticHit=false,conditions=null;
-  if(history&&trial){try{
+  if(!shot.vorlon&&history&&trial){try{
    if(shot.mode==='Sustained')conditions=verifiedSustainedConditions({source,target,mount,turn,blockingHexes,terrainVerified});
    const rate=advancedFireReadiness({weapon,trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions});
    firingRate=rate.turns??null;automaticHit=rate.automaticHit===true;if(!rate.ready)blockers.push(rate.reason);
@@ -58,7 +59,8 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');
   if(condition?.destroyedSystems?.includes(shot.mountId))blockers.push('Destroyed weapon');
-  const effects=condition?.weapons?.[shot.mountId];
+  if(shot.vorlon&&(!modernProfiles(hullProfile(trial?.libraryId))||shot.vorlon.mountIds.some(id=>condition?.destroyedSystems?.includes(id)||trial.powerAllocation?.deactivated?.includes(id))))blockers.push('Combined prong unavailable');
+  const effects=modernShotModifiers(shot,trial)??condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
   const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
   let preview=null,pulseStack=null;
@@ -70,7 +72,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    const targetLibraryId=target.public_state?.libraryId;
    const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
    const sourceLibraryId=source.public_state?.libraryId,sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
-   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,calledShot:shot.calledShot??null,turn,sameHexPrevious:source.sameHexPrevious?.[target.id]??null,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
+   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,committedShot:shot,calledShot:shot.calledShot??null,turn,sameHexPrevious:source.sameHexPrevious?.[target.id]??null,selectedShieldId:shieldChoices[id],rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
    let p=vorchanTargetingPreview(args);
    const elint=elintAttackEffects({shooter:source,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:p.breakdown.baseDefence??0});
    p=vorchanTargetingPreview({...args,attackerOffensiveEW:elint.ownOffensive,elintOffensive:elint.offensive,elintDefensive:elint.defensive,disruptedEW:elint.disrupted});
@@ -92,7 +94,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.calledShot?{calledShot:shot.calledShot}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
+  results.push({id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false});
  }
  // A collateral attack is a second damage event, never a second shot or weapon expenditure.
  for(const shot of shots)for(const c of collateralShots(shot,ships)){const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id]});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');const {pulseStack,targetIds,calledShot,...single}=original;results.push({...single,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:true,blockers,breakdown:shield?{shield}:null});}

@@ -1,3 +1,4 @@
+import {isCapacitorHull,vorlonJumpCost,payVorlonJump,capacitorCharge,jumpPointRange,jumpPointMayMaintain} from './vorlon-power.mjs';
 import {thresholdExplanation} from './roll-presentation.mjs';
 import {attachedPod} from './breaching-pod-battle.mjs';
 import {sourceGrapple,targetGrapples,leaveWithGrapples} from './grappling-claw-battle.mjs';
@@ -17,15 +18,20 @@ export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};
  const reasons=[];
+ const hull=hullProfile(t.libraryId),engine=hullSystems(t.libraryId).find(x=>x.kind==='jump-engine');
+ if(!engine)return {ready:false,reasons:['No Jump Engine'],risk:0};
+ if(isCapacitorHull(hull)){try{const cost=vorlonJumpCost(hull,t,s.turn);if(capacitorCharge(t.vorlonPower)<cost||t.powerAllocation?.unusedPower<cost)reasons.push('Insufficient stored capacitor power');}catch(err){reasons.push(err.message);}}
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Ship Unavailable');
- if(e.powerOff||t.powerAllocation?.deactivated?.includes('jump_aft_centre'))reasons.push('Jump Engine Unpowered');
- if(e.destroyedSystems.includes('jump_aft_centre'))reasons.push('Jump Engine Destroyed');
+ if(e.powerOff||t.powerAllocation?.deactivated?.includes(engine.id))reasons.push('Jump Engine Unpowered');
+ if(e.destroyedSystems.includes(engine.id))reasons.push('Jump Engine Destroyed');
  if(j.readyTurn>s.turn)reasons.push('Recharging Until Turn '+j.readyTurn);
  if(s.jumpPoints?.some(p=>p.shipId===ship.id&&p.status!=='closed'))reasons.push('Jump Point Already Open');
- return {ready:!reasons.length,reasons,risk:Math.floor((t.condition.damage.tracks.jump_aft_centre.marked||0)*100/hullSystems(ship.private_state.trial.libraryId).find(x=>x.id==='jump_aft_centre').boxes)};
+ return {ready:!reasons.length,reasons,risk:Math.floor((t.condition.damage.tracks[engine.id]?.marked??0)*100/engine.boxes)};
 }
 export function jumpCheck(s,ship,die){
- const marked=ship.private_state.trial.condition.damage.tracks.jump_aft_centre.marked,boxes=hullSystems(ship.private_state.trial.libraryId).find(x=>x.id==='jump_aft_centre').boxes,risk=Math.floor(marked*100/boxes);
+ const t=ship.private_state.trial,engine=hullSystems(t.libraryId).find(x=>x.kind==='jump-engine');
+ if(!engine)fail('No Jump Engine');
+ const marked=t.condition.damage.tracks[engine.id]?.marked??0,boxes=engine.boxes,risk=Math.floor(marked*100/boxes);
  if(!risk)return null;
  const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check',presentation:thresholdExplanation({title:'Jump Engine Check Results',threshold:risk,lines:[marked+' Of '+boxes+' Jump Engine Boxes Damaged','Explosion Risk: '+risk+'%'],success:'Engine Explodes; Ship Destroyed',failure:'Engine Survives'})})(100),exploded=roll<=risk,result={roll,risk,exploded};
  ship.private_state.trial.jump.lastCheck={turn:s.turn,...result};
@@ -35,12 +41,13 @@ export function jumpCheck(s,ship,die){
 export function openJumpPoint(s,ship,{q,r,facing},die){
  const a=jumpAvailability(s,ship),bounds=MAP_PRESETS[s.mapPreset];
  if(!a.ready)fail(a.reasons.join('; '));
- if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>4)fail('Choose a jump-point hex within four hexes and an entry side');
+ if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))fail(jumpPointRange(hullProfile(ship.private_state.trial.libraryId))===4?'Choose a jump-point hex within four hexes and an entry side':'Choose a jump-point hex within the permitted range and an entry side');
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
+ const t=ship.private_state.trial,hull=hullProfile(t.libraryId);if(isCapacitorHull(hull)){const cost=vorlonJumpCost(hull,t,s.turn);Object.assign(t,payVorlonJump(hull,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
  const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
 }
-export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>4)p.forcedClose=true;}
+export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))p.forcedClose=true;}
 export function noteEntry(s,unit,from){if(unit.q!==from.q||unit.r!==from.r)s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
 export function entryOptions(s,unit){if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT))&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=s.lastHexEntry?.[unit.id],edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
 export function enterJump(s,unit,id){
@@ -58,6 +65,7 @@ export function vortexClosure(s,ship,maintain){
  if(typeof maintain!=='boolean')fail('Choose whether to maintain the jump point');
  const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('No active jump point');
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn);
- if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||hexDistance(ship,p)>4||s.turn>=p.activeTurn+3))fail('This jump point must close');
+ const hull=hullProfile(t.libraryId);
+ if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullSystems(t.libraryId).some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||hexDistance(ship,p)>jumpPointRange(hull)||!jumpPointMayMaintain(hull,t,s.turn,p.activeTurn)))fail('This jump point must close');
  if(maintain){t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
 }

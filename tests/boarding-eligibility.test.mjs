@@ -25,6 +25,33 @@ test('Centauri registered hulls retain their source-designated class limits in f
   'centauri-sulust-v2-2e-sf':1,'centauri-vasachi-v2-2e-sf':1
  };
  if(BUILTIN_SHIP_CATALOG.some(h=>Object.hasOwn(batch,h.id)))Object.assign(expected,batch);
+ // Additional source-backed hulls; LCVs and orbital satellites have no pod allowance.
+ Object.assign(expected,{
+  "centauri-phalanx-v2-2e-sf": 0,
+  "centauri-javelin-v1-2e-rp2": 1,
+  "centauri-jenas-v3-2e-wcr": 1,
+  "centauri-lupa-escort-v2-2e-v4": 0,
+  "centauri-lupa-matter-v2-2e-v4": 0,
+  "centauri-lupa-particle-v2-2e-v4": 0,
+  "centauri-lupa-plasma-v2-2e-v4": 0,
+  "centauri-plasma-kutai-v1-2e-s5": 1,
+  "centauri-plasma-kutai-v1-2e-s5-2206": 1,
+  "centauri-privateer-mogortha-v1-2e-rp2": 1,
+  "centauri-tatros-v3-2e-wcr": 1,
+  "centauri-navask-v2-2e-wcr": 1,
+  "centauri-navask-v2-2e-wcr-2002": 1,
+  "centauri-privateer-alzara-v1-2e-rp2": 1,
+  "centauri-privateer-lessara-v1-2e-rp2": 2,
+  "centauri-balciron-v3-2e-wcr": 1,
+  "centauri-balciron-v3-2e-wcr-1985": 1,
+  "centauri-balciron-v3-2e-wcr-2005": 1,
+  "centauri-balcirax-v3-2e-wcr": 1,
+  "centauri-balsavor-v1-2e-v6": 1,
+  "centauri-balsavor-v1-2e-v6-2005": 1,
+  "centauri-varilon-v1-2e-v6": 1,
+  "centauri-varilon-v1-2e-v6-2005": 1,
+  "centauri-privateer-pillum-v1-2e-v6": 2
+});
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){
   assert.ok(Object.hasOwn(expected,hull.id),'Review newly registered Centauri hull: '+hull.id);

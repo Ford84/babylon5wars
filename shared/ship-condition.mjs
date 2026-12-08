@@ -1,3 +1,4 @@
+import {isCapacitorHull,vorlonAutonomous,reconcileCapacitors,vorlonCapacitorCritical} from './vorlon-power.mjs';
 import {aegisCritical} from './aegis-sensor-pods.mjs';
 import {isStarbase,systemDamageCapacity,baseReactorCritical,baseSensorStrength} from './starbase-rules.mjs';
 import {isOrbitalSatellite,satelliteWeaponsLocked} from './orbital-satellite.mjs';
@@ -48,19 +49,20 @@ export function effectiveCondition(trial,turn){
  const dead=id=>destroyed.includes(id);
  const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
- const commandDisabled=(command?command.disabled:dead('command')||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
+ const autonomous=vorlonAutonomous(hull,trial);
+ const commandDisabled=(command?command.disabled:(!autonomous&&dead('command'))||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
  const burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss,shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
  const baseLoss=specialLoss?Math.min(capacity,e.reactorLoss+specialLoss):e.reactorLoss,reactorLoss=baseLoss+burst.brownout,shockReactorDrained=specialLoss>0&&baseLoss>=capacity;
- const powerOff=shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true;
+ const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const multi=hasMultipleSensors(hull),sensorArrays=multi?sensorArrayStates(hull,trial,{destroyedSystems:destroyed,deactivated:trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[],crewBonus:crew.sensorStrength}):null;
- const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn);
- return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
- freeThrust:isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(engine?.iconValue??10)+crew.freeThrust-e.engineLoss-havoc.thrust),
+ const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn)+(autonomous?2:0);
+ return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
+ freeThrust:isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(autonomous?Math.floor(((engine?.iconValue??10)+crew.freeThrust)*.75):(engine?.iconValue??10)+crew.freeThrust)-e.engineLoss-havoc.thrust),
  engineShort,
  sensorStrength:isStarbase(hull)?commandDisabled||powerOff?0:Math.max(0,baseSensorStrength(hull,trial,destroyed,trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[])+crew.sensorStrength-(command?.sensorLoss??0)-havoc.sensors-harmLossForTurn(trial,turn)):commandDisabled||powerOff?0:multi?sensorPool(sensorArrays,sensorGlobalLoss):dead(sensor?.id??'sensors')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,hull.sensorStrength+crew.sensorStrength-sensorGlobalLoss),
  ...(multi?{sensorArrays,sensorGlobalLoss}:{}),
- reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
+ reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-(autonomous?2:0)-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative,
  ...(isOrbitalSatellite(hull)?{satelliteWeaponsLocked:satelliteWeaponsLocked(trial,turn),satelliteControlLost:!!trial.osatControlLost,satelliteControl:trial.satelliteControl??'open-space'}:{}),
  fireModifier:-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
@@ -70,7 +72,9 @@ export function effectiveCondition(trial,turn){
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
- const n=structuredClone(trial),c=effectiveCondition(n,turn);
+ const n=structuredClone(trial),h=hullProfile(n.libraryId);
+ if(isCapacitorHull(h)&&n.vorlonPower)n.vorlonPower=reconcileCapacitors(h,n.vorlonPower,n.condition);
+ const c=effectiveCondition(n,turn);
  n.destroyedSystems=c.destroyedSystems;
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,n.condition.damage.tracks[id].marked]));
@@ -117,6 +121,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    e.weapons[id]=w;entry.effects=newEffects;
    if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
+  }else if(sys.kind==='capacitor'){
+   const hull=hullProfile(n.libraryId);n.vorlonPower=reconcileCapacitors(hull,n.vorlonPower,n.condition);
+   const previous=n.vorlonPower.capacitors[id];n.vorlonPower=vorlonCapacitorCritical(n.vorlonPower,id,m);const current=n.vorlonPower.capacitors[id];
+   if(current.penalty>previous.penalty)entry.effects.push('Capacitor Recharge Reduced By '+(current.penalty-previous.penalty));
+   if(current.charge<previous.charge)entry.effects.push('Stored Power Lost: '+(previous.charge-current.charge));
   }else if(sys.kind==='aegis-sensor-pod'){
    if(aegisCritical(m)){e.aegisPods??={};e.aegisPods[id]={disabled:true};entry.effects.push('Aegis Sensor Pod Disabled');}
   }else if(sys.kind==='self-repair'){

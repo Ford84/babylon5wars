@@ -20,8 +20,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - name: Install isolated browser tooling
+        run: bash scripts/install-ci-playwright.sh 1.51.1
       - run: |
           npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/final-vite.log 2>&1 &
           server=$!

@@ -151,3 +151,5 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{if(process.argv.length!==4)throw Error('Usage: node scripts/validate-scs-archives.mjs ARCHIVE_DIRECTORY NEW_OUTPUT_DIRECTORY');const result=validateArchives(process.argv[2],process.argv[3]);if(result.issues.length)process.exitCode=1;}
  catch(e){console.error(e.message);process.exitCode=1;}
 }
+
+// Stage 3: retain the offline importer kit for source-PDF registration when a local Git checkout is unavailable. No change to validator behaviour.

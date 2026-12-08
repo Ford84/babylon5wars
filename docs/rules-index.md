@@ -238,3 +238,30 @@ Stage 4C completion candidate: all nine Compendium types connect to the ballisti
 
 ## EA Stage 4D
 See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs. Source-reviewed QPA 4 independent guns and criticals; LPA and heavy LPA per-mode card, shared physical charge, normal interception and sustained adapter. Actual source hulls and exact-head checks pending.
+
+## Vorlon / First Ones preparation
+- Rules Compendium 2E, PDF pp232–235: Advanced Armor, Self-Repair Systems, Advanced Sensors, Vorlon Technology, Limited Autonomy and Power Capacitors. Stage 2 source interpretation and outstanding integration gates: [vorlon-stage2-core.md](vorlon-stage2-core.md). Focused tests: `tests/vorlon-power-stage2.test.mjs`. Capacitor state transition helper and importer preparation only; no live faction activation. The explicit EM damage example sets effective permanent armour to ceil(armour / 2) for otherwise armour-ignoring younger-race EM fire. The loss of half stored capacitor energy rounds the lost portion down. Separate doubled immediate recharge from normal pre-movement recharge. The detailed capacitor paragraph requires payment each turn a jump point is held open.
+
+- Vorlon stage 2C: Compendium PDF pp232–235; capacitor power allocation, pre-movement recharge, owner-private energy, command loss, shield/repair rate and capacitor critical repair wired into shared engine. See `docs/vorlon-stage2c.md`. Weapon and jump execution remain explicitly blocked pending verified profiles and lifecycle integration.
+
+- Stage 2C sensor/structure follow-up: Compendium PDF pp232–235 (advanced sensor bypass preserves normal defensive EW and shield absorption); lightning cannon dual attachments, Compendium Lightning Cannon weapon description. `tests/vorlon-technology-stage2c.test.mjs` verifies capability and attachment helpers; full battle tests pending.
+
+- Vorlon Stage 2D: Compendium PDF pp89–90, 232–235 and Battle Destroyer/Light Cruiser 2E/SF v2 cards. Modern shot planning and jump energy/range groundwork; see docs/vorlon-stage2d.md. No weapon registration or hull activation.
+
+- Modern Vorlon combat bridge: Compendium Lightning Cannon / Discharge Gun (PDF pp89–90), Battle Destroyer v2. Server-minted per-shot profiles, fire/defence commitments, range, damage dice and tier replay. Import gate retained; see `docs/vorlon-combat-execution.md`.
+
+- Battle Destroyer v2: original SCS p.1 and Compendium PDF pp89–90, 234–235. Source baseline Lightning Cannon and Discharge Gun cards indexed, dynamic-only (not conventional fire or Designer arming); exact vector coordinates and original static/live SVGs staged. All remaining faction/runtime import blockers retained.
+
+- Vorlon activation follow-up, Compendium PDF pp232, 234–235: secondary EM immunity for Burst Beam and EP Gun; timed hangar service durations double in limited autonomy. `tests/vorlon-activation-blockers.test.mjs` and combat bridge integration fixture. Full starting charge is explicit scenario option, not source assumption.
+
+- Vorlon combat readiness follow-up: Compendium PDF pp89–90 and Heavy Combat Vessels chapter (three structure blocks), pp234–235 (energy deducted on actual fire). Explicit HCV prong survival interpretation, unfired reservation cancellation after earlier combat tiers, autonomous reload commit parity. Original SCS combat tests cover section loss and cancellation; no invented side tracks.
+
+- First Ones terrain, Compendium PDF p233: existing hyperspace shared current is adjusted per First Ones profile (14–15 no effect, ignored secondary shift ranges 6–10 and 16–20, 90% retained speed on 18–20). Other terrain/hyperspace hazards not yet supported by simulator. Advanced armour PDF p232 applied to Flash/area track resolution including ballistic +2 and First One weapon exception; see source-hull combat and hyperspace tests.
+
+- Standard Fleet Battle scenario explicitly uses full capacitor starting charge (scenario convention, not a universal printed rule); custom per-ship scenario values retain precedence. Source Destroyer initialisation test; modern fire phase availability uses stored charge and surviving mounts rather than conventional weapon arming readiness.
+
+- Stage 3B cross-tier targeting, Compendium PDF p233: First Ones defensive masking exception retained even against legacy faction penetration; advanced sensor fighter and ballistic stealth handling. Registered reviewed Battle Destroyer capacitor, structural prong survival and ordinary shuttle autonomy mechanic IDs against passing actual source-hull tests; no hull-level activation bypass.
+
+- Stage 3 source acceptance: Compendium PDF pp232,234–235 and Destroyer Version 2: 2E/SF. Actual-hull jump range/cost/autonomy closure, capacitor critical/repair and younger-vs-First Ones armour tests. Full release check required for new power architecture combined with ship import.
+
+- Compendium PDF pp232–233: fighter-to-ship armour class, deferred molecular armour reduction, and combat flyer shield hit modifier use shared advanced technology rules. `tests/vorlon-destroyer-source-combat.test.mjs`. HARM is a ballistic missile on the printed missile table, not explicitly classified as an electromagnetic weapon; no additional immunity inferred.

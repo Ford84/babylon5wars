@@ -10,7 +10,7 @@ const ids=['narn-tloth-v3-2e-sf','narn-trann-v2-2e-sf','narn-tnarr-v2-2e-sf2'];
 test('three reviewed T Loth-family ships use original geometry, movement, complement and variants',()=>{
  const h=ids.map(hullProfile);assert.ok(h.every(Boolean));assert.deepEqual(h.map(x=>x.combatPoints),[500,575,500]);
  assert.deepEqual(h.map(x=>x.damageDiagram.totalBoxes),[535,530,527]);assert.deepEqual(h.map(x=>x.hangar.fighters),[12,24,12]);assert.deepEqual(h.map(x=>x.extraPower),[0,2,0]);
- for(const x of h){assert.ok(x.selectable&&x.automaticCombatReady);assert.ok(validateShipRecord(x).valid);assert.equal(x.weaponMounts.length,10);assert.equal(x.hangarRate,12);assert.equal(x.turnDelay[11],12);assert.equal(fighterOptionsForCarrier(x).length,2);assert.equal(x.activationEvidence.approvalMode,'source-reviewed');}
+ for(const x of h){assert.ok(x.selectable&&x.automaticCombatReady);assert.ok(validateShipRecord(x).valid);assert.equal(x.weaponMounts.length,10);assert.equal(x.hangarRate,12);assert.equal(x.turnDelay[11],12);assert.deepEqual(fighterOptionsForCarrier(x).map(f=>f.id),['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);assert.equal(x.activationEvidence.approvalMode,'source-reviewed');}
  assert.equal(h[1].variantOf,ids[0]);assert.equal(h[1].deployment,'Uncommon');assert.equal(h[2].variantOf,ids[0]);assert.equal(h[2].deployment,'Common');
  assert.equal(inherentMarines(h[0]),4);assert.equal(podLimit(h[0]),4);
  assert.equal(h[0].smallCraftDamageTracks.assaultShuttles.length,12);assert.ok(h[0].smallCraftDamageTracks.assaultShuttles.every(x=>x.length===8));

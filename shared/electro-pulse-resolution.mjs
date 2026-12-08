@@ -1,3 +1,4 @@
+import {advancedEMImmune} from './vorlon-power.mjs';
 // Compendium Electro-Pulse Gun; Kitchen Sink 8.6.1 and 7.4.5.
 // Serializable server-side subprocedure. Only the firing player chooses a
 // surviving fighter after normal ship fire; no damage or premature dropout.
@@ -6,13 +7,14 @@ import {electroPulseTargetEligible,resolveElectroPulseEffect} from './weapons/el
 const fail=m=>{throw new RangeError(m)};
 const id=x=>typeof x==='string'&&x.length>0;
 const validTurn=t=>Number.isSafeInteger(t)&&t>0;
+const protectedFlight=f=>f?.kind==='fighter-flight'&&advancedEMImmune(fighterFlightData(f.flightType),null);
 function flightTarget(f){return {kind:'fighter',superHeavy:/super[- ]heavy/i.test(fighterFlightData(f.flightType).class),status:f.status==='deployed'?'active':'inactive'};}
 export function beginElectroPulseQueue(turn,shots){
  if(!validTurn(turn)||!Array.isArray(shots)||new Set(shots.map(s=>s.attackId)).size!==shots.length||shots.some(s=>!id(s.attackId)||!id(s.actorId)||!id(s.targetId)||!Number.isSafeInteger(s.targetNumber)||!Number.isSafeInteger(s.damageReducedCriticals??0)||(s.damageReducedCriticals??0)<0))fail('Invalid committed EP attacks');
  return {turn,index:0,shots:structuredClone(shots),selected:null,effects:[],results:[],applied:false};
 }
 function candidates(queue,flight){
- if(!flight||flight.kind!=='fighter-flight'||!electroPulseTargetEligible(flightTarget(flight)))return [];
+ if(!flight||flight.kind!=='fighter-flight'||protectedFlight(flight)||!electroPulseTargetEligible(flightTarget(flight)))return [];
  return fighterFlightStatus(flight).activeSlots.filter(slot=>!queue.effects.some(e=>e.targetId===flight.id&&e.slot===slot));
 }
 export function electroPulsePrompt(queue,flights,shuttles=[]){

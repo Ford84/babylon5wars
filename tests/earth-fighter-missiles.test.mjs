@@ -45,7 +45,7 @@ import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {PRIMUS} from '../shared/primus.mjs';
 // Use an existing selectable flight identity for geometry and EW lookups;
 // supply the reviewed Earth missile installation directly to the pure launch
-// adapter. This is deliberately not an activation of the staged Thunderbolt.
+// adapter. The separately activated Thunderbolt imposes a same-target rule.
 test('independent Basic Fighter Missile launch uses shared movement geometry and allocation',()=>{
  const data={...R,ammunitionWeapon:thunderbolt.ammunitionWeapon};
  const f={...newFighterFlight(R.id),id:'f',owner_id:'a',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:0};
@@ -53,10 +53,13 @@ test('independent Basic Fighter Missile launch uses shared movement geometry and
  const t={id:'t',owner_id:'b',q:10,r:-10,facing:3},u={...t,id:'u',q:9,r:-9},far={...t,id:'far',q:11,r:-11},units=[f,t,u,far];
  const o=fighterBallisticOptionsForInstallation(f,units,1,data)[0];
  assert.equal(o.stored,12);assert.equal(o.targets.some(t=>t.id==='far'),false);
- const orders=[{mountId:missile.id,salvos:[{targetId:t.id,count:7},{targetId:u.id,count:5}]}];
+ const before=structuredClone(f);
+ assert.throws(()=>commitFighterBallisticsForInstallation(f,units,1,[{mountId:missile.id,salvos:[{targetId:t.id,count:7},{targetId:u.id,count:5}]}],data),/one target per turn/);
+ assert.deepEqual(f,before);
+ const orders=[{mountId:missile.id,salvos:[{targetId:t.id,count:8},{targetId:u.id,count:4}]}];
  const result=commitFighterBallisticsForInstallation(f,units,1,orders,data);
  assert.equal(result.salvos.length,12);assert.ok(result.salvos.every(s=>s.count===1&&s.maximumTravelRange===30&&s.weaponId===missile.id));
- assert.equal(new Set(result.salvos.map(s=>s.id)).size,12);assert.equal(result.salvos.filter(s=>s.targetId===t.id).length,7);
+ assert.equal(new Set(result.salvos.map(s=>s.id)).size,12);assert.equal(result.salvos.filter(s=>s.targetId===t.id).length,8);
  assert.ok(result.flight.fighters.every(x=>x.ammunition[missile.id]===4));
  assert.equal(f.fighters[0].ammunition[missile.id],6);
  assert.deepEqual(fighterBallisticOptionsForInstallation(result.flight,units,1,data),[]);

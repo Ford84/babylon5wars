@@ -53,3 +53,14 @@ export function describeHyperspaceCurrent(current){
  if(current.speedPercent===80)parts.push('All unit speeds reduced to 80%, rounded up.');
  return parts.join(' ')||'No change to movement this turn.';
 }
+
+ // Compendium PDF p233: First Ones interpret the shared roll differently.
+ // No additional dice are rolled, and the public shared current is unchanged.
+export function hyperspaceCurrentForUnit(current,profile){
+ if(!current||profile?.firstOneTechnology!==true)return current;
+ const c={...current};
+ if(c.roll===14||c.roll===15){c.thrusterPenalty=0;c.smallCraftTurnDivisor=3;c.label='First Ones: No Change';}
+ if([16,17,20].includes(c.roll)&&((c.shiftRoll>=6&&c.shiftRoll<=10)||(c.shiftRoll>=16&&c.shiftRoll<=20)))c.turnSteps=0;
+ if(c.roll>=18)c.speedPercent=90;
+ return c;
+}

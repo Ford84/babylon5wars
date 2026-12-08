@@ -1,5 +1,6 @@
 import React,{useEffect,useState,useRef,startTransition} from 'react';
 import {hideScsPositionedWhitespace} from './scs-positioned-text.mjs';
+import {scsFontSubstitution} from './scs-font-substitutions.mjs';
 
 // Only trusted, same-origin generated SCS assets are accepted.
 export default function ScsArtwork({source}){
@@ -30,6 +31,12 @@ export default function ScsArtwork({source}){
     }
     // The PDF's alignment placeholders are not printable glyphs.
     hideScsPositionedWhitespace(root);
+    // Preserve source artwork and glyph coordinates; explicitly identify the
+    // unavailable ancillary typefaces rendered using a bundled substitute.
+    for(const t of root.querySelectorAll('text[font-family],tspan[font-family]')){
+     const family=t.getAttribute('font-family'),replacement=scsFontSubstitution(family);
+     if(replacement){t.setAttribute('data-source-font-family',family);t.setAttribute('font-family',replacement);}
+    }
     if(ownerDocument.fonts){
      // Preload the exact declared face, not a quoted comma-separated family list.
      const fontRequests=new Set();
