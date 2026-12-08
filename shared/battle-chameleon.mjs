@@ -1,3 +1,4 @@
+import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {initialiseCSSDefences,cssConventionalDefencesSupported,publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
 // No client input can replace an already programmed false identity.
@@ -89,7 +90,12 @@ export function projectedChameleonShip(s,u,playerId,lookup,condition){
  const disguise=chameleonDisguised(css),online=chameleonOnline(css,c);
  if(!disguise&&!online)return null;
  const real=lookup(t.libraryId),apparent=disguise?lookup(css.disguiseHullId):null;
- const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:disguise?apparentSignature(css,apparent):null});
+ const signature=disguise?apparentSignature(css,apparent):null;
+ if(signature){
+  const forced=burstPowerConstraints({condition:{damage:css.apparentDamage}},s.turn).forced;
+  for(const id of forced)if(Object.hasOwn(signature,id))signature[id]=false;
+ }
+ const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:signature});
  return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus,...(disguise&&css.apparentDefences?.advancedSystems?.graviticPower?.turn===s.turn?{activeGraviticShields:[...css.apparentDefences.advancedSystems.graviticPower.active]}:{}),...(publicCSSAdaptiveArmour(css)!==null?{adaptiveArmour:publicCSSAdaptiveArmour(css)}:{})}};
 }
 // Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must

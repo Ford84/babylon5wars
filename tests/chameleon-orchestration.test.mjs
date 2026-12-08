@@ -171,4 +171,23 @@ test('CSS coordinator executes a source-reviewed Sho\'Kos Burst Beam without con
  const o=view.events.find(e=>e.type==='css_public_damage').outcomes[0];assert.equal(o.weaponId,'burst-beam');assert.ok(o.kind);
  assert.ok(!JSON.stringify(view).includes(real.id));
  assert.ok(realTrial.chameleon.combatJournal[0].dice.burstJournal.length);
+ const publicBurst=view.events.find(e=>e.type==='css_public_burst_journal');assert.equal(publicBurst.attacks[0].attackId,'css-1-1');assert.ok(publicBurst.attacks[0].entries.length);assert.equal(publicBurst.attacks[0].entries.every(x=>Object.keys(x).length===2),true);
+});
+
+test('hidden-only Burst Beam journals never announce damage or private location choices',()=>{
+ const s=setup(),h=hullProfile('narn-shokos-v2-2e-sf'),source=make('a','p1',0,1,h),t=source.private_state.trial;
+ for(const guns of Object.values(t.weaponReadiness))for(const gun of Object.values(guns)){gun.lastFiredTurn=0;gun.lastActivatedTurn=0;}
+ t.ewAllocation.offensive.b=6;s.ships[0]=source;
+ const a={shipId:'a',targetId:'b',mountId:'w_02',gun:1,role:'offensive',mode:'Special',order:1};s.declarations[0].fire.shots=[a];
+ const pair=resolveVorchanShipFire({turn:1,ships:s.ships,declarations:s.declarations,defences:s.defences,rolls:[{attackId:'a:w_02:1',roll:1}],terrainVerified:true,compareChameleon:true}).results[0].cssComparison;
+ assert.ok(pair);const roll=pair.apparent.targetNumber+1;assert.ok(roll<=pair.actual.targetNumber&&roll>=1&&roll<=20);
+ const seen=[],die=(sides,context={})=>{assert.equal(sides,20);seen.push(context);return seen.length===1?roll:15;};
+ coordinateCombat(s,die,{attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{}});
+ const actual=s.ships[1].private_state.trial,enemy=buildCSSPrivatePreview(s,'p1',options),own=buildCSSPrivatePreview(s,'p2',options);
+ assert.ok(actual.condition.damage.burstBeam);assert.equal(actual.chameleon.apparentDamage.burstBeam,undefined);
+ assert.equal(enemy.attacks[0].hit,false);assert.equal(enemy.events.find(e=>e.type==='css_public_damage').outcomes.length,0);
+ assert.equal(enemy.events.some(e=>e.type==='css_public_burst_journal'),false);
+ assert.ok(seen.slice(1).every(c=>c.privateTo==='p2'));
+ assert.ok(own.ships[1].private_state.trial.chameleon.combatJournal[0].dice.burstJournal.length);
+ assert.ok(!JSON.stringify(enemy).includes(real.id));
 });

@@ -11,7 +11,7 @@ const safeTrace=t=>({systemId:t.systemId,armour:t.armour,adaptiveArmour:t.adapti
 // hidden-damage contexts, or dice transactions through an owner payload.
 function ownerPreviewTrial(t){
  const css=t.chameleon;
- return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),apparentWeaponStatus:clone(css.apparentWeaponStatus??{}),apparentDefences:clone(css.apparentDefences),combatJournal:clone(css.combatJournal??[])}}:{})};
+ return {libraryId:t.libraryId,condition:{damage:clone(t.condition.damage),effects:clone(t.condition.effects??{})},weaponReadiness:clone(t.weaponReadiness??{}),...(t.hangarConversions?{hangarConversions:clone(t.hangarConversions)}:{}),...(css?{chameleon:{version:css.version,disguiseHullId:css.disguiseHullId,revealed:css.revealed,reveal:clone(css.reveal),defenderPreferences:clone(css.defenderPreferences??[]),apparentDamage:clone(css.apparentDamage),apparentWeaponStatus:clone(css.apparentWeaponStatus??{}),apparentDefences:clone(css.apparentDefences),apparentConditionEffects:clone(css.apparentConditionEffects),combatJournal:clone(css.combatJournal??[])}}:{})};
 }
 export function cssPublicAttack(a,units,lookup){
  const shown=a.cssComparison?.apparent??a;
@@ -36,6 +36,7 @@ export function cssPublicEvents(events){
  return events.flatMap(e=>{
   const base={turn:e.turn,phase:e.phase,type:e.type};
   if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
+  if(e.type==='css_public_burst_journal')return [{...base,attacks:(e.attacks??[]).map(a=>({attackId:a.attackId,entries:(a.entries??[]).filter(x=>['location','primary','aspect','section','system'].includes(x.kind)&&(typeof x.value==='string'||Number.isSafeInteger(x.value))).map(x=>({kind:x.kind,value:x.value}))}))}];
   if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
   if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
   if(e.type==='css_apparent_adaptive_allocated')return [{...base,shipId:e.shipId,allocated:Object.fromEntries(CATEGORIES.filter(c=>Number.isSafeInteger(e.allocated?.[c])&&e.allocated[c]>0).map(c=>[c,e.allocated[c]]))}];

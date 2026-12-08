@@ -256,7 +256,7 @@ test('apparent EM shield absorbs Burst Beam automatically and is forced off next
 });
 test('undamaged apparent system receives one cumulative Burst Beam critical, independently of the real ship',()=>{
  const {target}=setup(),t=target.private_state.trial,css=t.chameleon;
- const id=LIB.scs.systems.find(s=>s.kind==='engine').id,damage=structuredClone(css.apparentDamage);
+ const id=hullProfile(LIB.id).scs.systems.find(s=>s.kind==='engine').id,damage=structuredClone(css.apparentDamage);
  damage.burstBeam={permanentLoss:0,hitsTurn:0,poweredHits:{},criticalTurn:1,criticals:{[id]:8}};damage.criticalCandidates=[id];
  const before=JSON.stringify(t.condition),r=finishCSSBurstCriticals({...css,apparentDamage:damage},1,()=>8);
  assert.equal(r.results.length,1);assert.equal(r.results[0].modifier,8);assert.equal(r.results[0].total,16);assert.equal(r.css.apparentConditionEffects.engineLoss,2);

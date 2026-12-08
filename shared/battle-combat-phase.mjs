@@ -79,6 +79,8 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
  s.baseSectionChoices=adjudication.baseSectionLedger;
  const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
+ const burst=tier.attacks.filter(a=>a.mode==='Special'&&(a.cssComparison?.apparent??a).hit).map(a=>({attackId:a.publicId,entries:tier.burstJournals?.[a.id]?.publicJournal?.burstJournal??[]}));
+ if(burst.length)record(s,'css_public_burst_journal',{attacks:burst});
  delete s.cssShipTier;s.pending=[];s.damageRolled=true;
  refreshBattleChameleons(s,effectiveCondition);endTurn(s,die);
 }
