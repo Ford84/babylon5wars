@@ -49,3 +49,22 @@ test('Dargan original ELINT CSS installation, Rutarian-only hangar and restricte
  assert.throws(()=>fleetDeploymentLimits([entry,entry],members,id=>id===h.id?h:null),/10%/);
  assert.equal(gateImportedActivation({...h,selectable:true,automaticCombatReady:true}).selectable,false);
 });
+
+test('Dargan numbered mounts, armour, weapon counts and hit tables match the audited SCS',()=>{
+ const mounts=dargan.weaponMounts;
+ assert.deepEqual(mounts.map(m=>[m.mountNumber,m.weaponId,m.section,m.armour,m.damageBoxes]),[
+  [1,'matter-cannon','forward',3,7],[2,'matter-cannon','port',3,7],[3,'matter-cannon','starboard',3,7],
+  [4,'battle-laser','port',3,6],[5,'battle-laser','starboard',3,6],
+  [6,'twin-array','forward',3,6],[7,'twin-array','forward',3,6],[8,'twin-array','forward',3,6],[9,'twin-array','forward',3,6],
+  [10,'twin-array','primary',4,6]
+ ]);
+ assert.deepEqual(dargan.weapons,[{id:'matter-cannon',mounts:3},{id:'battle-laser',mounts:2},{id:'twin-array',mounts:5}]);
+ assert.deepEqual(dargan.hitCharts,{
+  forward:[[1,3,'retro_thrust'],[4,5,'matter_cannon'],[6,9,'twin_array'],[10,18,'forward_structure'],[19,20,'primary']],
+  port:[[1,3,'side_thrust'],[4,6,'battle_laser'],[7,9,'matter_cannon'],[10,18,'side_structure'],[19,20,'primary']],
+  starboard:[[1,3,'side_thrust'],[4,6,'battle_laser'],[7,9,'matter_cannon'],[10,18,'side_structure'],[19,20,'primary']],
+  aft:[[1,7,'main_thrust'],[8,12,'jump_drive'],[13,18,'aft_structure'],[19,20,'primary']],
+  primary:[[1,8,'primary_structure'],[9,10,'twin_array'],[11,13,'sensors'],[14,15,'engine'],[16,17,'hangar'],[18,19,'reactor'],[20,20,'command']]
+ });
+ assert.equal(dargan.source.sha256,'e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1');
+});
