@@ -43,8 +43,8 @@ export function planVorlonFire({hull,trial,turn,orders,profiles,eligibleMounts,c
  }
  return {shots,ledger,settled:false};
 }
-// Offensive energy is never refunded. Defensive energy is reserved before reveal,
-// then unused reservations are released at assignment. Caller must commit once.
+// Energy remains reserved until actual firing. Unassigned defensive reservations
+// release at assignment; earlier-tier cancellations are settled separately.
 export function settleVorlonDefensiveReservations(plan,usedIds){
  check(plan.settled===false,'Defensive reservations already settled');
  check(Array.isArray(usedIds)&&new Set(usedIds).size===usedIds.length&&usedIds.every(id=>plan.shots.some(s=>s.id===id&&s.role==='defensive')),'Invalid defensive assignments');
@@ -111,4 +111,24 @@ export function modernMountCard(hull,mount){
  const kind=mount.weaponId==='lightning-cannon'?'lightning':'discharge';
  const card=modernShotCard({mode:profile.modes[0],vorlon:{kind,profile}},null);
  return {...card,firingOptions:card.firingOptions.map(o=>({...o,shots:kind==='discharge'?4:1}))};
+}
+
+ // Cancel only a server-identified unfired reservation. Preserve the physical
+ // intact-capacity ceiling and never recreate energy in destroyed boxes.
+export function releaseUnfiredVorlonShots(hull,trial,turn,ids){
+ const plan=trial.vorlonFirePlan;
+ if(plan?.turn!==turn||!ids.length)return trial;
+ check(plan.settled===true&&Array.isArray(ids)&&new Set(ids).size===ids.length&&ids.every(id=>plan.shots.some(s=>s.id===id)),'Invalid unfired reservation cancellation');
+ const ledger=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
+ const cancelled=new Set(plan.cancelled??[]);
+ for(const shot of plan.shots.filter(s=>ids.includes(s.id)&&!cancelled.has(s.id))){
+  const key='fire:'+shot.id,payment=ledger.payments[key];
+  if(!payment)continue; // already released as an unused defensive reservation
+  check(payment.purpose==='weapon'&&payment.cost===shot.power&&payment.routing,'Invalid cancelled shot payment');
+  for(const [id,amount] of Object.entries(payment.routing)){
+   const c=ledger.capacitors[id];c.charge=Math.min(c.intact,c.charge+amount);
+  }
+  delete ledger.payments[key];cancelled.add(shot.id);
+ }
+ return {...trial,vorlonPower:ledger,vorlonFirePlan:{...plan,cancelled:[...cancelled]}};
 }

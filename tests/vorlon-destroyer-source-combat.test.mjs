@@ -7,10 +7,10 @@ import {shipWeapon} from '../shared/weapon-catalog.mjs';
 import {newCondition,projectTrial,effectiveCondition} from '../shared/ship-condition.mjs';
 import {initialiseAdvancedState,advancedDefenceCondition} from '../shared/advanced-ship-state.mjs';
 import {initialiseVorlonTrial,vorlonScenarioCharge,prepareVorlonAllocation,settleVorlonMovement,capacitorCharge,vorlonRepairCondition} from '../shared/vorlon-power.mjs';
-import {prepareModernFire} from '../shared/vorlon-combat-bridge.mjs';
+import {prepareModernFire,settleModernDefence} from '../shared/vorlon-combat-bridge.mjs';
 import {resolveVorchanShipFire,attackId,initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {shipDamageDice} from '../shared/ship-damage-dice.mjs';
-import {rollVorchanDamage,damageSystemCandidates} from '../shared/vorchan-damage.mjs';
+import {rollVorchanDamage,damageSystemCandidates,vorchanPostTurnStructureLoss} from '../shared/vorchan-damage.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {checkMountArc} from '../shared/weapon-targeting.mjs';
 import {thrusterGroups} from '../shared/manoeuvre-thrusters.mjs';
@@ -63,4 +63,23 @@ test('real forward arcs support medium Lightning Cannon and boosted Discharge Gu
  dice[1].subVolleys=[{locationRoll:16},{locationRoll:16},{locationRoll:16}];
  const r=adjudicateVorchanShipTier({turn:1,ships:x.ships,attacks:out.results,rollJournal:dice,defenderChoices:Object.fromEntries(out.results.map(a=>[a.id,{incoming:'forward'}]))});
  assert.equal(r.complete,true,JSON.stringify(r.pending));assert.ok(r.states.b.tracks.forward_structure.marked>0);
+});
+
+test('HCV prongs survive loss of the forward block but ordinary forward systems do not',()=>{
+ const {t}=setup(),d=structuredClone(t.condition.damage);d.tracks.forward_structure.marked=80;d.destroyedSections=['forward'];
+ const after=vorchanPostTurnStructureLoss(d);
+ assert.equal(after.tracks.lightning_port.marked,0);assert.equal(after.tracks.lightning_starboard.marked,0);assert.equal(after.tracks.discharge_forward.marked,10);
+ d.tracks.lightning_port.marked=15;assert.equal(vorchanPostTurnStructureLoss(d).tracks.lightning_port.marked,15);
+});
+test('earlier-tier loss cancels combined shot and refunds only unfired reserved energy',async()=>{
+ const {filterAfterBallistics}=await import('../shared/ballistic-ship-tier.mjs');
+ const x=setup(),orders=[{id:'m',kind:'lightning',mountIds:['lightning_port','lightning_starboard'],role:'offensive',targetId:'b',order:1,mode:'Raking'},{id:'d',kind:'discharge',mountId:'discharge_forward',powerLevel:3,role:'offensive',targetId:'b',order:2,mode:'Raking'}];
+ const p=prepareModernFire({ship:x.v,ships:x.ships,trial:x.t,turn:1,orders,ewSnapshot:x.ships});x.v.private_state.trial=p.trial;
+ const state={ships:x.ships,turn:1,declarations:[{playerId:'p1',fire:p.fire}],defences:[{playerId:'p1',defence:{assignments:[]}}]};
+ settleModernDefence({state,playerId:'p1',assignments:[]});
+ x.v.private_state.trial.condition.damage.tracks.lightning_port.marked=15;
+ filterAfterBallistics(state);
+ assert.equal(state.declarations[0].fire.shots.length,1);assert.equal(state.declarations[0].fire.shots[0].mountId,'discharge_forward');
+ assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),18);
+ filterAfterBallistics(state);assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),18);
 });

@@ -144,7 +144,11 @@
         "coverageDegrees": 180,
         "orientation": "forward-port",
         "source": "Version 2: 2E/SF shaded hex-grid glyph; clockwise from bow"
-      }
+      },
+      "attachedSections": [
+        "forward",
+        "port"
+      ]
     },
     {
       "id": "lightning_starboard",
@@ -160,7 +164,11 @@
         "coverageDegrees": 180,
         "orientation": "forward-starboard",
         "source": "Version 2: 2E/SF shaded hex-grid glyph; clockwise from bow"
-      }
+      },
+      "attachedSections": [
+        "forward",
+        "starboard"
+      ]
     },
     {
       "id": "discharge_forward",
@@ -5337,7 +5345,7 @@
     {
       "id": "vorlon-lightning-attachment",
       "kind": "mechanic",
-      "description": "Confirm Lightning Cannon survival for HCV with no side structure blocks",
+      "description": "HCV dual attachment interpreted as forward and physical mounting side; no independent side structure track exists. Forward section loss alone cannot destroy the prong. Independent ruling pending.",
       "sourceReference": "Rules Compendium PDF pp89–90; Battle Destroyer v2 SCS"
     },
     {

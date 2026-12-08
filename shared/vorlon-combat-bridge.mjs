@@ -1,5 +1,5 @@
 // Authoritative bridge from client intent into ordinary fire declaration records.
-import {modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations} from './vorlon-modern-weapons.mjs';
+import {modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations,releaseUnfiredVorlonShots} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {checkMountArc,lineOfSight,targetFireControlIndex} from './weapon-targeting.mjs';
@@ -43,4 +43,19 @@ export function settleModernDefence({state,playerId,assignments,ballisticAssignm
   updates.push([ship,{...t,vorlonPower:settled.ledger,vorlonFirePlan:{...p,settled:true}}]);
  }
  for(const [ship,t] of updates)ship.private_state.trial=t;
+}
+
+ // Called only after earlier combat tiers have applied damage and pruned
+ // the remaining declarations/assignments. Ballistic defence has already
+ // fired, so its spent keys are retained even when the mount is now destroyed.
+export function releaseCancelledModernOrders(state,spentBallisticKeys){
+ const remainingOffensive=new Set(state.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(attackId)));
+ const remainingDefence=new Set(state.defences.flatMap(d=>d.defence.assignments.map(attackId)));
+ for(const ship of state.ships){
+  const t=ship.private_state.trial,p=t.vorlonFirePlan;
+  if(p?.turn!==state.turn||!p.settled)continue;
+  const hull=hullProfile(t.libraryId),shots=canonicalModernShots(ship.id,{shots:p.shots});
+  const ids=shots.filter(x=>!spentBallisticKeys.has(attackId(x))&&(x.role==='offensive'?!remainingOffensive.has(attackId(x)):!remainingDefence.has(attackId(x)))).map(x=>x.vorlon.id);
+  ship.private_state.trial=releaseUnfiredVorlonShots(hull,t,state.turn,ids);
+ }
 }

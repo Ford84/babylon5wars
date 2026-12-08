@@ -1,3 +1,4 @@
+import {releaseCancelledModernOrders} from './vorlon-combat-bridge.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
@@ -101,6 +102,7 @@ export function filterAfterBallistics(s){
   d.defence.assignments=d.defence.assignments.filter(a=>reserveKeys.has(gunKey(a))&&(keys.has(a.attackId)||fighterIds.has(a.attackId)));
   d.fighterModifiers=Object.fromEntries(Object.entries(d.fighterModifiers??{}).filter(([id])=>keys.has(id)||fighterIds.has(id)));
  }
+ releaseCancelledModernOrders(s,spent);
 }
 // The tier's input snapshot stays private. Damage is applied only when every
 // independent volley and defender decision is complete; all torpedoes already

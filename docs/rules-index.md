@@ -253,3 +253,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Battle Destroyer v2: original SCS p.1 and Compendium PDF pp89–90, 234–235. Source baseline Lightning Cannon and Discharge Gun cards indexed, dynamic-only (not conventional fire or Designer arming); exact vector coordinates and original static/live SVGs staged. All remaining faction/runtime import blockers retained.
 
 - Vorlon activation follow-up, Compendium PDF pp232, 234–235: secondary EM immunity for Burst Beam and EP Gun; timed hangar service durations double in limited autonomy. `tests/vorlon-activation-blockers.test.mjs` and combat bridge integration fixture. Full starting charge is explicit scenario option, not source assumption.
+
+- Vorlon combat readiness follow-up: Compendium PDF pp89–90 and Heavy Combat Vessels chapter (three structure blocks), pp234–235 (energy deducted on actual fire). Explicit HCV prong survival interpretation, unfired reservation cancellation after earlier combat tiers, autonomous reload commit parity. Original SCS combat tests cover section loss and cancellation; no invented side tracks.
