@@ -20,7 +20,7 @@ test('three VarNic family imports preserve actual printed mounts, source geometr
   assert.deepEqual(h.turnCost,[1,1,2,2,3,3,4,4,5,5,6,6]);assert.equal(h.turnDelay[11],8);
   assert.equal(Object.keys(initialiseBallisticLaunchers(h)).length,1);
   if(i) {assert.equal(h.variantOf,ids[0]);assert.equal(h.deployment,'Uncommon');}
-  if(i!==1){assert.equal(h.hangar.fighters,6);assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),['narn-gorith-v2-2e-sf']);}
+  if(i!==1){assert.equal(h.hangar.fighters,6);assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),['narn-gorith-v2-2e-sf','narn-tarza-v2-2e-sf']);}
  }
  assert.deepEqual(hs[0].weaponMounts.map(m=>m.weaponId),['heavy-pulse-cannon','ion-torpedo','medium-laser-cannon','medium-laser-cannon','twin-array','twin-array','light-pulse-cannon','light-pulse-cannon']);
  assert.deepEqual(vorchanHitToken({incoming:'port',locationRoll:6,libraryId:ids[0]}).candidates,['w_03','w_04']);

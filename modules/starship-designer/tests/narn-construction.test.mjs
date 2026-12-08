@@ -34,10 +34,10 @@ test('Narn source templates include 15 weapon types and reject foreign equipment
 });
 test('Narn fighter class restrictions, published fighter costs and assault shuttle reservations',()=>{
  const d=newDraft('narn-gquan-v3-2e-sf'),m=materialiseDraft(d),f=designerFighters(m.design);
- assert.deepEqual(f.map(x=>x.name).sort(),['Frazi Heavy Fighter','Gorith Medium Fighter']);
+ assert.deepEqual(f.map(x=>x.name).sort(),['Frazi Heavy Fighter','Gorith Medium Fighter','Tarza Torpedo Fighter']);
  const g=f.find(x=>/Gorith/.test(x.name)),p={...d,fighters:[{id:g.id,count:6}]};
  assert.equal(quoteDraft(p).totalCP,625+6*g.combatPoints);
- for(const id of ['narn-vakar-v2-2e-v4','narn-varnic-v2-2e-sf']){const v=newDraft(id),h=materialiseDraft(v).design;assert.deepEqual(designerFighters(h).map(x=>x.id),[g.id]);assert.throws(()=>quoteDraft({...v,fighters:[{id:f.find(x=>/Frazi/.test(x.name)).id,count:1}]}),/incompatible/);}
+ for(const id of ['narn-vakar-v2-2e-v4','narn-varnic-v2-2e-sf']){const v=newDraft(id),h=materialiseDraft(v).design;assert.deepEqual(designerFighters(h).map(x=>x.id),[g.id,'narn-tarza-v2-2e-sf']);assert.throws(()=>quoteDraft({...v,fighters:[{id:f.find(x=>/Frazi/.test(x.name)).id,count:1}]}),/incompatible/);}
  assert.throws(()=>quoteDraft({...d,fighters:[{id:'centauri-sentri-v3-2e-sf',count:6}]}),/incompatible/);
  const tl=newDraft('narn-tloth-v3-2e-sf'),report=engineeringReview({...materialiseDraft(tl),draft:tl});
  assert.equal(report.hangar.declaredSlots,26);assert.ok(report.checks.some(c=>c.code==='assault-reservation'));assert.equal(report.approved,false);

@@ -1,0 +1,7 @@
+# Vorlon release regression repair
+
+Baseline: PR 167 head 36586da0, simulator run 48065497912 (17 failures), Designer run 48065497784 (one failure). The separate main diagnostic established the failures were inherited. Preserve the consolidated gate and source-review receipts.
+
+Runtime repair: jump availability, damage check and closure resolve the actual SCS jump-engine identifier, including the Pillum primary jump_engine track, rather than assuming jump_aft_centre. The visual size catalogue now explicitly classifies the Earth and Vorlon families missing from the original table; sizes are proposed visual categories using the existing agreed scale, not new combat data or verified canonical dimensions. In particular Vorlon Battle Destroyer is in the destroyer category, Orestes in battleship, Omega in battlecruiser. No model assets or hull source data changed.
+
+Regression maintenance: reconcile positive zero, registered Tarza/Tishann fighter options (retain class restrictions), Blue Dwarf voluntary shutdown exception, Centauri pod limits for newly registered source classes, reviewed Narn stationary activation while retaining pending historical source assertions, Earth fighter token fallback, approved shared-model faction mismatch fixture, and existing Maximus/Rolentha visual scale. No checks disabled. Full CI and browser acceptance required; do not merge unless successful. Changes not locally executed in this environment.

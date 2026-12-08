@@ -12,7 +12,7 @@ test('KaToc family imports retain exact source systems, movement, weapon cards a
   assert.equal(h.class,'heavy_combat');assert.equal(h.rammingFactor,180);assert.equal(h.jumpDelay,null);assert.equal(h.initiativeBonus,6);
   assert.deepEqual(h.turnCost,[1,2,2,3,4,4,5,6,6,7,8,8]);assert.deepEqual(h.turnDelay,h.turnCost);
   assert.deepEqual(h.defence,{forward:12,aft:12,port:15,starboard:15});
-  assert.equal(h.weaponMounts.length,7);assert.equal(h.hangar.fighters,6);assert.equal(h.hangarRate,6);assert.equal(fighterOptionsForCarrier(h).length,2);
+  assert.equal(h.weaponMounts.length,7);assert.equal(h.hangar.fighters,6);assert.equal(h.hangarRate,6);assert.deepEqual(fighterOptionsForCarrier(h).map(f=>f.id),['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
   assert.equal(h.scs.systems.find(s=>s.id==='forward_structure').boxes,56);
   assert.equal(h.scs.systems.find(s=>s.id==='port_thrust').boxes,15);
   assert.ok(h.smallCraftDamageTracks.ordinaryShuttles.every(t=>t.length===8));

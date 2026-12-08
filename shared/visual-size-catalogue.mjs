@@ -63,6 +63,9 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
 const familyGroups={
   "patrol": [
+    "earth-tethys",
+    "earth-tethys-laser-boat",
+    "earth-tethys-police-leader",
     "centauri-haven",
     "centauri-lupa-escort",
     "centauri-lupa-matter",
@@ -82,6 +85,7 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "vorlon-battle-destroyer",
     "centauri-altarian",
     "centauri-altarian-magnus",
     "centauri-altaron",
@@ -107,6 +111,11 @@ const familyGroups={
     "narn-vakar"
   ],
   "frigate": [
+    "earth-artemis",
+    "earth-artemis-escort-frigate",
+    "earth-cronos-attack-frigate",
+    "earth-olympus",
+    "earth-hermes",
     "centauri-darkner",
     "centauri-amar",
     "centauri-jenas",
@@ -139,6 +148,7 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "earth-oracle",
     "centauri-vorchan",
     "centauri-vorchar",
     "centauri-demos",
@@ -152,6 +162,8 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "earth-hyperion",
+    "earth-hyperion-rail-cruiser",
     "centauri-centurion",
     "centauri-decurion",
     "centauri-balvarin",
@@ -196,6 +208,7 @@ const familyGroups={
     "narn-trann"
   ],
   "battlecruiser": [
+    "earth-omega",
     "centauri-primus",
     "centauri-secundus",
     "centauri-primus-maximus",
@@ -205,6 +218,8 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "earth-nova",
+    "earth-orestes",
     "centauri-octurion",
     "narn-bintak"
   ],
