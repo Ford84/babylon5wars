@@ -89,7 +89,7 @@ export function strongestShieldProjection(target,sources,turn,{configFor,trialFo
   const dead=t.condition?.destroyedSystems??[];
   for(const [id,choice] of Object.entries(a.projectorOrders.targets)){
    const group=Array.isArray(choice),ids=group?choice:[choice],e=c.emitters[id],s=a.shields?.[id];
-   if(group&&ids.some(member=>!units.some(u=>u.id===member&&u.kind==='shuttle'&&u.status==='deployed'&&u.owner_id===target.owner_id&&u.q===target.q&&u.r===target.r)))continue;
+   if(group&&units.some(u=>ids.includes(u.id)&&u.kind==='shuttle'&&u.status==='deployed'&&u.owner_id===target.owner_id&&(u.q!==target.q||u.r!==target.r)))continue;
    if(!ids.includes(target.id)||!e?.projector||!s||!graviticEmitterOnline(c,a,p,id,turn,dead,p?.deactivated??[])||!arc(source,target,e.arc))continue;
    const strength=Math.max(0,e.factor-(s.criticalLoss??0)-(terrain==='nebula'?1:0)),absorption=s.absorptionDisabled?0:strength;
    if(strength>best.strength||strength===best.strength&&absorption>best.absorption)best={strength,absorption};
@@ -100,4 +100,12 @@ export function strongestShieldProjection(target,sources,turn,{configFor,trialFo
 export function enhanceShieldSnapshot(shields,projection){
  if(!projection?.strength)return shields;
  return shields.map(s=>s.strength>0?{...s,strength:s.strength+projection.strength,absorptionStrength:s.absorptionDisabled?0:s.strength+projection.absorption}:s);
+}
+
+// A committed projector's target, and even its local emitter going offline,
+// are not visible to opponents until the simultaneous EW announcement.
+export function concealUnannouncedProjectorOrders(unit,viewerId,ewRevealed){
+ const t=unit?.private_state?.trial,a=t?.advancedSystems;
+ if(ewRevealed||unit.owner_id===viewerId||!a?.projectorOrders)return unit;
+ return {...unit,private_state:{...unit.private_state,trial:{...t,advancedSystems:{...a,projectorOrders:null}}}};
 }

@@ -20,7 +20,7 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){
   const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
-  const d=advancedDefenceCondition(hull,t,turn,dead);
+  const d=advancedDefenceCondition(hull,t,turn,dead,unit.shieldTerrain);
   return d?{...d,shields:enhanceShieldSnapshot(d.shields,unit.projectedShieldBonus?.turn===turn?unit.projectedShieldBonus:null)}:d;
  }
  return t?null:unit?.public_state?.advancedDefence??null;
@@ -135,6 +135,7 @@ export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unit
 // Rebuild the projection bonus from current authoritative geometry at each
 // combat tier. The snapshot contains only a scalar bonus, not the source trial.
 export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={}){
+ units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'?{...clean,shieldTerrain:terrain}:clean;});
  if(!units.some(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn&&Object.keys(trial(u).advancedSystems.projectorOrders.targets).length))return units;
  const sources=units.filter(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn).map(u=>{
   const t=trial(u),h=unitHull(u),c=effectiveCondition(t,turn);

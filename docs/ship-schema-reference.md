@@ -115,3 +115,6 @@ For a prepared hull, add these fields to the completed v2 transcription (illustr
 ```
 
 For a model-less ship simply omit modelUrl, modelFormat, modelConfig and reuseModel; modelDeferred is optional. The ship can be played after source review. A prepared model must match the faction, exact registered URL/format and numeric hull revision family. For a registered parent/refit, use a source-backed `variantOf` or `historicalRefitOf` pointing at the same-faction hull which owns the model. Neither path establishes source or gameplay approval.
+
+#### Gravitic shield data (engine research)
+For a future source-reviewed gravitic SCS, use the original printed primary `shield-generator` with `iconValue` (or `shieldCapacity`) and `powerRequired`; emitters are `shield` or fixed-platform `shield-projector` with `shieldFactor`, a verified printed `arc`, zero armour, and no recoverable emitter power. If multiple generators are installed, each emitter requires a verified `generatorId`. Do not infer a generator from a gravitic drive or the presence of EM shields. The White Star's printed EM shields remain ordinary `shield` records. This engine contract is not a reviewed import receipt; source schema/capability validation and actual source hull acceptance must still pass before any new generator or projector hull is enabled.

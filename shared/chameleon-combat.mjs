@@ -15,7 +15,7 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  if(!h)fail('Missing registered CSS apparent hull');
  const t=unit.private_state.trial;
  const defences=apparentDefenceTrial(css,h,t.ewAllocation?.turn??t.powerAllocation?.turn??1);
- return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,...(unit.projectedShieldBonus?{projectedShieldBonus:structuredClone(unit.projectedShieldBonus)}:{}),
+ return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,...(unit.projectedShieldBonus?{projectedShieldBonus:structuredClone(unit.projectedShieldBonus)}:{}),...(unit.shieldTerrain?{shieldTerrain:unit.shieldTerrain}:{}),
  public_state:{libraryId:h.id,hullClass:h.class,rolled:unit.public_state?.rolled},
  private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{...newCondition(h.id),damage:structuredClone(css.apparentDamage)},...defences}}};
 }

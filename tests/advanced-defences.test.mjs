@@ -143,3 +143,33 @@ test('projector shuttle groups are limited to six and must remain in a single he
  craft[1].q=3;
  assert.equal(strongestShieldProjection(craft[0],[source],1,opts).strength,0);
 });
+
+import {concealUnannouncedProjectorOrders} from '../shared/gravitic-shields.mjs';
+import {passivePowerChoices} from '../shared/advanced-ship-state.mjs';
+test('projector EW choices are not visible early through apparent local shield loss',()=>{
+ const h0=generatorHull(),h={...h0,class:'osat',scs:{systems:[h0.scs.systems[0],{...h0.scs.systems[1],kind:'shield-projector'}]}},g=graviticShieldConfig(h),a=initialiseAdvancedState(h);
+ const p={turn:1,deactivated:[],reactorShutdown:false};a.graviticPower=graviticShieldPowerPlan(g,a,{turn:1});
+ const source={id:'platform',owner_id:'p1',q:4,r:4,facing:1},target={id:'friend',owner_id:'p1'};
+ const t={advancedSystems:commitShieldProjectors(g,a,p,{turn:1,source,targets:[target],orders:{g1:'friend'}}),powerAllocation:p,condition:{damage:{tracks:{}}}};
+ const u={...source,private_state:{trial:t}},before=JSON.stringify(u);
+ const enemy=concealUnannouncedProjectorOrders(u,'p2',false);
+ assert.equal(defenceState(enemy,1,h).shields[0].strength,2);
+ assert.equal(defenceState(concealUnannouncedProjectorOrders(u,'p1',false),1,h).shields[0].strength,0);
+ assert.equal(defenceState(concealUnannouncedProjectorOrders(u,'p2',true),1,h).shields[0].strength,0);
+ assert.equal(JSON.stringify(u),before);
+});
+test('actual White Star shield targeting consumes an external projector bonus without changing base EM rating',()=>{
+ const target=unit(),attacker={id:'a',q:4,r:3};target.projectedShieldBonus={turn:1,strength:3,absorption:3};
+ const boosted=shieldForAttack({attacker,target,hull,turn:1});assert.equal(boosted.strength,5);assert.equal(defensiveDamage({damage:10,shield:boosted}).damage,5);
+ assert.equal(shieldForAttack({attacker,target:{...target,projectedShieldBonus:{...target.projectedShieldBonus,turn:2}},hull,turn:1}).strength,2);
+ assert.equal(advancedDefenceCondition(hull,t(target),1,[],'nebula').shields[0].strength,2);
+ const h=generatorHull(),a=initialiseAdvancedState(h),p={turn:1,deactivated:[],reactorShutdown:false};
+ a.graviticPower=graviticShieldPowerPlan(graviticShieldConfig(h),a,{turn:1});
+ assert.equal(advancedDefenceCondition(h,{advancedSystems:a,powerAllocation:p},1,[],'nebula').shields[0].strength,1);
+});
+test('passive generator power pays deficiency or deactivates the generator',()=>{
+ const h={...generatorHull(),extraPower:0},a=initialiseAdvancedState(h);graviticGeneratorCritical(a,'fixture_generator',16);
+ const trial={advancedSystems:a,condition:{damage:{tracks:{}},effects:{}}};
+ const choice=passivePowerChoices(h,trial,1,[],0);
+ assert.ok(choice.deactivated.includes('fixture_generator'));assert.equal(choice.shutdown,false);
+});

@@ -25,7 +25,7 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
  const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
  const g=graviticShieldConfig(hull),projectors=Object.values(g?.emitters??{}).filter(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,turn,e.destroyedSystems,t.powerAllocation?.deactivated??[]));
- const friendlyTargets=units.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id&&hullProfile(x.public_state?.libraryId)?.class!=='enormous');
+ const friendlyTargets=[...units,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'&&x.owner_id===ship.owner_id)].filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id&&hullProfile(x.public_state?.libraryId)?.class!=='enormous');
  const shuttleGroups=Object.values(friendlyTargets.filter(x=>x.kind==='shuttle').reduce((o,x)=>{(o[x.q+':'+x.r]??=[]).push(x);return o;},{})).filter(a=>a.length>1&&a.length<=6);
  const projectorTargets=[...friendlyTargets.map(x=>({key:x.id,label:x.label,target:x.id})),...shuttleGroups.map(a=>({key:JSON.stringify(a.map(x=>x.id)),label:a.length+' Shuttles At '+a[0].q+', '+a[0].r,target:a.map(x=>x.id)}))];
  const [projectorOrders,setProjectorOrders]=useState({});

@@ -154,13 +154,13 @@ export function finishAdvancedPowerTurn(trial,turn){
 }
 // Authoritative projections for the next defensive integration stage.
 // No private arming or reserved power is exported to opponents.
-export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[]){
+export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[],terrain='normal-space'){
  if(!trial.advancedSystems)return null;
  const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
  const p=trial.powerAllocation,off=dead.has('reactor')||p?.turn===turn&&p.reactorShutdown;
  const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
  const shieldInactive=id=>inactive(id)||!!c.gravitic&&(!graviticEmitterOnline(c.gravitic,a,p,id,turn,destroyedSystems,p?.deactivated??[])||a.projectorOrders?.turn===turn&&Object.hasOwn(a.projectorOrders.targets,id));
- return {shields:shieldSnapshot(c.shields.map(s=>({...s,...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!shieldInactive(s.id)}))),
+ return {shields:shieldSnapshot(c.shields.map(s=>({...s,strength:Math.max(0,s.strength-(c.gravitic&&terrain==='nebula'?1:0)),...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!shieldInactive(s.id)}))),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),
  adaptiveArmour:{...a.adaptiveArmour?.allocated}};
 }
@@ -176,13 +176,15 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
+ const config=graviticShieldConfig(hull),shieldPlan=()=>graviticShieldPowerPlan(config,trial.advancedSystems,{turn,dead:destroyedSystems,deactivated:[...deactivated],shutdown:dead.has('reactor')});
  if(isStarbase(hull)){
   const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated]});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
+  let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated],...(config?{extraDemand:baseSectionPowerDemand(hull,{tractorReserve:Object.fromEntries(Object.entries(shieldPlan().byGenerator).map(([id,g])=>[id,g.extraPower]))})}:{})});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
   return {deactivated:[...deactivated],shutdown:!net?.valid};
  }
- let remaining=hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0));
+ const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
+ let remaining=balance();
  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
- for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining+=n;}
+ for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining=balance();}
  return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};
 }
