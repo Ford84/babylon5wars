@@ -8,12 +8,15 @@ import {shipTraitIssues} from './ship-traits.mjs';
 import {validateHangarBays} from './hangar-bays.mjs';
 import {verifiedClaw} from './grappling-claw-rules.mjs';
 // Common structural validation; source-specific audits remain authoritative.
+import {capacitorHullIssues,isCapacitorHull} from './vorlon-power.mjs';
 export function validateShipRecord(ship){
  const issues=[],warnings=[],bad=(path,message)=>issues.push({path,message}),warn=(path,message)=>warnings.push({path,message});
  const integer=(v,min=0)=>Number.isInteger(v)&&v>=min;
  const array=(v)=>Array.isArray(v)?v:[];
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
+ for(const issue of capacitorHullIssues(ship))bad(issue.path,issue.message);
+ if(ship.serviceYear===null&&!isCapacitorHull(ship))bad('serviceYear','Null service year reserved for capacitor draft with printed service label');
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');

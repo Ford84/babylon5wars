@@ -85,9 +85,12 @@
       "description": "Inclusive selected service period, independent of original printed serviceYear. Null end is open-ended."
     },
     "serviceYear": {
-      "type": "integer",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0,
-      "description": "Printed year in service"
+      "description": "Printed year; null only for explicit Ancient or Primordial service label on capacitor drafts"
     },
     "combatPoints": {
       "type": "integer",
@@ -892,6 +895,18 @@
     "unmanned": {
       "type": "boolean",
       "description": "Source-reviewed unmanned orbital satellite"
+    },
+    "powerModel": {
+      "enum": [
+        "reactor",
+        "capacitor"
+      ]
+    },
+    "serviceLabel": {
+      "enum": [
+        "Ancient",
+        "Primordial"
+      ]
     }
   },
   "required": [
@@ -1263,6 +1278,10 @@
             "starboard"
           ],
           "description": "Physical thrust direction, when different from the printed damage section (e.g. Tinashi primary side thrusters)."
+        },
+        "rechargeRate": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -1314,6 +1333,16 @@
         },
         "arc": {
           "$ref": "#/$defs/arc"
+        },
+        "attachedSections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
         }
       },
       "required": [
