@@ -151,6 +151,7 @@ test('source Battle Destroyer completes a normal guided combat turn through auth
   let command;
   runPassiveActions({...s,passivePlayerId:actor},undefined,{requiredActors:x=>command?[]:requiredActors(x),attackShips:units,ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),executeCommand:(x,who,action)=>{command=action;return {...x,journal:[]};}});
   assert.ok(command,'No default command in '+s.phase);
+  if(s.phase==='power'&&actor==='p1')command={...command,shutdown:false};
   if(s.phase==='ew_commit'&&actor==='p1')command={...command,offensive:{b:4},adaptiveArmour:{particle:2}};
   if(s.phase==='fire_commit'&&actor==='p1'){
    command={...command,fire:{shots:[],vorlonOrders:[{id:'m',kind:'lightning',mountIds:['lightning_port','lightning_starboard'],role:'offensive',targetId:'b',order:1,mode:'Raking'},{id:'d',kind:'discharge',mountId:'discharge_forward',powerLevel:3,role:'offensive',targetId:'b',order:2,mode:'Raking'}]}};
@@ -158,7 +159,7 @@ test('source Battle Destroyer completes a normal guided combat turn through auth
   }
   try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,command,n=>s.phase==='initiative'&&n===20?(actor==='p1'?2:19):1);}catch(err){throw new Error(s.phase+' / '+actor+' / '+JSON.stringify(command)+': '+err.message,{cause:err});}
  }
- assert.ok(attacked);assert.ok(phases.has('movement'));assert.ok(phases.has('fire_resolution'));assert.ok(phases.has('hangar'));
+ assert.ok(attacked,'Modern fire skipped: '+[...phases].join(', ')+'; '+JSON.stringify(s.ships[0].private_state.trial.powerAllocation));assert.ok(phases.has('movement'));assert.ok(phases.has('fire_resolution'));assert.ok(phases.has('hangar'));
  assert.equal(s.turn,2,'Complete turn without injecting phase or state');
  assert.equal(capacitorCharge(s.ships.find(x=>x.id==='v').private_state.trial.vorlonPower),14);
  assert.ok(Object.values(s.ships.find(x=>x.id==='b').private_state.trial.condition.damage.tracks).some(x=>x.marked>0));

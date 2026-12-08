@@ -1,6 +1,6 @@
 // Authoritative bridge from client intent into ordinary fire declaration records.
 import {modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations,releaseUnfiredVorlonShots} from './vorlon-modern-weapons.mjs';
-import {isCapacitorHull} from './vorlon-power.mjs';
+import {isCapacitorHull,capacitorCharge,reconcileCapacitors} from './vorlon-power.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {checkMountArc,lineOfSight,targetFireControlIndex} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
@@ -58,4 +58,13 @@ export function releaseCancelledModernOrders(state,spentBallisticKeys){
   const ids=shots.filter(x=>!spentBallisticKeys.has(attackId(x))&&(x.role==='offensive'?!remainingOffensive.has(attackId(x)):!remainingDefence.has(attackId(x)))).map(x=>x.vorlon.id);
   ship.private_state.trial=releaseUnfiredVorlonShots(hull,t,state.turn,ids);
  }
+}
+
+// Fire phase availability is not conventional arming readiness. A ship may
+// reserve an intercept even if its current target is outside the firing arc.
+export function modernFireAvailable(ship,turn){
+ const t=ship.private_state.trial,h=hullProfile(t.libraryId),p=modernProfiles(h),c=effectiveCondition(t,turn);
+ if(!p||t.vorlonPower?.turn!==turn||!t.vorlonPower.recharged||t.vorlonPower.shutdown||c.shipDestroyed||c.commandDisabled||c.powerOff||t.capturedWeaponsLocked)return false;
+ const charge=capacitorCharge(reconcileCapacitors(h,t.vorlonPower,t.condition));
+ return h.weaponMounts.some(m=>m.arc?.verified&&!c.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id)&&charge>=(m.weaponId==='lightning-cannon'?(p.lightning?.[0]?.power??Infinity):m.weaponId==='discharge-gun'?(p.discharge?.power??Infinity):Infinity));
 }
