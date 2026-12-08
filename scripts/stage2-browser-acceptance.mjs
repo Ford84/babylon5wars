@@ -51,6 +51,9 @@ try{
   });
   assert.ok(fonts.length>0,'No editable text font requests');
   assert.ok(fonts.every(f=>f.loaded),'Missing exact font face: '+JSON.stringify(fonts.filter(f=>!f.loaded)));
+  const substitutions=await art.locator('[data-source-font-family]').evaluateAll(nodes=>nodes.map(n=>({source:n.getAttribute('data-source-font-family'),rendered:n.getAttribute('font-family')})));
+  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);assert.equal(f.rendered,'City');}
+  if(substitutions.length)console.log('Explicit SCS ancillary font substitutions '+id+': '+JSON.stringify([...new Set(substitutions.map(f=>f.source))]));
   const marks=sheet.locator('g > rect[fill="#df1538"]');
   assert.equal(await marks.count(),0);
   await page.locator('#damage-all').click();
