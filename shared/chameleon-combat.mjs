@@ -37,7 +37,7 @@ export function compareCSSAttack(actual,apparent){
  if(hits.actualHit!==actual.hit||hits.apparentHit!==apparent.hit)fail('CSS hit result disagrees with canonical targeting');
  return {actual,apparent,...hits};
 }
-export const cssReplayMode=(shot,weapon)=>!shot.collateralFor&&!shot.calledShot&&!shot.pulseStack&&(['Standard','Raking','Piercing','Pulse'].includes(shot.mode??'Standard')||shot.mode==='Special'&&['burst-beam','electro-pulse-gun'].includes(weapon?.id));
+export const cssReplayMode=(shot,weapon)=>!shot.collateralFor&&!shot.calledShot&&!shot.pulseStack&&(['Standard','Raking','Piercing','Pulse'].includes(shot.mode??'Standard')||shot.mode==='Flash'&&['mag-gun','antimatter-converter'].includes(weapon?.id)||shot.mode==='Special'&&['burst-beam','electro-pulse-gun'].includes(weapon?.id));
 // Replay one attack against both records using the ordinary ship-tier reducer.
 // Each side has its own hit chart, system choices and (where necessary) dice.
 // A shared roll does not mean a shared defender selection or hit-location token.

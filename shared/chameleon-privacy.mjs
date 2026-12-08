@@ -5,7 +5,7 @@ import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.
 const clone=x=>structuredClone(x);
 // Explicit scalar trace fields; never serialize the raw flight or dice context.
 const safeSpecial=o=>o.weaponId==='electro-pulse-gun'?{weaponId:o.weaponId,slot:o.slot,effect:o.effect===true,dropoutAtEndOfTurn:o.dropoutAtEndOfTurn===true,skipped:o.skipped===true,criticalRoll:o.criticalRoll}:o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
-const safeTrace=t=>({systemId:t.systemId,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
+const safeTrace=t=>({systemId:t.systemId,targetId:t.targetId,collateral:t.collateral,chart:t.chart,roll:t.roll,reroll:t.reroll,remaining:t.remaining,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
 // The restricted preview needs own SCS data, not a copy of every runtime
 // field. In particular do not pass private targeting snapshots, EW records,
 // hidden-damage contexts, or dice transactions through an owner payload.
@@ -25,10 +25,10 @@ export function cssPublicOutcome(o,aliases){
  if(!attackId)throw new RangeError('Missing public CSS outcome identity');
  // The incoming outcome must already be selected from the apparent track.
  const trace=(o.trace??[]).map(safeTrace);
- return {attackId,targetId:o.targetId,damage:o.damage,...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
+ return {attackId,targetId:o.targetId,damage:o.damage,...(o.flash===true?{flash:true,collateral:o.collateral===true}:{}),...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
 }
 const safeAttack=a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,weaponId:a.weaponId,mode:a.mode,order:a.order,roll:a.roll,targetNumber:a.targetNumber,hit:a.hit});
-const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
+const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,...(o.flash===true?{flash:true,collateral:o.collateral===true}:{}),...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
 // A small audited event vocabulary. Anything not explicitly mapped is private
 // until the full ordinary journal has a corresponding safe projection.
 // No raw details, labels, system names, initiative bonuses or real CP totals.

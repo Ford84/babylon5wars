@@ -21,7 +21,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
@@ -29,12 +29,21 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
  const outcomes=[],pending=[],exposures=[],epEffects=[];let ledger=structuredClone(baseSectionLedger);
  const cssStates={},cssPublicOutcomes=[],cssPrivateOutcomes=[];
  const cssActive=ships.some(u=>chameleonDisguised(cssOf(u)));
- if(cssActive&&!cssTrackReplay&&attacks.some(a=>a.mode==='Flash'||a.mode==='Special'&&!isBurstBeam((()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId);})())&&(()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId)?.id!=='electro-pulse-gun';})()||a.collateralFor))throw new RangeError('CSS area and specialist damage require independent adjudication');
+ if(cssActive&&!cssTrackReplay&&attacks.some(a=>a.mode==='Flash'&&!cssFlashJournal||a.mode==='Special'&&!isBurstBeam((()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId);})())&&(()=>{const h=hullProfile(byId.get(a.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===a.mountId);return h?.weapons.find(w=>w.id===m?.weaponId)?.id!=='electro-pulse-gun';})()||a.collateralFor))throw new RangeError('CSS area and specialist damage require independent adjudication');
  if(cssActive&&!cssTrackReplay&&attacks.some(a=>chameleonDisguised(cssOf(byId.get(a.targetId)))&&!a.cssComparison))throw new RangeError('Missing dual CSS attack comparison');
  const shots=attacks.filter(a=>a.hit===true||a.cssComparison?.apparentHit===true).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||a.id.localeCompare(b.id));
  for(const shot of shots){
   const shooter=byId.get(shot.shipId),target=byId.get(shot.targetId);let rolled=dice.get(shot.id);
   if(!shooter||!target||!rolled)throw new RangeError('Missing immutable tier snapshot or player dice');
+  if(shot.mode==='Flash'&&cssFlashJournal){
+   const h=hullProfile(shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId),weapon=h.weapons.find(w=>w.id===mount.weaponId);
+   const r=cssFlashJournal({shot,states,cssStates,weapon,journal:rolled,incoming:defenderChoices[shot.id]?.incoming});
+   if(r.publicPending){pending.push(r.publicPending);break;}
+   Object.assign(states,r.states);Object.assign(cssStates,r.cssStates);exposures.push(...r.exposures);outcomes.push(...r.privateOutcomes);
+   cssPublicOutcomes.push({attackId:shot.id,targetId:target.id,hit:shot.cssComparison?.apparentHit??shot.hit,outcomes:r.publicOutcomes});
+   for(const o of r.privateOutcomes)cssPrivateOutcomes.push({attackId:shot.id,targetId:o.targetId,hit:true,outcomes:[o]});
+   continue;
+  }
   if(shot.cssComparison){
    const css=cssStates[target.id]??cssOf(target),unit={...target,private_state:{trial:{...target.private_state.trial,chameleon:css}}};
    let privateJournal=cssDamageJournal[shot.id]??(shot.mode==='Standard'&&shot.cssComparison.apparentHit&&shot.cssComparison.actualHit?rolled:null);

@@ -40,7 +40,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
  const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die);
  const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  tier.privateChoices=adjudication.privateChoices;
- s.pending=adjudication.pending.map(x=>({...x,targetId:tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
+ s.pending=adjudication.pending.map(x=>({...x,targetId:x.targetId??tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
  if(!adjudication.complete)return;
  // Commit only after both damage tracks and every ordinary defender choice
  // are resolved, preserving the simultaneous tier's original firing snapshot.
@@ -67,17 +67,18 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
    commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
   }
   if(t.chameleon){
-   const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>{
+   const privateRows=tier.attacks.filter(a=>a.mode!=='Flash'&&a.targetId===ship.id&&a.cssComparison).map(a=>{
     const actual=a.cssComparison.actual,d=tier.burstJournals?.[a.id]?.privateJournal??tier.beamJournals?.[a.id]?.privateJournal??tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
     return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice],...(d.subVolleys?{subVolleys:d.subVolleys}:{}),...(d.burstJournal?{burstJournal:d.burstJournal}:{}),...(d.volleyRoll!==undefined?{volleyRoll:d.volleyRoll}:{})}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
    });
+   for(const row of (adjudication.cssPrivateOutcomes??[]).filter(o=>o.targetId===ship.id&&tier.attacks.some(a=>a.id===o.attackId&&a.mode==='Flash'))){const a=tier.attacks.find(a=>a.id===row.attackId),j=tier.flashJournals?.[a.id]?.private?.[ship.id]??[];privateRows.push({turn:s.turn,attack:{id:a.publicId,shipId:a.shipId,targetId:ship.id,mode:'Flash',hit:true},dice:{attackId:a.publicId,flashJournal:j},outcomes:row.outcomes.map(o=>cssPublicOutcome(o,aliases))});}
    t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
   }
   applyBurstJumpReset(t,s.turn);
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;
- const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&a.cssComparison)),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
+ const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&(a.cssComparison||a.mode==='Flash'))),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
  const burst=tier.attacks.filter(a=>tier.burstJournals?.[a.id]&&a.mode==='Special'&&(a.cssComparison?.apparent??a).hit).map(a=>({attackId:a.publicId,entries:tier.burstJournals?.[a.id]?.publicJournal?.burstJournal??[]}));

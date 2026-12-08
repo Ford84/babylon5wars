@@ -1,3 +1,4 @@
+import {assertCSSFlashRecipients,resolveCSSFlash} from './chameleon-flash-journal.mjs';
 import {electroPulseCandidates,electroPulseCriticalCount,electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {prepareCSSBurstJournal} from './chameleon-burst-journal.mjs';
 import {isBurstBeam} from './burst-beam-resolution.mjs';
@@ -21,6 +22,7 @@ const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shi
 // do not silently resolve those weapons as conventional single volleys.
 export function assertCSSStandardTier(s,units){
  if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
+ for(const a of s.declarations.flatMap(d=>d.fire.shots).filter(a=>a.role==='offensive'&&a.mode==='Flash'))assertCSSFlashRecipients(units,a);
  // Standard single-target fire uses the ordinary fighter/shuttle reducer.
  // Pulse stacks, armed-craft orders and attached-pod collateral stay gated.
  if(s.declarations.flatMap(d=>d.fire.shots).some(a=>a.role==='offensive'&&units.some(u=>u.id===a.targetId&&(['fighter-flight','shuttle','combat-flyer'].includes(u.kind)&&(((a.mode??'Standard')!=='Standard'&&!(a.mode==='Special'&&weaponFor(units,a).id==='electro-pulse-gun'&&electroPulseUnitEligible(u)))||u.kind==='combat-flyer'||u.podAttachment)))))fail('CSS specialist fire against small craft is not enabled');
@@ -56,7 +58,7 @@ export function prepareCSSStandardTier(s,units,die){
    const visibleDie=sides=>{const value=rollDice(die,sides,1,{actorId:base.playerId,unitId:a.shipId,targetId:a.targetId,label:'Weapon Damage'})[0];publicTape.push({turn:s.turn,sides,value});return value;};
    const target=snapshot.find(u=>u.id===a.targetId);
    if(a.mode!=='Special'){
-    if(!cssBeamMode(a)&&!['fighter-flight','shuttle'].includes(target.kind)){journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);}
+    if(a.mode!=='Flash'&&!cssBeamMode(a)&&!['fighter-flight','shuttle'].includes(target.kind)){journal.locationRoll=visibleDie(20);journal.primaryRoll=visibleDie(20);}
     Object.assign(journal,shipDamageDice(weaponFor(snapshot,a),apparent,visibleDie));
    }
   }
@@ -70,7 +72,7 @@ export function prepareCSSStandardTier(s,units,die){
  for(const a of result.results.filter(x=>x.cssComparison?.hiddenOnly)){
   const target=snapshot.find(u=>u.id===a.targetId),used=usedByTarget.get(a.targetId)??new Set();usedByTarget.set(a.targetId,used);
   if(a.mode==='Special'){privateJournal[a.id]={attackId:a.id,damageDice:[]};continue;}
-  if(cssBeamMode(a)){
+  if(cssBeamMode(a)||a.mode==='Flash'){
    const privateDie=sides=>{const i=publicTape.findIndex((d,i)=>i>=hiddenStarts.get(a.id)&&!used.has(i)&&d.sides===sides);if(i>=0){used.add(i);return publicTape[i].value;}return rollDice(die,sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Adjudication'})[0];};
    privateJournal[a.id]={attackId:a.id,...shipDamageDice(weaponFor(snapshot,a),a.cssComparison.actual,privateDie)};continue;
   }
@@ -161,7 +163,15 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null){
   }
   return tier.epJournals[shot.id]=out;
  };
- const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal,cssEPJournal};
+ const cssFlashJournal=({shot,states,cssStates,weapon,journal,incoming})=>{
+  tier.flashJournals??={};const progress=tier.flashJournals[shot.id]??={public:[],private:{},used:{},publicDiceConsumed:{}};
+  const publicDie=targetId=>{if(!die)fail('CSS Flash requires server dice port');return rollDice(die,20,1,{actorId:tier.snapshot.find(u=>u.id===shot.shipId).owner_id,unitId:shot.shipId,targetId,label:'Flash Hit Location'})[0];};
+  // During subsequent tier replay existing journal entries are reused. Each
+  // private recipient independently borrows the matching public location dice.
+  const privateDie=targetId=>{const locations=progress.public.filter(e=>e.targetId===targetId&&e.type==='location'),i=progress.publicDiceConsumed[targetId]??0;if(i<locations.length){progress.publicDiceConsumed[targetId]=i+1;return locations[i].value;}const used=new Set(tier.hiddenUsed?.[targetId]??[]),index=tier.publicTape.findIndex((d,i)=>i>=(tier.hiddenStarts?.[shot.id]??tier.publicTape.length)&&!used.has(i)&&d.sides===20);if(index>=0){used.add(index);(tier.hiddenUsed??={})[targetId]=[...used];return tier.publicTape[index].value;}if(!die)fail('CSS Flash requires private dice port');return rollDice(die,20,1,{privateTo:tier.snapshot.find(u=>u.id===targetId).owner_id,unitId:targetId,label:'Private CSS Flash Location'})[0];};
+  return resolveCSSFlash({ships:tier.snapshot,states,cssStates,shot,weapon,turn:tier.turn,publicJournal:journal,privateJournal:tier.privateJournal[shot.id],incoming,choices:choices[shot.id]?.flashChoices??{},progress,publicDie,privateDie});
+ };
+ const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal,cssEPJournal,cssFlashJournal};
  for(let i=0;i<=tier.attacks.length*3;i++){
   const r=adjudicateVorchanShipTier(args);
   if(r.complete)return {...r,privateChoices};

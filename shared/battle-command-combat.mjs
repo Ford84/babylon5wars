@@ -97,9 +97,9 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='damage-choice'&&s.phase==='fire_resolution'&&s.combatStarted){
   if(s.cssShipTier)command=cssChoiceCommand(s,playerId,command);
   const pending=s.pending[0];if(!pending||(pending.actorId??[...s.ships,...(s.fighterFlights||[]),...(s.shuttles||[])].find(x=>x.id===pending.targetId)?.owner_id)!==playerId||command.attackId!==pending.attackId||!pending.choices.includes(command.value))fail('Select a currently eligible defender choice');
-  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot',burstChoice:'burstChoices',epSlot:'epSlot'}[pending.type];if(!key)fail('Unsupported damage decision');
+  const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot',burstChoice:'burstChoices',epSlot:'epSlot',flashChoice:'flashChoices'}[pending.type];if(!key)fail('Unsupported damage decision');
   const old=s.choices[pending.attackId]??{};
-  s.choices[pending.attackId]={...old,[key]:pending.type==='burstChoice'?{...old.burstChoices,[pending.index]:command.value}:command.value};record(s,'defender_choice',{attackId:pending.attackId,choice:key,value:command.value});combat(s,die);
+  s.choices[pending.attackId]={...old,[key]:['burstChoice','flashChoice'].includes(pending.type)?{...old[key],[pending.index]:command.value}:command.value};record(s,'defender_choice',{attackId:pending.attackId,choice:key,value:command.value});combat(s,die);
  }else return false;
  return true;
 }

@@ -216,7 +216,7 @@ import {applyBattleElectroPulseDropouts} from '../shared/electro-pulse-resolutio
 for(const kind of ['fighter-flight','shuttle'])test('CSS EP gun '+kind+' resolves zero damage and delays dropout until end of turn',()=>{
  const {s,units}=mixedCraft(kind),h=hullProfile('minbari-sharlin-v3-2e-sf'),source=make('a','p1',0,1,h),t=source.private_state.trial;
  for(const guns of Object.values(t.weaponReadiness))for(const gun of Object.values(guns)){gun.lastFiredTurn=-2;gun.lastActivatedTurn=-2;}
- t.ewAllocation.offensive.craft=6;s.ships[0]=source;
+ t.ewAllocation.offensive[kind==='shuttle'?'b-shuttle-flight':'craft']=6;s.ships[0]=source;
  s.declarations[0].fire.shots=[{shipId:'a',targetId:'craft',mountId:'ep_25',gun:1,role:'offensive',mode:'Special',order:1}];
  const seen=[],die=(sides,context={})=>{seen.push(sides);return 1;},ctx={attackShips:units,members:()=>['p1','p2'],endTurn:()=>{}};
  coordinateCombat(s,die,ctx);
@@ -236,4 +236,36 @@ for(const kind of ['fighter-flight','shuttle'])test('CSS EP gun '+kind+' resolve
  applyBattleElectroPulseDropouts(s,()=>{});
  if(kind==='fighter-flight')assert.ok(s.fighterFlights[0].fighters.some(f=>f.droppedOut));
  else assert.equal(s.shuttles[0].status,'dropped-out');
+});
+
+import {assertCSSFlashRecipients,resolveCSSFlash} from '../shared/chameleon-flash-journal.mjs';
+import magGun from '../shared/weapons/mag-gun.mjs';
+function flashFixture(){
+ const s=setup(),source=s.ships[0],target=s.ships[1];
+ const shot={id:'flash-test',shipId:'a',targetId:'b',mountId:'twin_nose_port',mode:'Flash',roll:1,targetNumber:12,hit:true,breakdown:{}};
+ const states=Object.fromEntries(s.ships.map(u=>[u.id,u.private_state.trial.condition.damage]));
+ const journal={damageDice:Array(8).fill(1)},progress={public:[],private:{}},choices={};let rolls=0;
+ const args={ships:s.ships,states,cssStates:{},shot,weapon:magGun,turn:1,publicJournal:journal,privateJournal:journal,incoming:'forward',choices,progress,publicDie:()=>{rolls++;return 1;},privateDie:()=>1};
+ const run=()=>{let result=resolveCSSFlash(args);for(let i=0;result.publicPending&&i<30;i++){const p=result.publicPending;choices[p.index]=p.choices[0];result=resolveCSSFlash(args);}assert.ok(!result.publicPending);return result;};
+ return {s,source,target,shot,states,args,run,rolls:()=>rolls};
+}
+test('Flash direct apparent-only hit does not mark the real CSS record',()=>{
+ const f=flashFixture(),shown={...f.shot,hit:true},actual={...f.shot,hit:false,targetNumber:0};
+ f.args.shot={...actual,cssComparison:{apparent:shown,actual,apparentHit:true,actualHit:false}};
+ const result=f.run();assert.ok(marked(result.cssStates.b.apparentDamage)>0);assert.equal(marked(result.states.b),0);
+ assert.equal(result.privateOutcomes.length,0);assert.ok(result.publicOutcomes[0].trace.length);
+ const rolls=f.rolls();f.run();assert.equal(f.rolls(),rolls);
+});
+test('Flash ordinary target and disguised collateral use separate real and apparent systems',()=>{
+ const f=flashFixture(),ordinary=make('c','p2',f.target.q,4,LIB);
+ f.args.ships=[...f.s.ships,ordinary];f.args.states={...f.states,c:ordinary.private_state.trial.condition.damage};f.args.shot={...f.shot,targetId:'c'};
+ const result=f.run();assert.ok(marked(result.states.c)>0);assert.ok(marked(result.states.b)>0);assert.ok(marked(result.cssStates.b.apparentDamage)>0);
+ assert.equal(result.publicOutcomes.length,2);assert.equal(result.privateOutcomes.length,1);assert.equal(result.privateOutcomes[0].targetId,'b');
+ assert.ok(result.privateOutcomes[0].trace.every(x=>x.targetId==='b'));assert.equal(marked(f.states.b),0);
+ assert.throws(()=>assertCSSFlashRecipients(f.args.ships,f.shot),/ordinary collateral/);
+});
+test('Flash hidden-only hit has no visible dice or apparent damage',()=>{
+ const f=flashFixture(),shown={...f.shot,hit:false,targetNumber:0};
+ f.args.shot={...f.shot,cssComparison:{apparent:shown,actual:f.shot,apparentHit:false,actualHit:true}};
+ const result=f.run();assert.equal(f.rolls(),0);assert.equal(result.publicOutcomes.length,0);assert.equal(result.cssStates.b,undefined);assert.ok(marked(result.states.b)>0);
 });
