@@ -69,7 +69,11 @@ export function compareBallisticShipCSS(args,roll){
  const {target,salvo}=args;
  if(!chameleonDisguised(cssOf(target))||!Number.isInteger(roll)||roll<1||roll>20)fail('Invalid CSS ballistic comparison');
  const actual=ballisticShipPreview(args);
- const apparent=ballisticShipPreview({...args,target:chameleonCombatTarget(target),shieldId:null});
+ const apparentArgs={...args,target:chameleonCombatTarget(target),shieldId:null};
+ let apparent=ballisticShipPreview(apparentArgs);
+ // Use the existing strongest-covering-shield research policy for a false overlap;
+ // never copy the real defender's shield ID into the simulated hull.
+ if(!apparent.ready&&apparent.shieldChoices?.length){const best=[...apparent.shieldChoices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0];apparent=ballisticShipPreview({...apparentArgs,shieldId:best.id});}
  if(!actual.ready||!apparent.ready)fail('Both CSS ballistic previews must be ready');
  const result=p=>({roll:p.automaticMiss?null:roll,hits:p.automaticMiss?0:saturationHits({count:salvo.count,targetNumber:p.targetNumber,roll,step:profile(salvo).saturationStep})});
  return {actual:{salvo,preview:actual,result:result(actual),volleys:[]},apparent:{salvo,preview:apparent,result:result(apparent),volleys:[]}};

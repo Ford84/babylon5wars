@@ -1,4 +1,4 @@
-import {allocateAdaptiveArmour,recordAdaptiveExposure} from './adaptive-armour.mjs';
+import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from './adaptive-armour.mjs';
 // Independent simulated shields/jammers. Kitchen Sink 10.6.1, 7.4.1–2.
 // Conventional shields, jammers and source-reviewed adaptive armour.
 // No real power, real criticals, real system IDs or real armour allocations enter it.
@@ -85,3 +85,8 @@ export function announceCSSAdaptiveEW(css,turn){
  return {...css,apparentDefences:{...css.apparentDefences,announcedAllocated:clone(armour.allocated)}};
 }
 export const publicCSSAdaptiveArmour=css=>chameleonDisguised(css)&&apparentAdaptiveArmour(css)?clone(css.apparentDefences.announcedAllocated??{}):null;
+
+export function cssAdaptiveDecisionRequired(css,turn){
+ const armour=apparentAdaptiveArmour(css);
+ return chameleonDisguised(css)&&!!armour&&armour.lastEWTurn<turn&&Object.values(adaptiveOptions(armour,turn).available).some(n=>n>0);
+}

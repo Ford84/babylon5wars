@@ -186,3 +186,24 @@ test('dual ship adjudication learns on apparent-only hits and real-only hits nev
   assert.equal(Object.keys(apparentAdaptiveArmour(t.chameleon).seen).length,0);
  }
 });
+
+test('canonical dual ship damage applies allocated false armour without reducing actual damage',()=>{
+ const {ships,h,t}=armourFixture(),comparison=pair(9,9);
+ const run=()=>{
+  const args={turn:2,ships,attacks:[{...comparison.actual,cssComparison:comparison}],rollJournal:[rolls],cssDamageJournal:{[id]:rolls},defenderChoices:{[id]:{incoming:'forward'}},cssDefenderChoices:{[id]:{incoming:'forward'}}};
+  let result=adjudicateVorchanShipTier(args);
+  for(let i=0;!result.complete&&i<12;i++){
+   const p=result.pending[0],key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming'}[p.type];assert.ok(key,JSON.stringify(p));
+   (p.privateCSS?args.cssDefenderChoices:args.defenderChoices)[id][key]=p.choices[0];result=adjudicateVorchanShipTier(args);
+  }
+  assert.equal(result.complete,true,JSON.stringify(result.pending));return result;
+ };
+ const bare=run(),category=Object.values(apparentAdaptiveArmour(bare.cssStates.b).seen)[0];
+ assert.ok(category);
+ t.chameleon=recordCSSAdaptiveExposures(t.chameleon,[{attackId:'prior',weaponCategory:category,damageBeforeArmour:8}],1);
+ t.chameleon=commitCSSAdaptiveEW(t.chameleon,h,2,{[category]:1});t.ewAllocation.turn=2;
+ const protectedResult=run(),trace=protectedResult.cssPublicOutcomes.flatMap(o=>o.outcomes).flatMap(o=>o.trace??[]);
+ assert.ok(trace.some(x=>x.adaptiveArmour===1));
+ assert.ok(marked(protectedResult.cssStates.b.apparentDamage)<marked(bare.cssStates.b.apparentDamage));
+ assert.deepEqual(protectedResult.states.b,bare.states.b);
+});

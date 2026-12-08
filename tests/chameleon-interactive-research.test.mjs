@@ -130,8 +130,10 @@ test('provisioned adaptive CSS research EW validates owner choice and publishes 
  t.chameleon=initialiseCSSDefences({...t.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
  // Earlier-turn exposure; no actual armour exists on this Centurion fixture.
  t.chameleon=recordCSSAdaptiveExposures(t.chameleon,[{attackId:'previous-hit',weaponCategory:'particle',damageBeforeArmour:5}],1);
- s.turn=2;s.phase='ew_commit';s.locks={};
- assert.equal(cssResearchInteractive(s),true);
+ s.turn=2;
+ for(const p of ['p1','p2'])s=act(s,p,{type:'power'});
+ s=act(s,'p1',{type:'initiative'},()=>19);s=act(s,'p2',{type:'initiative'},()=>1);
+ assert.equal(s.phase,'ew_commit');assert.equal(cssResearchInteractive(s),true);
  assert.throws(()=>act(s,'p1',{type:'ew',apparentAdaptiveArmour:{particle:1}}));
  assert.throws(()=>act(s,'p2',{type:'ew',apparentAdaptiveArmour:{laser:1}}));
  s=act(s,'p2',{type:'ew',apparentAdaptiveArmour:{particle:1}});

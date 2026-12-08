@@ -92,8 +92,9 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
  if(!apparent.complete)return {complete:false,publicPending:apparent.pending};
  const actual=replay(realDamage,comparison.actualPreview,privateGroups,privateChoices,comparison.actual.hits);
  if(!actual.complete)return {complete:false,privatePending:actual.pending};
- const exposures=apparent.results.flatMap((r,i)=>(r.exposures??[]).map(e=>({...e,attackId:attackId?JSON.stringify([attackId,i,e.gun]):null})));
- if(css.apparentDefences?.advancedSystems?.adaptiveArmour&&exposures.length&&!attackId)throw new RangeError('Stable fighter attack ID required for apparent adaptive exposure');
+ const preview=comparison.apparentPreview,stableId=attackId??(preview.hitGeometry?.attacker?.id?JSON.stringify(['fighter-flight',preview.hitGeometry.attacker.id,turn,preview.weapon.id]):null);
+ const exposures=apparent.results.flatMap((r,i)=>(r.exposures??[]).map(e=>({...e,attackId:stableId?JSON.stringify([stableId,i,e.gun]):null})));
+ if(css.apparentDefences?.advancedSystems?.adaptiveArmour&&exposures.length&&!stableId)throw new RangeError('Stable fighter attack ID required for apparent adaptive exposure');
  return {complete:true,css:recordCSSAdaptiveExposures(commitApparentDamage(css,apparent.state),exposures,turn),realDamage:actual.state,publicResult:{hits:comparison.apparent.hits,results:apparent.results},privateResult:{hits:comparison.actual.hits,results:actual.results}};
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
