@@ -91,7 +91,7 @@ export function advancedArmourPolicy({advanced=false,firstOneWeapon=false,catego
  if(!advanced||firstOneWeapon)return {effective:ordinaryPermanent+adaptive,allowEM:true,allowErosion:erodesArmour,allowAttachment:true};
  let p=ordinaryPermanent;if(category==='plasma'||erodesArmour)p=permanent;
  if(category==='matter')p=Math.max(0,permanent-2);
- if(category==='electromagnetic'&&ignoresArmour)p=Math.floor(permanent/2);
+ if(category==='electromagnetic'&&ignoresArmour)p=Math.ceil(permanent/2);
  return {effective:p+adaptive+(category==='ballistic'?2:0),allowEM:false,allowErosion:false,allowAttachment:false};
 }
 
