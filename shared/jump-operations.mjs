@@ -38,7 +38,7 @@ export function jumpCheck(s,ship,die){
 export function openJumpPoint(s,ship,{q,r,facing},die){
  const a=jumpAvailability(s,ship),bounds=MAP_PRESETS[s.mapPreset];
  if(!a.ready)fail(a.reasons.join('; '));
- if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))fail('Choose a jump-point hex within the permitted range and an entry side');
+ if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))fail(jumpPointRange(hullProfile(ship.private_state.trial.libraryId))===4?'Choose a jump-point hex within four hexes and an entry side':'Choose a jump-point hex within the permitted range and an entry side');
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId);if(isCapacitorHull(hull)){const cost=vorlonJumpCost(hull,t,s.turn);Object.assign(t,payVorlonJump(hull,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
