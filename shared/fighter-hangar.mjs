@@ -1,3 +1,4 @@
+import {vorlonHangarSlow} from './vorlon-power.mjs';
 import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {ammunitionReloadOptions,reloadFighterAmmunition,carrierAmmunitionStocks,carrierAmmunitionStock,setCarrierAmmunitionStock} from './fighter-ammunition.mjs';
@@ -13,9 +14,9 @@ const active=f=>f.fighters.filter(x=>survivingFighter(x,fighterFlightData(f.flig
 const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
 const fail=m=>{throw new RangeError(m);};
 export function fighterHangarOptions(s,ship,hull,available,bays=null){
- const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=t.condition.effects.hangarSlow??0;
+ const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=vorlonHangarSlow(hull,t,t.condition.effects.hangarSlow??0);
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hullProfile(t.libraryId)?.hangar?.fighters??hull.hangar?.fighters??0)/2);
- const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow:slow;
+ const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?vorlonHangarSlow(hull,t,hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow):slow;
  const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
  const pilots=available&&reserve?aboard.filter(f=>f.owner_id===ship.owner_id&&availableFor(f)&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(2,quality,slowFor(f))).flatMap(f=>[...active(f).filter(x=>x.pilot==='injured'),...f.fighters.filter(x=>x.derelictRecovered&&!x.destroyed&&x.pilot==='killed')].map(x=>slot(f,x))):[];

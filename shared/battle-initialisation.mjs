@@ -1,5 +1,5 @@
 import {modernMountCard} from './vorlon-modern-weapons.mjs';
-import {isCapacitorHull,initialiseVorlonTrial} from './vorlon-power.mjs';
+import {isCapacitorHull,initialiseVorlonTrial,vorlonScenarioCharge} from './vorlon-power.mjs';
 import {isStarbase,validateBaseDeployment} from './starbase-rules.mjs';
 import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} from './orbital-satellite.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -43,7 +43,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
-  if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,scenario.vorlonStartingCharge?.[row.id]));
+  if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
   for(const [mountId,guns] of Object.entries(n.weaponReadiness)){const mount=hull.weaponMounts.find(m=>m.id===mountId),weapon=modernMountCard(hull,mount)??hull.weapons.find(w=>w.id===mount.weaponId),charge=Math.max(3,...weapon.firingOptions.map(o=>o.turns));for(const h of Object.values(guns)){h.lastFiredTurn=1-charge;h.lastActivatedTurn=2-charge;}}

@@ -13,7 +13,7 @@ export function prepareModernFire({ship,ships,trial,turn,orders,ewSnapshot,elint
  check(!trial.vorlonFirePlan||trial.vorlonFirePlan.turn!==turn,'Vorlon fire already committed');
  check(Array.isArray(orders),'Specify Vorlon orders');
  if(!orders.length)return {fire:{shots:[]},trial};
- check(!condition.shipDestroyed&&!condition.commandDisabled&&!condition.powerOff&&!trial.capturedWeaponsLocked,'Weapons unavailable');
+ check(!condition.shipDestroyed&&!condition.commandDisabled&&!condition.powerOff&&!trial.capturedWeaponsLocked&&trial.powerAllocation?.turn===turn,'Weapons unavailable or power not committed');
  const eligibleMounts=(mountId,targetId,role)=>{
   const m=hull.weaponMounts.find(x=>x.id===mountId);
   if(!m?.arc?.verified||condition.destroyedSystems.includes(mountId)||trial.powerAllocation?.deactivated?.includes(mountId))return false;

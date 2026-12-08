@@ -251,3 +251,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Modern Vorlon combat bridge: Compendium Lightning Cannon / Discharge Gun (PDF pp89–90), Battle Destroyer v2. Server-minted per-shot profiles, fire/defence commitments, range, damage dice and tier replay. Import gate retained; see `docs/vorlon-combat-execution.md`.
 
 - Battle Destroyer v2: original SCS p.1 and Compendium PDF pp89–90, 234–235. Source baseline Lightning Cannon and Discharge Gun cards indexed, dynamic-only (not conventional fire or Designer arming); exact vector coordinates and original static/live SVGs staged. All remaining faction/runtime import blockers retained.
+
+- Vorlon activation follow-up, Compendium PDF pp232, 234–235: secondary EM immunity for Burst Beam and EP Gun; timed hangar service durations double in limited autonomy. `tests/vorlon-activation-blockers.test.mjs` and combat bridge integration fixture. Full starting charge is explicit scenario option, not source assumption.

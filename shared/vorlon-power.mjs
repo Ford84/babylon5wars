@@ -185,3 +185,28 @@ export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,
  const result=advancedArmourPolicy({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,erodesArmour,ignoresArmour});
  return {armour:result.effective-adaptive,adaptive,allowErosion:result.allowErosion};
 }
+
+ // Compendium PDF p232: only secondary effects of younger-race EM weapons
+ // are ignored. First Ones weapons and direct damage retain their usual rules.
+export function advancedEMImmune(targetProfile,sourceProfile){
+ return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+}
+// Whole-turn hangar services use the existing multiplicative slow count.
+// Launch/recovery throughput is a separate operation; do not silently halve it.
+export function vorlonHangarSlow(hull,trial,slow=0){
+ assert(int(slow),'Invalid hangar slow count');
+ return slow+(vorlonAutonomous(hull,trial)?1:0);
+}
+// A scenario can explicitly set starting charge, or elect the full-charge
+// convention for all capacitor hulls. Never accept charge from a ship order.
+export function vorlonScenarioCharge(hull,scenario,shipId){
+ const explicit=scenario?.vorlonStartingCharge?.[shipId];
+ if(explicit!==undefined)return explicit;
+ if(scenario?.vorlonStartingChargePolicy==='full')return Object.fromEntries(hull.scs.systems.filter(s=>s.kind==='capacitor').map(s=>[s.id,s.boxes]));
+ return undefined;
+}
+export function publicVorlonScenario(scenario){
+ if(!scenario||!Object.hasOwn(scenario,'vorlonStartingCharge'))return scenario;
+ const {vorlonStartingCharge,...publicScenario}=scenario;
+ return publicScenario;
+}

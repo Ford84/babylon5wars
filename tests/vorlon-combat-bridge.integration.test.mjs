@@ -16,7 +16,7 @@ import {interceptModifiers} from '../shared/weapon-interception.mjs';
 // not a library record, and never made selectable.
 const id='custom-test:vorlon-combat-fixture',base=hullProfile(LIB.id),arc={verified:true,start:0,end:360,coverageDegrees:360};
 const mounts=[{id:'prong1',weaponId:'lightning-cannon',section:'forward',arc},{id:'prong2',weaponId:'lightning-cannon',section:'forward',arc},{id:'discharge',weaponId:'discharge-gun',section:'forward',arc}];
-const hull={...structuredClone(base),id,powerModel:'capacitor',vorlonWeaponProfile:'battleDestroyer',extraPower:0,firstOneTechnology:true,serviceLabel:'Ancient',serviceYear:null,selectable:false,automaticCombatReady:false,weaponMounts:mounts,scs:{...structuredClone(base.scs),systems:[...base.scs.systems.filter(s=>!['reactor','weapon'].includes(s.kind)),{id:'cap',section:'primary',kind:'capacitor',boxes:40,armour:4,verified:true,rechargeRate:12},...mounts.map(m=>({id:m.id,kind:'weapon',section:m.section,boxes:8,armour:4,verified:true,weaponCardId:m.weaponId,powerRequired:0}))]}};
+const hull={...structuredClone(base),id,powerModel:'capacitor',vorlonWeaponProfile:'battleDestroyer',extraPower:0,firstOneTechnology:true,advancedArmour:true,serviceLabel:'Ancient',serviceYear:null,selectable:false,automaticCombatReady:false,weaponMounts:mounts,scs:{...structuredClone(base.scs),systems:[...base.scs.systems.filter(s=>!['reactor','weapon'].includes(s.kind)),{id:'cap',section:'primary',kind:'capacitor',boxes:40,armour:4,verified:true,rechargeRate:12},...mounts.map(m=>({id:m.id,kind:'weapon',section:m.section,boxes:8,armour:4,verified:true,weaponCardId:m.weaponId,powerRequired:0}))]}};
 hull.weapons=[modernMountCard(hull,mounts[0]),modernMountCard(hull,mounts[2])];
 function make(h,id,owner,q,facing){
  let t={libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false},ewAllocation:{turn:1,offensive:{},defensive:0}};
@@ -59,3 +59,5 @@ test('ordinary and ballistic assignments cannot reuse one reserved shot',()=>{
  assert.throws(()=>settleModernDefence({state:{ships:x.ships,turn:1},playerId:'p1',assignments:[a],ballisticAssignments:[a]}),/cannot intercept twice/);
  assert.equal(capacitorCharge(x.v.private_state.trial.vorlonPower),26);
 });
+
+test('Burst Beam against advanced armour has no secondary effects or prompt',async()=>{const {replayBurstBeamHit}=await import('../shared/burst-beam-resolution.mjs');const x=fixture();const before=x.v.private_state.trial.condition.damage;const r=replayBurstBeamHit({source:x.b,target:x.v,state:before,attack:{id:'immune'},turn:1});assert.equal(r.complete,true);assert.equal(r.result.immune,true);assert.equal(r.pending,null);assert.deepEqual(r.state,before);});

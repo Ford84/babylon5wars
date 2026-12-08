@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advancedEMImmune,vorlonHangarSlow,vorlonScenarioCharge,publicVorlonScenario} from '../shared/vorlon-power.mjs';
+import {hangarOperationTurns} from '../shared/hangar-duration.mjs';
+const hull={powerModel:'capacitor',advancedArmour:true,scs:{systems:[{id:'cap',kind:'capacitor',boxes:24},{id:'command',kind:'command',boxes:16}]}};
+const trial=marked=>({condition:{damage:{tracks:{command:{marked}}}}});
+test('younger EM secondary effects fail against advanced armour, First Ones exception retained',()=>{assert.equal(advancedEMImmune(hull,{}),true);assert.equal(advancedEMImmune(hull,{firstOneTechnology:true}),false);assert.equal(advancedEMImmune({},{}),false);assert.equal(advancedEMImmune({specialRules:{advancedArmour:true}},null),true);});
+test('autonomous service durations double without overwriting existing hangar criticals',()=>{assert.equal(hangarOperationTurns(2,'standard',vorlonHangarSlow(hull,trial(0),1)),4);assert.equal(hangarOperationTurns(2,'standard',vorlonHangarSlow(hull,trial(16),1)),8);assert.equal(vorlonHangarSlow({},trial(16),1),1);});
+test('scenario charge is explicit, full policy is opt-in, overrides take priority',()=>{assert.equal(vorlonScenarioCharge(hull,{},'v'),undefined);assert.deepEqual(vorlonScenarioCharge(hull,{vorlonStartingChargePolicy:'full'},'v'),{cap:24});assert.deepEqual(vorlonScenarioCharge(hull,{vorlonStartingChargePolicy:'full',vorlonStartingCharge:{v:{cap:9}}},'v'),{cap:9});});
+test('public scenario hides per-ship starting charge but retains all other rules',()=>{const scenario={vorlonStartingChargePolicy:'full',vorlonStartingCharge:{v:{cap:9}},other:true};assert.deepEqual(publicVorlonScenario(scenario),{vorlonStartingChargePolicy:'full',other:true});assert.equal(scenario.vorlonStartingCharge.v.cap,9);});
