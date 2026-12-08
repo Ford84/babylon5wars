@@ -10,7 +10,7 @@ import {initialiseVorlonTrial,vorlonScenarioCharge,prepareVorlonAllocation,settl
 import {prepareModernFire,settleModernDefence} from '../shared/vorlon-combat-bridge.mjs';
 import {resolveVorchanShipFire,attackId,initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {shipDamageDice} from '../shared/ship-damage-dice.mjs';
-import {rollVorchanDamage,damageSystemCandidates,vorchanPostTurnStructureLoss} from '../shared/vorchan-damage.mjs';
+import {rollVorchanDamage,damageSystemCandidates,vorchanPostTurnStructureLoss,applyFlashSystem} from '../shared/vorchan-damage.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {checkMountArc} from '../shared/weapon-targeting.mjs';
 import {thrusterGroups} from '../shared/manoeuvre-thrusters.mjs';
@@ -108,4 +108,27 @@ test('actual Destroyer hangar delays launch, completes next turn, and delays rec
  state.turn=2;applyHangar(state,x.v,{});assert.equal(shuttle.status,'deployed');assert.equal(shuttle.launchedTurn,2);assert.equal(x.v.private_state.trial.autonomousShuttleOperation,undefined);
  state.turn=3;applyHangar(state,x.v,{recover:[shuttle.id]});assert.equal(shuttle.status,'deployed');
  state.turn=4;applyHangar(state,x.v,{});assert.equal(shuttle.status,'aboard');assert.equal(shuttle.recoveredTurn,4);
+});
+
+test('actual Battle Destroyer Flash damage uses advanced armour and First Ones exception',()=>{
+ const {t}=setup(),d=t.condition.damage,sys='forward_structure';
+ const young=applyFlashSystem({state:d,systemId:sys,damage:10,plasma:true,weaponCategory:'plasma'});
+ assert.equal(young.state.tracks[sys].marked,5);
+ const ancient=applyFlashSystem({state:d,systemId:sys,damage:10,plasma:true,weaponCategory:'plasma',attackerProfile:{firstOneTechnology:true}});
+ assert.equal(ancient.state.tracks[sys].marked,8);
+ const ballistic=applyFlashSystem({state:d,systemId:sys,damage:10,weaponCategory:'ballistic',adaptiveArmour:1});
+ assert.equal(ballistic.state.tracks[sys].marked,2);
+});
+test('actual Battle Destroyer movement phase applies First Ones current without changing younger ship current',async()=>{
+ const {initialiseMovementPhase}=await import('../shared/battle-movement-phase.mjs');
+ const x=setup();x.v.speed=10;x.b.speed=10;
+ // setup settled the first recharge already. Movement phase must settle a fresh turn.
+ const t=x.v.private_state.trial,prepared=prepareVorlonAllocation({hull:h,trial:t,turn:2,condition:effectiveCondition(t,2)});
+ x.v.private_state.trial={...t,vorlonPower:prepared.state,powerAllocation:prepared.allocation};
+ x.b.private_state.trial.powerAllocation={turn:2,purchasedThrust:0,deactivated:[],reactorShutdown:false};
+ const state={ships:x.ships,turn:2,phase:'jump_formation',mapEnvironment:'hyperspace',journal:[],locks:{},operations:false};
+ const rolls=[20,7];initialiseMovementPhase(state,{next:(s,p)=>{s.phase=p;},checkVictory:()=>false,die:()=>rolls.shift()});
+ assert.equal(rolls.length,0);assert.equal(x.v.speed,9);assert.equal(x.b.speed,8);
+ assert.equal(x.v.facing,1);assert.equal(x.b.facing,3);
+ assert.equal(state.hyperspaceCurrent.speedPercent,80);assert.equal(x.v.private_state.trial.hyperspaceCurrent.speedPercent,90);
 });
