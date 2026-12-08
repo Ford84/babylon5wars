@@ -1,3 +1,4 @@
+import {sensorBypassesTechnology} from './vorlon-power.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
 // Stage 11C: common server-side defensive integration. Clear-space rules.
@@ -14,6 +15,8 @@ import {fighterFlightData} from './fighter-catalog.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
+export const sensorProfile=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType):unitHull(u)??hullProfile(u?.libraryId);
+export const sensorBypasses=(attacker,defender)=>sensorBypassesTechnology(sensorProfile(attacker),sensorProfile(defender));
 const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
@@ -30,7 +33,7 @@ export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship)){
  return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn).map(m=>m.id);
 }
 export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null}){
- if(hull?.faction!=='Earth Alliance'||!attacker||!target)return 0;
+ if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypasses(attacker,target))return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
   const weapon=hull.weapons.find(w=>w.id===m.weaponId);
   return isInterceptor(weapon)?[{m,weapon}]:[];
@@ -51,7 +54,7 @@ export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
  const canonical=x=>x==='Centauri Republic'?'Centauri':x==='Minbari Federation'?'Minbari':x==='Narn'?'Narn Regime':x;
- const penetrates=!!a&&(canonical(a)===canonical(b)||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
+ const penetrates=sensorBypasses(attacker,target)||!!a&&(canonical(a)===canonical(b)||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
  if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});
  if(target?.status==='deployed'&&breachingPodProfileById(target.craftType)?.jammer===true)states.push({installed:true,powered:true,penetrates});

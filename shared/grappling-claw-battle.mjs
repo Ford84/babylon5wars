@@ -1,3 +1,4 @@
+import {attachmentBlocked} from './vorlon-power.mjs';
 import {thresholdExplanation,boardingExplanation,boardingModifierParts} from './roll-presentation.mjs';
 // Equipment-gated attachment lifecycle. No hull is granted a claw by this module.
 import {grappleRoll,grappleCapacity,grappleClassRank,verifiedClaw,grappleFollowerPose} from './grappling-claw-rules.mjs';
@@ -32,6 +33,7 @@ function grappleOptions(s,ownerId){
   const existing=sourceGrapple(s,a.id),order=s.unitMoveOrder??[];
   return systems(a).filter(c=>verifiedClaw(c)&&online(s,a,c.id)&&!existing?.claws.some(x=>x.id===c.id)&&t(a).grappleAttempts?.[c.id]!==s.turn).flatMap(c=>s.ships.filter(b=>a.owner_id!==b.owner_id&&live(s,b)&&a.q===b.q&&a.r===b.r&&order.indexOf(b.id)>=0&&order.indexOf(a.id)>order.indexOf(b.id)&&!sourceGrapple(s,b.id)&&!tractorHeld(s,b.id)&&(!existing||existing.targetId===b.id)).flatMap(b=>{
    const sameHexPrevious=s.approaches?.[a.id]?.[b.id];
+   if(attachmentBlocked(h(b),h(a)))return [];
    if(!physicalMountArc({shooter:a,target:b,arc:c.arc,sameHexPrevious}).allowed)return [];
    const aspect=facingDirections(a,b,{sameHexPrevious});
    return (aspect.choices??[aspect.direction]).flatMap(direction=>{

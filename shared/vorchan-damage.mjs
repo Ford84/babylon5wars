@@ -1,3 +1,4 @@
+import {attachmentSectionsDestroyed,isCapacitorHull} from './vorlon-power.mjs';
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -136,7 +137,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
   if(next.tracks[structure]?.marked===systems.get(structure)?.boxes&&structure!=='primary_structure')structure='primary_structure';
   const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
-  const n=result.state;n.shipDestroyed=n.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||n.tracks.reactor?.marked===systems.get('reactor').boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
+  const n=result.state;n.shipDestroyed=n.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
   return {requiresChoice:false,hit:{...hit,systemId:actualSelected},state:n,trace:result.trace,unallocated:0,powerLost:result.powerLost,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
  }
  let remaining=damage;
@@ -160,14 +161,16 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   }
  }
  next.destroyedSections=isStarbase(hullProfile(next.libraryId))?baseDestroyedSections(hullProfile(next.libraryId),next):['forward','aft','port','starboard'].filter(section=>systems.has(section+'_structure')&&next.tracks[section+'_structure']?.marked===systems.get(section+'_structure').boxes);
- next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||next.tracks.reactor?.marked===systems.get('reactor').boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {requiresChoice:false,hit:{...hit,systemId:selected},state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,unallocated:remaining,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
 }
 export function vorchanPostTurnStructureLoss(state){
  const next=structuredClone(state);
  for(const section of next.destroyedSections||[])for(const s of hullSystems(state.libraryId).filter(s=>s.section===section)){
   if(!s.verified||!next.tracks[s.id])throw new RangeError('Unverified track prevents automatic section loss: '+s.id);
-  next.tracks[s.id].marked=systemDamageCapacity(hullProfile(state.libraryId),s);
+  const h=hullProfile(state.libraryId),mount=h?.weaponMounts?.find(m=>m.id===s.id);
+  if(mount?.attachedSections&&!attachmentSectionsDestroyed(mount,next.destroyedSections))continue;
+  next.tracks[s.id].marked=systemDamageCapacity(h,s);
  }
  return next;
 }
@@ -178,6 +181,6 @@ export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourM
  if(!s||!next.tracks[systemId]||next.tracks[systemId].marked>=s.boxes)throw new RangeError('Flash requires a surviving physical system');
  const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier});
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>systems.has(section+'_structure')&&next.tracks[section+'_structure']?.marked===systems.get(section+'_structure').boxes);
- next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||next.tracks.reactor?.marked===systems.get('reactor').boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=next.tracks.primary_structure?.marked===systems.get('primary_structure').boxes||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};
 }

@@ -907,6 +907,18 @@
         "Ancient",
         "Primordial"
       ]
+    },
+    "firstOneTechnology": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "advancedSensors": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "advancedArmour": {
+      "type": "boolean",
+      "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
     }
   },
   "required": [

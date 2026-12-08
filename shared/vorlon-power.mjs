@@ -152,3 +152,16 @@ export function vorlonRepairCondition(hull,trial,turn){
  if(!isCapacitorHull(hull))return trial.condition;
  return {...trial.condition,vorlonRepairModifiers:{turn,shutdown:trial.vorlonPower?.turn===turn&&trial.vorlonPower.shutdown===true,autonomous:vorlonAutonomous(hull,trial)}};
 }
+
+ // Explicit sheet-backed capabilities. Hybrid ships are not First Ones unless
+ // separately verified as such, even when they possess advanced armour.
+export function sensorBypassesTechnology(shooterProfile,defenceProfile){
+ return shooterProfile?.advancedSensors===true&&defenceProfile?.firstOneTechnology!==true;
+}
+export function attachmentBlocked(targetProfile,sourceProfile){
+ return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+}
+export function attachmentSectionsDestroyed(mount,sections){
+ const attached=mount.attachedSections??[mount.section];
+ return attached.every(section=>sections.includes(section));
+}

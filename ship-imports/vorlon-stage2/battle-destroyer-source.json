@@ -212,5 +212,8 @@
     "verified firing arcs and hit-location system IDs",
     "catalogue weapon execution",
     "live integration gates"
-  ]
+  ],
+  "firstOneTechnology": true,
+  "advancedSensors": true,
+  "advancedArmour": true
 }
