@@ -169,6 +169,15 @@ import source166 from "./ships/earth/earth-orion-v2-2e-sf.mjs";
 import source167 from "./ships/earth/earth-hyperion-command-cruiser-v2-2e-sf.mjs";
 import source168 from "./ships/vorlon/vorlon-battle-destroyer-v2-2e-sf.mjs";
 import source169 from "./ships/centauri/centauri-lias-v2-2e-sf.mjs";
+import source170 from "./ships/earth/earth-delphi-v1-2e-s3.mjs";
+import source171 from "./ships/earth/earth-omega-pulse-v2-2e-sf.mjs";
+import source172 from "./ships/earth/earth-orestes-gamma-v2-2e-sf2.mjs";
+import source173 from "./ships/earth/earth-sagittarius-v2-2e-sf.mjs";
+import source174 from "./ships/earth/earth-nova-alpha-v2-2e-sf2.mjs";
+import source175 from "./ships/earth/earth-omega-command-destroyer-v2-2e-sf.mjs";
+import source176 from "./ships/earth/earth-apollo-v2-2e-sf2.mjs";
+import source177 from "./ships/earth/earth-warlock-v1-2e-s3.mjs";
+import source178 from "./ships/earth/earth-hyperion-aegis-cruiser-v2-2e-sf.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -341,8 +350,17 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/earth/earth-orion-v2-2e-sf.mjs",
   "./ships/earth/earth-hyperion-command-cruiser-v2-2e-sf.mjs",
   "./ships/vorlon/vorlon-battle-destroyer-v2-2e-sf.mjs",
-  "./ships/centauri/centauri-lias-v2-2e-sf.mjs"
+  "./ships/centauri/centauri-lias-v2-2e-sf.mjs",
+  "./ships/earth/earth-delphi-v1-2e-s3.mjs",
+  "./ships/earth/earth-omega-pulse-v2-2e-sf.mjs",
+  "./ships/earth/earth-orestes-gamma-v2-2e-sf2.mjs",
+  "./ships/earth/earth-sagittarius-v2-2e-sf.mjs",
+  "./ships/earth/earth-nova-alpha-v2-2e-sf2.mjs",
+  "./ships/earth/earth-omega-command-destroyer-v2-2e-sf.mjs",
+  "./ships/earth/earth-apollo-v2-2e-sf2.mjs",
+  "./ships/earth/earth-warlock-v1-2e-s3.mjs",
+  "./ships/earth/earth-hyperion-aegis-cruiser-v2-2e-sf.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113,source114,source115,source116,source117,source118,source119,source120,source121,source122,source123,source124,source125,source126,source127,source128,source129,source130,source131,source132,source133,source134,source135,source136,source137,source138,source139,source140,source141,source142,source143,source144,source145,source146,source147,source148,source149,source150,source151,source152,source153,source154,source155,source156,source157,source158,source159,source160,source161,source162,source163,source164,source165,source166,source167,source168,source169].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113,source114,source115,source116,source117,source118,source119,source120,source121,source122,source123,source124,source125,source126,source127,source128,source129,source130,source131,source132,source133,source134,source135,source136,source137,source138,source139,source140,source141,source142,source143,source144,source145,source146,source147,source148,source149,source150,source151,source152,source153,source154,source155,source156,source157,source158,source159,source160,source161,source162,source163,source164,source165,source166,source167,source168,source169,source170,source171,source172,source173,source174,source175,source176,source177,source178].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

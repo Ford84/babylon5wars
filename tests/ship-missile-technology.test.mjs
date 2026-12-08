@@ -116,11 +116,12 @@ test('piercing requires paint, divides fixed damage into three independent paths
 });
 
 import {CLASS_SO_MISSILE_RACK,CLASS_R_MISSILE_RACK,CLASS_LH_MISSILE_RACK,shipBallisticProfile} from '../shared/ballistic-profiles.mjs';
-test('SO and R printed cards active, LH pending its separate critical rule',()=>{
+test('SO, R and LH printed cards use reviewed launch and critical rules',()=>{
  assert.deepEqual([CLASS_SO_MISSILE_RACK.capacity,CLASS_SO_MISSILE_RACK.armingTurns,CLASS_SO_MISSILE_RACK.fireControl],[12,2,[2,2,2]]);
  assert.equal(shipBallisticProfile(CLASS_SO_MISSILE_RACK.id),CLASS_SO_MISSILE_RACK);
- assert.equal(shipBallisticProfile(CLASS_R_MISSILE_RACK.id),CLASS_R_MISSILE_RACK);assert.equal(shipBallisticProfile(CLASS_LH_MISSILE_RACK.id),null);
+ assert.equal(shipBallisticProfile(CLASS_R_MISSILE_RACK.id),CLASS_R_MISSILE_RACK);assert.equal(shipBallisticProfile(CLASS_LH_MISSILE_RACK.id),CLASS_LH_MISSILE_RACK);
  assert.deepEqual([CLASS_R_MISSILE_RACK.capacity,CLASS_R_MISSILE_RACK.armingTurns,CLASS_R_MISSILE_RACK.fireControl],[20,1,[3,3,3]]);assert.deepEqual(CLASS_LH_MISSILE_RACK.fireControl,[4,4,4]);
+ assert.equal(R[CLASS_LH_MISSILE_RACK.id].criticalMin,20);
 });
 
 import {initialiseBallisticLaunchers,powerBallisticLaunchers} from '../shared/ballistic-battle.mjs';

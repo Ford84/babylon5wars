@@ -22,9 +22,9 @@ export const SHIP_MISSILE_RACKS=freeze(Object.fromEntries([
  rack('class-b-missile-rack',60,1,10,null),
  rack('reload-rack',80,0,0,20,'B',{storageOnly:true}),
  rack('class-so-missile-rack',12,2,0,20),
- // LH card confirms range, capacity and firing cycle; no separate magazine
- // threshold verified. Keep staged rather than invent a critical threshold.
- rack('class-lh-missile-rack',20,1,10,null,'B',{staged:true})
+ // Apollo/Warlock printed cards; ordinary missile-rack natural 20 rule (Compendium p103).
+ // No LH-specific exception is printed; do not infer the Class-R exception from cadence.
+ rack('class-lh-missile-rack',20,1,10,20)
 ].map(x=>[x.id,x])));
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
@@ -103,7 +103,7 @@ export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=
 }
 
 // Fleet setup deliberately exposes only source-reviewed executable payloads.
-const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack','class-r-missile-rack','class-so-missile-rack']);
+const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack','class-r-missile-rack','class-so-missile-rack','class-lh-missile-rack']);
 export function purchaseShipMissiles(hull,loadouts={}){
  check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
  const mounts=[...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];

@@ -26,7 +26,7 @@ import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack','capacitor']);
+export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack','capacitor','aegis-sensor-pod']);
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','osat','orbital_satellite']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -102,6 +102,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(s.powerRequired!=null)check('power',p+'.powerRequired',integer(s.powerRequired),'Invalid printed power');
   if(s.kind==='shield'){check('defence',p+'.shieldFactor',integer(s.shieldFactor,1),'Positive shield strength required');check('defence',p+'.arc',verifiedArc(s.arc),'Verified shield arc required');}
   if(s.kind==='self-repair'){check('repair',p+'.repairRate',integer(s.repairRate??s.iconValue,1),'Printed repair rating required');check('repair',p+'.scenarioRepairLimitPerIntactBox',integer(s.scenarioRepairLimitPerIntactBox,1),'Verified lifetime budget required');}
+  if(s.kind==='aegis-sensor-pod')check('ew',p,integer(s.iconValue,1)&&s.armour===0&&integer(s.powerRequired,1)&&['port','starboard','forward','aft'].includes(s.section),'Printed exposed pod rating, power and armour required');
   if(s.kind==='grappling-claw')check('boarding',p,verifiedClaw(s),'Verified claw arc and zero power required');
   if(s.kind==='cargo')check('cargo',p+'.transferRate',integer(s.transferRate,1),'Printed cargo transfer rate required');
   if(s.kind==='passengers')check('passengers',p+'.transferRate',integer(s.transferRate,1),'Printed passenger transfer rate required');

@@ -35,14 +35,12 @@ const record={
     "page": 1,
     "archiveMember": "Ships of the Fleet/earth apollo bombardment cruiser.pdf",
     "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
-    "reference": "Apollo Alpha card. No separate magazine critical exception located."
+    "reference": "Apollo Alpha card; Warlock Alpha card; 2E Compendium missile rack general natural-20 magazine rule (no LH exception printed)."
   },
   "verification": {
     "sourceReviewed": true,
     "readyForCombat": false,
-    "blockedBy": [
-      "Confirm Class-LH magazine critical threshold"
-    ]
+    "reviewScope": "Ordinary missile rack critical rule; no LH-specific exception printed. Shared finite magazine and ballistic launch adapter."
   }
 };
 export default record;
