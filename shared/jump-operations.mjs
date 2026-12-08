@@ -1,3 +1,4 @@
+import {isCapacitorHull} from './vorlon-power.mjs';
 import {thresholdExplanation} from './roll-presentation.mjs';
 import {attachedPod} from './breaching-pod-battle.mjs';
 import {sourceGrapple,targetGrapples,leaveWithGrapples} from './grappling-claw-battle.mjs';
@@ -17,6 +18,7 @@ export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};
  const reasons=[];
+ if(isCapacitorHull(hullProfile(t.libraryId)))reasons.push('Advanced jump execution not registered');
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Ship Unavailable');
  if(e.powerOff||t.powerAllocation?.deactivated?.includes('jump_aft_centre'))reasons.push('Jump Engine Unpowered');
  if(e.destroyedSystems.includes('jump_aft_centre'))reasons.push('Jump Engine Destroyed');
@@ -58,6 +60,7 @@ export function vortexClosure(s,ship,maintain){
  if(typeof maintain!=='boolean')fail('Choose whether to maintain the jump point');
  const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('No active jump point');
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn);
+ if(maintain&&isCapacitorHull(hullProfile(t.libraryId)))fail('Advanced jump maintenance not registered');
  if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||hexDistance(ship,p)>4||s.turn>=p.activeTurn+3))fail('This jump point must close');
  if(maintain){t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
 }

@@ -98,3 +98,57 @@ export function advancedArmourPolicy({advanced=false,firstOneWeapon=false,catego
 export function advancedSensorPolicy({advanced=false,defenceFirstOne=false}){
  const bypass=advanced&&!defenceFirstOne;return {bypassMasking:bypass,bypassDefensiveElint:bypass,immuneElintDisruption:bypass,bypassShieldHitModifier:bypass,bypassPassiveDefenceModifier:bypass,ignoreDefensiveEW:false,ignoreShieldAbsorption:false,ignoreDefensiveFire:false};
 }
+
+ // Source: Rules Compendium PDF pp234–235. Charge ledger is private.
+export function vorlonAutonomous(hull,trial){
+ if(!isCapacitorHull(hull))return false;
+ const command=hull.scs.systems.filter(s=>s.kind==='command');
+ return trial.vorlonAutonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes);
+}
+export const capacitorCharge=state=>Object.values(state.capacitors).reduce((n,c)=>n+c.charge,0);
+// Stable automatic routing; initial Battle Destroyer has one capacitor.
+// Multiple independent capacitor networks require source review before enabling.
+export function payVorlon(state,{turn,eventId,purpose,cost}){
+ assert(int(cost)&&cost<=capacitorCharge(state),'Insufficient stored capacitor power');
+ let remaining=cost;const payment={};
+ for(const id of Object.keys(state.capacitors).sort()){
+  const amount=Math.min(remaining,state.capacitors[id].charge);payment[id]=amount;remaining-=amount;
+ }
+ return debitVorlon(state,{turn,eventId,purpose,cost,payment});
+}
+export function initialiseVorlonTrial(hull,trial,scenarioCharge){
+ if(!isCapacitorHull(hull))return trial;
+ assert(scenarioCharge!==undefined,'Vorlon starting charge requires scenario definition');
+ return {...trial,vorlonPower:createVorlonPower(hull,scenarioCharge)};
+}
+export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=false,purchasedThrust=0,extraEW=0}){
+ assert(isCapacitorHull(hull)&&trial.vorlonPower&&int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Invalid or missing Vorlon power state');
+ assert(int(purchasedThrust)&&int(extraEW)&&typeof shutdown==='boolean','Invalid Vorlon power choices');
+ assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
+ assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
+ const autonomous=vorlonAutonomous(hull,trial);
+ let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous);
+ const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
+ // EW is committed before ordinary recharge. Thrust is reserved now and
+ // settled immediately after the recharge, before movement begins.
+ if(ewPower)state=payVorlon(state,{turn,eventId:'ew',purpose:'ew',cost:ewPower});
+ const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
+ const preview=shutdown?state:beforeVorlonMovement(state,turn,autonomous);
+ assert(int(thrustPower)&&thrustPower<=capacitorCharge(preview),'Insufficient power for reserved thrust');
+ const deactivated=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):[];
+ return {state,allocation:{turn,purchasedThrust,extraEW,deactivated,reactorShutdown:false,capacitorShutdown:shutdown,thrustPower,ewPower,availablePower:capacitorCharge(preview),unusedPower:capacitorCharge(preview)-thrustPower}};
+}
+export function settleVorlonMovement(hull,trial,turn){
+ if(!isCapacitorHull(hull))return trial;
+ const p=trial.powerAllocation;
+ assert(p?.turn===turn&&trial.vorlonPower?.turn===turn,'Missing committed capacitor allocation');
+ let state=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
+ assert(!Object.hasOwn(state.payments,'movement-thrust'),'Movement power already settled');
+ state=beforeVorlonMovement(state,turn,vorlonAutonomous(hull,trial));
+ state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:p.thrustPower});
+ return {...trial,vorlonPower:state};
+}
+export function vorlonRepairCondition(hull,trial,turn){
+ if(!isCapacitorHull(hull))return trial.condition;
+ return {...trial.condition,vorlonRepairModifiers:{turn,shutdown:trial.vorlonPower?.turn===turn&&trial.vorlonPower.shutdown===true,autonomous:vorlonAutonomous(hull,trial)}};
+}

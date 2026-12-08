@@ -1,3 +1,4 @@
+import {isCapacitorHull,settleVorlonMovement} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
@@ -30,6 +31,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  const beforeGrappleMovement=new Map(s.ships.map(x=>[x.id,structuredClone(x)]));
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
+  const powerHull=hullProfile(t.libraryId);if(isCapacitorHull(powerHull))Object.assign(t,settleVorlonMovement(powerHull,t,s.turn));
   const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
   if(base||immobile&&!t.osatTowed)ship.speed=0;
   if(current&&!immobile)t.hyperspaceCurrent=current;

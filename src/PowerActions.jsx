@@ -1,3 +1,4 @@
+import {isCapacitorHull,prepareVorlonAllocation,capacitorCharge} from '../shared/vorlon-power.mjs';
 import {isStarbase,baseSectionPowerDemand} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {engineSystem,sensorSystem} from '../shared/lcv-rules.mjs';
@@ -14,7 +15,14 @@ import {SYSTEMS,systemPowerForHull,effectiveCondition,labelSystem} from '../shar
 import {extraEWCost} from '../shared/preturn.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
 import {Amount,numbers} from './BattleActionInputs.jsx';
-export function Power({t,ship,turn,send,busy,detail}){
+export function Power(props){return isCapacitorHull(hullProfile(props.t.libraryId))?<VorlonPowerActions {...props}/>:<ReactorPowerActions {...props}/>;}
+function VorlonPowerActions({t,ship,turn,send,busy}){
+ const hull=hullProfile(t.libraryId),condition=effectiveCondition(t,turn);
+ const [shutdown,setShutdown]=useState(false),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0);
+ let preview,error;try{preview=prepareVorlonAllocation({hull,trial:t,turn,condition,shutdown,purchasedThrust,extraEW});}catch(e){error=e.message;}
+ return <div><h3>Power Capacitor</h3>{Object.entries(t.vorlonPower?.capacitors??{}).map(([id,c])=><p key={id}>{labelSystem(id,t.libraryId)}: {c.charge}/{c.intact} · Recharge {Math.max(0,c.rechargeRate-c.penalty)}</p>)}<label className="check-row"><input type="checkbox" checked={shutdown} onChange={e=>setShutdown(e.target.checked)}/>Deactivate All Weapons And Shields · Double Recharge And Repair</label><label>Extra EW<input type="number" min="0" value={extraEW} onChange={e=>setEW(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label><label>Extra Thrust<input type="number" min="0" value={purchasedThrust} onChange={e=>setThrust(Math.max(0,Math.floor(Number(e.target.value)||0)))}/></label>{preview&&<p>After Power Allocation: {capacitorCharge(preview.state)} · Projected After Movement Purchase: {preview.allocation.unusedPower} · EW Cost {preview.allocation.ewPower} · Thrust Cost {preview.allocation.thrustPower}</p>}{error&&<p className="error">{error}</p>}<button disabled={busy||!preview} onClick={()=>send({type:'power',shipId:ship.id,shutdown,purchasedThrust,extraEW,deactivated:[]})}>Commit Power</button></div>;
+}
+function ReactorPowerActions({t,ship,turn,send,busy,detail}){
  const hull=effectiveEngineHull(hullProfile(t.libraryId)||LIB,t),systemPower=generalSystemPower(hull),dedicated=dedicatedWeaponSupply(hull),jumpStatus=jumpDeactivationStatus(hull,t);
  const [deactivated,setDeactivated]=useState(()=>t.jump?.maintaining?hull.weaponMounts.map(x=>x.id).filter(id=>!effectiveCondition(t,turn).destroyedSystems.includes(id)):[]),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0),[shutdown,setShutdown]=useState(false);
  const [tractorReserve,setTractorReserve]=useState({}),[doubleArm,setDoubleArm]=useState([]),[missileTransfers,setMissileTransfers]=useState([]);

@@ -1,3 +1,4 @@
+import {isCapacitorHull} from './vorlon-power.mjs';
 import {shuttleEffectiveThrust,podCannotCombatPivot} from './breaching-pod-catalog.mjs';
 import {validateBallisticDefence,chooseBallisticDamage,ballisticFighterAttacks} from './ballistic-ship-tier.mjs';
 import {shotTargets} from './pulse-target-interface.mjs';
@@ -37,6 +38,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
   const ships=attackShips(s),fire=validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
+  if(isCapacitorHull(hullProfile(t.libraryId))&&fire.shots.length)fail('Vorlon variable-power fire execution is not registered');
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
   for(const a of s.ballisticSalvos??[])if(cancel.includes(a.id)){a.cancelled=true;record(s,'ballistic_self_destruct',{salvoId:a.id,shipId:ship.id});}

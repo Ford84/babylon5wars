@@ -40,6 +40,7 @@ function operations(sys,label,hull){
   case 'Partial Jammer Burnout':return [level(jammer(id),'partial')];
   case 'Self-Repair Rate Halved':return [number([...root,'selfRepair',id,'halvings'],1)];
   default:
+   if(/^Capacitor Recharge Reduced By (1|2|4)$/.test(label))return [number(['vorlonPower','capacitors',id,'penalty'],Number(label.split(' ').at(-1)))];
    if(/^Sensor Output Reduced By [1-4]$/.test(label))return [number(hasMultipleSensors(hull)?[...root,'sensorArrayLoss',id]:e('sensorLoss'),Number(label.split(' ').at(-1)))];
    if(/^Reactor Power Reduced By (2|4|8|10)$/.test(label))return [number(e('reactorLoss'),Number(label.split(' ').at(-1)))];
    if(/^Gun \d+ Destroyed$/.test(label))return [{type:'gun',path:weapon(id,'destroyedGuns'),value:Number(label.split(' ')[1])}];

@@ -1,3 +1,4 @@
+import {isCapacitorHull,prepareVorlonAllocation} from './vorlon-power.mjs';
 import {isStarbase,destroyBaseSection} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorArrayStates,boostableSensor} from './sensor-arrays.mjs';
@@ -26,6 +27,13 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='power'&&s.phase==='power'){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id);
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
+  if(isCapacitorHull(hull)){
+   if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length||t.jump?.maintaining)fail('Unsupported capacitor system order');
+   const prepared=prepareVorlonAllocation({hull,trial:t,turn:s.turn,condition:e,shutdown,purchasedThrust,extraEW});
+   const n=projectTrial({...t,vorlonPower:prepared.state,powerAllocation:prepared.allocation},s.turn);
+   ship.private_state.trial=n;record(s,'power_committed',{shipId:ship.id,allocation:{turn:s.turn,deactivated:prepared.allocation.deactivated,capacitorShutdown:shutdown}});lock();
+   if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
+  }
   const guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
   const requestedModes=command.guardianModes??{};
   if(!requestedModes||Array.isArray(requestedModes)||typeof requestedModes!=='object'||Object.keys(requestedModes).some(id=>!guardians.some(m=>m.id===id)))fail('Invalid Guardian Array mounts');

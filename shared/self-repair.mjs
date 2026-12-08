@@ -1,3 +1,4 @@
+import {isCapacitorHull,vorlonRepairRate} from './vorlon-power.mjs';
 // B5W Second Edition Rules Compendium, Self-Repair Systems;
 // Kitchen Sink 10.18.2 and 7.4.14. Ordinary ship self-repair, not fighter
 // recovery or special structure regeneration. Call with server-owned state.
@@ -30,7 +31,8 @@ export function selfRepairBudget(hull,condition,systemId){
  const lifetime=intact*10;
  // Fractional repair points cannot restore a damage box. Multiple halvings
  // compound here; source does not specify rounding or repeated criticals.
- const perTurn=intact?Math.floor(rate/2**halvings):0;
+ const mods=isCapacitorHull(hull)?condition.vorlonRepairModifiers??{}:{};
+ const perTurn=intact?(isCapacitorHull(hull)?vorlonRepairRate(rate,{...mods,halvings}):Math.floor(rate/2**halvings)):0;
  return {systemId,intact,lifetime,spent,remaining:Math.max(0,lifetime-spent),perTurn,available:Math.min(perTurn,Math.max(0,lifetime-spent))};
 }
 export function selfRepairLockedSystems(condition){return condition.selfRepair?.restoring??[];}
