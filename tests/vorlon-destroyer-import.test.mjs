@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
+import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {shipWeapon,WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {modernMountCard} from '../shared/vorlon-modern-weapons.mjs';
+const dir=new URL('../ship-imports/vorlon-stage2/',import.meta.url),raw=JSON.parse(readFileSync(new URL('battle-destroyer.draft.json',dir),'utf8'));
+test('original destroyer passes v2 schema and exact damage track count',()=>{assert.equal(validateShipSchema(raw).valid,true);const boxes=raw.scs.systems.flatMap(s=>s.damageBoxes).concat(...raw.smallCraftDamageTracks.ordinaryShuttles);assert.equal(boxes.length,497);assert.equal(new Set(boxes.map(b=>b.rect.join(','))).size,497);assert.equal(raw.scs.systems.length,25);assert.equal(raw.scs.systems.find(s=>s.kind==='capacitor').boxes,24);assert.equal(validateShipRecord({...raw,weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))}).valid,true);});
+test('dynamic-only cards exist and align with source-specific modern mount profile',()=>{for(const m of raw.weaponMounts){const w=WEAPON_CATALOG[m.weaponId],p=modernMountCard(raw,m);assert.equal(w.vorlonDynamicOnly,true);assert.equal(w.verification.registeredForShipFire,false);assert.equal(w.powerRequired,p.powerRequired);assert.deepEqual(w.fireControl,p.fireControl);assert.equal(w.firingOptions[0].shots,p.firingOptions[0].shots);}});
+test('assets exactly match locally converted source',()=>{for(const [name,sha] of [['vorlon-battle-destroyer-live.svg','5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5'],['vorlon-battle-destroyer-v2-schematic.svg','4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97']]){const b=readFileSync(new URL(name,dir));assert.equal(createHash('sha256').update(b).digest('hex'),sha);}});
+test('import capability still fails closed',()=>{const r=shipCapabilityReport(raw);assert.ok(r.findings.some(f=>f.capability==='power'&&f.status==='unsupported'));assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);});

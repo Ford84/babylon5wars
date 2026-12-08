@@ -35,6 +35,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(mount.weaponId==='pulsar-mine')throw new RangeError('Pulsar Mines fire automatically during enemy craft movement');
   if(ballisticProfile(mount.weaponId))throw new RangeError('Ballistic weapons must be launched before movement');
   const card=hullProfile(ship.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),gunCount=independentGunCount(card);
+  if(card.vorlonDynamicOnly)throw new RangeError('Vorlon weapons require capacitor-backed modern orders');
   if(card.weaponMovement)throw new RangeError('Use the dedicated Weapon-Based Movement phase');
   if(shot.gun<1||shot.gun>gunCount)throw new RangeError('Gun number outside mount');
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;

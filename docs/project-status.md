@@ -215,3 +215,6 @@ Stage 2C power/condition/repair and partial sensors/structure wiring committed o
 
 ## Vorlon modern weapons combat bridge
 Development branch `vorlon-stage2-core`: canonical Lightning Cannon and Discharge Gun shot profiles connected to server fire commitments, targeting, guided/automatic damage, defensive reservations and ballistic interception. 65 focused checks passed; 5 further integration tests prepared (not executed). Source hull registration and full regression pending; no activation or production deployment.
+
+## Vorlon Battle Destroyer source bundle
+Exact-coordinate draft and both original SVGs staged; two baseline weapon records indexed as dynamic-only. No activation. See `docs/vorlon-destroyer-import-stage.md`.

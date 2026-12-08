@@ -108,7 +108,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
   if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');
-  else safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
+  else {safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));if(w.vorlonDynamicOnly)check('weapons','weapons.'+w.id+'.vorlonProfile',h.powerModel==='capacitor'&&['battleDestroyer','lightCruiser'].includes(h.vorlonWeaponProfile),'Vorlon dynamic weapon requires verified capacitor hull and modern profile');}
  }
  for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');
  for(const [section,chart] of Object.entries(h.hitLocationOverrides??{}))for(const [token,ids] of Object.entries(chart))check('damage','hitLocationOverrides.'+section+'.'+token,Array.isArray(ids)&&ids.length>0&&ids.every(id=>byId.has(id)),'Override must resolve to existing physical systems');

@@ -85,7 +85,7 @@ export function modernShotCard(shot,ordinary){
  if(!shot?.vorlon)return ordinary;
  const p=shot.vorlon.profile;
  check(p&&integer(p.damageDice?.count,1)&&p.damageDice.sides===10&&p.modes.includes(shot.mode),'Invalid committed Vorlon profile');
- return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',class:'Electromagnetic',modes:[shot.mode],armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
+ return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',class:'Electromagnetic',mode:shot.mode,modes:[shot.mode],powerRequired:p.power,maximumRange:null,armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
 }
 export function modernInterceptable(shot,ordinary){
  return shot?.vorlon?shot.vorlon.profile.interceptable===true:ordinary;

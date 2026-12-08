@@ -249,3 +249,5 @@ See docs/earth-alliance-array-stage4d.md and tests/earth-array-weapons.test.mjs.
 - Vorlon Stage 2D: Compendium PDF pp89–90, 232–235 and Battle Destroyer/Light Cruiser 2E/SF v2 cards. Modern shot planning and jump energy/range groundwork; see docs/vorlon-stage2d.md. No weapon registration or hull activation.
 
 - Modern Vorlon combat bridge: Compendium Lightning Cannon / Discharge Gun (PDF pp89–90), Battle Destroyer v2. Server-minted per-shot profiles, fire/defence commitments, range, damage dice and tier replay. Import gate retained; see `docs/vorlon-combat-execution.md`.
+
+- Battle Destroyer v2: original SCS p.1 and Compendium PDF pp89–90, 234–235. Source baseline Lightning Cannon and Discharge Gun cards indexed, dynamic-only (not conventional fire or Designer arming); exact vector coordinates and original static/live SVGs staged. All remaining faction/runtime import blockers retained.
