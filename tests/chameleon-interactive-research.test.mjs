@@ -100,7 +100,7 @@ test('interactive research fire uses owner-only saved public dice, never a raw r
  s=act(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1}]}});
  s=act(s,'p2',{type:'fire',fire:{shots:[]}});
  const random=sides=>1;let requests=0;
- for(let n=0;s.phase==='fire_resolution'&&n<100;n++){
+ for(let n=0;(s.diceRequest||s.phase==='fire_resolution')&&n<100;n++){
   if(s.diceRequest){
    const r=s.diceRequest,other=r.actorId==='p1'?'p2':'p1';
    if(!r.values)requests++;
