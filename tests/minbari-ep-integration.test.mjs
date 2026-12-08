@@ -7,8 +7,8 @@ import {electroPulseUnitEligible,electroPulseCandidates,replayElectroPulseHit,ap
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {beginGuidedCombat,guidedCombatView,advanceGuidedCombat} from '../shared/guided-combat.mjs';
 const fighter=()=>({...newSentriFlight(),id:'f',kind:'fighter-flight',owner_id:'b',status:'deployed',q:1,r:0,facing:0});
-const shooter={id:'s',owner_id:'a',private_state:{trial:{condition:{damage:{tracks:{}},effects:{weapons:{ep:{damageLoss:2}}}}}}};
-const a={id:'s:ep:1',shipId:'s',targetId:'f',mountId:'ep',gun:1,order:1,mode:'Special',hit:true,blockers:[]};
+const shooter={id:'s',owner_id:'a',public_state:{libraryId:'minbari-tinashi-v3-2e-sf'},private_state:{trial:{libraryId:'minbari-tinashi-v3-2e-sf',condition:{damage:{tracks:{}},effects:{weapons:{ep_10:{damageLoss:2}}}}}}};
+const a={id:'s:ep:1',shipId:'s',targetId:'f',mountId:'ep_10',gun:1,order:1,mode:'Special',hit:true,blockers:[]};
 test('registered special card forces guided processing without conventional damage',()=>{
  assert.equal(weaponRecord('electro-pulse-gun').class,'Electromagnetic');
  assert.equal(requiresGuidedShipDamage(a),true);
