@@ -1927,6 +1927,18 @@
         "schematic": "5e97644afc0d1171306678abce971ccf670292228d34d2d9acd4b2531e65be76",
         "editable": "f804ca6d5b702a8758a9a4276fa49132be690439935bb19a2d1094c15106c1da"
       }
+    },
+    "vorlon-battle-destroyer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-battle-destroyer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
+      "sourceReview": "Compared the original Agents of Gaming Vorlon Battle Destroyer Version 2: 2E/SF SCS against the exact source record and both converted SVGs. Checked all 473 ship and 24 shuttle damage rectangles, printed ratings, shield and weapon arc glyphs, hit charts, adaptive armour, and system labels. Compendium PDF pp89–90 and 232–235 support the implemented rules; HCV prong survival and two-step autonomous shuttle handling are documented interpretations, and full initial charge is the explicit standard fleet scenario convention. Source-specific normal-space and supported hyperspace-current mechanics tested; no assertion of support for unimplemented general terrain or other Vorlon hulls.",
+      "recordSha256": "f835ea2e517b9bd6672a98f7856d0235bf58b23e4d1f576ad693979470410c4d",
+      "assets": {
+        "schematic": "4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97",
+        "editable": "5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5"
+      }
     }
   }
 }

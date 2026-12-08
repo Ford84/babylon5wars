@@ -3,6 +3,12 @@ const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const isCapacitorHull=h=>h?.powerModel==='capacitor';
+// This is an explicit reviewed runtime profile, not general Vorlon activation.
+// More capacitors, special craft, weapon types or hull revisions need new review.
+export function reviewedBattleDestroyerProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
+ return h?.id==='vorlon-battle-destroyer-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='battleDestroyer'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===12&&systems.length===25&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon').length===2&&mounts.filter(m=>m.weaponId==='discharge-gun').length===1&&h.hangar?.fighters===0&&h.hangar?.shuttles===2&&!h.hangar.breachingPods&&!h.hangar.assaultShuttles&&!h.hangar.flyers&&!h.hangar.cargoFlyers;
+}
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}

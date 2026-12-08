@@ -10,6 +10,7 @@ import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {reviewedBattleDestroyerProfile} from '../shared/vorlon-power.mjs';
 import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
 import {crewQuality} from '../shared/crew-rules.mjs';
@@ -70,9 +71,10 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
- if(capacitor)unsupported('power','powerModel','Capacitor lifecycle and modern shot bridge staged; verify complete SCS, source cards, runtime coverage, UI and full battle tests before registration');
- if(h.advancedArmour===true||h.firstOneTechnology===true)unsupported('defence','advancedArmour','First Ones armour and secondary electromagnetic effects are not fully integrated; do not activate');
- if(h.advancedSensors===true)unsupported('ew','advancedSensors','Advanced ship targeting staged; full cross-tier and fighter verification pending');
+ const reviewedVorlon=reviewedBattleDestroyerProfile(h)&&['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy','first-one-advanced-armour'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
+ if(capacitor){if(reviewedVorlon)check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
+ if(h.advancedArmour===true||h.firstOneTechnology===true){if(reviewedVorlon)check('defence','advancedArmour',true,'');else unsupported('defence','advancedArmour','First Ones hull requires source-specific advanced armour review');}
+ if(h.advancedSensors===true){if(reviewedVorlon)check('ew','advancedSensors',true,'');else unsupported('ew','advancedSensors','First Ones hull requires source-specific advanced sensor review');}
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
