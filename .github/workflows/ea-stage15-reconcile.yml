@@ -1,0 +1,96 @@
+name: Reconcile EA specialist import with current main
+on:
+  push:
+    branches: [ea-stage15-specialist-import]
+    paths: ['.github/workflows/ea-stage15-reconcile.yml']
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Merge exact reviewed main revision and reconcile registries
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=1eee1f3ca0c4bcc852f8ec7dbc686207b3d1d240
+          main=1e8b94da4873b3534fcccc2df8fe1e2a6539947e
+          ea=6eb55e9514825c33c3ad0ddd9e3285b7582c7a06
+          test "$(git rev-parse HEAD^)" = "$ea"
+          test "$(git rev-parse origin/main)" = "$main"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-commit --no-ff "$main" || test -f .git/MERGE_HEAD
+          export BASE="$base" MAIN="$main" EA="$ea"
+          python - <<'PY'
+          import os, subprocess as sp, json, re
+          from pathlib import Path
+          def get(ref,p): return sp.check_output(['git','show',os.environ[ref]+':'+p],text=True)
+          def put(p,s): Path(p).write_text(s); sp.check_call(['git','add',p])
+          def replace(s,a,b):
+              assert s.count(a)==1,a
+              return s.replace(a,b)
+          # Preserve main's changes, including removed historical activations; append only EA additions.
+          p='shared/ship-activations.json'
+          b,m,e=[json.loads(get(ref,p)) for ref in ('BASE','MAIN','EA')]
+          added=set(e['enabled'])-set(b['enabled'])
+          assert len(added)==9 and all(x.startswith('earth-') for x in added)
+          assert not set(b['enabled'])-set(e['enabled'])
+          m['enabled']=sorted(set(m['enabled'])|added)
+          put(p,json.dumps(m,indent=2)+'\n')
+          p='shared/ship-acceptance-evidence.json'
+          b,m,e=[json.loads(get(ref,p)) for ref in ('BASE','MAIN','EA')]
+          assert set(e['records'])-set(b['records'])==added
+          assert all(e['records'][k]==v for k,v in b['records'].items())
+          assert not added & set(m['records'])
+          m['records'].update({k:v for k,v in e['records'].items() if k in added})
+          put(p,json.dumps(m,indent=2,ensure_ascii=False)+'\n')
+          p='shared/imported-ships.mjs'
+          b,m,e=[get(ref,p) for ref in ('BASE','MAIN','EA')]
+          def paths(s):return re.findall(r'^import source\d+ from "([^"]+)";$',s,re.M)
+          bp,mp,ep=map(paths,(b,m,e))
+          extra=[x for x in ep if x not in bp]
+          assert len(extra)==9 and set(extra)=={'./ships/earth/'+x+'.mjs' for x in added}
+          assert not set(extra)&set(mp)
+          combined=mp+extra
+          m=re.sub(r'(?:^import source\d+ from "[^"]+";\n)+',lambda _: ''.join(f'import source{i} from "{x}";\n' for i,x in enumerate(combined)),m,count=1,flags=re.M)
+          m=re.sub(r'(export const IMPORTED_SHIP_MODULES=Object\.freeze\(\[)[\s\S]*?(\]\);)',lambda z:z[1]+'\n'+',\n'.join('  '+json.dumps(x) for x in combined)+'\n'+z[2],m,count=1)
+          # The exact exported module-path array name may differ; replace using its path literals instead.
+          if not all(m.count(json.dumps(x))==2 for x in combined):
+              pattern=r'(?m)^  "\./ships/[^"]+\.mjs"(?:,?\n)(?:  "\./ships/[^"]+\.mjs",?\n)*'
+              m,n=re.subn(pattern,lambda _: ',\n'.join('  '+json.dumps(x) for x in combined)+'\n',m,count=1)
+              assert n==1
+          m,n=re.subn(r'(?<=IMPORTED_SHIP_DEFINITIONS=Object\.freeze\(\[)source\d+(?:,source\d+)*(?=\]\.flat\(\)\);)',','.join('source'+str(i) for i in range(len(combined))),m)
+          assert n==1 and paths(m)==combined and all(m.count(json.dumps(x))==2 for x in combined)
+          put(p,m)
+          p='scripts/ship-capability-report.mjs'
+          m=get('MAIN',p); e=get('EA',p)
+          m=replace(m,"'reload-rack','capacitor'","'reload-rack','capacitor','aegis-sensor-pod'")
+          line=next(x for x in e.splitlines() if "Printed exposed pod rating" in x)
+          # Insert at the same independent validation anchor as in the EA version.
+          lines=e.splitlines(); i=lines.index(line); anchor=lines[i+1]
+          assert m.count(anchor)==1
+          put(p,replace(m,anchor,line+'\n'+anchor))
+          p='shared/weapon-catalog.mjs'
+          put(p,replace(get('MAIN',p),'"class-so-missile-rack","quad-particle-array"','"class-so-missile-rack","class-lh-missile-rack","quad-particle-array"'))
+          p='tests/weapon-catalog.test.mjs'
+          m=get('MAIN',p)
+          m=replace(m,'Object.keys(WEAPON_CATALOG).length,69','Object.keys(WEAPON_CATALOG).length,70')
+          put(p,replace(m,"'heavy-particle-cannon'])","'heavy-particle-cannon','class-lh-missile-rack'])"))
+          # Remaining overlapping files were reviewed: independent edits must auto-merge.
+          unresolved=sp.check_output(['git','diff','--name-only','--diff-filter=U'],text=True)
+          assert not unresolved.strip(),unresolved
+          print('Merged nine EA additions while retaining current main registry and Vorlon weapon changes.')
+          PY
+          git rm .github/workflows/ea-stage15-reconcile.yml
+          git diff --cached --check
+          node scripts/verify-ship-activation.mjs
+          node --input-type=module -e 'import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {WEAPON_CATALOG} from "./shared/weapon-catalog.mjs";const m=JSON.parse(readFileSync("shared/ship-activations.json"));assert.equal(m.enabled.filter(x=>x.startsWith("earth-")).length,45);assert.ok(m.enabled.includes("centauri-lias-v2-2e-sf")&&m.enabled.includes("vorlon-battle-destroyer-v2-2e-sf"));assert.equal(Object.keys(WEAPON_CATALOG).length,70);'
+          git commit -m "Reconcile Stage 15 with main including Vorlon and Centauri registrations"
+          git push origin HEAD:ea-stage15-specialist-import
