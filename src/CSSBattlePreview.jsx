@@ -4,6 +4,7 @@ import Map2D from './Map2D.jsx';
 import ShipSystems from './ShipSystems.jsx';
 import {labelSystem} from '../shared/ship-condition.mjs';
 import CSSResearchActions from './CSSResearchActions.jsx';
+import DiceRequest from './DiceRequest.jsx';
 // The server has already selected each ship's visible libraryId and damage.
 // No true identity lookup, custom uploaded image, or battle command is used.
 export default function CSSBattlePreview({detail,userId,send,busy}){
@@ -15,7 +16,7 @@ export default function CSSBattlePreview({detail,userId,send,busy}){
  <div className="ship-status-grid">{ships.map(s=><button key={s.id} type="button" className="secondary" onClick={()=>{setSelected(s.id);setShowSheet(true);}}><strong>{s.label}</strong><span>{s.owner_id===userId?'Your Fleet':'Opposing Fleet'} · Hex {s.q}, {s.r}</span><span>{s.public_state?.condition?.shipDestroyed?'Destroyed':'Open SCS'}</span></button>)}</div>
  {current&&showSheet&&<ShipSystems key={current.id+':'+current.public_state.libraryId} ship={current} turn={detail.turn} preview onClose={()=>setShowSheet(false)}/>}
  {current&&current.owner_id!==userId&&Object.hasOwn(current.public_state??{},'weaponStatus')&&<div><h3>Observed Weapon Activation</h3>{current.public_state.weaponStatus===null?<p>Activation Status Not Disclosed</p>:Object.entries(current.public_state.weaponStatus).map(([id,active])=><p key={id}>{labelSystem(id,current.public_state.libraryId)} · {active?'Powered':'Inactive'}</p>)}</div>}
- {detail.interactive&&<CSSResearchActions key={detail.turn+':'+detail.phase} {...{detail,userId,send,busy}}/>}
+ {detail.interactive&&(detail.diceRequest?<DiceRequest key={detail.diceRequest.id} {...{detail,userId,send,busy}}/>:<CSSResearchActions key={detail.turn+':'+detail.phase} {...{detail,userId,send,busy}}/>)}
  <h3>Visible Combat Results</h3>{(detail.attacks??[]).map(a=><p key={a.id}>{ships.find(s=>s.id===a.shipId)?.label??'Vessel'} → {ships.find(s=>s.id===a.targetId)?.label??'Vessel'} · {a.weaponId} · {a.hit?'Hit':'Miss'}</p>)}
  {ships.filter(s=>s.owner_id===userId).flatMap(s=>(s.private_state?.trial?.chameleon?.combatJournal??[]).map((r,i)=><p key={s.id+':'+i}>{s.label} · Private Damage Record · Turn {r.turn} · {r.attack?r.attack.hit?'Hit':'Miss':r.hits+' Hits'}</p>))}
  </section>;

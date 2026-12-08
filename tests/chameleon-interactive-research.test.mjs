@@ -94,3 +94,32 @@ test('false weapon announcement is owner-controlled, validated, persistent and i
  t.powerAllocation.deactivated=[t.chameleon.sensorSystemId];
  assert.ok(cssResearchView(s,'p1').ships[1].public_state.weaponStatus);
 });
+
+test('interactive research fire uses owner-only saved public dice, never a raw replay or private roll',()=>{
+ let s=toFire();s.interactiveDice=true;
+ s=act(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1}]}});
+ s=act(s,'p2',{type:'fire',fire:{shots:[]}});
+ const random=sides=>1;let requests=0;
+ for(let n=0;s.phase==='fire_resolution'&&n<100;n++){
+  if(s.diceRequest){
+   const r=s.diceRequest,other=r.actorId==='p1'?'p2':'p1';
+   if(!r.values)requests++;
+   const projected=cssResearchView(s,'p1');
+   assert.equal(projected.diceRequest.id,r.id);
+   assert.equal(projected.diceRequest.presentation,undefined);
+   assert.equal(projected.diceTransaction,undefined);
+   assert.ok(!JSON.stringify(projected).includes(real.id));
+   assert.doesNotMatch(r.label,/Private CSS|End Of Turn Check/);
+   assert.throws(()=>act(s,other,{type:'dice-roll',requestId:r.id},random));
+   assert.throws(()=>act(s,r.actorId,{type:'dice-roll',requestId:r.id,values:[20]},random));
+   s=act(JSON.parse(JSON.stringify(s)),r.actorId,{type:r.values?'dice-ok':'dice-roll',requestId:r.id},random);
+  }else{
+   const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
+   if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},random);
+   else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},random);
+  }
+ }
+ assert.ok(requests>=1);
+ assert.equal(s.turn,2);assert.equal(s.diceRequest,null);
+ assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(real.id));
+});

@@ -14,7 +14,7 @@ export function diceRequestView(s){
 // Commands run against an isolated snapshot. A missing die pauses the command;
 // replay consumes saved results, never fresh randomness or partial mutations.
 export function executeWithDice(state,playerId,command,random,execute){
- if(!state.interactiveDice||state.combatFlow==='automatic')return execute(state,playerId,command,random);
+ if(!state.interactiveDice||state.combatFlow==='automatic'&&state.cssInteractiveResearch!==1)return execute(state,playerId,command,random);
  let tx,serial=state.diceSerial??0;const journal=[];
  if(state.diceRequest){
   const r=state.diceRequest;

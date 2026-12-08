@@ -1,6 +1,7 @@
 // Server-provisioned, ship-only research mode. Never enabled by a client,
 // fleet purchase, production start, or a normal CSS save. A complete ordinary
 // game view is still required before release.
+import {diceRequestView} from './battle-dice.mjs';
 import {hasBattleChameleon,projectedChameleonShip} from './battle-chameleon.mjs';
 import {buildCSSPrivatePreview} from './chameleon-privacy.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -16,7 +17,7 @@ const trial=u=>u.private_state.trial;
 const clone=x=>structuredClone(x);
 const allowedPhases=['power','initiative','ew_commit','ew_disruption','movement','fire_commit','fire_resolution'];
 export function cssResearchInteractive(s){
- return s?.cssInteractiveResearch===1&&hasBattleChameleon(s)&&s.operations!==true&&s.combatFlow==='automatic'&&!s.interactiveDice&&!s.passivePlayerId&&s.mapEnvironment==='normal-space'&&s.ships.length===2&&new Set(s.ships.map(u=>u.owner_id)).size===2&&s.ships.every(u=>{
+ return s?.cssInteractiveResearch===1&&hasBattleChameleon(s)&&s.operations!==true&&s.combatFlow==='automatic'&&!s.passivePlayerId&&s.mapEnvironment==='normal-space'&&s.ships.length===2&&new Set(s.ships.map(u=>u.owner_id)).size===2&&s.ships.every(u=>{
   const t=trial(u),h=hullProfile(t.libraryId),apparent=t.chameleon?.disguiseHullId?hullProfile(t.chameleon.disguiseHullId):null;
   return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&!Object.keys(t.ballisticLaunchers??{}).length&&(!apparent||!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer'].includes(x.kind)));
  });
@@ -63,14 +64,20 @@ export function cssResearchView(s,playerId){
  }
  const own=owns[0],reserves=(s.declarations??[]).filter(d=>d.playerId===playerId).flatMap(d=>d.fire.shots.filter(x=>x.role==='defensive')).map(x=>({shipId:x.shipId,mountId:x.mountId,gun:x.gun}));
  const incoming=attacks.filter(a=>s.ships.find(u=>u.id===a.targetId)?.owner_id===playerId).map(({internalId,...a})=>a);
- return {...v,interactive:true,locked:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'&&requiredActors(s).includes(playerId)?own.id:null,
+ // A request is a public roll, not a copy of its private replay checkpoint.
+ // No presentation metadata may disclose the actual hidden hull or damage.
+ const request=diceRequestView(s);
+ const diceRequest=request?Object.fromEntries(['id','actorId','label','sides','count','unitId','targetId','formula','values'].filter(k=>Object.hasOwn(request,k)).map(k=>[k,clone(request[k])])):null;
+ return {...v,diceRequest,interactive:true,locked:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'&&requiredActors(s).includes(playerId)?own.id:null,
   researchDefence:s.phase==='fire_resolution'&&!s.combatStarted?{incoming,reserves,directions:incomingDirections(s,playerId,attacks)}:null,
   elintDisruption:s.phase==='ew_disruption'?clone((s.elintDisruptions??[]).find(x=>x.removed===null&&x.actorId===playerId)??null):null,
   shuttles:[],fighterFlights:[],tractorLinks:[],elintContext:null};
 }
 const commands={power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_disruption:['elint-disrupt'],movement:['move','movement-done'],fire_commit:['fire'],fire_resolution:['defence','damage-choice']};
 export function executeCSSResearchCommand(s,playerId,command,die){
- if(!cssResearchInteractive(s)||s.status!=='active'||!allowedPhases.includes(s.phase)||!requiredActors(s).includes(playerId)||!commands[s.phase]?.includes(command?.type))fail();
+ if(!cssResearchInteractive(s)||s.status!=='active'||!allowedPhases.includes(s.phase)||!requiredActors(s).includes(playerId))fail();
+ if(s.diceRequest){if(!['dice-roll','dice-ok'].includes(command?.type)||Object.keys(command).some(k=>!['type','requestId'].includes(k))||command.requestId!==s.diceRequest.id)fail();const next=executeBattle(s,playerId,command,die);if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases.includes(next.phase))fail();return next;}
+ if(!commands[s.phase]?.includes(command?.type))fail();
  const c=clone(command),own=s.ships.find(u=>u.owner_id===playerId);
  if(!own||c.shipId!==undefined&&c.shipId!==own.id||c.unitId!==undefined&&c.unitId!==own.id)fail();
  c.shipId=own.id;
