@@ -54,7 +54,8 @@ export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
  const canonical=x=>x==='Centauri Republic'?'Centauri':x==='Minbari Federation'?'Minbari':x==='Narn'?'Narn Regime':x;
- const penetrates=sensorBypasses(attacker,target)||!!a&&(canonical(a)===canonical(b)||['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a))||unitHull(attacker)?.specialRules?.jammerPenetration===true;
+ const ancientTarget=sensorProfile(target)?.firstOneTechnology===true;
+ const penetrates=sensorBypasses(attacker,target)||!!a&&canonical(a)===canonical(b)||!ancientTarget&&(!!a&&['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a)||unitHull(attacker)?.specialRules?.jammerPenetration===true);
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
  if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});
  if(target?.status==='deployed'&&breachingPodProfileById(target.craftType)?.jammer===true)states.push({installed:true,powered:true,penetrates});

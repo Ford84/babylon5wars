@@ -2,6 +2,10 @@
 // implementation and passing rule tests; a source JSON cannot self-certify.
 // Weapon and equipment availability is checked against their own registries.
 export const SHIP_MECHANIC_REGISTRY=Object.freeze({
+  'vorlon-capacitor-power':{implementation:'shared/vorlon-power.mjs; shared/battle-command-power.mjs; shared/battle-movement-phase.mjs; shared/vorlon-combat-bridge.mjs; shared/battle-phase-automatic.mjs; shared/jump-operations.mjs',tests:'tests/vorlon-destroyer-source-combat.test.mjs; tests/vorlon-power-stage2.test.mjs; tests/vorlon-combat-bridge.integration.test.mjs',sourceReference:'Compendium PDF pp234–235; Battle Destroyer Version 2: 2E/SF. Actual complete guided turn verified on b14746a. Explicit standard fleet starting charge convention.'},
+  'vorlon-lightning-attachment':{implementation:'shared/vorchan-damage.mjs; shared/vorlon-power.mjs',tests:'tests/vorlon-destroyer-source-combat.test.mjs',sourceReference:'Compendium PDF pp89–90; original Battle Destroyer SCS. HCV physical forward and side attachment; no invented side block. Forward loss survival verified; general non-base called shots remain outside current simulator scope.'},
+  'vorlon-limited-autonomy':{implementation:'shared/vorlon-power.mjs; shared/ship-condition.mjs; shared/advanced-ship-state.mjs; shared/vorlon-autonomous-shuttles.mjs; shared/carrier-operations.mjs; shared/jump-operations.mjs',tests:'tests/vorlon-destroyer-source-combat.test.mjs; tests/vorlon-activation-blockers.test.mjs',sourceReference:'Compendium PDF pp234–235; Battle Destroyer ordinary shuttle operations only. Two consecutive hangar steps implementation convention; other Vorlon carriers require separate review.'},
+
   "stationary-platform": {
     "implementation": "shared/orbital-satellite.mjs; shared/battle-phase-commands.mjs; shared/ship-condition.mjs; shared/battle-tractors.mjs; shared/battle-initialisation.mjs",
     "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",

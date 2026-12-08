@@ -18,4 +18,5 @@ test('import capability still fails closed',()=>{const r=shipCapabilityReport(ra
 test('report all remaining original Battle Destroyer import capability blockers',()=>{
  const r=shipCapabilityReport(raw); console.log('VORLON_IMPORT_PREFLIGHT '+JSON.stringify({counts:r.counts,blockers:r.activation.blockers}));
  assert.ok(r.activation.blockers.length>0);assert.equal(raw.selectable,false);
+ for(const id of ['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy'])assert.ok(!r.activation.blockers.some(f=>f.path==='sourceMechanics.'+id),id);
 });

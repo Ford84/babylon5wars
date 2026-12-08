@@ -174,3 +174,8 @@ test('default fleet battle explicitly starts capacitor hull at full charge',asyn
  assert.equal(capacitorCharge(state.ships[0].private_state.trial.vorlonPower),24);
  assert.equal(h.selectable,false);
 });
+
+test('advanced sensors retain the First Ones masking exception and ignore younger stealth',async()=>{
+ const {sensorBypasses}=await import('../shared/advanced-defences.mjs');
+ const x=setup();assert.equal(sensorBypasses(x.v,x.b),true);assert.equal(sensorBypasses(x.b,x.v),false);assert.equal(sensorBypasses(x.v,x.v),false);
+});

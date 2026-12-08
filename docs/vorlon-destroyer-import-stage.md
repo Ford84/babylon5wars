@@ -19,3 +19,6 @@ Workflow 48043036928: 246/246 tests passed, including source Battle Destroyer Fl
 
 ## Stage 3A and importer preflight
 Workflow 48054339425 passed 247/247 focused tests, including the actual complete guided combat turn. Fixed conventional readiness-based phase skipping for capacitor weapons. Standard Fleet Battle now explicitly opts into the full capacitor starting-charge scenario convention; custom scenarios may choose per-ship charge. This is a scenario convention, not a printed universal starting value. Add a diagnostic capability report to the existing source tests to identify every remaining registration blocker. No activation receipt or manifest modification yet.
+
+## Stage 3B — measured importer coverage
+Workflow 48054652655 passed 249/249 focused tests. Actual capability report: 107 supported, 0 missing/invalid, 7 unsupported, 2 source-review notes. Three previously unregistered mechanic IDs now mapped to verified implementations and tests. The hull-level capacitor, advanced armour and advanced sensor gates remain, plus advanced armour source-mechanic gate. Cross-tier review corrects legacy blanket ancient jammer penetration against other First Ones, fighter stealth and ballistic stealth targeting. New rules regression pending. No change to the activation manifest or formal source receipt. Original PDF and both exact SVG digests rechecked locally.
