@@ -156,3 +156,19 @@ test('CSS small-craft specialist modes fail before dice are generated',()=>{
  const {s,units}=mixedCraft('fighter-flight');s.declarations[0].fire.shots[1].mode='Pulse';
  assert.throws(()=>prepareCSSStandardTier(s,units(),()=>{throw Error('unexpected die');}),/specialist fire against small craft/);
 });
+
+test('CSS coordinator executes a source-reviewed Sho\'Kos Burst Beam without conventional damage dice',()=>{
+ const s=setup(),h=hullProfile('narn-shokos-v2-2e-sf'),source=make('a','p1',0,1,h),t=source.private_state.trial;
+ for(const guns of Object.values(t.weaponReadiness))for(const gun of Object.values(guns)){gun.lastFiredTurn=0;gun.lastActivatedTurn=0;}
+ t.ewAllocation.offensive.b=6;s.ships[0]=source;
+ s.declarations[0].fire.shots=[{shipId:'a',targetId:'b',mountId:'w_02',gun:1,role:'offensive',mode:'Special',order:1}];
+ const seen=[],die=(sides,context={})=>{assert.equal(sides,20);seen.push(context);return seen.length===1?1:15;};
+ let ended=0;coordinateCombat(s,die,{attackShips:s=>s.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}});
+ assert.equal(ended,1);
+ const realTrial=s.ships[1].private_state.trial,view=buildCSSPrivatePreview(s,'p1',options);
+ assert.equal(marked(realTrial.condition.damage),0);assert.equal(marked(realTrial.chameleon.apparentDamage),0);
+ assert.ok(realTrial.chameleon.apparentDamage.burstBeam);
+ const o=view.events.find(e=>e.type==='css_public_damage').outcomes[0];assert.equal(o.weaponId,'burst-beam');assert.ok(o.kind);
+ assert.ok(!JSON.stringify(view).includes(real.id));
+ assert.ok(realTrial.chameleon.combatJournal[0].dice.burstJournal.length);
+});

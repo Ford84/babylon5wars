@@ -4,6 +4,7 @@ import {CATEGORIES} from './adaptive-armour.mjs';
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
 const clone=x=>structuredClone(x);
 // Explicit scalar trace fields; never serialize the raw flight or dice context.
+const safeSpecial=o=>o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
 const safeTrace=t=>({systemId:t.systemId,armour:t.armour,adaptiveArmour:t.adaptiveArmour,effectiveArmour:t.effectiveArmour,damageIn:t.damageIn,marked:t.marked,damageOut:t.damageOut,armourLost:t.armourLost,destroyed:t.destroyed,...(Number.isInteger(t.slot)?{slot:t.slot,rawDamage:t.rawDamage,armourApplied:t.armourApplied,structureDamage:t.structureDamage,overkill:t.overkill,wasted:t.wasted}: {})});
 // The restricted preview needs own SCS data, not a copy of every runtime
 // field. In particular do not pass private targeting snapshots, EW records,
@@ -24,10 +25,10 @@ export function cssPublicOutcome(o,aliases){
  if(!attackId)throw new RangeError('Missing public CSS outcome identity');
  // The incoming outcome must already be selected from the apparent track.
  const trace=(o.trace??[]).map(safeTrace);
- return {attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
+ return {attackId,targetId:o.targetId,damage:o.damage,...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed===true,shipDestroyed:o.shipDestroyed===true,trace};
 }
 const safeAttack=a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,weaponId:a.weaponId,mode:a.mode,order:a.order,roll:a.roll,targetNumber:a.targetNumber,hit:a.hit});
-const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
+const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,...safeSpecial(o),alreadyDestroyed:o.alreadyDestroyed,shipDestroyed:o.shipDestroyed,trace:(o.trace??[]).map(safeTrace)});
 // A small audited event vocabulary. Anything not explicitly mapped is private
 // until the full ordinary journal has a corresponding safe projection.
 // No raw details, labels, system names, initiative bonuses or real CP totals.
@@ -38,7 +39,7 @@ export function cssPublicEvents(events){
   if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
   if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
   if(e.type==='css_apparent_adaptive_allocated')return [{...base,shipId:e.shipId,allocated:Object.fromEntries(CATEGORIES.filter(c=>Number.isSafeInteger(e.allocated?.[c])&&e.allocated[c]>0).map(c=>[c,e.allocated[c]]))}];
-  if(e.type==='css_apparent_defence_criticals')return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
+  if(['css_apparent_defence_criticals','css_apparent_burst_criticals'].includes(e.type))return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
   if(e.type==='phase_advanced')return [{...base,to:e.to}];
   if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];

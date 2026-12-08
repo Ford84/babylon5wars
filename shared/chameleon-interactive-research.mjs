@@ -83,7 +83,7 @@ export function executeCSSResearchCommand(s,playerId,command,die){
  if(!own||c.shipId!==undefined&&c.shipId!==own.id||c.unitId!==undefined&&c.unitId!==own.id)fail();
  c.shipId=own.id;
  if(c.type==='fire'){
-  if(!Array.isArray(c.fire?.shots)||c.fire.shots.some(x=>x.shipId!==own.id||!cssReplayMode(x)||x.targetIds!==undefined||x.calledShot!=null))fail();
+  if(!Array.isArray(c.fire?.shots)||c.fire.shots.some(x=>x.shipId!==own.id||!cssReplayMode(x,(()=>{const h=hullProfile(trial(own).libraryId),m=h.weaponMounts.find(m=>m.id===x.mountId);return h.weapons.find(w=>w.id===m?.weaponId);})())||x.targetIds!==undefined||x.calledShot!=null))fail();
  }
  if(c.type==='move'&&(c.enterPointId||c.action?.retainPivot))fail();
  if(c.type==='defence'){

@@ -223,3 +223,43 @@ test('gravitic false shield orders and generator criticals do not change real po
  const off=commitCSSDefencePower(result.css,h,2,['gen'],[]);
  assert.deepEqual(off.apparentDefences.advancedSystems.graviticPower.active,[]);
 });
+
+import {prepareCSSBurstJournal,finishCSSBurstCriticals} from '../shared/chameleon-burst-journal.mjs';
+import {burstPowerConstraints} from '../shared/burst-beam-rules.mjs';
+import {replayBurstBeamHit} from '../shared/burst-beam-resolution.mjs';
+test('Burst Beam dual adjudication separates apparent-only, hidden-only and shared non-damage effects',()=>{
+ for(const [a,b] of [[9,9],[6,9],[9,6],[6,6]]){
+  const {target}=setup(),h=hullProfile('narn-shokos-v2-2e-sf'),source=make('a','p1',0,1,h),ships=[source,target];
+  const base={...shot,id:'a:w_02:1',mountId:'w_02',mode:'Special'},p=compareCSSAttack({...base,targetNumber:a,hit:7<=a},{...base,targetNumber:b,hit:7<=b});
+  const state=target.private_state.trial.condition.damage,css=target.private_state.trial.chameleon,before=JSON.stringify(ships);
+  const journal={attackId:base.id,damageDice:[]},port=()=>15;
+  const publicJournal=prepareCSSBurstJournal({shot:p.apparent,source,target:chameleonCombatTarget(target),state:css.apparentDamage,journal,turn:1,die:port});
+  const privateJournal=prepareCSSBurstJournal({shot:p.actual,source,target,state,journal,turn:1,die:port});
+  const result=adjudicateVorchanShipTier({ships,attacks:[{...p.actual,cssComparison:p}],rollJournal:[publicJournal],cssDamageJournal:{[base.id]:privateJournal},turn:1});
+  assert.equal(result.complete,true,JSON.stringify(result.pending));assert.equal(marked(result.states.b),0);
+  assert.equal(!!result.states.b.burstBeam,a>=7);assert.equal(!!result.cssStates.b?.apparentDamage.burstBeam,b>=7);
+  assert.equal(JSON.stringify(ships),before);
+ }
+});
+test('apparent EM shield absorbs Burst Beam automatically and is forced off next turn without real effects',()=>{
+ const {source:ignored,target,ships:unused,h,t}=armourFixture(),source=make('a','p1',0,1,hullProfile('narn-shokos-v2-2e-sf'));
+ const base={...shot,id:'a:w_02:1',mountId:'w_02',mode:'Special',hit:true,breakdown:{shield:{id:'shield_port',strength:2}}};
+ const apparent=chameleonCombatTarget(target),css=t.chameleon,before=JSON.stringify(t.condition);
+ const journal=prepareCSSBurstJournal({shot:base,source,target:apparent,state:css.apparentDamage,journal:{attackId:base.id,damageDice:[]},turn:1,die:()=>{throw Error('EM shield requires no location roll');}});
+ const result=replayBurstBeamHit({source,target:apparent,state:css.apparentDamage,attack:base,turn:1,journal:journal.burstJournal});
+ assert.equal(result.result.kind,'force-deactivate');assert.equal(result.result.systemId,'shield_port');assert.equal(result.result.brownout,0);
+ assert.equal(result.state.tracks.shield_port.marked,0);
+ t.chameleon={...css,apparentDamage:result.state};t.ewAllocation.turn=2;
+ assert.ok(chameleonCombatTarget(target).private_state.trial.powerAllocation.deactivated.includes('shield_port'));
+ t.ewAllocation.turn=3;assert.ok(!chameleonCombatTarget(target).private_state.trial.powerAllocation.deactivated.includes('shield_port'));
+ assert.equal(JSON.stringify(t.condition),before);
+});
+test('undamaged apparent system receives one cumulative Burst Beam critical, independently of the real ship',()=>{
+ const {target}=setup(),t=target.private_state.trial,css=t.chameleon;
+ const id=LIB.scs.systems.find(s=>s.kind==='engine').id,damage=structuredClone(css.apparentDamage);
+ damage.burstBeam={permanentLoss:0,hitsTurn:0,poweredHits:{},criticalTurn:1,criticals:{[id]:8}};damage.criticalCandidates=[id];
+ const before=JSON.stringify(t.condition),r=finishCSSBurstCriticals({...css,apparentDamage:damage},1,()=>8);
+ assert.equal(r.results.length,1);assert.equal(r.results[0].modifier,8);assert.equal(r.results[0].total,16);assert.equal(r.css.apparentConditionEffects.engineLoss,2);
+ assert.deepEqual(finishCSSBurstCriticals(r.css,1,()=>{throw Error('duplicate critical');}).results,[]);
+ assert.equal(JSON.stringify(t.condition),before);
+});

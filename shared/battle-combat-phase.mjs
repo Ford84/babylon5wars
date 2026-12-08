@@ -68,11 +68,12 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   }
   if(t.chameleon){
    const privateRows=tier.attacks.filter(a=>a.targetId===ship.id&&a.cssComparison).map(a=>{
-    const actual=a.cssComparison.actual,d=tier.beamJournals?.[a.id]?.privateJournal??tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
-    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice],...(d.subVolleys?{subVolleys:d.subVolleys}:{}),...(d.volleyRoll!==undefined?{volleyRoll:d.volleyRoll}:{})}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
+    const actual=a.cssComparison.actual,d=tier.burstJournals?.[a.id]?.privateJournal??tier.beamJournals?.[a.id]?.privateJournal??tier.privateJournal[a.id],out=adjudication.cssPrivateOutcomes?.find(x=>x.attackId===a.id);
+    return {turn:s.turn,attack:{...cssPublicAttack(a,tier.snapshot,hullProfile),hit:actual.hit,targetNumber:actual.targetNumber},dice:d?{attackId:a.publicId,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:[...d.damageDice],...(d.subVolleys?{subVolleys:d.subVolleys}:{}),...(d.burstJournal?{burstJournal:d.burstJournal}:{}),...(d.volleyRoll!==undefined?{volleyRoll:d.volleyRoll}:{})}:null,choices:tier.privateChoices[a.id]??null,outcomes:(out?.outcomes??[]).map(o=>cssPublicOutcome(o,aliases))};
    });
    t.chameleon={...t.chameleon,combatJournal:[...(t.chameleon.combatJournal??[]),...privateRows].slice(-200)};
   }
+  applyBurstJumpReset(t,s.turn);
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;

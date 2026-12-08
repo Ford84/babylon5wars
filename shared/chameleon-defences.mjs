@@ -1,3 +1,4 @@
+import {burstPowerConstraints,burstCriticalModifier} from './burst-beam-rules.mjs';
 import {graviticShieldConfig,graviticShieldPowerPlan} from './gravitic-shields.mjs';
 import {crewFor} from './crew-rules.mjs';
 import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from './adaptive-armour.mjs';
@@ -36,10 +37,11 @@ export function commitCSSDefencePower(css,h,turn,deactivated,selected){
  const fixed=fixedSystemPower(h),ids=new Set(systems(h).filter(x=>Object.hasOwn(fixed,x.id)).map(x=>x.id));
  if(deactivated.some(id=>!ids.has(id)))fail('Unknown or non-switchable apparent defence');
  const config=graviticShieldConfig(h),dead=h.scs.systems.filter(x=>(css.apparentDamage.tracks?.[x.id]?.marked??0)>=x.boxes).map(x=>x.id);
- const plan=graviticShieldPowerPlan(config,d.advancedSystems,{turn,selected,dead,deactivated,shutdown:dead.includes('reactor')});
+ const burst=burstPowerConstraints({condition:{damage:css.apparentDamage}},turn,dead);
+ const plan=graviticShieldPowerPlan(config,d.advancedSystems,{turn,selected,dead,deactivated:[...new Set([...deactivated,...burst.forced])],shutdown:dead.includes('reactor')});
  // A conservative apparent maximum, not the real reactor budget: permit any
  // legal hypothetical release of other verified fixed loads.
- if(plan){const maximum=Math.max(0,h.extraPower+crewFor(h).extraPower+Object.entries(fixed).filter(([id])=>!dead.includes(id)&&(!config.generators[id]||deactivated.includes(id))).reduce((n,[,p])=>n+p,0));if(plan.totalPower>maximum)fail('Apparent gravitic shield power exceeds possible reactor output');}
+ if(plan){const maximum=Math.max(0,h.extraPower+crewFor(h).extraPower-burst.permanentLoss-burst.brownout+Object.entries(fixed).filter(([id])=>!dead.includes(id)&&(!config.generators[id]||deactivated.includes(id))).reduce((n,[,p])=>n+p,0));if(plan.totalPower>maximum)fail('Apparent gravitic shield power exceeds possible reactor output');}
  return {...css,apparentDefences:{...d,powerTurn:turn,deactivated:[...deactivated],advancedSystems:{...d.advancedSystems,...(plan?{graviticPower:plan}:{})}}};
 }
 export function apparentDefenceTrial(css,h,turn){
@@ -61,10 +63,11 @@ export function finishCSSDefenceCriticals(css,h,turn,die){
  const n=clone(css),a=n.apparentDefences.advancedSystems,results=[],ids=new Set(systems(h).map(x=>x.id));
  if(!n.apparentDamage.shipDestroyed)for(const id of new Set(n.apparentDamage.criticalCandidates??[])){
   const sys=systems(h).find(x=>x.id===id),marked=n.apparentDamage.tracks?.[id]?.marked??0;
-  if(!sys||marked<=0||marked>=sys.boxes)continue;
+  const burst=burstCriticalModifier({condition:{damage:n.apparentDamage}},turn,id);
+  if(!sys||marked<=0&&!burst||marked>=sys.boxes)continue;
   const roll=die(20);
   if(!Number.isInteger(roll)||roll<1||roll>20)fail('Invalid apparent critical die');
-  const modifier=marked+enhancementCriticalModifier(h,{condition:{damage:n.apparentDamage}},id),total=roll+modifier;
+  const modifier=marked+burst+enhancementCriticalModifier(h,{condition:{damage:n.apparentDamage}},id),total=roll+modifier;
   results.push({systemId:id,roll,modifier,total,effects:applyDefensiveCritical(a,id,sys.kind,total)});
  }
  n.apparentDamage.criticalCandidates=(n.apparentDamage.criticalCandidates??[]).filter(id=>!ids.has(id));

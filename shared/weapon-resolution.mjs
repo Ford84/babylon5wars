@@ -87,7 +87,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
     // The damage journal consumes the verified stack, not the anchor.
    }else{preview=previewTarget(target);blockers.push(...preview.blockers);}
    if(chameleonDisguised(cssOf(target))){
-    if(!compareChameleon||automaticHit||!cssReplayMode({...shot,pulseStack}))throw new RangeError('CSS attack requires dual-record combat resolution');
+    if(!compareChameleon||automaticHit||!cssReplayMode({...shot,pulseStack},weapon))throw new RangeError('CSS attack requires dual-record combat resolution');
     apparentPreview=previewTarget(chameleonCombatTarget(target),null);blockers.push(...apparentPreview.blockers);
    }
   }catch(e){blockers.push('Targeting unavailable: '+e.message)}

@@ -49,7 +49,7 @@ export default function CSSResearchActions({detail,userId,send,busy}){
  {phase==='ew_commit'&&<ApparentEW {...props}/>}
  {phase==='ew_disruption'&&<ElintDisruption {...props} userId={userId}/>}
  {phase==='movement'&&<Movement {...props}/>}
- {phase==='fire_commit'&&<><p>Standard, Raking, Piercing And Single-Target Pulse Only. No Called Shots.</p><Weapons {...props}/></>}
+ {phase==='fire_commit'&&<><p>Standard, Raking, Piercing, Single-Target Pulse And Ship-Target Burst Beam. No Called Shots.</p><Weapons {...props}/></>}
  {phase==='fire_resolution'&&<Defence {...props}/>}
  </section>;
 }

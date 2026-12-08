@@ -1,3 +1,4 @@
+import {finishCSSBurstCriticals} from './chameleon-burst-journal.mjs';
 import {shieldProjectionSnapshot} from './advanced-defences.mjs';
 import {finishCSSDefenceCriticals} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
@@ -184,7 +185,9 @@ function endTurn(s,die){
  for(const ship of s.ships){const t=trial(ship);if(chameleonDisguised(t.chameleon)&&t.chameleon.apparentDefences){
   const apparent=finishCSSDefenceCriticals(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=apparent.css;
   if(apparent.results.length)record(s,'css_apparent_defence_criticals',{shipId:ship.id,results:apparent.results});
- }const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
+ }
+ if(chameleonDisguised(t.chameleon)){const burst=finishCSSBurstCriticals(t.chameleon,s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=burst.css;if(burst.results.length)record(s,'css_apparent_burst_criticals',{shipId:ship.id,results:burst.results});}
+ const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
 }
 function resolveFighterShipDamage(s,choices,die=null){

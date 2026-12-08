@@ -1,3 +1,5 @@
+import {burstPowerConstraints} from './burst-beam-rules.mjs';
+import {shockReactorCapacityForHull} from './advanced-ship-state.mjs';
 import {apparentDefenceTrial,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 // CSS combat adapters: authoritative snapshots and canonical reducers, never public payloads.
 import {chameleonDisguised,classifyChameleonHit,commitApparentDamage,queueChameleonHiddenDamage,observeChameleonDie,takeChameleonHiddenDamage} from './chameleon-sensors.mjs';
@@ -14,10 +16,18 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const h=lookup(css.disguiseHullId);
  if(!h)fail('Missing registered CSS apparent hull');
  const t=unit.private_state.trial;
- const defences=apparentDefenceTrial(css,h,t.ewAllocation?.turn??t.powerAllocation?.turn??1);
+ const turn=t.ewAllocation?.turn??t.powerAllocation?.turn??1,defences=apparentDefenceTrial(css,h,turn);
+ const condition={...newCondition(h.id),damage:structuredClone(css.apparentDamage),...(css.apparentConditionEffects?{effects:structuredClone(css.apparentConditionEffects)}:{})};
+ const dead=h.scs.systems.filter(x=>(condition.damage.tracks[x.id]?.marked??0)>=x.boxes).map(x=>x.id);
+ const burst=burstPowerConstraints({condition},turn,dead);
+ const loss=(condition.effects.reactorLoss??0)+burst.permanentLoss+(condition.damage.shockPowerLoss??0);
+ const poweredOff=dead.includes('reactor')||loss>0&&loss>=shockReactorCapacityForHull(h);
+ const powerAllocation={turn,deactivated:[...new Set([...(defences.powerAllocation?.deactivated??[]),...burst.forced])],reactorShutdown:poweredOff||defences.powerAllocation?.reactorShutdown===true};
+ // The fake jump recharge is independent of the actual vessel.
+ const jumpReset=condition.damage.burstBeam?.jumpReset;
  return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,...(unit.projectedShieldBonus?{projectedShieldBonus:structuredClone(unit.projectedShieldBonus)}:{}),...(unit.shieldTerrain?{shieldTerrain:unit.shieldTerrain}:{}),
  public_state:{libraryId:h.id,hullClass:h.class,rolled:unit.public_state?.rolled},
- private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition:{...newCondition(h.id),damage:structuredClone(css.apparentDamage)},...defences}}};
+ private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition,...defences,powerAllocation,...(jumpReset?{jump:{readyTurn:jumpReset.readyTurn}}:{})}}};
 }
 // A pair contains both outcomes and breakdowns. Only the apparent result is
 // eligible for opponent publication; the real result is server/owner private.
@@ -27,14 +37,14 @@ export function compareCSSAttack(actual,apparent){
  if(hits.actualHit!==actual.hit||hits.apparentHit!==apparent.hit)fail('CSS hit result disagrees with canonical targeting');
  return {actual,apparent,...hits};
 }
-export const cssReplayMode=shot=>!shot.collateralFor&&!shot.calledShot&&!shot.pulseStack&&['Standard','Raking','Piercing','Pulse'].includes(shot.mode??'Standard');
+export const cssReplayMode=(shot,weapon)=>!shot.collateralFor&&!shot.calledShot&&!shot.pulseStack&&(['Standard','Raking','Piercing','Pulse'].includes(shot.mode??'Standard')||shot.mode==='Special'&&weapon?.id==='burst-beam');
 // Replay one attack against both records using the ordinary ship-tier reducer.
 // Each side has its own hit chart, system choices and (where necessary) dice.
 // A shared roll does not mean a shared defender selection or hit-location token.
 // No partial damage is returned for an unresolved attack.
 export function replayCSSShipAttack({unit,ships,pair,realDamage,publicJournal,privateJournal,publicChoices={},privateChoices={},turn,adjudicate,lookup=hullProfile}){
  const css=cssOf(unit);
- if(!chameleonDisguised(css)||pair.actual.targetId!==unit.id||pair.apparent.targetId!==unit.id||!cssReplayMode(pair.actual))fail('Unsupported CSS ship attack replay');
+ if(!chameleonDisguised(css)||pair.actual.targetId!==unit.id||pair.apparent.targetId!==unit.id||!cssReplayMode(pair.actual,(()=>{const h=lookup(ships.find(x=>x.id===pair.actual.shipId)?.private_state?.trial?.libraryId),m=h?.weaponMounts.find(x=>x.id===pair.actual.mountId);return h?.weapons.find(w=>w.id===m?.weaponId);})()))fail('Unsupported CSS ship attack replay');
  const compare=compareCSSAttack(pair.actual,pair.apparent);
  const apparentUnit=chameleonCombatTarget(unit,lookup);
  const apply=(shot,target,state,journal,choices)=>{
