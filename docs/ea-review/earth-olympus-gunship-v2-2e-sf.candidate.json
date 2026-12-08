@@ -11,13 +11,29 @@
     ],
     "printedPowerShortage": -4,
     "printedInterceptorDefence": 12,
-    "printedDeployment": "Uncommon/Rare"
+    "printedDeployment": "Uncommon/Rare",
+    "stage2": {
+      "sourceSha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "sourceVectorCells": 361,
+      "shipCells": 341,
+      "shuttleCells": 20,
+      "geometryGroups": 28,
+      "editableTextElements": 164,
+      "liveSvgSha256": "aff8f06d10f628ddc474317280d5fa21be2069d809f8859ab9551f1baf1c6569",
+      "staticSvgSha256": "d0b256291dbb6413a4cfa57694fe30acdbfefbe0c840d0b045363d5ad371edf1",
+      "converterVersion": "PyMuPDF 1.26.7, repository conversion algorithm reproduced locally",
+      "browser": "Standalone Chromium previews rendered; title overlap with missing project fonts remains",
+      "deployment": "Proposed conservative Rare; literal Uncommon/Rare is not recognised by existing validator; Compendium PDF p114 defines both separately.",
+      "existingPortOverride": "shared/source-hit-location.mjs; registered mechanic port-natural-twenty-command",
+      "powerShortage": "Schema minimum zero; explicit 4, extraPower -4.",
+      "parentActivated": true,
+      "schemaSubsetCheck": "Pass; repository schema constraints independently evaluated, canonical importer not executed"
+    }
   },
   "remaining": [
-    "Check powerShortage sign against schema/runtime; extraPower is printed -4.",
-    "Confirm deployment restriction mapping and inherited port natural-20 exception in runtime.",
-    "Generate both SVGs with repository converter, inspect exact track alignment, and run canonical importer dry run.",
-    "Create genuine final source review receipt only after completed bundle comparison; apply via importer and require consolidated merge gate."
+    "Confirm historical availability interpretation (conservative Rare proposed).",
+    "Verify editable title with actual project font CSS and canonical importer dry run.",
+    "Issue genuine source review receipt only once full comparison is complete; apply importer and require consolidated merge gate."
   ],
   "candidate": {
     "schemaVersion": 2,
@@ -4169,9 +4185,9 @@
     ],
     "scsImage": "/images/earth-olympus-gunship-v2-schematic.svg",
     "variantOf": "earth-olympus-v3-2e-sf",
-    "deployment": "Uncommon/Rare",
+    "deployment": "Rare",
     "specialNotes": [
-      "Olympus Variant (Uncommon/Rare)",
+      "Olympus Variant (Uncommon/Rare); conservative proposed Rare classification pending historical source clarification.",
       "Printed defence 15 (12) on all aspects; parenthetical interceptor defence is not a shield rating."
     ],
     "modelDeferred": true,
