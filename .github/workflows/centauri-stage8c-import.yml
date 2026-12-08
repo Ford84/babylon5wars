@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'ship-imports-prepared/centauri-*/**'
+      - 'ship-imports-pending/centauri-dargan-v2-2e-sf/**'
+      - 'shared/ships/centauri/centauri-lias-v2-2e-sf*.mjs'
+      - 'shared/ship-activations.json'
+      - 'tests/centauri-stage8*.test.mjs'
       - 'scripts/centauri-stage8c-browser.mjs'
       - 'tests/fixtures/centauri-stage8c-scs.*'
       - '.github/workflows/centauri-stage8c-import.yml'
@@ -18,10 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Dry-run actual candidate and real checked-in SVGs
+      - name: Verify actual Lias registration and Dargan development import
         run: |
-          node scripts/import-ship.mjs ship-imports-prepared/centauri-lias-v2-2e-sf
-          node scripts/import-ship.mjs ship-imports-prepared/centauri-dargan-v2-2e-sf --development
+          node --input-type=module -e "import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs'; import {verifyActivation} from './scripts/verify-ship-activation.mjs'; import assert from 'node:assert/strict'; const h=IMPORTED_SHIP_SOURCES.find(x=>x.id==='centauri-lias-v2-2e-sf'); assert.ok(h?.automaticCombatReady); assert.deepEqual(await verifyActivation(h),[]);"
+          node scripts/import-ship.mjs ship-imports-pending/centauri-dargan-v2-2e-sf --refresh
+          node --test tests/centauri-stage8-source-candidates.test.mjs tests/centauri-stage8c-operations.test.mjs
           git diff --exit-code
       - name: Minimal source checkout for local original-PDF import
         run: |
@@ -47,8 +52,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Exercise real SCS rendering and cargo overlay in local fixtures
         run: |
-          cp ship-imports-prepared/centauri-lias-v2-2e-sf/*.svg public/images/
-          cp ship-imports-prepared/centauri-dargan-v2-2e-sf/*.svg public/images/
+          cmp ship-imports-prepared/centauri-lias-v2-2e-sf/lias-live.svg public/images/lias-live.svg
+          cmp ship-imports-prepared/centauri-lias-v2-2e-sf/lias-v2-schematic.svg public/images/lias-v2-schematic.svg
+          cp ship-imports-pending/centauri-dargan-v2-2e-sf/*.svg public/images/
           npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/stage8c-vite.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; cat /tmp/stage8c-vite.log' EXIT

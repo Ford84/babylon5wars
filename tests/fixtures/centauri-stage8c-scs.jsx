@@ -1,4 +1,4 @@
-// Local acceptance fixture only. No catalogue registration or Worker route.
+// Lias uses the real registered catalogue; Dargan remains a local SCS-only fixture.
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import * as THREE from 'three';
@@ -6,15 +6,16 @@ import ShipSystems from '../../src/ShipSystems.jsx';
 import {loadModelAsset} from '../../src/model-loaders.js';
 import {hullModel} from '../../shared/ship-assets.mjs';
 import {shipWeapon} from '../../shared/weapon-catalog.mjs';
-import {setClientBattleHulls} from '../../shared/hull-registry.mjs';
+import {hullProfile,setClientBattleHulls} from '../../shared/hull-registry.mjs';
 import {initialVorchanDamage} from '../../shared/vorchan-damage.mjs';
 import {carrierCargoFlyers} from '../../shared/cargo-rules.mjs';
 import lias from '../../ship-imports-prepared/centauri-lias-v2-2e-sf/ship.json';
 import dargan from '../../ship-imports-prepared/centauri-dargan-v2-2e-sf/ship.json';
 import '../../src/style.css';
 const raw=new URLSearchParams(location.search).get('ship')==='dargan'?dargan:lias;
-const h={...raw,id:'custom-test:stage8c-'+raw.id,weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
-setClientBattleHulls([h]);
+const h=raw===lias?hullProfile(raw.id):{...raw,id:'custom-test:stage8c-'+raw.id,weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
+if(raw===lias&&!h?.selectable)throw Error('Registered Lias not selectable');
+setClientBattleHulls(raw===lias?[]:[h]);
 const sourceDamage=initialVorchanDamage(h.id),markedDamage=structuredClone(sourceDamage);
 const system=h.scs.systems.find(s=>s.kind==='structure');markedDamage.tracks[system.id].marked=1;
 window.expectedDamageRect=system.damageBoxes[0].rect;

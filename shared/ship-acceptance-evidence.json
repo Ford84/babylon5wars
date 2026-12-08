@@ -1867,6 +1867,78 @@
         "schematic": "ecf3bec490656e143c299de054f8d90f038815ef8871bdd8c13911a44e96475d",
         "editable": "53bd0384296e604b0f1ca6c13d26b3daa9c49fdae1fe9cc98c48f2257a7d16ac"
       }
+    },
+    "earth-artemis-escort-frigate-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-artemis-escort-frigate-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
+      "sourceReview": "Original official Artemis Escort Frigate (Zeta Model), Version 2: 2E/SF, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 312 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Six medium pulse mounts, four standard particle beams, two Mk-I interceptors; pulse mount numbers 3 and 4 resolve on primary chart.",
+      "recordSha256": "bf44a075bbd34e69e645738cd75362d7bc13e5acebf27b6beb2f736a9fa43b9f",
+      "assets": {
+        "schematic": "01bfc4a8f8426b01b7e4c9392bc9411a18450642a6d952f4f7796a9d98f57c35",
+        "editable": "37ca578a7c337ba62b47a9603953cbd528e1d6b9268ed87d748142af3212e26d"
+      }
+    },
+    "earth-cronos-attack-frigate-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-cronos-attack-frigate-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+      "sourceReview": "Original official Cronos Attack Frigate (Alpha Model), Version 2: 2E/SF2, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 379 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Three heavy pulse mounts, four railguns, four standard particle beams, four Mk-II interceptors; railguns 4/5 on forward chart; no jump engine.",
+      "recordSha256": "97f573883191590efaf4640ab26d07939d8812887219e0db699d7520dbd5854e",
+      "assets": {
+        "schematic": "9acf5e059a93be4085980da9ef35e21bad8495fa087ecb582d63c0caad36cb3d",
+        "editable": "ec40a6fb773a5ccafa265f7bddada03a6ed05389f4c4a0a52ba9fca7bda22f3c"
+      }
+    },
+    "earth-hyperion-rail-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-hyperion-rail-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "10ef3d65087b964dbec153f4f55092e5e32b3b394b999bb369634e2a38d8d42f",
+      "sourceReview": "Original official Hyperion Rail Cruiser (Zeta Model), Version 2: 2E/SF, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 524 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Five railguns, two medium pulse mounts, three shared-arc standard particle beams, four Mk-I interceptors; rare variant, six fighters; source forward railgun and side chart ranges retained.",
+      "recordSha256": "2f148f467ea209c098f2c5ffa3311a558ad4e9b812ac8db866953a7deafd8f36",
+      "assets": {
+        "schematic": "e7358827819c8f5dadc1fb4994b50fb2e7bc96b4a7ebc37cd960f6b0125d80ae",
+        "editable": "7505c79d738fe32462959e86498ddce4b38a257652ef405a2149ae4077ea5ece"
+      }
+    },
+    "earth-tethys-laser-boat-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-laser-boat-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+      "sourceReview": "Original official Tethys Laser Boat (Eta Model), Version 2: 2E/SF, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 177 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Sensor rating 5, 15-cell reactor, medium and light laser weapons; source common variant.",
+      "recordSha256": "79733acf6f973afda1c0187ab918580456c1dfb7680e89c3ec8db9559fae52b6",
+      "assets": {
+        "schematic": "ac5d54644654c8bfbc186dc2f9e3e180333a6583fff2f36ba15ddf5d2e6e8c9a",
+        "editable": "27e77a1ac773408e75ad5bdde7e4a71aea708b6490cb36071af640665398f4df"
+      }
+    },
+    "earth-tethys-police-leader-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "earth-tethys-police-leader-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "3f621f71506a2f20a458301b71c4c32653f6ad909a1c05375061d8fcf356fe35",
+      "sourceReview": "Original official Tethys Police Leader (Iota Model), Version 2: 2E/SF, page 1, independently reopened from the original archive. Compared printed specifications, manoeuvring tables, unprotected defence, armour, system ratings, all numbered weapon icons and grey arc vectors, weapon card statistics and printed hit chart ranges/physical-system targets against the new record. Numbered source overlay inspected; all 182 hull cells plus 20 shuttle cells independently matched the original direct vector extraction, no duplicates or overlaps. Static and editable SVGs reproduce exactly from original PDF; original text positions and project font roles retained. No model supplied; tactical counter. Sensor rating 6, extra power +2, medium lasers and light pulse weapons; source uncommon variant.",
+      "recordSha256": "2f634ca30355805fda61a60ea5f3aaba2631edb829d350a343e868a101e657d2",
+      "assets": {
+        "schematic": "5e97644afc0d1171306678abce971ccf670292228d34d2d9acd4b2531e65be76",
+        "editable": "f804ca6d5b702a8758a9a4276fa49132be690439935bb19a2d1094c15106c1da"
+      }
+    },
+    "centauri-lias-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-lias-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+      "sourceReview": "Compared original Centauri Lias Supply Ship, Ships of the Fleet Version 2: 2E/SF p.1, with source record and original schematic and editable SVG. Rechecked printed statistics, all five hit charts, system locations, armour and ratings, four numbered Twin Array sectors, five 10-box unarmed cargo shuttles and four cargo holds. Exact one-to-one source geometry audit of 542 system plus 50 craft cells (0.002 PDF point tolerance); original PDF matched supplied archive member. Actual SVG/model and cargo scenario tests passed on PR 162 commit 6d394e6 (Centauri Stage 8C workflow 48017692987). Centauri shuttle profile and cargo handling use shared rules. Source review completed 8 December 2026.",
+      "recordSha256": "cdd46fe56d155e52d98b7d999285dce4afc5063a738a02eecb30493c6e3881df",
+      "assets": {
+        "schematic": "50f77758cfd9c07e1f69c6432e87430755f18d3a7a88404e9ee5d342be1a80e5",
+        "editable": "ec69af023870bc6a5be3f05a3562b86b424d5f0d91bf470fdcfa777a35e3315e"
+      }
     }
   }
 }

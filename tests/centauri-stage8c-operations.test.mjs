@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import {readFile,mkdtemp,mkdir,writeFile,rm,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
-import {hullProfile,setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {createBattle} from '../shared/automated-battle.mjs';
 import {prepareShip,importShip} from '../scripts/import-ship.mjs';
 import {canReuseShipModel,hullModel,tacticalShuttleModel} from '../shared/ship-assets.mjs';
@@ -16,10 +18,9 @@ import {reconcileBattleCargo} from '../shared/battle-cargo.mjs';
 import {CENTAURI_CARGO_SHUTTLE,NARN_CARGO_SHUTTLE,cargoFlyerTrackMarkers,isCargoFlyer} from '../shared/cargo-rules.mjs';
 const raw=JSON.parse(readFileSync(new URL('../ship-imports-prepared/centauri-lias-v2-2e-sf/ship.json',import.meta.url),'utf8'));
 const modelPath='public'+raw.modelUrl;
-const players=[{user_id:'p1'},{user_id:'p2'}],scopedId='custom-test:stage8c-lias';
+const players=[{user_id:'p1'},{user_id:'p2'}];
 function fixture(){
- const h={...prepareShip(raw),id:scopedId,selectable:true,automaticCombatReady:true};
- setClientBattleHulls([h]);
+ const h=hullProfile(raw.id);assert.equal(h?.selectable,true);assert.equal(h.automaticCombatReady,true);
  const enemy=hullProfile('centauri-vorchan-v3-2e-sf');
  const rows=[h,enemy].map((x,i)=>({id:i?'b':'a',label:x.name,owner_id:players[i].user_id,q:i?12:4,r:4,facing:i?4:1,speed:0,private_state:{trial:{libraryId:x.id,shipDataRevision:x.dataRevision,fighterFlights:{}}}}));
  const s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',scenario:{id:'lias-cargo-test',label:'Cargo test',terrain:'Clear Space',cargoManifest:{a:{cargo_a:8,cargo_b:4,cargo_c:40}}},initialDie:()=>2});
@@ -27,7 +28,8 @@ function fixture(){
 }
 test('Lias source candidate reuses only its prepared model and resolves valid GLB',async()=>{
  assert.ok(canReuseShipModel(raw));validateAssetBytes(await readFile(new URL('../'+modelPath,import.meta.url)),'glb-gzip');
- const p=prepareShip(raw);assert.equal(p.modelConfig.mapSize,14);assert.equal(p.modelUrl,raw.modelUrl);assert.equal(hullProfile(raw.id),null);
+ const p=prepareShip(raw,[]);assert.equal(p.modelConfig.mapSize,14);assert.equal(p.modelUrl,raw.modelUrl);assert.equal(hullProfile(raw.id).selectable,true);
+ assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(h=>h.id===raw.id)),[]);
  assert.equal(tacticalShuttleModel({craftType:CENTAURI_CARGO_SHUTTLE.id}),null,'Unarmed cargo shuttle must not display an armed Larisi');
 });
 test('Canonical importer transaction using Lias data, real existing GLB and synthetic source-review fixture only',async()=>{
@@ -44,11 +46,10 @@ test('Canonical importer transaction using Lias data, real existing GLB and synt
   await assertMissing(resolve(root,'public/images/lias-live.svg'));
   const applied=await importShip(bundle,{...options,apply:true});assert.equal(applied.registered,true);assert.equal(applied.modelStatus,'reused');
   const record=await assertRegisteredReview(root,bundle,raw.id);assert.equal(record.modelUrl,raw.modelUrl);assert.equal(record.hangar.cargoFlyers,5);
-  assert.equal(hullProfile(raw.id),null);
+  assert.equal(hullProfile(raw.id).selectable,true);
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
-test('Exact Lias candidate operations initialise manifest, dedicated craft, transfers, launch, recovery and damage',()=>{
- try{
+test('Registered Lias operations initialise manifest, dedicated craft, transfers, launch, recovery and damage',()=>{
   const {s,ship,h,craft}=fixture(),t=ship.private_state.trial;
   assert.equal(craft.length,5);assert.ok(craft.every(isCargoFlyer));assert.ok(craft.every(c=>c.stats.boxes===10&&c.stats.weapon===null));
   assert.equal(t.cargo.cargo_a.units,8);assert.equal(t.cargo.cargo_c.units,40);assert.equal(hangarOptions(s,ship).rate,1);assert.equal(hangarOptions(s,ship).capacity,5);
@@ -73,7 +74,6 @@ test('Exact Lias candidate operations initialise manifest, dedicated craft, tran
   t.condition.damage.tracks.hangar.marked=1;assert.equal(hangarOptions(s,ship).lossRequired,1);
   applyHangar(s,ship,{loss:[b.id]});assert.equal(b.status,'destroyed');assert.equal(b.cargoLost,1);assert.equal(cargoFlyerTrackMarkers(h,ship.id,[b]).length,10);
   assert.equal(t.cargo.cargo_a.units,4);
- }finally{setClientBattleHulls([]);}
 });
 test('Geometry matching rejects duplicated, omitted or shifted source cells',()=>{
  const allCells=[...raw.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.rect)),...raw.scs.cargoFlyerTracks.flatMap(t=>t.damageBoxes.map(b=>b.rect))];
