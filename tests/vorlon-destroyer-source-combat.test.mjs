@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setClientBattleHulls,hullProfile} from '../shared/hull-registry.mjs';
+import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {shipWeapon} from '../shared/weapon-catalog.mjs';
+import {newCondition,projectTrial,effectiveCondition} from '../shared/ship-condition.mjs';
+import {initialiseAdvancedState,advancedDefenceCondition} from '../shared/advanced-ship-state.mjs';
+import {initialiseVorlonTrial,vorlonScenarioCharge,prepareVorlonAllocation,settleVorlonMovement,capacitorCharge,vorlonRepairCondition} from '../shared/vorlon-power.mjs';
+import {prepareModernFire} from '../shared/vorlon-combat-bridge.mjs';
+import {resolveVorchanShipFire,attackId,initialWeaponHistory} from '../shared/weapon-resolution.mjs';
+import {shipDamageDice} from '../shared/ship-damage-dice.mjs';
+import {rollVorchanDamage,damageSystemCandidates} from '../shared/vorchan-damage.mjs';
+import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
+import {checkMountArc} from '../shared/weapon-targeting.mjs';
+import {thrusterGroups} from '../shared/manoeuvre-thrusters.mjs';
+import {beginSelfRepairTurn,selfRepairBudget} from '../shared/self-repair.mjs';
+const source=JSON.parse(readFileSync(new URL('../ship-imports/vorlon-stage2/battle-destroyer.draft.json',import.meta.url),'utf8'));
+// Exercise the actual transcribed SCS and catalogue cards under the scoped test
+// registry. Only the ID changes. No synthetic geometry, no activation flags.
+const h={...source,id:'custom-test:vorlon-destroyer-source',weapons:source.weapons.map(w=>shipWeapon(w.id,w.mounts))};
+const enemy=hullProfile(LIB.id);
+function setup({charge=12,shutdown=false,commandLost=false,extraThrust=0}={}){
+ setClientBattleHulls([h]);
+ let t={libraryId:h.id,condition:beginSelfRepairTurn(h,newCondition(h.id),1),weaponReadiness:initialWeaponHistory(1,h.id),advancedSystems:initialiseAdvancedState(h),ewAllocation:{turn:1,offensive:{b:4},defensive:0}};
+ if(commandLost)t.condition.damage.tracks.command.marked=16;
+ t=initialiseVorlonTrial(h,t,vorlonScenarioCharge(h,{vorlonStartingCharge:{v:{power_capacitor:charge}}},'v'));
+ const p=prepareVorlonAllocation({hull:h,trial:t,turn:1,condition:effectiveCondition(t,1),shutdown,purchasedThrust:extraThrust});
+ t=projectTrial(settleVorlonMovement(h,{...t,vorlonPower:p.state,powerAllocation:p.allocation},1),1);
+ const v={id:'v',owner_id:'p1',q:0,r:0,facing:1,speed:0,public_state:{libraryId:h.id},private_state:{trial:t}};
+ const b={id:'b',owner_id:'p2',q:4,r:0,facing:4,speed:0,public_state:{libraryId:enemy.id},private_state:{trial:projectTrial({libraryId:enemy.id,condition:newCondition(enemy.id),weaponReadiness:initialWeaponHistory(1,enemy.id),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false},ewAllocation:{turn:1,offensive:{v:2},defensive:0}},1)}};
+ return {v,b,t,ships:[v,b]};
+}
+test.after(()=>setClientBattleHulls([]));
+test('original source hull powers up with real 24 capacity, 12 free thrust and 12 sensors',()=>{
+ const {t}=setup({extraThrust:1});const c=effectiveCondition(t,1);assert.equal(capacitorCharge(t.vorlonPower),21);assert.equal(c.freeThrust,12);assert.equal(c.sensorStrength,12);assert.equal(c.powerOff,false);
+ const g=thrusterGroups(h.id);assert.equal(g.aft.length,4);assert.equal(g.forward.length,2);assert.equal(g.port.length,1);assert.equal(g.starboard.length,1);
+ assert.deepEqual(damageSystemCandidates('lightning_cannon','forward',h.id),['lightning_port','lightning_starboard']);
+});
+test('real SCS shutdown leaves free thrust and EW available, switches off all four shields and doubles repair',()=>{
+ const {t}=setup({charge:0,shutdown:true});const c=effectiveCondition(t,1),d=advancedDefenceCondition(h,t,1,c.destroyedSystems);
+ assert.equal(capacitorCharge(t.vorlonPower),24);assert.equal(c.freeThrust,12);assert.equal(c.sensorStrength,12);assert.equal(d.shields.length,4);assert.ok(d.shields.every(x=>x.strength===0));
+ assert.equal(selfRepairBudget(h,vorlonRepairCondition(h,t,1),'self_repair').perTurn,8);
+});
+test('real SCS command loss applies autonomy without disabling engine or sensors',()=>{
+ const {t}=setup({charge:0,commandLost:true});const c=effectiveCondition(t,1),d=advancedDefenceCondition(h,t,1,c.destroyedSystems);
+ assert.equal(c.commandDisabled,false);assert.equal(c.freeThrust,9);assert.equal(c.sensorStrength,10);assert.equal(c.initiativeModifier,-2);assert.equal(capacitorCharge(t.vorlonPower),9);
+ assert.ok(d.shields.every(x=>x.strength===3));assert.equal(selfRepairBudget(h,vorlonRepairCondition(h,t,1),'self_repair').perTurn,2);
+});
+test('real forward arcs support medium Lightning Cannon and boosted Discharge Gun in same turn',()=>{
+ const x=setup();for(const m of h.weaponMounts)assert.equal(checkMountArc({shooter:x.v,target:x.b,arc:m.arc}).allowed,true,m.id);
+ const orders=[{id:'m',kind:'lightning',mountIds:['lightning_port','lightning_starboard'],role:'offensive',targetId:'b',order:1,mode:'Raking'},{id:'d',kind:'discharge',mountId:'discharge_forward',powerLevel:3,role:'offensive',targetId:'b',order:2,mode:'Raking'}];
+ const p=prepareModernFire({ship:x.v,ships:x.ships,trial:x.t,turn:1,orders,ewSnapshot:x.ships});x.v.private_state.trial=p.trial;
+ assert.equal(capacitorCharge(p.trial.vorlonPower),14);
+ const out=resolveVorchanShipFire({turn:1,ships:x.ships,declarations:[{playerId:'p1',fire:p.fire}],defences:[],rolls:p.fire.shots.map(s=>({attackId:attackId(s),roll:1})),terrainVerified:true});
+ assert.equal(out.complete,true,JSON.stringify(out.results.flatMap(a=>a.blockers)));assert.equal(out.results.length,2);
+ assert.ok(out.results.every(a=>a.hit));
+ const dice=out.results.map(a=>({attackId:a.id,...shipDamageDice(null,a,()=>5),subVolleys:[]}));
+ assert.deepEqual(dice.map(a=>a.damageDice.length),[2,4]);
+ assert.equal(rollVorchanDamage({committedShot:out.results[0],dice:dice[0].damageDice,range:4}).damage,26);
+ assert.equal(rollVorchanDamage({committedShot:out.results[1],dice:dice[1].damageDice,range:4}).damage,24);
+ dice[0].subVolleys=[{locationRoll:16},{locationRoll:16},{locationRoll:16}];
+ dice[1].subVolleys=[{locationRoll:16},{locationRoll:16},{locationRoll:16}];
+ const r=adjudicateVorchanShipTier({turn:1,ships:x.ships,attacks:out.results,rollJournal:dice,defenderChoices:Object.fromEntries(out.results.map(a=>[a.id,{incoming:'forward'}]))});
+ assert.equal(r.complete,true,JSON.stringify(r.pending));assert.ok(r.states.b.tracks.forward_structure.marked>0);
+});
