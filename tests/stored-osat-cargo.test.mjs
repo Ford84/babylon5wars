@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialiseCargoHolds,reconcileHold,cargoTransferOptions,planCargoTransfers,STORED_OSAT_BOXES,CENTAURI_CARGO_SHUTTLE} from '../shared/cargo-rules.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {initialiseBattleCargo,reconcileBattleCargo,cargoHangarView} from '../shared/battle-cargo.mjs';
+const system={id:'cargo_a',kind:'cargo',verified:true,boxes:80,transferRate:2};
+const h={scs:{systems:[system]}};
+test('stored OSAT capacity is forty cargo boxes per satellite; normal cargo shares remaining space',()=>{
+ assert.equal(STORED_OSAT_BOXES,40);
+ assert.throws(()=>initialiseCargoHolds(h,{tracks:{}},{cargo_a:1},{cargo_a:2}),/40 boxes/);
+ assert.throws(()=>initialiseCargoHolds(h,{tracks:{}},{},{cargo_a:3}),/40 boxes/);
+ assert.throws(()=>initialiseCargoHolds(h,{tracks:{}},{},{cargo_a:1.5}),/40 boxes/);
+ assert.throws(()=>initialiseCargoHolds(h,{tracks:{}},{},{invented:1}),/manifest/);
+ const holds=initialiseCargoHolds(h,{tracks:{}},{cargo_a:40},{cargo_a:1});
+ assert.deepEqual(holds.cargo_a,{units:40,damageAccounted:0,lost:0,storedOsat:{initialCount:1,packedBoxes:40,lostBoxes:0}});
+ const f={id:'flyer',craftType:CENTAURI_CARGO_SHUTTLE.id,status:'aboard',damage:0,cargoUnits:1};
+ const args={holds,systems:[system],flyers:[f],turn:1};
+ assert.ok(!cargoTransferOptions(args).some(o=>o.direction==='unload'));
+ const result=planCargoTransfers({...args,orders:[{craftId:'flyer',holdId:'cargo_a',direction:'load'}]});
+ assert.equal(result.holds.cargo_a.units,39);assert.equal(result.holds.cargo_a.storedOsat.packedBoxes,40);
+ const onlyStored=initialiseCargoHolds(h,{tracks:{}},{},{cargo_a:2});
+ assert.deepEqual(cargoTransferOptions({...args,holds:onlyStored}),[]);
+});
+test('stored satellite cargo suffers proportional loss, never regenerates on repair, never yields operational units',()=>{
+ const v=initialiseCargoHolds(h,{tracks:{}},{cargo_a:20},{cargo_a:1}).cargo_a;
+ const hit=reconcileHold(v,system,20);
+ assert.equal(hit.units,15);assert.deepEqual(hit.storedOsat,{initialCount:1,packedBoxes:30,lostBoxes:10});
+ assert.deepEqual(reconcileHold(hit,system,20),hit);
+ assert.deepEqual(reconcileHold(hit,system,0).storedOsat,hit.storedOsat);
+ const destroyed=reconcileHold(hit,system,80,true);
+ assert.equal(destroyed.units,0);assert.equal(destroyed.storedOsat.packedBoxes,0);assert.equal(destroyed.storedOsat.lostBoxes,40);
+});
+test('actual registered Centauri transport reserves packed cargo without creating satellite combat units',()=>{
+ const hull=hullProfile('centauri-lias-v2-2e-sf'),hold=hull.scs.systems.find(s=>s.kind==='cargo'&&s.boxes>=40);
+ assert.ok(hold,'Lias must have a printed hold large enough for one stored satellite');
+ const ship={id:'carrier',owner_id:'p1',label:'Lias',q:4,r:5,facing:0,public_state:{libraryId:hull.id},private_state:{trial:{libraryId:hull.id,condition:newCondition(hull.id)}}};
+ const s={turn:1,phase:'power',ships:[ship],shuttles:[],journal:[],scenario:{storedOsatCargo:{carrier:{[hold.id]:1}}}};
+ initialiseBattleCargo(s);assert.equal(s.ships.length,1);assert.equal(ship.private_state.trial.cargo[hold.id].storedOsat.packedBoxes,40);
+ assert.equal(s.shuttles.some(c=>c.craftType?.includes('osat')),false);
+ const view=cargoHangarView(s,ship,true);const printed=view.holds.find(x=>x.id===hold.id);
+ assert.equal(printed.capacity,hold.boxes-40);assert.equal(printed.storedOsat.combatActivationAllowed,false);
+ ship.private_state.trial.condition.damage.tracks[hold.id].marked=hold.boxes;
+ reconcileBattleCargo(s);assert.equal(ship.private_state.trial.cargo[hold.id].storedOsat.packedBoxes,0);
+ assert.equal(s.ships.length,1);assert.ok(s.journal.some(e=>e.type==='stored_osat_cargo_lost'));
+});
