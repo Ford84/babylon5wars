@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 jobs:
   specialist:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Guided specialist battle
         run: node --test tests/vorlon-specialist-guided.test.mjs tests/vorlon-stage4-battle.test.mjs tests/vorlon-stage4-specialists-staged.test.mjs
       - name: Install isolated Chromium
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/install-ci-playwright.sh 1.51.1
       - name: Specialist browser
         run: |
           node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/vorlon-vite.log 2>&1 &
