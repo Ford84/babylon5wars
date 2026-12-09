@@ -1,6 +1,6 @@
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
-import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
+import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
@@ -119,10 +119,23 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
  const alive=s=>(damage?.tracks?.[s.id]?.marked??0)<systemDamageCapacity(h,s);
  if(!isStarbase(h)){
-  // Compendium p47: exposed systems, -8; Aegis exception +2 (Kitchen Sink 5.13).
-  // Scope to Aegis only; other ordinary ship called shots remain unimplemented.
+  // Compendium PDF p48, p112: -8 to hit an exposed system, including
+  // primary weapons whose own physical arc bears on the firing unit.
+  // Aegis retains its separately reviewed +2 exception.
   const facing=bearing.requiresChoice?bearing.choices:[bearing.direction];
-  return (h.scs?.systems??[]).filter(s=>s.kind==='aegis-sensor-pod'&&facing.includes(s.section)&&alive(s)).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
+  const previous=sameHexPrevious??shooter.sameHexPrevious?.[target.id];
+  const reversePrevious=previous?{shooter:previous.target,target:previous.shooter}:null;
+  const exposed=s=>{
+   if(!alive(s)||!ordinaryCalledSystemEligible(h,s))return false;
+   if(s.kind==='aegis-sensor-pod')return facing.includes(s.section);
+   if(s.kind==='weapon'&&(s.section==='primary'||isLightCombatVessel(h))){
+    const mount=h.weaponMounts?.find(m=>m.id===s.id||(s.mountNumber!=null&&m.mountNumber===s.mountNumber));
+    return !!mount&&physicalMountArc({shooter:target,target:shooter,arc:mount.arc,sameHexPrevious:reversePrevious}).allowed;
+   }
+   if(s.section==='primary')return s.kind==='thruster'&&facing.includes(ordinaryCalledSideThruster(s));
+   return facing.includes(s.section);
+  };
+  return (h.scs?.systems??[]).filter(exposed).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
  }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},

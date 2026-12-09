@@ -94,11 +94,21 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
   // so a single rare ship can be selected for a standalone test battle.
   validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??deploymentFamily(parent)?.name??parent);
   const group=h=>h.limitedDeploymentFamily??h.id;
-  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[group(x),x])).values()){
+  // Families may have nested limits: ordinary Kendari 33%, upgraded 10%.
+  // Preserve the existing round-up convention, count stricter variants within
+  // the broader family cap, and check the stricter subset independently.
+  // Neither threshold may depend on purchase order.
+  const restricted=hulls.filter(x=>x?.limitedDeploymentPercent!=null&&!(service==='interstellar-alliance'&&x.limitedDeploymentException==='Interstellar Alliance service'));
+  const groups=new Map();
+  for(const h of restricted){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');
-   if(service==='interstellar-alliance'&&h.limitedDeploymentException==='Interstellar Alliance service')continue;
-   const count=hulls.filter(x=>x&&x.limitedDeploymentPercent!=null&&group(x)===group(h)).length,maximum=Math.ceil(fleet.length*limit/100);
+   if(!groups.has(group(h)))groups.set(group(h),[]);
+   groups.get(group(h)).push(h);
+  }
+  for(const family of groups.values())for(const limit of [...new Set(family.map(h=>h.limitedDeploymentPercent))].sort((a,b)=>a-b)){
+   const count=family.filter(h=>h.limitedDeploymentPercent<=limit).length,maximum=Math.ceil(fleet.length*limit/100);
+   const h=family.find(x=>x.limitedDeploymentPercent===limit);
    if(count>maximum)throw new RangeError(h.name+' Limited Deployment ('+limit+'%): '+count+' selected, maximum '+maximum+' in this fleet');
   }
  }

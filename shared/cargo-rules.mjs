@@ -31,14 +31,19 @@ export function carrierCargoFlyers(ship,hull){
  check(profile&&hull.hangar.cargoFlyerDamageBoxes===profile.boxes&&(bays.length?bayIds.length===count:count<=hull.scs.systems.find(x=>x.kind==='hangar')?.boxes),'Unreviewed cargo flyer installation');
  return Array.from({length:count},(_,i)=>({id:ship.id+'-cargo-flyer-'+(i+1),slot:i+1,kind:'shuttle',craftType:profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,...(bays.length?{hangarBayId:bayIds[i]}:{}),label:ship.label+' · '+profile.name+' '+(i+1),stats:structuredClone(profile),status:'aboard',damage:0,cargoUnits:0,cargoDamageAccounted:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0}));
 }
-export function initialiseCargoHolds(hull,damage,manifest={}){
+// Compendium PDF p127: a stored standard OSAT occupies 40 cargo boxes and
+// cannot be activated during a scenario. Keep its packed volume separate from
+// transferable bulk cargo; damaged packed volume is not a surviving unit count.
+export const STORED_OSAT_BOXES=40;
+export function initialiseCargoHolds(hull,damage,manifest={},storedSatellites={}){
  check(manifest&&typeof manifest==='object'&&!Array.isArray(manifest),'Invalid cargo manifest');
  const holds=cargoHolds(hull),known=new Set(holds.map(x=>x.id));
  check(Object.keys(manifest).every(id=>known.has(id)),'Unknown cargo hold in scenario');
+ check(storedSatellites&&typeof storedSatellites==='object'&&!Array.isArray(storedSatellites)&&Object.keys(storedSatellites).every(id=>known.has(id)),'Invalid stored OSAT cargo manifest');
  return Object.fromEntries(holds.map(h=>{
-  const marked=damage.tracks[h.id]?.marked??0,units=manifest[h.id]??0;
-  check(h.verified&&int(h.boxes)&&h.boxes>0&&int(h.transferRate)&&h.transferRate>0&&int(marked)&&marked<=h.boxes&&int(units)&&units<=h.boxes-marked,'Invalid printed cargo hold or manifest');
-  return [h.id,{units,damageAccounted:marked,lost:0}];
+  const marked=damage.tracks[h.id]?.marked??0,units=manifest[h.id]??0,count=storedSatellites[h.id]??0,packed=count*STORED_OSAT_BOXES;
+  check(h.verified&&int(h.boxes)&&h.boxes>0&&int(h.transferRate)&&h.transferRate>0&&int(marked)&&marked<=h.boxes&&int(units)&&int(count)&&int(packed)&&units+packed<=h.boxes-marked,'Invalid printed cargo hold or manifest (stored OSAT requires 40 boxes)');
+  return [h.id,{units,damageAccounted:marked,lost:0,...(count?{storedOsat:{initialCount:count,packedBoxes:packed,lostBoxes:0}}:{})}];
  }));
 }
 export function reconcileHold(hold,system,marked,destroyed=false){
@@ -47,7 +52,11 @@ export function reconcileHold(hold,system,marked,destroyed=false){
  // Damage destroys the equivalent fraction of the cargo then aboard.
  // Whole scenario units: round a fractional loss upward, never create cargo on repair.
  const lost=destroyed?hold.units:after<before?Math.min(hold.units,Math.ceil(hold.units*(before-after)/before)):0;
- return {...hold,units:hold.units-lost,lost:hold.lost+lost,damageAccounted:marked};
+ const packed=hold.storedOsat;
+ if(!packed)return {...hold,units:hold.units-lost,lost:hold.lost+lost,damageAccounted:marked};
+ check(int(packed.initialCount)&&int(packed.packedBoxes)&&int(packed.lostBoxes)&&packed.packedBoxes+packed.lostBoxes===packed.initialCount*STORED_OSAT_BOXES,'Invalid packed OSAT cargo state');
+ const packedLost=destroyed?packed.packedBoxes:after<before?Math.min(packed.packedBoxes,Math.ceil(packed.packedBoxes*(before-after)/before)):0;
+ return {...hold,units:hold.units-lost,lost:hold.lost+lost,damageAccounted:marked,storedOsat:{...packed,packedBoxes:packed.packedBoxes-packedLost,lostBoxes:packed.lostBoxes+packedLost}};
 }
 export function reconcileFlyer(c){
  if(!isCargoFlyer(c))return c;
@@ -65,7 +74,7 @@ export function passiveCargoLoss(options,required){const ids=[];let remaining=re
 export function cargoTransferOptions({holds,systems,flyers,turn,available=true}){
  if(!available)return [];
  return flyers.filter(c=>isCargoFlyer(c)&&c.status==='aboard'&&c.recoveredTurn!==turn&&c.cargoTransferTurn!==turn).flatMap(c=>systems.flatMap(h=>{
-  const v=holds[h.id],intact=h.boxes-v.damageAccounted,used=v.transferTurn===turn?v.transferred??0:0;
+  const v=holds[h.id],intact=Math.max(0,h.boxes-v.damageAccounted-(v.storedOsat?.packedBoxes??0)),used=v.transferTurn===turn?v.transferred??0:0;
   if(!intact||used>=h.transferRate)return [];
   return [...(v.units>0&&c.cargoUnits<cargoCapacity(c)?[{craftId:c.id,holdId:h.id,direction:'load'}]:[]),...(c.cargoUnits>0&&v.units<intact?[{craftId:c.id,holdId:h.id,direction:'unload'}]:[])];
  }));

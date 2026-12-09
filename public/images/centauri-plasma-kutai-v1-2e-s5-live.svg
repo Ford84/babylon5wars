@@ -1331,8 +1331,8 @@
 <path transform="matrix(1,0,0,-1,0,793)" d="M200.25 612V645.75H105.75V612H200.25Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,793)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M200.25 612V645.75H105.75V612H200.25Z" />
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="13" font-family="City" font-weight="500"><tspan y="-634.5" x="108 114.773 121.273 128.046 134.546 138.069 145.375 151.602 155.125 163.25 170.296 177.069 183.842">SPECIAL NOTES</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="9" font-family="City" font-weight="500"><tspan y="-624.5" x="108 113.247 117.747 121.122 125.055 127.305 129.555 133.67699 137.79898 140.04898 143.98198 146.42098 148.29297 153.35097 155.78997 158.22896 162.16196 165.53696 167.97595 172.85396 177.73197 182.60997 187.48798">Unreliable (After 2205)</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="9" font-family="City" font-weight="500"><tspan y="-614.5" x="108 110.439 112.878009 115.31701 120.19501 124.69501 126.94501 131.445 135.378 138.753 142.875 146.997 149.247 153.18 155.61899 158.05799 162.17998 164.61898 169.11898 172.49398 174.74398 177.18297 179.43297 183.18598 187.30797 189.55797">   Vulnerable to Criticals</tspan></text>
+
+
 <path transform="matrix(1,0,0,-1,0,793)" d="M591.75 596.25V654.75H502.3125V596.25H591.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,793)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M591.75 596.25V654.75H502.3125V596.25H591.75Z" />
 <path transform="matrix(1,0,0,-1,0,793)" d="M577.125 640.6876 582.1875 645.7501 587.25 640.6876 582.1875 635.6251 577.125 640.6876Z" fill="#ffffff" />
@@ -1373,5 +1373,11 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="6" font-family="City" font-weight="500"><tspan y="-13.25" x="427.1965 430.1965 433.3225 436.8205 441.3205 442.9465 446.0725 449.19853 450.82453 454.07655 457.82655 459.45256 462.70457 466.20256 469.57456 473.32456 476.45057 479.57658 482.94859 484.5746 487.7006 490.9526 492.5786 495.5786 499.0766 502.3286 505.45463 508.70664 511.70664 514.9586 517.9586 521.21066 522.8366 525.5846 528.8366">PERMISSION GRANTED TO PHOTOCOPY FOR</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="6" font-family="City" font-weight="500"><tspan y="-13.25" x="535.8609 537.4869 540.4869 543.61288 547.11087 550.2368 553.48886 557.23886 560.61087 563.48489 565.11087 568.6088 571.7348 574.8608 576.48678 578.11276 579.7387 581.3647"> PERSONAL USE     </tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="6" font-family="City" font-weight="500"><tspan y="-13.25" x="584.1242 585.3722 588.49819 591.7502 595.0022">(S02)</tspan></text>
+</g>
+
+<g>
+<text fill="#231f20" xml:space="preserve" font-size="7" font-family="City" font-weight="500"><tspan y="32.5" x="270 273.794 277.588 281.38201 285.17601 287.50701 291.30101 295.09501 298.88901">2047-2205</tspan></text>
+<text fill="#231f20" xml:space="preserve" font-size="9" font-family="City" font-weight="500"><tspan y="168.5" x="108 113.625 117.747 125.84007 131.08709 135.58709 138.96209 142.89509 145.14509 147.39509 151.51709 155.63909 157.88909 161.82209 169.91515 172.35415 175.72915 179.85115 182.10115">No Unreliable trait</tspan></text>
+<text fill="#231f20" xml:space="preserve" font-size="9" font-family="City" font-weight="500"><tspan y="178.5" x="108 112.878 117.756 122.63401 127.51201 130.50901 135.38701 140.26501 145.14301 150.02101 158.11408 162.23608 166.73608 168.98608">2047-2205 only</tspan></text>
 </g>
 </svg>

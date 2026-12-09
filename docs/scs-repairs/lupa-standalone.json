@@ -1,0 +1,71 @@
+{
+  "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+  "source": "Variants-4/centauri lupa attack boats.pdf",
+  "scope": "Standalone presentation only; system IDs and mechanics unchanged",
+  "records": {
+    "centauri-lupa-matter-v2-2e-v4": {
+      "originalCellCount": 79,
+      "translation": [
+        104.5625,
+        145.625
+      ],
+      "sourceSquareDigest": "eb2a3fa4afd8366246a3135b33d6f379c6a76f57e1ca405934853e48208c6167",
+      "canonicalXml": [
+        "063068f1cd731d1bdff6e860966a9213c06710bbc291723564cd7683c194ab3e",
+        "a8d886bc689660967560c1e39741e53a2b15a68b07556f79cf3b87d80824678e"
+      ],
+      "assets": {
+        "schematic": "af554f93194896516cfff3e9dd6ebac3847ab941a9cde56ff9d24edac0a446f0",
+        "editable": "9351b4ebcb01f55583480d42d723905eb09384d8122aad39bb6f63d8fb2a0583"
+      }
+    },
+    "centauri-lupa-particle-v2-2e-v4": {
+      "originalCellCount": 78,
+      "translation": [
+        -120.61719,
+        145.625
+      ],
+      "sourceSquareDigest": "906bdcdfff5b32e00d5d9c3699689000e6a54834b378ed1dd3ed5ee2e55405ef",
+      "canonicalXml": [
+        "f2fa48ce3f03bdc6b0312f379eb80d29a905b6b0cac1bf7ceb1cf4e6f7506de4",
+        "0d682ba5e032f0a868473be4c52873188e7afcc00296847b41e584b5235f22a3"
+      ],
+      "assets": {
+        "schematic": "8434edaad29c247f36acbb4cd1284b76b2bec366622ef39f81f8359cf12b0bfa",
+        "editable": "91109601eeb55229d069afe6e416c5b20bec23c0480add8b1d3ed7a0c32f679a"
+      }
+    },
+    "centauri-lupa-plasma-v2-2e-v4": {
+      "originalCellCount": 77,
+      "translation": [
+        104.5625,
+        -123.25
+      ],
+      "sourceSquareDigest": "7c98ee1520cf1572217e944073887e2e804a82486e93ae4c4d5f421919d41d5f",
+      "canonicalXml": [
+        "bf5a4aefb1d5fda69a4ec6e3ce132be8127777a8aa9973d2914ad99aa8030f51",
+        "ba8242340d4b1560d5a93ac6ea01c889fddcc38ab6b64c920f6227c6ffcbdadc"
+      ],
+      "assets": {
+        "schematic": "a75b8dfbbf25e33d0cec6fdd43b607a4414f7ab0db15751320008564dbaa4b21",
+        "editable": "87b38c8eb91cf8ef685994a7693ad57d3a63068bff5b5d684a5db3a82306f3a9"
+      }
+    },
+    "centauri-lupa-escort-v2-2e-v4": {
+      "originalCellCount": 78,
+      "translation": [
+        -120.60349000000002,
+        -123.25
+      ],
+      "sourceSquareDigest": "dacb8f6d5720eaea5e6e26348e7b4a95e533ab0e10a307a3a9148118fb289d79",
+      "canonicalXml": [
+        "a63f5d4b2914a09b6e44e85e2c1a9a5748d70d233585a40a16d663793106778b",
+        "ad937862f3650d3d6e81e22c4090588c7bd795f53e0137aa58837520c4ad6b8a"
+      ],
+      "assets": {
+        "schematic": "4b24fbb58f0c0f954900f9b5d5d5287a317d5828efc18f197ffdef9a00723806",
+        "editable": "52529b376ca176962be91917c4bea43200eaf69705ba075c9faadfdb133f5ab5"
+      }
+    }
+  }
+}
