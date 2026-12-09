@@ -6,7 +6,7 @@ import {baseCalledShotOptions,verifyBaseCalledShot,vorchanTargetingPreview} from
 import {baseCalledSystemLocation,ordinaryCalledSystemEligible} from '../shared/starbase-rules.mjs';
 import {initialVorchanDamage,applyVorchanStandardVolley} from '../shared/vorchan-damage.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
-import {initialWeaponHistory} from '../shared/weapon-rate-of-fire.mjs';
+import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {validateFireDeclaration} from '../shared/fire-orders.mjs';
 import {beginGuidedCombat,advanceGuidedCombat} from '../shared/guided-combat.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
