@@ -1,3 +1,4 @@
+import {individualFighterEW} from './elint.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -26,13 +27,13 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterOperationalStats(b);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
-  const preview=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer??undefined});
+  const preview=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer??undefined,turn,ewContext:options.ewContext});
   const attackId=JSON.stringify(['fighter-flight',a.id,turn,weapon.id]);
   const intercept=intercepts[attackId]??{total:0,contributions:[]};
   if(!Number.isInteger(intercept.total)||intercept.total>0||(intercept.total!==0&&weapon.interceptable!==true))fail('Invalid fighter interception modifier');
   const {ew,fireControl,chanceToHit:chance}=preview,targetNumber=chance+intercept.total;
   const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
-  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:weapon.snapFire?'Y-Missile Snap Fire':'Fighter Flight Attack',presentation})(20),weapon);
+  const result=resolveFlightAttack(a,targetNumber,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:weapon.snapFire?'Y-Missile Snap Fire':individualFighterEW(a)?'Individual Fighter Attack':'Fighter Flight Attack',presentation})(20),weapon);
   const volleys=Array.from({length:result.hits},()=>Array.from({length:weapon.guns},()=>rollFighterWeaponDamage(weapon,scopedDice(die,{actorId:a.owner_id,unitId:a.id,targetId:b.id,label:'Fighter Weapon Damage',formula:weapon.damage}))));
   const collateral=prepareFighterPodCollateral({attacker:a,pod:b,ships:options.ships??[],weapon,attackId,count:result.activeCount,turn},die);if(collateral)collateralAttacks.push(collateral);
   Object.assign(a,recordFighterWeaponFire(d,a,turn,weapon.id));
@@ -53,11 +54,14 @@ export function advanceFighterExchange(exchange,playerId,slot){
   const a=s.attacks[s.attackIndex],i=s.flights.findIndex(f=>f.id===a.targetId);
   if(s.volleyIndex>=a.volleys.length||!fighterFlightStatus(s.flights[i]).activeCount){s.attackIndex++;s.volleyIndex=0;continue;}
   if(playerId!==a.defenderId)fail('Defender must select fighter');
-  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked,turn:s.turn,attackId:JSON.stringify([a.attackId,s.volleyIndex]),weaponCategory:a.weaponCategory??null,weaponOrigin:a.weaponOrigin??null,shieldStrength:a.shield?.strength??0,...(a.weaponCategory==='plasma'?{plasma:true}:{})});
-  const prior=s.flights[i];s.flights[i]=stampFighterDamage(prior,r.flight,s.turn);s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
+  applyExchangeVolley(s,a,i,slot);
   break;
  }
  return normaliseFighterExchange(s);
+}
+function applyExchangeVolley(s,a,i,slot){
+  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked,turn:s.turn,attackId:JSON.stringify([a.attackId,s.volleyIndex]),weaponCategory:a.weaponCategory??null,weaponOrigin:a.weaponOrigin??null,shieldStrength:a.shield?.strength??0,...(a.weaponCategory==='plasma'?{plasma:true}:{})});
+  const prior=s.flights[i];s.flights[i]=stampFighterDamage(prior,r.flight,s.turn);s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
 }
 export function normaliseFighterExchange(s){
  while(s.attackIndex<s.attacks.length){
@@ -68,7 +72,7 @@ export function normaliseFighterExchange(s){
     for(const damage of group){const r=applyShuttleVolleys(shuttle,shuttleDamageState(shuttle),{damage,...(a.weaponCategory==='plasma'?{plasma:true}:{})});applyShuttleDamageState(shuttle,r.state,s.turn);traces.push(...r.trace);}
     s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:traces});
    }
-  }else{const f=s.flights.find(f=>f.id===a.targetId);if(s.volleyIndex<a.volleys.length&&fighterFlightStatus(f).activeCount)break;}
+  }else{const i=s.flights.findIndex(f=>f.id===a.targetId),f=s.flights[i];if(individualFighterEW(f)){while(s.volleyIndex<a.volleys.length&&fighterFlightStatus(s.flights[i]).activeCount)applyExchangeVolley(s,a,i,fighterFlightStatus(s.flights[i]).activeSlots[0]);}else if(s.volleyIndex<a.volleys.length&&fighterFlightStatus(f).activeCount)break;}
   s.attackIndex++;s.volleyIndex=0;
  }
  return s;

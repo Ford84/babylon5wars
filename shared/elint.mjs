@@ -1,3 +1,7 @@
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
+import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {sensorBypasses} from './advanced-defences.mjs';
 import {jammerBlocksLink,defenceState} from './advanced-defences.mjs';
 // Second Edition Rules Compendium: Offensive / Defensive / Disruption ELINT,
@@ -6,6 +10,7 @@ import {hexDistance} from './phases.mjs';
 import {hullProfile} from './vorchar.mjs';
 const fail=m=>{throw new RangeError(m);};
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
+export const individualFighterEW=u=>u?.kind==='fighter-flight'&&u.flightType==='vorlon-assault-fighter-v2-2e-sf2'&&isVorlonAssaultFighter(fighterFlightData(u.flightType));
 export const ewKey=u=>u.kind==='shuttle'?u.carrierId+'-shuttle-flight':u.id;
 const alloc=u=>u.private_state?.trial?.ewAllocation||u.ewAllocation||u.public_state?.ew||{offensive:{},defensive:0};
 const scouts=units=>units.filter(u=>hullProfile(u.public_state?.libraryId||u.private_state?.trial?.libraryId)?.elint&&!u.withdrawn&&!u.private_state?.trial?.condition?.damage?.shipDestroyed);
@@ -58,18 +63,24 @@ export function effectiveOwnOEW(unit,key,units,initial,disruptions=[]){
  for(const r of disruptions){const scout=scouts(units).find(x=>x.id===r.scoutId);if(r.targetId===unit.id&&r.removed&&scout&&!sensorBypasses(unit,scout)&&rangeAtBoth(scout,unit,initial,30)){removed+=r.removed[key]||0;if(r.removed[key])active.push(r.scoutId);}}
  return {value:Math.max(0,(alloc(unit).offensive?.[key]||0)-removed),removed,scoutIds:active};
 }
-export function elintAttackEffects({shooter,target,units,initial=units,disruptions=[],baseDefence}){
+export function elintAttackEffects({shooter,target,units,initial=units,disruptions=[],baseDefence,turn:attackTurn}){
  const own=(u,key)=>effectiveOwnOEW(u,key,units,initial,disruptions),o=own(shooter,ewKey(target));
- const turn=alloc(shooter).turn??alloc(target).turn??1;
+ const turn=attackTurn??alloc(shooter).turn??alloc(target).turn??1;
+ const individual=individualFighterEW(shooter),special=individual||individualFighterEW(target);
+ const initialUnits=units.flatMap(u=>{const pos=snap(u,initial);return pos?[{...u,q:pos.q,r:pos.r}]:[];});
+ const los=(a,b)=>!special||(lineOfSight({shooter:a,target:b,blockingHexes:enormousBlockingHexes(units)}).clear&&!!snap(a,initial)&&!!snap(b,initial)&&lineOfSight({shooter:snap(a,initial),target:snap(b,initial),blockingHexes:enormousBlockingHexes(initialUnits)}).clear);
+ // Printed fighter bonus is free OEW for lock-on qualification, never a
+ // sensor allocation or additional hit modifier. Disruption cannot remove it.
+ const qualifies=individual?fighterOperationalStats(shooter).offensiveBonus>=2:o.value>=2;
  const clear=(a,b)=>!jammerBlocksLink(a,b,turn);
  let offensive=0,offensiveScoutId=null,loanedDefence=0,blanket=0;const defensiveSources=[];
  for(const scout of scouts(units)){
   const a=alloc(scout),e=a.elint||{};
-  if(scout.owner_id===shooter.owner_id&&scout.id!==shooter.id&&!e.blanket&&o.value>=2&&rangeAtBoth(scout,shooter,initial,30)&&rangeAtBoth(scout,target,initial,30)&&own(scout,ewKey(shooter)).value>=1&&clear(scout,shooter)&&clear(scout,target)&&clear(shooter,target)){
+  if(scout.owner_id===shooter.owner_id&&scout.id!==shooter.id&&!e.blanket&&qualifies&&rangeAtBoth(scout,shooter,initial,30)&&rangeAtBoth(scout,target,initial,30)&&own(scout,ewKey(shooter)).value>=1&&clear(scout,shooter)&&clear(scout,target)&&clear(shooter,target)&&los(scout,shooter)&&los(scout,target)){
    const bonus=Math.floor(own(scout,ewKey(target)).value/(shooter.kind==='shuttle'?4:2));if(bonus>offensive){offensive=bonus;offensiveScoutId=scout.id;}
   }
   if(scout.owner_id===target.owner_id&&!sensorBypasses(shooter,scout)){
-   if(scout.id!==target.id&&rangeAtBoth(scout,target,initial,50)&&clear(scout,target)){const bonus=Math.floor((e.defensive?.[ewKey(target)]||0)/2);loanedDefence+=bonus;if(bonus)defensiveSources.push({scoutId:scout.id,bonus});}
+   if(scout.id!==target.id&&rangeAtBoth(scout,target,initial,50)&&clear(scout,target)&&los(scout,target)){const bonus=Math.floor((e.defensive?.[ewKey(target)]||0)/2);loanedDefence+=bonus;if(bonus)defensiveSources.push({scoutId:scout.id,bonus});}
    if(within(scout,target,20))blanket=Math.max(blanket,Math.floor((e.blanket||0)/4));
   }
  }
@@ -80,6 +91,14 @@ export function elintAttackEffects({shooter,target,units,initial=units,disruptio
  return {ownOffensive:o.value+closeCombat+isolated,closeCombat:closeCombat+isolated,...(isolated?{aegis:isolated}:{}),disrupted:o.removed,disruptorIds:o.scoutIds,offensive,offensiveScoutId,defensive,loanedDefence,blanket,defensiveSources};
 }
 
+// Direct fighter fire keeps ordinary fighter rules. Only the reviewed
+// super-heavy unit receives full ship-rate loans; the printed bonus is
+// already included by fighterEWModifiers, so never add it twice.
+export function individualFighterLoans({attacker,target,defence,turn,context}){
+ if(!context||!Number.isFinite(defence)||(!individualFighterEW(attacker)&&!individualFighterEW(target)))return {};
+ const effects=elintAttackEffects({shooter:attacker,target,units:context.units,initial:context.initial??context.units,disruptions:context.disruptions??[],baseDefence:defence,turn});
+ return {loanedOffensiveEW:individualFighterEW(attacker)?effects.offensive:0,loanedDefensiveEW:individualFighterEW(target)?effects.defensive:0};
+}
 // Lost units release their now unusable fixed allocation into self defence.
 export function fixedEWForUnits(lock,units){
  if(!lock)return null;const n=structuredClone(lock),ids=new Set(units.filter(u=>!u.withdrawn&&!u.public_state?.condition?.shipDestroyed&&!u.private_state?.trial?.condition?.damage?.shipDestroyed).map(ewKey));
