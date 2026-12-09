@@ -1,0 +1,27 @@
+{
+  "status": "draft \u2014 not registered; no source-review receipt issued",
+  "sourceSha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+  "systemCount": 28,
+  "weaponCount": 10,
+  "physicalSystemCells": 479,
+  "tenPointStructureCells": 0,
+  "weightedDamageCapacity": 479,
+  "shuttleCells": 20,
+  "excludedPowerDiamondGroups": [
+    15,
+    28
+  ],
+  "sourceVectorGroups": 32,
+  "sourceVectorCells": 501,
+  "editableFontFamilies": [
+    "Badloc ICG",
+    "City",
+    "Engravers Gothic BT",
+    "OCR-A BT",
+    "Omni Black"
+  ],
+  "fontReview": "Original PDF fonts unembedded. Source-specific mapped live SVG; browser typography and static fallback inspection still required.",
+  "geometryReview": "PDF vector groups manually assigned by printed component identity and mount numbers, every group accounted for. Confirmed rectangles unique, bounded and rows reconcile.",
+  "runtimeReview": "Existing CSS mechanics verified in repository source. Main 389561d retains explicit fleet setup and normal battleView guards plus regression asserting activation blocked. Keep draft disabled; complete private interactive integration and verify actual Dargan. Normal import/schema checks remain unexecuted.",
+  "localChecks": "Passed: original ZIP member bytes and SHA-256, unique in-bounds system and shuttle rectangles, per-system row totals, numbered mount linkage, weapon counts, all d20 chart rows and section-local candidate IDs. No runtime test implied."
+}
