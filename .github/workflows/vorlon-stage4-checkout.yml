@@ -1,0 +1,23 @@
+name: Vorlon Stage 4 exact source checkout
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-stage4-checkout.yml']
+permissions:
+  contents: read
+jobs:
+  checkout:
+    if: github.head_ref == 'diagnostic/vorlon-stage4-checkout'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 62d6fb43f1e845cade222d92790cad270dade7f9
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = '62d6fb43f1e845cade222d92790cad270dade7f9'
+          git archive --format=tar.gz -o "$RUNNER_TEMP/stage4-source.tar.gz" HEAD shared scripts modules worker src tests ship-imports ship-imports-pending fighter-imports weapon-imports public/images public/fonts docs package.json package-lock.json release.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage4-exact-source
+          path: ${{ runner.temp }}/stage4-source.tar.gz
+          retention-days: 1
