@@ -162,7 +162,7 @@ export function resolveBallisticShipTier(s,units,die){
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
   x.private_state.trial=projectTrial(t,s.turn);
  }
- for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);const reserve=s.defences.flatMap(d=>d.fighterUpdates??[]).find(x=>x.id===f.id);if(reserve){f.lastWeaponTurn=reserve.lastWeaponTurn;f.weaponHistory=reserve.weaponHistory;}}
+ for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
  for(const x of [...(s.fighterFlights??[]),...(s.shuttles??[])])for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.salvo.missileType==='C'&&a.result.hits>0))Object.assign(x,recordChaffHit(x,a.salvo.sourceId,s.turn));
  for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;

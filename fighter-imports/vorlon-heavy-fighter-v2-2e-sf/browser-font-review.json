@@ -1,0 +1,3902 @@
+[
+  {
+    "fonts": [
+      {
+        "family": "Badloc ICG",
+        "count": 1,
+        "loaded": true,
+        "missingSamples": [],
+        "probes": [
+          {
+            "id": "0",
+            "text": "Vorlon Heavy Fighters",
+            "computed": "Badloc ICG",
+            "bbox": {
+              "x": 218.25,
+              "y": 33.75,
+              "w": 184.80047607421875,
+              "h": 37
+            },
+            "local": {
+              "w": 184.80047607421875,
+              "h": 37
+            },
+            "platform": [
+              {
+                "familyName": "Badloc ICG",
+                "postScriptName": "BadlocICG",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          }
+        ],
+        "nonCustom": []
+      },
+      {
+        "family": "City",
+        "count": 163,
+        "loaded": true,
+        "missingSamples": [],
+        "probes": [
+          {
+            "id": "1",
+            "text": "MANEUVERING",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 70,
+              "w": 79.62591552734375,
+              "h": 15
+            },
+            "local": {
+              "w": 79.62591552734375,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "text": "Turn Cost:  1/3 Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 84,
+              "w": 75.68600463867188,
+              "h": 10
+            },
+            "local": {
+              "w": 75.68600463867188,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "text": "Turn Delay: 0",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 94,
+              "w": 48.488037109375,
+              "h": 10
+            },
+            "local": {
+              "w": 48.488037109375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "text": "Accel/Decel Cost: 1 Thrust",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 104,
+              "w": 93.74700927734375,
+              "h": 10
+            },
+            "local": {
+              "w": 93.74700927734375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 26
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "text": "Pivot Cost: 1 Thrust",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 114,
+              "w": 70.1309814453125,
+              "h": 10
+            },
+            "local": {
+              "w": 70.1309814453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 20
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "text": "Roll Cost: 1 Thrust",
+            "computed": "City",
+            "bbox": {
+              "x": 303.75,
+              "y": 124,
+              "w": 66.7559814453125,
+              "h": 10
+            },
+            "local": {
+              "w": 66.7559814453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "7",
+            "text": "Flight Level Combat",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 146.25,
+              "w": 84.55398559570312,
+              "h": 13
+            },
+            "local": {
+              "w": 84.55398559570312,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "8",
+            "text": "5 or more above = 0 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 158.25,
+              "w": 86.79904174804688,
+              "h": 10
+            },
+            "local": {
+              "w": 86.79904174804688,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 23
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "text": "3-4 above = 1/6 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 168.25,
+              "w": 72.18301391601562,
+              "h": 10
+            },
+            "local": {
+              "w": 72.18301391601562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "10",
+            "text": "1-2 above = 1/3 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 178.25,
+              "w": 72.18301391601562,
+              "h": 10
+            },
+            "local": {
+              "w": 72.18301391601562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "11",
+            "text": "0-2 below = 1/2 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 188.25,
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "local": {
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "text": "3-4 below = 2/3 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 198.25,
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "local": {
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "13",
+            "text": "5-6 below = 5/6 Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 208.25,
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "local": {
+              "w": 72.3809814453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "14",
+            "text": "7 or more below = All Hit",
+            "computed": "City",
+            "bbox": {
+              "x": 405,
+              "y": 218.25,
+              "w": 91.67703247070312,
+              "h": 10
+            },
+            "local": {
+              "w": 91.67703247070312,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 25
+              }
+            ]
+          },
+          {
+            "id": "15",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 91.53810119628906,
+              "y": 239,
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "16",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 34.367698669433594,
+              "y": 302,
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "local": {
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "17",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 29.79170036315918,
+              "y": 313,
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "local": {
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "18",
+            "text": "Version 2: 2E/SF",
+            "computed": "City",
+            "bbox": {
+              "x": 455.0675048828125,
+              "y": 29.25,
+              "w": 47.610015869140625,
+              "h": 8
+            },
+            "local": {
+              "w": 47.610015869140625,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 16
+              }
+            ]
+          },
+          {
+            "id": "19",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 127.53810119628906,
+              "y": 239,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "20",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 163.53810119628906,
+              "y": 239,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "21",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 201.78810119628906,
+              "y": 239,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "22",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 233.28810119628906,
+              "y": 239,
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "23",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 269.2880859375,
+              "y": 239,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "24",
+            "text": "Flight #1",
+            "computed": "City",
+            "bbox": {
+              "x": 21.75,
+              "y": 248.8050537109375,
+              "w": 15,
+              "h": 47.9449462890625
+            },
+            "local": {
+              "w": 47.9449462890625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "25",
+            "text": "SPECS",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 70,
+              "w": 33.545989990234375,
+              "h": 15
+            },
+            "local": {
+              "w": 33.545989990234375,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "26",
+            "text": "Class: Heavy Fighters",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 84,
+              "w": 75.60403442382812,
+              "h": 10
+            },
+            "local": {
+              "w": 75.60403442382812,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          },
+          {
+            "id": "27",
+            "text": "In Service: Ancient",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 94,
+              "w": 66.73800659179688,
+              "h": 10
+            },
+            "local": {
+              "w": 66.73800659179688,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "28",
+            "text": "Point Value: 175 each",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 104,
+              "w": 78.31396484375,
+              "h": 10
+            },
+            "local": {
+              "w": 78.31396484375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          },
+          {
+            "id": "29",
+            "text": "Ramming Factor: 27",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 114,
+              "w": 72.67999267578125,
+              "h": 10
+            },
+            "local": {
+              "w": 72.67999267578125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 18
+              }
+            ]
+          },
+          {
+            "id": "30",
+            "text": "Jinking Limit: 6 Levels",
+            "computed": "City",
+            "bbox": {
+              "x": 216,
+              "y": 124,
+              "w": 79.73504638671875,
+              "h": 10
+            },
+            "local": {
+              "w": 79.73504638671875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 23
+              }
+            ]
+          },
+          {
+            "id": "31",
+            "text": "COMBAT STATS",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 70,
+              "w": 82.82904052734375,
+              "h": 15
+            },
+            "local": {
+              "w": 82.82904052734375,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 12
+              }
+            ]
+          },
+          {
+            "id": "32",
+            "text": "Fwd/Aft Defense: 7 (6)",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 84,
+              "w": 78.113037109375,
+              "h": 10
+            },
+            "local": {
+              "w": 78.113037109375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 22
+              }
+            ]
+          },
+          {
+            "id": "33",
+            "text": "Stb/Port Defense: 9 (8)",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 94,
+              "w": 79.42703247070312,
+              "h": 10
+            },
+            "local": {
+              "w": 79.42703247070312,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 23
+              }
+            ]
+          },
+          {
+            "id": "34",
+            "text": "Free Thrust: 14",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 104,
+              "w": 55.436004638671875,
+              "h": 10
+            },
+            "local": {
+              "w": 55.436004638671875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 15
+              }
+            ]
+          },
+          {
+            "id": "35",
+            "text": "Offensive Bonus: +9",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 114,
+              "w": 71.93301391601562,
+              "h": 10
+            },
+            "local": {
+              "w": 71.93301391601562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "36",
+            "text": "Initiative Bonus: +18",
+            "computed": "City",
+            "bbox": {
+              "x": 409.5,
+              "y": 124,
+              "w": 75.30801391601562,
+              "h": 10
+            },
+            "local": {
+              "w": 75.30801391601562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          },
+          {
+            "id": "37",
+            "text": "ARMOR",
+            "computed": "City",
+            "bbox": {
+              "x": 337.5,
+              "y": 192.25,
+              "w": 30.3699951171875,
+              "h": 12
+            },
+            "local": {
+              "w": 30.3699951171875,
+              "h": 12
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "38",
+            "text": "SPECIAL NOTES",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 166.9373779296875,
+              "w": 61.975341796875,
+              "h": 11
+            },
+            "local": {
+              "w": 61.975341796875,
+              "h": 11
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "39",
+            "text": "Advanced Armor",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 177.6873779296875,
+              "w": 59.6649169921875,
+              "h": 10
+            },
+            "local": {
+              "w": 59.6649169921875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 14
+              }
+            ]
+          },
+          {
+            "id": "40",
+            "text": "Adaptive Armor: 2",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 187.4373779296875,
+              "w": 64.9759521484375,
+              "h": 10
+            },
+            "local": {
+              "w": 64.9759521484375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 17
+              }
+            ]
+          },
+          {
+            "id": "41",
+            "text": "Gravitic Drive System",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 197.1873779296875,
+              "w": 76.363037109375,
+              "h": 10
+            },
+            "local": {
+              "w": 76.363037109375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 21
+              }
+            ]
+          },
+          {
+            "id": "42",
+            "text": "EM Shield: Factor 1",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 206.9373779296875,
+              "w": 69.57373046875,
+              "h": 10
+            },
+            "local": {
+              "w": 69.57373046875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "43",
+            "text": "-4 to Dropout Rolls",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 216.6873779296875,
+              "w": 67.54913330078125,
+              "h": 10
+            },
+            "local": {
+              "w": 67.54913330078125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "44",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 381.7880859375,
+              "y": 238,
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "45",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 324.6177062988281,
+              "y": 301,
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "local": {
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "46",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 320.04168701171875,
+              "y": 312,
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "local": {
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "47",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 417.7880859375,
+              "y": 238,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "48",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 453.7880859375,
+              "y": 238,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "49",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 492.0380859375,
+              "y": 238,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "50",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 523.5380859375,
+              "y": 238,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "51",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 559.5380859375,
+              "y": 238,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "52",
+            "text": "Flight #2",
+            "computed": "City",
+            "bbox": {
+              "x": 314.25,
+              "y": 248.3050537109375,
+              "w": 15,
+              "h": 47.9449462890625
+            },
+            "local": {
+              "w": 47.9449462890625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "53",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 38.25,
+              "y": 332.7502136230469,
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "54",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 92.25,
+              "y": 332.7502136230469,
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "55",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 146.25,
+              "y": 332.7502136230469,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "56",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 200.25,
+              "y": 332.7502136230469,
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "local": {
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "57",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 254.25,
+              "y": 332.7502136230469,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "58",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 326.25,
+              "y": 332.7502136230469,
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "59",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 380.25,
+              "y": 332.7502136230469,
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "60",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 434.25,
+              "y": 332.7502136230469,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "61",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 488.25,
+              "y": 332.7502136230469,
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "local": {
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "62",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 542.25,
+              "y": 332.7502136230469,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "63",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 91.53810119628906,
+              "y": 370,
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "64",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 34.367698669433594,
+              "y": 433,
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "local": {
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "65",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 29.79170036315918,
+              "y": 444,
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "local": {
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "66",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 127.53810119628906,
+              "y": 370,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "67",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 163.53810119628906,
+              "y": 370,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "68",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 201.78810119628906,
+              "y": 370,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "69",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 233.28810119628906,
+              "y": 370,
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "70",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 269.2880859375,
+              "y": 370,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "71",
+            "text": "Flight #3",
+            "computed": "City",
+            "bbox": {
+              "x": 21.75,
+              "y": 379.80511474609375,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94488525390625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "72",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 381.7880859375,
+              "y": 369,
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "73",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 324.6177062988281,
+              "y": 432,
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "local": {
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "74",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 320.04168701171875,
+              "y": 443,
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "local": {
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "75",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 417.7880859375,
+              "y": 369,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "76",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 453.7880859375,
+              "y": 369,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "77",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 492.0380859375,
+              "y": 369,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "78",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 523.5380859375,
+              "y": 369,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "79",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 559.5380859375,
+              "y": 369,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "80",
+            "text": "Flight #4",
+            "computed": "City",
+            "bbox": {
+              "x": 314.25,
+              "y": 379.30511474609375,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94488525390625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "81",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 38.25,
+              "y": 463.7502136230469,
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "82",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 92.25,
+              "y": 463.7502136230469,
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "83",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 146.25,
+              "y": 463.7502136230469,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "84",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 200.25,
+              "y": 463.7502136230469,
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "local": {
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "85",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 254.25,
+              "y": 463.7502136230469,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "86",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 326.25,
+              "y": 463.7502136230469,
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "87",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 380.25,
+              "y": 463.7502136230469,
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "88",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 434.25,
+              "y": 463.7502136230469,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "89",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 488.25,
+              "y": 463.7502136230469,
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "local": {
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "90",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 542.25,
+              "y": 463.7502136230469,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "91",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 91.53810119628906,
+              "y": 501,
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "92",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 34.367698669433594,
+              "y": 564,
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "local": {
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "93",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 29.79170036315918,
+              "y": 575,
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "local": {
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "94",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 127.53810119628906,
+              "y": 501,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "95",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 163.53810119628906,
+              "y": 501,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "96",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 201.78810119628906,
+              "y": 501,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "97",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 233.28810119628906,
+              "y": 501,
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "98",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 269.2880859375,
+              "y": 501,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "99",
+            "text": "Flight #5",
+            "computed": "City",
+            "bbox": {
+              "x": 21.75,
+              "y": 510.80511474609375,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94488525390625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "100",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 381.7880859375,
+              "y": 500,
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "101",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 324.6177062988281,
+              "y": 563,
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "local": {
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "102",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 320.04168701171875,
+              "y": 574,
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "local": {
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "103",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 417.7880859375,
+              "y": 500,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "104",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 453.7880859375,
+              "y": 500,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "105",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 492.0380859375,
+              "y": 500,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "106",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 523.5380859375,
+              "y": 500,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "107",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 559.5380859375,
+              "y": 500,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "108",
+            "text": "Flight #6",
+            "computed": "City",
+            "bbox": {
+              "x": 314.25,
+              "y": 510.30511474609375,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94488525390625,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "109",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 38.25,
+              "y": 594.7501831054688,
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "110",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 92.25,
+              "y": 594.7501831054688,
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "111",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 146.25,
+              "y": 594.7501831054688,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "112",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 200.25,
+              "y": 594.7501831054688,
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "local": {
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "113",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 254.25,
+              "y": 594.7501831054688,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "114",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 326.25,
+              "y": 594.7501831054688,
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "115",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 380.25,
+              "y": 594.7501831054688,
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "116",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 434.25,
+              "y": 594.7501831054688,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "117",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 488.25,
+              "y": 594.7501831054688,
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "local": {
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "118",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 542.25,
+              "y": 594.7501831054688,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "119",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 91.53810119628906,
+              "y": 632,
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.430755615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "120",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 34.367698669433594,
+              "y": 695,
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "local": {
+              "w": 53.402000427246094,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "121",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 29.79170036315918,
+              "y": 706,
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "local": {
+              "w": 58.69000244140625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "122",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 127.53810119628906,
+              "y": 632,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "123",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 163.53810119628906,
+              "y": 632,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "124",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 201.78810119628906,
+              "y": 632,
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462005615234375,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "125",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 233.28810119628906,
+              "y": 632,
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "local": {
+              "w": 28.462020874023438,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "126",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 269.2880859375,
+              "y": 632,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "127",
+            "text": "Flight #7",
+            "computed": "City",
+            "bbox": {
+              "x": 21.75,
+              "y": 641.8051147460938,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94486999511719,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "128",
+            "text": "Ftr #1",
+            "computed": "City",
+            "bbox": {
+              "x": 381.7880859375,
+              "y": 631,
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.43072509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "129",
+            "text": "Dropped Out",
+            "computed": "City",
+            "bbox": {
+              "x": 324.6177062988281,
+              "y": 694,
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "local": {
+              "w": 53.40203857421875,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "130",
+            "text": "Ftr Destroyed",
+            "computed": "City",
+            "bbox": {
+              "x": 320.04168701171875,
+              "y": 705,
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "local": {
+              "w": 58.689971923828125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "131",
+            "text": "Ftr #2",
+            "computed": "City",
+            "bbox": {
+              "x": 417.7880859375,
+              "y": 631,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "132",
+            "text": "Ftr #3",
+            "computed": "City",
+            "bbox": {
+              "x": 453.7880859375,
+              "y": 631,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "133",
+            "text": "Ftr #4",
+            "computed": "City",
+            "bbox": {
+              "x": 492.0380859375,
+              "y": 631,
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "local": {
+              "w": 28.46197509765625,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "134",
+            "text": "Ftr #5",
+            "computed": "City",
+            "bbox": {
+              "x": 523.5380859375,
+              "y": 631,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "135",
+            "text": "Ftr #6",
+            "computed": "City",
+            "bbox": {
+              "x": 559.5380859375,
+              "y": 631,
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "local": {
+              "w": 28.4620361328125,
+              "h": 13
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 6
+              }
+            ]
+          },
+          {
+            "id": "136",
+            "text": "Flight #8",
+            "computed": "City",
+            "bbox": {
+              "x": 314.25,
+              "y": 641.3051147460938,
+              "w": 15,
+              "h": 47.94488525390625
+            },
+            "local": {
+              "w": 47.94486999511719,
+              "h": 15
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 9
+              }
+            ]
+          },
+          {
+            "id": "137",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 38.25,
+              "y": 725.7501831054688,
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200164794922,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "138",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 92.25,
+              "y": 725.7501831054688,
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.865997314453125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "139",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 146.25,
+              "y": 725.7501831054688,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "140",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 200.25,
+              "y": 725.7501831054688,
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "local": {
+              "w": 25.807998657226562,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "141",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 254.25,
+              "y": 725.7501831054688,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "142",
+            "text": "Initiative",
+            "computed": "City",
+            "bbox": {
+              "x": 326.25,
+              "y": 725.7501831054688,
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "local": {
+              "w": 30.62200927734375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 10
+              }
+            ]
+          },
+          {
+            "id": "143",
+            "text": "Speed",
+            "computed": "City",
+            "bbox": {
+              "x": 380.25,
+              "y": 725.7501831054688,
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "local": {
+              "w": 21.86602783203125,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "144",
+            "text": "Thrust Used",
+            "computed": "City",
+            "bbox": {
+              "x": 434.25,
+              "y": 725.7501831054688,
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "local": {
+              "w": 43.62799072265625,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "145",
+            "text": "Jinking",
+            "computed": "City",
+            "bbox": {
+              "x": 488.25,
+              "y": 725.7501831054688,
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "local": {
+              "w": 25.8079833984375,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 7
+              }
+            ]
+          },
+          {
+            "id": "146",
+            "text": "Notes",
+            "computed": "City",
+            "bbox": {
+              "x": 542.25,
+              "y": 725.7501831054688,
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "local": {
+              "w": 20.1190185546875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 5
+              }
+            ]
+          },
+          {
+            "id": "147",
+            "text": "WEAPON DATA",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 72.529296875,
+              "w": 59.61529541015625,
+              "h": 11
+            },
+            "local": {
+              "w": 59.61529541015625,
+              "h": 11
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 11
+              }
+            ]
+          },
+          {
+            "id": "148",
+            "text": "Light Discharge Gun",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 83.279296875,
+              "w": 72.1219482421875,
+              "h": 10
+            },
+            "local": {
+              "w": 72.1219482421875,
+              "h": 10
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 19
+              }
+            ]
+          },
+          {
+            "id": "149",
+            "text": "Number of Guns: 1",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 92.029296875,
+              "w": 50.07806396484375,
+              "h": 8
+            },
+            "local": {
+              "w": 50.07806396484375,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 17
+              }
+            ]
+          },
+          {
+            "id": "150",
+            "text": "Class: Electromagnetic",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 98.779296875,
+              "w": 59.8079833984375,
+              "h": 8
+            },
+            "local": {
+              "w": 59.8079833984375,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 22
+              }
+            ]
+          },
+          {
+            "id": "151",
+            "text": "Damage: 1d6+6",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 105.529296875,
+              "w": 43.64959716796875,
+              "h": 8
+            },
+            "local": {
+              "w": 43.64959716796875,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          },
+          {
+            "id": "152",
+            "text": "Range Penalty: -2 per hex",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 112.279296875,
+              "w": 68.792236328125,
+              "h": 8
+            },
+            "local": {
+              "w": 68.792236328125,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 25
+              }
+            ]
+          },
+          {
+            "id": "153",
+            "text": "Fire Control: n/a",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 119.029296875,
+              "w": 43.303466796875,
+              "h": 8
+            },
+            "local": {
+              "w": 43.303466796875,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 17
+              }
+            ]
+          },
+          {
+            "id": "154",
+            "text": "Rate of Fire: 2 per turn",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 125.779296875,
+              "w": 61.78662109375,
+              "h": 8
+            },
+            "local": {
+              "w": 61.78662109375,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 24
+              }
+            ]
+          },
+          {
+            "id": "155",
+            "text": "Note: Can combine both shots",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 132.529296875,
+              "w": 78.36358642578125,
+              "h": 8
+            },
+            "local": {
+              "w": 78.36358642578125,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 28
+              }
+            ]
+          },
+          {
+            "id": "156",
+            "text": "  into a single blast, scoring",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 139.279296875,
+              "w": 73.88934326171875,
+              "h": 8
+            },
+            "local": {
+              "w": 73.88934326171875,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 30
+              }
+            ]
+          },
+          {
+            "id": "157",
+            "text": "  2d6+9 damage with range",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 146.029296875,
+              "w": 75.14398193359375,
+              "h": 8
+            },
+            "local": {
+              "w": 75.14398193359375,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 25
+              }
+            ]
+          },
+          {
+            "id": "158",
+            "text": "  penalty -3 per 2 hexes",
+            "computed": "City",
+            "bbox": {
+              "x": 512.9376220703125,
+              "y": 152.779296875,
+              "w": 63.6014404296875,
+              "h": 8
+            },
+            "local": {
+              "w": 63.6014404296875,
+              "h": 8
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 24
+              }
+            ]
+          },
+          {
+            "id": "159",
+            "text": "TM",
+            "computed": "City",
+            "bbox": {
+              "x": 522.736328125,
+              "y": 766.2938232421875,
+              "w": 5.083984375,
+              "h": 5
+            },
+            "local": {
+              "w": 5.083984375,
+              "h": 5
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 2
+              }
+            ]
+          },
+          {
+            "id": "160",
+            "text": " &  c  2000 ",
+            "computed": "City",
+            "bbox": {
+              "x": 527.9041748046875,
+              "y": 765.2938232421875,
+              "w": 29.03057861328125,
+              "h": 7
+            },
+            "local": {
+              "w": 29.03057861328125,
+              "h": 7
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 12
+              }
+            ]
+          },
+          {
+            "id": "161",
+            "text": "WARNER BROS.",
+            "computed": "City",
+            "bbox": {
+              "x": 556.919921875,
+              "y": 765.2938232421875,
+              "w": 38.24090576171875,
+              "h": 7
+            },
+            "local": {
+              "w": 38.24090576171875,
+              "h": 7
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 12
+              }
+            ]
+          },
+          {
+            "id": "162",
+            "text": "PERMISSION GRANTED TO PHOTOCOPY FOR",
+            "computed": "City",
+            "bbox": {
+              "x": 447.3735046386719,
+              "y": 773.2938232421875,
+              "w": 105.64010620117188,
+              "h": 7
+            },
+            "local": {
+              "w": 105.64010620117188,
+              "h": 7
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 35
+              }
+            ]
+          },
+          {
+            "id": "163",
+            "text": " PERSONAL USE",
+            "computed": "City",
+            "bbox": {
+              "x": 556.0379028320312,
+              "y": 773.2938232421875,
+              "w": 39.0145263671875,
+              "h": 7
+            },
+            "local": {
+              "w": 39.0145263671875,
+              "h": 7
+            },
+            "platform": [
+              {
+                "familyName": "City",
+                "postScriptName": "CityMedium",
+                "isCustomFont": true,
+                "glyphCount": 13
+              }
+            ]
+          }
+        ],
+        "nonCustom": []
+      },
+      {
+        "family": "Engravers Gothic BT",
+        "count": 4,
+        "loaded": true,
+        "missingSamples": [],
+        "probes": [
+          {
+            "id": "164",
+            "text": "4",
+            "computed": "Engravers Gothic BT",
+            "bbox": {
+              "x": 349.49810791015625,
+              "y": 206.83172607421875,
+              "w": 7.515625,
+              "h": 12
+            },
+            "local": {
+              "w": 7.515625,
+              "h": 12
+            },
+            "platform": [
+              {
+                "familyName": "EngraversGothic BT",
+                "postScriptName": "EngraversGothicBT-Regular",
+                "isCustomFont": true,
+                "glyphCount": 1
+              }
+            ]
+          },
+          {
+            "id": "165",
+            "text": "2",
+            "computed": "Engravers Gothic BT",
+            "bbox": {
+              "x": 349.49810791015625,
+              "y": 224.83172607421875,
+              "w": 7.515625,
+              "h": 12
+            },
+            "local": {
+              "w": 7.515625,
+              "h": 12
+            },
+            "platform": [
+              {
+                "familyName": "EngraversGothic BT",
+                "postScriptName": "EngraversGothicBT-Regular",
+                "isCustomFont": true,
+                "glyphCount": 1
+              }
+            ]
+          },
+          {
+            "id": "166",
+            "text": "3",
+            "computed": "Engravers Gothic BT",
+            "bbox": {
+              "x": 360.74810791015625,
+              "y": 215.83172607421875,
+              "w": 7.515625,
+              "h": 12
+            },
+            "local": {
+              "w": 7.515625,
+              "h": 12
+            },
+            "platform": [
+              {
+                "familyName": "EngraversGothic BT",
+                "postScriptName": "EngraversGothicBT-Regular",
+                "isCustomFont": true,
+                "glyphCount": 1
+              }
+            ]
+          },
+          {
+            "id": "167",
+            "text": "3",
+            "computed": "Engravers Gothic BT",
+            "bbox": {
+              "x": 338.24810791015625,
+              "y": 215.83172607421875,
+              "w": 7.515625,
+              "h": 12
+            },
+            "local": {
+              "w": 7.515625,
+              "h": 12
+            },
+            "platform": [
+              {
+                "familyName": "EngraversGothic BT",
+                "postScriptName": "EngraversGothicBT-Regular",
+                "isCustomFont": true,
+                "glyphCount": 1
+              }
+            ]
+          }
+        ],
+        "nonCustom": []
+      }
+    ],
+    "substitutions": 0,
+    "spacing": 3,
+    "id": "vorlon-heavy-fighter-v2-2e-sf",
+    "warnings": [],
+    "svgSha256": "5d353c47137a5ccdf298aa696dae40168da28f3340508983d4f27c7017c3198f"
+  }
+]

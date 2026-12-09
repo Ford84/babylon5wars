@@ -72,5 +72,5 @@ export function resolveSmallCraftPulseTargeting(selection,previewTarget){
  const candidates=evaluated.map(({target,preview})=>({id:target.id,kind:target.kind,hexKey:selection.hexKey,owner_id:target.owner_id,targetNumber:preview.hitOnD20AtOrBelow}));
  const stack=prepareSmallCraftPulseStack(candidates);
  const limiting=evaluated.filter(x=>x.preview.hitOnD20AtOrBelow===stack.targetNumber).sort((a,b)=>a.target.id.localeCompare(b.target.id))[0];
- return {ready:true,blockers:[],preview:limiting.preview,stack:{...stack,limitingTargetId:limiting.target.id,candidates:candidates.map((c,i)=>({targetId:c.id,targetNumber:c.targetNumber,direction:evaluated[i].preview.chosenDirection}))}};
+ return {ready:true,blockers:[],preview:limiting.preview,stack:{...stack,limitingTargetId:limiting.target.id,candidates:candidates.map((c,i)=>({targetId:c.id,targetNumber:c.targetNumber,direction:evaluated[i].preview.chosenDirection,...(evaluated[i].preview.breakdown?.shield?{shield:evaluated[i].preview.breakdown.shield}:{})}))}};
 }
