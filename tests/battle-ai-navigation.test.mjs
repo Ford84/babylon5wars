@@ -27,6 +27,7 @@ function movePhase(s,manual=false){
 }
 function throughMovement(s){
  s=movePhase(s);
+ if(s.phase==='jump_formation')s=executeBattle(s,'p1',{type:'jump',open:false});
  if(s.phase==='movement')s=executeBattle(s,'p1',{type:'movement-done'});
  if(s.phase==='fighter_orders')s=executeBattle(s,'p1',{type:'fighter-orders',orders:[]});
  assert.equal(s.phase,'fire_commit');
@@ -89,4 +90,10 @@ test('no target or exhausted manoeuvre budget leaves the validated baseline in p
  assert.deepEqual(aiNavigationCommand({...o,enemies:[]},baseline,'a').command,baseline);
  o.ownShip.private_state.trial.movement.state.history=Array.from({length:AI_NAVIGATION.maxVoluntaryActions},()=>({type:'turn'}));
  assert.deepEqual(aiNavigationCommand(o,baseline,'a').command,baseline);
+});
+
+test('the operations-enabled solo battle uses the current mover rather than a different ship',()=>{
+ const s=throughMovement(fresh({operations:true}));
+ assert.equal(bot(s).speed,1);assert.equal(hexDistance(bot(s),enemy(s)),7);
+ assert.equal(enemy(s).speed,0);assert.equal(enemy(s).q,12);
 });
