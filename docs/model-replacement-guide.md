@@ -12,7 +12,7 @@ Provide a self-contained GLB (or gzip GLB), a stable ID, display name and factio
 }
 ~~~
 
-The default asset URL is /models/ships/earth-example.glb.gz; optionally supply target to choose a ships, fighters or shuttle folder. New factions automatically appear in the model race selector. Models are marked sheetPending and can later be reused by a matching ship import; registering one does not make it selectable in a battle.
+The default asset URL is /models/ships/earth-example.glb.gz; optionally supply target to choose a ships, fighters or shuttle folder. Models are marked sheetPending and can later be reused by a matching ship import; registering one does not make it selectable in a battle. Current public viewer policy: only Shadows may have sheetless entries. Other prepared model assets remain registered but hidden until connected to a control sheet or existing source-backed craft card. Only races with visible entries appear in the model selector.
 
 ## Replace an existing model
 

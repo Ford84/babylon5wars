@@ -11,6 +11,7 @@ import {SHIP_RACES,shipRaceId,shipsForRace,shipDisplayName} from '../shared/ship
 import {hullProfile} from '../shared/hull-registry.mjs';
 
 export {SHOWCASE_MODELS};
+const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false }) {
   const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused);
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
@@ -185,7 +186,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
       <p>Choose A Race, Then Inspect Its Ships, Fighter Flights, Breaching Pod Groups And Shuttles. Drag To Rotate And Scroll To Zoom.</p>
       <div className="model-showcase-controls">
         {showSelector && <><label htmlFor="model-race-choice">Race</label>
-        <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{SHIP_RACES.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
+        <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{showcaseRaces.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
         <label htmlFor="vorchan-model-choice">Select Model</label>
         <select id="vorchan-model-choice" value={model.id} onChange={(event) => setSelected(event.target.value)}>
           {raceModels.map(item => <option key={item.id} value={item.id}>{shipDisplayName(item.label)}</option>)}
