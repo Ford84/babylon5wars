@@ -4,6 +4,10 @@ import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {bearingDegrees} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 import {AI_SPEED,rankSpeedChoices} from './battle-ai-speed.mjs';
+import {searchTacticalMovement} from './battle-ai-tactics.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 
 // Stage 5 predicts braking before the first committed movement action.
 export const AI_NAVIGATION=Object.freeze({allocationLimit:32,maxVoluntaryActions:8});
@@ -57,6 +61,15 @@ export function aiNavigationCommand(observation,baseline,targetId){
   const speeds=choose(options,a=>a.type==='speed'&&a.change!==0);
   const best=speeds.length?rankSpeedChoices({observation,target,choices:speeds,map,headingError})[0]:null;
   if(best?.choice.action)return asCommand(best.choice,Math.abs(best.choice.position.speed)<Math.abs(state.speed)?'navigation-predictive-brake':'navigation-predictive-accelerate');
+ }
+ // Immobile installations use their separate combat-pivot phase.
+ const hull=hullProfile(t.libraryId);
+ if(!isStarbase(hull)&&!isOrbitalSatellite(hull)){
+  const plan=searchTacticalMovement(observation,targetId,{voluntaryRemaining:AI_NAVIGATION.maxVoluntaryActions-voluntary});
+  if(plan?.best?.actions.length)return asCommand({action:plan.best.actions[0]},'navigation-tactical-'+plan.best.actions[0].type);
+  // If the existing trajectory has the best firing position, do not force a
+  // nose-on turn just because it improves bearing.
+  if(plan?.baseline)return fallback(baseline,'navigation-tactical-maintain-position');
  }
  if(turns.length&&(turns[0].safePath||!pathSafe))return asCommand(turns[0].choice,'navigation-turn-towards-target');
  // Advance one hex at a time while a legal turn may become available.
