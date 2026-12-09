@@ -27,7 +27,7 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
  useLayoutEffect(()=>{closeCallback.current=onClose;},[onClose]);
  useLayoutEffect(()=>{
   const dialog=dialogRef.current,button=closeRef.current,doc=dialog.ownerDocument,win=doc.defaultView;
-  const opener=openerRef?.current??doc.activeElement,previousOverflow=doc.documentElement.style.overflow;
+  const opener=openerRef?.current??doc.activeElement;
   let dismissed=false,backdropPress=false;
   // Close the native top layer synchronously and synchronise owner state once.
   const dismiss=()=>{
@@ -57,7 +57,6 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
   dialog.addEventListener('click',backdropClick);
   win.addEventListener('keydown',escape,true);
   dialog.showModal();
-  doc.documentElement.style.overflow='hidden';
   button.focus({preventScroll:true});
   return ()=>{
    button.removeEventListener('click',closeClick);
@@ -68,7 +67,6 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
    dialog.removeEventListener('click',backdropClick);
    win.removeEventListener('keydown',escape,true);
    if(dialog.open)dialog.close();
-   doc.documentElement.style.overflow=previousOverflow;
    if(opener?.isConnected)opener.focus({preventScroll:true});
   };
  },[openerRef]);
