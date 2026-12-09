@@ -10,6 +10,14 @@ export function reviewedBattleDestroyerProfile(h){
  const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
  return h?.id==='vorlon-battle-destroyer-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='battleDestroyer'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===12&&systems.length===25&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon').length===2&&mounts.filter(m=>m.weaponId==='discharge-gun').length===1&&h.hangar?.fighters===0&&h.hangar?.shuttles===2&&!h.hangar.breachingPods&&!h.hangar.assaultShuttles&&!h.hangar.flyers&&!h.hangar.cargoFlyers;
 }
+// Separate source fingerprint and physical loadout gate for the Light Cruiser.
+// This prevents the Battle Destroyer proof from being reused to activate a
+// different hull merely because both share the capacitor engine.
+export function reviewedLightCruiserProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
+ return h?.id==='vorlon-light-cruiser-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='lightCruiser'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power-capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===10&&mounts.length===4&&mounts.every(m=>m.weaponId==='lightning-cannon')&&new Set(mounts.map(m=>m.mountNumber)).size===4&&systems.filter(s=>s.kind==='weapon').length===4&&systems.filter(s=>s.kind==='shield').length===4&&h.hangar?.fighters===0&&h.hangar?.shuttles===2;
+}
+export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}

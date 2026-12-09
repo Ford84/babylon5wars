@@ -416,6 +416,10 @@
             "type": "integer",
             "minimum": 1,
             "description": "Mount count"
+          },
+          "technologyOrigin": {
+            "enum": ["first-one", "younger-race", "hybrid"],
+            "description": "Source-reviewed technology origin for this ship's installation of the weapon"
           }
         },
         "required": [
@@ -912,6 +916,10 @@
     "firstOneTechnology": {
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
+    },
+    "hybridTechnology": {
+      "type": "boolean",
+      "description": "The vessel combines First One and Younger Race technology; weapon origins remain explicit per installation"
     },
     "advancedSensors": {
       "type": "boolean",
