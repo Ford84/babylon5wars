@@ -57,12 +57,20 @@ jobs:
           p.write_text(s.replace(a,"if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;"))
           PY
           cp "$p/tests/vorlon-stage3-carriers.test.mjs" tests/
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tests/vorlon-stage1-capabilities.test.mjs')
+          s=p.read_text()
+          a="novel.id='vorlon-synthetic-test';"
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+"\n for(const k of ['modelUrl','modelFormat','modelConfig','reuseModel'])delete novel[k];novel.modelDeferred=true;"))
+          PY
           node --test tests/vorlon-stage3-carriers.test.mjs tests/vorlon-stage1-capabilities.test.mjs tests/vorlon-activation-blockers.test.mjs tests/vorlon-modern-weapons.test.mjs tests/fighter-repair.test.mjs tests/fighter-hangar.test.mjs tests/partial-fighter-launch.test.mjs tests/fighter-catalog.test.mjs tests/fighter-support.test.mjs | tee "$RUNNER_TEMP/stage3-mechanics.log"
           npm run verify:ship-activation
           git diff --check
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add shared/vorlon-power.mjs shared/carrier-operations.mjs shared/fighter-repair.mjs shared/ship-mechanic-registry.mjs shared/battle-ai-carrier.mjs src/OperationsActions.jsx tests/vorlon-stage3-carriers.test.mjs
+          git add shared/vorlon-power.mjs shared/carrier-operations.mjs shared/fighter-repair.mjs shared/ship-mechanic-registry.mjs shared/battle-ai-carrier.mjs src/OperationsActions.jsx tests/vorlon-stage3-carriers.test.mjs tests/vorlon-stage1-capabilities.test.mjs
           git commit -m 'Support reviewed modern Vorlon fighter carriers and autonomous hangar transfers'
           test -z "$(git ls-remote --heads origin "refs/heads/$MECHANICS")"
           git push origin HEAD:"refs/heads/$MECHANICS"
@@ -99,6 +107,12 @@ jobs:
             for f in source-review.json source-evidence.json conversion-report.json browser-font-review.json; do cp "$p/bundles/$id/$f" "ship-imports/$id/$f"; done
           done
           cp "$p/tests/vorlon-stage3-battle.test.mjs" tests/
+          cat >> tests/vorlon-stage3-battle.test.mjs <<'TEST'
+          test('autonomous recovery waits and a broken rendezvous cancels safely',()=>{
+           const s=start('light-carrier'),ship=s.ships[0];const o=hangarOptions(s,ship),flight=o.fighterAboard[0].id;applyHangar(s,ship,{launchFighters:[flight]});s.turn=2;ship.private_state.trial.vorlonAutonomous=true;const recover=hangarOptions(s,ship).fighterSupport.recover.map(x=>x.id);assert.equal(recover.length,6);applyHangar(s,ship,{recoverFighters:recover});assert.equal(s.fighterFlights.find(f=>f.id===flight).status,'deployed');s.turn=3;applyHangar(s,ship,{});assert.equal(s.fighterFlights.filter(f=>f.status==='aboard').reduce((n,f)=>n+f.fighters.length,0),12);
+           s.turn=4;const f=hangarOptions(s,ship).fighterAboard[0].id;applyHangar(s,ship,{launchFighters:[f]});s.turn=5;applyHangar(s,ship,{});s.turn=6;const r=hangarOptions(s,ship).fighterSupport.recover.map(x=>x.id);assert.equal(r.length,6);applyHangar(s,ship,{recoverFighters:r});s.turn=7;s.fighterFlights.find(f=>f.status==='deployed').q++;applyHangar(s,ship,{});assert.equal(ship.private_state.trial.autonomousShuttleOperation,undefined);assert.equal(s.fighterFlights.filter(f=>f.status==='deployed').length,1);assert.equal(s.journal.at(-1).type,'autonomous_carrier_transfer_cancelled');
+          });
+          TEST
           cp "$p/docs.md" docs/vorlon-stage3-review.md
           npm run verify:ship-activation | tee "$RUNNER_TEMP/stage3-activation.log"
           node --test tests/vorlon-stage3-*.test.mjs | tee "$RUNNER_TEMP/stage3-ships.log"
