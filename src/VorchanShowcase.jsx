@@ -108,9 +108,9 @@ function ModelViewport({ model, paused = false }) {
     const formation=showcaseFormation(model);
     const countLabel=formation.length>1?' · '+formation.length+' craft':'';
     const addFormation=object=>{
-      for(const [x,z] of formation){
+      for(const [x,y,z,pitch=0,bank=0] of formation){
         const slot=new THREE.Group();
-        slot.position.set(x,0,z);
+        slot.position.set(x,y,z);slot.rotation.set(pitch,0,bank);
         slot.add(object.clone(true));
         group.add(slot);
       }
