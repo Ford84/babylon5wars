@@ -1,7 +1,12 @@
 import {CATEGORIES} from './adaptive-armour.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {hangarOptions} from './carrier-operations.mjs';
+import {SHUTTLE} from './small-craft-state.mjs';
+import {movementHeading} from './movement-rules.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
 const clone=x=>structuredClone(x);
 // Explicit scalar trace fields; never serialize the raw flight or dice context.
 const safeSpecial=o=>o.weaponId==='electro-pulse-gun'?{weaponId:o.weaponId,slot:o.slot,effect:o.effect===true,dropoutAtEndOfTurn:o.dropoutAtEndOfTurn===true,skipped:o.skipped===true,criticalRoll:o.criticalRoll}:o.weaponId==='burst-beam'&&['permanent-power-loss','force-deactivate','jump-recharge-reset','critical-modifier','duplicate','fighter-dropout'].includes(o.kind)?{weaponId:'burst-beam',kind:o.kind,systemId:o.systemId,powerLoss:o.powerLoss,turn:o.turn,brownout:o.brownout,readyTurn:o.readyTurn,modifier:o.modifier}:{};
@@ -43,9 +48,16 @@ export function cssPublicEvents(events){
   if(['css_apparent_defence_criticals','css_apparent_burst_criticals'].includes(e.type))return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
   if(e.type==='phase_advanced')return [{...base,to:e.to}];
-  if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(['ship_moved','fighter_moved','shuttle_moved'].includes(e.type))return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(['fire_committed','defence_committed'].includes(e.type))return [{...base,playerId:e.playerId}];
   if(e.type==='ship_withdrew')return [{...base,shipId:e.shipId}];
+  // Launch and landing are observable. Never expose the source aboard
+  // fragment, destination aboard fragment, slots, servicing or losses.
+  if(e.type==='fighter_flight_launched')return [{...base,shipId:e.shipId,flightId:e.flightId,count:e.count,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(e.type==='fighters_recovered')return [{...base,shipId:e.shipId,flightId:e.from??e.flightId,count:e.count}];
+  if(e.type==='shuttle_launched')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(e.type==='shuttle_recovered')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId}];
+  if(e.type==='battle_finished')return [{...base,winner:e.winner??null}];
   return [];
  });
 }
@@ -61,6 +73,25 @@ export function cssChoiceCommand(s,playerId,command){
  if(!p||command.attackId!==p.attackId||!p.choices.includes(command.value))throw new RangeError('Select a currently eligible defender choice');
  return {...command,attackId:s.pending[0].attackId};
 }
+// Ordinary craft need their own privacy boundary. The normal shuttle label
+// embeds the carrier's real name, and a raw flight can include hidden ammo,
+// carrier provenance and movement/orders. Publish an explicit projection.
+// Aboard enemy craft are not contacts. This is not an interactive operations
+// release; specialist shuttles and their private state stay outside this view.
+export function cssPrivateOperationsView(s,playerId){
+ const visible=x=>x.owner_id===playerId||x.status==='deployed';
+ const own=x=>x.owner_id===playerId;
+ const geometry=x=>({id:x.id,owner_id:x.owner_id,kind:x.kind,q:x.q,r:x.r,facing:x.facing,speed:x.speed,status:x.status});
+ const selected=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,clone(x[k])]));
+ const travel=x=>x.speed===0?null:movementHeading(x);
+ const shuttles=(s.shuttles??[]).filter(x=>visible(x)&&x.kind==='shuttle'&&!x.craftType).map(x=>({...geometry(x),label:own(x)?x.label:'Shuttle',damage:x.damage,stats:clone(SHUTTLE),public_state:{libraryId:SHUTTLE.id,hullClass:'shuttle',travelFacing:travel(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},...(own(x)?selected(x,['carrierId','slot','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled']): {})}));
+ const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true,...(own(x)?selected(f,['pilot','armourLoss','derelictRecovered','lastDamagedTurn','lastDropoutTurn','shockDropoutTurn','ammunition','ammo','weaponHistory']):{})})),...(own(x)?selected(x,['carrierId','movement','motionFacing','initiative','launchedTurn','escapedTurn','weaponHistory','lastWeaponTurn','flightCriticals','thrustUsed','combatPivoted','hangarBayId','ammunition','ammo','schemaVersion']): {})}));
+ const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{
+  const h=hangarOptions(s,x);
+  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired,lossOptions:h.lossOptions.map(c=>({id:c.id,label:c.label,...(c.boxes!==undefined?{boxes:c.boxes}:{})})),fighterSupport:clone(h.fighterSupport),rejoinFlights:clone(h.rejoinFlights??[])}];
+ })):{};
+ return {shuttles,fighterFlights,hangars};
+}
 // Explicitly limited CSS server preview. Not yet the normal interactive view:
 // its shape differs and must not be used to signal the presence of CSS.
 export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActors}){
@@ -68,12 +99,12 @@ export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActo
   const t=u.private_state.trial,own=u.owner_id===playerId;
   const projected=projectedChameleonShip(s,u,playerId,lookup,condition);
   if(projected)return {...projected,public_state:{...projected.public_state,condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
-  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),weaponStatus:publicWeaponActivation(u,lookup(t.libraryId),s.turn,condition),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t)}}:{})};
+  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),weaponStatus:publicWeaponActivation(u,lookup(t.libraryId),s.turn,condition),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t),...(chameleonDisguised(t.chameleon)?{apparentShip:projectedChameleonShip(s,u,null,lookup,condition)}:{})}}:{})};
  });
  const tier=s.cssShipTier;
  const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);
  // No authoritative snapshot, raw declarations, raw event log, dice transaction,
  // private opponent conditions, hidden journals or unredacted attack IDs.
  const dice=tier?tier.publicJournal.map(d=>({attackId:tier.attacks.find(a=>a.id===d.attackId)?.publicId,playerId:d.playerId,roll:d.roll,hit:d.hit,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:clone(d.damageDice)})):[];
- return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
+ return {turn:s.turn,phase:s.phase,status:s.status,ships,...cssPrivateOperationsView(s,playerId),attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
 }

@@ -49,7 +49,8 @@ import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 import {initialiseBattle} from './battle-initialisation.mjs';
 import {closeCombatTargets,shipAegisOptions,activeAegisTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
-import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {queueCSSGroupedDamage} from './chameleon-private-phase.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterWeaponReadiness as currentFighterWeaponReadiness} from './fighter-weapons.mjs';
 import {fighterFlightData as currentFighterFlightData} from './fighter-catalog.mjs';
@@ -75,9 +76,11 @@ const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
  return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
 }
+import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active')return [];
  for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
 }
@@ -153,7 +156,14 @@ function endTurn(s,die){
      const flight=flights.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId),weaponId=o.weaponId??'primary',id=JSON.stringify(['fighter-flight',flight.id,s.turn,weaponId]);
      return {flight,target,interception:intercepts[id]?.total??0,options:{turn:s.turn,weaponId,defenderDirection:aspects.find(x=>x.attackerId===flight.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flight,target,turn:s.turn,selectedId:shieldChoices[id]})}};
     });
-    const r=resolveCSSGroupedTier({kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn},die);
+    const args={kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn};
+    let r;
+    if(s.cssInteractiveResearch===2){
+     s.cssGroupedTier??=prepareCSSGroupedTier(args,die);
+     r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+     if(r.pending){queueCSSGroupedDamage(s,r.pending);return;}
+     delete s.cssGroupedTier;
+    }else r=resolveCSSGroupedTier(args,die);
     for(const update of r.flightUpdates)Object.assign(s.fighterFlights.find(f=>f.id===update.id),update);
     for(const ship of s.ships){
      const row=r.states[ship.id];if(!row)continue;

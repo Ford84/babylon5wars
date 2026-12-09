@@ -30,6 +30,8 @@ import {environmentalResistance,terrainEntries,resolveAtmospherePass,resolveAste
 import {applyTerrainSmallCraftDamage} from './terrain-hazard-damage.mjs';
 import {noteDarkMatterMovement,hasDarkMatterZones} from './dark-matter-battle.mjs';
 
+import {privatePhaseActor} from './battle-private-phases.mjs';
+import {completeCSSPrivateDamage,completeCSSGroupedDamage} from './chameleon-private-phase.mjs';
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function dispatchBattleCommand(state,playerId,command,die,context){
  const {requiredActors,checkVictory,settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage,markShip,attackShips,finishEW,beginJump,startMovement,completeTurn,beginFighterOrders,combat,postTurn,resolveTier}=context;
@@ -38,6 +40,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(privatePhaseActor(s)){
+  if(s.privatePhaseTask.kind==='css-grouped-damage'){completeCSSGroupedDamage(s,playerId,command);endTurn(s,die);}
+  else {completeCSSPrivateDamage(s,playerId,command);combat(s,die);}
+  settleAutomaticActions(s,die);return s;
+ }
+ if(command.type==='private-phase-complete')fail('Action unavailable');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
  if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
