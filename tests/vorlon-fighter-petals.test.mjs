@@ -40,3 +40,13 @@ test('open fighter model retains formation, ID and scale with separate cache key
  assert.equal(a.url,fighterModel(heavy).url);assert.equal(b.url,'/models/ships/vorlon-heavy-fighter-open.glb.gz');assert.equal(a.id,b.id);assert.equal(a.mapSize,b.mapSize);assert.deepEqual(a.formation,b.formation);
  assert.notEqual(tacticalFighterModelKey(f),tacticalFighterModelKey({...f,vorlonPetalsOpen:true}));assert.deepEqual(tacticalFighterModel({...flight(sentri),vorlonPetalsOpen:true}),fighterModel(sentri));
 });
+
+test('actual movement budget increases by two and returns to normal when closed',()=>{
+ const closed=flight(),open={...closed,vorlonPetalsOpen:true};
+ newFighterMovement(closed,2);newFighterMovement(open,2);
+ assert.throws(()=>moveFighter(closed,{type:'speed',change:16}));
+ assert.equal(moveFighter(open,{type:'speed',change:16}).movement.spent,16);
+ assert.throws(()=>moveFighter(open,{type:'speed',change:17}));
+ const reclosed={...open,vorlonPetalsOpen:false};newFighterMovement(reclosed,3);
+ assert.throws(()=>moveFighter(reclosed,{type:'speed',change:16}));
+});
