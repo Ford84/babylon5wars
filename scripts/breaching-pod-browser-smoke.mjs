@@ -11,7 +11,9 @@ try{
  await page.getByRole('button',{name:'Create Account'}).click();await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
- await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-secundus-v2-2e-sf');
  const own=fleet.locator('.fleet-columns > fieldset').first();await own.getByRole('button',{name:'Add Ship To This Fleet'}).click();await own.getByRole('button',{name:'Remove Ship 1',exact:true}).click();
