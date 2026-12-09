@@ -75,7 +75,7 @@ test('turn reserve derives from the hull speed chart rather than fixed thrust',(
  assert.equal(turnReserve(v,4,180),2*turnReserve(v,4,0));
 });
 test('future map exits are penalised even if the current movement fits',()=>{
- const o=observation({q:34,distance:5,speed:6}),r=ranked(o),best=r[0];
+ const o=observation({q:33,distance:6,speed:6}),r=ranked(o),best=r[0];
  assert.ok(best.choice.position.speed<6);
  assert.equal(best.exit,false);
  assert.equal(r.find(x=>x.choice.action===null).exit,true);
