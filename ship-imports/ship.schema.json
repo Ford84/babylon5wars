@@ -1513,6 +1513,11 @@
           "minLength": 1,
           "description": "Printed restriction"
         },
+        "allowedFighterClass": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Single printed fighter class allowed in this physical bay"
+        },
         "allowedFighterClasses": {
           "type": "array",
           "items": {

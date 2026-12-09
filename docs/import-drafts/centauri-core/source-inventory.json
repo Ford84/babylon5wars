@@ -1,0 +1,82 @@
+{
+  "centauri-dargan-v2-2e-sf": {
+    "status": "draft \u2014 not registered; no source-review receipt issued",
+    "sourceSha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+    "systemCount": 28,
+    "weaponCount": 10,
+    "physicalSystemCells": 479,
+    "tenPointStructureCells": 0,
+    "weightedDamageCapacity": 479,
+    "shuttleCells": 20,
+    "excludedPowerDiamondGroups": [
+      15,
+      28
+    ],
+    "sourceVectorGroups": 32,
+    "sourceVectorCells": 501,
+    "editableFontFamilies": [
+      "Badloc ICG",
+      "City",
+      "Engravers Gothic BT",
+      "OCR-A BT",
+      "Omni Black"
+    ],
+    "fontReview": "Original PDF fonts unembedded. Source-specific mapped live SVG; browser typography and static fallback inspection still required.",
+    "geometryReview": "PDF vector groups manually assigned by printed component identity and mount numbers, every group accounted for. Confirmed rectangles unique, bounded and rows reconcile.",
+    "runtimeReview": "Existing CSS mechanics verified in repository source. Main 389561d retains explicit fleet setup and normal battleView guards plus regression asserting activation blocked. Keep draft disabled; complete private interactive integration and verify actual Dargan. Normal import/schema checks remain unexecuted.",
+    "localChecks": "Passed: original ZIP member bytes and SHA-256, unique in-bounds system and shuttle rectangles, per-system row totals, numbered mount linkage, weapon counts, all d20 chart rows and section-local candidate IDs. No runtime test implied."
+  },
+  "centauri-kraken-v2-2e-sf": {
+    "status": "draft \u2014 not registered; no source-review receipt issued",
+    "sourceSha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+    "systemCount": 75,
+    "weaponCount": 48,
+    "physicalSystemCells": 1302,
+    "tenPointStructureCells": 51,
+    "weightedDamageCapacity": 1761,
+    "shuttleCells": 60,
+    "excludedPowerDiamondGroups": [
+      42,
+      43
+    ],
+    "sourceVectorGroups": 83,
+    "sourceVectorCells": 1364,
+    "editableFontFamilies": [
+      "Badloc ICG",
+      "City",
+      "Engravers Gothic BT",
+      "Omni Black"
+    ],
+    "fontReview": "Original PDF fonts unembedded. Source-specific mapped live SVG; browser typography and static fallback inspection still required.",
+    "geometryReview": "PDF vector groups manually assigned by printed component identity and mount numbers, every group accounted for. Confirmed rectangles unique, bounded and rows reconcile.",
+    "runtimeReview": "Existing shared stationary base, section arcs, weighted structure cells, section reactor network and multiple sensors. Normal importer/capability checks remain unexecuted; no activation receipt.",
+    "localChecks": "Passed: original ZIP member bytes and SHA-256, unique in-bounds system and shuttle rectangles, per-system row totals, numbered mount linkage, weapon counts, all d20 chart rows and section-local candidate IDs. No runtime test implied."
+  },
+  "centauri-marcanos-v2-2e-sf": {
+    "status": "draft \u2014 not registered; no source-review receipt issued",
+    "sourceSha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+    "systemCount": 43,
+    "weaponCount": 24,
+    "physicalSystemCells": 728,
+    "tenPointStructureCells": 21,
+    "weightedDamageCapacity": 917,
+    "shuttleCells": 40,
+    "excludedPowerDiamondGroups": [
+      26,
+      27
+    ],
+    "sourceVectorGroups": 49,
+    "sourceVectorCells": 770,
+    "editableFontFamilies": [
+      "Badloc ICG",
+      "City",
+      "City Medium Italic",
+      "Engravers Gothic BT",
+      "Omni Black"
+    ],
+    "fontReview": "Original PDF fonts unembedded. Source-specific mapped live SVG; browser typography and static fallback inspection still required.",
+    "geometryReview": "PDF vector groups manually assigned by printed component identity and mount numbers, every group accounted for. Confirmed rectangles unique, bounded and rows reconcile.",
+    "runtimeReview": "Existing shared stationary base, section arcs, weighted structure cells, section reactor network and multiple sensors. Normal importer/capability checks remain unexecuted; no activation receipt.",
+    "localChecks": "Passed: original ZIP member bytes and SHA-256, unique in-bounds system and shuttle rectangles, per-system row totals, numbered mount linkage, weapon counts, all d20 chart rows and section-local candidate IDs. No runtime test implied."
+  }
+}
