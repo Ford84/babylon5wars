@@ -1,4 +1,6 @@
 import {CATEGORIES} from './adaptive-armour.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {hangarOptions} from './carrier-operations.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
@@ -61,6 +63,23 @@ export function cssChoiceCommand(s,playerId,command){
  if(!p||command.attackId!==p.attackId||!p.choices.includes(command.value))throw new RangeError('Select a currently eligible defender choice');
  return {...command,attackId:s.pending[0].attackId};
 }
+// Ordinary craft need their own privacy boundary. The normal shuttle label
+// embeds the carrier's real name, and a raw flight can include hidden ammo,
+// carrier provenance and movement/orders. Publish an explicit projection.
+// Aboard enemy craft are not contacts. This is not an interactive operations
+// release; specialist shuttles and their private state stay outside this view.
+export function cssPrivateOperationsView(s,playerId){
+ const visible=x=>x.owner_id===playerId||x.status==='deployed';
+ const own=x=>x.owner_id===playerId;
+ const geometry=x=>({id:x.id,owner_id:x.owner_id,kind:x.kind,q:x.q,r:x.r,facing:x.facing,speed:x.speed,status:x.status});
+ const shuttles=(s.shuttles??[]).filter(x=>visible(x)&&x.kind==='shuttle'&&!x.craftType).map(x=>({...geometry(x),label:own(x)?x.label:'Shuttle',damage:x.damage,...(own(x)?{carrierId:x.carrierId,slot:x.slot}: {})}));
+ const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true})),...(own(x)?{carrierId:x.carrierId}: {})}));
+ const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{
+  const h=hangarOptions(s,x);
+  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired}];
+ })):{};
+ return {shuttles,fighterFlights,hangars};
+}
 // Explicitly limited CSS server preview. Not yet the normal interactive view:
 // its shape differs and must not be used to signal the presence of CSS.
 export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActors}){
@@ -75,5 +94,5 @@ export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActo
  // No authoritative snapshot, raw declarations, raw event log, dice transaction,
  // private opponent conditions, hidden journals or unredacted attack IDs.
  const dice=tier?tier.publicJournal.map(d=>({attackId:tier.attacks.find(a=>a.id===d.attackId)?.publicId,playerId:d.playerId,roll:d.roll,hit:d.hit,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll,damageDice:clone(d.damageDice)})):[];
- return {turn:s.turn,phase:s.phase,status:s.status,ships,attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
+ return {turn:s.turn,phase:s.phase,status:s.status,ships,...cssPrivateOperationsView(s,playerId),attacks,dice,damageChoice:cssChoiceView(s,playerId),needsAction:requiredActors(s).includes(playerId),events:cssPublicEvents(s.journal??[])};
 }
