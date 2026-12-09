@@ -111,7 +111,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
   const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
-  const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&targetHull?.class!=='capital'&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&!targetHull?.hitCharts?.[p.direction]&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
   let sideChoice=automaticSide??c.sideChoice??null;
   if(isStarbase(targetHull)){
    const sections=baseBearingSections(targetHull,relative),saved=a.baseSection??(sections.includes(baseSection)?baseSection:null);
