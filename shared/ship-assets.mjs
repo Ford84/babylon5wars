@@ -67,13 +67,20 @@ export const FIGHTER_DISPLAY_POSITIONS=Object.freeze([
  Object.freeze([-8,16,4,.12,.12]),Object.freeze([1,2,8,-.06,-.06]),Object.freeze([8,11,6,-.16,-.16])
 ]);
 // Preview formations are display-only; the tactical formation and unit counts are unchanged.
+// Fighter previews spread the six craft through visible 3D space without a shared pedestal.
+export const FIGHTER_SHOWCASE_OFFSETS=Object.freeze([
+ Object.freeze([-1.4,1.0,-1.2,-.10,-.12]),Object.freeze([0,2.8,-1.8,.08,.08]),
+ Object.freeze([1.5,1.8,-.5,.14,.14]),Object.freeze([-1.5,3.2,.8,.12,.12]),
+ Object.freeze([.1,.4,1.6,-.08,-.08]),Object.freeze([1.5,2.4,1.2,-.14,-.14])
+]);
 export function showcaseFormation(model){
  const size=model.previewSize||MODEL_DEFAULTS.previewSize;
  const category=model.visualSizeCategory;
- const positions=category==='fighter'||(category==='shuttle'&&/breaching-pod|^scion$/.test(model.id))
-  ?FIGHTER_FORMATION.map(([x,z])=>[x/3,z/3])
-  :category==='shuttle'?[[0,-1.2],[-.9,.6],[.9,.6]]:[[0,0]];
- return positions.map(([x,z])=>[x*size,z*size]);
+ const isFighter=category==='fighter';
+ const positions=isFighter?FIGHTER_SHOWCASE_OFFSETS
+  :category==='shuttle'&&/breaching-pod|^scion$/.test(model.id)?FIGHTER_FORMATION.map(([x,z])=>[x/3,0,z/3,0,0])
+  :category==='shuttle'?[[0,0,-1.2,0,0],[-.9,0,.6,0,0],[.9,0,.6,0,0]]:[[0,0,0,0,0]];
+ return positions.map(([x,y,z,pitch,bank])=>[x*size,y*size,z*size,pitch,bank]);
 }
 export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
