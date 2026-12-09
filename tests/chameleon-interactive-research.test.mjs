@@ -148,3 +148,20 @@ test('provisioned adaptive CSS research EW validates owner choice and publishes 
  assert.ok(!JSON.stringify(enemy).includes('previous-hit'));
  assert.ok(!s.ships[1].private_state.trial.advancedSystems);
 });
+
+import {privateMultiplayerView} from '../shared/private-multiplayer-view.mjs';
+test('normal multiplayer envelope uses the same public phase and visible hull as private projection',async()=>{
+ const s=fresh(),game={id:'g',title:'Fleet battle',revision:0,status:'active',private_fleets:1};
+ const owner=privateMultiplayerView(s,'p2'),enemy=privateMultiplayerView(s,'p1');
+ assert.equal(enemy.automated,true);assert.equal(enemy.phase.id,s.phase);assert.equal(owner.phase.id,s.phase);
+ assert.equal(enemy.ships[1].public_state.libraryId,fake.id);
+ assert.equal(enemy.ships[1].public_state.combatPoints,fake.combatPoints);
+ assert.equal(owner.ships[1].public_state.libraryId,real.id);
+ assert.equal(owner.ships[1].private_state.apparentShip.public_state.libraryId,fake.id);
+ assert.equal(enemy.ships[1].private_state,undefined);
+ assert.ok(!JSON.stringify(enemy).includes(real.id));
+ assert.equal(enemy.cssPreview,undefined);assert.equal(enemy.interactive,undefined);
+ const get=async(player,route)=>await (await cssBattleInspection({req:new Request('https://test.invalid/games/g'+(route?'/'+route:'')),db:null,game,members,user:{id:player},route,state:s})).json();
+ const response=await get('p1');assert.equal(response.automated,true);assert.equal(response.cssPreview,undefined);assert.deepEqual(await get('p1','export'),response);
+ assert.equal(response.game.phase_id,response.phase.id);assert.ok(!JSON.stringify(response).includes(real.id));
+});
