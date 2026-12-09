@@ -1,0 +1,85 @@
+name: Vorlon Stage 2 integration transaction
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-stage2-apply.yml']
+permissions:
+  contents: read
+jobs:
+  apply:
+    if: github.head_ref == 'diagnostic/vorlon-stage2-apply' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BASE: 389561d9c400d18ac042de9b4aaf2c840add1baf
+      TARGET: codex/vorlon-stage2-fighter-mechanics
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply exact verified package against latest main
+        run: |
+          set -euo pipefail
+          echo '359520f1ccaa2cf65ec3ed47ef894da1b64059d41c9211c9ca23979613927f7f  .diagnostics/vorlon-stage2-staged-integration.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/stage2"
+          unzip -q .diagnostics/vorlon-stage2-staged-integration.zip -d "$RUNNER_TEMP/stage2"
+          echo "e2cbce9ffbccc046ab3a1bfb8033cba541869b13efc75a5fe3bccf479cbb3aa9  $RUNNER_TEMP/stage2/source/source.pdf" | sha256sum -c -
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          git checkout --detach "$BASE"
+          test -z "$(git status --porcelain)"
+          python - <<'PY'
+          import os, pathlib, re, json, shutil, subprocess
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'stage2'
+          m=json.loads((p/'manifest.json').read_text())
+          patch=(p/'mechanics.patch').read_text()
+          parts=re.split(r'(?=^--- a/)',patch,flags=re.M)
+          # Reconcile the one shared projection line with intervening Centauri changes.
+          kept=[s for s in parts if not s.startswith('--- a/shared/battle-view.mjs\n')]
+          assert len(kept)==len(parts)-1
+          adjusted=p/'adjusted.patch'
+          adjusted.write_text(''.join(kept))
+          subprocess.run(['git','apply','--check',str(adjusted)],check=True)
+          subprocess.run(['git','apply',str(adjusted)],check=True)
+          view=pathlib.Path('shared/battle-view.mjs')
+          s=view.read_text()
+          anchor='return {collisionPending:'
+          assert s.count(anchor)==1
+          s="import {fighterAdaptiveOptionsForOwner} from './fighter-advanced-defences.mjs';\n"+s.replace(anchor,"return {fighterAdaptiveOptions:s.phase==='ew_commit'?fighterAdaptiveOptionsForOwner(s,playerId):[],collisionPending:")
+          view.write_text(s)
+          for path in m['additions']:
+              dst=pathlib.Path(path)
+              assert not dst.exists(),path
+              dst.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(p/'overlay'/path,dst)
+          subprocess.run(['git','add','--',*sorted(set(m['changed']+m['additions']))],check=True)
+          PY
+          git diff --cached --check
+          test -z "$(git diff --name-only)"
+          test -z "$(git ls-files --others --exclude-standard)"
+      - name: Verify activation and targeted fighter regression
+        run: |
+          set -euo pipefail
+          npm run verify:ship-activation | tee "$RUNNER_TEMP/stage2-activation.log"
+          node --test tests/fighter*.test.mjs tests/first-one-fighter-armour.test.mjs tests/minbari-fighter-rules.test.mjs tests/*pulse*.test.mjs tests/*flash*.test.mjs tests/*ballistic*.test.mjs tests/narn-pulsar-battle.test.mjs tests/small-craft-card.test.mjs tests/adaptive-armour.test.mjs tests/shields.test.mjs tests/vorlon-heavy-fighter.test.mjs | tee "$RUNNER_TEMP/stage2-focused.log"
+      - name: Commit staged fighter and mechanics only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Implement Heavy Fighter shot budgets and advanced defences; stage reviewed FCS'
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          git push origin HEAD:"refs/heads/$TARGET"
+          git rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vorlon-stage2-transaction-evidence
+          path: ${{ runner.temp }}/stage2-*.log
+          retention-days: 3
