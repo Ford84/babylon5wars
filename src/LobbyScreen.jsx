@@ -1,3 +1,4 @@
+import {OPPONENT_BEHAVIOURS,opponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import React from 'react';
 import FleetSetup from './FleetSetup.jsx';
 import ChameleonProgramming from './ChameleonProgramming.jsx';
@@ -15,7 +16,7 @@ function BattleInformation({detail}){
  const phase=detail.phase?.label||PLAY_PHASES.find(p=>p.id===game.phase_id)?.label||game.phase_id;
  return <section className="panel" aria-label="Battle Information">
  <h2>{game.title}</h2>
- <p>{game.mode==='solo-test'?'Solo Test · Passive Opponent':'Multiplayer'} · {game.status==='setup'?'Preparing':game.status==='active'?'Active':'Status: '+game.status}</p>
+ <p>{game.mode==='solo-test'?'Solo Test · '+OPPONENT_BEHAVIOURS[opponentBehaviour(game.opponent_behaviour)]:'Multiplayer'} · {game.status==='setup'?'Preparing':game.status==='active'?'Active':'Status: '+game.status}</p>
  <p>{env.label} · {map.columns} × {map.rows} Hexes · {map.shape==='rectangular'?'Rectangular':'Original Board'} · {game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p>
  {game.status!=='setup'&&<p>Turn {game.turn} · {phase}{detail.needsAction?' · Your Action Required':''}</p>}
  {members.map(m=>{const fleet=ships.filter(s=>s.owner_id===m.user_id);if(detail.privateFleetSetup&&!fleet.length)return <div key={m.user_id}><h3>{m.display_name} · {detail.readiness?.some(r=>r.id===m.user_id&&r.submitted)?'Fleet Saved Privately':'Awaiting Fleet'}</h3></div>;return <div key={m.user_id}><h3>{m.display_name} · {fleet.length} Ships{fleet.every(s=>Number.isFinite(s.public_state?.combatPoints))?' · '+fleet.reduce((n,s)=>n+s.public_state.combatPoints,0)+' Points':''}</h3>{fleet.map(s=><p key={s.id}>{s.label} · Hex ({s.q}, {s.r}) · {facingLabel(s.facing)} · Speed {s.speed??0}{s.withdrawn?' · Withdrawn':s.public_state?.condition?.shipDestroyed?' · Destroyed':''}</p>)}</div>})}
@@ -34,6 +35,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  const privateMode=selected?.privateFleetSetup===true;
  const editing=selected?.game.status==='setup'&&!previewOnly&&(!restricted||privateMode);
  const [newMap,setNewMap]=React.useState('standard-rect');
+ const [opponent,setOpponent]=React.useState('passive');
  const selectBattle=g=>openGame(g.id,!(g.id===gameId&&previewOnly&&selected));
  return <>
  <section className="panel"><h2>Battle Lobby</h2><p>Signed In As {user?.display_name||user?.name}</p>
@@ -41,8 +43,9 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  <label>New Battle Map<select value={newMap} onChange={e=>setNewMap(e.target.value)}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
  <button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId});openGame(g.id);})}>Create Battle</button>
  <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId,privateFleets:true});openGame(g.id);})}>Create Private Fleet Battle</button>
- <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,mode:'solo-test'});openGame(g.id);})}>Create Solo Test</button>
- <p>Solo Test starts with two empty fleets. Select and deploy both sides yourself. The passive opponent completes its required actions automatically; no second login is needed.</p>
+ <label>Test Battle Opponent<select value={opponent} disabled={busy} onChange={e=>setOpponent(e.target.value)}><option value="passive">Passive Opponent</option><option value="basic">Basic Combat AI (Stage 1 · Passive Behaviour)</option></select></label>
+ <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,mode:'solo-test',opponentBehaviour:opponent});openGame(g.id);})}>Create Solo Test</button>
+ <p>Solo Test starts with two empty fleets. Select and deploy both sides yourself. Both opponents complete required actions automatically; Basic Combat AI is an infrastructure preview with passive behaviour. No second login is needed.</p>
  <label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label>
  <button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId,true);setJoin('');})}>Join Battle</button>
  <BattleLobbyList games={games} userId={user?.id} currentGameId={gameId} previewOnly={previewOnly} busy={busy} ready={!!selected} deletingGameId={busy?'busy':''} onOpen={selectBattle} onDelete={g=>{if(window.confirm('Delete this battle and its saved records?'))action(async()=>{await api('/games/'+g.id,'DELETE');if(g.id===gameId)openGame('');});}}/>
@@ -56,7 +59,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {editing&&selected.game.host_id===user?.id&&!selected.game.shipyard_test&&<TerrainHazardSetup key={gameId+':terrain:'+selected.game.revision} game={selected.game} busy={busy} onSave={data=>action(async()=>{await api('/games/'+gameId+'/setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  {restricted&&!previewOnly&&selected.cssProgramming.length>0&&<ChameleonProgramming key={gameId} orders={selected.cssProgramming} busy={busy} onSave={order=>action(async()=>{await api('/games/'+gameId+'/css-programming','POST',{...order,expectedRevision:selected.game.revision});})}/>}
  {editing&&<section className="panel"><h2>Battle Participants</h2>
- {selected.game.mode==='solo-test'?<p>The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.</p>:<p>Players · {selected.members.length}/2</p>}
+ {selected.game.mode==='solo-test'?<p>{selected.game.opponent_behaviour==='basic'?'Basic Combat AI · Stage 1: no voluntary movement or fire yet. Required actions complete automatically.':'The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.'}</p>:<p>Players · {selected.members.length}/2</p>}
  {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
  {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
  </section>}
