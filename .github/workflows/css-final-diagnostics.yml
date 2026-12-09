@@ -18,6 +18,19 @@ concurrency:
   group: css-final-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  focused-css:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Verify private coordinator and carrier operations
+        run: node --test tests/chameleon-*.test.mjs tests/battle-chameleon.test.mjs tests/dargan-css-integration.test.mjs tests/private-fleet.test.mjs
   full-game:
     runs-on: ubuntu-latest
     timeout-minutes: 20
