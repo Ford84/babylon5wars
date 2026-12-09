@@ -977,7 +977,9 @@
     "vorlonWeaponProfile": {
       "enum": [
         "battleDestroyer",
-        "lightCruiser"
+        "lightCruiser",
+        "heavyDestroyer",
+        "strikeCruiser"
       ],
       "description": "Verified source-specific modern Vorlon card set"
     },
