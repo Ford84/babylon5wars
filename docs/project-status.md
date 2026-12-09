@@ -1,6 +1,9 @@
 # Project status — 2 December 2026
 Last verified application release: e855c484623d628235347e87cbe3096add3b2321.
 GitHub import run 46955920035: 402/402 tests, build successful, five editable SVGs pushed. Cloudflare build 12cd3635-e677-4902-a78d-15a44973b7a6 succeeded. These are historical verified results, not a guarantee about later HEAD.
+## Solo opponent AI — Stage 1
+Selectable passive/basic opponent modes are persisted at creation and in basic battle snapshots. The basic mode deliberately delegates all commands to the existing passive baseline, with restricted observations and non-sensitive decision journal entries. The existing 500-action guard remains enforced; candidate/depth limits are reserved for subsequent search implementation. Existing saved games default to passive. Targeting, weapons and manoeuvre policies are future stages. Migration required at deployment; focused parity, lobby and privacy tests added, CI pending.
+
 ## Implemented
 - Modular battle controller and UI, shared weapon/fighter catalogues, hull validation, asset registry and loaders.
 - Vorchan, Vorchar, Mograth, Mogratti and Primus catalogue entries; Sentri, Razik and Rutarian fighter purchases and combat paths.
