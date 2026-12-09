@@ -29,6 +29,7 @@ import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
 import {armedShuttleProfile} from './combat-flyers.mjs';
 import {flyerAttackId} from './flyer-fire.mjs';
+import {advancedSystemConfig} from './advanced-ship-state.mjs';
 const fail=()=>{throw new RangeError('Action unavailable in the restricted battle');};
 const trial=u=>u.private_state.trial;
 const clone=x=>structuredClone(x);
@@ -44,10 +45,20 @@ const fleetScope=s=>s.cssInteractiveResearch===2&&s.operations===true&&s.ships.l
  (s.fighterFlights??[]).every(f=>f.flightType==='centauri-rutarian-v2-2e-sf')&&
  (s.ballisticSalvos??[]).every(cssTorpedoSupported)&&!(s.tractorLinks??[]).length;
 
+// The shared carrier registry creates an empty specialist state even when
+// no powered specialist equipment is installed. Permit only that exact
+// reviewed carrier shell, not an arbitrary advanced state or unknown field.
+function carrierOnlyAdvancedState(h,a){
+ if(!a)return true;
+ const c=advancedSystemConfig(h),keys=['revision','sustained','shields','jammers','adaptiveArmour','tractorReservations','combatFlyers'];
+ return c.flyerCapacity>0&&!c.gravitic&&!c.adaptive&&!c.shields.length&&!c.jammers.length&&!c.tractors.length&&!Object.keys(c.sustained).length&&
+ Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k))&&a.revision===1&&a.adaptiveArmour===null&&
+ ['sustained','shields','jammers','tractorReservations'].every(k=>a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])&&!Object.keys(a[k]).length)&&Array.isArray(a.combatFlyers)&&!a.combatFlyers.length;
+}
 export function cssResearchInteractive(s){
  return s&&hasBattleChameleon(s)&&((s.cssInteractiveResearch===1&&s.operations!==true&&s.ships.length===2)||fleetScope(s))&&s.combatFlow==='automatic'&&!s.passivePlayerId&&s.mapEnvironment==='normal-space'&&(new Set(s.ships.map(u=>u.owner_id)).size===2||s.status==='finished'&&new Set(s.ships.map(u=>u.owner_id)).size<=2)&&s.ships.every(u=>{
   const t=trial(u),h=hullProfile(t.libraryId),apparent=t.chameleon?.disguiseHullId?hullProfile(t.chameleon.disguiseHullId):null;
-  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&(s.cssInteractiveResearch!==2||!h.scs.systems.some(x=>['tractor','tractor-beam','self-repair','aegis-sensor-pod','cargo'].includes(x.kind)))&&Object.keys(t.ballisticLaunchers??{}).every(id=>s.cssInteractiveResearch===2&&cssTorpedoIds.includes(h.weaponMounts.find(m=>m.id===id)?.weaponId))&&(!apparent||cssConventionalDefencesSupported(apparent)&&(!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer','shield-generator'].includes(x.kind))||!!t.chameleon.apparentDefences));
+  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&(s.cssInteractiveResearch===2?carrierOnlyAdvancedState(h,t.advancedSystems):!t.advancedSystems)&&(s.cssInteractiveResearch!==2||!h.scs.systems.some(x=>['tractor','tractor-beam','self-repair','aegis-sensor-pod','cargo'].includes(x.kind)))&&Object.keys(t.ballisticLaunchers??{}).every(id=>s.cssInteractiveResearch===2&&cssTorpedoIds.includes(h.weaponMounts.find(m=>m.id===id)?.weaponId))&&(!apparent||cssConventionalDefencesSupported(apparent)&&(!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer','shield-generator'].includes(x.kind))||!!t.chameleon.apparentDefences));
  });
 }
 // Public declarations describe weapon types; actual mount identifiers and

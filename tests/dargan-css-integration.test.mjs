@@ -27,7 +27,7 @@ function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
  const {fighters=false,fleet=false,pods=false,assault=false,...battleOptions}=options;
  const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{}),...(assault&&uid==='a'?{combatFlyers:1}:{})}}});
- const rows=[mk('a','p1',assault?SECUNDUS:fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
+ const rows=[mk('a','p1',assault?hullProfile('centauri-decurion-v2-2e-sf'):fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
  assert.throws(()=>programCSSStagedShip({game,row:rows[1],actorId:'p1',command,lookup:hullProfile,catalogue}));
@@ -400,12 +400,13 @@ test('actual Dargan: purchased hostile pod is concealed aboard, reveals on conta
  assert.ok(!cssPublicEvents(s.journal).some(x=>x.type==='marine_security_decision'));
 });
 
-import {SECUNDUS} from '../shared/secundus.mjs';
 import {LARISI,armedShuttleProfile} from '../shared/combat-flyers.mjs';
 import {combatFlyerTargeting,flyerAttackId} from '../shared/flyer-fire.mjs';
-test('reviewed Secundus Larisi launches, fires at disguised Dargan and spends its single gun through ordinary commands',t=>{
+test('reviewed Decurion Larisi launches, fires at disguised Dargan and spends its single gun through ordinary commands',t=>{
  let s=fresh(t,{operations:true,fleet:true,assault:true});
  const craft=s.shuttles.find(x=>armedShuttleProfile(x)===LARISI),cid=craft.id;
+ assert.equal(cssResearchInteractive(s),true);
+ const blocked=structuredClone(s);trial(blocked.ships[0]).advancedSystems.tractorReservations={hidden:1};assert.equal(cssResearchInteractive(blocked),false);
  assert.equal(cssResearchView(s,'p2').shuttles.some(x=>x.id===cid),false);
  s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp='1:hangar';
  s=act(s,'p1',{type:'hangar',shipId:'a',launch:[cid],marineLoad:[cid]});
