@@ -33,7 +33,7 @@ export default {
  "hitCharts": {"forward":[[1,6,"retro_thrust"],[7,7,"tactical_laser"],[8,10,"light_particle_beam"],[11,18,"forward_structure"],[19,20,"primary"]],"aft":[[1,6,"main_thrust"],[7,10,"light_particle_beam"],[11,18,"aft_structure"],[19,20,"primary"]],"primary":[[1,9,"primary_structure"],[10,12,"side_thrust"],[13,14,"sensors"],[15,16,"engine"],[17,17,"hangar"],[18,19,"reactor"],[20,20,"command"]]},
  "hitLocationOverrides": {"primary":{"primary_structure":["primary_structure"],"side_thrust":["port_thrust","starboard_thrust"],"sensors":["sensors"],"engine":["engine"],"hangar":["hangar"],"reactor":["reactor"],"command":["command"]},"forward":{"retro_thrust":["retro_port","retro_starboard"],"forward_structure":["forward_structure"],"tactical_laser":["w_01"],"light_particle_beam":["w_02","w_03","w_04","w_05","w_06"]},"aft":{"main_thrust":["main_port","main_centre","main_starboard"],"aft_structure":["aft_structure"],"light_particle_beam":["w_07","w_08","w_09","w_10"]}},
  "scs": scs,
- "damageDiagram": {"totalBoxes":304,"sourceSha256":"d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62","status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"smallCraftBoxes":18},
+ "damageDiagram": {"totalBoxes":303,"sourceSha256":"d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62","status":"source-vector-partition-reviewed","verifiedIndividualBoxes":true,"verifiedArmour":true,"smallCraftBoxes":18},
  "scsImage": "/images/centauri-varilon-v1-2e-v6-v1-schematic.svg",
  "modelUrl": "/models/ships/centauri-balciron.glb.gz",
  "modelFormat": "glb-gzip",

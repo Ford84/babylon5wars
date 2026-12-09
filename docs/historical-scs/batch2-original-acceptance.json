@@ -1,0 +1,74 @@
+{
+  "centauri-balsavor-v1-2e-v6": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-balsavor-v1-2e-v6",
+    "dataRevision": 1,
+    "sourceSha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+    "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 322 distinct active original vector rectangles match to within 0.0000050 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Rare Balciron variant, four tactical lasers and two light particle beams, sensor 7. Original 6.45 pt damage-square grid rather than WCR 6.75 pt; dark radial arc vectors verified. 1985 retro and centre main thrust armour 3, 430 points. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
+    "recordSha256": "bf6b886fbe43382622300a662834a501897410a3bde31c1e1684b6f9028a7538",
+    "assets": {
+      "schematic": "45e6f89eb63fccdbfbc0b2c8605fa736415281510232872a812ec0b1cf181fa2",
+      "editable": "934610f903a26d6648eb1b4b66f3c2e98ccbb1dd81a37058056486cba9888dbd"
+    }
+  },
+  "centauri-balsavor-v1-2e-v6-2005": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-balsavor-v1-2e-v6-2005",
+    "dataRevision": 1,
+    "sourceSha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+    "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 322 distinct active original vector rectangles match to within 0.0000050 pt; 0 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. Rare Balciron variant, four tactical lasers and two light particle beams, sensor 7. Original 6.45 pt damage-square grid rather than WCR 6.75 pt; dark radial arc vectors verified. 2005 armour refit retro and centre main thrust 4, 435 points. All configurations have two ordinary shuttles, nine damage squares each, thrust 3, armour 0, defence 10/11. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
+    "recordSha256": "2298be8b5b07e1abb3c73c49555440eadbaa53c3645f8adbf7e204373b15833d",
+    "assets": {
+      "schematic": "45e6f89eb63fccdbfbc0b2c8605fa736415281510232872a812ec0b1cf181fa2",
+      "editable": "934610f903a26d6648eb1b4b66f3c2e98ccbb1dd81a37058056486cba9888dbd"
+    }
+  },
+  "centauri-varilon-v1-2e-v6": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-varilon-v1-2e-v6",
+    "dataRevision": 1,
+    "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+    "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 1985 configuration 345 CP, retro and centre main armour 3. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
+    "recordSha256": "a439a3e0bce6107cac79df20e02f93769ff7032d44c4dc59725e1c8a8289a1a9",
+    "assets": {
+      "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
+      "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
+    }
+  },
+  "centauri-varilon-v1-2e-v6-2005": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-varilon-v1-2e-v6-2005",
+    "dataRevision": 1,
+    "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+    "sourceReview": "Original source second comparison: printed stats, all d20 hit ranges, armour, system ratings, weapon cards and active tracks compared to data and reviewed overlay. All 322 original vector damage rectangles accounted for; maximum coordinate error 0.0000050 pt. Mount arcs match visual transcription and sampled radial curves. Static SVG matches original path export; editable SVG retains non-text geometry and positioned text with project font mapping. Four weapon definitions compared to current repository cards. Rare Balciron variant; 2005 refit 350 CP, retro and centre main armour 4. Centre main and retro armour values explicitly taken from refit inset rather than blank circles. Original HRT 2005 provenance retained as expanded-candidate-unverified. Generic counter until reviewed model available. Source review only; importer and gameplay acceptance not executed.",
+    "recordSha256": "bdee42423ef5a5ded0a31df31895f0e615bd0f51686432ecda953f6538d84e16",
+    "assets": {
+      "schematic": "79b890c1fb886114cd1c0eab3ab60e4f11c6214d4975da050f62e39b8ca8f33e",
+      "editable": "f0ec0ff0213a8a7ff73ca38e06291f899311c54bee3d707295541f203e96209d"
+    }
+  },
+  "centauri-navask-v2-2e-wcr": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-navask-v2-2e-wcr",
+    "dataRevision": 1,
+    "sourceSha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+    "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 317 distinct active original vector rectangles match to within 0.0000044 pt; 8 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. The base and refit have separate inclusive service periods. 1966 base: sensor 6, retro armour 3, main thrust armour 2, two Particle Projectors; four refit inset weapons inactive. Sentinel point defence is defensive only. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
+    "recordSha256": "2f1510cf6a352d84ca6c67b3c7d41bb560c277b8c1143c493c6ce8ac5dbcb0a1",
+    "assets": {
+      "schematic": "31adef24a83b14d0268fc8b8f263939f472b55958d0c9973be5bd3b19cbe3459",
+      "editable": "a5f9f238e5710dba4db388125d60fac07c03f1b2186c0ef92793494e885afc7f"
+    }
+  },
+  "centauri-navask-v2-2e-wcr-2002": {
+    "approvalMode": "source-reviewed",
+    "hullId": "centauri-navask-v2-2e-wcr-2002",
+    "dataRevision": 1,
+    "sourceSha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+    "sourceReview": "Second original source comparison of printed header, movement table, power/armour diamonds and circles, complete section hit charts, weapon cards and damage tracks against ship.json and the highlighted source overlay. 313 distinct active original vector rectangles match to within 0.0000044 pt; 12 source-only inactive refit squares. All weapon arcs checked independently using original shaded radial boundary vectors and canonical 30-degree sectors; each chart covers d20 and maps to existing physical systems. Static SVG exactly matches original path export; editable SVG retains all original non-text geometry and positioned text with only installed project font mappings. Existing weapon modules checked against the printed cards. The base and refit have separate inclusive service periods. 2002 inset replaces original two Particle Projectors with four Light Particle Beams, using the inset original damage tracks and printed shared arcs. Sensor 7, retro armour 4 and main thrust armour 3. Original projector boxes inactive. Sentinel point defence is defensive only. Provenance classification preserved. Generic tactical counter until a reviewed model is available. This is the source review, not proof of completed GitHub importer or gameplay acceptance.",
+    "recordSha256": "054278d09ca8aca810aac162f2e0751b8070e7257b462db99ef59c5c35d025b4",
+    "assets": {
+      "schematic": "31adef24a83b14d0268fc8b8f263939f472b55958d0c9973be5bd3b19cbe3459",
+      "editable": "a5f9f238e5710dba4db388125d60fac07c03f1b2186c0ef92793494e885afc7f"
+    }
+  }
+}
