@@ -21,3 +21,19 @@ export function completeCSSPrivateDamage(s,actorId,command){
  // No journal event: it would reveal that an apparent miss needed a decision.
  return s;
 }
+
+export function queueCSSGroupedDamage(s,p){
+ const target=s.ships.find(x=>x.id===p.targetId&&x.owner_id===p.actorId);
+ if(!target||!['systemChoice','sideChoice'].includes(p.key)||!Number.isSafeInteger(p.group))throw new RangeError('Invalid private grouped choice');
+ return queuePrivatePhase(s,{actorId:target.owner_id,kind:'css-grouped-damage',choices:p.choices,context:{attackId:p.attackId,targetId:p.targetId,group:p.group,key:p.key}});
+}
+export function completeCSSGroupedDamage(s,actorId,command){
+ const tier=s.cssGroupedTier;
+ if(s.privatePhaseTask?.kind!=='css-grouped-damage'||!tier)throw new RangeError('Action unavailable');
+ const {context,value}=completePrivatePhase(s,actorId,command),{attackId,targetId,group,key}=context;
+ if(!tier.attacks.some(a=>a.id===attackId&&a.target.id===targetId&&a.target.owner_id===actorId)||!['systemChoice','sideChoice'].includes(key))throw new RangeError('Action unavailable');
+ const groups=tier.privateChoices[attackId]??={},old=groups[group]??{};
+ if(old[key]===value)throw new RangeError('Private choice did not advance replay');
+ groups[group]={...old,[key]:value};tier.privateChoices[attackId]=groups;
+ return s;
+}

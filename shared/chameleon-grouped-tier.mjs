@@ -51,13 +51,14 @@ function resolveBallistic(attack,state,volleys,target,turn,privateTrack){
  }
  fail('Ballistic choice limit exceeded');
 }
-function resolveFighter(preview,state,groups,target,privateTrack){
+function resolveFighter(preview,state,groups,target,privateTrack,{interactive=false,choicesByGroup={}}={}){
  let current=clone(state);const trace=[],exposures=[];
  for(let i=0;i<groups.length&&!current.shipDestroyed;i++){
-  const choices={};let result;
+  const choices={...choicesByGroup[i]};let result;
   for(let attempt=0;attempt<4;attempt++){
    result=applyFighterShipGroup(current,preview,groups[i],choices);
    if(!result.requiresChoice)break;
+   if(interactive&&privateTrack)return {pending:{group:i,key:{system:'systemChoice',hitChart:'sideChoice'}[result.choiceType??result.type],choices:[...result.choices]}};
    const [key,value]=choose(result,target,privateTrack);
    if(choices[key]===value)fail('Repeated fighter choice');choices[key]=value;
   }
@@ -74,9 +75,9 @@ function makeFighterGroup(weapon,index,die){
 }
 // Generate public journals first, then private extra hits. Replay every attack
 // from the tier's immutable geometry; commit only after all attacks finish.
-export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
+export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
  if(!['ballistic','fighter'].includes(kind))fail('Unknown CSS grouped tier');
- const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],publicResults=[],privateResults=[],flightUpdates=[],readyFlights=new Map();
+ const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],readyFlights=new Map();
  for(const [index,e] of entries.entries()){
   const target=targets.find(u=>u.id===e.target.id);
   if(!target||target.owner_id!==e.target.owner_id)fail('Missing authoritative grouped target');
@@ -115,23 +116,34 @@ export function resolveCSSGroupedTier({kind,entries,targets,turn},die){
   const groups=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
   prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update});
  }
- for(const p of prepared){
-  const row=states[p.target.id],disguise=cssActive(p.target);
+ const attacks=prepared.map(p=>{
   const shared=Math.min(p.groups.length,p.actual.result.hits),realGroups=p.groups.slice(0,shared).map(clone);
   const hidden=port.hidden(p.target,p.start);
   for(let i=shared;i<p.actual.result.hits;i++)realGroups.push(p.make(i,hidden));
-  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack);
+  const {make,start,...record}=p;
+  return {...record,realGroups};
+ });
+ return {kind,turn,states,attacks,publicTape:port.tape,privateChoices:{}};
+}
+// Replay from a serializable, immutable tier; no dice are generated here.
+export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
+ const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[];
+ for(const p of tier.attacks){
+  const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
+  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:tier.privateChoices[p.id]??{}});
   let apparent;
   if(disguise){
    apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);
    row.css=recordCSSAdaptiveExposures(commitApparentDamage(row.css,apparent.state),(apparent.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})),turn);
   }
   const real=replay(p.actual,row.real,realGroups,disguise);
+  if(real.pending)return {pending:{...real.pending,attackId:p.id,targetId:p.target.id,actorId:p.target.owner_id}};
   row.real=real.state;apparent??=real;
   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,trace:apparent.trace});
   if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,trace:real.trace});
   row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
   if(p.update)flightUpdates.push(p.update);
  }
- return {states,publicResults,privateResults,flightUpdates,publicTape:port.tape};
+ return {states,publicResults,privateResults,flightUpdates,publicTape:clone(tier.publicTape)};
 }
+export function resolveCSSGroupedTier(args,die){return replayCSSGroupedTier(prepareCSSGroupedTier(args,die));}

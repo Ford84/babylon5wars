@@ -49,7 +49,8 @@ import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 import {initialiseBattle} from './battle-initialisation.mjs';
 import {closeCombatTargets,shipAegisOptions,activeAegisTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
-import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {queueCSSGroupedDamage} from './chameleon-private-phase.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterWeaponReadiness as currentFighterWeaponReadiness} from './fighter-weapons.mjs';
 import {fighterFlightData as currentFighterFlightData} from './fighter-catalog.mjs';
@@ -155,7 +156,14 @@ function endTurn(s,die){
      const flight=flights.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId),weaponId=o.weaponId??'primary',id=JSON.stringify(['fighter-flight',flight.id,s.turn,weaponId]);
      return {flight,target,interception:intercepts[id]?.total??0,options:{turn:s.turn,weaponId,defenderDirection:aspects.find(x=>x.attackerId===flight.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flight,target,turn:s.turn,selectedId:shieldChoices[id]})}};
     });
-    const r=resolveCSSGroupedTier({kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn},die);
+    const args={kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn};
+    let r;
+    if(s.cssInteractiveResearch===2){
+     s.cssGroupedTier??=prepareCSSGroupedTier(args,die);
+     r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+     if(r.pending){queueCSSGroupedDamage(s,r.pending);return;}
+     delete s.cssGroupedTier;
+    }else r=resolveCSSGroupedTier(args,die);
     for(const update of r.flightUpdates)Object.assign(s.fighterFlights.find(f=>f.id===update.id),update);
     for(const ship of s.ships){
      const row=r.states[ship.id];if(!row)continue;
