@@ -141,7 +141,8 @@ export function versionedHullFamily(id){
 // They do not establish a historical refit relationship or change combat data.
 export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
  'vorlon-battle-destroyer-v2-2e-sf':'vorlon-destroyer',
- 'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser'
+ 'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser',
+ 'vorlon-heavy-carrier-v2-2e-sf':'vorlon-heavy-cruiser'
 });
 export function matchesPreparedHullModel(ship,model){
  return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&
@@ -175,6 +176,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>withVisualSize({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'},hullProfile('centauri-vorchan-v3-2e-sf'))),
  withVisualSize({...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},{id:'centauri-vorchar'}),
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
+ {...hullModel('vorlon-transport-v2-2e-sf'),id:'vorlon-transport-open',label:shipDisplayName('Vorlon Transport (Open Petals)'),url:'/models/ships/vorlon-transport-open.glb.gz'},
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod, SMALL_CRAFT_ASSETS.earthPod, SMALL_CRAFT_ASSETS.narnPod,
  {...SMALL_CRAFT_ASSETS.narnPod,id:'narn-armed-breaching-pod',label:"Armed T'Rakh Breaching Pod"},

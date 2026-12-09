@@ -61,4 +61,12 @@ test('faction prefixes are removed from display labels without changing names in
   assert.equal(shipDisplayName(name),expected);assert.equal(shipDisplayName(expected),expected);
  }
  for(const m of SHOWCASE_MODELS)assert.equal(m.label,shipDisplayName(m.label),m.id);
+ assert.equal(SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-open')?.label,'Transport (Open Petals)');
+});
+
+test('new Centauri bases retain the existing provisional station categories',()=>{
+ const rows=visualSizeCatalogue(HULL_PROFILES);
+ for(const [id,category] of [['centauri-kraken-v2-2e-sf','starbase'],['centauri-marcanos-v2-2e-sf','civilianStation']]){
+  const row=rows.find(r=>r.id===id);assert.equal(row?.category,category,id);assert.equal(row?.size?.provisional,true,id);assert.equal(hullModel(id).visualSizeCategory,undefined,id);
+ }
 });

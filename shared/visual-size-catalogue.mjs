@@ -215,6 +215,8 @@ const familyGroups={
     "civilian-passenger-liner"
   ],
   "heavyCruiser": [
+    "vorlon-heavy-cruiser",
+    "vorlon-heavy-carrier",
     "earth-avenger-beta",
     "earth-avenger",
     "minbari-sharlin",
@@ -243,6 +245,7 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "vorlon-dreadnought",
     "earth-nova",
     "earth-nova-alpha",
     "earth-orestes",
@@ -262,9 +265,11 @@ const familyGroups={
     "narn-tgan"
   ],
   "civilianStation": [
+    "centauri-marcanos",
     "narn-jadul"
   ],
   "starbase": [
+    "centauri-kraken",
     "earth-orion",
     "narn-jastat"
   ]

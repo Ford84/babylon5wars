@@ -7,7 +7,7 @@ import {COMBAT_FLYER,FLYER_CANNON_ARCS,LARISI,LARISI_ARCS} from './combat-flyers
 import {CENTAURI_BREACHING_POD,EARTH_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,NARN_ARMED_BREACHING_POD} from './breaching-pod-catalog.mjs';
 
 // These are presentation aliases, never a lookup by shared mesh URL.
-const aliases=Object.freeze({...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf',
+const aliases=Object.freeze({'vorlon-transport-open':'vorlon-transport-v2-2e-sf',...Object.fromEntries(VORCHAN_MODELS.map(m=>[m.id,'centauri-vorchan-v3-2e-sf'])),vorchar:'centauri-vorchar-v2-2e-sf',
  'minbari-tigara':'minbari-tigara-v2-2e-sf','minbari-leshath':'minbari-leshath-v2-2e-sf','minbari-letann':'minbari-letann-v2-2e-sf2','minbari-shantavi':'minbari-shantavi-v2-2e-sf','minbari-morshin':'minbari-morshin-v2-2e-sf','minbari-morshin-side-fins':'minbari-morshin-v2-2e-sf','minbari-morshin-tall-fins':'minbari-morshin-v2-2e-sf'});
 const craftSources=Object.freeze({
  'earth-breaching-pod':{label:EARTH_BREACHING_POD.name,craft:EARTH_BREACHING_POD,arcs:{},sourceLabel:'Atlas of Earth Alliance Wars · printed p. 9'},

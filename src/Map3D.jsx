@@ -1,3 +1,4 @@
+import {installViewerWheel} from './viewer-wheel.mjs';
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,FIGHTER_DISPLAY_POSITIONS,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
@@ -271,14 +272,14 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   }
   }
   const pickAt=(clientX,clientY)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick,false);if(hits.length)inputs.current.setSelected(hits[0].object.userData.shipId);};
-  const onWheel=e=>{e.preventDefault();inputs.current.zoomBy(e.deltaY<0?1.15:1/1.15);};
-  renderer.domElement.addEventListener('wheel',onWheel,{passive:false});const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,playWeapons:weaponAnimator.play};updateUnits();weaponAnimator.play(volleyRef.current);
+  const removeWheel=installViewerWheel(renderer.domElement,factor=>inputs.current.zoomBy(factor));
+  const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,playWeapons:weaponAnimator.play};updateUnits();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
-  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();renderer.domElement.removeEventListener('wheel',onWheel);clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+  return()=>{alive=false;weaponAnimator.dispose();resize.disconnect();removeWheel();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,modelId,environment,useTacticalModels,useGpuCompression,preferGpuTextures]);
  useEffect(()=>engine.current?.updateUnits(),[ships]);
  useEffect(()=>engine.current?.updateSelection(),[selected]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
- return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p></div>;
+ return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Shift + Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p></div>;
 }

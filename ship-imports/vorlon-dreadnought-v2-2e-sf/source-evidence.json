@@ -1,0 +1,328 @@
+{
+  "source": {
+    "publication": "Vorlon Dreadnought SCS — Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Vorlons/Ships of the Fleet/vorlon dreadnought.pdf",
+    "sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7"
+  },
+  "status": "Source and local font review complete; integrated verification pending",
+  "systemBoxes": 1079,
+  "smallCraftBoxes": 24,
+  "allCells": 1103,
+  "exactCellEquality": true,
+  "componentGroups": [
+    {
+      "groups": 0,
+      "system": "forward_port_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": 1,
+      "system": "forward_starboard_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        6,
+        10,
+        15,
+        20
+      ],
+      "system": "lightning_1",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        7,
+        11,
+        16,
+        21
+      ],
+      "system": "lightning_2",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        23,
+        27,
+        31,
+        36
+      ],
+      "system": "lightning_3",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        25,
+        29,
+        33,
+        38
+      ],
+      "system": "lightning_4",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        5,
+        9,
+        14,
+        19
+      ],
+      "system": "lightning_5",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        4,
+        8,
+        12,
+        18
+      ],
+      "system": "lightning_6",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        26,
+        30,
+        34,
+        39
+      ],
+      "system": "lightning_7",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        24,
+        28,
+        32,
+        37
+      ],
+      "system": "lightning_8",
+      "boxes": 15,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": 35,
+      "system": "discharge_9",
+      "boxes": 10,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": 57,
+      "system": "discharge_10",
+      "boxes": 10,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 17,
+      "system": "shield_forward_centre",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 22,
+      "system": "shield_forward_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 13,
+      "system": "shield_forward_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 52,
+      "system": "shield_aft_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 53,
+      "system": "shield_aft_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 61,
+      "system": "shield_aft_centre",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 40,
+      "system": "forward_structure",
+      "boxes": 96,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": 41,
+      "system": "port_structure",
+      "boxes": 108,
+      "armour": 6,
+      "section": "port"
+    },
+    {
+      "groups": 42,
+      "system": "starboard_structure",
+      "boxes": 108,
+      "armour": 6,
+      "section": "starboard"
+    },
+    {
+      "groups": 48,
+      "system": "primary_structure",
+      "boxes": 96,
+      "armour": 8,
+      "section": "primary"
+    },
+    {
+      "groups": 54,
+      "system": "aft_structure",
+      "boxes": 106,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 44,
+      "system": "port_thrust",
+      "boxes": 35,
+      "armour": 6,
+      "section": "port"
+    },
+    {
+      "groups": 43,
+      "system": "starboard_thrust",
+      "boxes": 35,
+      "armour": 6,
+      "section": "starboard"
+    },
+    {
+      "groups": [
+        45
+      ],
+      "system": "hangar",
+      "boxes": 14,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        46
+      ],
+      "system": "self_repair",
+      "boxes": 20,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        47
+      ],
+      "system": "sensors",
+      "boxes": 24,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        49
+      ],
+      "system": "command",
+      "boxes": 16,
+      "armour": 8,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        50
+      ],
+      "system": "power_capacitor",
+      "boxes": 64,
+      "armour": 8,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        51
+      ],
+      "system": "engine",
+      "boxes": 36,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": 55,
+      "system": "aft_port_outer_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 59,
+      "system": "aft_port_inner_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 60,
+      "system": "aft_starboard_inner_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 56,
+      "system": "aft_starboard_outer_thrust",
+      "boxes": 20,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": [
+        58
+      ],
+      "system": "jump_aft_centre",
+      "boxes": 25,
+      "armour": 6,
+      "section": "aft"
+    }
+  ],
+  "printedText": "FORWARD HITS\n\t 1-3:\t Retro Thrust\n\t 4-9:\t Lightning Cannon\n\t 10:\t Discharge Gun\n\t11-13:\tEM Shield\n\t14-18: \tForward Struct\n\t19-20:\tPRIMARY Hit\nSIDE HITS\n\t 1-4:\t Port/Stb Thrust\n\t 5-10:\t Lightning Cannon\n\t11-18:\tPort/Stb Struct\n\t19-20:\tPRIMARY Hit\nAFT HITS\n\t 1-6:\t Main Thrust\n\t 7-8:\t Jump Drive\n\t\n9:\t\nDischarge Gun\n\t10-12:\tEM Shield\n\t13-18:\tAft Struct\n\t19-20:\tPRIMARY Hit\nPRIMARY HITS\n\t 1-10:\t Primary Struct\n\t11-12:\tSelf-Repair\n\t13-14:\tSensors\n\t15-16:\tEngine\n\t\n17:\t Hangar\n\t18-19:\tPower Capacitor\n\t 20:\t C & C\nNote: Lightning cannons are\npart of both the front and\nappropriate side sections.\n8\n6\n6\n4\n4\n6\n6\n8\n8\n4\n4\n14\n7\n6\n6\n8\n8\n6\n8\nVorlon Dreadnought\nMANEUVERING\nTurn Cost:\t 3/2 Speed\nTurn Delay: 3/2 Speed\nAccel/Decel Cost: 6 Thrust\nPivot Cost: 5+5 Thrust\nRoll Cost: 2+2 Thrust\nSPECS\nClass: Capital Ship\nIn Service: Ancient\nPoint Value: 5000\nRamming Factor: 520\nJump Delay: 6 Turns\nName:  ______________  Counter:   ____________\nWEAPON DATA\n6\n7\n6\n6\n6\n6\n6\n6\n6\n6\nFORWARD\nCOMBAT STATS\nFwd/Aft Defense: 18 (13)\nStb/Port Defense: 21 (16)\nEngine Efficiency: 6/1\nExtra Power: +0\nInitiative Bonus: +2\n12\n1\n3\n9\n8\n6\n13\n6\n6\n9\n6\n6\n9\nHANGAR\n12 Fighters\n2 Shuttles:  Thrust: 6\nArmor: 4    Defense: 7/8\nAFT\nPRIMARY\nPORT\nSTARBOARD\nThruster\nC & C\nSensors\nEngine\nJump Engine\nPower Capacitor\nHangar\nSelf-Repair\nDischarge Gun\nEM Shield\nLightning Cannon\nICON RECOGNITION\nSpeed        1   2   3   4   5   6   7   8   9  10  11  12\nTurn Cost    2   3   5   6   8   9  11  12  14  15  17  18\nTurn Delay   2   3   5   6   8   9  11  12  14  15  17  18\n6\n12\nSENSOR DATA\nDefensive EW\nTarget #1\nTarget #2\nTarget #3\nTarget #4\nTarget #5\nTarget #6\nVersion 2: 2E/SF\n4\n2\n7\n5\n5\n4\n11\n5\nALL LCs\nTHIS SIDE\nALL LCs\nTHIS SIDE\n5\n14\n15\n5\n5\n4 16\n5\n6\n10\n22\n7\n24\n0\nEM Shield\nSubtract Shield Factor from\nincoming chance to hit and any\ndamage scored through arc.\nDefense rating shown in\nparenthesis ( ) indicates\nvalue with shield active.\n4\nLightning Cannon (Med)\nClass: Electromagnetic\nMode: Raking\nDamage: 2d10+16\nRange Penalty: -1 per 2 hexes\nFire Control: +5/+5/+4\nIntercept Rating: -3\nRate of Fire: 1 per turn\n12\nLightning Cannon (Hvy)\nClass: Electromagnetic\nMode: Raking (15), P\nDamage: 4d10+32\nRange Penalty: -1 per 3 hexes\nFire Control: +5/+5/+0\nIntercept Rating: -2\nRate of Fire: 1 per turn\n24\nLightning Cannon (Mega)\nClass: Electromagnetic\nMode: Raking (20), P\nDamage: 8d10+64\nRange Penalty: -1 per 4 hexes\nFire Control: +5/+5/--\nIntercept Rating: -1\nRate of Fire: 1 per turn\nDischarge Gun\nClass: Electromagnetic\nMode: Raking\nDamage: 2d10+2\n  Double power: add 1d10+1\n  Triple power: add 2d10+2\nRange Penalty: -1 per 2 hexes\nFire Control: +2/+3/+4\nIntercept Rating: -2\nRate of Fire: 1 or more per turn\n  limited by power; max 4 shots\n2\nTM &  c  2000 WARNER BROS.\nPERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE\n12\nSPECIAL NOTES\nLimited Deployment (33%)\nAdvanced Sensors\nAdvanced Armor\nAdvanced Jump Drive\nGravitic Drive System\nADAPTIVE ARMOR: 6\nWeapon Type    Available/Assigned\n_________\n_________\n_________\n_________\n_________\n_________\nNote: Max 3 pts per weapon type\nCan have 3 points pre-assigned\n1\nLightning Cannon (Lt)\nClass: Electromagnetic\nMode: Standard\nDamage: 1d10+8\nRange Penalty: -1 per hex\nFire Control: +5/+5/+8\nIntercept Rating: -4\nRate of Fire: 1 per turn\n",
+  "interceptionInterpretation": "Heavy Cruiser explicitly non-interceptable; other sheets omit this note, retain their printed interception ratings. Review before activation.",
+  "arcReview": "Measured original shaded wedge angles; port and starboard group applies to all corresponding Dreadnought prongs.",
+  "editableSha256": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055",
+  "schematicSha256": "6170d68a587c37b9ea9ff4215009dc03a76779b1b3cbdcce7cdd541b9114624c",
+  "fontTextElements": 234
+}

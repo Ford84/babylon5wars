@@ -12,7 +12,7 @@ import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 
 export function aiHangarCommand(ship,options,baseline,hasEnemy){
- if(!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;
+ if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;
  const t=ship.private_state.trial,h=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions);
  const candidates=(options.fighterAboard??[]).flatMap(f=>f.activeSlots.map(slot=>f.id+':'+slot)).sort();
  let selected=[];

@@ -1,4 +1,4 @@
-import {isCapacitorHull} from './vorlon-power.mjs';
+import {isCapacitorHull,reviewedVorlonFighterCarrier,vorlonAutonomous} from './vorlon-power.mjs';
 import {autonomousShuttlePlan} from './vorlon-autonomous-shuttles.mjs';
 import {shuttleEffectiveThrust} from './breaching-pod-catalog.mjs';
 import {cargoRecoveryCompatible,nativeCargoCapacity,isCargoFlyer,hangarBoxCost,cargoLossValid} from './cargo-rules.mjs';
@@ -55,7 +55,36 @@ export function hangarOptions(s,ship){
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  return result;
 }
-export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
+// Stage 3: a transfer under limited autonomy spans two consecutive hangar
+// steps. Validate the full transaction before reserving the exact craft slots.
+// The existing pilot/recombination/ammunition timers already use vorlonHangarSlow.
+export function applyHangar(s,ship,orders={}){
+ const t=ship.private_state.trial,hull=hullProfile(t.libraryId),pending=t.autonomousShuttleOperation;
+ if(!reviewedVorlonFighterCarrier(hull))return applyHangarImmediate(s,ship,orders);
+ const keys=['launch','recover','launchFighters','launchFighterSlots','tractorRecover','recoverFighters'];
+ const transferring=keys.some(k=>Array.isArray(orders[k])&&orders[k].length);
+ const validate=cmd=>{const copy=structuredClone(s),carrier=copy.ships.find(x=>x.id===ship.id);applyHangarImmediate(copy,carrier,cmd);};
+ if(pending?.kind==='carrier-transfer'){
+  if(transferring||['rejoinFlights','marineLoad','podReload','replacePilots','recombineFlights','reloadAmmo','cargoTransfers'].some(k=>orders[k]?.length)||orders.collectOnLaunch)fail('Finish the pending autonomous carrier transfer before declaring new orders');
+  if(s.turn<pending.completeTurn)fail('Pending autonomous carrier transfer is not ready');
+  // Mandatory losses are settled even if movement, damage or a changed
+  // rendezvous invalidates the reserved transfer.
+  const lossOnly={loss:orders.loss??[]};validate(lossOnly);
+  const complete={...pending.orders,...lossOnly};let valid=s.turn===pending.completeTurn;
+  if(valid)try{validate(complete);}catch(e){if(!(e instanceof RangeError))throw e;valid=false;}
+  applyHangarImmediate(s,ship,valid?complete:lossOnly);delete t.autonomousShuttleOperation;
+  log(s,valid?'autonomous_carrier_transfer_completed':'autonomous_carrier_transfer_cancelled',{shipId:ship.id});return;
+ }
+ if(!vorlonAutonomous(hull,t)||!transferring)return applyHangarImmediate(s,ship,orders);
+ validate(orders);
+ const selected=planFighterLaunches(hangarOptions(s,ship),orders);
+ const transfer={...Object.fromEntries(keys.map(k=>[k,structuredClone(orders[k]??[])])),launchFighters:[],launchFighterSlots:selected.slots,collectOnLaunch:!!orders.collectOnLaunch};
+ const service={...orders,...Object.fromEntries(keys.map(k=>[k,[]])),collectOnLaunch:false};
+ applyHangarImmediate(s,ship,service);
+ t.autonomousShuttleOperation={kind:'carrier-transfer',startedTurn:s.turn,completeTurn:s.turn+1,orders:transfer};
+ log(s,'autonomous_carrier_transfer_started',{shipId:ship.id,completeTurn:s.turn+1});
+}
+function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
  reconcileBattleCargo(s);
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');

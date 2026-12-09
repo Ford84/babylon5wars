@@ -23,7 +23,8 @@ test('new source-reviewed configuration is not pinned to ship identity or capaci
  const h=fixture();assert.equal(validateShipSchema(h).valid,true);
  assert.equal(reviewedModernVorlonProfile(h),true);
  assert.deepEqual(shipCapabilityReport(h).activation.blockers,[]);
- const novel=structuredClone(h);novel.id='vorlon-synthetic-test';novel.source.sha256='a'.repeat(64);
+ const novel=structuredClone(h);novel.id='vorlon-synthetic-test';
+ for(const k of ['modelUrl','modelFormat','modelConfig','reuseModel'])delete novel[k];novel.modelDeferred=true;novel.source.sha256='a'.repeat(64);
  novel.scs.systems.find(s=>s.kind==='capacitor').rechargeRate=7;
  novel.scs.source.sha256=novel.source.sha256;novel.damageDiagram.sourceSha256=novel.source.sha256;
  assert.equal(reviewedModernVorlonProfile(novel),true);
