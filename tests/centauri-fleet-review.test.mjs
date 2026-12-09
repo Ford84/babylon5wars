@@ -4,6 +4,7 @@ import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
@@ -38,7 +39,11 @@ for(const h of hulls)test('Centauri record and damage overlay: '+h.id,async()=>{
  }
  for(const mount of h.weaponMounts)assert.ok(shipWeapon(mount.weaponId,1).firingOptions.length,mount.weaponId);
  for(const rule of h.sourceMechanics??[])if(rule.kind==='mechanic')assert.ok(reviewedShipMechanic(rule.id),rule.id);
- if(h.importContractVersion===2)assert.deepEqual(await verifyActivation(h),[],h.id);
+ if(h.importContractVersion===2){
+  const source=IMPORTED_SHIP_SOURCES.find(s=>s.id===h.id);
+  assert.ok(source,'Missing imported source record');
+  assert.deepEqual(await verifyActivation(source),[],h.id);
+ }
 });
 // Independently re-read from original centauri_official.zip: published points
 // (including historical refit inset), original PDF SHA-256, not runtime metadata.
