@@ -21,6 +21,10 @@ test('Lakrit original card and source-specific complement, not Larisi',()=>{
  assert.throws(()=>carrierFlyers(a,falenna,7));assert.throws(()=>combatFlyerCapacity({...astur,source:{sha256:'wrong'}}));
  assert.throws(()=>combatFlyerCapacity({...astur,assaultShuttleComplement:{...astur.assaultShuttleComplement,damageBoxesEach:9}}));
  assert.equal(assaultShuttleProfileForHull({...astur,id:'unknown'}),null);
+ for(const [id,sha,capacity] of [['centauri-astur-v2-2e-wcr','fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc',24],['centauri-astur-v2-2e-wcr-1985','fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc',24],['centauri-astur-v2-2e-wcr-2005','fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc',24],['centauri-falenna-v2-2e-wcr','5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c',6],['centauri-falenna-v2-2e-wcr-1975','5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c',6]]){
+  const h={...astur,id,faction:'Centauri Republic',source:{sha256:sha},hangar:{assaultShuttles:capacity},assaultShuttleComplement:{...astur.assaultShuttleComplement,capacity}};
+  assert.equal(combatFlyerCapacity(h),capacity,id);
+ }
 });
 test('Lakrit forward hex wedge rotates with facing and excludes flank',()=>{
  const arc=armedShuttleArcs(flyer)[1];

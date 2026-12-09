@@ -23,6 +23,7 @@ import {fighterAllowedInHangar,FIGHTER_CATALOG} from '../shared/fighter-catalog.
 import {weaponTypeForRecord} from '../shared/weapon-types.mjs';
 import {verifiedClaw} from '../shared/grappling-claw-rules.mjs';
 import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
+import {reviewedMobileEnormousHull} from '../shared/mobile-enormous-hull.mjs';
 const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -77,7 +78,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.advancedSensors===true){if(reviewedVorlon)check('ew','advancedSensors',true,'');else unsupported('ew','advancedSensors','First Ones hull requires source-specific advanced sensor review');}
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
- if(!classes.has(h.class)&&!(base&&h.class==='enormous'))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
+ if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&reviewedMobileEnormousHull(h)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
  check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
  for(const k of ['turnCost','turnDelay']){

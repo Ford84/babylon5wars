@@ -1,0 +1,109 @@
+{
+  "sourceSha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+  "configuration": "garut-2006",
+  "candidateRuntimeId": "centauri-garut-v3-2e-s8-2006",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body text and weapon datacards",
+      "samples": [
+        "Class:",
+        "Fighters",
+        "Shuttles"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Counter:",
+        "Name:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8",
+        "0"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn",
+        "Cost",
+        "Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second source comparison completed against Showdowns-8, Version 3: 2E/S8, Centauri Garut Survey Ship p.1 (original PDF SHA-256 1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8) and Second Edition Rules Compendium pp. 43, 104, 115, 139, 145–146, including the cumulative 2006 refit inset. Rechecked all statistics and systems, 800 points, 2006 weapon replacements/addition, 11 resulting numbered mounts/cards/power/individual arcs, source damage tracks, four-side plus primary hit charts and primary roll 9 mapping to the installed Light Particle Beam 11; compared ship.json and both SVGs. Confirmed two separate hangars (18 forward fighters; 8 primary shuttles) and both 64-box cargo systems at rate 2. Restricted Deployment (10%) remains machine-readable and grouped in the 1966 Garut family; ELINT Vessel is represented by elint=true. Full-hull source-based class/side-hit routing and capability guard match the merged implementation. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source fonts are unembedded. Registered-game browser typography remains for the consolidated repository gate. Source font names checked with pdffonts; font binaries are unembedded. Role mapping follows the original SVG regions and the project’s existing bundled faces; no font was introduced.",
+  "sourceOriginMatches": 1489,
+  "sourceOriginMatchesByFace": {
+    "City": 1154,
+    "Badloc ICG": 72,
+    "Engravers Gothic BT": 51,
+    "OCR-A BT": 174,
+    "Omni Black": 38
+  },
+  "sourceOriginNonmatchesByFace": {
+    "City": 548,
+    "Engravers Gothic BT": 7
+  },
+  "visibleSourceOriginNonmatches": 454,
+  "nonmatchExplanation": "Includes changed/translated refit text, synthetic labels and source PDF extraction differences. Exact source or refit-specific manual validation still required for nonmatching origins; stage 5 geometry evidence does not prove typography.",
+  "draftPositionComparison": {
+    "glyphsCompared": 2044,
+    "manualMountLabels": 4,
+    "invisibleBlankNormalisations": 356,
+    "maxMatrixDelta": 0,
+    "mismatches": []
+  },
+  "fontCountsVisible": {
+    "City": 1455,
+    "Badloc ICG": 62,
+    "Engravers Gothic BT": 56,
+    "OCR-A BT": 77,
+    "Omni Black": 42
+  },
+  "staticOutlineGlyphs": 1692,
+  "fontGlyphDefsRemoved": 640,
+  "artwork": {
+    "liveSha256": "856c7f105667bfb683d0095b934540f52207116b1cd05b65e34e45081ddbb666",
+    "schematicSha256": "b567b7a67388e77c78a4f0a9f42eed17420f9906ad160b515aa28be966cb88a3",
+    "oldSchematicSha256": "ee7be667b2c52562ddaa786fe1de8410703f4d471f8d19e44afae37ad79b7dfc"
+  },
+  "stage5NonTextGeometryUnchanged": true,
+  "nonTextGeometrySha256": "cf70e5e14ec5aed716f2ab19ce4275683def9f47bdd48b8458499230ba2c3e52",
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true,
+  "sourceOriginExceptionReviewStatus": "reviewed",
+  "browserEvidence": "stage6/results/garut-2006-browser.json",
+  "screenshotsArchive": "Centauri-stage6-browser-screenshots.zip",
+  "screenshots": [
+    "garut-2006-live.png",
+    "garut-2006-schematic.png"
+  ],
+  "sourceOriginExceptionReview": "Reviewed the source-origin exception groups against the original source artwork and full-page standalone live screenshot. Existing glyph positions and no-new-font face mapping were retained; the exceptions are translated/refit or synthetic labels and extraction-origin differences. Source-vs-candidate glyph-position report has zero mismatches; visual check found no clipping or damage-grid displacement.",
+  "reviewedScreenshot": "garut-2006-live.png"
+}
