@@ -1,0 +1,12 @@
+# Regression reconciliation — 9 December 2026
+
+Baseline main: 5b7cb1181e6bb7c34fac2d96861ada56cef1f509. Prior PR 215 integrated CI (48419849054) passed 89 CSS tests and the two-client browser check, but had eight full-game failures; its base had ten. This maintenance branch is independent of CSS.
+
+- Correct the open-petals Vorlon transport showcase label using the existing presentation function; no change to model, source name or ID.
+- The historical prefix tests previously expected Minbari/Earth prefixes to survive, contrary to the now-universal presentation policy and the existing visual-size assertions. Assert the current policy and immutable source records.
+- Add the nine previously omitted Centauri configurations to the explicit boarding eligibility inventory. Reopened the supplied Astur, Falenna, Garut, Kraken and Marcanos PDFs: classes are capital, HCV, enormous, enormous base, enormous base respectively. The Compendium Purchasing Breaching Pods and Marines rule specifies 1/2/4 by class, doubled for specifically designated troop carriers. Preserve the registered source designation (Astur and Falenna have assault shuttles but no explicit assaultShip flag in their approved records); no new interpretation or source change is claimed. The existing tests still check public/server limits, legal purchases and rejection beyond each limit.
+- The Compendium base rules (PDF pp115–117) use ten-point megaboxes. The generic Centauri overlay test now fills weighted damage capacity, checks every original physical coordinate, and verifies every cell's exact weight and total; ordinary hull assertion unchanged.
+- Called Shots (Compendium printed p47) permits ordinary facing systems and in-arc primary weapons at -8. Kitchen Sink §5.13 p55 grants the exposed AEGIS pod +2. Expand the old pod-only list to the exact eight expected legal options in the existing port-facing fixture; preserve mode rejection, direct damage and destroyed fallback. No targeting rule change.
+- The four-model LCV display rule already has an independent catalogue regression. Include it in the public showcase formation inventory; preserve all existing per-formation checks.
+
+All test changes reconcile explicit prior feature expansions, rather than skipping failing tests. Full-game verification is requested on this maintenance branch separately from the existing consolidated merge gate. No CSS release or activation guard is changed.
