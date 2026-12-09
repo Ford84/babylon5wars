@@ -6,7 +6,7 @@ export default {
   "modes": [
     "Raking"
   ],
-  "powerRequired": 8,
+  "powerRequired": 5,
   "maximumRange": null,
   "damage": "4d10+8",
   "rangePenaltyPerHex": -1,
@@ -37,7 +37,7 @@ export default {
     "page": 1,
     "archiveMember": "Wars of the Centauri Republic/centauri centaurum battleship.pdf",
     "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
-    "reference": "SCS Weapon Data and power diamond; Kitchen Sink PDF p88 §8.3.5.3",
+    "reference": "SCS p1 Weapon Data power diamond (5); confirmed across nine Centauri Imperial Laser cards; Kitchen Sink PDF p88 §8.3.5.3",
     "classification": "expanded-candidate-unverified"
   },
   "verification": {
