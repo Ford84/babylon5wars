@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Check exact proposed revision and run guided command test
         run: |
-          test "$(git rev-parse HEAD)" = '309d2d64d0c2b67920e55b4a64c13ec04006e4a8'
+          test "$(git rev-parse HEAD)" = '5d874d0bf63b8224d4fd3bbccfc9160a09ce9326'
           node --test tests/vorlon-heavy-fighter.test.mjs tests/vorlon-heavy-fighter-guided.test.mjs tests/roll-presentation.test.mjs
       - name: Install locked application and isolated browser dependencies
         run: |
