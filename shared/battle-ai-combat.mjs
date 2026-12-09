@@ -1,3 +1,5 @@
+import {aiRolePreferences} from './battle-ai-roles.mjs';
+import {aiVorlonFire} from './battle-ai-vorlon.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
 import {chooseCommandSystem} from './command-systems.mjs';
@@ -21,7 +23,7 @@ export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)|
 const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
- if(!t||!hull||isCapacitorHull(hull))return baseline;
+ if(!t||!hull)return baseline;
  const e=effectiveCondition(chooseCommandSystem(hull,t,baseline.commandSystemId),o.turn);
  // Preserve the authoritative previous-allocation lock and specialist baseline.
  if(e.ewLock)return baseline;
@@ -35,7 +37,9 @@ export function aiEWCommand(o,baseline,targetId){
   const offensive=Math.min(cap,Math.max(0,available-2));
   return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:Math.min(2,available-offensive)};
  }
- const offensive=target?Math.min(cap,Math.ceil(available*0.75)):0;
+ const role=aiRolePreferences(o.ownShip,o.turn);
+ if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
+ const offensive=target?Math.min(cap,Math.ceil(available*role.offensiveFraction)):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
 }
 export function meanDamage(option,distance){
@@ -65,9 +69,10 @@ export function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mo
  // engine's full EW, shields, jamming, terrain and guided hit resolution.
  return Math.max(0,Math.min(20,defence+fireControl+offensive-(target.defensiveEW??0)+penalty*(offensive?1:2)+(condition.fireModifier??0)));
 }
-export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true}={}){
+export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true}={}){
  const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
- if(!original||!hull||isCapacitorHull(hull))return baseline;
+ if(!original||!hull)return baseline;
+ if(isCapacitorHull(hull))return aiVorlonFire(o,baseline,primaryTargetId,{validateOrders});
  const trial=projectTrial(original,o.turn),condition=effectiveCondition(trial,o.turn);
  if(condition.shipDestroyed||condition.commandDisabled||condition.powerOff)return baseline;
  const shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class,private_state:{trial}};
