@@ -144,7 +144,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   }
   const side=['port','starboard'].includes(incoming);
   const relative=direction.relative;
-  const automaticSide=!isStarbase(targetHull)&&side&&(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class!=='capital'&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  const automaticSide=!isStarbase(targetHull)&&side&&!targetHull?.hitCharts?.[incoming]&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
   const sideChoice=calledSection??baseSection??(automaticSide||choice.sideChoice||null);
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
