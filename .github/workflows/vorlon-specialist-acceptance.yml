@@ -1,0 +1,41 @@
+name: Vorlon specialist guided and browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'tests/vorlon-specialist-guided.test.mjs'
+      - 'tests/fixtures/vorlon-specialist-*'
+      - 'scripts/vorlon-specialist-browser.mjs'
+      - 'shared/vorlon-*.mjs'
+      - 'shared/fighter-*.mjs'
+      - 'src/FighterActions.jsx'
+      - 'src/RepairActions.jsx'
+      - 'src/OperationsActions.jsx'
+      - '.github/workflows/vorlon-specialist-acceptance.yml'
+  workflow_dispatch:
+jobs:
+  specialist:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Guided specialist battle
+        run: node --test tests/vorlon-specialist-guided.test.mjs tests/vorlon-stage4-battle.test.mjs tests/vorlon-stage4-specialists-staged.test.mjs
+      - name: Install isolated Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Specialist browser
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/vorlon-vite.log 2>&1 &
+          server=$!
+          trap 'kill $server || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
+          node scripts/vorlon-specialist-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vorlon-specialist-acceptance
+          path: browser-screens/vorlon-specialist/
