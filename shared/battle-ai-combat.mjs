@@ -17,7 +17,7 @@ import {hexDistance} from './phases.mjs';
 // Heuristics only. The real command handler validates and resolves every order.
 // No private opponent orders or pending attack declarations are inputs here.
 export const AI_FIRE_CHECK_LIMIT=512;
-const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
+export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
 const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
@@ -38,7 +38,7 @@ export function aiEWCommand(o,baseline,targetId){
  const offensive=target?Math.min(cap,Math.ceil(available*0.75)):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
 }
-function meanDamage(option,distance){
+export function meanDamage(option,distance){
  if(!option)return 0;
  if(Number.isFinite(option.fixedDamage))return Math.max(0,option.fixedDamage);
  const d=option.damageDice;
@@ -48,7 +48,7 @@ function meanDamage(option,distance){
  // Flash and other implemented non-dice damage still require a valid mode.
  return 1;
 }
-function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain,turn}){
+export function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain,turn}){
  const index=targetFireControlIndex(targetHull.class),printed=weapon.fireControl?.[index];
  if(!Number.isFinite(printed))return 0;
  const distance=hexDistance(shooter,target);
