@@ -5,10 +5,12 @@ import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {facingYawRadians} from './ship-facing.mjs';
 import {shipDisplayName} from './ship-races.mjs';
+import {isLightCombatVessel} from './reactor-survival.mjs';
 import {visualSizeFor,STANDARD_VISUAL_SIZES} from './visual-size-catalogue.mjs';
 export function withVisualSize(model,record=model,kind){
  const size=visualSizeFor(record,{lookup:hullProfile,kind});
- return size&&!size.provisional?{...model,mapSize:size.mapSize,previewSize:size.previewSize,visualSizeCategory:size.id}:model;
+ const named=model.label?{...model,label:shipDisplayName(model.label)}:model;
+ return size&&!size.provisional?{...named,mapSize:size.mapSize,previewSize:size.previewSize,visualSizeCategory:size.id}:named;
 }
 export const FIGHTER_VISUAL_SIZE=STANDARD_VISUAL_SIZES.fighter;
 export const SHUTTLE_VISUAL_SIZE=STANDARD_VISUAL_SIZES.shuttle;
@@ -77,7 +79,8 @@ export function showcaseFormation(model){
  const size=model.previewSize||MODEL_DEFAULTS.previewSize;
  const category=model.visualSizeCategory;
  const isFighter=category==='fighter';
- const positions=isFighter?FIGHTER_SHOWCASE_OFFSETS
+ const positions=isLightCombatVessel(hullProfile(model.id)??model)?[[-.9,0,-.9,0,0],[.9,.35,-.9,0,0],[-.9,.35,.9,0,0],[.9,0,.9,0,0]]
+  :isFighter?FIGHTER_SHOWCASE_OFFSETS
   :category==='shuttle'&&/breaching-pod|^scion$/.test(model.id)?FIGHTER_FORMATION.map(([x,z])=>[x/3,0,z/3,0,0])
   :category==='shuttle'?[[0,0,-1.2,0,0],[-.9,0,.6,0,0],[.9,0,.6,0,0]]:[[0,0,0,0,0]];
  return positions.map(([x,y,z,pitch,bank])=>[x*size,y*size,z*size,pitch,bank]);
@@ -167,7 +170,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod, SMALL_CRAFT_ASSETS.earthPod, SMALL_CRAFT_ASSETS.narnPod,
- {...SMALL_CRAFT_ASSETS.narnPod,id:'narn-armed-breaching-pod',label:"Narn Armed T'Rakh Breaching Pod"},
+ {...SMALL_CRAFT_ASSETS.narnPod,id:'narn-armed-breaching-pod',label:"Armed T'Rakh Breaching Pod"},
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},

@@ -42,7 +42,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  <button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId});openGame(g.id);})}>Create Battle</button>
  <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId,privateFleets:true});openGame(g.id);})}>Create Private Fleet Battle</button>
  <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,mode:'solo-test'});openGame(g.id);})}>Create Solo Test</button>
- <p>Solo Test preloads one of every playable ship in an inward-facing circle. A passive opponent controls alternating ships; no second login is needed.</p>
+ <p>Solo Test starts with two empty fleets. Select and deploy both sides yourself. The passive opponent completes its required actions automatically; no second login is needed.</p>
  <label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label>
  <button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId,true);setJoin('');})}>Join Battle</button>
  <BattleLobbyList games={games} userId={user?.id} currentGameId={gameId} previewOnly={previewOnly} busy={busy} ready={!!selected} deletingGameId={busy?'busy':''} onOpen={selectBattle} onDelete={g=>{if(window.confirm('Delete this battle and its saved records?'))action(async()=>{await api('/games/'+g.id,'DELETE');if(g.id===gameId)openGame('');});}}/>

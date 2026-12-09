@@ -125,6 +125,7 @@ const familyGroups={
     "earth-cronos-attack-frigate",
     "earth-olympus",
     "earth-hermes",
+    "centauri-falenna",
     "centauri-darkner",
     "centauri-amar",
     "centauri-jenas",
@@ -157,6 +158,7 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "vorlon-light-cruiser",
     "earth-apollo",
     "earth-sagittarius",
     "earth-oracle-light-cruiser",
@@ -183,6 +185,7 @@ const familyGroups={
     "earth-hyperion-command-cruiser",
     "earth-hyperion",
     "earth-hyperion-rail-cruiser",
+    "centauri-astur",
     "centauri-centurion",
     "centauri-decurion",
     "centauri-balvarin",
@@ -246,7 +249,8 @@ const familyGroups={
     "narn-bintak"
   ],
   "superheavy": [
-    "earth-poseidon"
+    "earth-poseidon",
+    "centauri-garut"
   ],
   "satellite": [
     "earth-osat-standard",

@@ -1,3 +1,5 @@
+import {isCapacitorHull} from './vorlon-power.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel} from './lcv-rules.mjs';
@@ -65,7 +67,15 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const committed=trial.powerAllocation?.turn===turn?trial.powerAllocation:null;
  if(!committed&&nextPurchase>0)throw new RangeError('Uncommitted thrust purchase prohibited');
  if(committed&&nextPurchase!==committed.purchasedThrust)throw new RangeError('Thrust purchase must match committed power allocation');
- const power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
+ // Capacitor ships settle purchased thrust once, before movement. Do not
+ // route them through the conventional reactor budget or debit them again.
+ let power;
+ if(isCapacitorHull(hull)){
+  const paid=trial.vorlonPower?.payments?.['movement-thrust'];
+  if(!committed||trial.vorlonPower?.turn!==turn||!trial.vorlonPower.recharged||paid?.purpose!=='thrust'||paid.cost!==committed.thrustPower)throw new RangeError('Missing settled capacitor movement allocation');
+  const c=effectiveCondition(trial,turn),engineUnavailable=c.commandDisabled||c.shipDestroyed||c.engineShort==='off'||c.destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='engine')?.id);
+  power={availableThrust:engineUnavailable?0:c.freeThrust+nextPurchase,engineDestroyed:engineUnavailable};
+ }else power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
  const limits={availableThrust:power.availableThrust,accelCost:hull.accelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
  if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
