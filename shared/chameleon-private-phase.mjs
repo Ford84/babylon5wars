@@ -1,0 +1,23 @@
+import {queuePrivatePhase,completePrivatePhase} from './battle-private-phases.mjs';
+// The real hit is already adjudicated against the immutable tier snapshot;
+// only its owner may make an outstanding real defender choice. Internal
+// attack IDs and actual choices are kept in the authoritative checkpoint.
+const choiceKey=Object.freeze({system:'systemChoice',hitChart:'sideChoice',incoming:'incoming'});
+export function queueCSSPrivateDamage(s,p){
+ const a=s.cssShipTier?.attacks.find(x=>x.id===p.attackId);
+ const target=s.ships.find(x=>x.id===a?.targetId);
+ const key=choiceKey[p.type];
+ if(!p.privateCSS||!target||!key)throw new RangeError('Incomplete private CSS damage choice');
+ return queuePrivatePhase(s,{actorId:target.owner_id,kind:'css-actual-damage',choices:p.choices,context:{attackId:p.attackId,key,targetId:target.id}});
+}
+export function completeCSSPrivateDamage(s,actorId,command){
+ if(s.privatePhaseTask?.kind!=='css-actual-damage'||!s.cssShipTier||s.phase!=='fire_resolution')throw new RangeError('Action unavailable');
+ const {context,value}=completePrivatePhase(s,actorId,command);
+ const {attackId,key,targetId}=context;
+ if(!Object.values(choiceKey).includes(key)||!s.cssShipTier.attacks.some(a=>a.id===attackId&&a.targetId===targetId)||!s.ships.some(u=>u.id===targetId&&u.owner_id===actorId))throw new RangeError('Action unavailable');
+ const tier=s.cssShipTier,old=tier.privateChoices[attackId]??{};
+ if(old[key]===value)throw new RangeError('Private choice did not advance replay');
+ tier.privateChoices[attackId]={...old,[key]:value};
+ // No journal event: it would reveal that an apparent miss needed a decision.
+ return s;
+}

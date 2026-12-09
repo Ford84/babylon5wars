@@ -3,6 +3,7 @@ import {cssConventionalDefencesSupported,apparentAdaptiveArmour} from './chamele
 // fleet purchase, production start, or a normal CSS save. A complete ordinary
 // game view is still required before release.
 import {diceRequestView} from './battle-dice.mjs';
+import {privatePhaseActor,privatePhaseView} from './battle-private-phases.mjs';
 import {hasBattleChameleon,projectedChameleonShip} from './battle-chameleon.mjs';
 import {buildCSSPrivatePreview} from './chameleon-privacy.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -54,7 +55,7 @@ export function cssResearchView(s,playerId){
   u.sameHexPrevious=clone(s.approaches?.[u.id]??{});
   if(own){
    const prior=u.private_state.trial;
-   u.private_state={trial:{...prior,...Object.fromEntries(ownFields.filter(k=>Object.hasOwn(t,k)).map(k=>[k,clone(t[k])]))}};
+   u.private_state={...u.private_state,trial:{...prior,...Object.fromEntries(ownFields.filter(k=>Object.hasOwn(t,k)).map(k=>[k,clone(t[k])]))}};
    u.public_state.condition=effectiveCondition(t,s.turn);
   }
   // Only announced EW, never the available output, unallocated power or
@@ -69,7 +70,8 @@ export function cssResearchView(s,playerId){
  // No presentation metadata may disclose the actual hidden hull or damage.
  const request=diceRequestView(s);
  const diceRequest=request?Object.fromEntries(['id','actorId','label','sides','count','unitId','targetId','formula','values'].filter(k=>Object.hasOwn(request,k)).map(k=>[k,clone(request[k])])):null;
- return {...v,diceRequest,interactive:true,locked:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'&&requiredActors(s).includes(playerId)?own.id:null,
+ const privatePhase=privatePhaseView(s,playerId);
+ return {...v,...(privatePhase?{privatePhase}:{}),diceRequest,interactive:true,locked:privatePhase?false:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'&&requiredActors(s).includes(playerId)?own.id:null,
   researchDefence:s.phase==='fire_resolution'&&!s.combatStarted?{incoming,reserves,directions:incomingDirections(s,playerId,attacks)}:null,
   elintDisruption:s.phase==='ew_disruption'?clone((s.elintDisruptions??[]).find(x=>x.removed===null&&x.actorId===playerId)??null):null,
   shuttles:[],fighterFlights:[],tractorLinks:[],elintContext:null};
@@ -78,6 +80,10 @@ const commands={power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_di
 export function executeCSSResearchCommand(s,playerId,command,die){
  if(!cssResearchInteractive(s)||s.status!=='active'||!allowedPhases.includes(s.phase)||!requiredActors(s).includes(playerId))fail();
  if(s.diceRequest){if(!['dice-roll','dice-ok'].includes(command?.type)||Object.keys(command).some(k=>!['type','requestId'].includes(k))||command.requestId!==s.diceRequest.id)fail();const next=executeBattle(s,playerId,command,die);if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases.includes(next.phase))fail();return next;}
+ if(privatePhaseActor(s)){
+  if(command?.type!=='private-phase-complete')fail();
+  const next=executeBattle(s,playerId,command,die);if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases.includes(next.phase))fail();return next;
+ }
  if(!commands[s.phase]?.includes(command?.type))fail();
  const c=clone(command),own=s.ships.find(u=>u.owner_id===playerId);
  if(!own||c.shipId!==undefined&&c.shipId!==own.id||c.unitId!==undefined&&c.unitId!==own.id)fail();

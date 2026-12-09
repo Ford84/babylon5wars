@@ -75,9 +75,11 @@ const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
  return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
 }
+import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active')return [];
  for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
 }
