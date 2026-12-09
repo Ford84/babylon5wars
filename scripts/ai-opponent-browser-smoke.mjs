@@ -58,12 +58,13 @@ try{
  const moved=d.ships.find(x=>x.id===enemy.id);assert.ok(moved.q!==enemy.q||moved.r!==enemy.r||moved.facing!==enemy.facing||moved.speed!==enemy.speed,'AI must manoeuvre');
  const ew=moved.public_state.ew;assert.ok(ew?.offensive?.[own.id]>0);
  await send(id,{type:'fire',fire:{shots:[]}});d=await settleDice(id);
- assert.equal(d.game.phase_id,'fire_resolution');
+ // A die-driven exchange may already reach critical resolution after the last acknowledgement.
+ assert.ok(['fire_resolution','critical_resolution'].includes(d.game.phase_id),JSON.stringify(d.game));
  const shots=d.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
  assert.ok(shots.some(x=>x.role==='offensive'&&x.targetId===own.id),'AI declares a legal attack');
  await page.reload({waitUntil:'domcontentloaded'});
  // The authenticated API must retain the selected behaviour and battle.
- const resumed=await snapshot(id);assert.equal(resumed.game.opponent_behaviour,'basic');assert.equal(resumed.game.phase_id,'fire_resolution');
+ const resumed=await snapshot(id);assert.equal(resumed.game.opponent_behaviour,'basic');assert.equal(resumed.game.phase_id,d.game.phase_id);
  assert.equal(resumed.ships.find(x=>x.id===enemy.id).private_state,undefined);
  const events=await api('/games/'+id+'/events');assert.equal(events.status,200);assert.ok(events.data.some(e=>e.event_type==='ai_decision'));assert.ok(events.data.some(e=>e.event_type==='ship_moved'&&e.public.shipId===enemy.id));
  await page.screenshot({path:'browser-screens/ai-combat-reveal.png'});
