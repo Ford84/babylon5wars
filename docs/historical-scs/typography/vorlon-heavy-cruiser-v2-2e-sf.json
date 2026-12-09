@@ -1,0 +1,57 @@
+{
+  "sourceSha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
+  "sourceReview": "Compared original Vorlon Heavy Cruiser, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 781 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 221 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "samples": [
+        "Vorlon Heavy Cruiser",
+        "Counter:"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "OCR-A BT",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "samples": [
+        "4",
+        "14"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "Omni Black",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "City",
+      "samples": [
+        "Point Value: 3250"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "City Medium Italic",
+      "samples": [
+        "Double power: add 1d10+1",
+        "Can have 3 points pre-assigned"
+      ],
+      "role": "Source printed typeface"
+    }
+  ]
+}

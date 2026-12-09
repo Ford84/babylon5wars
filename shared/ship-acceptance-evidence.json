@@ -2479,6 +2479,54 @@
         "schematic": "67c767f951f0001f139f3e31fb0117dbe86ac31dd287822a16a2dcc8eba95e3c",
         "editable": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8"
       }
+    },
+    "vorlon-dreadnought-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-dreadnought-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+      "sourceReview": "Compared original Vorlon Dreadnought, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 1103 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 234 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "589714e10d89289eb16856db00ba764443e7c2fc4ada8c60daf5d1518893d8bc",
+      "assets": {
+        "schematic": "6170d68a587c37b9ea9ff4215009dc03a76779b1b3cbdcce7cdd541b9114624c",
+        "editable": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055"
+      }
+    },
+    "vorlon-heavy-carrier-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-heavy-carrier-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
+      "sourceReview": "Compared original Vorlon Heavy Carrier, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 791 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 219 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "a4ec8d38b4647fd379b2ba588c2183632c413f1d3d5df704e10abb490fc91cda",
+      "assets": {
+        "schematic": "00154fd44eecef32039bebdd51e253b797f802a146b2340e51d464272c6e4024",
+        "editable": "2dce97fd7e7c79c2ae2be5ba1cf63ca8f7e72ae496cb5ee49a139fa4edcdd5f3"
+      }
+    },
+    "vorlon-heavy-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-heavy-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
+      "sourceReview": "Compared original Vorlon Heavy Cruiser, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 781 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 221 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "11dd89bb62a4e08cb5aec6b48402ecbe794400722d2e667bb4aa769e0c489997",
+      "assets": {
+        "schematic": "c317a3223b025bf3903abf89cf6ecc803f9f16cad5ef8f0b35a4a49cd8961602",
+        "editable": "43e72d477d48b10b5bc97976c7b9f4613f07ee9b7e5d4c1a3e29c40686d32c13"
+      }
+    },
+    "vorlon-light-carrier-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-light-carrier-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "1971fbfa8b48a8abc544e3d1fda38b2665d7de014e07ac044ab8b55cf578d9f1",
+      "sourceReview": "Compared original Vorlon Light Carrier, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 479 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 186 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "14c00d3cbd641cc910a6258cbbaaf541d7d16243a3c05a875f24a67b90ede1b5",
+      "assets": {
+        "schematic": "12d169d912c1f3bbb8d0691d2a40143ef68d8d91356dcf321d75f71371df0745",
+        "editable": "2966810061b4f051f7dbb5c9044e83f74ce3118d1803b8aaaaf7556d3d7385af"
+      }
     }
   }
 }

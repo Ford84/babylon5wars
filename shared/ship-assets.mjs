@@ -141,7 +141,8 @@ export function versionedHullFamily(id){
 // They do not establish a historical refit relationship or change combat data.
 export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
  'vorlon-battle-destroyer-v2-2e-sf':'vorlon-destroyer',
- 'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser'
+ 'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser',
+ 'vorlon-heavy-carrier-v2-2e-sf':'vorlon-heavy-cruiser'
 });
 export function matchesPreparedHullModel(ship,model){
  return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&
