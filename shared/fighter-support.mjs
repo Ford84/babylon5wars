@@ -1,3 +1,4 @@
+import {fighterPetalDefence,fighterPetalThrust} from './vorlon-fighter-petals.mjs';
 import {detachDerelictFighter} from './recovery-objects.mjs';
 // Kitchen Sink 7.5: optional flight criticals; damage and pilot status persist.
 import {navigatorBonus} from './fighter-navigators.mjs';
@@ -11,7 +12,7 @@ export function fighterNavigatorActive(f,d=fighterFlightData(f.flightType)){
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
  const hazard=f.terrainHazardEffects??{};
- return {...d,navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0)),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
+ return {...d,defence:fighterPetalDefence(f,d),...(d.shieldedDefence?{shieldedDefence:fighterPetalDefence(f,d,d.shieldedDefence)}:{}),navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust+fighterPetalThrust(f,d)-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0)),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);

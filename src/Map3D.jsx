@@ -1,7 +1,7 @@
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
-import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,fighterModel,activeFighterSlots,FIGHTER_DISPLAY_POSITIONS,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
+import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,FIGHTER_DISPLAY_POSITIONS,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
@@ -61,7 +61,7 @@ function colourSentri(g){
 }
 function makeFighterFormation(flight,fighterGeometries){
  const group=new THREE.Group();
- const config=fighterModel(flight.flightType),positions=config.formation,loaded=fighterGeometries.get(flight.flightType);
+ const config=tacticalFighterModel(flight),positions=config.formation,loaded=fighterGeometries.get(tacticalFighterModelKey(flight,config));
  for(const slot of activeFighterSlots(flight)){
   const p=positions[slot-1],display=FIGHTER_DISPLAY_POSITIONS[slot-1];if(!p||!display)continue;
   const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
@@ -123,7 +123,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    throw error??Error('Scene closed');
   }
   const liveHulls=()=>new Set(layout.filter(({unit:s})=>!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)).map(({unit:s})=>tacticalHullModelKey(s)));
-  const liveFighters=()=>new Set(layout.filter(({unit:s})=>s.kind==='fighter-flight').map(({unit:s})=>s.flightType));
+  const liveFighters=()=>new Set(layout.filter(({unit:s})=>s.kind==='fighter-flight').map(({unit:s})=>tacticalFighterModelKey(s)));
   const liveShuttles=()=>new Set(layout.filter(({unit:s})=>s.kind==='shuttle').map(({unit:s})=>tacticalShuttleModel(s)?.id));
   const focusHull=()=>tacticalHullModelKey(layout.find(e=>e.unit.id===detailFocus)?.unit);
   function releaseUnused(){
@@ -159,7 +159,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   function describe(s){
    if(s.kind==='ballistic-marker'){const f=token('ballistic',makeBallisticToken);return {key:'ballistic',asset:f,create:f};}
    if(s.kind==='jump-point'){const key='jump:'+s.status,f=token(key,()=>makeJumpToken(s));return {key,asset:f,create:f};}
-   if(s.kind==='fighter-flight'){const key='fighter:'+s.flightType+':'+activeFighterSlots(s).join(','),f=fighterGeometries.get(s.flightType);return {key,asset:f,create:()=>makeFighterFormation(s,fighterGeometries)};}
+   if(s.kind==='fighter-flight'){const key='fighter:'+tacticalFighterModelKey(s)+':'+activeFighterSlots(s).join(','),f=fighterGeometries.get(tacticalFighterModelKey(s));return {key,asset:f,create:()=>makeFighterFormation(s,fighterGeometries)};}
    if(s.kind==='shuttle'){const id=tacticalShuttleModel(s)?.id,f=shuttleFactories.get(id)||token('shuttle',()=>normaliseMapObject(makeShuttleToken(),SHUTTLE_VISUAL_SIZE.mapSize));return {key:'shuttle:'+id,asset:f,create:f};}
    const id=s.public_state?.libraryId,model=tacticalHullModel(s),modelKey=tacticalHullModelKey(s,model);
    const loaded=detailFor(s)||hullFactories.get(modelKey);
@@ -195,13 +195,13 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
    if(auditRef.current){
     const entries=layout.flatMap(({unit:s,anchor})=>{
      const entry=instances.get(s.id);if(!entry)return [];
-     const model=entry.model,asset=s.kind==='fighter-flight'?fighterModel(s.flightType):s.kind==='shuttle'?tacticalShuttleModel(s):tacticalHullModel(s);
-     const loaded=s.kind==='fighter-flight'?auditFighters&&fighterGeometries.has(s.flightType):s.kind==='shuttle'?shuttleFactories.has(asset?.id):hullFactories.has(tacticalHullModelKey(s));
+     const model=entry.model,asset=s.kind==='fighter-flight'?tacticalFighterModel(s):s.kind==='shuttle'?tacticalShuttleModel(s):tacticalHullModel(s);
+     const loaded=s.kind==='fighter-flight'?auditFighters&&fighterGeometries.has(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleFactories.has(asset?.id):hullFactories.has(tacticalHullModelKey(s));
      const intentionalToken=auditTokens&&asset?.format==='token'&&!asset.url;
      if(!loaded&&!intentionalToken)return [];
      const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);
      const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());
-     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,formationCount:s.kind==='fighter-flight'?model.children.length:undefined,assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(s.flightType)?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(s.flightType):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
+     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,formationCount:s.kind==='fighter-flight'?model.children.length:undefined,assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
     });
     auditRef.current(entries);
    }
@@ -241,8 +241,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
     setModelStatus('Ship Models Loaded');redraw();ensureDetail();
    }).catch(()=>{releaseAsset('h:'+id);if(alive)setModelStatus(model.label+' Model Unavailable');}).finally(()=>pending.delete('h:'+id));
   }
-  for(const id of new Set(ships.filter(s=>s.kind==='fighter-flight').map(s=>s.flightType))){
-   const model=fighterModel(id);if(!model.url||!['stl','glb','glb-gzip'].includes(model.format)||fighterGeometries.has(id)||pending.has('f:'+id))continue;
+  for(const [id,model] of new Map(ships.filter(s=>s.kind==='fighter-flight').map(s=>{const model=tacticalFighterModel(s);return [tacticalFighterModelKey(s,model),model];}))){
+   if(!model.url||!['stl','glb','glb-gzip'].includes(model.format)||fighterGeometries.has(id)||pending.has('f:'+id))continue;
    pending.add('f:'+id);loadBase('f:'+id,model).then(({source,asset})=>{if(!alive)return;if(!liveFighters().has(id)){releaseAsset('f:'+id);return;}
     if(model.format==='stl'){
      const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid fighter model bounds');const scale=model.mapSize/extent;g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);ownedGeometry.add(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));

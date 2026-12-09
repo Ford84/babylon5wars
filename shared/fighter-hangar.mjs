@@ -1,3 +1,4 @@
+import {hasFighterPetals} from './vorlon-fighter-petals.mjs';
 import {vorlonHangarSlow} from './vorlon-power.mjs';
 import {carrierBayOccupants} from './carrier-bay-operations.mjs';
 import {hangarBayCriticals,bayFits,configuredCarrierHull} from './hangar-bays.mjs';
@@ -58,6 +59,6 @@ export function applyFighterHangar(s,ship,o,orders,log){
  for(const item of orders.recover){const key=JSON.stringify([item.flightId,item.bayId??null]);if(!recoveryGroups.has(key))recoveryGroups.set(key,[]);recoveryGroups.get(key).push(item);}
  for(const group of recoveryGroups.values()){const id=group[0].flightId,f=s.fighterFlights.find(x=>x.id===id),slots=group.map(x=>x.slot),landing=f.fighters.filter(x=>slots.includes(x.slot));
  const landed={...f,partialFlightRoot:f.partialFlightRoot??f.id,id:freshId(s,ship),fighters:landing.map(x=>({...x})),carrierId:ship.id,status:'aboard',q:ship.q,r:ship.r,speed:ship.speed,facing:ship.facing,motionFacing:t.movement?.state?.motionFacing??ship.facing,movement:null,recoveredTurn:s.turn,hangarInterruptedTurns:0,...(group[0].bayId?{hangarBayId:group[0].bayId}:{})};
- f.partialFlightRoot??=f.id;f.fighters=f.fighters.filter(x=>!slots.includes(x.slot));if(!active(f).length)f.status=f.fighters.some(x=>recoverableDropout(f,x))?'dropped-out':'disbanded';s.fighterFlights.push(landed);log(s,'fighters_recovered',{shipId:ship.id,flightId:landed.id,from:id,count:landing.length});}
+ f.partialFlightRoot??=f.id;f.fighters=f.fighters.filter(x=>!slots.includes(x.slot));if(!active(f).length)f.status=f.fighters.some(x=>recoverableDropout(f,x))?'dropped-out':'disbanded';if(hasFighterPetals(fighterFlightData(landed.flightType)))landed.vorlonPetalsOpen=false;s.fighterFlights.push(landed);log(s,'fighters_recovered',{shipId:ship.id,flightId:landed.id,from:id,count:landing.length});}
 }
 export function interruptFighterHangar(s,ship,bayId=null){for(const f of s.fighterFlights??[])if(f.carrierId===ship.id&&f.status==='aboard'&&(!bayId||f.hangarBayId===bayId)&&(f.recoveredTurn??0)<s.turn&&f.hangarInterruptedTurn!==s.turn){f.hangarInterruptedTurns=(f.hangarInterruptedTurns??0)+1;f.hangarInterruptedTurn=s.turn;}}

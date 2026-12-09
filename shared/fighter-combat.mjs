@@ -1,3 +1,5 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {applyShockFighterDropout} from './shock-cannon-rules.mjs';
@@ -21,7 +23,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   if(!a||!b||podFireBlock(a,b,{collateralSupported:true})||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||keys.some(k=>seen.has(k)))fail('Invalid fighter fire order');
   keys.forEach(k=>seen.add(k));
   if(order.weaponId?.startsWith('snap-')&&!fighterWeaponReadiness(fighterFlightData(a.flightType),a,turn).some(w=>w.id===order.weaponId&&w.ready))continue;
-  const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterFlightData(b.flightType);
+  const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterOperationalStats(b);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
   const preview=fighterAttackModifiers({attacker:a,target:b,weapon,range:g.range,defence:target.defence[g.direction],targetSizeIndex:2,targetJammer:g.targetJammer??undefined});
@@ -74,7 +76,7 @@ export function normaliseFighterExchange(s){
 export function fighterExchangePrompt(s){
  const a=s.attacks[s.attackIndex];if(!a)return null;
  const f=s.flights.find(f=>f.id===a.targetId),data=fighterFlightData(f.flightType),slots=fighterFlightStatus(f).activeSlots;
- return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots,direction:a.direction,linked:a.result.linked,slotDetails:slots.map(slot=>{const x=f.fighters.find(y=>y.slot===slot);return {slot,remaining:data.structureBoxes-x.damage,armour:Math.max(0,data.armour[a.direction]-(x.armourLoss?.[a.direction]??0))};})};
+ return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots,direction:a.direction,linked:a.result.linked,slotDetails:slots.map(slot=>{const x=f.fighters.find(y=>y.slot===slot);return {slot,remaining:data.structureBoxes-x.damage,armour:Math.max(0,fighterPetalArmour(f,data,a.direction)-(x.armourLoss?.[a.direction]??0))};})};
 }
 
 // Compendium: damage must be received this turn, and check after the entire exchange.

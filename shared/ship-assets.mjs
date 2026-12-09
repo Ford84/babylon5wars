@@ -102,6 +102,15 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
 }).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,'fighter'))])));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){return FIGHTER_MODELS[id]||withVisualSize({format:'token',formation:FIGHTER_FORMATION},{id},'fighter');}
+// Fighter pose is public flight state; only the matching Heavy Fighter pair
+// is registered. Staged Assault Fighter remains a token until its own model.
+export function tacticalFighterModel(flight){
+ const model=fighterModel(flight?.flightType),url='/models/ships/vorlon-heavy-fighter-open.glb.gz';
+ return flight?.flightType==='vorlon-heavy-fighter-v2-2e-sf'&&flight.vorlonPetalsOpen===true&&Object.hasOwn(modelImports.imports,url)?{...model,url,petalPose:'open'}:model;
+}
+export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight)){
+ return model.petalPose==='open'?flight.flightType+':petals-open':flight?.flightType;
+}
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig},h);

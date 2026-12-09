@@ -1,3 +1,5 @@
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {hasFighterPetals,fighterPetalsOpen,setFighterPetals} from './vorlon-fighter-petals.mjs';
 import {hasVorlonShipPetals,petalsOpen,setShipPetals} from './vorlon-ship-petals.mjs';
 import {vorlonRepairCondition} from './vorlon-power.mjs';
 import {restoreCompletedCriticals} from './critical-repair.mjs';
@@ -26,14 +28,28 @@ function eligibleShips(s,deps){
   return options.length||petals?[{ship,options,...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{})}]:[];
  });
 }
+function eligibleFighters(s){
+ return (s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.petalAdjustmentTurn!==s.turn&&['vorlon-heavy-fighter-v2-2e-sf','vorlon-assault-fighter-v2-2e-sf2'].includes(f.flightType)).filter(f=>{
+  const d=fighterFlightData(f.flightType);
+  return hasFighterPetals(d)&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut&&x.damage<d.structureBoxes);
+ });
+}
 export function repairActors(s,deps=defaults){
- return [...new Set(eligibleShips(s,deps).map(({ship})=>ship.owner_id))];
+ return [...new Set([...eligibleShips(s,deps).map(({ship})=>ship.owner_id),...eligibleFighters(s).map(f=>f.owner_id)])];
 }
 export function repairOptionsForOwner(s,ownerId,deps=defaults){
- return eligibleShips(s,deps).filter(({ship})=>ship.owner_id===ownerId).map(({ship,options,...special})=>({shipId:ship.id,label:ship.label,systems:options,...special}));
+ return [...eligibleShips(s,deps).filter(({ship})=>ship.owner_id===ownerId).map(({ship,options,...special})=>({shipId:ship.id,label:ship.label,systems:options,...special})),...eligibleFighters(s).filter(f=>f.owner_id===ownerId).map(f=>({shipId:f.id,label:f.label,systems:[],fighterPetals:true,petalsOpen:fighterPetalsOpen(f,fighterFlightData(f.flightType))}))];
 }
 export function commitRepairOrders(s,ownerId,command,deps=defaults){
  if(s.phase!=='adjust'||s.status!=='active')throw new RangeError('Self-repair is only available during Adjust Ship Systems');
+ const flight=eligibleFighters(s).find(f=>f.id===command.shipId&&f.owner_id===ownerId);
+ if(flight){
+  if(!Array.isArray(command.allocations)||command.allocations.length||Object.hasOwn(command,'petalsOpen')&&typeof command.petalsOpen!=='boolean')throw new RangeError('Invalid fighter adjustment');
+  const data=fighterFlightData(flight.flightType),open=command.petalsOpen??fighterPetalsOpen(flight,data);
+  Object.assign(flight,setFighterPetals(flight,data,open,s.turn));
+  s.journal.push({turn:s.turn,phase:s.phase,type:'fighter_petals_adjusted',flightId:flight.id,petalsOpen:open});
+  return;
+ }
  const entry=eligibleShips(s,deps).find(({ship})=>ship.id===command.shipId&&ship.owner_id===ownerId);
  if(!entry)throw new RangeError('Choose your eligible ship for self-repair');
  const ship=entry.ship,t=trial(ship),h=deps.profile(t.libraryId);

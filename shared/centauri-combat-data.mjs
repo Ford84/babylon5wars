@@ -1,3 +1,4 @@
+import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
 import {isVorlonAssaultFighter,individualAssaultAttack} from './vorlon-assault-fighter.mjs';
 import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defences.mjs';
 import {fighterMissileLoss} from './fighter-ammunition.mjs';
@@ -88,7 +89,7 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const fighter=next.fighters.find(f=>f.slot===slot);
   if(fighter.destroyed){results.push({slot,rawDamage,armourApplied:0,structureDamage:0,overkill:0,wasted:true,destroyed:true});continue;}
   const previousLoss=fighter.armourLoss?.[direction]??0;
-  const currentArmour=Math.max(0,data.armour[direction]-previousLoss);
+  const currentArmour=Math.max(0,fighterPetalArmour(next,data,direction)-previousLoss);
   const category=shock?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null);
   const shieldAbsorbed=Math.min(rawDamage,shieldStrength),incoming=rawDamage-shieldAbsorbed;
   const adaptation=armourBypass?{state:null,protection:0}:fighterAdaptiveHit(data,fighter,{category,attackId:attackId?(linked?JSON.stringify([attackId,volleyIndex]):attackId):null,turn,damageBeforeArmour:incoming});
