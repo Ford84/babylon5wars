@@ -31,7 +31,7 @@ export const SCENARIOS=Object.freeze({
  'broadside':{rows:()=>pair({redHull:P,redFacing:2}),operations:true,turns:12},
  'damaged-engine':{rows:()=>pair({redSpeed:3}),operations:true,damage:'engine',turns:10},
  'mixed-fleet':{rows:()=>[...pair({redHull:P}),row('r2','red',5,18,1),row('b2','blue',14,18,4,0,P)],operations:true,turns:12},
- 'carrier':{rows:()=>pair({redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,turns:8},
+ 'carrier':{rows:()=>pair({redQ:5,blueQ:30,redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,map:'outer',turns:8},
  'vorlon':{rows:()=>pair({redHull:L}),operations:true,turns:8},
  'large-fleet':{rows:()=>fleet(17),operations:true,map:'outer',turns:2}
 });
