@@ -10,12 +10,12 @@ const players=[{user_id:'p1',role:'host'},{user_id:'bot',role:'passive'}];
 function rows(){return [{id:'a',owner_id:'p1',label:'Alpha',q:3,r:10,facing:0},{id:'b',owner_id:'bot',label:'Beta',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));}
 const fresh=opponentBehaviour=>createBattle(rows(),players,'standard',{passivePlayerId:'bot',combatFlow:'automatic',opponentBehaviour});
 const sequence=values=>{let i=0;return()=>values[i++]??5;};
-function comparable(s){const {opponentBehaviour,journal,...rest}=s;return {...rest,journal:journal.filter(e=>e.type!=='ai_decision')};}
-test('basic stage 1 reproduces the passive opponent through a full turn, including guided damage choice',()=>{
+function comparable(s){const {opponentBehaviour,aiTargets,journal,...rest}=s;return {...rest,journal:journal.filter(e=>e.type!=='ai_decision')};}
+test('basic stage 2 reproduces the passive opponent through a full turn, including guided damage choice',()=>{
  let passive=fresh('passive'),basic=fresh('basic');
- assert.equal(basic.opponentBehaviour,'basic');assert.equal(passive.opponentBehaviour,undefined);
+ assert.equal(basic.opponentBehaviour,'basic');assert.equal(basic.aiTargets.b,'a');assert.equal(passive.opponentBehaviour,undefined);
  assert.deepEqual(comparable(basic),comparable(passive));
- assert.ok(basic.journal.some(e=>e.type==='ai_decision'&&e.reason==='stage-1-passive-baseline'));
+ assert.ok(basic.journal.some(e=>e.type==='ai_decision'&&e.reason==='select-target'));
  assert.throws(()=>executeBattle(basic,'bot',{type:'power'}),/controlled/);
  const apply=(c,values=[])=>{passive=executeBattle(passive,'p1',c,sequence(values));basic=executeBattle(basic,'p1',c,sequence(values));assert.deepEqual(comparable(basic),comparable(passive));};
  apply({type:'power'});apply({type:'initiative'},[2,1,20]);apply({type:'ew',offensive:{b:8}});
@@ -39,7 +39,7 @@ test('production observation exposes only own state and allowlisted visible enem
  assert.doesNotMatch(JSON.stringify(view),/private-ew|secret-fire|secret-fighter|secret-snapshot/);
  view.ownShip.q=99;assert.notEqual(own.q,99);
  assert.equal(aiObservation(s,'bot',enemy,'fire').ownShip,null);
- assert.deepEqual(decideBasicAI(view),{command:null,reason:'stage-1-passive-baseline'});
+ assert.deepEqual(decideBasicAI(view),{command:null,targetId:'a',reason:'retain-target'});
  assert.equal(AI_LIMITS.actionsPerCompletion,500);
 });
 test('dark matter contacts disclose remembered positions rather than hidden live coordinates',()=>{
