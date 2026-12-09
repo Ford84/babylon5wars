@@ -51,7 +51,7 @@ export function shuttleMovementOptions(x){
  return actions.flatMap(action=>{try{const next=moveShuttle(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
 
-export function newFighterMovement(x,turn){newShuttleMovement(x,turn);if(!isVorlonAssaultFighter(fighterOperationalStats(x)))x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
+export function newFighterMovement(x,turn){newShuttleMovement(x,turn);if(!x.flightType||!isVorlonAssaultFighter(fighterOperationalStats(x)))x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action,{nebula=false}={}){
  const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');

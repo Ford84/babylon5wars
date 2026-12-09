@@ -9,8 +9,8 @@ export {step};
 export const A='vorlon-assault-fighter-v2-2e-sf2',C='vorlon-light-carrier-v2-2e-sf',S='vorlon-scout-v2-2e-sf';
 export function fixture(){
  const players=[{user_id:'p1'},{user_id:'p2'}];
- const rows=[['carrier0','p1',C,5,10,1],['scout','p1',S,4,9,1],['carrier1','p2',C,8,10,4]].map(([id,owner_id,libraryId,q,r,facing])=>{
-  const h=hullProfile(libraryId),purchase=libraryId===C?fighterPurchase(h,{[A]:1},{},{stagedAssault:true}):{flights:[]};
+ const rows=[['carrier0','p1','vorlon-heavy-carrier-v2-2e-sf',5,10,1],['scout','p1',S,4,9,1],['carrier1','p2',C,8,10,4]].map(([id,owner_id,libraryId,q,r,facing])=>{
+  const h=hullProfile(libraryId),purchase=libraryId===C||id==='carrier0'?fighterPurchase(h,{[A]:1},{},{stagedAssault:true}):{flights:[]};
   // Existing internal prebuilt-complement seam, not a public purchase.
   return {id,owner_id,label:h.name+' '+id,q,r,facing,speed:0,private_state:{trial:{libraryId,shipDataRevision:h.dataRevision,firstOneEra:'primordial',fighterComplement:purchase.flights}}};
  });
@@ -47,7 +47,7 @@ export function observe(receipt,s,actor,a,next){
  if(actor==='p1'&&a.type==='fighter-orders')receipt.orders.push([s.turn,a.orders.map(o=>o.weaponId)]);
  if(a.type==='self-repair'&&a.petalsOpen===true)receipt.petals++;
  if(a.type==='fighter-attack-ok'&&s.fighterResultQueue?.[0]?.result?.individual){receipt.individualResults++;if(s.fighterResultQueue[0].presentation?.lines?.some(x=>/ELINT Offensive/i.test(x)))receipt.loanedResults++;}
- for(const e of next.journal??[]){receipt.events[e.type]=(receipt.events[e.type]??0)+1;if(e.type==='fighter_flight_launched')receipt.launches++;if(e.type==='fighter_exchange_resolved')receipt.incomingDamage+=e.damage?.filter(d=>d.flightId==='carrier0-flight-1').length??0;}
+ for(const e of next.journal??[]){receipt.events[e.type]=(receipt.events[e.type]??0)+1;if(e.type==='fighter_flight_launched')receipt.launches++;if(e.type==='fighter_exchange_resolved')receipt.incomingDamage+=e.damage?.filter(d=>d.targetId==='carrier0-flight-1').length??0;}
  if(a.recoverFighters?.length){const landed=next.fighterFlights.find(x=>x.owner_id==='p1'&&x.status==='aboard');assert.ok(landed);assert.equal(landed.fighters.length,1);receipt.recovery++;}
 }
 export function verify(s,r){

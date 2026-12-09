@@ -112,3 +112,5 @@ test('Wars of the Ancients p56 operational petals follow actual Vorlon ship clas
  assert.equal(hasVorlonShipPetals({...ship2,class:'light_combat'}),true);
  assert.throws(()=>setShipPetals(ship2,{shipDestroyed:true},true));
 });
+
+test('isolated runtime staged Assault Fighter record matches pending reviewed source exactly',()=>assert.deepEqual(read('shared/vorlon-assault-fighter-staged.json'),d));
