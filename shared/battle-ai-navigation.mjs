@@ -55,7 +55,7 @@ export function aiNavigationCommand(observation,baseline,targetId){
  // every bounded legal, non-overthrust alternative, then re-plan after it.
  if(!state.started){
   const speeds=choose(options,a=>a.type==='speed'&&a.change!==0);
-  const best=rankSpeedChoices({observation,target,choices:speeds,map,headingError})[0];
+  const best=speeds.length?rankSpeedChoices({observation,target,choices:speeds,map,headingError})[0]:null;
   if(best?.choice.action)return asCommand(best.choice,Math.abs(best.choice.position.speed)<Math.abs(state.speed)?'navigation-predictive-brake':'navigation-predictive-accelerate');
  }
  if(turns.length&&(turns[0].safePath||!pathSafe))return asCommand(turns[0].choice,'navigation-turn-towards-target');
