@@ -17,5 +17,5 @@ export function installViewerWheel(canvas,zoom,{blockNativeWheel=false,isActive=
   zoom(factor);
  };
  canvas.addEventListener('wheel',onWheel,{capture:true,passive:false});
- return ()=>canvas.removeEventListener('wheel',onWheel,true);
+ return ()=>canvas.removeEventListener('wheel',onWheel,{capture:true});
 }
