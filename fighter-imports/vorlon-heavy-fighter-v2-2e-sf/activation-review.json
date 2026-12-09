@@ -1,0 +1,16 @@
+{
+  "status": "source-reviewed-activation",
+  "sourceReview": "source-review.json",
+  "reviewedCandidate": "5d874d0bf63b8224d4fd3bbccfc9160a09ce9326",
+  "mechanicsMerge": "9c329687edb6383ea683ed763ed5d6ffb6070266",
+  "guidedInterfaceRun": 48405337134,
+  "consolidatedRun": 48404848092,
+  "recordDelta": {
+    "selectable": {
+      "from": false,
+      "to": true
+    }
+  },
+  "verification": "tests/vorlon-heavy-fighter.test.mjs verifies historical fighter and SVG hashes and purchase restrictions",
+  "note": "No printed statistics or mechanics changed. Compatible Vorlon carrier hulls are planned for Stage 3; no production carrier invented."
+}

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {fighterFlightData,fighterOptionsForCarrier,SENTRI_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
 import {newFighterFlight,resolveFighterVolleys} from '../shared/centauri-combat-data.mjs';
 import {fighterWeaponOptions,selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage} from '../shared/fighter-weapons.mjs';
@@ -19,7 +21,7 @@ test('actual Heavy Fighter source: 48 unique 15-box tracks, printed statistics, 
  const source=JSON.parse(readFileSync(new URL('../fighter-imports/'+id+'/fighter.json',import.meta.url)));
  assert.deepEqual(d,source);assert.equal(d.combatPoints,175);assert.equal(d.fullFlightCombatPoints,1050);assert.equal(d.structureBoxes,15);assert.equal(d.freeThrust,14);assert.equal(d.specialRules.emShield,1);assert.equal(d.specialRules.adaptiveArmour,2);assert.equal(d.specialRules.dropoutModifier,-4);
  const cells=d.flightTracks.flatMap(f=>f.fighters.flatMap(x=>[...x.damageBoxes,x.droppedOutRect,x.destroyedRect]));assert.equal(cells.length,816);assert.equal(new Set(cells.map(JSON.stringify)).size,816);assert.equal(d.flightTracks.length,8);assert.ok(d.flightTracks.every(f=>f.fighters.length===6&&f.fighters.every(x=>x.damageBoxes.length===15)));assert.equal(d.powerModel,undefined);assert.equal(d.advancedSensors,undefined);
- assert.equal(d.selectable,false);assert.deepEqual(fighterOptionsForCarrier({faction:d.faction,hangar:{fighters:6}}),[]);
+ assert.equal(d.selectable,true);assert.deepEqual(fighterOptionsForCarrier({faction:d.faction,hangar:{fighters:6}}),[d]);
 });
 test('two independent shots or exactly one combined shot, shared critical recharge, fractional range',()=>{
  const f=unit();assert.deepEqual(fighterWeaponOptions(d).map(w=>w.id),['primary','secondary','combined']);
@@ -59,4 +61,17 @@ test('gravitic movement and printed minus four dropout modifier use actual profi
  const f={...unit(),speed:3,facing:1};newFighterMovement(f,1);const m=moveFighter(f,{type:'speed',change:2});assert.equal(m.speed,5);assert.equal(moveFighter(m,{type:'turn',steps:1,retainPivot:true}).facing,2);
  f.fighters[0].damage=7;f.fighters[0].lastDamagedTurn=1;f.fighters[1].damage=10;f.fighters[1].lastDamagedTurn=1;
  const r=finishFighterExchange({flights:[f],attacks:[],attackIndex:0,turn:1,damageLog:[]},()=>10);assert.equal(r.flights[0].fighters[0].droppedOut,false);assert.equal(r.flights[0].fighters[1].droppedOut,true);
+});
+
+test('activation preserves reviewed fighter bytes except availability and enforces legal carrier purchase',()=>{
+ const dir=new URL('../fighter-imports/'+id+'/',import.meta.url),review=JSON.parse(readFileSync(new URL('source-review.json',dir),'utf8'));
+ const raw=readFileSync(new URL('fighter.json',dir),'utf8');
+ const sha=x=>createHash('sha256').update(x).digest('hex');
+ assert.equal(sha(raw.replace('"selectable": true','"selectable": false')),review.fighterSha256);
+ assert.equal(sha(readFileSync(new URL('../public/images/vorlon-heavy-fighter-live.svg',import.meta.url))),review.liveSvgSha256);
+ assert.equal(sha(readFileSync(new URL('../public/images/vorlon-heavy-fighter-v2-schematic.svg',import.meta.url))),review.schematicSvgSha256);
+ const carrier={faction:d.faction,hangar:{fighters:12}};
+ const bought=fighterPurchase(carrier,{[id]:2});assert.equal(bought.count,12);assert.equal(bought.points,2100);assert.equal(bought.flights.length,2);assert.ok(bought.flights.every(f=>f.flightType===id&&f.fighters.length===6));
+ assert.throws(()=>fighterPurchase(carrier,{[id]:3}),RangeError);
+ for(const h of [{...carrier,faction:'Centauri Republic'},{...carrier,hangar:{fighters:0}},{...carrier,hangar:{fighters:12,allowedFighterClass:'medium fighter'}}]){assert.ok(!fighterOptionsForCarrier(h).some(f=>f.id===id));assert.throws(()=>fighterPurchase(h,{[id]:1}),RangeError);}
 });
