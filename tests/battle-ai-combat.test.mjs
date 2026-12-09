@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {aiObservation,rankAITargets} from '../shared/battle-ai.mjs';
+import {aiEWCommand,aiFireCommand} from '../shared/battle-ai-combat.mjs';
+import {validateFireDeclaration} from '../shared/fire-orders.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {projectTrial} from '../shared/ship-condition.mjs';
+const players=[{user_id:'p1',role:'host'},{user_id:'bot',role:'passive'}];
+const rows=()=>[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'bot',q:6,r:7,facing:3}].map(x=>({...x,label:x.id,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+const sequence=values=>{let i=0;return()=>values[i++]??5;};
+const fresh=(behaviour='basic')=>createBattle(rows(),players,'standard',{passivePlayerId:'bot',opponentBehaviour:behaviour,combatFlow:'automatic'});
+const own=s=>s.ships.find(x=>x.id==='b');
+const fire={type:'fire',shipId:'b',fire:{shots:[]}};
+const ew={type:'ew',shipId:'b',defensive:0,offensive:{}};
+function plan(s,validateShot){
+ const o=aiObservation(s,'bot',own(s),'fire');
+ return aiFireCommand(o,fire,rankAITargets(o),'a',validateShot?{validateShot}:{}).fire.shots;
+}
+function ready(behaviour='basic'){
+ let s=fresh(behaviour);
+ s=executeBattle(s,'p1',{type:'power'});
+ s=executeBattle(s,'p1',{type:'initiative'},sequence([2,1,20]));
+ s=executeBattle(s,'p1',{type:'ew',defensive:8,offensive:{}});
+ if(s.phase==='movement')s=executeBattle(s,'p1',{type:'movement-done'});
+ assert.equal(s.phase,'fire_commit');return s;
+}
+test('EW spends the available pool legally and does not see concealed EW',()=>{
+ const s=fresh(),o=aiObservation(s,'bot',own(s),'ew'),command=aiEWCommand(o,ew,'a');
+ assert.deepEqual(command.offensive,{a:6});assert.equal(command.defensive,2);
+ s.phase='ew_commit';s.ships[0].private_state.trial.ewAllocation={turn:1,defensive:7,offensive:{b:1}};
+ assert.equal(aiObservation(s,'bot',own(s),'ew').enemies[0].defensiveEW,undefined);
+ s.phase='fire_commit';assert.equal(aiObservation(s,'bot',own(s),'fire').enemies[0].defensiveEW,7);
+ assert.deepEqual(aiEWCommand({...o,terrainType:'nebula'},ew,'a').offensive,{});
+ assert.equal(aiEWCommand({...o,enemies:[]},ew,'a').defensive,8);
+});
+test('AI commits all five ready Vorchan guns against a visible forward enemy; passive remains silent',()=>{
+ const s=ready(),p=ready('passive');
+ const shots=s.declarations.find(x=>x.playerId==='bot').fire.shots;
+ assert.equal(shots.length,5);assert.equal(new Set(shots.map(x=>x.mountId+':'+x.gun)).size,5);
+ assert.ok(shots.every(x=>x.targetId==='a'&&x.role==='offensive'));
+ assert.equal(shots.find(x=>x.mountId==='plasma_forward').rateOfFireTurns,3);
+ assert.equal(p.declarations.find(x=>x.playerId==='bot').fire.shots.length,0);
+ assert.equal(battleView(s,'p1').declarations.some(x=>x.playerId==='bot'),false);
+ const trial=projectTrial(own(s).private_state.trial,s.turn);
+ for(const shot of shots)assert.equal(weaponReadiness({trial,turn:s.turn,...shot}).ready,true);
+ assert.equal(validateFireDeclaration({playerId:'bot',ships:s.ships,turn:s.turn,fire:{shots}}).shots.length,5);
+});
+test('damaged, deactivated, uncharged and rear-arc weapons do not fire; validator can reject a candidate',()=>{
+ const s=fresh(),t=own(s).private_state.trial;
+ assert.equal(plan(s).length,5);
+ t.condition.damage.tracks.twin_nose_port.marked=6;
+ t.powerAllocation.deactivated=['twin_nose_starboard'];
+ t.weaponReadiness.plasma_forward[1].lastFiredTurn=1;
+ assert.deepEqual(plan(s),[]);
+ const rear=fresh();own(rear).facing=0;assert.deepEqual(plan(rear),[]);
+ const rejected=plan(fresh(),shot=>shot.mountId==='plasma_forward');
+ assert.equal(rejected.length,1);assert.equal(rejected[0].mountId,'plasma_forward');
+});
+test('stationary AI attacks resolve through the normal engine and complete the turn',()=>{
+ let s=ready();const before=s.turn;
+ s=executeBattle(s,'p1',{type:'fire',fire:{shots:[]}},()=>20);
+ // No AI action is supplied by the human. Ordinary defence prompts, if any,
+ // are still required of the player, as in multiplayer.
+ if(s.phase==='fire_resolution'&&s.pending?.length){
+  for(let i=0;i<40&&s.phase==='fire_resolution'&&s.pending?.length;i++){
+   const p=s.pending[0];s=executeBattle(s,'p1',{type:'damage-choice',attackId:p.attackId,value:p.choices[0]},()=>1);
+  }
+ }
+ assert.ok(s.turn>before||s.status==='finished');
+ assert.ok(s.journal.some(e=>e.type==='fire_revealed'));
+});
