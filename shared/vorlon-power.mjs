@@ -27,6 +27,12 @@ export function modernVorlonArmament(h){
  if(a.lightningProngs?typeof a.lightningInterceptable!=='boolean':a.lightningInterceptable!==undefined)return null;
  return a;
 }
+// Carrier support is explicit: one printed bay, ordinary shuttles and the reviewed Heavy Fighter.
+export function reviewedVorlonFighterCarrier(h){
+ const b=h?.hangar??{};if(!Array.isArray(h?.scs?.systems)||!Array.isArray(h?.sourceMechanics))return false;
+ const bays=h.scs.systems.filter(s=>s?.kind==='hangar');
+ return isCapacitorHull(h)&&h.faction==='Vorlon Empire'&&['heavy_combat','capital'].includes(h.class)&&int(b.fighters)&&b.fighters>0&&b.fighters%6===0&&int(b.shuttles)&&!b.bays?.length&&bays.length===1&&bays[0].id==='hangar'&&bays[0].boxes===b.fighters+b.shuttles&&int(h.hangarRate)&&h.hangarRate>0&&h.hangarRate<=bays[0].boxes&&bays[0].iconValue===h.hangarRate&&Array.isArray(b.allowedFighterIds)&&b.allowedFighterIds.length===1&&b.allowedFighterIds[0]==='vorlon-heavy-fighter-v2-2e-sf'&&h.sourceMechanics.some(r=>r?.id==='vorlon-fighter-carrier');
+}
 export function reviewedModernVorlonProfile(h){
  const a=modernVorlonArmament(h);
  if(!a||!isCapacitorHull(h)||h.faction!=='Vorlon Empire'||!['medium','heavy_combat','capital'].includes(h.class))return false;
@@ -36,10 +42,11 @@ export function reviewedModernVorlonProfile(h){
  const systems=h.scs?.systems??[],mounts=h.weaponMounts??[],weapons=h.weapons??[],hangar=h.hangar??{};
  if(![systems,mounts,weapons,h.sourceMechanics].every(Array.isArray)||systems.some(s=>!s||typeof s!=='object')||mounts.some(m=>!m||typeof m!=='object')||weapons.some(w=>!w||typeof w!=='object')||h.sourceMechanics.some(r=>!r||typeof r.id!=='string'))return false;
  if(systems.filter(s=>s.kind==='capacitor').length!==1)return false;
- // Multiple networks, stationary bases, fighter operations and other specialist
- // equipment are not covered by this Stage 1 acceptance boundary.
+ // Multiple networks, stationary bases and other specialist
+ // equipment remain outside the reviewed modern carrier boundary.
  if(systems.some(s=>!['capacitor','weapon','shield','self-repair','engine','command','sensor','thruster','structure','jump-engine','hangar'].includes(s.kind)))return false;
- if(hangar.fighters!==0||!int(hangar.shuttles)||hangar.breachingPods||hangar.assaultShuttles||hangar.flyers||hangar.cargoFlyers||hangar.yachts||h.fighterComplement?.length)return false;
+ if(!int(hangar.fighters)||!int(hangar.shuttles)||hangar.breachingPods||hangar.assaultShuttles||hangar.flyers||hangar.cargoFlyers||hangar.yachts||h.fighterComplement?.length)return false;
+ if(hangar.fighters>0&&!reviewedVorlonFighterCarrier(h))return false;
  const rules=new Set((h.sourceMechanics??[]).map(r=>r.id));
  if(!['vorlon-capacitor-power','vorlon-modern-armament','first-one-advanced-armour','vorlon-limited-autonomy'].every(k=>rules.has(k)))return false;
  if(a.lightningProngs&&!rules.has('vorlon-lightning-attachment'))return false;

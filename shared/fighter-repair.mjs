@@ -1,3 +1,4 @@
+import {vorlonAutonomous} from './vorlon-power.mjs';
 import {bayFits,configuredCarrierHull} from './hangar-bays.mjs';
 import {fighterAllowedInHangar} from './fighter-catalog.mjs';
 // Kitchen Sink 6.11 (optional). Dropped-out airframes are recovered, never regenerated.
@@ -10,9 +11,12 @@ export function recoverableDropout(f,x){
  return x.droppedOut&&!x.destroyed&&x.pilot!=='killed'&&(!f.flightType||x.damage<fighterFlightData(f.flightType).structureBoxes);
 }
 export function fighterRepairOccupants(f){return f.fighters.filter(x=>isRepairing(x)||x.derelictRecovered===true&&!x.destroyed);}
-export function repairFighterTurn(x,turn,{hangarAvailable=true}={}){
+export function repairFighterTurn(x,turn,{hangarAvailable=true,autonomous=false}={}){
  if(!isRepairing(x)||!hangarAvailable||turn<=(x.repairLandedTurn??turn)||x.lastRepairTurn===turn)return x;
- const n={...x,lastRepairTurn:turn,repairTurns:(x.repairTurns??0)+1},repair=n.damage>0?1:0;
+ const progress=(x.repairHalfSteps??0)+(autonomous?1:2),n={...x,lastRepairTurn:turn};
+ if(progress<2)return {...n,repairHalfSteps:progress};
+ if(progress%2)n.repairHalfSteps=progress%2;else delete n.repairHalfSteps;
+ n.repairTurns=(x.repairTurns??0)+1;const repair=n.damage>0?1:0;
  n.damage-=repair;n.repairedBoxes=(n.repairedBoxes??0)+repair;
  if(n.repairTurns>=4||n.damage===0){n.repairing=false;n.droppedOut=false;}
  return n;
@@ -35,7 +39,7 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
   const ship=s.ships.find(x=>x.id===f.carrierId);
   if(!ship)continue;
   const o=options(ship),available=live(ship,s.turn)&&(o.bays?!!o.bays.find(b=>b.systemId===f.hangarBayId)?.available:o.available);
-  for(let i=0;i<f.fighters.length;i++){const x=f.fighters[i],n=repairFighterTurn(x,s.turn,{hangarAvailable:available});if(n!==x){f.fighters[i]=n;record(s,'fighter_repair',{flightId:f.id,slot:n.slot,damage:n.damage,ready:!n.repairing});}}
+  for(let i=0;i<f.fighters.length;i++){const x=f.fighters[i],n=repairFighterTurn(x,s.turn,{hangarAvailable:available,autonomous:vorlonAutonomous(hullProfile(ship.private_state?.trial?.libraryId),ship.private_state?.trial??{})});if(n!==x){f.fighters[i]=n;record(s,'fighter_repair',{flightId:f.id,slot:n.slot,damage:n.damage,ready:!n.repairing});}}
  }
  for(const f of [...(s.fighterFlights??[])])if(['deployed','dropped-out'].includes(f.status)){
   for(const x of [...f.fighters])if(recoverableDropout(f,x)){
@@ -43,7 +47,9 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
    if(!choices.length){if(x.recovery){x.recovery=null;x.lost=true;x.destroyed=true;record(s,'fighter_recovery_lost',{flightId:f.id,slot:x.slot});}continue;}
    let carrier=choices.find(ship=>ship.id===x.recovery?.carrierId);
    if(!carrier){carrier=choices.find(ship=>candidate(ship,f));if(!carrier)continue;x.recovery={carrierId:carrier.id,arrival:s.turn+Math.max(1,Math.ceil(hexDistance(carrier,f)/10))};record(s,'fighter_recovery_scheduled',{flightId:f.id,slot:x.slot,...x.recovery});continue;}
-   if(x.recovery.arrival>s.turn||!candidate(carrier,f))continue;
+   if(x.recovery.arrival>s.turn||!candidate(carrier,f)){delete x.recovery.hangarReadyTurn;continue;}
+   if(vorlonAutonomous(hullProfile(carrier.private_state?.trial?.libraryId),carrier.private_state?.trial??{})){if(x.recovery.hangarReadyTurn!==s.turn){x.recovery.hangarReadyTurn=s.turn+1;continue;}}
+
    const o=options(carrier),bay=repairBay(carrier,f,o);if(o.bays&&!bay)continue;
    let i=1,id;do{id=carrier.id+'-repair-'+s.turn+'-'+i++;}while(s.fighterFlights.some(y=>y.id===id));
    const fighter={...x,slot:1,repairing:true,repairLandedTurn:s.turn,repairTurns:0};delete fighter.recovery;
