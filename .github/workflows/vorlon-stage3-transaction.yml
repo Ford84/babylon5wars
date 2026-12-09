@@ -34,8 +34,20 @@ jobs:
           git fetch origin main
           test "$(git rev-parse origin/main)" = "$BASE"
           git checkout --detach "$BASE"
-          git apply --check "$p/mechanics.patch"
-          git apply "$p/mechanics.patch"
+          git apply --check --exclude=src/OperationsActions.jsx "$p/mechanics.patch"
+          git apply --exclude=src/OperationsActions.jsx "$p/mechanics.patch"
+          python - <<'PY'
+          import os,pathlib
+          patch=(pathlib.Path(os.environ['RUNNER_TEMP'])/'vorlon-stage3'/'mechanics.patch').read_text()
+          line=next(l[1:] for l in patch.splitlines() if l.startswith("+ if(o.autonomousShuttleOperation?.kind==='carrier-transfer')"))
+          f=pathlib.Path('src/OperationsActions.jsx')
+          s=f.read_text()
+          anchor=' return <section className="panel"><h2>Hangar Operations</h2>'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,line+'\n'+anchor)
+          s=s.replace('Limited Autonomy: Shuttle Launch And Recovery Take Two Hangar Steps.','Limited Autonomy: Hangar Transfers Take Two Hangar Steps.')
+          f.write_text(s)
+          PY
           python - <<'PY'
           from pathlib import Path
           p=Path('shared/battle-ai-carrier.mjs')
