@@ -4,6 +4,7 @@ import {hullProfile} from './hull-registry.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {currentMover,applyHangar,openJumpPoint,enterJump,vortexClosure} from './vorchan-operations.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {revealForObservedHangar} from './battle-chameleon.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -19,7 +20,7 @@ export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context)
  }else if(command.type==='vortex'&&s.phase==='vortex_closure'&&s.operations){
   vortexClosure(s,ship,command.maintain);lock();if(members(s).every(p=>s.locks[p]))next(s,'hangar');
  }else if(command.type==='hangar'&&s.phase==='hangar'&&s.operations){
-  applyHangar(s,ship,command);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);
+  const start=s.journal.length;applyHangar(s,ship,command);revealForObservedHangar(s,ship,s.journal.slice(start),hullProfile);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);
  }else if(command.type==='enter-jump'&&s.phase==='movement'&&s.operations){
   const unit=currentMover(s);if(unit?.private_state?.trial&&(isOrbitalSatellite(hullProfile(unit.private_state.trial.libraryId))||isStarbase(baseHull(unit.private_state.trial.libraryId))))fail('Stationary installation cannot enter a jump point independently');enterJump(s,unit,command.pointId);s.unitLocks[unit.id]=true;checkVictory(s);
  }else return false;

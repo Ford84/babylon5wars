@@ -161,5 +161,9 @@ test('four-ship operations coordinator owns every ship and safely projects Rutar
  assert.equal(enemy.fighterFlights.length,1);assert.equal(enemy.fighterFlights[0].fighters.length,6);
  assert.equal(enemy.fighterFlights[0].carrierId,undefined);assert.equal(enemy.fighterFlights[0].weaponHistory,undefined);
  assert.equal(own.fighterFlights.filter(f=>f.status==='deployed').length,1);
- assert.ok(!JSON.stringify(enemy).includes(id));assert.ok(!JSON.stringify(enemy).includes(source.name));
+ // A Vorchan cannot launch Rutarian fighters. Once the validated launch
+ // is observed the apparent identity must be replaced, but aboard craft
+ // and weapon history must still remain private.
+ assert.equal(trial(s.ships.find(u=>u.id==='b')).chameleon.reveal.reason,'incompatible-action');
+ assert.equal(enemy.ships.find(u=>u.id==='b').public_state.libraryId,id);
 });
