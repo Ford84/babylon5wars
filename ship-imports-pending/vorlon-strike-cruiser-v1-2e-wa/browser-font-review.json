@@ -1,0 +1,51 @@
+{
+  "fonts": [
+    {
+      "family": "Badloc ICG",
+      "count": 2,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "OCR-A BT",
+      "count": 3,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "count": 47,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "Omni Black",
+      "count": 14,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "City",
+      "count": 139,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "City Medium Italic",
+      "count": 8,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    }
+  ],
+  "substitutions": 0,
+  "spacing": 64,
+  "id": "vorlon-strike-cruiser-v1-2e-wa",
+  "warnings": [],
+  "svgSha256": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a"
+}

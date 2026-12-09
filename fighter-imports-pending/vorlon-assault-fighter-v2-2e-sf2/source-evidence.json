@@ -1,0 +1,14 @@
+{
+  "source": {
+    "publication": "Vorlon Assault Fighters \u2014 Ships of the Fleet 2",
+    "revision": "Version 2: 2E/SF2",
+    "page": 1,
+    "archiveMember": "Vorlons/SOTF2 non-CD/vorlon assault fighter.pdf",
+    "sha256": "cba32841df1264da2f0727c7e8026948de046ee04fd978c7b6998361fa5293c7"
+  },
+  "individualTracks": 12,
+  "structureCells": 360,
+  "statusCells": 24,
+  "exactCellEquality": true,
+  "printedText": "Vorlon Assault Fighters\nMANEUVERING\nTurn Cost:\t 1/3 Speed\nTurn Delay: 1/4 Speed\nAccel/Decel Cost: 1 Thrust\nPivot Cost: 1 Thrust\nRoll Cost: 1 Thrust\nFlight Level Combat\nDo not use flight level\ncombat for this unit.\nDropped Out\nFtr Destroyed\nFighter #1\nSPECS\nClass: Super-Heavy Ftrs\nIn Service: Primordial\nPoint Value: 295 \nRamming Factor: 45\nJinking Limit: 4 Lvls\nCOMBAT STATS\nFwd/Aft Defense: 10\nStb/Port Defense: 12\nFree Thrust: 13\nOffensive Bonus: +10\nInitiative Bonus: +17\n4\n3\n4\n4\nARMOR\nDropped Out\nFtr Destroyed\nFighter #2\nDropped Out\nFtr Destroyed\nFighter #3\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nDropped Out\nFtr Destroyed\nFighter #5\nDropped Out\nFtr Destroyed\nFighter #6\nDropped Out\nFtr Destroyed\nFighter #7\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nDropped Out\nFtr Destroyed\nFighter #9\nDropped Out\nFtr Destroyed\nFighter #10\nDropped Out\nFtr Destroyed\nFighter #11\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nInitiative\nSpeed\nThrust Used\nJinking\nDropped Out\nFtr Destroyed\nFighter #4\nInitiative\nSpeed\nThrust Used\nJinking\nDropped Out\nFtr Destroyed\nFighter #8\nInitiative\nSpeed\nThrust Used\nJinking\nDropped Out\nFtr Destroyed\nFighter #12\nInitiative\nSpeed\nThrust Used\nJinking\nVersion 2: 2E/SF2\nSPECIAL NOTES\nAdvanced Armor\nAdaptive Armor: 3 (may\nallocate seperately for \neach fighter)\nGravitic Drive System\nEM Shield: Factor 2\n-4 to Dropout Rolls\nReq. 2 Hangar Boxes\nDoes Not Use Catapult\nWEAPON DATA\nLight Discharge Gun\nNumber of Guns: 2\nClass: Electromagnetic\nDamage: 1d6+6\nRange Penalty: -2 per hex\nFire Control: n/a\nRate of Fire: 2 per turn\nNote: Can combine both shots\n  into a single blast, scoring\n  2d6+9 damage with range\n  penalty -3 per 2 hexes\nAlternate Fire: May combine\n  both guns into one single blast, \n  scoring 4d6+9 damage with \n  range penalty -3 per 2 hexes\nTM &  C  WARNER BROS.\nPERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE     (S02)\n"
+}
