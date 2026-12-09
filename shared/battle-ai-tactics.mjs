@@ -1,3 +1,4 @@
+import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {AI_LIMITS} from './battle-ai.mjs';
 import {movementOptions} from './movement-options.mjs';
 import {applyVorchanStage} from './vorchan-stage-server.mjs';
@@ -150,7 +151,8 @@ export function scoreTacticalPosition(context,ship){
  const handling=clamp(1-(Math.abs(state.speed)/24+Math.min(6,state.turnDelayRemaining??0)/18+offAxis*0.15+ongoing*0.25+(futureExit?0.65:0)),0,1);
  const economy=available?clamp((available-spent)/available,0,1):1;
  const cohesion=1-clamp((nearest-12)/12,0,1);
- let score=35*(0.8*damageFraction+0.2*facingValue)+20*rangeValue+20*handling+10*defenceValue+10*economy+5*cohesion;
+ const role=aiRolePreferences(ship,o.turn);
+ let score=35*role.damage*(0.8*damageFraction+0.2*facingValue)+20*rangeValue+20*role.handling*handling+10*defenceValue+10*economy+5*cohesion;
  // Keep the approach useful even before weapons enter range or recharge.
  score-=Math.max(0,distance-preferred)*0.65;
  score-=error/180*(profiles.length?1:3);
@@ -163,6 +165,7 @@ export function scoreTacticalPosition(context,ship){
   const improvement=error-headingError({...ship,facing:nextFacing},primary);
   score+=Math.max(-2,Math.min(2,improvement/60))-1;
  }
+ if(role.role==='civilian'){const next=advanceHex(ship,movementHeading(state));score=3*distance+12*(hexDistance(next,primary)>distance?1:0)+20*handling+10*economy-(futureExit?40:0);}
  return {score,expectedDamage,arcFraction,distance,spent,futureExit,remaining:state.remaining};
 }
 function key(ship){
