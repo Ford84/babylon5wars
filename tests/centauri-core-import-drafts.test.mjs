@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mkdtemp,rm,readdir} from 'node:fs/promises';
+import {mkdtemp,rm,readdir,mkdir,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bayAcceptsFighter,bayFits,configureCarrierHangar,validateHangarBays} from '../shared/hangar-bays.mjs';
+import {bayAcceptsFighter,bayFits,configureCarrierHangar,validateHangarBays,hangarBayStates} from '../shared/hangar-bays.mjs';
 import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../shared/fighter-catalog.mjs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -12,7 +12,14 @@ import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {importShip} from '../scripts/import-ship.mjs';
 import {validateImportVersion} from '../scripts/ship-import-schema.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {validateStarbaseLayout,systemDamageCapacity} from '../shared/starbase-rules.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {activationManifest} from '../shared/ship-activation-registry.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {validateStarbaseLayout,systemDamageCapacity,reconcileBaseReactorDestruction,basePowerNetwork,baseSensorStrength} from '../shared/starbase-rules.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {applyVorchanStandardVolley,applyFlashSystem} from '../shared/vorchan-damage.mjs';
+import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 import {chameleonEquipmentIssues} from '../shared/chameleon-sensors.mjs';
 import {validateAssetBytes} from '../scripts/audit-assets.mjs';
 
@@ -45,7 +52,13 @@ for(const name of names){
   assert.equal(h.id,id);
   assert.equal(h.selectable,false);
   assert.equal(h.automaticCombatReady,false);
-  assert.ok(!HULL_PROFILES.some(p=>p.id===id),'Draft must not silently register');
+  const registered=HULL_PROFILES.find(p=>p.id===id);
+  if(activationManifest.enabled.includes(id)){
+   assert.ok(registered?.selectable&&registered.automaticCombatReady,'Reviewed hull must be available');
+   assert.equal(registered.activationEvidence?.sourceSha256,h.source.sha256);
+   assert.deepEqual(registered.scs,h.scs);
+   assert.deepEqual(registered.weaponMounts,h.weaponMounts);
+  }else assert.equal(registered,undefined,'Unreviewed draft must not silently register');
   assert.equal(h.source.sha256,source.sourceSha256);
   assert.equal(h.scs.source.sha256,source.sourceSha256);
   assert.equal(h.damageDiagram.sourceSha256,source.sourceSha256);
@@ -105,9 +118,13 @@ for(const name of names){
  test(id+': real importer read-only review (never activate drafts)',async(t)=>{
   // Dargan already has a pending import on main. Use an isolated destination so
   // this exercises the real importer without altering or overwriting that bundle.
-  const repositoryRoot=await mkdtemp(join(tmpdir(),'centauri-core-import-'));
-  t.after(()=>rm(repositoryRoot,{recursive:true,force:true}));
-  const report=await importShip(fileURLToPath(new URL(folder(id),root)),{apply:false,existing:HULL_PROFILES,repositoryRoot});
+  const temp=await mkdtemp(join(tmpdir(),'centauri-core-import-'));
+  t.after(()=>rm(temp,{recursive:true,force:true}));
+  const repositoryRoot=join(temp,'target'),bundle=join(temp,'bundle');
+  await mkdir(repositoryRoot);await mkdir(bundle);
+  // Reconstruct the pre-review bundle without the receipt (original PDFs are not in Git).
+  for(const file of ['ship.json',id+'-v1-schematic.svg',id+'-live.svg'])await copyFile(fileURLToPath(new URL(folder(id)+file,root)),join(bundle,file));
+  const report=await importShip(bundle,{apply:false,existing:HULL_PROFILES.filter(h=>h.id!==id),repositoryRoot});
   assert.deepEqual(await readdir(repositoryRoot),[],'Read-only import must not write files');
   console.log('CENTAURI CORE IMPORT '+id+' '+JSON.stringify({registered:report.registered,selectable:report.selectable,ready:report.ready,development:report.development,mechanics:report.mechanics,implementationPlan:report.implementationPlan}));
   assert.equal(report.applied,false);
@@ -139,4 +156,34 @@ test('Marcanos printed light-fighter restriction is enforced in each physical ba
  const invalid=structuredClone(h);invalid.hangar.bays[0].allowedFighterClass=42;
  assert.equal(validateImportVersion(invalid).valid,false);
  assert.ok(validateHangarBays(invalid).some(i=>i.path==='hangar.bays.0.allowedFighterClass'));
+});
+
+for(const name of ['kraken','marcanos'])test(idFor(name)+': source-reviewed registration and fingerprints',async()=>{
+ const id=idFor(name),h=IMPORTED_SHIP_SOURCES.find(s=>s.id===id);
+ assert.ok(activationManifest.enabled.includes(id)&&h?.selectable&&h.automaticCombatReady);
+ assert.equal(h.activationEvidence.approvalMode,'source-reviewed');
+ assert.deepEqual(await verifyActivation(h),[]);
+});
+
+// Exercise the actual registered source hulls, not a synthetic base or a Narn substitute.
+for(const name of ['kraken','marcanos'])test(idFor(name)+': weighted damage, isolated reactors, sensors and independent bays',()=>{
+ const h=HULL_PROFILES.find(s=>s.id===idFor(name)),id=h.id,trial={libraryId:id,condition:newCondition(id)};
+ const damage=trial.condition.damage,st=h.scs.systems.find(s=>s.id==='forward_structure'),cap=systemDamageCapacity(h,st);
+ const roll=h.hitCharts.forward.find(row=>row[2]==='section_structure')[0];
+ const hit=applyVorchanStandardVolley({state:damage,incoming:'forward',forcedChart:'forward',locationRoll:roll,damage:st.boxes+st.armour+1});
+ assert.equal(hit.state.tracks[st.id].marked,st.boxes+1);
+ assert.ok(!hit.state.destroyedSections.includes('forward'));
+ assert.equal(scsDamageMarkers(hit.state,id).filter(b=>b.systemId===st.id).reduce((n,b)=>n+b.markedDamagePoints,0),st.boxes+1);
+ const next=applyFlashSystem({state:hit.state,systemId:st.id,damage:cap-st.boxes-1+st.armour}).state;
+ assert.equal(next.tracks[st.id].marked,cap);assert.ok(next.destroyedSections.includes('forward'));assert.equal(next.shipDestroyed,false);
+ const dead=structuredClone(damage);dead.tracks.forward_reactor.marked=h.scs.systems.find(s=>s.id==='forward_reactor').boxes;
+ const local=reconcileBaseReactorDestruction(h,dead);assert.ok(local.destroyedSections.includes('forward'));assert.equal(local.shipDestroyed,false);assert.equal(local.tracks.reactor.marked,0);
+ const systemPower=generalSystemPower(h),mount=h.weaponMounts.find(m=>m.section==='forward'&&systemPower[m.id]>=2);
+ assert.ok(mount);assert.equal(basePowerNetwork({hull:h,systemPower,damage}).valid,true);
+ assert.equal(basePowerNetwork({hull:h,systemPower,damage,deactivated:[mount.id],extraDemand:{primary:2}}).valid,true);
+ assert.equal(basePowerNetwork({hull:h,systemPower,damage,reactors:{forward_reactor:{isolated:true}},deactivated:[mount.id],extraDemand:{primary:2}}).shortage,2);
+ assert.equal(baseSensorStrength(h,trial),h.sensorStrength);
+ assert.equal(baseSensorStrength(h,trial,['sensors']),h.sensorStrength/2);
+ const bay=h.hangar.bays[0];trial.condition.damage.tracks[bay.systemId].marked=2;
+ const states=hangarBayStates(h,trial);assert.equal(states[0].capacity,bay.capacity-2);assert.equal(states[1].capacity,h.hangar.bays[1].capacity);
 });
