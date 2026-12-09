@@ -50,8 +50,9 @@
       "role": "movement chart",
       "samples": [
         "Speed",
-        "Turn Cost",
-        "Turn Delay"
+        "Turn",
+        "Cost",
+        "Delay"
       ]
     }
   ],
