@@ -1,0 +1,26 @@
+name: Vorlon Stage 1 import checkout
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-import-checkout.yml']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.head_ref == 'diagnostic/vorlon-stage1-import-checkout'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export exact base revision for offline normal import
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/import-checkout"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/import-checkout/repository.tar.gz" HEAD shared scripts modules worker src tests ship-imports ship-imports-pending fighter-imports weapon-imports public/images public/fonts docs package.json package-lock.json release.json
+          echo "$BASE" > "$RUNNER_TEMP/import-checkout/base.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vorlon-stage1-import-checkout
+          path: ${{ runner.temp }}/import-checkout/
+          retention-days: 1
