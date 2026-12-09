@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+  "sourceReview": "Compared original Variants-6 Historical Repair Team PDF font resources and glyph origins against original path SVG (Git blob 2be838a5349de743ec07274d084d347034a2d885). Embedded source fonts are retained in the static artwork; matching installed faces are explicitly assigned in the live artwork. Source glyph positions, fills and transformations preserved; historical ratings and point/service text are reconstructed from the printed refit table. Actual Chromium and manual visual checks pending.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Varilon Close Escort"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "TurnCost",
+        "TurnDelay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon mounts",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 350"
+      ]
+    }
+  ]
+}

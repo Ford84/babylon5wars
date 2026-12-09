@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+  "sourceReview": "Compared original Variants-6 Historical Repair Team PDF font resources and glyph origins against original path SVG (Git blob 09fca02eca85402cac56bc01566ee90b143afff9). Embedded source fonts are retained in the static artwork; matching installed faces are explicitly assigned in the live artwork. Source glyph positions, fills and transformations preserved; historical ratings and point/service text are reconstructed from the printed refit table. Actual Chromium and manual visual checks pending.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Balsavor Gunship"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "TurnCost",
+        "TurnDelay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon mounts",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 430"
+      ]
+    }
+  ]
+}

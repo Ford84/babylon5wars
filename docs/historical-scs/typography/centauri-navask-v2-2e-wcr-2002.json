@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+  "sourceReview": "Compared original Wars of the Centauri Republic PDF font resources and glyph origins against original path SVG (Git blob 5ee51e36fdcbebc52204c1618082d4a281221090). Unembedded source font subsets mapped individually; original static fallback still contains renderer substitutes. Source glyph positions, fills and transformations preserved; historical ratings and point/service text are reconstructed from the printed refit table. Actual Chromium and manual visual checks pending.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Navask Escort Destroyer"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon mounts",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 400"
+      ]
+    }
+  ]
+}
