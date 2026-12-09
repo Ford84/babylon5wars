@@ -10,7 +10,7 @@ export function piercingSections(libraryId,incoming,sideChoice=null,baseOpposite
  if(isStarbase(h)){if(!sideChoice)return null;const result=basePiercingSections(h,sideChoice,baseOpposite);return result.sections??null;}
  if(isLightCombatVessel(h))return ['primary'];
  if(h.class==='medium')return [incoming];
- if(h.class==='capital'||h.class==='base')return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
+ if(h.class==='capital'||h.class==='base'||h.class==='enormous'&&h.hitCharts?.port&&h.hitCharts?.starboard)return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
  if(['forward','aft'].includes(incoming))return [incoming,'primary',incoming==='forward'?'aft':'forward'];
  if(!['forward','aft'].includes(sideChoice))return null;
  return [sideChoice,'primary'];
