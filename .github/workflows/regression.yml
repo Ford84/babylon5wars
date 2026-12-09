@@ -13,7 +13,8 @@ jobs:
     uses: ./.github/workflows/ci-change-scope.yml
   regression:
     needs: scope
-    runs-on: ubuntu-latest
+    # Keep the pinned Playwright 1.51.1 compatible with the browser host.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
