@@ -1,11 +1,12 @@
 name: Vorlon Stage 1 font diagnostic
 on:
-  push:
-    branches: [diagnostic/vorlon-stage1-font-render]
+  pull_request:
+    paths: ['.github/workflows/vorlon-font-diagnostic.yml']
 permissions:
   contents: read
 jobs:
   collect:
+    if: github.head_ref == 'diagnostic/vorlon-stage1-font-render'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
