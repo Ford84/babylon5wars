@@ -5,8 +5,8 @@ import {hullProfile} from './hull-registry.mjs';
 import {fighterMovementOptions,moveFighter,fighterCombatPivot} from './small-craft-movement.mjs';
 import {fighterFlightData} from './centauri-combat-data.mjs';
 import {fighterWeaponReadiness,fighterOrderKey} from './fighter-weapons.mjs';
-import {fighterShipPreview} from './fighter-ship-combat.mjs';
-import {enormousBlockingHexes,bearingDegrees} from './weapon-targeting.mjs';
+import {fighterWeaponArc} from './fighter-targeting.mjs';
+import {enormousBlockingHexes,bearingDegrees,lineOfSight} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
@@ -65,7 +65,7 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true}={}){
    const ranked=[...enemies].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id));
    for(const target of ranked){
     try{
-     if(!fighterShipPreview(f,target,{turn:o.turn,weaponId:w.id,blockingHexes}).allowed)continue;
+     if(!fighterWeaponArc(f,target,bearingDegrees(f,target),w)||!lineOfSight({shooter:f,target,blockingHexes}).clear)continue;
      const order={attackerId:f.id,targetId:target.id,weaponId:w.id};
      if(!validateOrder(order))continue;
      orders.push(order);keys.add(key);break;
