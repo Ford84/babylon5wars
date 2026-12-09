@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {SHOWCASE_MODELS,hullModel,fighterModel,showcaseFormation} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 test('public model viewer groups small craft across factions without altering individual visual scale',()=>{
  for(const m of SHOWCASE_MODELS){
-  const count=m.visualSizeCategory==='fighter'||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
+  const count=isLightCombatVessel(hullProfile(m.id)??m)?4:m.visualSizeCategory==='fighter'||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
   const positions=showcaseFormation(m);
   assert.equal(positions.length,count,m.id);
   assert.equal(new Set(positions.map(JSON.stringify)).size,count,m.id);
