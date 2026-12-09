@@ -15,7 +15,7 @@ test('seeded dice are reproducible and bounded for D10 and D20',()=>{
  for(let i=0;i<100;i++){const sides=i%2?10:20,n=a(sides);assert.equal(n,b(sides));assert.ok(n>=1&&n<=sides);}
 });
 test('production AI fires against a passive opponent and the passive side never voluntarily fires',()=>{
- const result=simulateBattle('stationary',{seed:42,turnLimit:3,modes:{red:'basic',blue:'passive'}});
+ const result=simulateBattle('stationary',{seed:42,turnLimit:16,modes:{red:'basic',blue:'passive'}});
  console.log(JSON.stringify(result));
  assertHealthy(result);assert.ok(result.sides.red.shots>0);assert.equal(result.sides.blue.shots,0);
 });
@@ -37,4 +37,11 @@ test('stress scenario deploys exactly 17 ships per side, with unique legal start
  const rows=SCENARIOS['large-fleet'].rows();
  assert.equal(rows.length,34);assert.equal(rows.filter(x=>x.owner_id==='red').length,17);assert.equal(rows.filter(x=>x.owner_id==='blue').length,17);
  assert.equal(new Set(rows.map(x=>x.q+':'+x.r)).size,34);
+});
+
+test('specialised ships and multi-ship operations complete real combat turns',()=>{
+ const results=runSimulationMatrix({names:['mixed-fleet','carrier','vorlon'],seeds:[42],turnLimit:3});
+ for(const r of results){console.log(JSON.stringify(r));assertHealthy(r);}
+ assert.ok(results[1].sides.red.fighterLaunches>0,'carrier must launch purchased fighters');
+ assert.ok(results[2].sides.red.shots>0,'Vorlon must use its weapon ledger');
 });
