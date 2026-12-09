@@ -16,7 +16,7 @@ import {variableRate,rateReadiness} from './weapon-rate-of-fire.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {guardianAllowsRole} from './guardian-array.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
-import {physicalMountArc,checkMountArc,lineOfSight,facingDirections,bearingDegrees} from './weapon-targeting.mjs';
+import {checkMountArc,lineOfSight,facingDirections,bearingDegrees} from './weapon-targeting.mjs';
 
 // Search budgets are policy limits, not ship rules. One primitive is committed,
 // then the policy replans from the authoritative result (including damage).
@@ -53,7 +53,7 @@ function weaponProfiles(o,ship,preferred){
    let best=null;
    for(const mode of (card.modes??[]).filter(supportedMode)){
     const weapon=weaponForMode(card,mode);
-    if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(h))continue;
+    if(!Number.isFinite(weapon.rangePenaltyPerHex)||defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(h))continue;
     for(const rate of variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))]:[null]){
      const ready=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
      if(!ready.ready)continue;
@@ -131,7 +131,7 @@ function finishStraight(context,ship){
 // 35 damage, 20 range, 20 future handling, 10 defensive posture,
 // 10 thrust economy, 5 cohesion. These are scoring weights, not rules.
 export function scoreTacticalPosition(context,ship){
- const {observation:o,root,primary,preferred,allies,profiles,map}=context;
+ const {observation:o,primary,preferred,allies,profiles,map}=context;
  if(!primary)return null;
  const t=tr(ship),state=mstate(ship),h=movementHull(t),condition=effectiveCondition(t,o.turn);
  const distance=hexDistance(ship,primary),error=headingError(ship,primary);
