@@ -77,5 +77,18 @@ if(route==='gameplay'||route==='ship-import'){
 }
 // Test-only maintenance may exercise its own changed test, never the whole suite.
 if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
+// The asset ownership regression must actually execute on maintenance PRs.
+if(has('tests/asset-audit.test.mjs')||has('scripts/audit-assets.mjs'))related.add('tests/asset-audit.test.mjs');
+// Explicit fleet-review diagnostic, not a gate for routine future imports.
+// Reuse the existing real guided battles and focused mechanic tests.
+if(has('tests/centauri-fleet-review.test.mjs')){
+ related.add('tests/centauri-fleet-review.test.mjs');
+ related.add('tests/asset-audit.test.mjs');
+ for(const name of ['lakrit-assault-shuttle','lakrit-carrier-integration','mobile-enormous-garut','garut-import-capability','orbital-satellite','fleet-initiative','hangar-bays','cargo-rules']){
+  related.add('tests/'+name+'.test.mjs');
+ }
+ // Use the name filter to exercise only registered Centauri configurations.
+ run(['--test','--test-name-pattern=Complete guided battle acceptance: centauri-','tests/hull-battle-acceptance.test.mjs']);
+}
 if(related.size)run(['--test',...related]);
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');
