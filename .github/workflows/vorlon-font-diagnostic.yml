@@ -1,0 +1,26 @@
+name: Vorlon Stage 1 font diagnostic
+on:
+  push:
+    branches: [diagnostic/vorlon-stage1-font-render]
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare exact repository assets for local Chromium validation
+        run: |
+          mkdir -p "$RUNNER_TEMP/font-diagnostic/public/fonts" "$RUNNER_TEMP/font-diagnostic/src"
+          cp public/fonts/city-medium.ttf public/fonts/city-regular.ttf 'public/fonts/City MediumItalic.ttf' 'public/fonts/Badloc ICG.ttf' 'public/fonts/OmniBlackRegular.ttf' 'public/fonts/EngraversGothic BT Regular.ttf' public/fonts/OCR-a___.ttf "$RUNNER_TEMP/font-diagnostic/public/fonts/"
+          cp src/style.css src/ScsArtwork.jsx "$RUNNER_TEMP/font-diagnostic/src/"
+          git rev-parse HEAD > "$RUNNER_TEMP/font-diagnostic/revision.txt"
+          cd "$RUNNER_TEMP/font-diagnostic"
+          sha256sum public/fonts/* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vorlon-font-diagnostic-assets
+          path: ${{ runner.temp }}/font-diagnostic/
+          retention-days: 1
