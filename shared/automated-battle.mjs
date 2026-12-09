@@ -151,11 +151,15 @@ function endTurn(s,die){
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers,scenario:s.scenario});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
    if(hasBattleChameleon(s)){
-    if(flyerOrders.length||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
+    if((s.cssInteractiveResearch!==2&&flyerOrders.length)||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
     const entries=orders.map(o=>{
      const flight=flights.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId),weaponId=o.weaponId??'primary',id=JSON.stringify(['fighter-flight',flight.id,s.turn,weaponId]);
      return {flight,target,interception:intercepts[id]?.total??0,options:{turn:s.turn,weaponId,defenderDirection:aspects.find(x=>x.attackerId===flight.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flight,target,turn:s.turn,selectedId:shieldChoices[id]})}};
     });
+    for(const order of flyerOrders){
+     const flyer=flyers.find(f=>f.id===order.attackerId),target=ships.find(x=>x.id===order.targetId),id=JSON.stringify(['combat-flyer',flyer.id,s.turn,order.gun]);
+     entries.push({flyer,target,order,interception:intercepts[id]?.total??0,options:{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flyer,target,turn:s.turn,selectedId:shieldChoices[id]})}});
+    }
     const args={kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn};
     let r;
     if(s.cssInteractiveResearch===2){
@@ -165,6 +169,7 @@ function endTurn(s,die){
      delete s.cssGroupedTier;
     }else r=resolveCSSGroupedTier(args,die);
     for(const update of r.flightUpdates)Object.assign(s.fighterFlights.find(f=>f.id===update.id),update);
+    for(const update of r.craftUpdates??[])Object.assign(s.shuttles.find(f=>f.id===update.id),{weaponHistory:update.weaponHistory});
     for(const ship of s.ships){
      const row=r.states[ship.id];if(!row)continue;
      const t=trial(ship);t.condition.damage=row.real;

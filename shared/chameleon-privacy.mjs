@@ -5,6 +5,7 @@ import {SHUTTLE} from './small-craft-state.mjs';
 import {movementHeading} from './movement-rules.mjs';
 import {cssBallisticSalvoView,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
+import {armedShuttleProfile,armedShuttleName} from './combat-flyers.mjs';
 import {cssBoardingCraftSupported} from './chameleon-boarding.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
@@ -104,12 +105,12 @@ export function cssPrivateOperationsView(s,playerId){
  const selected=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,clone(x[k])]));
  const travel=x=>x.speed===0?null:movementHeading(x);
  const shuttles=(s.shuttles??[]).filter(x=>visible(x)&&x.kind==='shuttle'&&cssBoardingCraftSupported(x)).map(x=>{
-  const profile=breachingPodProfileById(x.craftType)??SHUTTLE;
+  const armed=armedShuttleProfile(x),profile=armed??breachingPodProfileById(x.craftType)??SHUTTLE;
   const a=x.podAttachment;
-  return {...geometry(x),label:own(x)?x.label:profile.name??'Shuttle',damage:x.damage,stats:clone(profile),...(x.craftType?{craftType:x.craftType}:{}),
+  return {...geometry(x),label:own(x)?x.label:armed?armedShuttleName(x):profile.name??'Shuttle',damage:x.damage,stats:clone(profile),...(x.craftType?{craftType:x.craftType}:{}),
    ...(a?{podAttachment:selected(a,['targetId','targetOwnerId','section','side','attachedTurn','relativeFacing'])}:{}),
    public_state:{libraryId:profile.id,hullClass:'shuttle',travelFacing:travel(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},
-   ...(own(x)?selected(x,['carrierId','originalCarrierId','slot','podSlot','podSlotNumber','marineLoaded','marineCasualties','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled','deliveryTurn','detachedTurn','reloadTurn']):{})};
+   ...(own(x)?selected(x,['carrierId','originalCarrierId','slot','podSlot','podSlotNumber','marineLoaded','marineCasualties','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled','weaponHistory','combatPivoted','lastDamagedTurn','lastDropoutTurn','deliveryTurn','detachedTurn','reloadTurn']):{})};
  });
  const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true,...(own(x)?selected(f,['pilot','armourLoss','derelictRecovered','lastDamagedTurn','lastDropoutTurn','shockDropoutTurn','ammunition','ammo','weaponHistory']):{})})),...(own(x)?selected(x,['carrierId','movement','motionFacing','initiative','launchedTurn','escapedTurn','weaponHistory','lastWeaponTurn','flightCriticals','thrustUsed','combatPivoted','hangarBayId','ammunition','ammo','schemaVersion']): {})}));
  const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{

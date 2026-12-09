@@ -1,7 +1,8 @@
 import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 // Restricted CSS grouped-fire orchestration. Authoritative input only.
 import {rollDice} from './dice.mjs';
-import {cssOf} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
+import {combatFlyerTargeting,prepareCombatFlyerShipAttack,flyerAttackId} from './flyer-fire.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {ballisticShipPreview,compareBallisticShipCSS,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
 import {rollBallisticDamage,saturationHits} from './ballistic-weapons.mjs';
@@ -84,11 +85,12 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
   const target=targets.find(u=>u.id===e.target.id);
   if(!target||target.owner_id!==e.target.owner_id)fail('Missing authoritative grouped target');
   // Like the normal fighter tier, retain a cumulative private readiness/ammunition snapshot per flight.
-  const source=kind==='ballistic'?e.args.source:readyFlights.get(e.flight.id)??clone(e.flight),actorId=source.owner_id;
+  const craft=e.flyer??e.flight;
+  const source=kind==='ballistic'?e.args.source:readyFlights.get(craft.id)??clone(craft),actorId=source.owner_id;
   const context={actorId,unitId:source.id,targetId:target.id,label:kind==='ballistic'?'Ballistic Attack':'Fighter Flight Attack'};
   const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
   const roll=visible(20);
-  let actual,apparent,make,update=null;
+  let actual,apparent,make,update=null,groups;
   if(kind==='ballistic'){
    const args={...e.args,target};
    if(cssActive(target)){const p=compareBallisticShipCSS(args,roll);actual=p.actual;apparent=p.apparent;}
@@ -99,6 +101,22 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
     actual=apparent={salvo:args.salvo,preview,result,volleys:[]};
    }
    make=(i,d)=>makeBallisticVolley(args.salvo,i,d);
+  }else if(e.flyer){
+   // Use the ordinary individual shuttle attack generator, with the single
+   // common d20 already on the tape. Linked guns retain their shared location.
+   const intercept=e.interception??0;
+   if(!Number.isInteger(intercept)||intercept>0)fail('Invalid individual craft interception');
+   const order=e.order,options={...e.options,intercepts:{[flyerAttackId(source.id,turn,order.gun)]:{total:intercept,contributions:[]}}};
+   const run=(victim,opts,d)=>{let first=true;return prepareCombatFlyerShipAttack(source,victim,order,turn,sides=>first?(first=false,roll):d(sides),opts);};
+   const shown=cssActive(target)?chameleonCombatTarget(target):target;
+   const publicAttack=run(shown,cssActive(target)?{...options,selectedShieldId:null}:options,port.visible({...context,label:'Individual Shuttle Damage'}));
+   apparent={preview:publicAttack.preview,result:publicAttack.result};
+   const preview=combatFlyerTargeting(source,target,{gun:order.gun,turn,defenderDirection:options.defenderDirection,intercept,selectedShieldId:options.selectedShieldId});
+   if(!preview.ready)fail('Individual craft aspect/defence unresolved');
+   actual={preview,result:{...publicAttack.result,chanceToHit:preview.threshold,hits:Number(roll<=preview.threshold)}};
+   groups=publicAttack.shots;
+   make=(_i,d)=>run(target,options,d).shots[0];
+   update=publicAttack.flyer;readyFlights.set(source.id,update);
   }else{
    const options=e.options,intercept=e.interception??0;
    if(!Number.isInteger(intercept)||intercept>0)fail('Invalid grouped fighter interception modifier');
@@ -115,8 +133,8 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
    update=recordFighterWeaponFire(fighterFlightData(source.flightType),source,turn,apparent.preview.weapon.id);
    readyFlights.set(source.id,update);
   }
-  const groups=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
-  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update});
+  groups??=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
+  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update,individual:!!e.flyer});
  }
  const attacks=prepared.map(p=>{
   const shared=Math.min(p.groups.length,p.actual.result.hits),realGroups=p.groups.slice(0,shared).map(clone);
@@ -129,7 +147,7 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
 }
 // Replay from a serializable, immutable tier; no dice are generated here.
 export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
- const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[];
+ const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[],craftUpdates=[];
  for(const p of tier.attacks){
   const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
   const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}}):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}});
@@ -144,8 +162,8 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,trace:apparent.trace});
   if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,trace:real.trace});
   row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
-  if(p.update)flightUpdates.push(p.update);
+  if(p.update)(p.individual?craftUpdates:flightUpdates).push(p.update);
  }
- return {states,publicResults,privateResults,flightUpdates,publicTape:clone(tier.publicTape)};
+ return {states,publicResults,privateResults,flightUpdates,craftUpdates,publicTape:clone(tier.publicTape)};
 }
 export function resolveCSSGroupedTier(args,die){return replayCSSGroupedTier(prepareCSSGroupedTier(args,die));}

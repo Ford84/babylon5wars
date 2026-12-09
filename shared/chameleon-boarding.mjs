@@ -4,10 +4,15 @@ import {boardingView} from './boarding-battle.mjs';
 import {podView} from './breaching-pod-battle.mjs';
 import {grappleView} from './grappling-claw-battle.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
+import {isAssaultShuttle,armedShuttleProfile,COMBAT_FLYER} from './combat-flyers.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 const clone=x=>structuredClone(x);
 export const cssUnarmedPod=x=>!!x?.craftType&&!!breachingPodProfileById(x.craftType)&&!breachingPodProfileById(x.craftType).weapon&&!breachingPodProfileById(x.craftType).provisional;
-export const cssBoardingCraftSupported=x=>!x.capturedBy&&(!x.craftType||cssUnarmedPod(x));
+// Dedicated reviewed assault craft and armed racial pods have their own
+// datacards. The hidden weapon fit of modified ordinary shuttles and
+// provisional/elite/cargo craft are separate, still unsupported cases.
+export const cssArmedCraftSupported=x=>isAssaultShuttle(x)||armedShuttleProfile(x)===COMBAT_FLYER||!!breachingPodProfileById(x?.craftType)?.weapon;
+export const cssBoardingCraftSupported=x=>!x.capturedBy&&(!x.craftType||cssUnarmedPod(x)||cssArmedCraftSupported(x));
 // Same-hex boarding is well inside the 2/5-hex CSS detection radius.
 // Reject a malformed saved checkpoint instead of inspecting a hidden target.
 export function cssBoardingContactsSafe(s){

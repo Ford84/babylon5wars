@@ -26,6 +26,9 @@ import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
 import {cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssTorpedoIds,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 import {cssBoardingCraftSupported,cssBoardingContactsSafe,cssBoardingView} from './chameleon-boarding.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
+import {activeCombatFlyers} from './flyer-shuttle.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
+import {flyerAttackId} from './flyer-fire.mjs';
 const fail=()=>{throw new RangeError('Action unavailable in the restricted battle');};
 const trial=u=>u.private_state.trial;
 const clone=x=>structuredClone(x);
@@ -62,7 +65,13 @@ function declarations(s){
   const w=selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,o.weaponId??'primary');
   return [{id:'flight-decl-'+s.turn+'-'+(i+1),internalId:JSON.stringify(['fighter-flight',source.id,s.turn,w.id]),shipId:source.id,targetId:target.id,weaponId:w.id,mode:'Fighter',interceptable:w.interceptable===true}];
  });
- return [...fire,...fighter];
+ const flyers=activeCombatFlyers(s);
+ const individual=Object.values(s.flyerOrders??{}).flat().flatMap((o,i)=>{
+  const source=flyers.find(f=>f.id===o.attackerId),target=units(s).find(u=>u.id===o.targetId);
+  if(!source||!target)return [];
+  return [{id:'craft-decl-'+s.turn+'-'+(i+1),internalId:flyerAttackId(source.id,s.turn,o.gun),shipId:source.id,targetId:target.id,weaponId:armedShuttleProfile(source).weapon.id,mode:'Individual',interceptable:true}];
+ });
+ return [...fire,...fighter,...individual];
 }
 function incomingDirections(s,playerId,attacks){
  const choices=new Map();
@@ -130,7 +139,7 @@ export function cssResearchView(s,playerId){
   fighterDamage:damage?.actorId===playerId?{actorId:playerId,targetId:damage.targetId,attackerId:damage.attackerId,volleys:clone(damage.volleys),slots:[...damage.slots],direction:damage.direction,linked:damage.linked,slotDetails:clone(damage.slotDetails)}:null,
   carrierEscape:s.carrierEscape?.actorId===playerId?clone(s.carrierEscape):null};
 }
-const commands={boarding_approach:['pod-attach','grapple-attach','boarding-approach-done'],marine_attack:['marine-sabotage','marine-havoc','marine-capture','marine-rescue','marine-satellite','marine-hold','marine-stand-down','boarding-security'],ballistic_launch:['ballistic-launch'],power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_disruption:['elint-disrupt'],movement:['move','movement-done','enter-jump','pod-deliver','pod-detach','pod-security','grapple-deliver','grapple-recover','grapple-security'],fire_commit:['fire'],fire_resolution:['defence','damage-choice'],jump_formation:['jump'],vortex_closure:['vortex'],hangar:['hangar'],combat_pivot:['fighter-combat-pivot','combat-pivot-done'],fighter_orders:['fighter-orders'],fighter_aspect:['fighter-aspect'],fighter_damage:['fighter-damage'],close_combat_ew:['close-combat-ew']};
+const commands={boarding_approach:['pod-attach','grapple-attach','boarding-crash','boarding-approach-done'],marine_attack:['marine-sabotage','marine-havoc','marine-capture','marine-rescue','marine-satellite','marine-hold','marine-stand-down','boarding-security'],ballistic_launch:['ballistic-launch'],power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_disruption:['elint-disrupt'],movement:['move','movement-done','enter-jump','pod-deliver','pod-detach','pod-security','grapple-deliver','grapple-recover','grapple-security'],fire_commit:['fire'],fire_resolution:['defence','damage-choice'],jump_formation:['jump'],vortex_closure:['vortex'],hangar:['hangar'],combat_pivot:['fighter-combat-pivot','flyer-combat-pivot','combat-pivot-done'],fighter_orders:['fighter-orders'],fighter_aspect:['fighter-aspect'],fighter_damage:['fighter-damage'],close_combat_ew:['close-combat-ew']};
 export function executeCSSResearchCommand(s,playerId,command,die){
  if(!cssResearchInteractive(s)||s.status!=='active'||!allowedPhases(s).includes(s.phase)||!requiredActors(s).includes(playerId))fail();
  if(s.diceRequest){if(!['dice-roll','dice-ok'].includes(command?.type)||Object.keys(command).some(k=>!['type','requestId'].includes(k))||command.requestId!==s.diceRequest.id)fail();const next=executeBattle(s,playerId,command,die);if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases(next).includes(next.phase))fail();return next;}
@@ -157,13 +166,13 @@ export function executeCSSResearchCommand(s,playerId,command,die){
  // Jump creation, specialist small craft and ballistic/boarding commands
  // still lack a complete reviewed projection; ordinary hangar and fighter
  // commands use the normal authoritative reducers.
- if(s.cssInteractiveResearch!==2&&(c.type==='jump'&&c.open!==false||c.type==='vortex'&&c.maintain!==false||c.type==='enter-jump')||c.type==='fighter-orders'&&(c.flyerOrders??[]).length)fail();
+ if(s.cssInteractiveResearch!==2&&(c.type==='jump'&&c.open!==false||c.type==='vortex'&&c.maintain!==false||c.type==='enter-jump')||s.cssInteractiveResearch!==2&&c.type==='fighter-orders'&&(c.flyerOrders??[]).length)fail();
  if(c.type==='ballistic-launch'&&(s.cssInteractiveResearch!==2||!Array.isArray(c.orders)||c.orders.some(o=>!cssTorpedoIds.includes(hullProfile(trial(own).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId)||o.targetHex!=null||!Array.isArray(o.salvos)||o.salvos.some(a=>a.missileType!=null||!s.ships.some(u=>u.id===a.targetId&&u.owner_id!==playerId)))))fail();
- if(['pod-attach','grapple-attach'].includes(c.type)&&(!s.ships.some(u=>u.id===c.targetId&&u.owner_id!==playerId&&!chameleonDisguised(trial(u).chameleon))||c.type==='grapple-attach'&&!s.ships.some(u=>u.id===c.sourceId&&u.owner_id===playerId&&!chameleonDisguised(trial(u).chameleon))))fail();
+ if(['pod-attach','grapple-attach','boarding-crash'].includes(c.type)&&(!s.ships.some(u=>u.id===c.targetId&&u.owner_id!==playerId&&!chameleonDisguised(trial(u).chameleon))||c.type==='grapple-attach'&&!s.ships.some(u=>u.id===c.sourceId&&u.owner_id===playerId&&!chameleonDisguised(trial(u).chameleon))))fail();
  if(c.type==='fire'){
   if(!Array.isArray(c.fire?.shots)||c.fire.shots.some(x=>x.shipId!==own.id||!cssReplayMode(x,(()=>{const h=hullProfile(trial(own).libraryId),m=h.weaponMounts.find(m=>m.id===x.mountId);return h.weapons.find(w=>w.id===m?.weaponId);})())||x.targetIds!==undefined||x.calledShot!=null||s.shuttles?.some(u=>u.id===x.targetId&&u.podAttachment&&(x.mode??'Standard')!=='Standard')))fail();
  }
- if(c.type==='fighter-orders'&&(c.orders??[]).some(o=>s.shuttles?.some(u=>u.id===o.targetId&&u.podAttachment)))fail();
+ if(c.type==='fighter-orders'&&[...(c.orders??[]),...(c.flyerOrders??[])].some(o=>s.shuttles?.some(u=>u.id===o.targetId&&u.podAttachment)))fail();
  if(c.type==='move'&&(c.enterPointId&&s.cssInteractiveResearch!==2||c.action?.retainPivot))fail();
  if(c.type==='defence'){
   const known=new Map(declarations(s).filter(a=>units(s).find(u=>u.id===a.targetId)?.owner_id===playerId).map(a=>[a.id,a.internalId]));

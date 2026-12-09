@@ -21,7 +21,7 @@ const weaponFor=(units,a)=>{const h=hullProfile(trial(units.find(u=>u.id===a.shi
 // Until the guided, grouped and specialist tier adapters share this workflow,
 // do not silently resolve those weapons as conventional single volleys.
 export function assertCSSStandardTier(s,units){
- if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
+ if((s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)||s.cssInteractiveResearch!==2&&Object.values(s.flyerOrders??{}).flat().length)fail('CSS unresolved ballistic or combat flyer orchestration is not enabled');
  for(const a of s.declarations.flatMap(d=>d.fire.shots).filter(a=>a.role==='offensive'&&a.mode==='Flash'))assertCSSFlashRecipients(units,a);
  // Standard single-target fire uses the ordinary fighter/shuttle reducer.
  // Pulse stacks, armed-craft orders and attached-pod collateral stay gated.
