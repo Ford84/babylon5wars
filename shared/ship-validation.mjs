@@ -10,14 +10,14 @@ import {validateHangarBays} from './hangar-bays.mjs';
 import {verifiedClaw} from './grappling-claw-rules.mjs';
 // Common structural validation; source-specific audits remain authoritative.
 import {activationEvidenceProblems} from './ship-activation.mjs';
-import {capacitorHullIssues,isCapacitorHull,reviewedBattleDestroyerProfile} from './vorlon-power.mjs';
+import {capacitorHullIssues,isCapacitorHull,reviewedVorlonCapacitorProfile} from './vorlon-power.mjs';
 export function validateShipRecord(ship){
  const issues=[],warnings=[],bad=(path,message)=>issues.push({path,message}),warn=(path,message)=>warnings.push({path,message});
  const integer=(v,min=0)=>Number.isInteger(v)&&v>=min;
  const array=(v)=>Array.isArray(v)?v:[];
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
- for(const issue of capacitorHullIssues(ship,{allowActive:reviewedBattleDestroyerProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
+ for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
  if(ship.serviceYear===null&&!isCapacitorHull(ship))bad('serviceYear','Null service year reserved for capacitor draft with printed service label');
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);

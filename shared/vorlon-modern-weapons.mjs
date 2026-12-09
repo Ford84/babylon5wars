@@ -1,13 +1,17 @@
 // Compendium PDF pp89–90; Ships of the Fleet Battle Destroyer and Light Cruiser v2.
 // Source-reviewed shot profiles. Planner stays behind importer activation gate.
-import {payVorlon,reconcileCapacitors} from './vorlon-power.mjs';
+import {payVorlon,reconcileCapacitors,modernVorlonArmament} from './vorlon-power.mjs';
 const check=(v,m)=>{if(!v)throw new RangeError(m)};
 const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
 const tuples=[[1,1,1,8,1,[5,5,8],-4,0],[2,4,2,16,2,[5,5,4],-3,10],[3,12,4,32,3,[5,5,0],-2,15],[4,24,8,64,4,[5,5,null],-1,20]];
 function card(t,interceptable){const [prongs,power,count,bonus,rangeHexesPerStep,fireControl,intercept,raking]=t;return {prongs,power,damageDice:{count,sides:10,bonus},rangeHexesPerStep,rangePenaltyPerHex:1,fireControl:[...fireControl],intercept,raking,modes:prongs===1?['Standard']:prongs===2?['Raking']:['Raking','Piercing'],interceptable};}
+const dischargeCard=()=>({power:2,damageDice:{count:2,sides:10,bonus:2},rangeHexesPerStep:2,rangePenaltyPerHex:1,fireControl:[2,3,4],intercept:-2,raking:10,modes:['Raking'],interceptable:true});
+export function buildModernVorlonCards(a){
+ return {...(a.lightningProngs?{lightning:tuples.slice(0,a.lightningProngs).map(t=>card(t,a.lightningInterceptable))}:{}),...(a.discharge?{discharge:dischargeCard()}: {})};
+}
 export const VORLON_MODERN_CARDS=Object.freeze({
- battleDestroyer:{lightning:tuples.slice(0,2).map(t=>card(t,true)),discharge:{power:2,damageDice:{count:2,sides:10,bonus:2},rangeHexesPerStep:2,rangePenaltyPerHex:1,fireControl:[2,3,4],intercept:-2,raking:10,modes:['Raking'],interceptable:true}},
- lightCruiser:{lightning:tuples.map(t=>card(t,false))}
+ battleDestroyer:buildModernVorlonCards({lightningProngs:2,lightningInterceptable:true,discharge:true}),
+ lightCruiser:buildModernVorlonCards({lightningProngs:4,lightningInterceptable:false,discharge:false})
 });
 const validId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 export function worstLightningCritical(events,mountIds){
@@ -60,8 +64,10 @@ export function settleVorlonDefensiveReservations(plan,usedIds){
  // Per-shot profiles are minted by the server after validation; normal client
  // declarations may never provide this field. Only read from committed orders.
 export function modernProfiles(hull){
+ const a=modernVorlonArmament(hull);
+ if(a)return buildModernVorlonCards(a);
  const key=hull?.vorlonWeaponProfile;
- return Object.hasOwn(VORLON_MODERN_CARDS,key??'')?VORLON_MODERN_CARDS[key]:null;
+ return hull?.vorlonModernArmament===undefined&&Object.hasOwn(VORLON_MODERN_CARDS,key??'')?VORLON_MODERN_CARDS[key]:null;
 }
 export function activeLightningCriticals(trial){
  const groups=new Map();
