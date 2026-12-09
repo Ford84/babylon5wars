@@ -30,11 +30,11 @@ try{
   if(useUI){await render(s,actor,n);
    if(a.type==='hangar'){const f=v.hangars.carrier0.fighterAboard[0];await page.getByLabel('Launch '+f.label+' · '+f.count+' Fighters',{exact:true}).check();await shot('01-launch');await page.getByRole('button',{name:'Commit Hangar Operations',exact:true}).click();const c=await sent('hangar');assert.deepEqual(c.launchFighters,a.launchFighters);a=c;launches++;}
    else if(a.type==='fighter-orders'){
-    const primary=page.locator('fieldset').filter({has:page.locator('legend').getByText('Primary Weapons',{exact:true})});
-    const second=page.locator('fieldset').filter({has:page.locator('legend').getByText('Second Independent Shot',{exact:true})});
+    const primary=page.locator('fieldset').filter({has:page.locator('legend',{hasText:/^Primary Weapons$/})});
+    const second=page.locator('fieldset').filter({has:page.locator('legend',{hasText:/^Second Independent Shot$/})});
     await primary.waitFor();
     if(s.turn===2){
-     await second.waitFor();await primary.getByLabel('Weapon',{exact:true}).selectOption('combined');assert.equal(await second.count(),0);
+     await second.waitFor();await primary.getByLabel('Weapon',{exact:true}).selectOption('combined');await second.waitFor({state:'detached'});assert.equal(await second.count(),0);
      assert.equal(await primary.locator('option[value="__defensive"]').count(),0);
      await primary.getByLabel('Weapon',{exact:true}).selectOption('primary');await second.waitFor();
      assert.equal(await primary.locator('option[value="__defensive"]').count(),1);
@@ -42,13 +42,13 @@ try{
      await primary.getByLabel('Target',{exact:true}).selectOption(a.orders[0].targetId);
      await second.getByLabel('Target',{exact:true}).selectOption(a.orders[1].targetId);await shot('02-independent-shots');
     }else{
-     await primary.getByLabel('Weapon',{exact:true}).selectOption('combined');assert.equal(await second.count(),0);
+     await primary.getByLabel('Weapon',{exact:true}).selectOption('combined');await second.waitFor({state:'detached'});assert.equal(await second.count(),0);
      assert.equal(await primary.locator('option[value="__defensive"]').count(),0);
      await primary.getByLabel('Target',{exact:true}).selectOption(a.orders[0].targetId);await shot('05-combined-shot');
     }
     await page.getByRole('button',{name:'Lock Small Craft Orders',exact:true}).click();const c=await sent('fighter-orders');assert.deepEqual(c.orders,a.orders);a=c;orders++;
    }else if(a.type==='ew'){
-    const o=v.fighterAdaptiveOptions[0],field=page.locator('fieldset').filter({has:page.locator('legend').getByText(o.label+' · Fighter '+o.slot+' Adaptive Armour',{exact:true})});
+    const o=v.fighterAdaptiveOptions[0],field=page.locator('fieldset').filter({has:page.locator('legend',{hasText:o.label+' · Fighter '+o.slot+' Adaptive Armour'})});
     await field.waitFor();await field.getByLabel(/Add .* Armour/).selectOption('1');await shot('04-adaptive-armour');await page.getByRole('button',{name:'Lock EW Allocation',exact:true}).click();
     const c=await sent('ew');assert.equal(c.fighterAdaptiveArmour[o.flightId][o.slot].particle,1);a=c;adaptive++;
    }else if(a.type==='fighter-attack-ok'){await page.getByRole('button',{name:'OK',exact:true}).waitFor();if(acks===0)await shot('03-guided-result');await page.getByRole('button',{name:'OK',exact:true}).click();const c=await sent('fighter-attack-ok');assert.equal(c.attackId,a.attackId);a=c;acks++;}
