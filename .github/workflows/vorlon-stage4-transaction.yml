@@ -34,20 +34,11 @@ jobs:
           git fetch origin main
           test "$(git rev-parse origin/main)" = "$BASE"
           git checkout --detach "$BASE"
-          git apply --check "$p/mechanics.patch"
-          git apply "$p/mechanics.patch"
-          cp "$p"/overlay/shared/weapons/*.mjs shared/weapons/
-          cp "$p/overlay/tests/vorlon-stage4-weapons.test.mjs" tests/
-          cp "$p/stage4-status.md" docs/vorlon-stage4-review.md
-          node --test tests/*vorlon*.test.mjs | tee "$RUNNER_TEMP/stage4-mechanics.log"
-          npm run verify:ship-activation
-          git diff --check
+          git fetch origin "$MECHANICS"
+          test "$(git rev-parse "origin/$MECHANICS")" = '54e8dda2ca36417f46a5392c8fdcb27d7a4a4631'
+          git checkout --detach '54e8dda2ca36417f46a5392c8fdcb27d7a4a4631'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add shared scripts/ship-capability-report.mjs ship-imports/ship.schema.json src/WeaponActions.jsx tests/vorlon-stage4-weapons.test.mjs docs/vorlon-stage4-review.md
-          git commit -m 'Implement reviewed archaic Vorlon weapon cards and Heavy Destroyer capability'
-          test -z "$(git ls-remote --heads origin "refs/heads/$MECHANICS")"
-          git push origin HEAD:"refs/heads/$MECHANICS"
       - name: Import Heavy Destroyer and stage remaining specialist sources
         run: |
           set -euo pipefail
@@ -61,6 +52,13 @@ jobs:
           assert j['variantOf']==parent['id']
           j.update(modelUrl=parent['modelUrl'],modelFormat='glb-gzip',modelConfig=parent['modelConfig'],modelDeferred=False,reuseModel=True)
           f.write_text(json.dumps(j,indent=2,ensure_ascii=False)+'\n')
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('shared/ship-assets.mjs')
+          s=p.read_text()
+          assert s.count('Vorlon Transport (Open Petals)')==1
+          p.write_text(s.replace('Vorlon Transport (Open Petals)','Transport (Open Petals)'))
           PY
           id=vorlon-heavy-destroyer-v1-2e-wa
           node scripts/import-ship.mjs "$p/bundles/$id" --apply | tee "$RUNNER_TEMP/stage4-import.log"
@@ -76,7 +74,7 @@ jobs:
           npm run verify:ship-activation | tee "$RUNNER_TEMP/stage4-activation.log"
           node --test tests/*vorlon*.test.mjs tests/visual-size-catalogue.test.mjs | tee "$RUNNER_TEMP/stage4-ships.log"
           git diff --check
-          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/vorlon/ public/images/vorlon-heavy-destroyer* ship-imports/vorlon-heavy-destroyer* ship-imports-pending/vorlon-strike-cruiser* fighter-imports-pending/vorlon-assault-fighter* docs/historical-scs/typography/vorlon-heavy-destroyer* tests/vorlon-stage4-battle.test.mjs
+          git add shared/ship-assets.mjs shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/vorlon/ public/images/vorlon-heavy-destroyer* ship-imports/vorlon-heavy-destroyer* ship-imports-pending/vorlon-strike-cruiser* fighter-imports-pending/vorlon-assault-fighter* docs/historical-scs/typography/vorlon-heavy-destroyer* tests/vorlon-stage4-battle.test.mjs
           git commit -m 'Import reviewed Heavy Destroyer and retain disabled specialist development sources'
           test -z "$(git ls-remote --heads origin "refs/heads/$SHIPS")"
           git push origin HEAD:"refs/heads/$SHIPS"
