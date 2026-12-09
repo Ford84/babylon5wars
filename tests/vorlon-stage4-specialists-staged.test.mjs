@@ -10,14 +10,14 @@ import {individualAssaultAttack,assaultFighterTurnDelay,assaultFighterPurchasePl
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const h=read('ship-imports-pending/vorlon-strike-cruiser-v1-2e-wa/ship.json');
 const d=read('fighter-imports-pending/vorlon-assault-fighter-v2-2e-sf2/fighter.json');
-test('provisional petals apply only to reviewed Strike Cruiser source',()=>{
+test('published petals apply to explicitly reviewed Strike Cruiser source',()=>{
  assert.ok(hasVorlonShipPetals(h));assert.equal(hasVorlonShipPetals({...h,id:'vorlon-heavy-cruiser-v2-2e-sf'}),false);
  const state=setShipPetals(h,{},true);assert.equal(petalsOpen(h,state),true);assert.deepEqual(crewDefence(h,{public_state:{damage:state}}),Object.fromEntries(Object.entries(h.defence).map(([k,v])=>[k,v+1])));
  for(const s of h.scs.systems)assert.equal(petalArmour(h,state,s),s.section==='primary'?Math.max(0,s.armour-2):s.armour);
  assert.deepEqual(crewDefence(h,{public_state:{damage:setShipPetals(h,state,false)}}),h.defence);
  assert.throws(()=>setShipPetals({...h,id:'other'},state,true));
 });
-test('provisional petals and shutdown recharge bonuses are additive, rounded down and capped',()=>{
+test('published petals and shutdown recharge bonuses are additive, rounded down and capped',()=>{
  assert.deepEqual([petalRecharge(10),petalRecharge(10,{open:true}),petalRecharge(10,{shutdown:true}),petalRecharge(10,{open:true,shutdown:true})],[10,15,20,25]);
  assert.equal(petalRecharge(9,{open:true}),13);
  const state={turn:0,capacitors:{cap:{charge:0,intact:40,rechargeRate:10,penalty:0}},payments:{},recharged:false,shutdown:false};
@@ -88,4 +88,27 @@ test('individual Assault Fighter carries printed quarter-speed turn delay, retai
  assert.ok(fighterMovementOptions(f).some(o=>o.action.type==='turn'&&o.action.shortenBy===1));
  f=moveFighter(f,{type:'turn',steps:1,shortenBy:1});assert.equal(f.movement.turnDelay,1);
  assert.throws(()=>moveFighter(f,{type:'jink',levels:5}));
+});
+
+import ship0 from '../shared/ships/vorlon/vorlon-battle-destroyer-v2-2e-sf.mjs';
+import ship1 from '../shared/ships/vorlon/vorlon-destroyer-escort-v2-2e-sf.mjs';
+import ship2 from '../shared/ships/vorlon/vorlon-transport-v2-2e-sf.mjs';
+import ship3 from '../shared/ships/vorlon/vorlon-scout-v2-2e-sf.mjs';
+import ship4 from '../shared/ships/vorlon/vorlon-light-carrier-v2-2e-sf.mjs';
+import ship5 from '../shared/ships/vorlon/vorlon-heavy-cruiser-v2-2e-sf.mjs';
+import ship6 from '../shared/ships/vorlon/vorlon-light-cruiser-v2-2e-sf.mjs';
+import ship7 from '../shared/ships/vorlon/vorlon-heavy-carrier-v2-2e-sf.mjs';
+import ship8 from '../shared/ships/vorlon/vorlon-dreadnought-v2-2e-sf.mjs';
+import heavyDestroyer from '../shared/ships/vorlon/vorlon-heavy-destroyer-v1-2e-wa.mjs';
+test('Wars of the Ancients p56 operational petals follow actual Vorlon ship classes',()=>{
+ for(const ship of [ship0,ship1,ship2,ship3,ship4,heavyDestroyer,h]){
+  assert.equal(hasVorlonShipPetals(ship),true,ship.id);
+  const opened=setShipPetals(ship,{},true);
+  assert.equal(petalsOpen(ship,opened),true);
+  assert.equal(petalsOpen(ship,{}),false);
+  assert.deepEqual(crewDefence(ship,{public_state:{damage:opened}}),Object.fromEntries(Object.entries(ship.defence).map(([k,v])=>[k,v+1])));
+ }
+ for(const ship of [ship5,ship6,ship7,ship8,{...ship2,faction:'Minbari Federation'},{...ship2,source:undefined}])assert.equal(hasVorlonShipPetals(ship),false,ship.id);
+ assert.equal(hasVorlonShipPetals({...ship2,class:'light_combat'}),true);
+ assert.throws(()=>setShipPetals(ship2,{shipDestroyed:true},true));
 });

@@ -1,9 +1,11 @@
-// Provisional interpretation of Wars of the Ancients petal rules.
-// Printed Strike Cruiser note confirms applicability; complete primary rule
-// text has not yet been verified. The import must remain disabled.
+// Wars of the Ancients (Agents of Gaming, 2001), printed pp55–56:
+// operational petals on all Vorlon HCV/MS/LCV and explicitly noted ships.
+// Larger hulls need a separately reviewed explicit exception. No activation changes.
 const SOURCE='b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10';
 export function hasVorlonShipPetals(h){
- return h?.id==='vorlon-strike-cruiser-v1-2e-wa'&&h.source?.sha256===SOURCE&&h.specialNotes?.includes('Vorlon Ship Petals')&&h.sourceMechanics?.some(m=>m.id==='vorlon-ship-petals');
+ if(h?.faction!=='Vorlon Empire'||h.powerModel!=='capacitor'||!Array.isArray(h.scs?.systems)||!(/^[a-f0-9]{64}$/i.test(h.source?.sha256??''))||/^0+$/.test(h.source.sha256))return false;
+ if(['heavy_combat','medium','light_combat'].includes(h.class))return true;
+ return h.id==='vorlon-strike-cruiser-v1-2e-wa'&&h.source.sha256===SOURCE&&h.specialNotes?.includes('Vorlon Ship Petals')&&h.sourceMechanics?.some(m=>m.id==='vorlon-ship-petals');
 }
 export function petalsOpen(h,damage){return hasVorlonShipPetals(h)&&damage?.vorlonPetalsOpen===true;}
 export function petalDefenceModifier(h,target){
