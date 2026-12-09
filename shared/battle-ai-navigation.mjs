@@ -3,10 +3,10 @@ import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {bearingDegrees} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
+import {AI_SPEED,rankSpeedChoices} from './battle-ai-speed.mjs';
 
-// Stage 4 deliberately uses a modest fixed cruising speed and stand-off.
-// Predictive braking, ship-specific ranges and multi-turn search are Stage 5+.
-export const AI_NAVIGATION=Object.freeze({cruiseSpeed:2,standOff:3,allocationLimit:32,maxVoluntaryActions:8});
+// Stage 5 predicts braking before the first committed movement action.
+export const AI_NAVIGATION=Object.freeze({allocationLimit:32,maxVoluntaryActions:8});
 const normal=a=>((a%360)+360)%360;
 export function headingError(ship,target,facing=ship.facing){
  if(hexDistance(ship,target)===0)return 0;
@@ -33,7 +33,7 @@ export function aiNavigationCommand(observation,baseline,targetId){
  if(!move||move.turn!==observation.turn||ship.withdrawn)return fallback(baseline,'navigation-unavailable');
  const state=move.state,map=MAP_PRESETS[observation.mapPreset]??MAP_PRESETS.standard;
  const target=observation.enemies.find(e=>e.id===targetId&&e.ownerId&&e.ownerId!==observation.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn);
- const options=movementOptions(ship,observation.turn,observation.mapPreset,null,{navigationOnly:true,allocationLimit:AI_NAVIGATION.allocationLimit});
+ const options=movementOptions(ship,observation.turn,observation.mapPreset,null,{navigationOnly:true,allocationLimit:AI_NAVIGATION.allocationLimit,speedChangeLimit:AI_SPEED.maxChange});
  // Existing extended turns are binding, not optional tactical choices.
  if(state.extendedTurn&&state.extendedTurn.startedTurn<observation.turn){
   const required=choose(options,a=>a.type==='extended-complete'||a.type==='extended-cancel',{allowOverthrust:true})[0];
@@ -42,31 +42,21 @@ export function aiNavigationCommand(observation,baseline,targetId){
  if(!target)return fallback(baseline,'navigation-no-visible-target');
  const voluntary=(state.history??[]).filter(a=>a.type!=='advance').length;
  if(voluntary>=AI_NAVIGATION.maxVoluntaryActions)return fallback(baseline,'navigation-action-budget');
- const distance=hexDistance(ship,target),error=headingError(ship,target);
+ const error=headingError(ship,target);
  const heading=movementHeading(state);
- const next=advanceHex(ship,heading);
- const movingCloser=hexDistance(next,target)<distance;
  const pathSafe=routeInside(map,ship,heading,state.remaining);
  // Choose only an ordinary legal one-hexside turn that strictly improves
  // bearing. A stationary ship may turn this round and accelerate next round.
  const turns=choose(options,a=>a.type==='turn').map(choice=>({
   choice,error:headingError(choice.position,target),
-  safePath:routeInside(map,choice.position,(choice.position.facing+(choice.position.speed<0?3:0))%6,choice.remaining)
+  safePath:routeInside(map,choice.position,movementHeading({...choice.position,motionFacing:choice.motionFacing??choice.position.facing}),choice.remaining)
  })).filter(x=>x.error+1e-6<error).sort((a,b)=>Number(b.safePath)-Number(a.safePath)||a.error-b.error||a.choice.cost-b.choice.cost||a.choice.action.direction-b.choice.action.direction);
- // At the beginning of movement, use a simple speed adjustment only.
+ // Speed changes precede all manoeuvres. Compare maintaining speed with
+ // every bounded legal, non-overthrust alternative, then re-plan after it.
  if(!state.started){
-  const speed=state.speed;
-  let desired=speed;
-  if(speed<0)desired=0;
-  else if(!pathSafe||speed>AI_NAVIGATION.cruiseSpeed)desired=Math.max(0,Math.min(AI_NAVIGATION.cruiseSpeed,speed-1));
-  else if(distance<=AI_NAVIGATION.standOff&&speed>0&&!(state.turnDelayRemaining>0&&error>30))desired=Math.max(0,speed-1);
-  else if(speed===0&&state.turnDelayRemaining>0&&error>30)desired=1;
-  else if(distance>AI_NAVIGATION.standOff&&error<=30+1e-6&&movingCloser)desired=Math.min(AI_NAVIGATION.cruiseSpeed,speed+1,distance-AI_NAVIGATION.standOff);
-  const speeds=choose(options,(a,c)=>a.type==='speed'&&a.change!==0&&Math.abs(c.position.speed-desired)<Math.abs(speed-desired)&&
-   (c.position.speed===0||Math.sign(c.position.speed)===Math.sign(speed||1)))
-   .filter(c=>routeInside(map,ship,movementHeading({...state,speed:c.position.speed}),c.remaining)||!pathSafe&&c.remaining<state.remaining)
-   .sort((a,b)=>Math.abs(a.position.speed-desired)-Math.abs(b.position.speed-desired)||a.cost-b.cost||a.action.change-b.action.change);
-  if(speeds.length)return asCommand(speeds[0],speeds[0].position.speed>speed?'navigation-accelerate':'navigation-decelerate');
+  const speeds=choose(options,a=>a.type==='speed'&&a.change!==0);
+  const best=rankSpeedChoices({observation,target,choices:speeds,map,headingError})[0];
+  if(best?.choice.action)return asCommand(best.choice,Math.abs(best.choice.position.speed)<Math.abs(state.speed)?'navigation-predictive-brake':'navigation-predictive-accelerate');
  }
  if(turns.length&&(turns[0].safePath||!pathSafe))return asCommand(turns[0].choice,'navigation-turn-towards-target');
  // Advance one hex at a time while a legal turn may become available.
