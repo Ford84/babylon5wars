@@ -10,10 +10,11 @@ import {boardContains} from './battle-setup.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {hexDistance} from './phases.mjs';
+import {thrusterCostForOutput} from './thruster-criticals.mjs';
 
 // Tactical estimates, not additional movement rules. Actual speed candidates
 // are produced by the authoritative movement reducer before this policy runs.
-export const AI_SPEED=Object.freeze({horizon:3,maxChange:10,maxProjectedSpeed:16,rangePenaltyBudget:6,minRange:2,maxRange:12});
+export const AI_SPEED=Object.freeze({horizon:3,maxChange:10,maxProjectedSpeed:16,rangePenaltyBudget:6,maxRange:12});
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 const point=p=>({q:p.q,r:p.r});
 const safe=c=>!c.overthrust.length;
@@ -27,7 +28,7 @@ export function preferredEngagementRange(ship,turn){
   let range=penalty?Math.floor(AI_SPEED.rangePenaltyBudget/penalty)*(w.rangeHexesPerStep??1):AI_SPEED.maxRange;
   if(Number.isFinite(w.maximumRange))range=Math.min(range,w.maximumRange);
   range=clamp(range,1,AI_SPEED.maxRange);
-  const n=Math.max(1,independentGunCount(w)-(condition.weapons?.[m.id]?.destroyedGuns?.length??0));
+  const n=Math.max(0,independentGunCount(w)-(condition.weapons?.[m.id]?.destroyedGuns?.length??0));
   for(let i=0;i<n;i++)ranges.push(range);
  }
  ranges.sort((a,b)=>a-b);
@@ -48,11 +49,16 @@ export function futureBrakeCapacity(ship,turn,speed,error=0){
   let section=change>0?'aft':'forward';
   if(h.graviticDrive){try{section=speedThrusterSection(state,change,{graviticDrive:true});}catch{return 0;}}
   else if(state.pivotActive)return 0;
-  const outlets=(groups[section]??[]).reduce((n,id)=>n+Math.max(0,(e.thrusterRatings[id]??0)-(t.terrainNebulaTurn===turn?1:0)),0);
-  // Efficiency losses can only reduce the estimate. Use a conservative
-  // one-thrust surcharge for each outlet with a recorded critical effect.
-  const impaired=(groups[section]??[]).filter(id=>Object.keys(t.condition.effects.thrusters?.[id]??{}).length).length;
-  budget=Math.min(budget,Math.max(0,outlets-impaired));
+  // Estimate the usable delivered output using the exact outlet/efficiency
+  // cost function and fresh next-turn ratings. No hidden future damage rolls.
+  const outlets=(groups[section]??[]).map(id=>({id,rating:Math.max(0,(e.thrusterRatings[id]??0)-(t.terrainNebulaTurn===turn?1:0)),effects:t.condition.effects.thrusters?.[id]??{}}))
+   .sort((a,b)=>(a.effects.efficiencyLosses??0)-(b.effects.efficiencyLosses??0)||(a.effects.outletFailures??0)-(b.effects.outletFailures??0)||a.id.localeCompare(b.id));
+  let output=0;
+  for(const outlet of outlets){
+   const n=Math.min(outlet.rating,Math.max(0,Math.floor((budget-(outlet.effects.outletFailures??0))/(1+(outlet.effects.efficiencyLosses??0)))));
+   budget-=thrusterCostForOutput(n,outlet.effects);output+=n;
+  }
+  budget=output;
  }
  return Math.floor(budget/h.accelerationCost);
 }
@@ -86,29 +92,34 @@ export function rankSpeedChoices({observation,target,choices,map,headingError}){
   // reverse. Existing reverse momentum is allowed and can be cancelled.
   if(v!==0&&Math.sign(v)!==Math.sign(state.speed||1))continue;
   const heading=movementHeading({...state,speed:v,motionFacing:c.motionFacing??state.motionFacing});
-  const now=advance(ship,heading,Math.min(c.remaining,AI_SPEED.maxProjectedSpeed+1),map);
+  const now=advance(ship,heading,c.remaining,map);
   const reserve=turnReserve(h,v,error);
   const spare=available-c.cost;
   const brake=futureBrakeCapacity(ship,observation.turn,v,error);
   const stop=stoppingDistance(v,brake);
-  const d1=hexDistance(now.position,target);
-  let own=now.position,foe=point(target),speed=Math.abs(v),forecast=0,exit=!now.inside;
+  const predictedTarget=target.movementPending?enemyAdvance(target,point(target),map):point(target);
+  const d1=hexDistance(now.position,predictedTarget);
+  let own=now.position,foe=predictedTarget,speed=Math.abs(v),forecast=0,exit=!now.inside;
   // Target's current direction/speed is observable, future commands are not.
-  // First turn uses the last observed position; later turns extrapolate.
+  // First turn extrapolates only if the target has not yet moved.
   for(let i=1;i<AI_SPEED.horizon;i++){
    foe=enemyAdvance(target,foe,map);
    speed=Math.max(0,speed-brake);
-   const next=advance(own,heading,Math.min(speed,AI_SPEED.maxProjectedSpeed+1),map);
+   const next=advance(own,heading,speed,map);
    own=next.position;exit||=!next.inside;
    forecast+=Math.max(0,preferred-hexDistance(own,foe))*3;
   }
   const forward=advanceHex(ship,heading),closing=hexDistance(forward,target)<distance;
-  const pursuitRoom=Math.max(0,distance-preferred);
+  const pursuitRoom=Math.max(0,hexDistance(ship,predictedTarget)-preferred);
   // At range, favour braking enough to remain in arc. When off-axis, slow
   // down to turn; retain one hex if required to clear an outstanding delay.
   const turnNeeded=error>30+1e-6;
   const targetSpeed=turnNeeded?(c.turnDelayRemaining>0?1:0):Math.max(0,Math.min(AI_SPEED.maxProjectedSpeed,pursuitRoom+(target.travelFacing===heading?Math.min(3,Math.abs(target.speed??0)):0)));
-  const stoppingRisk=closing?Math.max(0,c.remaining+stop-pursuitRoom):Math.abs(v)+stop;
+  const targetTravel=target.travelFacing===heading?Math.min(AI_SPEED.maxProjectedSpeed,Math.abs(target.speed??0)):0;
+  const stoppingRisk=closing?Math.max(0,c.remaining+stop-pursuitRoom-targetTravel):Math.abs(v)+stop;
+  // Check the whole straight braking path even beyond the three-turn scoring horizon.
+  const stoppingPath=c.remaining+stop;
+  if(Number.isFinite(stoppingPath)&&!advance(ship,heading,stoppingPath,map).inside)exit=true;
   const brakeRisk=Number.isFinite(stoppingRisk)?stoppingRisk:1000;
   const progress=distance-d1;
   // Near target or off-axis, reserve manoeuvrability over raw closing speed.
