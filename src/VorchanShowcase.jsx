@@ -63,7 +63,7 @@ function ModelViewport({ model, paused = false }) {
     if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
     const initialDistance=camera.position.distanceTo(controls.target);
-    const reportZoom=()=>{host.dataset.cameraZoom=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);};
+    const reportZoom=()=>{const value=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);if(host.dataset.cameraZoom!==value)host.dataset.cameraZoom=value;};
     const zoom=factor=>{
       if(!alive||pausedRef.current)return;
       if(commonScale){camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix();}
