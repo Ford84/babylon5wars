@@ -349,3 +349,53 @@ test('four-ship CSS battle launches ship torpedoes, preserves aliases, intercept
  assert.ok(events.some(e=>e.type==='ballistic_launches_revealed'&&e.salvos[0].id===alias));
  assert.ok(!JSON.stringify(events).includes(rawId));
 });
+
+import {isBreachingPod} from '../shared/breaching-pod-rules.mjs';
+test('actual Dargan: purchased hostile pod is concealed aboard, reveals on contact and uses shared Marine mission rules',t=>{
+ let s=fresh(t,{operations:true,fleet:true,pods:true});
+ const carrier=s.ships.find(u=>u.id==='a'),target=s.ships.find(u=>u.id==='b'),pod=s.shuttles.find(isBreachingPod),pid=pod.id;
+ assert.ok(pid);assert.equal(pod.status,'aboard');
+ assert.ok(!cssResearchView(s,'p2').shuttles.some(x=>x.id===pid));
+ assert.equal(cssResearchView(s,'p1').shuttles.find(x=>x.id===pid).marineLoaded,true);
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':hangar';
+ s=act(s,'p1',{type:'hangar',shipId:'a',launch:[pid]});
+ const contact=cssResearchView(s,'p2').shuttles.find(x=>x.id===pid);
+ assert.equal(contact.craftType,'centauri-breaching-pod');
+ assert.equal(contact.marineLoaded,undefined);assert.equal(contact.originalCarrierId,undefined);assert.equal(contact.carrierId,undefined);
+ assert.equal(contact.label,'Centauri Breaching Pod');assert.ok(!JSON.stringify(contact).includes(carrier.label+' ·'));
+ // Stage the later approach at the end of a completed legal movement step,
+ // as in the shared pod lifecycle tests; not an artificial attachment.
+ s.turn=3;s.phase='boarding_approach';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp='3:boarding_approach';
+ const b=s.ships.find(u=>u.id==='b'),p=s.shuttles.find(x=>x.id===pid);
+ Object.assign(p,{q:b.q,r:b.r,facing:b.facing,speed:b.speed,movement:{turn:3,remaining:0,spent:0}});
+ refreshBattleChameleons(s,effectiveCondition);
+ assert.equal(trial(b).chameleon.reveal.reason,'proximity');
+ const view=cssResearchView(s,'p1'),opt=view.pods.options.find(x=>x.podId===pid&&x.targetId==='b');
+ assert.ok(opt);assert.equal(opt.targetLabel,source.name);
+ assert.throws(()=>act(s,'p2',{type:'pod-attach',podId:pid,targetId:'b'}));
+ s=act(s,'p1',{type:'pod-attach',podId:pid,targetId:'b'});
+ assert.equal(s.shuttles.find(x=>x.id===pid).podAttachment.targetId,'b');
+ const visible=cssResearchView(s,'p2').shuttles.find(x=>x.id===pid);
+ assert.equal(visible.podAttachment.targetId,'b');assert.equal(visible.podAttachment.structureId,undefined);
+ assert.equal(visible.podAttachment.sectionAlreadyDestroyed,undefined);
+ assert.equal(visible.marineLoaded,undefined);
+ const e=cssPublicEvents(s.journal).find(x=>x.type==='pod_attachment');
+ assert.ok(e?.attached);assert.equal(e.targetLabel,undefined);assert.equal(e.structureId,undefined);
+ // Replay after reconnection at the next turn's movement initiative.
+ s=JSON.parse(JSON.stringify(s));s.turn=4;s.phase='movement';s.unitPhaseStamp='4:movement';s.locks={};s.unitPhaseLocks={};s.unitLocks={};s.unitMoveOrder=[pid,'a','b','c','d'];
+ assert.equal(cssResearchView(s,'p1').pods.movement.canDeliver,true);
+ assert.equal(cssResearchView(s,'p2').pods.movement,null);
+ s=act(s,'p1',{type:'pod-deliver'},()=>1);
+ assert.equal(s.shuttles.find(x=>x.id===pid).marineLoaded,false);
+ const party=s.boardingParties.find(x=>x.podId===pid);
+ assert.equal(party.status,'aboard');
+ s.phase='marine_attack';s.unitPhaseStamp='4:marine_attack';s.locks={};
+ const mission=cssResearchView(s,'p1').boarding.missions.find(x=>x.partyId===party.id);
+ assert.ok(mission?.systems.length);assert.equal(cssResearchView(s,'p2').boarding.missions.length,0);
+ const systemId=mission.systems[0].id,before=trial(s.ships.find(x=>x.id==='b')).condition.damage.tracks[systemId].marked;
+ assert.throws(()=>act(s,'p2',{type:'marine-sabotage',partyId:party.id,systemId}));
+ s=act(s,'p1',{type:'marine-sabotage',partyId:party.id,systemId},()=>1);
+ assert.ok(trial(s.ships.find(x=>x.id==='b')).condition.damage.tracks[systemId].marked>before);
+ assert.equal(s.boardingParties.find(x=>x.id===party.id).lastMissionTurn,4);
+ assert.ok(!cssPublicEvents(s.journal).some(x=>x.type==='marine_security_decision'));
+});
