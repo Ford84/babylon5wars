@@ -11,17 +11,20 @@ function rows(){return [{id:'a',owner_id:'p1',label:'Alpha',q:3,r:10,facing:0},{
 const fresh=opponentBehaviour=>createBattle(rows(),players,'standard',{passivePlayerId:'bot',combatFlow:'automatic',opponentBehaviour});
 const sequence=values=>{let i=0;return()=>values[i++]??5;};
 function comparable(s){const {opponentBehaviour,aiTargets,journal,...rest}=s;return {...rest,journal:journal.filter(e=>e.type!=='ai_decision')};}
-test('basic stage 2 reproduces the passive opponent through a full turn, including guided damage choice',()=>{
+test('basic stage 3 preserves passive setup and initiative before tactical EW is enabled',()=>{
  let passive=fresh('passive'),basic=fresh('basic');
  assert.equal(basic.opponentBehaviour,'basic');assert.equal(basic.aiTargets.b,'a');assert.equal(passive.opponentBehaviour,undefined);
  assert.deepEqual(comparable(basic),comparable(passive));
  assert.ok(basic.journal.some(e=>e.type==='ai_decision'&&e.reason==='select-target'));
  assert.throws(()=>executeBattle(basic,'bot',{type:'power'}),/controlled/);
  const apply=(c,values=[])=>{passive=executeBattle(passive,'p1',c,sequence(values));basic=executeBattle(basic,'p1',c,sequence(values));assert.deepEqual(comparable(basic),comparable(passive));};
- apply({type:'power'});apply({type:'initiative'},[2,1,20]);apply({type:'ew',offensive:{b:8}});
- if(passive.phase==='movement')apply({type:'movement-done'});
- apply({type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'twin_nose_port',gun:1,role:'offensive',order:1}]}},[1,6,1,8]);
- assert.equal(basic.turn,2);
+ apply({type:'power'});
+ // Initiative completion automatically enters EW and may commit the AI's
+ // tactical allocation. Compare the initial baseline, then test divergence.
+ passive=executeBattle(passive,'p1',{type:'initiative'},sequence([2,1,20]));
+ basic=executeBattle(basic,'p1',{type:'initiative'},sequence([2,1,20]));
+ assert.equal(basic.phase,passive.phase);assert.deepEqual(basic.moveOrder,passive.moveOrder);
+ assert.ok(basic.ships.find(x=>x.id==='b').private_state.trial.ewAllocation.offensive.a>0);
  assert.ok(basic.journal.some(e=>e.type==='ai_decision'));
  assert.equal(passive.journal.some(e=>e.type==='ai_decision'),false);
 });
