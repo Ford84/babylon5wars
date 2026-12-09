@@ -70,7 +70,7 @@ export function applyAgileOrientation(state,action,hull,turn,availableThrust){
 export function orientationEffects(state,turn){const rolling=!!state.rollInProgress||state.agileRollTurn===turn,pivoting=!!state.pivotInProgress||state.pivotTurn===turn;return {fireModifier:0-(rolling?3:0)-(pivoting?3:0),craftOperationsAllowed:!state.rollInProgress&&!pivoting};}
 // Skin dance declaration and die resolution only; no combat state mutation.
 export function skinDanceEligibility({dancer,target}){
- const reasons=[];const small=['medium','lcv','light-combat-vessel','fighter','shuttle','combat-flyer'].includes(dancer.class);
+ const reasons=[];const small=['medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','fighter','shuttle','combat-flyer'].includes(dancer.class);
  if(!small||!(dancer.agile||['fighter','shuttle','combat-flyer'].includes(dancer.class)))reasons.push('Dancer must be agile and medium or smaller');
  if(target.class!=='enormous')reasons.push('Target must be enormous');
  require(int(dancer.speed)&&int(target.speed),'Invalid skin dance speed');
