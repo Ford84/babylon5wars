@@ -1,3 +1,4 @@
+import {fleetFirstOneEra,reviewedVorlonDeploymentHull,validateVorlonFighterDeployment} from './vorlon-deployment.mjs';
 import {validateBaseDeployment} from './starbase-rules.mjs';
 import {validateSatelliteDeployment} from './orbital-satellite.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
@@ -89,7 +90,8 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
-  const service=[...services][0],hulls=fleet.map(x=>lookup(x.catalogId));
+  const service=[...services][0],hulls=fleet.map(x=>reviewedVorlonDeploymentHull(lookup(x.catalogId)));
+  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,
@@ -130,10 +132,10 @@ export function validateFleetPurchaseGroups(entries,members){
  }
  return true;
 }
-export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,combatFlyers}){
+export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,firstOneEra,combatFlyers}){
  const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
  if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
- return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
 }
 export function removeFleetPurchase(entries,index){
  const entry=entries[index];if(!entry)return entries;
