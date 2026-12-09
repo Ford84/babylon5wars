@@ -1,3 +1,4 @@
+import {purchaseAssaultTelepaths} from './telepathic-attacks.mjs';
 import {fleetFirstOneEra,reviewedVorlonDeploymentHull,validateVorlonFighterDeployment} from './vorlon-deployment.mjs';
 import {validateBaseDeployment} from './starbase-rules.mjs';
 import {validateSatelliteDeployment} from './orbital-satellite.mjs';
@@ -25,7 +26,7 @@ export function fighterReserveProfiles(ship){
  const faction=ship?.faction==='Centauri Republic'?'Centauri':ship?.faction;
  return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
 }
-export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false}={}){
+export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
  if(ship?.faction==='Earth Alliance'){
   if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  }
@@ -69,7 +70,10 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
   for(let i=0;i<n;i++)flights.push(newFighterFlight(id,data.fighterCount));
  }
  const result=finish(count,points,flights);
- return occupied===count?result:{...result,hangarBoxes:occupied};
+ if(!Array.isArray(telepathSlots)||telepathSlots.length&&!stagedAssault)throw new RangeError('Telepath purchases require a staged scenario');
+ const bought=purchaseAssaultTelepaths(result.flights,telepathSlots,{era:firstOneEra,scenarioAuthorised:scenarioTelepaths,assaultId:'vorlon-assault-fighter-v2-2e-sf2'});
+ const equipped=bought.points?{...result,flights:bought.flights,points:result.points+bought.points}:result;
+ return occupied===count?equipped:{...equipped,hangarBoxes:occupied};
 }
 export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  if(!hasIndependentBays(hull))return null;

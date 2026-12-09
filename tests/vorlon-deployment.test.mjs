@@ -5,7 +5,7 @@ import {validateVorlonFighterDeployment,vorlonAssaultDeploymentProfile,fleetFirs
 import {fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import strike from '../ship-imports-pending/vorlon-strike-cruiser-v1-2e-wa/ship.json' with {type:'json'};
-const C='vorlon-light-carrier-v2-2e-sf',members=[{user_id:'p1'}];
+const C='vorlon-heavy-carrier-v2-2e-sf',members=[{user_id:'p1'}];
 const entry=(h,a,era)=>({ownerId:'p1',catalogId:C,fighterFlights:{[H]:h,[A]:a},...(era?{firstOneEra:era}:{})});
 test('Ancient limit counts one Heavy Fighter flight and one individual Assault Fighter as one family member',()=>{
  assert.ok(validateVorlonFighterDeployment([entry(0,1)]));
@@ -28,7 +28,7 @@ test('Primordial service allows individual quantities, records Vorlon pilot elig
 });
 test('source-backed Strike Cruiser 33 percent cap uses existing fleet percentage validator',()=>{
  const S=strike.id,lookup=id=>id===S?strike:hullProfile(id);
- const fleet=(n,total)=>Array.from({length:total},(_,i)=>({ownerId:'p1',catalogId:i<n?S:C}));
+ const fleet=(n,total)=>Array.from({length:total},(_,i)=>({ownerId:'p1',catalogId:i<n?S:'vorlon-battle-destroyer-v2-2e-sf'}));
  assert.equal(reviewedVorlonDeploymentHull(strike).limitedDeploymentPercent,33);
  assert.equal(reviewedVorlonDeploymentHull({...strike,source:{sha256:'invalid'}}).limitedDeploymentPercent,undefined);
  assert.ok(fleetDeploymentLimits(fleet(1,1),members,lookup));
