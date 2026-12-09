@@ -72,8 +72,8 @@ import {buildBattleView} from './battle-view.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
+ return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
 }
 export function requiredActors(s){
  if(s.status!=='active')return [];
@@ -270,7 +270,10 @@ function executeCommand(state,playerId,command,die=rollDie){return executeWithDi
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
 export function executeBattle(state,playerId,command,die=rollDie){
  if(playerId===state.passivePlayerId)fail('The passive opponent is controlled by the server');
- return completePassiveActions(executeCommand(state,playerId,command,die),die);
+ const next=executeCommand(state,playerId,command,die);
+ // AI target memory is metadata, not an order: retain it across dice checkpoint replay.
+ if(state.opponentBehaviour==='basic'&&state.aiTargets)next.aiTargets={...state.aiTargets};
+ return completePassiveActions(next,die);
 }
 export function battleView(s,playerId){if(hasBattleChameleon(s))fail('Chameleon battle views are unavailable until private combat and journal integration is complete');return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
 

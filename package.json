@@ -28,6 +28,8 @@
     "preflight:install": "node scripts/install-preflight-hook.mjs",
     "test:browser": "node scripts/run-ci-browser.mjs",
     "test:designer": "node --test modules/starship-designer/tests/*.test.mjs",
+    "test:ai": "node --test tests/ai-battle-simulation.test.mjs",
+    "simulate:ai": "node scripts/ai-battle-simulation.mjs",
     "test:game": "node scripts/test-game.mjs"
   },
   "dependencies": {

@@ -1,0 +1,71 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('browser-screens',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const page=await browser.newPage({viewport:{width:1280,height:900}});
+page.setDefaultTimeout(30000);
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+async function api(path,method='GET',body){return page.evaluate(async({path,method,body})=>{const r=await fetch('/api'+path,{method,headers:{'content-type':'application/json',authorization:'Bearer '+sessionStorage.getItem('b5w_token')},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json()};},{path,method,body});}
+async function snapshot(id){const r=await api('/games/'+id);assert.equal(r.status,200);return r.data;}
+async function send(id,command){const d=await snapshot(id),r=await api('/games/'+id+'/battle-command','POST',{expectedRevision:d.game.revision,command});assert.equal(r.status,200,JSON.stringify({command,response:r.data}));}
+async function settleDice(id){for(let i=0;i<100;i++){const d=await snapshot(id),r=d.diceRequest;if(!r)return d;assert.equal(r.actorId,d.game.host_id,'AI dice must be handled by server');await send(id,{type:r.values?'dice-ok':'dice-roll',requestId:r.id});}throw Error('Dice review did not settle');}
+try{
+ await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ await page.getByLabel('Player Name').fill('AIIntegratedSmoke'+Date.now());
+ await page.getByLabel('Password').fill('Local-test-only-ai-2026-Strong');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
+ const selector=page.getByLabel('Test Battle Opponent');
+ assert.equal(await selector.inputValue(),'passive');await selector.selectOption('basic');
+ await page.getByLabel('New Battle Map').selectOption('standard');
+ const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Create Solo Test'}).click();
+ const id=(await (await created).json()).id;
+ const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).waitFor();
+ const initial=await snapshot(id),bot=initial.members.find(m=>m.role==='passive');
+ assert.equal(initial.game.opponent_behaviour,'basic');assert.equal(bot.display_name,'Basic Combat AI');assert.equal(initial.ships.length,0);
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
+ const positions=fleet.locator('.starting-position-controls fieldset');
+ await positions.nth(0).getByRole('button',{name:/Edit /}).click();
+ await fleet.locator('.starting-map polygon[data-q="6"][data-r="10"]').click();
+ await positions.nth(0).getByLabel('Facing').selectOption('1');
+ await positions.nth(1).getByRole('button',{name:/Edit /}).click();
+ await fleet.locator('.starting-map polygon[data-q="10"][data-r="10"]').click();
+ await positions.nth(1).getByLabel('Facing').selectOption('4');
+ await page.screenshot({path:'browser-screens/ai-fleets.png'});
+ const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
+ await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
+ await page.getByLabel('Battlefield View').selectOption('2d');
+ await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+ await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
+ const start=await snapshot(id);assert.equal(start.game.opponent_behaviour,'basic');assert.equal(start.ships.length,2);
+ const own=start.ships.find(x=>x.owner_id===start.game.host_id),enemy=start.ships.find(x=>x.owner_id===bot.user_id);
+ assert.ok(own.private_state);assert.equal(enemy.private_state,undefined);
+ // Exercise a real UI power action, then use authenticated browser requests
+ // for the ordinary human commands and dice acknowledgements.
+ await page.getByRole('button',{name:'Commit Power',exact:true}).click();
+ await page.getByRole('button',{name:'Roll Initiative',exact:true}).waitFor();
+ await send(id,{type:'initiative'});await settleDice(id);
+ await send(id,{type:'ew',defensive:0,offensive:{[enemy.id]:8}});let d=await settleDice(id);
+ if(d.game.phase_id==='jump_formation'){await send(id,{type:'jump',open:false});d=await settleDice(id);}
+ if(d.game.phase_id==='movement'){assert.equal(d.movingUnitId,own.id);await send(id,{type:'movement-done'});d=await settleDice(id);}
+ assert.equal(d.game.phase_id,'fire_commit',JSON.stringify(d.game));
+ assert.equal(d.declarations.some(x=>x.playerId===bot.user_id),false,'Enemy fire remains hidden until reveal');
+ const moved=d.ships.find(x=>x.id===enemy.id);assert.ok(moved.q!==enemy.q||moved.r!==enemy.r||moved.facing!==enemy.facing||moved.speed!==enemy.speed,'AI must manoeuvre');
+ const ew=moved.public_state.ew;assert.ok(ew?.offensive?.[own.id]>0);
+ await send(id,{type:'fire',fire:{shots:[]}});d=await settleDice(id);
+ assert.equal(d.game.phase_id,'fire_resolution');
+ const shots=d.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
+ assert.ok(shots.some(x=>x.role==='offensive'&&x.targetId===own.id),'AI declares a legal attack');
+ await page.reload({waitUntil:'domcontentloaded'});
+ // The authenticated API must retain the selected behaviour and battle.
+ const resumed=await snapshot(id);assert.equal(resumed.game.opponent_behaviour,'basic');assert.equal(resumed.game.phase_id,'fire_resolution');
+ assert.equal(resumed.ships.find(x=>x.id===enemy.id).private_state,undefined);
+ const events=await api('/games/'+id+'/events');assert.equal(events.status,200);assert.ok(events.data.some(e=>e.event_type==='ai_decision'));assert.ok(events.data.some(e=>e.event_type==='ship_moved'&&e.public.shipId===enemy.id));
+ await page.screenshot({path:'browser-screens/ai-combat-reveal.png'});
+ assert.deepEqual(errors,[]);console.log('PASS Basic Combat AI selector, manual deployment, UI power, server pursuit and EW, hidden orders, firing reveal and persistence');
+}finally{await browser.close();}

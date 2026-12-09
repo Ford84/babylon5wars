@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {hullProfile} from '../shared/hull-registry.mjs';
 import {initialVorchanDamage,vorchanHitToken,rollVorchanDamage,applyVorchanStandardVolley,vorchanPostTurnStructureLoss} from '../shared/vorchan-damage.mjs';
 test('Vorchan forward and aft charts, primary second d20 and defender choices',()=>{
  assert.equal(vorchanHitToken({incoming:'forward',locationRoll:4}).token,'plasma_accelerator');
@@ -70,4 +71,23 @@ test('overkill continues from a system through its destroyed section to primary 
  assert.deepEqual(r.trace.map(x=>[x.systemId,x.marked]),[['twin_nose_port',6],['forward_structure',1],['primary_structure',9]]);
  assert.equal(r.unallocated,0);assert.equal(state.tracks.forward_structure.marked,47);
  assert.throws(()=>rollVorchanDamage({mountId:'plasma_forward',dice:[1,1,1,1],range:0,mode:'Raking'}),/Invalid/);
+});
+
+test('reviewed Vorlon structure IDs survive ordinary hits, overkill and destruction',()=>{
+ const libraryId='vorlon-light-cruiser-v2-2e-sf',hull=hullProfile(libraryId);
+ const initial=initialVorchanDamage(libraryId);
+ const forward=hull.scs.systems.find(s=>s.id==='forward-structure');
+ const primary=hull.scs.systems.find(s=>s.id==='primary-structure');
+ assert.ok(forward&&primary);
+ const hit=applyVorchanStandardVolley({state:initial,damage:forward.armour+1,incoming:'forward',locationRoll:12,weaponOrigin:'first-one'});
+ assert.equal(hit.state.tracks[forward.id].marked,1);assert.equal(hit.state.shipDestroyed,false);
+ assert.equal(initial.tracks[forward.id].marked,0);
+ const destroyed=structuredClone(initial);destroyed.tracks[forward.id].marked=forward.boxes-1;
+ const overflow=applyVorchanStandardVolley({state:destroyed,damage:forward.armour+primary.armour+2,incoming:'forward',locationRoll:12,weaponOrigin:'first-one'});
+ assert.equal(overflow.state.tracks[forward.id].marked,forward.boxes);
+ assert.ok(overflow.state.destroyedSections.includes('forward'));assert.equal(overflow.state.tracks[primary.id].marked,1);
+ const final=structuredClone(initial);final.tracks[primary.id].marked=primary.boxes-1;
+ const result=applyVorchanStandardVolley({state:final,damage:primary.armour+1,incoming:'forward',locationRoll:20,primaryRoll:1,weaponOrigin:'first-one'});
+ assert.equal(result.state.shipDestroyed,true);
+ assert.equal(Object.hasOwn(result.state.tracks,'primary_structure'),false);
 });
