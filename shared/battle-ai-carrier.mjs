@@ -4,34 +4,44 @@ import {configuredCarrierHull} from './hangar-bays.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {fighterMovementOptions,moveFighter,fighterCombatPivot} from './small-craft-movement.mjs';
 import {fighterFlightData} from './centauri-combat-data.mjs';
-import {fighterWeaponReadiness,fighterOrderKey} from './fighter-weapons.mjs';
-import {fighterWeaponArc} from './fighter-targeting.mjs';
+import {fighterWeaponReadiness,fighterOrderKeys} from './fighter-weapons.mjs';
+import {fighterWeaponArc,fighterTargeting} from './fighter-targeting.mjs';
+import {fighterShipPreview} from './fighter-ship-combat.mjs';
+import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
 import {enormousBlockingHexes,bearingDegrees,lineOfSight} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 
-export function aiHangarCommand(ship,options,baseline,hasEnemy){
- if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;
+export function aiHangarCommand(ship,options,baseline,hasEnemy,{ownFlights=[],validateTransfer=()=>true}={}){
+ if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!options.available||options.lossRequired||!options.rate)return baseline;
  const t=ship.private_state.trial,h=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions);
- const candidates=(options.fighterAboard??[]).flatMap(f=>f.activeSlots.map(slot=>f.id+':'+slot)).sort();
+ const vorlon=h?.faction==='Vorlon Empire';
+ const damaged=(id,slot)=>{const f=ownFlights.find(x=>x.id===id),x=f?.fighters.find(x=>x.slot===slot);return !!x&&(x.pilot==='injured'||x.damage>=Math.ceil(fighterFlightData(f.flightType).structureBoxes*.4));};
+ const recover=[];
+ if(vorlon)for(const x of (options.fighterSupport?.recover??[]).filter(x=>!hasEnemy||damaged(x.flightId,x.slot)).sort((a,b)=>Number(!!b.individual)-Number(!!a.individual)||a.id.localeCompare(b.id))){
+  if(recover.length>=options.rate)break;
+  if(validateTransfer({...baseline,recoverFighters:[...recover,x.id]}))recover.push(x.id);
+ }
+ const candidates=hasEnemy?(options.fighterAboard??[]).flatMap(f=>f.activeSlots.filter(slot=>!vorlon||!damaged(f.id,slot)).map(slot=>f.id+':'+slot)).sort():[];
  let selected=[];
  for(const id of candidates){
-  if(selected.length>=options.rate)break;
+  if(selected.length+recover.length>=options.rate)break;
   const slots=[...selected,id];
   try{
    planFighterLaunches(options,{launchFighterSlots:slots,loss:baseline.loss??[]});
-   validateCarrierBayOrders(h,options,{loss:baseline.loss??[],launch:[],launchFighters:[],launchFighterSlots:slots,recover:[],tractorRecover:[],recoverFighters:[]});
-   selected=slots;
+   validateCarrierBayOrders(h,options,{loss:baseline.loss??[],launch:[],launchFighters:[],launchFighterSlots:slots,recover:[],tractorRecover:[],recoverFighters:recover});
+   if(validateTransfer({...baseline,launchFighterSlots:slots,recoverFighters:recover}))selected=slots;
   }catch(e){if(!(e instanceof RangeError))throw e;}
  }
- return selected.length?{...baseline,launchFighterSlots:selected}:baseline;
+ return selected.length||recover.length?{...baseline,...(selected.length?{launchFighterSlots:selected}:{}),...(recover.length?{recoverFighters:recover}:{})}:baseline;
 }
-const targets=o=>o.enemies.filter(e=>e.ownerId!==o.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&hullProfile(e.libraryId)).map(e=>({...e,owner_id:e.ownerId,public_state:{libraryId:e.libraryId,rolled:!!e.rolled}}));
+const shipTargets=o=>o.enemies.filter(e=>e.ownerId!==o.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&hullProfile(e.libraryId)).map(e=>({...e,owner_id:e.ownerId,public_state:{libraryId:e.libraryId,rolled:!!e.rolled}}));
+const targets=o=>[...shipTargets(o),...(o.enemyFighters??[]).filter(f=>f.owner_id!==o.actorId&&f.status==='deployed'&&!f.contactOnly)];
 const nearest=(f,ts)=>[...ts].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0];
 function bearingError(f,t){const angle=bearingDegrees(f,t).angle;if(!Number.isFinite(angle))return 180;const d=((angle-(-60+60*f.facing))%360+360)%360;return Math.min(d,360-d);}
 function endpoint(f,map){let p={q:f.q,r:f.r};for(let i=0;i<f.movement.remaining;i++){p=advanceHex(p,movementHeading(f));if(!boardContains(map,p))return null;}return {...f,...p};}
-function positionScore(f,t,map){const end=endpoint(f,map);if(!end)return -10000;const distance=hexDistance(end,t);return -3*Math.abs(distance-1)-bearingError(end,t)/30-f.movement.spent*.3-Math.abs(f.speed)*.15;}
+function positionScore(f,t,map){const end=endpoint(f,map);if(!end)return -10000;const distance=hexDistance(end,t),individual=isVorlonAssaultFighter(fighterFlightData(f.flightType));return -3*Math.abs(distance-(individual?2:1))-bearingError(end,t)/30-f.movement.spent*.3-Math.abs(f.speed)*.15;}
 export function aiFighterMovement(o,flight,baseline,{nebula=false}={}){
  const target=nearest(flight,targets(o)),map=MAP_PRESETS[o.mapPreset]??MAP_PRESETS.standard;
  if(!target||!flight.movement)return baseline;
@@ -56,22 +66,45 @@ export function aiFighterPivot(o,flight){
  choices.sort((a,b)=>a.error-b.error||Math.abs(a.steps)-Math.abs(b.steps)||a.steps-b.steps);
  return choices[0]?.error<initial?{type:'fighter-combat-pivot',unitId:flight.id,steps:choices[0].steps}:null;
 }
+// Scores use public geometry and the existing preview. An exact, small
+// slot-subset search prevents double-spending independent/combined shots.
+function expectedFighterDamage(w){
+ if(Number.isFinite(w.fixedDamage))return w.fixedDamage;
+ const m=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(w.damage??'');
+ return m?Number(m[1])*(Number(m[2])+1)/2+Number(m[3]??0):0;
+}
 export function aiFighterOrders(o,flights,{validateOrder=()=>true}={}){
- const enemies=targets(o),blockingHexes=enormousBlockingHexes(enemies),orders=[];
+ const enemies=targets(o),blockingHexes=enormousBlockingHexes([...enemies,...(o.friendlyPositions??[])]),orders=[];
  for(const f of flights.filter(x=>x.owner_id===o.actorId&&x.status==='deployed')){
-  const data=fighterFlightData(f.flightType),keys=new Set();
-  for(const w of fighterWeaponReadiness(data,f,o.turn).filter(w=>w.ready&&!w.snapFire)){
-   const key=fighterOrderKey(f,data,w.id);if(keys.has(key))continue;
-   const ranked=[...enemies].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id));
-   for(const target of ranked){
-    try{
-     if(!fighterWeaponArc(f,target,bearingDegrees(f,target),w)||!lineOfSight({shooter:f,target,blockingHexes}).clear)continue;
-     const order={attackerId:f.id,targetId:target.id,weaponId:w.id};
-     if(!validateOrder(order))continue;
-     orders.push(order);keys.add(key);break;
-    }catch(e){if(!(e instanceof RangeError))throw e;}
-   }
+  const data=fighterFlightData(f.flightType),options=fighterWeaponReadiness(data,f,o.turn).filter(w=>w.ready&&!w.snapFire),individual=isVorlonAssaultFighter(data);
+  const ranked=[...enemies].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id)).slice(0,8),choices=[];
+  for(const w of options){
+   let best=null;
+   for(const target of ranked)try{
+    if(!fighterWeaponArc(f,target,bearingDegrees(f,target),w)||!lineOfSight({shooter:f,target,blockingHexes}).clear)continue;
+    const order={attackerId:f.id,targetId:target.id,weaponId:w.id};
+    if(!validateOrder(order))continue;
+    const preview=target.kind==='fighter-flight'?fighterTargeting: fighterShipPreview;
+    const opts={weaponId:w.id,turn:o.turn,blockingHexes};
+    const initial=preview(f,target,opts);
+    if(!initial.allowed)continue;
+    const scores=(initial.incoming?.requiresChoice?initial.incoming.choices.map(direction=>preview(f,target,{...opts,defenderDirection:direction}).chanceToHit):[initial.chanceToHit]).filter(Number.isFinite);
+    const hit=Math.max(0,Math.min(20,Math.min(...scores)));
+    const damage=expectedFighterDamage(w);
+    if(hit<=0||damage<=0)continue;
+    const score=hit*damage/20*(w.guns??1);
+    if(!best||score>best.score)best={order,score,keys:fighterOrderKeys(f,data,w.id)};
+   }catch(e){if(!(e instanceof RangeError))throw e;}
+   if(best)choices.push(best);
   }
+  // All current individual weapons have four shared slots (seven modes).
+  // Ordinary flights keep the same shared-key rule, including tail guns.
+  let plans=[{orders:[],keys:new Set(),score:0}];
+  for(const c of choices){
+   const added=plans.filter(x=>c.keys.every(k=>!x.keys.has(k))).map(x=>({orders:[...x.orders,c.order],keys:new Set([...x.keys,...c.keys]),score:x.score+c.score}));
+   plans=[...plans,...added].sort((a,b)=>b.score-a.score||b.orders.length-a.orders.length||JSON.stringify(a.orders).localeCompare(JSON.stringify(b.orders))).slice(0,64);
+  }
+  orders.push(...plans[0].orders);
  }
  return orders;
 }

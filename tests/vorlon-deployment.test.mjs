@@ -14,7 +14,7 @@ test('Ancient limit counts one Heavy Fighter flight and one individual Assault F
  assert.ok(validateVorlonFighterDeployment([entry(2,2)]));
  assert.throws(()=>validateVorlonFighterDeployment([entry(3,3)]),/Uncommon/);
  assert.throws(()=>fleetDeploymentLimits([entry(1,1),entry(0,1)],members,hullProfile),/Uncommon/);
- assert.ok(fleetDeploymentLimits([entry(1,1),entry(1,1)],members,hullProfile));
+ assert.ok(fleetDeploymentLimits([entry(1,1),{...entry(1,1),catalogId:'vorlon-light-carrier-v2-2e-sf'}],members,hullProfile));
  assert.throws(()=>validateVorlonFighterDeployment([{fighterComplement:[{flightType:H},{flightType:A},{flightType:A}]}]),/Uncommon/);
 });
 test('Primordial service allows individual quantities, records Vorlon pilot eligibility; Ancient defaults to servants',()=>{

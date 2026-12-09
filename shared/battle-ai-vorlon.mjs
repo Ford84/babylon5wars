@@ -1,3 +1,6 @@
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {hasFighterPetals} from './vorlon-fighter-petals.mjs';
+import {vorlonAutonomous} from './vorlon-power.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {isCapacitorHull,capacitorCharge,reconcileCapacitors,prepareVorlonAllocation} from './vorlon-power.mjs';
@@ -19,7 +22,18 @@ export function aiVorlonPower(o,baseline){
  const capacity=Object.values(charge.capacitors).reduce((n,c)=>n+c.intact,0);
  const nearest=Math.min(Infinity,...targets.map(e=>hexDistance(ship,e)));
  const shutdown=!live||preview.allocation.unusedPower<1||nearest>18&&capacitorCharge(charge)<capacity/2;
- return {...baseline,shutdown,purchasedThrust:0,extraEW:0};
+ const base={...baseline,shutdown,purchasedThrust:0,extraEW:0};
+ if(shutdown||vorlonAutonomous(h,t)||condition.commandDisabled)return base;
+ // Reserve most of the post-recharge charge for weapons. Test purchases
+ // with the same authoritative allocator, never with guessed power costs.
+ const reserve=Math.max(1,Math.ceil(preview.allocation.unusedPower*(nearest<=12?.8:.5)));
+ for(const purchasedThrust of nearest>8?[2,1]:[0]){
+  if(!purchasedThrust)break;
+  try{const plan=prepareVorlonAllocation({hull:h,trial:t,turn:o.turn,condition,purchasedThrust});
+   if(plan.allocation.unusedPower>=reserve)return {...base,purchasedThrust};
+  }catch(e){if(!(e instanceof RangeError))throw e;}
+ }
+ return base;
 }
 function combinations(items,n,start=0,chosen=[]){
  if(!n)return [chosen];
@@ -82,4 +96,37 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
   if(selected.order.kind==='discharge')counts.set(selected.order.mountId,(counts.get(selected.order.mountId)??0)+1);
  }
  return {...baseline,fire:{shots:[],vorlonOrders:orders}};
+}
+
+// Adjust only through server-issued options. Reserve open petals for quiet
+// recharge/pursuit, close them under immediate threat to protect armour.
+export function aiVorlonAdjust(o,baseline,option,unit){
+ if(!option||!Object.hasOwn(option,'petalsOpen'))return baseline;
+ const enemies=[...o.enemies.filter(e=>eligible(o,e)),...(o.enemyFighters??[])];
+ const distance=Math.min(Infinity,...enemies.map(e=>hexDistance(unit,e)));
+ if(option.fighterPetals){
+  const d=fighterFlightData(unit.flightType);
+  if(!hasFighterPetals(d))return baseline;
+  const wounded=unit.fighters.some(x=>!x.destroyed&&x.damage>=Math.ceil(d.structureBoxes/3));
+  return {...baseline,petalsOpen:!wounded&&distance>5};
+ }
+ const t=unit.private_state.trial,h=hullProfile(t.libraryId);
+ if(!isCapacitorHull(h))return baseline;
+ const charge=reconcileCapacitors(h,t.vorlonPower,t.condition),capacity=Object.values(charge.capacitors).reduce((n,c)=>n+c.intact,0);
+ const petalsOpen=distance>10&&capacitorCharge(charge)<capacity*.8;
+ const priority={command:10,'power-capacitor':9,capacitor:9,engine:8,sensor:7,sensors:7,weapon:6,thruster:5,shield:4,structure:3};
+ const usage=new Map(),criticalUsage=new Map(),allocations=[];
+ const weight=id=>priority[h.scs.systems.find(s=>s.id===id)?.kind]??1;
+ for(const sys of option.systems??[]){
+  let left=sys.available;
+  for(const c of [...sys.criticals].sort((a,b)=>weight(b.systemId)-weight(a.systemId)||a.id.localeCompare(b.id))){
+   const n=Math.min(left,c.remaining-(criticalUsage.get(c.id)??0));if(n<=0)continue;
+   allocations.push({repairSystemId:sys.systemId,criticalId:c.id,points:n});criticalUsage.set(c.id,(criticalUsage.get(c.id)??0)+n);left-=n;
+  }
+  for(const x of [...sys.targets].sort((a,b)=>weight(b.systemId)-weight(a.systemId)||a.systemId.localeCompare(b.systemId))){
+   const n=Math.min(left,x.boxes-(usage.get(x.systemId)??0));if(n<=0)continue;
+   allocations.push({repairSystemId:sys.systemId,systemId:x.systemId,boxes:n});usage.set(x.systemId,(usage.get(x.systemId)??0)+n);left-=n;
+  }
+ }
+ return {...baseline,petalsOpen,allocations};
 }
