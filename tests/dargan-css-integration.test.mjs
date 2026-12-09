@@ -275,3 +275,73 @@ test('vortex projection never exports real creator label, recharge or forced clo
  const e=cssPublicEvents([{type:'jump_point_closed',turn:3,phase:'vortex_closure',shipId:'b',pointId:'jump',readyTurn:17}]);
  assert.equal(e[0].readyTurn,undefined);assert.deepEqual(cssPublicEvents(e),e);
 });
+
+import {BALLISTIC_TORPEDO} from '../shared/ballistic-weapons.mjs';
+test('four-ship CSS battle launches ship torpedoes, preserves aliases, intercepts and resolves both Dargan damage tracks',t=>{
+ // Synthetic opposing launcher fixture, as in ballistic-integration.test:
+ // actual Dargan record unchanged; no invented selectable Demos profile.
+ const h=hullProfile(fake.id),mounts=h.weaponMounts,weapons=h.weapons;
+ h.weaponMounts=mounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'ballistic-torpedo'}:m);
+ h.weapons=weapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
+ t.after(()=>{h.weaponMounts=mounts;h.weapons=weapons;});
+ let s=fresh(t,{operations:true,fleet:true}),n=0,launched=false,assigned=false,grouped=false,privateSteps=0,rawId,alias;
+ const events=[];
+ for(let i=0;i<170&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0];assert.ok(p,'Missing actor in '+s.phase);
+  const v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=sides=>sides===20?6:Math.min(sides,10);
+  if(v.privatePhase){
+   privateSteps++;const other=cssResearchView(s,p==='p1'?'p2':'p1');assert.equal(other.privatePhase,undefined);
+   cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+   assert.throws(()=>act(s,p==='p1'?'p2':'p1',cmd));s=JSON.parse(JSON.stringify(s));
+  }else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const o=v.ballisticOptions[0];assert.ok(o);
+    const target=o.targets.find(x=>x.id==='b');
+    if(o.shipId==='a'&&!launched){
+     assert.ok(target);assert.equal(target.label,fake.name);assert.equal(o.stored,6);
+     assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:o.shipId,orders:[{mountId:o.mountId,salvos:[{targetId:'b',count:1,mode:'normal',missileType:'X'}]}]}));
+     cmd={type:'ballistic-launch',shipId:o.shipId,orders:[{mountId:o.mountId,salvos:[{targetId:'b',count:3,mode:'saturation'}]}]};launched=true;
+    }else cmd={type:'ballistic-launch',shipId:o.shipId,orders:[]};
+    break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id,...(ship.id==='a'?{offensive:{b:8}}:{})};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:ship.id==='b'?['w_06','w_08'].map(mountId=>({shipId:'b',mountId,gun:1,role:'defensive',mode:'Standard'})):[]}};break;
+   case 'fire_resolution':{
+    const d=v.researchDefence;assert.ok(d);
+    const incoming=d.ballisticIncoming[0],a=incoming&&d.reserves.find(r=>incoming.allowedGuns.includes([r.shipId,r.mountId,r.gun].join(':')));
+    if(incoming){
+     assert.ok(a,'Expected legal reserved gun');assert.equal(incoming.id,alias);
+     assert.throws(()=>act(s,p,{type:'defence',assignments:[],directions:{},ballisticAssignments:[{...a,attackId:rawId}]}));
+     assigned=true;
+    }
+    cmd={type:'defence',assignments:[],directions:Object.fromEntries(d.directions.map(x=>[x.id,x.choices[0]])),ballisticDirections:Object.fromEntries(d.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]])),ballisticAssignments:a?[{...a,attackId:incoming.id}]:[]};
+    die=sides=>sides===20?1:Math.min(sides,10);
+    break;
+   }
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  try{s=act(s,p,cmd,die);}catch(e){throw new Error('Phase '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  if(s.phase==='ballistic_launch'&&launched){assert.equal(cssResearchView(s,'p2').ballisticSalvos.length,0);assert.equal(cssResearchView(s,'p2').ballisticMarkers.length,0);}
+  if(s.ballisticSalvos?.length){
+   rawId=s.ballisticSalvos[0].id;alias=s.ballisticSalvos[0].publicCSSId;
+   for(const who of ['p1','p2']){
+    const view=cssResearchView(s,who);assert.match(alias,/^salvo-/);assert.equal(view.ballisticSalvos[0].id,alias);assert.equal(view.ballisticSalvos[0].mountId,undefined);assert.ok(!JSON.stringify(view.ballisticSalvos).includes(rawId));assert.equal(view.ballisticMarkers[0]?.id??alias,alias);
+   }
+  }
+  const pub=cssPublicEvents(s.journal);events.push(...pub);
+  if(pub.some(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.length))grouped=true;
+ }
+ assert.equal(s.turn,2);assert.ok(launched&&assigned&&grouped,'Missing torpedo lifecycle '+JSON.stringify({launched,assigned,grouped,privateSteps,events}));
+ const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+ assert.equal(d.chameleon.apparentDamage.libraryId,fake.id);assert.equal(d.condition.damage.libraryId,id);
+ assert.ok(events.some(e=>e.type==='ballistic_launches_revealed'&&e.salvos[0].id===alias));
+ assert.ok(!JSON.stringify(events).includes(rawId));
+});
