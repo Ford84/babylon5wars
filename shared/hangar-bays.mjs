@@ -135,6 +135,10 @@ export function configureCarrierHangar(h,selection={}){
  if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.values(selection).some(n=>!Number.isSafeInteger(n)))fail('Invalid hangar conversions');
  const entries=Object.entries(selection).filter(([,n])=>n!==0);
  if(!entries.length)return {hull:h,points:0};
+ // Lakrit is a source-specific craft, not the generic Centauri Larisi profile.
+ // The carrier conversion rules do not define a way to trade its dedicated
+ // Lakrit spaces, so reject any conversion rather than silently relabelling it.
+ if(h.assaultShuttleComplement?.id==='centauri-lakrit-assault-shuttle')fail('Lakrit carrier hangar conversions are not supported');
  if(!hasIndependentBays(h)||!['Centauri Republic','Earth Alliance'].includes(h.faction)||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
  const source=h.hangar.bays;
  if(Object.keys(selection).some(id=>!source.some(b=>b.systemId===id)))fail('Unknown hangar conversion bay');

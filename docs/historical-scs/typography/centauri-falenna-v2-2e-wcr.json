@@ -1,0 +1,109 @@
+{
+  "sourceSha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+  "configuration": "falenna-1857",
+  "candidateRuntimeId": "centauri-falenna-v2-2e-wcr",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body text and weapon datacards",
+      "samples": [
+        "Class:",
+        "Fighters",
+        "Shuttles"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Counter:",
+        "Name:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8",
+        "0"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Falenna Garrison Ship p.1 (original PDF SHA-256 5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c), the printed Lakrit card and Second Edition Rules Compendium pp. 120–121 and 135. Compared all ship statistics, manoeuvring table, 1857 armour ratings, weapon cards, numbered mounts and firing diagrams, all physical systems/tracks and d20 charts with ship.json and both SVGs. Confirmed the single 14-space forward bay contains the printed 6 fighters, 6 Lakrit assault shuttles and 2 ordinary shuttles; the six separate eight-box Lakrit tracks match the complement. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Mechanics match the merged Lakrit carrier/runtime implementation. Source font names checked with pdffonts; font binaries are unembedded. Role mapping follows the original SVG regions and the project’s existing bundled faces; no font was introduced.",
+  "sourceOriginMatches": 1819,
+  "sourceOriginMatchesByFace": {
+    "City": 1501,
+    "Engravers Gothic BT": 31,
+    "Badloc ICG": 76,
+    "Omni Black": 37,
+    "OCR-A BT": 174
+  },
+  "sourceOriginNonmatchesByFace": {
+    "City": 60,
+    "Omni Black": 3,
+    "Engravers Gothic BT": 2
+  },
+  "visibleSourceOriginNonmatches": 31,
+  "nonmatchExplanation": "Includes changed/translated refit text, synthetic labels and source PDF extraction differences. Exact source or refit-specific manual validation still required for nonmatching origins; stage 5 geometry evidence does not prove typography.",
+  "draftPositionComparison": {
+    "glyphsCompared": 1884,
+    "manualMountLabels": 0,
+    "invisibleBlankNormalisations": 350,
+    "maxMatrixDelta": 0,
+    "mismatches": []
+  },
+  "fontCountsVisible": {
+    "City": 1331,
+    "Engravers Gothic BT": 33,
+    "Badloc ICG": 66,
+    "Omni Black": 40,
+    "OCR-A BT": 64
+  },
+  "staticOutlineGlyphs": 1534,
+  "fontGlyphDefsRemoved": 374,
+  "artwork": {
+    "liveSha256": "18fbd2e64e40d1221b7c67006ca8537f9009250e9041f845f301ebd37500fa39",
+    "schematicSha256": "08d15a527fd977401e160538f5e9968895f889b1876296121b03de8dcb2737e8",
+    "oldSchematicSha256": "bc460f545b7445be02889c37761c0865caefca6352ae8503a8e769acf5cc97c8"
+  },
+  "stage5NonTextGeometryUnchanged": true,
+  "nonTextGeometrySha256": "59c4ad84ead6f68aca11134712bab6d9db13e8b7f6674f98c2593b77e88233c0",
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true,
+  "sourceOriginExceptionReviewStatus": "reviewed",
+  "browserEvidence": "stage6/results/falenna-1857-browser.json",
+  "screenshotsArchive": "Centauri-stage6-browser-screenshots.zip",
+  "screenshots": [
+    "falenna-1857-live.png",
+    "falenna-1857-schematic.png"
+  ],
+  "sourceOriginExceptionReview": "Reviewed the source-origin exception groups against the original source artwork and full-page standalone live screenshot. Existing glyph positions and no-new-font face mapping were retained; the exceptions are translated/refit or synthetic labels and extraction-origin differences. Source-vs-candidate glyph-position report has zero mismatches; visual check found no clipping or damage-grid displacement.",
+  "reviewedScreenshot": "falenna-1857-live.png"
+}
