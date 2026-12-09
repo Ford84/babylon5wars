@@ -1,16 +1,11 @@
-// Focused rendered rectangle check for the six Batch 2 ships. Uses the actual
+// Focused rendered rectangle check for reviewed historical SCSs. Uses the actual
 // game live art and registered coordinates, not a generated rectangle overlay.
 import assert from 'node:assert/strict';
 import {hullProfile} from '../shared/hull-registry.mjs';
-export const BATCH2_HISTORICAL_IDS=Object.freeze([
- 'centauri-balsavor-v1-2e-v6','centauri-balsavor-v1-2e-v6-2005',
- 'centauri-varilon-v1-2e-v6','centauri-varilon-v1-2e-v6-2005',
- 'centauri-navask-v2-2e-wcr','centauri-navask-v2-2e-wcr-2002'
-]);
-export async function checkBatch2DamageAlignment(page,id,dir){
- if(!BATCH2_HISTORICAL_IDS.includes(id))return null;
- const h=hullProfile(id),boxes=[...h.scs.systems.flatMap(s=>s.damageBoxes),...h.smallCraftDamageTracks.ordinaryShuttles.flat()];
- assert.equal(boxes.length,h.damageDiagram.totalBoxes+h.damageDiagram.smallCraftBoxes);
+export async function checkHistoricalDamageAlignment(page,id,dir){
+ const h=hullProfile(id),boxes=[...h.scs.systems.flatMap(s=>s.damageBoxes),...(h.smallCraftDamageTracks?.ordinaryShuttles??[]).flat()];
+ assert.equal(boxes.length,h.damageDiagram.totalBoxes+(h.damageDiagram.smallCraftBoxes??0),id+' unsupported or incomplete registered craft geometry');
+ for(let i=0;i<boxes.length;i++)for(let j=0;j<i;j++)assert.ok(Math.max(...boxes[i].rect.map((x,k)=>Math.abs(x-boxes[j].rect[k])))>=0.01,id+' duplicate physical cell '+boxes[i].id+' / '+boxes[j].id);
  // Use the existing game-rendered art at exactly 2 pixels per source point.
  // Remove the previous UI so duplicated SVG definition IDs cannot interfere.
  await page.evaluate(()=>{

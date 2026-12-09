@@ -1,10 +1,29 @@
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 export const reviewPath=id=>'docs/historical-scs/typography/'+id+'.json';
+let archives;
+function archiveRecords(){
+ if(!archives){
+  archives=new Map();
+  for(const dir of readdirSync('ship-imports',{withFileTypes:true})){
+   const path='ship-imports/'+dir.name+'/ship.json';
+   if(!dir.isDirectory()||!existsSync(path))continue;
+   const h=JSON.parse(readFileSync(path,'utf8'));
+   if(typeof h.id!=='string')continue;
+   if(!archives.has(h.id)||dir.name===h.id)archives.set(h.id,{path,h});
+  }
+ }
+ return archives;
+}
+export function historicalArchive(id){
+ const record=archiveRecords().get(id);
+ assert.ok(record,id+' archive not found by canonical hull ID');
+ return record.h;
+}
 export function typographyReview(id){
  assert.match(id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
- const hull=JSON.parse(readFileSync('ship-imports/'+id+'/ship.json','utf8'));
+ const hull=historicalArchive(id);
  const review=JSON.parse(readFileSync(reviewPath(id),'utf8'));
  assert.match(review.sourceSha256,/^[a-f0-9]{64}$/);
  assert.equal(review.sourceSha256,hull.source.sha256,id+' typography source mismatch');
@@ -20,17 +39,14 @@ export function typographyReview(id){
  return review;
 }
 export function changedHistoricalSheets(paths){
- const candidates=new Set();
- for(const path of paths){
-  const match=path.match(/^public\/images\/([a-z0-9-]+)-live\.svg$/)||path.match(/^docs\/historical-scs\/typography\/([a-z0-9-]+)\.json$/);
-  if(match)candidates.add(match[1]);
+ const changed=new Set(paths),candidates=new Set();
+ for(const [id,{h}] of archiveRecords()){
+  if(!(h.historicalRefitOf||h.servicePeriod||existsSync(reviewPath(id))))continue;
+  const staticPath='public'+h.scsImage;
+  const livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+  if(changed.has(staticPath)||changed.has(livePath)||changed.has(reviewPath(id)))candidates.add(id);
  }
- return [...candidates].filter(id=>{
-  const path='ship-imports/'+id+'/ship.json';
-  if(!existsSync(path))return false;
-  const h=JSON.parse(readFileSync(path,'utf8'));
-  return !!(h.historicalRefitOf||h.servicePeriod||existsSync(reviewPath(id)));
- }).sort();
+ return [...candidates].sort();
 }
 if(process.argv[2]==='--changed'){
  const base=process.argv[3];assert.match(base??'',/^[a-f0-9]{40}$/);

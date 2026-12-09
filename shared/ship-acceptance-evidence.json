@@ -396,11 +396,11 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5",
       "dataRevision": 1,
       "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "25f2aea0b038ed4b50c0cca9c2e6ef23c59ffa3532e7f18bb6d4f6fb482fd360",
       "assets": {
-        "schematic": "f102f88316ff52e9f99921ca3876a11a735637cae0cdc8b9073a93e3f574e92a",
-        "editable": "5f9f35e5c9634265207e23cf5c0ce4f54cd42ed242416da4e962c2ca8f14aa07",
+        "schematic": "11e732235a52fa330a1548b37714180e8ae8e9d13c2da37c742b52e77d64e589",
+        "editable": "b9c005572cfe459e9fed7f4d48871cb5c70d924764ccb1f28acceda22a5968bb",
         "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
       },
       "rulesRegression": {
@@ -444,11 +444,11 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
       "dataRevision": 1,
       "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472",
       "assets": {
-        "schematic": "62a203e5d70c0e549ae32f77be10af5cd712b78930b5214082cf73d4c3d45314",
-        "editable": "8c8108f3825345237db7e3d1c5fb59ad69bc9bab45c678bbfecc7afadba86a8e",
+        "schematic": "c5e9e782b70b7991c69edb1eb757b72b206e4cbb77d9084e508f4db113e61e53",
+        "editable": "7ec258a2bc7badc01f48860eaa2a682eb27e9e9028ac9d83eee6780c3bdd2c88",
         "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
       },
       "rulesRegression": {
@@ -492,11 +492,11 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
       "dataRevision": 1,
       "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "859ca0cf9e8d71fcaca495f555f176d8ee2db76cd175e3ab67bda74a8ad822ff",
       "assets": {
-        "schematic": "83be1b680c23a929c52c1a97378a8c28cc49a5d6b71deddcca42c16e0488b6fb",
-        "editable": "5a18fa0054359c7248c933c89d482e8b9dfbc8fb72133d47151d69149c924b42",
+        "schematic": "ce9ac7294c366496764c7fa75d3ff09e7b0216659d4fa6633ee78959b1029ca9",
+        "editable": "b30d8ba311d0e27c6f8df4a5ab1cbc8345949d209a32f965bc663a57d208c43e",
         "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
       },
       "rulesRegression": {
@@ -516,11 +516,11 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
       "dataRevision": 1,
       "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "2af2d33bc8d2207fb24a0416031aefeb39a63e46ac7c05059d63c3426010fed9",
       "assets": {
-        "schematic": "c4179250d4764f9e950c973b06f8189f458141717c3b4e481fb939fb6776ece2",
-        "editable": "46ae1e607eead1afabcb0d914af69d522b9faf5fd0681fba261e971ad3df1a26",
+        "schematic": "a9b87328b8c286f6eb17302633b82eb9cf7ae12b717ca0aac37081c84a21c0f0",
+        "editable": "395cc90b7da92c69674cdc934f588b32bd4bfecfa6cfcbe9f95846fa5d4e4253",
         "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
       },
       "rulesRegression": {
@@ -1537,11 +1537,11 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5",
       "dataRevision": 1,
       "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "89b6f27f4d02ae190ade1a2a526863106e3bfa957c095e522f0b29879a761ceb",
       "assets": {
-        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
+        "schematic": "944656c38d15e835f7455f4cea1d36a702eca6d9623fd9b374fa7c5f87ebc41b",
+        "editable": "cb75823ab88eb17b9c3efe9a4296549bbf6b60d4c0eec02a8500a732d52efd6f"
       }
     },
     "centauri-plasma-kutai-v1-2e-s5-2206": {
@@ -1549,11 +1549,11 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
       "dataRevision": 1,
       "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
       "recordSha256": "aa8037262e4b41a359a214e56a7a4a1a134c0f8d02cafa14a9dc6c7e91e88135",
       "assets": {
-        "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-        "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
+        "schematic": "0281dacf6f39605ca6017e02fa167a1ea10e83126bffd406c57d5c18fea2f1fe",
+        "editable": "5e5559e9320ff85c1870e462f67d96c6338b834b2ebba7ab8cd6793337bfd3fc"
       }
     },
     "centauri-privateer-mogortha-v1-2e-rp2": {

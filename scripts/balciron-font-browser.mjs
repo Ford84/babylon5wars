@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {typographyReview} from './historical-scs-typography.mjs';
-import {checkBatch2DamageAlignment} from './historical-scs-damage-browser.mjs';
+import {checkHistoricalDamageAlignment} from './historical-scs-damage-browser.mjs';
 const ids=process.argv.slice(2);
 if(!ids.length)ids.push('centauri-balciron-v3-2e-wcr','centauri-balciron-v3-2e-wcr-1985','centauri-balciron-v3-2e-wcr-2005');
 const reviews=ids.map(id=>({id,review:typographyReview(id)}));
@@ -50,7 +50,7 @@ try{
   }finally{await cdp.detach();}
   assert.equal(warnings.length,0,JSON.stringify(warnings));
   await sheet.screenshot({path:dir+'/'+id+'.png'});
-  const damageAlignment=await checkBatch2DamageAlignment(page,id,dir);
+  const damageAlignment=await checkHistoricalDamageAlignment(page,id,dir);
   results.push({id,fonts:report,...(damageAlignment?{damageAlignment}:{})});
   console.log('PASS '+id+' '+JSON.stringify(report));
   await writeFile(dir+'/results.json',JSON.stringify(results,null,2));

@@ -1,0 +1,50 @@
+{
+  "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+  "sourceReview": "Original published PDF font list and positioned text traces independently matched to existing live source text. The source fonts are unembedded. Retained the correct bundled City, Badloc, Engravers, Omni and OCR-A faces. Historical notes and service text use the original City size/coordinates and source glyph advances. No damage geometry was altered. Static fallback still has substituted outlines; not typography-certified.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Plasma Kutai Gunship"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement table",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Service: 2206+",
+        "Point Value: 500",
+        "Vulnerable to Criticals"
+      ]
+    }
+  ]
+}

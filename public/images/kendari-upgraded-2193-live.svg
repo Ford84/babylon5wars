@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="612" height="792" viewBox="0 0 612 792">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="612" height="792" viewBox="0 0 612 792" aria-label="Centauri Kendari Fleet Scout (Upgraded) — 2193-2195 — 625 points">
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <path transform="matrix(1,0,0,-1,0,792)" d="M495 725.75V755H213.75V725.75H495Z" fill="#231f20" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M495 725.75V755H213.75V725.75H495Z" />
@@ -1368,13 +1368,13 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-633.2411" x="111.2812 118.0542 124.5542 131.3272 137.8272 141.35019 148.65619 154.8832 158.40619 166.53119 173.5772 180.35019 187.12319">SPECIAL NOTES</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="8" font-family="City" font-weight="500"><tspan y="-623.2411" x="111.2812 115.9452 119.4412 122.7772 124.9452 127.9452 129.94519 133.28119 135.44919 138.94519 142.77719 144.94519 149.4412 152.9372 156.7692 158.7692 162.4332 166.0972 172.0972 175.5932 179.5932 181.7612 183.9292 185.5932 189.9292 194.2652 200.6012">Restricted Deployment (10%)</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-613.2411" x="111.2812 115.9702 120.2812 122.7202 128.3452 133.0342 135.47319 140.16219 144.66219 146.91219">ELINT Ship</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-603.2411" x="111.2812 115.9702 119.90321 123.27821 127.21121 129.46121 133.21421 137.14722 139.20822 141.64722 146.52522 151.40322 156.28122 161.15922 164.15622 169.03422 173.91222 178.79022">Service: 2193-2195</tspan></text>
+
 
 
 
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-712.25" x="216.5088 223.2818 229.7818 236.5548 243.0548">SPECS</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-702.25" x="216.5088 221.0088 223.2588 227.3808 231.1338 234.88681 236.94782 239.38681 243.88681 248.0088 252.31981 254.56981 257.00883 261.13084 263.38084 265.81983 270.50883 275.00883 277.25883">Class: Capital Ship</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-692.25" x="216.5088 218.9478 223.4478 225.8868 230.57579 234.50879 237.88379 241.81679 244.06679 247.8198 251.75279 253.8138 256.2528 261.1308 266.0088 270.88679">In Service: 2193</tspan></text>
+
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-682.25" x="216.5088 221.0088 225.1308 227.3808 231.8808 234.3198 236.75879 241.6368 245.75879 248.00879 252.50879 256.4418 258.5028 260.9418 265.8198 270.69779">Point Value: 625</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-672.25" x="216.5088 221.7558 225.87779 232.62779 239.37779 241.62779 246.12779 250.4388 252.87779 256.9998 261.1218 264.8748 267.31379 271.4358 274.8108 276.8718 279.3108 284.18879 289.06678">Ramming Factor: 240</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-662.25" x="216.5088 219.5058 224.0058 230.7558 235.0668 237.5058 242.5638 246.4968 248.7468 252.86879 256.99079 259.0518 261.49079 266.36878 271.24678 273.68577 276.12477 280.62477 283.99977 288.49977">Jump Delay: 20 turns</tspan></text>
@@ -1915,4 +1915,5 @@
   </g>
 </g>
 <!-- End Kendari exterior illustration -->
+<text font-family="City" font-weight="500" font-size="9.00000" fill="#231f20" xml:space="preserve"><tspan x="216.50880 221.19780 225.13081 228.50581 232.43881 234.68881 238.44181 242.37481 244.43581 246.87481 251.75281 256.63081 261.50881 266.38681 269.38381 274.26181 279.13981 284.01781" y="99.75000">Service: 2193-2195</tspan></text>
 </svg>
