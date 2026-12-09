@@ -17,7 +17,41 @@ export function reviewedLightCruiserProfile(h){
  const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
  return h?.id==='vorlon-light-cruiser-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='lightCruiser'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power-capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===10&&mounts.length===4&&mounts.every(m=>m.weaponId==='lightning-cannon')&&new Set(mounts.map(m=>m.mountNumber)).size===4&&systems.filter(s=>s.kind==='weapon').length===4&&systems.filter(s=>s.kind==='shield').length===4&&h.hangar?.fighters===0&&h.hangar?.shuttles===2;
 }
-export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h);
+// New imports describe supported card families, not hull IDs. Historical aliases
+// retain their original source fingerprints and save/receipt compatibility.
+export function modernVorlonArmament(h){
+ const a=h?.vorlonModernArmament;
+ if(!a||typeof a!=='object'||Array.isArray(a)||h.vorlonWeaponProfile!==undefined)return null;
+ if(Object.keys(a).some(k=>!['lightningProngs','lightningInterceptable','discharge'].includes(k)))return null;
+ if(!int(a.lightningProngs)||a.lightningProngs>4||typeof a.discharge!=='boolean'||(!a.lightningProngs&&!a.discharge))return null;
+ if(a.lightningProngs?typeof a.lightningInterceptable!=='boolean':a.lightningInterceptable!==undefined)return null;
+ return a;
+}
+export function reviewedModernVorlonProfile(h){
+ const a=modernVorlonArmament(h);
+ if(!a||!isCapacitorHull(h)||h.faction!=='Vorlon Empire'||!['medium','heavy_combat','capital'].includes(h.class))return false;
+ if(!isFirstOneTechnology(h)||!hasFirstOneCapability(h,'advancedArmour')||!hasFirstOneCapability(h,'advancedSensors'))return false;
+ if(!/^[a-f0-9]{64}$/i.test(h.source?.sha256??'')||/^0+$/.test(h.source.sha256))return false;
+ if(capacitorHullIssues(h,{allowActive:true}).length)return false;
+ const systems=h.scs?.systems??[],mounts=h.weaponMounts??[],weapons=h.weapons??[],hangar=h.hangar??{};
+ if(systems.filter(s=>s.kind==='capacitor').length!==1)return false;
+ // Multiple networks, stationary bases, fighter operations and other specialist
+ // equipment are not covered by this Stage 1 acceptance boundary.
+ if(systems.some(s=>!['capacitor','weapon','shield','self-repair','engine','command','sensor','thruster','structure','jump-engine','hangar'].includes(s.kind)))return false;
+ if(hangar.fighters!==0||!int(hangar.shuttles)||hangar.breachingPods||hangar.assaultShuttles||hangar.flyers||hangar.cargoFlyers||hangar.yachts||h.fighterComplement?.length)return false;
+ const rules=new Set((h.sourceMechanics??[]).map(r=>r.id));
+ if(!['vorlon-capacitor-power','vorlon-modern-armament','first-one-advanced-armour','vorlon-limited-autonomy'].every(k=>rules.has(k)))return false;
+ if(a.lightningProngs&&!rules.has('vorlon-lightning-attachment'))return false;
+ if(mounts.some(m=>!['lightning-cannon','discharge-gun'].includes(m.weaponId))||weapons.some(w=>!['lightning-cannon','discharge-gun'].includes(w.id)))return false;
+ const lc=mounts.filter(m=>m.weaponId==='lightning-cannon'),dg=mounts.filter(m=>m.weaponId==='discharge-gun');
+ if(lc.length<a.lightningProngs||(!a.lightningProngs&&lc.length)||!!dg.length!==a.discharge)return false;
+ if(lc.some(m=>!Array.isArray(m.attachedSections)||m.attachedSections.length!==2))return false;
+ if(weapons.length!==Number(lc.length>0)+Number(dg.length>0))return false;
+ if(weapons.some(w=>w.mounts!==mounts.filter(m=>m.weaponId===w.id).length))return false;
+ if(new Set(mounts.map(m=>m.id)).size!==mounts.length||mounts.some(m=>!m.arc?.verified||!systems.some(s=>s.id===m.id&&s.kind==='weapon')))return false;
+ return true;
+}
+export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}
