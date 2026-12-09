@@ -30,7 +30,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - name: Verify private coordinator and carrier operations
-        run: node --test tests/chameleon-*.test.mjs tests/battle-chameleon.test.mjs tests/dargan-css-integration.test.mjs tests/private-fleet.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/grappling-claw-lifecycle.test.mjs tests/boarding-battle.test.mjs tests/marine-missions.test.mjs tests/pod-collateral.test.mjs
+        run: node --test tests/chameleon-*.test.mjs tests/battle-chameleon.test.mjs tests/dargan-css-integration.test.mjs tests/private-fleet.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/grappling-claw-lifecycle.test.mjs tests/boarding-battle.test.mjs tests/marine-missions.test.mjs tests/pod-collateral.test.mjs tests/armed-breaching-pods.test.mjs tests/larisi-assault-shuttle.test.mjs tests/combat-flyer-integration.test.mjs tests/minbari-assault-flyer-integration.test.mjs
   full-game:
     runs-on: ubuntu-latest
     timeout-minutes: 20

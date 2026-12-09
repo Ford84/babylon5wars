@@ -172,3 +172,40 @@ test('grouped ballistic actual choices replay privately from recorded salvo dice
  assert.deepEqual(r.publicTape,tape);assert.deepEqual(s.cssGroupedTier.states,initial);assert.deepEqual(s.journal,[]);
  assert.ok(marked(r.states.b.real)>0);assert.equal(privatePhaseActor(s),null);
 });
+
+import {carrierFlyers} from '../shared/flyer-shuttle.mjs';
+import {SECUNDUS} from '../shared/secundus.mjs';
+import {createBreachingPods,boardingPurchase} from '../shared/breaching-pod-rules.mjs';
+import {combatFlyerTargeting,prepareCombatFlyerShipAttack} from '../shared/flyer-fire.mjs';
+import {chameleonCombatTarget} from '../shared/chameleon-combat.mjs';
+test('individual Larisi and linked armed Narn pod use the ordinary attack generator on both CSS tracks',()=>{
+ for(const type of ['larisi','armed-pod']){
+  const {source,target}=setup(),h=type==='larisi'?SECUNDUS:hullProfile('narn-tloth-v3-2e-sf');
+  const [craft]=type==='larisi'?carrierFlyers(source,h,1):createBreachingPods(source,boardingPurchase(h,{assault:1,armedCount:1}));
+  Object.assign(craft,{status:'deployed',facing:1,motionFacing:1,speed:0,movement:{turn:1,remaining:0,spent:0}});
+  const order={attackerId:craft.id,targetId:target.id,gun:1},entry={flyer:craft,target,order,options:{}};
+  const shown=chameleonCombatTarget(target),ordinary=prepareCombatFlyerShipAttack(craft,shown,order,1,()=>1);
+  const tier=prepareCSSGroupedTier({kind:'fighter',entries:[entry],targets:[target],turn:1},()=>1);
+  const r=replayCSSGroupedTier(tier);
+  assert.equal(tier.publicTape.filter(x=>x.sides===20).length,3); // one attack, one location, one primary
+  assert.deepEqual(tier.attacks[0].groups,ordinary.shots);
+  assert.deepEqual(tier.attacks[0].groups,tier.attacks[0].realGroups);
+  assert.equal(tier.attacks[0].groups[0].volleys.length,type==='larisi'?1:2);
+  assert.equal(r.craftUpdates[0].weaponHistory[1],1);
+  assert.equal(r.flightUpdates.length,0);
+  assert.equal(craft.weaponHistory[1],undefined);
+  assert.throws(()=>prepareCSSGroupedTier({kind:'fighter',entries:[entry,entry],targets:[target],turn:1},()=>1),/not ready/);
+  // Find a roll which hits only the actual hull; the apparent result must
+  // have no public damage dice or marks and private damage uses the tape.
+  const pa=combatFlyerTargeting(craft,target,{gun:1,turn:1}),pp=combatFlyerTargeting(craft,shown,{gun:1,turn:1});
+  const hiddenRoll=Array.from({length:20},(_,i)=>i+1).find(v=>v<=pa.threshold&&v>pp.threshold);
+  assert.ok(hiddenRoll);const seen=[];
+  const hidden=prepareCSSGroupedTier({kind:'fighter',entries:[entry],targets:[target],turn:1},dice(hiddenRoll,seen));
+  assert.equal(hidden.publicTape.length,1);
+  assert.equal(hidden.attacks[0].groups.length,0);assert.equal(hidden.attacks[0].realGroups.length,1);
+  const result=replayCSSGroupedTier(JSON.parse(JSON.stringify(hidden)));
+  assert.equal(result.publicResults[0].hits,0);assert.equal(result.privateResults[0].hits,1);
+  assert.equal(marked(result.states.b.css.apparentDamage),0);assert.ok(marked(result.states.b.real)>0);
+  assert.ok(seen.some(x=>x.ctx.privateTo==='p2'));
+ }
+});

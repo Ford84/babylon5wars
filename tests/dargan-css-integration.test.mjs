@@ -25,9 +25,9 @@ const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
 const trial=u=>u.private_state.trial;
 function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
- const {fighters=false,fleet=false,pods=false,...battleOptions}=options;
- const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{})}}});
- const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
+ const {fighters=false,fleet=false,pods=false,assault=false,...battleOptions}=options;
+ const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{}),...(assault&&uid==='a'?{combatFlyers:1}:{})}}});
+ const rows=[mk('a','p1',assault?SECUNDUS:fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
  assert.throws(()=>programCSSStagedShip({game,row:rows[1],actorId:'p1',command,lookup:hullProfile,catalogue}));
@@ -398,4 +398,52 @@ test('actual Dargan: purchased hostile pod is concealed aboard, reveals on conta
  assert.ok(trial(s.ships.find(x=>x.id==='b')).condition.damage.tracks[systemId].marked>before);
  assert.equal(s.boardingParties.find(x=>x.id===party.id).lastMissionTurn,4);
  assert.ok(!cssPublicEvents(s.journal).some(x=>x.type==='marine_security_decision'));
+});
+
+import {SECUNDUS} from '../shared/secundus.mjs';
+import {LARISI,armedShuttleProfile} from '../shared/combat-flyers.mjs';
+import {combatFlyerTargeting,flyerAttackId} from '../shared/flyer-fire.mjs';
+test('reviewed Secundus Larisi launches, fires at disguised Dargan and spends its single gun through ordinary commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,assault:true});
+ const craft=s.shuttles.find(x=>armedShuttleProfile(x)===LARISI),cid=craft.id;
+ assert.equal(cssResearchView(s,'p2').shuttles.some(x=>x.id===cid),false);
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp='1:hangar';
+ s=act(s,'p1',{type:'hangar',shipId:'a',launch:[cid],marineLoad:[cid]});
+ const visible=cssResearchView(s,'p2').shuttles.find(x=>x.id===cid);
+ assert.equal(visible.label,LARISI.name);assert.equal(visible.stats.boxes,9);assert.equal(visible.marineLoaded,undefined);assert.equal(visible.weaponHistory,undefined);
+ // Completed movement checkpoint: three hexes from target, outside CSS
+ // small-craft reveal radius. Use the real shared targeting and order rules.
+ s.turn=2;s.phase='fighter_orders';s.unitPhaseStamp='2:fighter_orders';s.locks={};s.unitPhaseLocks={};s.fighterOrders={};s.flyerOrders={};
+ const f=s.shuttles.find(x=>x.id===cid),target=s.ships.find(x=>x.id==='b');
+ Object.assign(f,{q:target.q-3,r:target.r,facing:1,motionFacing:1,speed:0,movement:{turn:2,remaining:0,spent:0}});
+ assert.equal(combatFlyerTargeting(f,target,{gun:1,turn:2}).ready,true);
+ const order={attackerId:cid,targetId:'b',gun:1};
+ assert.throws(()=>act(s,'p2',{type:'fighter-orders',orders:[],flyerOrders:[order]}));
+ assert.throws(()=>act(s,'p1',{type:'fighter-orders',orders:[],flyerOrders:[order,order]}));
+ s=act(s,'p1',{type:'fighter-orders',orders:[],flyerOrders:[order]});
+ assert.equal(s.phase,'fire_commit');
+ for(const ship of s.ships){const tr=trial(ship);tr.ewAllocation={turn:2,offensive:{},defensive:0,elint:{}};tr.powerAllocation={turn:2,deactivated:[],reactorShutdown:false};}
+ for(const ship of s.ships)s=act(s,ship.owner_id,{type:'fire',shipId:ship.id,fire:{shots:[]}});
+ const incoming=cssResearchView(s,'p2').researchDefence.incoming.find(x=>x.shipId===cid);
+ assert.equal(incoming.mode,'Individual');assert.match(incoming.id,/^craft-decl-/);assert.equal(incoming.weaponId,LARISI.weapon.id);
+ assert.ok(!JSON.stringify(incoming).includes(flyerAttackId(cid,2,1)));
+ const events=[];
+ for(let i=0;i<60&&s.turn===2&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else if(s.phase==='fire_resolution')cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))};
+  else if(s.phase==='fighter_aspect')cmd={type:'fighter-aspect',direction:v.fighterAspect.choices[0]};
+  else if(s.phase==='vortex_closure')cmd={type:'vortex',shipId:ship.id,maintain:false};
+  else if(s.phase==='hangar')cmd={type:'hangar',shipId:ship.id};
+  else assert.fail('Unexpected '+s.phase);
+  s=act(s,p,cmd,sides=>sides===20?1:sides);
+  events.push(...cssPublicEvents(s.journal));
+ }
+ assert.equal(s.turn,3);
+ assert.ok(events.some(e=>e.type==='css_grouped_fire'&&e.attacks.some(x=>x.shipId===cid&&x.hits===1)));
+ const final=s.shuttles.find(x=>x.id===cid);assert.equal(final.weaponHistory[1],2);
+ assert.equal(cssResearchView(s,'p2').shuttles.find(x=>x.id===cid).weaponHistory,undefined);
+ const damage=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(damage.condition.damage)>0);assert.ok(marked(damage.chameleon.apparentDamage)>0);
 });

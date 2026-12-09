@@ -105,7 +105,7 @@ export function revealForObservedHangar(s,u,events,lookup){
  const flightType=e=>s.fighterFlights.find(f=>f.id===e.flightId)?.flightType??s.fighterFlights.find(f=>f.id===e.from)?.flightType;
  const hangar=h.hangar,track=h.scs.systems.find(x=>x.id==='hangar');
  const lost=track&&(old.apparentDamage?.tracks?.[track.id]?.marked??0)>=track.boxes;
- const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||podEvents.length>podCapacity||!podCompatible||craftEvents.length>combatFlyerCapacity(h)||!craftCompatible||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
+ const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||podEvents.length>podCapacity||!podCompatible||craftEvents.length>0&&(craftEvents.length>combatFlyerCapacity(h)||!craftCompatible)||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
  if(impossible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
 // Kitchen Sink §§10.3.5–10.3.8 (pp185–186), §10.6.1 (p195).
