@@ -209,3 +209,31 @@ test('individual Larisi and linked armed Narn pod use the ordinary attack genera
   assert.ok(seen.some(x=>x.ctx.privateTo==='p2'));
  }
 });
+
+import {cssBallisticSalvoView,cssBallisticOrderSupported,cssDirectMissileTypes} from '../shared/chameleon-ballistics.mjs';
+import {shipBallisticProfile} from '../shared/ballistic-profiles.mjs';
+import {missileType} from '../shared/ship-missile-technology.mjs';
+test('standard warheads share the existing damage profile and retain secrecy on hidden-only hits',()=>{
+ for(const code of cssDirectMissileTypes){
+  const {source,target,ships}=setup(),profile=shipBallisticProfile('class-s-missile-rack');
+  const order={targetId:'b',count:1,mode:'normal',missileType:code};
+  const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{[code]:2}}),profile,turn:1,source,mountId:'rack-secret',orders:[order],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+  assert.equal(launch.state.missileCounts[code],1);
+  const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units:ships,turn:1};
+  assert.ok(cssBallisticOrderSupported(profile.id,order));assert.equal(cssBallisticOrderSupported(profile.id,{...order,missileType:'P'}),false);
+  const hiddenRoll=Array.from({length:20},(_,i)=>i+1).find(v=>{const r=compareBallisticShipCSS(args,v);return r.actual.result.hits>r.apparent.result.hits;});
+  assert.ok(hiddenRoll);
+  const r=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},dice(hiddenRoll,[]));
+  assert.equal(r.publicResults[0].hits,0);assert.equal(r.publicResults[0].missileType,undefined);assert.equal(r.privateResults[0].missileType,code);
+  assert.equal(r.privateResults[0].groups[0].damage,missileType(code).damage);
+  assert.equal(marked(r.states.b.css.apparentDamage),0);assert.ok(marked(r.states.b.real)>0);
+  const publicLaunch=cssBallisticSalvoView(salvo,0);
+  assert.equal(publicLaunch.missileType,undefined);assert.equal(publicLaunch.mountId,undefined);assert.equal(publicLaunch.maximumTravelRange,undefined);
+  assert.equal(cssBallisticSalvoView(salvo,0,{owner:true}).missileType,code);
+  const visible=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},dice(1,[]));
+  assert.equal(visible.publicResults[0].missileType,code);
+  const event=cssPublicEvents([{type:'css_grouped_fire',kind:'ballistic',turn:1,phase:'fire_resolution',attacks:visible.publicResults}]);
+  assert.equal(event[0].attacks[0].missileType,code);assert.deepEqual(cssPublicEvents(event),event);
+  assert.equal(cssBallisticSalvoView({...salvo,missileRevealed:true},0).missileType,code);
+ }
+});
