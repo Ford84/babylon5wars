@@ -1,3 +1,4 @@
+import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {movementHull} from './battle-tractors.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -32,7 +33,8 @@ export function preferredEngagementRange(ship,turn){
   for(let i=0;i<n;i++)ranges.push(range);
  }
  ranges.sort((a,b)=>a-b);
- return ranges.length?ranges[Math.floor((ranges.length-1)/2)]:3;
+ const role=aiRolePreferences(ship,turn);
+ return clamp(Math.round((ranges.length?ranges[Math.floor((ranges.length-1)/2)]:role.role==='capacitor'?6:3)*role.rangeFactor),1,AI_SPEED.maxRange);
 }
 export function turnReserve(hull,speed,error=0){
  const one=turnCostAtSpeed(speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2));
@@ -82,6 +84,7 @@ function enemyAdvance(enemy,p,map){
 }
 export function rankSpeedChoices({observation,target,choices,map,headingError}){
  const ship=observation.ownShip,t=ship.private_state.trial,state=t.movement.state,h=movementHull(t),e=effectiveCondition(t,observation.turn);
+ const role=aiRolePreferences(ship,observation.turn);
  const preferred=preferredEngagementRange(ship,observation.turn),distance=hexDistance(ship,target),error=headingError(ship,target);
  const available=Math.max(0,e.freeThrust+(t.powerAllocation?.purchasedThrust??0)-(t.movement.engineThrustSpent??0));
  const candidates=[{action:null,cost:0,position:ship,remaining:state.remaining,motionFacing:state.motionFacing,turnDelayRemaining:state.turnDelayRemaining,overthrust:[]},...choices.filter(safe)];
@@ -114,7 +117,7 @@ export function rankSpeedChoices({observation,target,choices,map,headingError}){
   // At range, favour braking enough to remain in arc. When off-axis, slow
   // down to turn; retain one hex if required to clear an outstanding delay.
   const turnNeeded=error>30+1e-6;
-  const targetSpeed=turnNeeded?(c.turnDelayRemaining>0?1:0):Math.max(0,Math.min(AI_SPEED.maxProjectedSpeed,pursuitRoom+(target.travelFacing===heading?Math.min(3,Math.abs(target.speed??0)):0)));
+  const targetSpeed=turnNeeded?(c.turnDelayRemaining>0?1:0):Math.max(0,Math.min(role.speedCap,pursuitRoom+(target.travelFacing===heading?Math.min(3,Math.abs(target.speed??0)):0)));
   const targetTravel=target.travelFacing===heading?Math.min(AI_SPEED.maxProjectedSpeed,Math.abs(target.speed??0)):0;
   const stoppingRisk=closing?Math.max(0,c.remaining+stop-pursuitRoom-targetTravel):Math.abs(v)+stop;
   // Check the whole straight braking path even beyond the three-turn scoring horizon.
@@ -124,14 +127,15 @@ export function rankSpeedChoices({observation,target,choices,map,headingError}){
   const progress=distance-d1;
   // Near target or off-axis, reserve manoeuvrability over raw closing speed.
   // Map exits and unfunded turns dominate the ordinary range preference.
-  const score=(exit?10000:0)+(Math.abs(v)>AI_SPEED.maxProjectedSpeed?1000+Math.abs(v):0)
+  const score=(exit?10000:0)+(Math.abs(v)>role.speedCap?25*(Math.abs(v)-role.speedCap):0)
    +Math.max(0,reserve-spare)*18
    +Math.abs(v-targetSpeed)*(turnNeeded?12:1.5)
    +Math.abs(d1-preferred)*(turnNeeded?0.5:3)
    +brakeRisk*(turnNeeded?3:7)+forecast
    -Math.max(0,progress)*0.5+c.cost*0.35
    +(v<0?Math.abs(v)*2:0);
-  scored.push({choice:c,score,preferred,brake,stoppingDistance:stop,reserve,spare,forecast,exit});
+  const retreatScore=role.role==='civilian'?((exit?10000:0)+Math.max(0,reserve-spare)*18+Math.max(0,Math.abs(v)-role.speedCap)*25-3*d1+(closing?Math.abs(v)*12:0)+c.cost*.35):score;
+  scored.push({choice:c,score:retreatScore,preferred,brake,stoppingDistance:stop,reserve,spare,forecast,exit});
  }
  return scored.sort((a,b)=>a.score-b.score||a.choice.cost-b.choice.cost||Math.abs(a.choice.position.speed)-Math.abs(b.choice.position.speed)||a.choice.position.speed-b.choice.position.speed);
 }
