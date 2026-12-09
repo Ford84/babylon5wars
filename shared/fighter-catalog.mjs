@@ -1,3 +1,5 @@
+import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
+import {reviewedVorlonFighterCarrier} from './vorlon-power.mjs';
 import {VORLON_ASSAULT_FIGHTER_STAGED} from './vorlon-assault-fighter-source.mjs';
 import {VORLON_HEAVY_FIGHTER_SOURCE} from './vorlon-heavy-fighter-source.mjs';
 import {earthFighterCompatible} from './earth-fleet-restrictions.mjs';
@@ -80,11 +82,23 @@ export function fighterFlightData(id){
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
+// The publisher FAQ expressly permits the reviewed Vorlon Assault Fighter
+// to use normal Vorlon fighter bays, occupying two boxes, without catapults.
+// Restrict the exception to the already reviewed single-bay carrier profiles.
+export function fighterHangarBoxCost(f){
+ return isVorlonAssaultFighter(f)&&f.specialRules?.hangarBoxesPerFighter===2&&f.specialRules?.usesCatapult===false?2:1;
+}
+export function fighterComplementBoxes(flights){
+ return (flights??[]).reduce((n,f)=>n+f.fighters.length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
+}
 export function fighterAllowedInHangar(ship,f){
+ if(isVorlonAssaultFighter(f))return fighterHangarBoxCost(f)===2&&reviewedVorlonFighterCarrier(ship)&&ship.hangar.fighters>=2;
  const h=ship?.hangar;
  return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
-export function fighterOptionsForCarrier(ship){
- if(!(ship?.hangar?.fighters>=6))return [];
- return FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.fighterCount===6&&fighterAllowedInHangar(ship,f));
+export function fighterOptionsForCarrier(ship,{stagedAssault=false}={}){
+ const capacity=ship?.hangar?.fighters??0;
+ const ordinary=FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.fighterCount===6&&capacity>=6&&fighterAllowedInHangar(ship,f));
+ // Explicit internal test seam; no fleet route, client or preview enables it.
+ return stagedAssault&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...ordinary,VORLON_ASSAULT_FIGHTER_STAGED]:ordinary;
 }

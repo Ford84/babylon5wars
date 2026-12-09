@@ -6,7 +6,7 @@ import {ammunitionReloadOptions,reloadFighterAmmunition,carrierAmmunitionStocks,
 import {hullProfile} from './hull-registry.mjs';
 import {fighterRepairOccupants,recoverableDropout} from './fighter-repair.mjs';
 // Kitchen Sink 10.1.2, 10.1.5.1–3. Recover only surviving craft, retain damage.
-import {fighterFlightData,fighterAllowedInHangar} from './fighter-catalog.mjs';
+import {fighterFlightData,fighterAllowedInHangar,fighterHangarBoxCost} from './fighter-catalog.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
 import {hangarOperationTurns,fullHangarTurns} from './hangar-duration.mjs';
 import {crewQuality} from './crew-rules.mjs';
@@ -18,11 +18,11 @@ export function fighterHangarOptions(s,ship,hull,available,bays=null){
  const t=ship.private_state.trial,capacity=Math.max(0,(hull.hangar?.fighters??0)-(t.boarding?.fighters??0)),quality=crewQuality(hull),slow=vorlonHangarSlow(hull,t,t.condition.effects.hangarSlow??0);
  const aboard=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'),pilotTurns=hangarOperationTurns(2,quality,slow),combineTurns=hangarOperationTurns(1,quality,slow),reserve=t.replacementPilots??Math.floor((hullProfile(t.libraryId)?.hangar?.fighters??hull.hangar?.fighters??0)/2);
  const availableFor=f=>!bays||bays.some(b=>b.systemId===f.hangarBayId&&b.available),slowFor=f=>bays?vorlonHangarSlow(hull,t,hangarBayCriticals(hull,t.condition.effects,f.hangarBayId).slow):slow;
- const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot});
+ const slot=(f,x)=>({id:f.id+':'+x.slot,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot,...(fighterHangarBoxCost(fighterFlightData(f.flightType))===2?{boxes:2,individual:true}:{})});
  const recover=available&&capacity?(s.fighterFlights??[]).filter(f=>f.status==='deployed'&&f.owner_id===ship.owner_id&&fighterAllowedInHangar(hull,fighterFlightData(f.flightType))&&f.q===ship.q&&f.r===ship.r&&heading(f)===heading({...ship,motionFacing:t.movement?.state?.motionFacing??ship.facing})&&Math.abs(f.speed)>=Math.abs(ship.speed)&&Math.abs(f.speed)<=Math.abs(ship.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>active(f).map(x=>slot(f,x))):[];
  const pilots=available&&reserve?aboard.filter(f=>f.owner_id===ship.owner_id&&availableFor(f)&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(2,quality,slowFor(f))).flatMap(f=>[...active(f).filter(x=>x.pilot==='injured'),...f.fighters.filter(x=>x.derelictRecovered&&!x.destroyed&&x.pilot==='killed')].map(x=>slot(f,x))):[];
  const eligible=available?aboard.filter(f=>availableFor(f)&&active(f).length&&fullHangarTurns(f,s.turn)>=hangarOperationTurns(1,quality,slowFor(f))):[];
- const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&active(a).length+active(b).length<=6).flatMap(b=>{
+ const combine=eligible.flatMap((a,i)=>eligible.slice(i+1).filter(b=>a.flightType===b.flightType&&!fighterFlightData(a.flightType).specialRules?.individualCombat&&active(a).length+active(b).length<=6).flatMap(b=>{
   if(!bays||a.hangarBayId===b.hangarBayId)return [{id:JSON.stringify([a.id,b.id]),flightIds:[a.id,b.id],label:a.label+' + '+b.label,...(bays?{bayId:a.hangarBayId}:{})}];
   // Shift the ready fighters into a single compatible operational bay; repairs stay in place.
   const ready=new Set([a,b].flatMap(f=>active(f).map(x=>f.id+':'+x.slot)));
@@ -40,8 +40,8 @@ export function validateFighterHangar(s,ship,o,{recoverFighters=[],replacePilots
  for(const [ids,options] of [[recoverFighters,h.recover],[replacePilots,h.pilots],[recombineFlights,h.combine]])if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!options.some(x=>x.id===id)))fail('Invalid fighter hangar selection');
  const r=recoverFighters.map(id=>h.recover.find(x=>x.id===id)),p=replacePilots.map(id=>h.pilots.find(x=>x.id===id)),c=recombineFlights.map(id=>h.combine.find(x=>x.id===id)),used=c.flatMap(x=>x.flightIds);
  if(p.length>h.reserve||new Set(used).size!==used.length||p.some(x=>loss.includes(x.id)||launchFighters.includes(x.flightId))||used.some(id=>launchFighters.includes(id)||loss.some(x=>x.startsWith(id+':'))))fail('Conflicting fighter servicing orders');
- const remaining=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'&&(launchFighterSlots!==null||!launchFighters.includes(f.id))).reduce((n,f)=>n+[...active(f),...fighterRepairOccupants(f)].filter(x=>!loss.includes(f.id+':'+x.slot)&&!launchFighterSlots?.includes(f.id+':'+x.slot)).length,0);
- if(r.length&&remaining+r.length>h.capacity)fail('Fighter hangar capacity exceeded');
+ const remaining=(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard'&&(launchFighterSlots!==null||!launchFighters.includes(f.id))).reduce((n,f)=>n+[...active(f),...fighterRepairOccupants(f)].filter(x=>!loss.includes(f.id+':'+x.slot)&&!launchFighterSlots?.includes(f.id+':'+x.slot)).length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
+ if(r.length&&remaining+r.reduce((n,x)=>n+(x.boxes??1),0)>h.capacity)fail('Fighter hangar capacity exceeded');
  return {recover:r,pilots:p,combine:c,ammunition};
 }
 function freshId(s,ship){let i=1,id;do{id=ship.id+'-flight-serviced-'+s.turn+'-'+i++;}while(s.fighterFlights.some(f=>f.id===id));return id;}

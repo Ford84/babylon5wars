@@ -1,3 +1,4 @@
+import {fighterComplementBoxes} from './fighter-catalog.mjs';
 import {isOpponentBehaviour} from './opponent-behaviour.mjs';
 import {modernMountCard} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull,initialiseVorlonTrial,vorlonScenarioCharge} from './vorlon-power.mjs';
@@ -44,7 +45,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   validateSatelliteDeployment(hull,row.speed??0,t.satelliteControl);
   if(isOrbitalSatellite(hull)&&mapEnvironment!=='normal-space')fail('Orbital satellites require normal space');
   if(isOrbitalSatellite(hull)&&!operations)fail('Orbital satellites require full operations battles');
-  const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighters.count,flyers.count);
+  const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{}),boarding=boardingPurchase(hull,t.boarding??{},fighterComplementBoxes(t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)),flyers.count);
   validateFleetHangarAllocation(hull,{...fighters,flights:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)},flyers,boarding);
   const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   if(t.chameleon!==undefined)fail('Pre-existing Chameleon battle state is not a setup order');
