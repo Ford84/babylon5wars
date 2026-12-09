@@ -1,3 +1,4 @@
+import {isVorlonAssaultFighter,individualAssaultAttack} from './vorlon-assault-fighter.mjs';
 import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defences.mjs';
 import {fighterMissileLoss} from './fighter-ammunition.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -115,6 +116,7 @@ export function resolveFlightAttack(flight,chanceToHit,roll,weapon=fighterFlight
  if(!Number.isSafeInteger(chanceToHit))throw new RangeError('chance to hit');
  if(!Number.isInteger(roll)||roll<1||roll>20)throw new RangeError('d20');
  const data=fighterFlightData(flight.flightType);
+ if(isVorlonAssaultFighter(data))return individualAssaultAttack(data,flight,chanceToHit,roll,weapon);
  if(weapon.snapFire){const hits=roll<=chanceToHit?1:0;return {chanceToHit,roll,activeCount:1,fraction:hits?'all':'0',hits,misses:1-hits,weapon:weapon.name,gunHits:hits,linked:false,individual:true};}
  const activeCount=eligibleFighterSlots(flight).length;
  const margin=chanceToHit-roll;

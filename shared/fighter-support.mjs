@@ -16,7 +16,7 @@ export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);
  if(n.lastCriticalTurn===turn||!damaged.length||!n.fighters.some(x=>survivingFighter(x,d)))return {flight:n,result:null};
- const c=n.flightCriticals??={},roll=die(20),total=roll+damaged.length-1;
+ const c=n.flightCriticals??={},roll=die(20),total=roll+damaged.length-1+(d.specialRules?.fighterCriticalModifier??0);
  n.lastCriticalTurn=turn;let effect='none',slot=null;
  if(total>=22||total>=20){
   const eligible=damaged.filter(x=>survivingFighter(x,d));

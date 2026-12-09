@@ -1,8 +1,10 @@
+import {isVorlonAssaultFighter,assaultFighterWeaponOptions} from './vorlon-assault-fighter.mjs';
 import {tailGunnerBusy} from './fighter-navigators.mjs';
 import {rollDice} from './dice.mjs';
 import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
 export function fighterWeaponOptions(data){
+ if(isVorlonAssaultFighter(data))return assaultFighterWeaponOptions(data);
  if(data.weapon.fighterShotBudget===2&&data.weapon.combinedShot){
   const w={...data.weapon,rechargeTurns:data.weapon.rechargeTurns??1};
   return [{...w,id:'primary',name:w.name+' (Shot 1)',shotSlots:[1]},{...w,id:'secondary',name:w.name+' (Shot 2)',shotSlots:[2]},{...w,...w.combinedShot,id:'combined',name:w.name+' (Combined)',shotSlots:[1,2],interceptRating:null}];
@@ -56,7 +58,7 @@ export function fighterWeaponFireControl(weapon,targetSizeIndex){
 
 // Separate the independent tail gun from ordinary mutually-exclusive gun modes.
 export function fighterWeaponOrderKey(data,weaponId='primary'){
- if(data.weapon.fighterShotBudget===2)return weaponId;
+ if(data.weapon.fighterShotBudget===2||isVorlonAssaultFighter(data))return weaponId;
  if(data.ammunitionWeapon?.snapFire&&/^snap-[1-6]$/.test(weaponId))return weaponId;
  return data.tailWeapon&&weaponId==='tail'?'tail':'main';
 }
