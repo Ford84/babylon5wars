@@ -1,4 +1,7 @@
-import {AI_LIMITS,aiObservation,decideBasicAI} from './battle-ai.mjs';
+import {aiEWCommand,aiFireCommand} from './battle-ai-combat.mjs';
+import {validateFireDeclaration} from './fire-orders.mjs';
+import {inDarkMatter,darkMatterContact} from './dark-matter-battle.mjs';
+import {AI_LIMITS,aiObservation,decideBasicAI,rankAITargets} from './battle-ai.mjs';
 import {purchasedUsableEW} from './sensor-arrays.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
@@ -103,8 +106,16 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.opponentBehaviour==='basic'){
    const shipAction=['power','ew','fire'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
    if(shipAction&&ship?.owner_id===id&&live(ship,s.turn)){
-    targetShipId=ship.id;decision=decideBasicAI(aiObservation(s,id,ship,command.type));
+    targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
     command=decision.command??command;
+    if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
+    if(command.type==='fire'){
+     // This guard is the normal server declaration validator, not an AI input.
+     // It can reject a proposed shot but cannot expose hidden orders to policy.
+     const units=attackShips(s).flatMap(u=>{if(u.owner_id===id||!inDarkMatter(s,u))return [u];const contact=darkMatterContact(s,id,u.id);return contact?[{...u,q:contact.q,r:contact.r}]:[];});
+     const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
+     command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot});
+    }
    }else decision={command:null,reason:'required-passive-action'};
   }
   const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
