@@ -25,16 +25,16 @@ const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
 const trial=u=>u.private_state.trial;
 function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
- const {fighters=false,...battleOptions}=options;
+ const {fighters=false,fleet=false,...battleOptions}=options;
  const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{}}}});
- const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3)];
+ const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
  assert.throws(()=>programCSSStagedShip({game,row:rows[1],actorId:'p1',command,lookup:hullProfile,catalogue}));
  rows[1].private_state=programCSSStagedShip({game,row:rows[1],actorId:'p2',command,lookup:hullProfile,catalogue});
  assert.ok(!JSON.stringify(cssStagingShips(rows,'p1')).includes(id));
  const s=createBattle(rows,members,'standard',{combatFlow:'automatic',...battleOptions});
- return {...s,cssInteractiveResearch:1};
+ return {...s,cssInteractiveResearch:fleet?2:1};
 }
 const act=(s,p,c,die=()=>5)=>executeCSSResearchCommand(s,p,c,die);
 const marked=d=>Object.values(d.tracks).reduce((n,t)=>n+t.marked,0);
@@ -132,4 +132,34 @@ test('observer identity drives summary, tactical model, SCS and damage; revelati
  assert.equal(observerSheetKey(revealed),'b:'+id);
  assert.equal(scsDamageMarkers(revealed.public_state.damage,id).length,2);
  assert.equal(revealedOwn.private_state.apparentShip,undefined);
+});
+
+import {privateMultiplayerView} from '../shared/private-multiplayer-view.mjs';
+test('four-ship operations coordinator owns every ship and safely projects Rutarian launch/recovery',t=>{
+ let s=fresh(t,{operations:true,fighters:true,fleet:true});
+ assert.equal(cssResearchInteractive(s),true);
+ assert.equal(s.ships.length,4);
+ assert.throws(()=>act(s,'p1',{type:'power',shipId:'b'}));
+ s=act(s,'p1',{type:'power',shipId:'a'});assert.equal(s.phase,'power');assert.equal(s.locks.p1,undefined);
+ s=act(s,'p2',{type:'power',shipId:'b'});
+ s=act(s,'p1',{type:'power',shipId:'c'});
+ s=act(s,'p2',{type:'power',shipId:'d'});assert.equal(s.phase,'initiative');
+ assert.equal(privateMultiplayerView(s,'p1').ships.length,4);
+ assert.equal(privateMultiplayerView(s,'p1').fighterFlights.length,0);
+ assert.equal(privateMultiplayerView(s,'p2').fighterFlights.length,2);
+ assert.ok(!JSON.stringify(privateMultiplayerView(s,'p1')).includes(id));
+ // A prepared hangar phase isolates the actual carrier command and projection.
+ // Whole multi-turn acceptance remains a distinct test.
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':hangar';
+ const options=privateMultiplayerView(s,'p2').hangars.b;
+ assert.equal(options.rate,6);assert.equal(options.fighterAboard.length,2);
+ assert.ok(options.fighterSupport);assert.equal(privateMultiplayerView(s,'p1').hangars.b,undefined);
+ const flight=options.fighterAboard[0].id;
+ assert.throws(()=>act(s,'p1',{type:'hangar',shipId:'b',launchFighters:[flight]}));
+ s=act(s,'p2',{type:'hangar',shipId:'b',launchFighters:[flight]});
+ const enemy=privateMultiplayerView(s,'p1'),own=privateMultiplayerView(s,'p2');
+ assert.equal(enemy.fighterFlights.length,1);assert.equal(enemy.fighterFlights[0].fighters.length,6);
+ assert.equal(enemy.fighterFlights[0].carrierId,undefined);assert.equal(enemy.fighterFlights[0].weaponHistory,undefined);
+ assert.equal(own.fighterFlights.filter(f=>f.status==='deployed').length,1);
+ assert.ok(!JSON.stringify(enemy).includes(id));assert.ok(!JSON.stringify(enemy).includes(source.name));
 });

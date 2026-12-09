@@ -41,7 +41,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   s.attacks=s.cssShipTier.attacks.map(a=>cssPublicAttack(a,s.cssShipTier.snapshot,hullProfile));
   record(s,'css_public_fire',{attacks:s.attacks});
  }
- const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die,{interactivePrivate:s.cssInteractiveResearch===1});
+ const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die,{interactivePrivate:[1,2].includes(s.cssInteractiveResearch)});
  const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  tier.privateChoices=adjudication.privateChoices;
  const privatePending=adjudication.pending[0];

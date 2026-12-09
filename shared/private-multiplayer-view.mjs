@@ -15,6 +15,6 @@ export function privateMultiplayerView(s,viewerId){
   return {...u,public_state:{...u.public_state,combatPoints:hull.combatPoints,travelFacing}};
  });
  return {...visible,ships,phase:PLAY_PHASES.find(p=>p.id===phase),phases:PLAY_PHASES,
-  automated:true,operations:false,privateDefence:researchDefence,required:v.needsAction?[viewerId]:[],
+  automated:true,operations:!!s.operations,privateDefence:researchDefence,required:v.needsAction?[viewerId]:[],
   pending:[],declarations:[],defences:[],winner:s.status==='finished'?s.winner:null};
 }

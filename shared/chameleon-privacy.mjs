@@ -1,6 +1,8 @@
 import {CATEGORIES} from './adaptive-armour.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hangarOptions} from './carrier-operations.mjs';
+import {SHUTTLE} from './small-craft-state.mjs';
+import {movementHeading} from './movement-rules.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
@@ -46,7 +48,7 @@ export function cssPublicEvents(events){
   if(['css_apparent_defence_criticals','css_apparent_burst_criticals'].includes(e.type))return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
   if(e.type==='phase_advanced')return [{...base,to:e.to}];
-  if(e.type==='ship_moved')return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(['ship_moved','fighter_moved','shuttle_moved'].includes(e.type))return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(['fire_committed','defence_committed'].includes(e.type))return [{...base,playerId:e.playerId}];
   if(e.type==='ship_withdrew')return [{...base,shipId:e.shipId}];
   return [];
@@ -73,11 +75,13 @@ export function cssPrivateOperationsView(s,playerId){
  const visible=x=>x.owner_id===playerId||x.status==='deployed';
  const own=x=>x.owner_id===playerId;
  const geometry=x=>({id:x.id,owner_id:x.owner_id,kind:x.kind,q:x.q,r:x.r,facing:x.facing,speed:x.speed,status:x.status});
- const shuttles=(s.shuttles??[]).filter(x=>visible(x)&&x.kind==='shuttle'&&!x.craftType).map(x=>({...geometry(x),label:own(x)?x.label:'Shuttle',damage:x.damage,...(own(x)?{carrierId:x.carrierId,slot:x.slot}: {})}));
- const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true})),...(own(x)?{carrierId:x.carrierId}: {})}));
+ const selected=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,clone(x[k])]));
+ const travel=x=>x.speed===0?null:movementHeading(x);
+ const shuttles=(s.shuttles??[]).filter(x=>visible(x)&&x.kind==='shuttle'&&!x.craftType).map(x=>({...geometry(x),label:own(x)?x.label:'Shuttle',damage:x.damage,stats:clone(SHUTTLE),public_state:{libraryId:SHUTTLE.id,hullClass:'shuttle',travelFacing:travel(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},...(own(x)?selected(x,['carrierId','slot','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled']): {})}));
+ const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true,...(own(x)?selected(f,['pilot','armourLoss','derelictRecovered','lastDamagedTurn','lastDropoutTurn','shockDropoutTurn','ammunition','ammo','weaponHistory']):{})})),...(own(x)?selected(x,['carrierId','movement','motionFacing','initiative','launchedTurn','escapedTurn','weaponHistory','lastWeaponTurn','flightCriticals','thrustUsed','combatPivoted','hangarBayId','ammunition','ammo','schemaVersion']): {})}));
  const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{
   const h=hangarOptions(s,x);
-  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired}];
+  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired,lossOptions:h.lossOptions.map(c=>({id:c.id,label:c.label,...(c.boxes!==undefined?{boxes:c.boxes}:{})})),fighterSupport:clone(h.fighterSupport),rejoinFlights:clone(h.rejoinFlights??[])}];
  })):{};
  return {shuttles,fighterFlights,hangars};
 }
