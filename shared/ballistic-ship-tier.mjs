@@ -196,7 +196,7 @@ function resolveCSSBallisticTier(s,units,die){
   for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
+ for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>x.salvoId===a.publicCSSId&&x.hits>0))a.missileRevealed=true;}
  record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
  s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;

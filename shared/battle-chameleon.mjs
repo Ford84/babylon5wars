@@ -134,7 +134,7 @@ export function revealForObservedBallistics(s,u,salvos,lookup){
  const counts=new Map();
  for(const a of salvos)counts.set(a.weaponId,(counts.get(a.weaponId)??0)+a.count);
  for(const [id,count] of counts){
-  const profile=shipBallisticProfile(id),capacity=(h.weaponMounts??[]).filter(m=>m.weaponId===id).length*(profile?.capacity??0);
+  const profile=shipBallisticProfile(id),capacity=(h.weaponMounts??[]).filter(m=>m.weaponId===id).length*(profile?.magazine?1:profile?.capacity??0);
   if(count>capacity){storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));return;}
  }
 }

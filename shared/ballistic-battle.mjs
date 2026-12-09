@@ -115,7 +115,7 @@ export function revealBallisticLaunches(s){
  if(s.cssInteractiveResearch===2&&hasBattleChameleon(s)){
   s.ballisticSalvos.forEach((a,i)=>{a.publicCSSId=cssBallisticPublicId(a,i);});
   for(const u of s.ships)revealForObservedBallistics(s,u,s.ballisticSalvos.filter(a=>a.sourceId===u.id),hullProfile);
-  return s.ballisticSalvos.map(cssBallisticSalvoView);
+  return s.ballisticSalvos.map((a,i)=>cssBallisticSalvoView(a,i));
  }
  return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):publicShipMissileSalvo(x));
 }

@@ -159,8 +159,9 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
   const real=replay(p.actual,row.real,realGroups,disguise);
   if(real.pending)return {pending:{...real.pending,attackId:p.id,targetId:p.target.id,actorId:p.target.owner_id}};
   row.real=real.state;apparent??=real;
-  publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,trace:apparent.trace});
-  if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,trace:real.trace});
+  const salvoId=kind==='ballistic'?p.apparent.salvo.publicCSSId:undefined;
+  publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,...(salvoId?{salvoId,...(p.apparent.result.hits>0&&p.apparent.salvo.missileType?{missileType:p.apparent.salvo.missileType}:{})}:{}),trace:apparent.trace});
+  if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,...(kind==='ballistic'&&p.actual.result.hits>0&&p.actual.salvo.missileType?{missileType:p.actual.salvo.missileType}:{}),trace:real.trace});
   row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
   if(p.update)(p.individual?craftUpdates:flightUpdates).push(p.update);
  }

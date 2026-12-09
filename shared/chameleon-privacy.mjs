@@ -3,7 +3,7 @@ import {fighterFlightData} from './fighter-catalog.mjs';
 import {hangarOptions} from './carrier-operations.mjs';
 import {SHUTTLE} from './small-craft-state.mjs';
 import {movementHeading} from './movement-rules.mjs';
-import {cssBallisticSalvoView,cssTorpedoSupported} from './chameleon-ballistics.mjs';
+import {cssBallisticSalvoView,cssPublicBallisticSupported,cssDirectMissileTypes} from './chameleon-ballistics.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {armedShuttleProfile,armedShuttleName} from './combat-flyers.mjs';
 import {cssBoardingCraftSupported} from './chameleon-boarding.mjs';
@@ -52,7 +52,7 @@ export function cssPublicEvents(events){
   if(e.type==='css_public_fire')return [{...base,attacks:(e.attacks??[]).map(safeAttack)}];
   if(e.type==='css_public_burst_journal')return [{...base,attacks:(e.attacks??[]).map(a=>({attackId:a.attackId,entries:(a.entries??[]).filter(x=>['location','primary','aspect','section','system'].includes(x.kind)&&(typeof x.value==='string'||Number.isSafeInteger(x.value))).map(x=>({kind:x.kind,value:x.value}))}))}];
   if(e.type==='css_public_damage')return [{...base,outcomes:(e.outcomes??[]).map(safeOutcome)}];
-  if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,trace:safeOutcome({trace:a.trace}).trace}))}];
+  if(e.type==='css_grouped_fire'&&['ballistic','fighter'].includes(e.kind))return [{...base,kind:e.kind,attacks:(e.attacks??[]).map(a=>({id:a.id,shipId:a.shipId,targetId:a.targetId,roll:a.roll,hits:a.hits,targetNumber:a.targetNumber,...(e.kind==='ballistic'&&a.salvoId?{salvoId:a.salvoId,...(a.hits>0&&cssDirectMissileTypes.includes(a.missileType)?{missileType:a.missileType}:{})}:{}),trace:safeOutcome({trace:a.trace}).trace}))}];
   if(e.type==='css_apparent_adaptive_allocated')return [{...base,shipId:e.shipId,allocated:Object.fromEntries(CATEGORIES.filter(c=>Number.isSafeInteger(e.allocated?.[c])&&e.allocated[c]>0).map(c=>[c,e.allocated[c]]))}];
   if(['css_apparent_defence_criticals','css_apparent_burst_criticals'].includes(e.type))return [{...base,shipId:e.shipId,results:(e.results??[]).map(r=>({systemId:r.systemId,roll:r.roll,modifier:r.modifier,total:r.total,effects:[...r.effects]}))}];
   if(e.type==='chameleon_revealed')return [{...base,shipId:e.shipId}];
@@ -66,7 +66,7 @@ export function cssPublicEvents(events){
   if(e.type==='fighters_recovered')return [{...base,shipId:e.shipId,flightId:e.from??e.flightId,count:e.count}];
   if(e.type==='shuttle_launched')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(e.type==='shuttle_recovered')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId}];
-  if(e.type==='ballistic_launches_revealed')return [{...base,salvos:(e.salvos??[]).filter(cssTorpedoSupported).map((a,i)=>cssBallisticSalvoView(a.publicCSSId?a:{...a,publicCSSId:/^salvo-\d+-\d+$/.test(a.id)?a.id:undefined},i))}];
+  if(e.type==='ballistic_launches_revealed')return [{...base,salvos:(e.salvos??[]).filter(cssPublicBallisticSupported).map((a,i)=>cssBallisticSalvoView(a.publicCSSId?a:{...a,publicCSSId:/^salvo-\d+-\d+$/.test(a.id)?a.id:undefined},i))}];
   if(e.type==='pod_attachment')return [{...base,podId:e.podId,targetId:e.targetId,section:e.section,roll:e.roll,attached:e.attached===true}];
   if(['pod_detached','pod_destroyed_with_section'].includes(e.type))return [{...base,podId:e.podId,targetId:e.targetId}];
   if(e.type==='grapple_attachment')return [{...base,sourceId:e.sourceId,targetId:e.targetId,section:e.section,roll:e.roll,success:e.success===true}];
