@@ -6,7 +6,7 @@
   "class": "heavy_combat",
   "dataRevision": 1,
   "source": {
-    "publication": "Agents of Gaming \u2014 Variants-6",
+    "publication": "Agents of Gaming — Variants-6",
     "revision": "Version 1: 2E/V6",
     "page": 1,
     "archiveMember": "Variants-6/centauri varilon close escort.pdf",
@@ -1975,12 +1975,12 @@
         "kind": "structure",
         "section": "primary",
         "armour": 4,
-        "boxes": 51,
+        "boxes": 50,
         "rows": [
           6,
           6,
           14,
-          15,
+          14,
           6,
           4
         ],
@@ -2263,15 +2263,6 @@
               503.293,
               287.258,
               509.74701
-            ]
-          },
-          {
-            "id": "primary_structure:32",
-            "rect": [
-              280.80399,
-              503.29398,
-              287.258,
-              509.74799
             ]
           },
           {
@@ -3565,7 +3556,7 @@
     }
   },
   "damageDiagram": {
-    "totalBoxes": 304,
+    "totalBoxes": 303,
     "sourceSha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
     "status": "source-vector-partition-reviewed",
     "verifiedIndividualBoxes": true,
