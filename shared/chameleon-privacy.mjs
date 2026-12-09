@@ -37,6 +37,11 @@ const safeOutcome=o=>({attackId:o.attackId,targetId:o.targetId,damage:o.damage,.
 // A small audited event vocabulary. Anything not explicitly mapped is private
 // until the full ordinary journal has a corresponding safe projection.
 // No raw details, labels, system names, initiative bonuses or real CP totals.
+// Vortices are announced; their geometry and visible originating unit are
+// public. Engine damage, risk, recharge, forced closure and real name are not.
+export function cssJumpPointView(p){
+ return {id:p.id,kind:'jump-point',shipId:p.shipId,owner_id:p.owner_id,label:'Jump Point',q:p.q,r:p.r,facing:p.facing,openedTurn:p.openedTurn,activeTurn:p.activeTurn,status:p.status,sourceEnvironment:p.sourceEnvironment,destinationEnvironment:p.destinationEnvironment};
+}
 export function cssPublicEvents(events){
  return events.flatMap(e=>{
   const base={turn:e.turn,phase:e.phase,type:e.type};
@@ -57,6 +62,10 @@ export function cssPublicEvents(events){
   if(e.type==='fighters_recovered')return [{...base,shipId:e.shipId,flightId:e.from??e.flightId,count:e.count}];
   if(e.type==='shuttle_launched')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(e.type==='shuttle_recovered')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId}];
+  if(e.type==='jump_point_opened'&&e.point)return [{...base,shipId:e.shipId,point:cssJumpPointView(e.point)}];
+  if(e.type==='jump_point_activated')return [{...base,shipId:e.shipId,pointId:e.pointId,activeTurn:e.activeTurn}];
+  if(['jump_point_closed','jump_point_maintained'].includes(e.type))return [{...base,shipId:e.shipId,pointId:e.pointId}];
+  if(e.type==='unit_entered_jump_point')return [{...base,shipId:e.shipId,pointId:e.pointId,destinationEnvironment:e.destinationEnvironment}];
   if(e.type==='battle_finished')return [{...base,winner:e.winner??null}];
   return [];
  });

@@ -222,7 +222,7 @@ function postTurn(s,die){
  if(!s.operations){completeTurn(s,die);return;}
  for(const p of s.jumpPoints){
   if(p.status==='forming'){p.status='open';record(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}
-  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||s.turn>=p.activeTurn+3)closePoint(s,p);}
+  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||s.turn>=p.activeTurn+3)closePoint(s,p);}
  }
  next(s,'vortex_closure');
 }

@@ -6,6 +6,9 @@ import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,ch
 import {impossibleApparentAcceleration,apparentWeaponsCompatible,apparentMovementStep} from './chameleon-observation.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
+import {jumpPointRange,jumpPointMayMaintain} from './vorlon-power.mjs';
+import {crewJumpDelay,crewQuality} from './crew-rules.mjs';
+import {hexDistance} from './phases.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
 export function prepareChameleonTrial(hull,design,lookup,newDamage){
@@ -95,6 +98,24 @@ export function revealForObservedHangar(s,u,events,lookup){
  const lost=track&&(old.apparentDamage?.tracks?.[track.id]?.marked??0)>=track.boxes;
  const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
  if(impossible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Kitchen Sink §§10.3.5–10.3.8 (pp185–186), §10.6.1 (p195).
+// Only validated public vortex actions are evidence. Use the apparent
+// damage track and its own observed recharge history, not the real engine.
+export function observeCSSJump(s,u,point,action,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const engine=h.scs.systems.find(x=>x.kind==='jump-engine');
+ const history=old.apparentJump??{readyTurn:1};
+ if(action==='close'){
+  if(engine&&h.jumpDelay)storeReveal(s,u,old,{...old,apparentJump:{readyTurn:s.turn+crewJumpDelay(h.jumpDelay,crewQuality(h))}});
+  return;
+ }
+ const destroyed=engine&&(old.apparentDamage?.tracks?.[engine.id]?.marked??0)>=engine.boxes;
+ const incompatible=!engine||!h.jumpDelay||destroyed||hexDistance(u,point)>jumpPointRange(h)||
+  (action==='open'&&history.readyTurn>s.turn)||
+  (action==='maintain'&&!jumpPointMayMaintain(h,{},s.turn,point.activeTurn));
+ if(incompatible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
 // Ordinary activation announcements disclose power, not readiness or charge history.
 export function publicWeaponActivation(u,hull,turn,condition){

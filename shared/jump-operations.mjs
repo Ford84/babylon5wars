@@ -10,6 +10,8 @@ import {hexDistance} from './phases.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+import {observeCSSJump} from './battle-chameleon.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 
 import {failBattle as fail,recordBattleEvent as log} from './battle-state-access.mjs';
@@ -33,7 +35,7 @@ export function jumpCheck(s,ship,die){
  if(!engine)fail('No Jump Engine');
  const marked=t.condition.damage.tracks[engine.id]?.marked??0,boxes=engine.boxes,risk=Math.floor(marked*100/boxes);
  if(!risk)return null;
- const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check',presentation:thresholdExplanation({title:'Jump Engine Check Results',threshold:risk,lines:[marked+' Of '+boxes+' Jump Engine Boxes Damaged','Explosion Risk: '+risk+'%'],success:'Engine Explodes; Ship Destroyed',failure:'Engine Survives'})})(100),exploded=roll<=risk,result={roll,risk,exploded};
+ const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Jump Engine Check',...(chameleonDisguised(t.chameleon)?{privateTo:ship.owner_id}:{}),presentation:thresholdExplanation({title:'Jump Engine Check Results',threshold:risk,lines:[marked+' Of '+boxes+' Jump Engine Boxes Damaged','Explosion Risk: '+risk+'%'],success:'Engine Explodes; Ship Destroyed',failure:'Engine Survives'})})(100),exploded=roll<=risk,result={roll,risk,exploded};
  ship.private_state.trial.jump.lastCheck={turn:s.turn,...result};
  if(exploded){ship.private_state.trial.condition.damage.shipDestroyed=true;for(const p of s.jumpPoints.filter(p=>p.shipId===ship.id&&p.status!=='closed'))p.forcedClose=true;}
  log(s,'jump_engine_check',{shipId:ship.id,...result});return result;
@@ -45,7 +47,7 @@ export function openJumpPoint(s,ship,{q,r,facing},die){
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId);if(isCapacitorHull(hull)){const cost=vorlonJumpCost(hull,t,s.turn);Object.assign(t,payVorlonJump(hull,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
- const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
+ const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);observeCSSJump(s,ship,p,'open',hullProfile);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
 }
 export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))p.forcedClose=true;}
 export function noteEntry(s,unit,from){if(unit.q!==from.q||unit.r!==from.r)s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
@@ -60,12 +62,12 @@ export function enterJump(s,unit,id){
  const own=s.jumpPoints.find(p=>p.shipId===unit.id&&p.status!=='closed');if(own)own.forcedClose=true;
  log(s,'unit_entered_jump_point',{shipId:unit.id,pointId:p.id,destinationEnvironment:unit.escapedTo});
 }
-export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId),t=ship.private_state.trial;const hull=hullProfile(t.libraryId);const readyTurn=s.turn+crewJumpDelay(hull.jumpDelay,crewQuality(hull));t.jump.readyTurn=readyTurn;t.jump.maintaining=false;log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn});}
+export function closePoint(s,p){p.status='closed';const ship=s.ships.find(x=>x.id===p.shipId),t=ship.private_state.trial;const hull=hullProfile(t.libraryId);const readyTurn=s.turn+crewJumpDelay(hull.jumpDelay,crewQuality(hull));t.jump.readyTurn=readyTurn;t.jump.maintaining=false;observeCSSJump(s,ship,p,'close',hullProfile);log(s,'jump_point_closed',{shipId:p.shipId,pointId:p.id,readyTurn});}
 export function vortexClosure(s,ship,maintain){
  if(typeof maintain!=='boolean')fail('Choose whether to maintain the jump point');
  const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('No active jump point');
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn);
  const hull=hullProfile(t.libraryId);
  if(maintain&&(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullSystems(t.libraryId).some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||hexDistance(ship,p)>jumpPointRange(hull)||!jumpPointMayMaintain(hull,t,s.turn,p.activeTurn)))fail('This jump point must close');
- if(maintain){t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
+ if(maintain){observeCSSJump(s,ship,p,'maintain',hullProfile);t.jump.maintaining=true;log(s,'jump_point_maintained',{shipId:ship.id,pointId:p.id});}else closePoint(s,p);
 }

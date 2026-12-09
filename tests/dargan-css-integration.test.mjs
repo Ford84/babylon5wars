@@ -227,3 +227,51 @@ test('normal public hangar barrier conceals individual ship decisions and roster
  s=act(s,'p2',{type:'hangar',shipId:'d'});
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
 });
+
+import {observeCSSJump} from '../shared/battle-chameleon.mjs';
+import {cssPublicEvents,cssJumpPointView} from '../shared/chameleon-privacy.mjs';
+test('Dargan opens an ordinary jump point through the fleet coordinator without revealing engine damage or real name',t=>{
+ let s=fresh(t,{operations:true,fighters:true,fleet:true}),n=0;
+ for(let i=0;s.phase!=='jump_formation'&&i<50;i++){
+  const p=requiredActors(s)[0],own=s.ships.filter(u=>u.owner_id===p),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  if(s.phase==='power'||s.phase==='ew_commit')s=act(s,p,{type:s.phase==='power'?'power':'ew',shipId:ship.id});
+  else if(s.phase==='initiative'){const unit=own.find(u=>trial(u).initiative?.turn!==s.turn);s=act(s,p,{type:'initiative',unitId:unit.id},()=>++n);}
+  else assert.fail('Unexpected phase '+s.phase);
+ }
+ assert.equal(s.phase,'jump_formation');
+ const carrier=s.ships.find(u=>u.id==='b'),engine=real.scs.systems.find(x=>x.kind==='jump-engine');
+ trial(carrier).condition.damage.tracks[engine.id].marked=1;
+ const before=privateMultiplayerView(s,'p1');
+ assert.equal(before.jumpStatus.b,undefined);
+ assert.equal(privateMultiplayerView(s,'p2').jumpStatus.b.ready,true);
+ assert.throws(()=>act(s,'p1',{type:'jump',shipId:'b',open:true,q:carrier.q,r:carrier.r,facing:0}));
+ s=act(s,'p2',{type:'jump',shipId:'b',open:true,q:carrier.q,r:carrier.r,facing:0},sides=>sides);
+ const owner=privateMultiplayerView(s,'p2'),enemy=privateMultiplayerView(s,'p1'),point=enemy.jumpPoints[0];
+ assert.equal(point.status,'forming');assert.equal(point.activeTurn,2);assert.equal(point.label,'Jump Point');
+ assert.equal(owner.jumpPoints[0].id,point.id);
+ assert.equal(enemy.jumpStatus.b,undefined);
+ assert.equal(enemy.ships.find(u=>u.id==='b').public_state.libraryId,fake.id);
+ assert.ok(!JSON.stringify(enemy).includes(id));assert.ok(!JSON.stringify(enemy).includes(source.name));
+ const events=cssPublicEvents(s.journal);assert.ok(events.some(e=>e.type==='jump_point_opened'));
+ assert.ok(!events.some(e=>e.type==='jump_engine_check'));
+ assert.ok(!JSON.stringify(events).includes(source.name));
+ assert.deepEqual(cssPublicEvents(events),events);
+ assert.equal(trial(s.ships.find(u=>u.id==='b')).jump.lastCheck.risk>0,true);
+ // Observed closure sets the apparent engine's own recharge clock.
+ const u=s.ships.find(u=>u.id==='b'),saved=structuredClone(s),point2=s.jumpPoints[0];
+ observeCSSJump(s,u,point2,'close',hullProfile);
+ assert.equal(trial(u).chameleon.apparentJump.readyTurn,s.turn+fake.jumpDelay);
+ observeCSSJump(s,u,point2,'open',hullProfile);
+ assert.equal(trial(u).chameleon.reveal.reason,'incompatible-action');
+ // Apparent engine absent: an observed opening is impossible.
+ const v=saved.ships.find(x=>x.id==='b');
+ observeCSSJump(saved,v,point2,'open',()=>({...fake,jumpDelay:0}));
+ assert.equal(trial(v).chameleon.reveal.reason,'incompatible-action');
+});
+test('vortex projection never exports real creator label, recharge or forced closure',()=>{
+ const raw={id:'jump',kind:'jump-point',shipId:'b',owner_id:'p2',label:'Actual Secret Hull · Jump Point',q:4,r:4,facing:1,openedTurn:1,activeTurn:2,status:'open',sourceEnvironment:'normal-space',destinationEnvironment:'hyperspace',forcedClose:true,readyTurn:17};
+ const projected=cssJumpPointView(raw);
+ assert.equal(projected.label,'Jump Point');assert.equal(projected.forcedClose,undefined);assert.equal(projected.readyTurn,undefined);
+ const e=cssPublicEvents([{type:'jump_point_closed',turn:3,phase:'vortex_closure',shipId:'b',pointId:'jump',readyTurn:17}]);
+ assert.equal(e[0].readyTurn,undefined);assert.deepEqual(cssPublicEvents(e),e);
+});
