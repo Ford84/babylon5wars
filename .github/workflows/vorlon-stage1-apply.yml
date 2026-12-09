@@ -1,0 +1,100 @@
+name: Vorlon Stage 1 normal importer transaction
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-stage1-apply.yml']
+permissions:
+  contents: read
+jobs:
+  apply:
+    if: github.head_ref == 'diagnostic/vorlon-stage1-apply' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BASE: 76da9e338b1c1cc103e8935bf60b853923d24c03
+      TARGET: codex/vorlon-stage1-ships
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate exact reviewed import package and prepare bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'd27ef68d2d820e1abffc192860e4c8eecce230b21523dfcdc98a05e0060737a6  .diagnostics/vorlon-stage1-battle-tested-import.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/stage1-package" "$RUNNER_TEMP/stage1-bundles"
+          unzip -q .diagnostics/vorlon-stage1-battle-tested-import.zip -d "$RUNNER_TEMP/stage1-package"
+          p="$RUNNER_TEMP/stage1-package"
+          for ship in destroyer-escort scout transport; do
+            id="vorlon-$ship-v2-2e-sf"
+            b="$RUNNER_TEMP/stage1-bundles/$id"
+            mkdir -p "$b"
+            cp "$p/source-review-bundles/$id/source.pdf" "$p/source-review-bundles/$id/source-review.json" "$b/"
+            cp "$p/repository-overlay/ship-imports/$id/ship.json" "$b/"
+            cp "$p/repository-overlay/public/images/vorlon-$ship-live.svg" "$p/repository-overlay/public/images/vorlon-$ship-v2-schematic.svg" "$b/"
+          done
+      - name: Run normal importer against exact current main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          git checkout --detach "$BASE"
+          test -z "$(git status --porcelain)"
+          npm run import:ship -- "$RUNNER_TEMP/stage1-bundles" --batch | tee "$RUNNER_TEMP/stage1-preflight.log"
+          npm run import:ship -- "$RUNNER_TEMP/stage1-bundles" --batch --apply | tee "$RUNNER_TEMP/stage1-apply.log"
+          p="$RUNNER_TEMP/stage1-package"
+          for ship in destroyer-escort scout transport; do
+            id="vorlon-$ship-v2-2e-sf"
+            cp "$p/repository-overlay/docs/historical-scs/typography/$id.json" "docs/historical-scs/typography/$id.json"
+            for f in source-review.json source-evidence.json conversion-report.json browser-font-review.json; do
+              cp "$p/source-review-bundles/$id/$f" "ship-imports/$id/$f"
+            done
+          done
+          cp "$p/repository-overlay/tests/vorlon-stage1-registration.test.mjs" "$p/repository-overlay/tests/vorlon-stage1-battle.test.mjs" tests/
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const ids=['destroyer-escort','scout','transport'].map(s=>'vorlon-'+s+'-v2-2e-sf');
+          const old=(path)=>JSON.parse(execFileSync('git',['show',process.env.BASE+':'+path],{encoding:'utf8'}));
+          const newJson=(path)=>JSON.parse(readFileSync(path,'utf8'));
+          const oldE=old('shared/ship-acceptance-evidence.json'), newE=newJson('shared/ship-acceptance-evidence.json');
+          const oldA=old('shared/ship-activations.json'), newA=newJson('shared/ship-activations.json');
+          assert.deepEqual(newA.enabled,[...oldA.enabled,...ids].sort());
+          for(const [id,e] of Object.entries(oldE.records)) assert.deepEqual(newE.records[id],e,id);
+          assert.equal(Object.keys(newE.records).length,Object.keys(oldE.records).length+3);
+          for(const id of ids){
+            assert.equal(newE.records[id].approvalMode,'source-reviewed');
+            writeFileSync('ship-imports/'+id+'/source-review-receipt.json',JSON.stringify(newE.records[id],null,2)+'\n');
+          }
+          NODE
+          npm run verify:ship-activation | tee "$RUNNER_TEMP/stage1-activation.log"
+          node --test tests/vorlon-stage1-registration.test.mjs tests/vorlon-stage1-battle.test.mjs tests/vorlon-capacitor-movement.test.mjs | tee "$RUNNER_TEMP/stage1-focused.log"
+      - name: Commit only reviewed imports and tests to dedicated ship branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/vorlon/vorlon-{destroyer-escort,scout,transport}-v2-2e-sf*.mjs public/images/vorlon-{destroyer-escort,scout,transport}-{live,v2-schematic}.svg docs/historical-scs/typography/vorlon-{destroyer-escort,scout,transport}-v2-2e-sf.json ship-imports/vorlon-{destroyer-escort,scout,transport}-v2-2e-sf/ tests/vorlon-stage1-{registration,battle}.test.mjs
+          git diff --cached --stat
+          test -z "$(git diff --name-only)"
+          test -z "$(git ls-files --others --exclude-standard)"
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import and enable three source-reviewed Vorlon Stage 1 ships'
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          git push origin HEAD:"refs/heads/$TARGET"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/stage1-commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vorlon-stage1-transaction-evidence
+          path: ${{ runner.temp }}/stage1-*.log
+          retention-days: 3
