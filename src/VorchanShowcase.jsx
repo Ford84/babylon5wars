@@ -1,3 +1,4 @@
+import {installViewerWheel} from './viewer-wheel.mjs';
 import ShowcaseSheet from './ShowcaseSheet.jsx';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection,glbPreviewExtent,showcaseFormation} from '../shared/ship-assets.mjs';
@@ -13,7 +14,7 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 export {SHOWCASE_MODELS};
 const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false }) {
-  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused);
+  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null);
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
   const [status, setStatus] = useState('Loading model…');
 
@@ -61,6 +62,16 @@ function ModelViewport({ model, paused = false }) {
     controls.maxDistance = 140;
     if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
+    const initialDistance=camera.position.distanceTo(controls.target);
+    const reportZoom=()=>{host.dataset.cameraZoom=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);};
+    const zoom=factor=>{
+      if(!alive||pausedRef.current)return;
+      if(commonScale){camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix();}
+      else{const offset=camera.position.clone().sub(controls.target);offset.setLength(THREE.MathUtils.clamp(offset.length()/factor,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(offset);}
+      controls.update();reportZoom();
+    };
+    zoomRef.current=zoom;reportZoom();
+    const removeWheel=installViewerWheel(renderer.domElement,zoom,{blockNativeWheel:true,isActive:()=>alive&&!pausedRef.current});
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(Math.max(1,host.clientWidth), Math.max(1,host.clientHeight), false);
@@ -81,7 +92,7 @@ function ModelViewport({ model, paused = false }) {
     const animate = () => {
       frame = null;
       if (!alive || pausedRef.current) return;
-      controls.update();
+      controls.update();reportZoom();
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
@@ -118,7 +129,7 @@ function ModelViewport({ model, paused = false }) {
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);if(commonScale){mesh.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mesh),size=b.getSize(new THREE.Vector3()),centre=b.getCenter(new THREE.Vector3()),factor=model.previewSize/glbPreviewExtent(model,size);mesh.position.sub(centre).multiplyScalar(factor);mesh.scale.multiplyScalar(factor);}addFormation(mesh);setStatus(model.label+countLabel+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);if(model.previewRotation)object.rotation.set(...model.previewRotation);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);addFormation(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);addFormation(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+countLabel+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);if(model.previewRotation)object.rotation.set(...model.previewRotation);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);addFormation(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);addFormation(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+countLabel+' · drag to rotate · Shift + scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else (lease=acquireModelAsset(model)).ready.then(source=>{
       if(!alive)return;
       const loaded=source.clone();
@@ -134,7 +145,7 @@ function ModelViewport({ model, paused = false }) {
         mesh.rotation.set(...(model.previewRotation||MODEL_DEFAULTS.previewRotation));
         mesh.scale.setScalar((model.previewSize||28) / glbPreviewExtent(model,size));
         addFormation(mesh);
-        setStatus(`${model.label}${countLabel} · drag to rotate · scroll to zoom`);
+        setStatus(`${model.label}${countLabel} · drag to rotate · Shift + scroll to zoom`);
       }).catch(() => {
         if (alive) setStatus('Could not load this model. Please try another variant.');
       });
@@ -144,6 +155,7 @@ function ModelViewport({ model, paused = false }) {
       if(frame !== null) cancelAnimationFrame(frame);
       playback.current = null;
       observer.disconnect();
+      removeWheel();zoomRef.current=null;
       controls.dispose();
       group.clear();lease?.release();geometry?.dispose();tokenMaterial?.dispose();
       material.dispose();
@@ -158,6 +170,7 @@ function ModelViewport({ model, paused = false }) {
   return (
     <div className="model-viewer-wrap" data-model-paused={paused} style={paused?{visibility:'hidden',pointerEvents:'none'}:undefined} inert={paused?true:undefined}>
       <div className="model-viewer-status" aria-live="polite">{status}</div>
+      <div className="map3d-controls" role="group" aria-label="Model Zoom"><button type="button" onClick={()=>zoomRef.current?.(1/1.3)}>− Zoom Out</button><button type="button" onClick={()=>zoomRef.current?.(1.3)}>+ Zoom In</button></div>
       <div ref={mount} className="model-showcase-canvas" style={paused?{display:'none'}:undefined} aria-label={`${model.label} interactive 3D preview`} />
     </div>
   );
@@ -183,7 +196,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <h2 id="vorchan-showcase-title">3D Model Viewer</h2>
         <span>Public 3D preview</span>
       </div>
-      <p>Choose A Race, Then Inspect Its Ships, Light Combat Vessel Groups, Fighter Flights, Breaching Pod Groups And Shuttles. Drag To Rotate And Scroll To Zoom.</p>
+      <p>Choose A Race, Then Inspect Its Ships, Light Combat Vessel Groups, Fighter Flights, Breaching Pod Groups And Shuttles. Drag To Rotate And Hold Shift While Scrolling To Zoom.</p>
       <div className="model-showcase-controls">
         {showSelector && <><label htmlFor="model-race-choice">Race</label>
         <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{showcaseRaces.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
