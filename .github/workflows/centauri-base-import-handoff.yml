@@ -1,0 +1,26 @@
+name: Centauri base import handoff
+on:
+  push:
+    branches: [centauri-kraken-marcanos-activation]
+    paths:
+      - '.github/workflows/centauri-base-import-handoff.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package reviewed drafts and exact importer code (no original PDFs)
+        run: |
+          mkdir -p /tmp/base-import
+          git archive --format=tar.gz --output=/tmp/base-import/importer.tar.gz HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json docs/import-drafts/centauri-core tests
+          git rev-parse HEAD > /tmp/base-import/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centauri-base-import-kit
+          path: /tmp/base-import/
+          retention-days: 1
