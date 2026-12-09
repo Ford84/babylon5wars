@@ -17,7 +17,7 @@ test('validates physical gun identity, ownership, target arc and offensive order
  assert.throws(()=>declare('p1',[{...offence,targetId:'a'}]),/enemy/);
  assert.throws(()=>declare('p1',[{...offence,gun:3}]),/outside mount/);
  assert.throws(()=>declare('p1',[{...offence,order:0}]),/firing order/);
- assert.throws(()=>declare('p1',[{...offence,calledShot:'engine'}]),/Called shots/);
+ assert.throws(()=>declare('p1',[{...offence,calledShot:{section:'engine',systemId:null}}]),/Called shot/);
 });
 test('plasma cannot intercept, must specify charging interval',()=>{
  assert.throws(()=>declare('p1',[{shipId:'a',mountId:'plasma_forward',gun:1,role:'defensive'}]),/cannot intercept/);

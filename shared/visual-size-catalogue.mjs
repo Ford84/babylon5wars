@@ -88,6 +88,8 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "earth-delphi",
+    "earth-warlock",
     "vorlon-battle-destroyer",
     "centauri-altarian",
     "centauri-altarian-magnus",
@@ -155,6 +157,8 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "earth-apollo",
+    "earth-sagittarius",
     "earth-oracle-light-cruiser",
     "earth-hyperion-patrol-cruiser",
     "earth-oracle",
@@ -236,6 +240,7 @@ const familyGroups={
   ],
   "battleship": [
     "earth-nova",
+    "earth-nova-alpha",
     "earth-orestes",
     "centauri-octurion",
     "narn-bintak"
