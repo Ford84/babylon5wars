@@ -47,11 +47,15 @@ export default {
  "smallCraftDamageTracks": {"ordinaryShuttles":[[{"id":"shuttle-1-001","rect":[405,203.5,411.75,210.25]},{"id":"shuttle-1-002","rect":[411.75,203.5,418.5,210.25]},{"id":"shuttle-1-003","rect":[418.5,203.5,425.25,210.25]},{"id":"shuttle-1-004","rect":[425.25,203.5,432,210.25]},{"id":"shuttle-1-005","rect":[432,203.5,438.75,210.25]},{"id":"shuttle-1-006","rect":[438.75,203.5,445.5,210.25]},{"id":"shuttle-1-007","rect":[445.5,203.5,452.25,210.25]},{"id":"shuttle-1-008","rect":[452.25,203.5,459,210.25]},{"id":"shuttle-1-009","rect":[459,203.5,465.75,210.25]},{"id":"shuttle-1-010","rect":[465.75,203.5,472.5,210.25]},{"id":"shuttle-1-011","rect":[472.5,203.5,479.25,210.25]},{"id":"shuttle-1-012","rect":[479.25,203.5,486,210.25]}],[{"id":"shuttle-2-001","rect":[405,212.5,411.75,219.25]},{"id":"shuttle-2-002","rect":[411.75,212.5,418.5,219.25]},{"id":"shuttle-2-003","rect":[418.5,212.5,425.25,219.25]},{"id":"shuttle-2-004","rect":[425.25,212.5,432,219.25]},{"id":"shuttle-2-005","rect":[432,212.5,438.75,219.25]},{"id":"shuttle-2-006","rect":[438.75,212.5,445.5,219.25]},{"id":"shuttle-2-007","rect":[445.5,212.5,452.25,219.25]},{"id":"shuttle-2-008","rect":[452.25,212.5,459,219.25]},{"id":"shuttle-2-009","rect":[459,212.5,465.75,219.25]},{"id":"shuttle-2-010","rect":[465.75,212.5,472.5,219.25]},{"id":"shuttle-2-011","rect":[472.5,212.5,479.25,219.25]},{"id":"shuttle-2-012","rect":[479.25,212.5,486,219.25]}]]},
  "damageDiagram": {"status":"source-vector-extracted; disabled draft pending independent review","verifiedIndividualBoxes":true,"verifiedArmour":false,"totalBoxes":603,"sourceSha256":"733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596","smallCraftBoxes":24,"totalSmallCraftBoxes":24},
  "scsImage": "/images/vorlon-light-cruiser-v2-schematic.svg",
- "modelDeferred": true,
+ "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,
  "sourceMechanics": [{"id":"vorlon-capacitor-power","kind":"mechanic","description":"Shared Vorlon capacitor charge, recharge, damage, allocation and payment lifecycle for the Light Cruiser.","sourceReference":"2E Rules Compendium pp234–235"},{"id":"vorlon-light-cruiser-lightning-profile","kind":"mechanic","description":"Light Cruiser lightning strength selector maps one through four active cannon prongs to the four printed card profiles; all costs are paid from capacitor charge.","sourceReference":"Vorlon Light Cruiser SCS, Version 2: 2E/SF p1; Rules Compendium pp89–90"}],
  "vorlonWeaponProfile": "lightCruiser",
  "importContractVersion": 2,
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":27,"damageBoxCount":603,"mountCount":4,"sourceReviewed":false,"readyForCombat":false}
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":27,"damageBoxCount":603,"mountCount":4,"sourceReviewed":false,"readyForCombat":false},
+ "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":9.8,"previewSize":19.6,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "reuseModel": true
 };

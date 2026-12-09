@@ -5286,6 +5286,6 @@
     }
   ],
   "presentation": "catalogue",
-  "modelDeferred": true,
+  "modelDeferred": false,
   "selectable": true
 }

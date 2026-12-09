@@ -2521,7 +2521,7 @@
     "sourceSha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01"
   },
   "scsImage": "/images/vorlon-transport-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
   "selectable": false,
   "automaticCombatReady": false,
   "sourceMechanics": [
@@ -2554,5 +2554,9 @@
     "lightningProngs": 0,
     "discharge": true
   },
-  "agile": true
+  "agile": true,
+  "modelUrl": "/models/ships/vorlon-transport.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":3.5,"previewSize":7,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true
 }

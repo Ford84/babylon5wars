@@ -47,12 +47,16 @@ export default {
  "smallCraftDamageTracks": {"ordinaryShuttles":[]},
  "damageDiagram": {"status":"Independent source comparison complete; exact original vector damage cells verified; runtime acceptance pending","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":214,"smallCraftBoxes":0,"totalSmallCraftBoxes":0,"sourceSha256":"a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01"},
  "scsImage": "/images/vorlon-transport-v2-schematic.svg",
- "modelDeferred": true,
+ "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,
  "sourceMechanics": [{"id":"vorlon-capacitor-power","kind":"mechanic","description":"Single printed capacitor network with recharge and damage lifecycle","sourceReference":"2E Compendium PDF pp234–235"},{"id":"vorlon-modern-armament","kind":"mechanic","description":"Discharge Gun printed card; four independent shots and variable power","sourceReference":"2E Compendium PDF pp89–90; original SCS p1"},{"id":"first-one-advanced-armour","kind":"mechanic","description":"Advanced armour and sensor capabilities","sourceReference":"2E Compendium PDF pp232–233"},{"id":"vorlon-limited-autonomy","kind":"mechanic","description":"C&C loss and autonomous penalties","sourceReference":"2E Compendium PDF pp234–235"}],
  "vorlonModernArmament": {"lightningProngs":0,"discharge":true},
  "agile": true,
  "importContractVersion": 2,
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":16,"damageBoxCount":214,"mountCount":1,"sourceReviewed":false,"readyForCombat":false}
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":16,"damageBoxCount":214,"mountCount":1,"sourceReviewed":false,"readyForCombat":false},
+ "modelUrl": "/models/ships/vorlon-transport.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":3.5,"previewSize":7,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "reuseModel": true
 };
