@@ -1,3 +1,4 @@
+import {missileType} from '../shared/ship-missile-technology.mjs';
 import React,{useState,useEffect} from 'react';
 import {attackCalculation,damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult,elintExplanation} from '../shared/roll-presentation.mjs';
 import {InterceptionDetails} from './RollResults.jsx';
@@ -37,7 +38,7 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {e.event_type==='initiative_order'&&<p>{p.shipIds.map(label).join(' Then ')}</p>}
   {e.event_type==='css_public_fire'&&p.attacks?.map(a=><p key={a.id}>{label(a.shipId)} → {label(a.targetId)} · {a.weaponId.replaceAll('-',' ')} · D20 {a.roll} · Target {a.targetNumber} · {a.hit?'Hit':'Miss'}</p>)}
   {e.event_type==='css_public_damage'&&p.outcomes?.map((o,i)=><details key={o.attackId+':'+i}><summary>{label(o.targetId)} · {o.shipDestroyed?'Destroyed':'Damage Applied'}</summary>{o.trace?.length?traceRows(o.trace,o.targetId):<p>No Further Damage</p>}</details>)}
-  {e.event_type==='css_grouped_fire'&&p.attacks?.map(a=><details key={a.id}><summary>{label(a.shipId)} → {label(a.targetId)} · D20 {a.roll} · Target {a.targetNumber} · {a.hits} Hits</summary>{a.trace?.length?traceRows(a.trace,a.targetId):<p>No Further Damage</p>}</details>)}
+  {e.event_type==='css_grouped_fire'&&p.attacks?.map(a=><details key={a.id}><summary>{label(a.shipId)} → {label(a.targetId)} · D20 {a.roll} · Target {a.targetNumber} · {a.hits} Hits{a.missileType?' · '+missileType(a.missileType).name:''}</summary>{a.trace?.length?traceRows(a.trace,a.targetId):<p>No Further Damage</p>}</details>)}
   {['fighter_flight_launched','fighters_recovered'].includes(e.event_type)&&<p>{p.count} Fighters {e.event_type==='fighter_flight_launched'?'Launched':'Recovered'}</p>}
   {e.event_type==='shuttle_launched'&&<p>Hex ({p.q}, {p.r}) · Speed {p.speed}</p>}
   {e.event_type==='damage_resolved'&&<>{(p.attacks??[]).map(a=><details key={a.id}><summary>{label(a.shipId)} · {systemLabel(a.mountId,a.shipId)} · {a.hit?'Hit':'Miss'}</summary>{attackRows(a)}</details>)}{(p.outcomes??[]).map(o=><details key={o.attackId}><summary>{label(o.targetId)} · {o.alreadyDestroyed?'Already Destroyed':o.shipDestroyed?'Destroyed':'Damage Applied'}</summary>{o.trace?.length?traceRows(o.trace,o.targetId):<p>No Further Damage</p>}</details>)}</>}

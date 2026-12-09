@@ -470,7 +470,7 @@ test('reviewed Olympus magazines launch direct warheads privately and reveal the
    case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
    case 'movement':cmd={type:'movement-done'};break;
    case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
-   case 'fire_resolution':cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'fire_resolution':assert.ok(v.researchDefence.ballisticIncoming.every(x=>x.munitionLabel==='Missile'&&!Object.hasOwn(x,'missileType')));cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
    case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
    case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
    default:assert.fail('Unexpected '+s.phase);
