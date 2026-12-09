@@ -8,9 +8,10 @@ import {advanceHex,movementHeading} from './movement-rules.mjs';
 export const AI_LIMITS=Object.freeze({actionsPerCompletion:500,candidatesPerDecision:64,searchDepth:3});
 export const TARGET_SWITCH_MARGIN=8;
 export function aiObservation(state,actorId,ship,actionType){
- const visible=[];
+ const visible=[],friendlyPositions=[];
+ const revealedEW=['ew_disruption','jump_formation','movement','collision_resolution','weapon_movement','close_combat_ew','enormous_ew','combat_pivot','fighter_orders','fire_commit','fire_resolution'].includes(state.phase);
  for(const raw of state.ships){
-  if(raw.owner_id===actorId)continue;
+  if(raw.owner_id===actorId){friendlyPositions.push({id:raw.id,q:raw.q,r:raw.r,libraryId:raw.public_state?.libraryId,withdrawn:!!raw.withdrawn,destroyed:!!effectiveCondition(raw.private_state.trial,state.turn).shipDestroyed});continue;}
   const unit=darkMatterViewUnit(state,actorId,raw);
   if(!unit)continue;
   if(unit.contactOnly){visible.push({id:unit.id,q:unit.q,r:unit.r,contactOnly:true,contactType:unit.contactType,contactAge:unit.contactAge,contactCurrent:unit.contactCurrent});continue;}
@@ -21,11 +22,12 @@ export function aiObservation(state,actorId,ship,actionType){
   const damageFraction=mounts.length?damagedMounts/mounts.length:0;
   const speed=unit.speed??0;
   const travelFacing=speed===0?null:movementHeading({facing:unit.facing,motionFacing:t?.movement?.state?.motionFacing,speed});
-  visible.push({id:unit.id,ownerId:unit.owner_id,q:unit.q,r:unit.r,facing:unit.facing,speed,travelFacing,libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!condition?.shipDestroyed||!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed,damageFraction});
+  visible.push({id:unit.id,ownerId:unit.owner_id,q:unit.q,r:unit.r,facing:unit.facing,speed,travelFacing,libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!condition?.shipDestroyed||!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed,damageFraction,rolled:!!t?.movement?.state?.rolled,...(revealedEW&&t?.ewAllocation?.turn===state.turn?{defensiveEW:t.ewAllocation.defensive??0}:{})});
  }
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
+ if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,ownShip,enemies:visible,previousTargetId};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,previousTargetId};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
@@ -59,7 +61,7 @@ export function selectAITarget(observation){
  if(previous&&previous.targetId!==best.targetId&&best.score-previous.score<TARGET_SWITCH_MARGIN)return {targetId:previous.targetId,reason:'retain-target'};
  return {targetId:best.targetId,reason:previous?.targetId===best.targetId?'retain-target':'select-target'};
 }
-// Stage 2 selects and retains targets only; all actual commands remain passive.
+// Target selection remains independent of the Stage 3 combat policy.
 export function decideBasicAI(observation){
  return {command:null,...selectAITarget(observation)};
 }
