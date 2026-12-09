@@ -59,6 +59,15 @@ export function glbPreviewExtent(model,size){
  return Math.max(extent,1);
 }
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
+// Preview formations are display-only; the tactical formation and unit counts are unchanged.
+export function showcaseFormation(model){
+ const size=model.previewSize||MODEL_DEFAULTS.previewSize;
+ const category=model.visualSizeCategory;
+ const positions=category==='fighter'||(category==='shuttle'&&/breaching-pod|^scion$/.test(model.id))
+  ?FIGHTER_FORMATION.map(([x,z])=>[x/3,z/3])
+  :category==='shuttle'?[[0,-1.2],[-.9,.6],[.9,.6]]:[[0,0]];
+ return positions.map(([x,z])=>[x*size,z*size]);
+}
 export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'centauri-sentri-v3-2e-sf':{...SMALL_CRAFT_ASSETS.sentri,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'centauri-razik-v2-2e-sf':{...SMALL_CRAFT_ASSETS.razik,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
@@ -67,6 +76,9 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'centauri-rutarian-v2-2e-sf':{...SMALL_CRAFT_ASSETS.rutarian,mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-tishat-v2-2e-sf':{id:'tishat',label:'Tishat Medium Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-tishann-v1-r1':{id:'tishann',label:'Tishann Torpedo Fighter',url:'/models/fighters/minbari-tishat-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'earth-starfury-v3-2e-sf':{id:'earth-starfury',label:'Starfury Heavy Fighter (Aurora)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'earth-starfury-gamma-v1-2e-sf2':{id:'earth-starfury-gamma',label:'Anti-Raider Starfury (Aurora Gamma Model)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'earth-badger-v2-2e-sf':{id:'earth-badger',label:'Badger Long-Range Fighter',faction:'Earth Alliance',url:'/models/fighters/earth-badger.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,'fighter'))])));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -144,5 +156,6 @@ export const SHOWCASE_MODELS=Object.freeze([
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
- ...PREPARED_SHIP_MODELS.filter(m=>!['minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-sharlin-banded'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
+ ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'),
+ ...PREPARED_SHIP_MODELS.filter(m=>!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id)&&!['minbari-morshin-side-fins','minbari-morshin-tall-fins','minbari-sharlin-banded'].includes(m.id)&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!(m.id==='minbari-sharlin'&&hullProfile('minbari-sharlin-v3-2e-sf'))&&!(m.id==='minbari-tinashi'&&hullProfile('minbari-tinashi-v3-2e-sf'))&&!(m.id==='minbari-nial'&&FIGHTER_MODELS['minbari-nial-v3-2e-sf']))
 ]);
