@@ -6,6 +6,7 @@ import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
+import {systemDamageCapacity,damageCellCapacity} from '../shared/starbase-rules.mjs';
 import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {shipWeapon} from '../shared/weapon-catalog.mjs';
@@ -20,13 +21,14 @@ for(const h of hulls)test('Centauri record and damage overlay: '+h.id,async()=>{
  assert.equal(catalogue.automaticCombatReady,true);
  const result=validateShipRecord(catalogue);
  assert.deepEqual(result.issues,[],h.id);
- const tracks=Object.fromEntries(h.scs.systems.map(s=>[s.id,{marked:s.boxes}]));
+ const tracks=Object.fromEntries(h.scs.systems.map(s=>[s.id,{marked:systemDamageCapacity(h,s)}]));
  const markers=scsDamageMarkers({libraryId:h.id,tracks});
  assert.equal(markers.length,h.scs.systems.reduce((n,s)=>n+s.boxes,0));
  assert.equal(new Set(markers.map(m=>m.rect.join(','))).size,markers.length);
  for(const system of h.scs.systems){
   const actual=markers.filter(m=>m.systemId===system.id);
-  assert.deepEqual(actual.map(m=>m.rect),system.damageBoxes.map(b=>b.rect));
+  assert.deepEqual(actual.map(m=>m.rect.join(',')).sort(),system.damageBoxes.map(b=>b.rect.join(',')).sort());
+  for(const marker of actual)if(marker.damageCapacity!==undefined){const cell=system.damageBoxes.find(b=>b.id===marker.id);assert.equal(marker.markedDamagePoints,damageCellCapacity(h,system,cell));}
   for(const b of actual)assert.ok(b.rect[0]>=0&&b.rect[1]>=0&&b.rect[2]<=612&&b.rect[3]<=792,system.id+' outside SCS');
  }
  for(const [section,chart] of Object.entries(h.hitCharts)){
