@@ -1,0 +1,61 @@
+{
+  "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+  "configuration": "2206+",
+  "candidateRuntimeId": "centauri-plasma-kutai-v1-2e-s5-2206",
+  "sourceReview": "Historical presentation correction against Showdowns-5/centauri plasma kutai gunship.pdf, Version 1: 2E/S5 p1. The original states Unreliable (After 2205): Vulnerable to Criticals. 2206+ displays Unreliable and Vulnerable to Criticals unconditionally. The printed 2047 commissioning year, 500 points, eight weapon mounts, armour, arcs, all non-text geometry, and all 316 ship and 20 printed shuttle-track coordinates are unchanged. Original unembedded PDF font names were inspected (City-Medium, BadlocICG, EngraversGothicBT-Regular, OCR-A, OmniBlack); live text retains project font mapping and new labels use City. Source-derived static preview inspected; exact bundled font rendering of the original unembedded static outlines is not independently verified. Registered-game Chromium and merge gate pending.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "specifications and historical notes",
+      "samples": [
+        "Class:",
+        "2206+",
+        "Unreliable",
+        "Vulnerable to Criticals"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter fields",
+      "samples": [
+        "Centauri Plasma Kutai Gunship",
+        "Name:",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and ratings",
+      "samples": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ],
+  "artwork": {
+    "schematicSha256": "055afaef6b8023fdf6904d9c889964a8b7ad85a6329854f94e1f3e78c750396f",
+    "liveSha256": "5f0f4ad7c8e32ebe6e844b259177ad65386061cf2cedcc9d773d4d7d1498b4ef"
+  },
+  "standaloneBrowserStatus": "pending",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate"
+}
