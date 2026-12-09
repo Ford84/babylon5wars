@@ -1,0 +1,60 @@
+{
+  "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+  "configuration": "escort",
+  "candidateRuntimeId": "centauri-lupa-escort-v2-2e-v4",
+  "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Individual Lupa diagram, original weapon cards, printed year and points reconstructed from source vector selections. The normalized XML of both standalone assets matches the locally inspected reconstruction. All original damage coordinates verified against source and translated by (-120.60349000000002, -123.25) without resizing the 6.75pt squares; runtime and bundle geometry updated together. Source font names and glyph positions retained in editable SVG. Static outlines derive from the original unembedded PDF fonts; exact bundled-font rendering not yet independently verified. Registered-game Chromium typography and overlay acceptance pending. No system IDs or combat statistics changed.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "specifications and weapon datacards",
+      "samples": [
+        "Class:",
+        "ESCORT VARIANT",
+        "Point Value:"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter fields",
+      "samples": [
+        "Centauri Lupa Attack Boat",
+        "Name:",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and ratings",
+      "samples": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "mount numbers",
+      "samples": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "artwork": {
+    "schematicSha256": "4b24fbb58f0c0f954900f9b5d5d5287a317d5828efc18f197ffdef9a00723806",
+    "liveSha256": "52529b376ca176962be91917c4bea43200eaf69705ba075c9faadfdb133f5ab5"
+  },
+  "standaloneBrowserStatus": "pending",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate"
+}
