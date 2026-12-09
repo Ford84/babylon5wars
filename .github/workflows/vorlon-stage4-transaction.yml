@@ -1,0 +1,88 @@
+name: Vorlon Stage 4 reviewed import transaction
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-stage4-transaction.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.head_ref == 'diagnostic/vorlon-stage4-transaction' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      BASE: fdcf1013dd1dbe02a38f9f0a23ed0e67e799edf0
+      MECHANICS: codex/vorlon-stage4-archaic-weapons
+      SHIPS: codex/vorlon-stage4-heavy-destroyer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply reviewed weapon implementation and verify regression
+        run: |
+          set -euo pipefail
+          echo '8ee4941fbbcb9a9456baabf67bfd674ecc961fabe555431a452da4bbfb5f9541  .diagnostics/stage4-mechanics.zip' | sha256sum -c -
+          echo '5c5524862c2ee086f5424cfbfbb81adceaab692ce8c0d7c4b364d5b5969979a7  .diagnostics/stage4-specialists.zip' | sha256sum -c -
+          p="$RUNNER_TEMP/stage4"
+          mkdir -p "$p"
+          unzip -q .diagnostics/stage4-mechanics.zip -d "$p"
+          unzip -q .diagnostics/stage4-specialists.zip -d "$p"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          git checkout --detach "$BASE"
+          git apply --check "$p/mechanics.patch"
+          git apply "$p/mechanics.patch"
+          cp "$p"/overlay/shared/weapons/*.mjs shared/weapons/
+          cp "$p/overlay/tests/vorlon-stage4-weapons.test.mjs" tests/
+          cp "$p/stage4-status.md" docs/vorlon-stage4-review.md
+          node --test tests/*vorlon*.test.mjs | tee "$RUNNER_TEMP/stage4-mechanics.log"
+          npm run verify:ship-activation
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared scripts/ship-capability-report.mjs ship-imports/ship.schema.json src/WeaponActions.jsx tests/vorlon-stage4-weapons.test.mjs docs/vorlon-stage4-review.md
+          git commit -m 'Implement reviewed archaic Vorlon weapon cards and Heavy Destroyer capability'
+          test -z "$(git ls-remote --heads origin "refs/heads/$MECHANICS")"
+          git push origin HEAD:"refs/heads/$MECHANICS"
+      - name: Import Heavy Destroyer and stage remaining specialist sources
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/stage4"
+          python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'stage4'/'bundles'
+          f=p/'vorlon-heavy-destroyer-v1-2e-wa'/'ship.json'
+          j=json.loads(f.read_text())
+          parent=json.loads(pathlib.Path('ship-imports/vorlon-battle-destroyer-v2-2e-sf/ship.json').read_text())
+          assert j['variantOf']==parent['id']
+          j.update(modelUrl=parent['modelUrl'],modelFormat='glb-gzip',modelConfig=parent['modelConfig'],modelDeferred=False,reuseModel=True)
+          f.write_text(json.dumps(j,indent=2,ensure_ascii=False)+'\n')
+          PY
+          id=vorlon-heavy-destroyer-v1-2e-wa
+          node scripts/import-ship.mjs "$p/bundles/$id" --apply | tee "$RUNNER_TEMP/stage4-import.log"
+          for f in source-review.json source-evidence.json conversion-report.json browser-font-review.json asset-hashes.json; do cp "$p/bundles/$id/$f" "ship-imports/$id/$f"; done
+          cp "$p/bundles/docs/historical-scs/typography/$id.json" docs/historical-scs/typography/
+          id=vorlon-strike-cruiser-v1-2e-wa
+          node scripts/import-ship.mjs "$p/bundles/$id" --apply | tee "$RUNNER_TEMP/stage4-staged.log"
+          for f in source-review.json source-evidence.json conversion-report.json browser-font-review.json asset-hashes.json; do cp "$p/bundles/$id/$f" "ship-imports-pending/$id/$f"; done
+          id=vorlon-assault-fighter-v2-2e-sf2
+          mkdir -p "fighter-imports-pending/$id"
+          for f in "$p/bundles/$id/"*; do if [[ "$f" != *.pdf ]]; then cp "$f" "fighter-imports-pending/$id/"; fi; done
+          cp "$p/overlay/tests/vorlon-stage4-battle.test.mjs" tests/
+          npm run verify:ship-activation | tee "$RUNNER_TEMP/stage4-activation.log"
+          node --test tests/*vorlon*.test.mjs tests/visual-size-catalogue.test.mjs | tee "$RUNNER_TEMP/stage4-ships.log"
+          git diff --check
+          git add shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/vorlon/ public/images/vorlon-heavy-destroyer* ship-imports/vorlon-heavy-destroyer* ship-imports-pending/vorlon-strike-cruiser* fighter-imports-pending/vorlon-assault-fighter* docs/historical-scs/typography/vorlon-heavy-destroyer* tests/vorlon-stage4-battle.test.mjs
+          git commit -m 'Import reviewed Heavy Destroyer and retain disabled specialist development sources'
+          test -z "$(git ls-remote --heads origin "refs/heads/$SHIPS")"
+          git push origin HEAD:"refs/heads/$SHIPS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage4-transaction-logs
+          path: ${{ runner.temp }}/stage4-*.log
+          retention-days: 7
