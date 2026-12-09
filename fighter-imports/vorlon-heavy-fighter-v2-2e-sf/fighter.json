@@ -5287,5 +5287,5 @@
   ],
   "presentation": "catalogue",
   "modelDeferred": true,
-  "selectable": false
+  "selectable": true
 }
