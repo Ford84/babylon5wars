@@ -6,13 +6,13 @@ import {fighterCardStats,craftCardStats,weaponCardRows,fighterSpecialRules,fight
 // Cards are generated from the same immutable catalogue records used by the game.
 // The original FCS remains separately available; never depict a carrier as a craft.
 function Stats({rows}){return <dl className="craft-card-stats">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>;}
-function Defences({data,armour}){return <table className="craft-card-table"><thead><tr><th>Facing</th><th>Defence</th><th>Armour</th></tr></thead><tbody>{['forward','port','starboard','aft'].map(k=><tr key={k}><td>{k[0].toUpperCase()+k.slice(1)}</td><td>{data?.[k]??'—'}</td><td>{typeof armour==='number'?armour:armour?.[k]??'—'}</td></tr>)}</tbody></table>;}
+function Defences({data,armour,shielded}){return <table className="craft-card-table"><thead><tr><th>Facing</th><th>Defence</th><th>Armour</th></tr></thead><tbody>{['forward','port','starboard','aft'].map(k=><tr key={k}><td>{k[0].toUpperCase()+k.slice(1)}</td><td>{data?.[k]??'—'}{shielded?.[k]!=null?' ('+shielded[k]+')':''}</td><td>{typeof armour==='number'?armour:armour?.[k]??'—'}</td></tr>)}</tbody></table>;}
 function WeaponCard({weapon,arcs}){if(!weapon)return <p>Unarmed</p>;return <section className="craft-weapon-card"><h4>{weapon.name??weapon.label??weapon.id}</h4><Stats rows={weaponCardRows(weapon)}/>{arcs&&Object.keys(arcs).length>0&&<p>Firing Arcs (relative to forward): {Object.entries(arcs).map(([id,a])=>'Gun '+id+': '+a.start+'°–'+a.end+'° ('+a.coverageDegrees+'°)').join(' · ')}</p>}</section>;}
 export function FighterReference({fighter:f,hasOriginal=false}){
  const layout=fighterDamageLayout(f),width=Math.max(1,...layout.map(p=>p[0]+1)),height=Math.max(1,...layout.map(p=>p[1]+1)),rules=fighterSpecialRules(f);
  return <section className="small-craft-card" role="img" aria-label={f.name+' generated reference sheet'} data-fighter-card={f.id}>
- <h3>{f.name}</h3><p>{f.faction} · {f.class} · Service year {f.serviceYear}</p>
- <Stats rows={fighterCardStats(f)}/><Defences data={f.defence} armour={f.armour}/>
+ <h3>{f.name}</h3><p>{f.faction} · {f.class} · Service {f.serviceEra??f.serviceYear}</p>
+ <Stats rows={fighterCardStats(f)}/><Defences data={f.defence} armour={f.armour} shielded={f.shieldedDefence}/>
  <h4>Weapons</h4>{[f.weapon,f.alternateWeapon,f.ammunitionWeapon].filter(Boolean).map((w,i)=><WeaponCard key={i} weapon={w}/>)}
  {rules.length>0&&<><h4>Special Rules</h4><Stats rows={rules}/></>}
  {f.flightLevelCombat?.length>0&&<><h4>Relative Flight Level Combat</h4><Stats rows={f.flightLevelCombat.map(x=>[x.relative,x.fraction])}/></>}

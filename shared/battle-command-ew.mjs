@@ -1,3 +1,4 @@
+import {commitFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
 import {apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
@@ -45,6 +46,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   else if(Object.hasOwn(command,'apparentAdaptiveArmour'))fail('No active apparent adaptive armour');
   const shieldConfig=graviticShieldConfig(hull);
   if(shieldConfig||Object.hasOwn(command,'shieldProjectors'))t.advancedSystems=commitShieldProjectors(shieldConfig,t.advancedSystems,t.powerAllocation,{turn:s.turn,orders:command.shieldProjectors??{},source:ship,targets:attackShips(s).map(u=>({...u,enormous:hullProfile(u.private_state?.trial?.libraryId)?.class==='enormous'})),dead:e.destroyedSystems});
+  commitFighterAdaptiveEW(s,playerId,command.fighterAdaptiveArmour??{});
   commitAdaptiveDecision(t,s.turn,command.adaptiveArmour??{});
   if(Object.hasOwn(command,'meteorDefence')){
    if(!(s.scenario?.terrainHazards??[]).some(h=>h.type==='meteor-swarm'))fail('This scenario has no meteor swarms');

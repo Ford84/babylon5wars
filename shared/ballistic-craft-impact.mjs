@@ -9,7 +9,7 @@ import {elintAttackEffects} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
-import {jammerBlocksLink,sensorBypasses,unitHull} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses,unitHull,shieldForAttack} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
@@ -32,9 +32,10 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;
  const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const warheadModifier=flight?(ballisticSalvoProfile(salvo).missileFighterModifier??0):0;
- const targetNumber=defence+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const shield=flight?shieldForAttack({attacker:{...source,kind:'ballistic'},target,turn,range:0}):null;
+ const targetNumber=defence-(sensorBypasses(source,target)?0:shield?.strength??0)+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Ship Missile Attack':ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
- return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
+ return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.
 export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},source=null,usedSlots=[]}={}){
@@ -50,7 +51,7 @@ export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},
    else return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'fighterSlot',choices:slots}};
   }
   const v=a.volleys[i]??=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
-  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:weaponTechnologyOrigin(ballisticSalvoProfile(s),unitHull(source))});current=r.flight;trace.push(...r.results);selected.push(slot);}
+  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:weaponTechnologyOrigin(ballisticSalvoProfile(s),unitHull(source)),shieldStrength:p.shield?.strength??0,turn:p.turn??null,attackId:JSON.stringify([s.id,i])});current=r.flight;trace.push(...r.results);selected.push(slot);}
   else {const r=applyShuttleVolleys(target,current,{damage:v.damage});current=r.state;trace.push(...r.trace);}
  }
  return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};

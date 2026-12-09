@@ -1,5 +1,5 @@
 import {chaffPenalty} from './ship-missile-technology.mjs';
-import {jammerBlocksLink,sensorBypasses,sensorProfile} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses,sensorProfile,shieldForAttack} from './advanced-defences.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {podFireBlock} from './breaching-pod-rules.mjs';
 import {shuttleDefence} from './flyer-shuttle.mjs';
@@ -21,8 +21,10 @@ export function fighterWeaponArc(attacker,target,bearing,weapon){
 export function fighterAttackModifiers({attacker,target,weapon,range,defence,targetSizeIndex,targetJammer=target.kind==='fighter-flight'&&jammerBlocksLink(attacker,target,attacker.movement?.turn??1),lockedOn=!targetJammer}){
  // Class-FY at point blank: an individual direct shot, not a guided lock-on.
  if(weapon.snapFire){const ownJinking=-(attacker.jinking??0),targetJinking=-(target.jinking??0),bonus=weapon.snapAttackBonus;return {baseDefence:defence,lockedOn:false,stealthModifier:0,ew:{ownJinking,targetJinking,total:ownJinking+targetJinking},fireControl:0,rangePenalty:0,baseRangePenalty:0,jammerPenalty:0,defensivePenalty:targetJinking,snapBonus:bonus,chanceToHit:defence===null?null:defence+bonus+ownJinking+targetJinking};}
+ const shield=target.kind==='fighter-flight'?shieldForAttack({attacker,target,range,turn:attacker.movement?.turn??1}):null;
+ const shieldModifier=sensorBypasses(attacker,target)?0:-(shield?.strength??0);
  const ew=fighterEWModifiers({attacker,target,range});
- const baseRangePenalty=weapon.rangePenaltyPerHex*range;
+ const baseRangePenalty=-Math.ceil(-weapon.rangePenaltyPerHex*range/(weapon.rangeHexesPerStep??1));
  const jammerPenalty=targetJammer?baseRangePenalty:0;
  const defensivePenalty=Math.min(ew.targetJinking,jammerPenalty)||0;
  const rangePenalty=baseRangePenalty+(jammerPenalty<ew.targetJinking?jammerPenalty:0);
@@ -30,7 +32,7 @@ export function fighterAttackModifiers({attacker,target,weapon,range,defence,tar
  const stealth=!sensorBypasses(attacker,target)&&(target.kind==='fighter-flight'?fighterOperationalStats(target).specialRules?.stealth===true:sensorProfile(target)?.specialRules?.stealth===true||target.specialRules?.stealth===true);
  const stealthModifier=stealthDefenceModifier({stealth,lockedOn});
  const fireControl=fighterWeaponFireControl(weapon,targetSizeIndex),chaff=chaffPenalty(attacker);
- return {baseDefence:defence,lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,...(chaff?{chaff}:{}),chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total+chaff};
+ return {baseDefence:defence,lockedOn,stealthModifier,ew:adjustedEW,fireControl,rangePenalty,baseRangePenalty,jammerPenalty,defensivePenalty,...(chaff?{chaff}:{}),...(shield?{shield,shieldModifier}:{}),chanceToHit:defence===null?null:defence+stealthModifier+fireControl+rangePenalty+adjustedEW.total+chaff+shieldModifier};
 }
 export function fighterTargeting(attacker,target,{arcAllows=null,defenderDirection=null,blockingHexes=[],sameHexPrevious=attacker.sameHexPrevious?.[target.id]??null,weaponId='primary',turn=attacker.movement?.turn??1,targetJammer=jammerBlocksLink(attacker,target,turn)}={}){
  const data=fighterFlightData(attacker.flightType),range=hexDistance(attacker,target);
