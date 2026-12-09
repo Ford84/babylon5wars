@@ -1,4 +1,5 @@
 import {scopedDice} from './dice.mjs';
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 // B5W Second Edition (1999), printed p.60, Hyperspace Table.
 // Current is a shared, server-generated pre-movement roll, not a per-unit roll.
 // Reference rows mirror the existing resolver; no mechanics are changed.
@@ -57,10 +58,26 @@ export function describeHyperspaceCurrent(current){
  // Compendium PDF p233: First Ones interpret the shared roll differently.
  // No additional dice are rolled, and the public shared current is unchanged.
 export function hyperspaceCurrentForUnit(current,profile){
- if(!current||profile?.firstOneTechnology!==true)return current;
+ const explicitlyConfigured=profile?.firstOne?.capabilities&&typeof profile.firstOne.capabilities==='object';
+ if(!current||!hasFirstOneCapability(profile,'hyperspaceResistance')&&!(isFirstOneTechnology(profile)&&!explicitlyConfigured))return current;
  const c={...current};
  if(c.roll===14||c.roll===15){c.thrusterPenalty=0;c.smallCraftTurnDivisor=3;c.label='First Ones: No Change';}
  if([16,17,20].includes(c.roll)&&((c.shiftRoll>=6&&c.shiftRoll<=10)||(c.shiftRoll>=16&&c.shiftRoll<=20)))c.turnSteps=0;
  if(c.roll>=18)c.speedPercent=90;
  return c;
+}
+
+const SIZE_ORDER=['fighter','shuttle','medium','heavy_combat','capital','enormous'];
+const RESISTED_SIZE={fighter:'none',shuttle:'fighter',medium:'shuttle',heavy_combat:'medium',capital:'heavy_combat',enormous:'capital'};
+export function hyperspaceWhirlpoolRoll(roll,profile,{otherBonuses=0}={}){
+ if(!Number.isSafeInteger(roll)||!Number.isSafeInteger(otherBonuses))throw new RangeError('Invalid whirlpool roll');
+ return roll+otherBonuses-(hasFirstOneCapability(profile,'hyperspaceResistance')?4:0);
+}
+export function hyperspaceWaveformSize(size,profile){
+ if(!SIZE_ORDER.includes(size))throw new RangeError('Invalid waveform size category');
+ return hasFirstOneCapability(profile,'hyperspaceResistance')?RESISTED_SIZE[size]:size;
+}
+export function hyperspaceRapidsSeverity(severity,profile,{resistanceLevels=2}={}){
+ if(!Number.isSafeInteger(severity)||severity<0||!Number.isSafeInteger(resistanceLevels)||resistanceLevels<0||resistanceLevels>2)throw new RangeError('Invalid rapids severity');
+ return Math.max(0,severity-(hasFirstOneCapability(profile,'hyperspaceResistance')?resistanceLevels:0));
 }

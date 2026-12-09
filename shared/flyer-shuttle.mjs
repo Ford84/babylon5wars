@@ -37,7 +37,7 @@ export const shuttleInitiativeBonus=x=>armedShuttleProfile(x)?.initiativeBonus??
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}
 export function applyShuttleVolleys(craft,state,damage){
  const cap=shuttleBoxes(craft),armour=armedShuttleProfile(craft)?.armour??craft.stats?.armour??0;
- const effective=damage.matter||damage.shock?0:damage.plasma?Math.floor(armour/2):armour;
+ const effective=damage.armourBypass||damage.matter||damage.shock?0:damage.plasma?Math.floor(armour/2):armour;
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  if(!Array.isArray(volleys)||volleys.some(n=>!Number.isInteger(n)||n<0))throw new RangeError('Invalid shuttle damage');
  let marked=state.shuttleDamage,trace=[];

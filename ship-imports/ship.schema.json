@@ -921,6 +921,28 @@
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
     },
+    "firstOne": {
+      "type": "object",
+      "required": ["technology", "capabilities"],
+      "properties": {
+        "technology": {"type": "boolean"},
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "advancedArmour": {"type": "boolean"},
+            "advancedSensors": {"type": "boolean"},
+            "selfRepair": {"type": "boolean"},
+            "environmentalResistance": {"type": "boolean"},
+            "hyperspaceResistance": {"type": "boolean"},
+            "advancedDefensiveFire": {"type": "boolean"},
+            "dimensionalCombat": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Technology identity and individually assigned First One capabilities"
+    },
     "vorlonWeaponProfile": {
       "enum": [
         "battleDestroyer",

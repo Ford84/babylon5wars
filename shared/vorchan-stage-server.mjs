@@ -77,7 +77,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
   const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
-  const rating=id=>dead.has(id)?0:currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn);
+  const rating=id=>dead.has(id)?0:Math.max(0,currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn)-(trial.terrainNebulaTurn===turn?1:0));
   const side=sideIds.reduce((n,id)=>n+rating(id)*2,0);
   const main=mainIds.reduce((n,id)=>n+rating(id)*2,0);
   const physicalMaximum=isLightCombatVessel(hull)?limits.availableThrust:Math.min(side,Math.ceil(needed/2)) + Math.min(main,Math.ceil(needed/2));
@@ -150,7 +150,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const criticalEffects=trial.thrusterCriticalEffects??{};
  assertVorchanMovementDamageConsistent(trial);
  const destroyed=new Set(trial.destroyedSystems??[]);
- const effectiveRatings=Object.fromEntries(Object.entries(ratings).map(([id,rating])=>[id,destroyed.has(id)?0:currentThrusterRating(effectiveThrusterRating(rating,criticalEffects[id]),trial,turn)]));
+ const effectiveRatings=Object.fromEntries(Object.entries(ratings).map(([id,rating])=>[id,destroyed.has(id)?0:Math.max(0,currentThrusterRating(effectiveThrusterRating(rating,criticalEffects[id]),trial,turn)-(trial.terrainNebulaTurn===turn?1:0))]));
  const ledger=previousLedger??createThrusterLedger(effectiveRatings);
  for(const [id,entry] of Object.entries(ledger))if(entry.rating!==effectiveRatings[id])throw new RangeError('Thruster rating changed during turn; requires adjudication');
  // Existing damage and critical effects must be adjudicated before trusting undamaged ratings.

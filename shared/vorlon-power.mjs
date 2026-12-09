@@ -1,4 +1,5 @@
 // B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -162,10 +163,10 @@ export function vorlonRepairCondition(hull,trial,turn){
  // Explicit sheet-backed capabilities. Hybrid ships are not First Ones unless
  // separately verified as such, even when they possess advanced armour.
 export function sensorBypassesTechnology(shooterProfile,defenceProfile){
- return shooterProfile?.advancedSensors===true&&defenceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(shooterProfile,'advancedSensors')&&!isFirstOneTechnology(defenceProfile);
 }
 export function attachmentBlocked(targetProfile,sourceProfile){
- return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
 }
 export function attachmentSectionsDestroyed(mount,sections){
  const attached=mount.attachedSections??[mount.section];
@@ -195,7 +196,7 @@ export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,
  // Compendium PDF p232: only secondary effects of younger-race EM weapons
  // are ignored. First Ones weapons and direct damage retain their usual rules.
 export function advancedEMImmune(targetProfile,sourceProfile){
- return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
 }
 // Whole-turn hangar services use the existing multiplicative slow count.
 // Launch/recovery throughput is a separate operation; do not silently halve it.
@@ -212,7 +213,7 @@ export function vorlonScenarioCharge(hull,scenario,shipId){
  return undefined;
 }
 export function publicVorlonScenario(scenario){
- if(!scenario||!Object.hasOwn(scenario,'vorlonStartingCharge'))return scenario;
+ if(!scenario)return scenario;
  const {vorlonStartingCharge,...publicScenario}=scenario;
  return publicScenario;
 }

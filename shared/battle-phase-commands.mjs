@@ -21,6 +21,7 @@ import {advanceFighterExchange,fighterExchangePrompt} from './fighter-combat.mjs
 import {effectiveCCEWReserve} from './elint.mjs';
 import {activeSmallCraft,activeFighterFlights,fighterCombatPivot} from './vorchan-operations.mjs';
 import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
+import {hasDarkMatterZones,darkMatterTargetable} from './dark-matter-battle.mjs';
 import {failBattle as fail,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_COMMANDS=Object.freeze({
  enormous_ew:(s,playerId,command,die,context)=>{if(command.type!=='enormous-ew')fail('Choose whether to redirect blocked offensive EW');commitEnormousEW(s,playerId,command.redirects??[]);if(!enormousEWActors(s).length)context.openFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
@@ -33,12 +34,13 @@ export const PHASE_COMMANDS=Object.freeze({
  },
  ballistic_launch:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next,attackShips}=context;
-  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
-  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
+  if(hasDarkMatterZones(s))for(const launcher of command.orders??[])for(const salvo of launcher.salvos??[]){const target=units.find(x=>x.id===salvo.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn))fail('Ballistic target is hidden or stale in dark matter; obtain a current ping contact first');}
+  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders,{terrain:s.scenario?.terrainType}):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
-  if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});next(s,'ew_commit');}
+  if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});if(hasDarkMatterZones(s)){s.ballisticLaunchTurn=s.turn;context.beginJump(s,die);}else next(s,'ew_commit');}
   settleAutomaticActions(s,die);return s;
 
  },

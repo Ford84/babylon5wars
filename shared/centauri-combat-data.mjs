@@ -1,6 +1,8 @@
 import {fighterMissileLoss} from './fighter-ammunition.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData} from './fighter-catalog.mjs';
+import {advancedTrackArmour} from './vorlon-power.mjs';
+import {hasFirstOneCapability} from './first-one-technology.mjs';
 export {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData};
 // Direct transcription from official Centauri Versions 2 and 3: 2E/SF PDFs.
 // Inclusive d20 ranges; PRIMARY is a second roll on the primary chart.
@@ -64,10 +66,17 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null}){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false},dataOverride=null){
  if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
  if(typeof shock!=='boolean'||shock&&(!Number.isSafeInteger(turn)||turn<1))throw new RangeError('Invalid Shock Cannon fighter damage turn');
- const {data}=selectedFighter(flight,slot);
+ if(weaponCategory!==null&&typeof weaponCategory!=='string'||typeof firstOneWeapon!=='boolean'||weaponOrigin!==null&&!['first-one','younger-race','hybrid'].includes(weaponOrigin))throw new RangeError('Invalid advanced-technology fighter damage context');
+ if(weaponOrigin!==null)firstOneWeapon=weaponOrigin==='first-one';
+ const {data:registeredData}=selectedFighter(flight,slot);
+ // Optional profile is an internal rules-engine seam for server-owned alternate
+ // contexts and focused rule tests. It cannot be supplied through the damage options.
+ const data=dataOverride??registeredData;
+ if(data.id!==registeredData.id||data.structureBoxes!==registeredData.structureBoxes||data.armour!==registeredData.armour)throw new RangeError('fighter profile mismatch');
+ const advanced=hasFirstOneCapability(data,'advancedArmour');
  if(!Object.hasOwn(data.armour,direction))throw new RangeError('invalid incoming direction');
  if(!Array.isArray(volleys)||volleys.length===0||(!linked&&volleys.length!==1))throw new RangeError('one volley or a linked group required');
  for(const damage of volleys)checkDamage(damage);
@@ -78,17 +87,20 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   if(fighter.destroyed){results.push({slot,rawDamage,armourApplied:0,structureDamage:0,overkill:0,wasted:true,destroyed:true});continue;}
   const previousLoss=fighter.armourLoss?.[direction]??0;
   const currentArmour=Math.max(0,data.armour[direction]-previousLoss);
-  const armour=matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour;
-  const armourLost=armourErosion?Math.min(currentArmour,Math.floor(rawDamage/5)):0;
+  const category=shock?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null);
+  const armourResult=advancedTrackArmour({advanced,firstOneWeapon,category,permanent:currentArmour,ordinaryPermanent:matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour,adaptive:0,alreadyPaid:false,erodesArmour:armourErosion,ignoresArmour:matter||shock});
+  const armour=armourBypass?0:armourResult.armour;
+  const armourLost=armourErosion&&armourResult.allowErosion?Math.min(currentArmour,Math.floor(rawDamage/5)):0;
+  const shockImmune=shock&&advanced&&!firstOneWeapon;
   const armourApplied=Math.min(rawDamage,armour);
   const penetrating=rawDamage-armourApplied;
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
   const missileLoss=fighterMissileLoss(next.fighters.find(f=>f.slot===slot),data.ammunitionWeapon,structureDamage);
   if(missileLoss.lost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?missileLoss.fighter:f)};
-  if(shock&&rawDamage>0)next={...next,fighters:next.fighters.map(f=>f.slot===slot&&!f.destroyed?{...f,shockDropoutTurn:turn}:f)};
+  if(shock&&!shockImmune&&rawDamage>0)next={...next,fighters:next.fighters.map(f=>f.slot===slot&&!f.destroyed?{...f,shockDropoutTurn:turn}:f)};
   if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
-  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!next.fighters.find(f=>f.slot===slot).destroyed}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,...(missileLoss.lost?{missilesLost:missileLoss.lost}:{}),overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  results.push({slot,rawDamage,armourApplied,currentArmour,effectiveArmour:armour,armourMode:shockImmune?'advanced-half':matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!shockImmune&&!next.fighters.find(f=>f.slot===slot).destroyed,...(shockImmune?{secondaryEffectSuppressed:true}:{})}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,...(missileLoss.lost?{missilesLost:missileLoss.lost}:{}),overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }

@@ -10,7 +10,8 @@ export function fighterNavigatorActive(f,d=fighterFlightData(f.flightType)){
 }
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
- return {...d,navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,d.offensiveBonus-(c.offensiveLoss??0)-injured),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
+ const hazard=f.terrainHazardEffects??{};
+ return {...d,navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0)),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);

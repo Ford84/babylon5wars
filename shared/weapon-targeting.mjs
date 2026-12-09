@@ -141,7 +141,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -157,7 +157,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
- const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
+ const printedFireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});

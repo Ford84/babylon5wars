@@ -10,5 +10,6 @@ export function storedBoard(preset){
 }
 export function gameBoard(row){
  if(!row)return row;
- return {...row,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+ let terrain_hazards=[];try{terrain_hazards=JSON.parse(row.terrain_hazards_json||'[]');}catch{/* Older or malformed snapshots fail closed. */}
+ return {...row,terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
 }

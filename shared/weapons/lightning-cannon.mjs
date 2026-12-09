@@ -1,6 +1,7 @@
 // Printed single-prong / unboosted baseline. All combat requires server-minted modern profile.
 export default {
   "id": "lightning-cannon",
+  "technologyOrigin": "first-one",
   "name": "Lightning Cannon",
   "class": "Electromagnetic",
   "mode": "Standard",

@@ -33,6 +33,7 @@ export default {
  "firstOneTechnology": true,
  "advancedSensors": true,
  "advancedArmour": true,
+ "firstOne": {"technology":true,"capabilities":{"advancedSensors":true,"advancedArmour":true,"selfRepair":true,"hyperspaceResistance":true,"environmentalResistance":true}},
  "vorlonWeaponProfile": "battleDestroyer",
  "turnCostRatio": {"numerator":2,"denominator":3},
  "turnDelayRatio": {"numerator":2,"denominator":3},

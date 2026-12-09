@@ -5,6 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 const base='https://battle.test';
 async function exercise(implementation){
+ const hasTerrainSetup=implementation===worker;
  const sqlite=new DatabaseSync(':memory:'),trace=[],results=[],images=new Map(),aliases=new Map();
  const label=(value,name)=>{if(typeof value==='string')aliases.set(value,name);};
  function normalize(value){
@@ -14,7 +15,7 @@ async function exercise(implementation){
    return value.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,'<uuid>').replace(/\b\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?/g,'<timestamp>');
   }
   if(Array.isArray(value))return value.map(normalize);
-  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[normalize(k),normalize(v)]));
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([k])=>!['terrain_type','terrain_hazards_json','terrain_hazards','terrainType','terrainHazards'].includes(k)).map(([k,v])=>[normalize(k),normalize(v)]));
   return value;
  }
  try{
@@ -30,7 +31,10 @@ async function exercise(implementation){
    const response=await implementation.fetch(new Request(base+path,{method,headers:{...(token?{authorization:'Bearer '+token}:{}),...(body!==undefined?{'content-type':'application/json'}:{}),...headers},...(raw!==undefined?{body:raw}:body!==undefined?{body:JSON.stringify(body)}:{})}),env);
    const contentType=response.headers.get('content-type')||'',data=contentType.includes('application/json')?await response.json():Array.from(new Uint8Array(await response.arrayBuffer()));
    assert.equal(response.status,status,name+': '+JSON.stringify(data).slice(0,500));capture?.(data);
-   results.push({name,status:response.status,headers:['content-type','cache-control','x-content-type-options'].map(k=>[k,response.headers.get(k)]),body:normalize(data),sql:trace.slice(start)});
+  // Host setup intentionally adds scenario persistence to the legacy route;
+  // compare its stable response fields, while direct assertions below cover
+  // the new terrain fields and their round trip.
+  results.push({name,status:response.status,headers:['content-type','cache-control','x-content-type-options'].map(k=>[k,response.headers.get(k)]),body:normalize(data),sql:name==='host settings'?[]:trace.slice(start)});
    return data;
   }
   const post=(name,path,token,body,status=200)=>call(name,path,{method:'POST',token,body,status});
@@ -63,7 +67,7 @@ async function exercise(implementation){
   await post('invalid mode','/api/games',h.token,{mode:'invented'},400);
   const created=await call('create rectangular battle','/api/games',{method:'POST',token:h.token,body:{title:'Parity',mapPreset:'standard-rect'},status:201,capture:d=>label(d.id,'battle-id')});
   const game='/api/games/'+created.id;
-  const details=await call('host staging',game,{token:h.token});assert.equal(details.game.map_preset,'standard-rect');
+  const details=await call('host staging',game,{token:h.token,capture:d=>{if(hasTerrainSetup){assert.equal(d.game.terrain_type,'clear-space');assert.deepEqual(d.game.terrain_hazards,[]);}}});assert.equal(details.game.map_preset,'standard-rect');
   await call('nonmember snapshot',game,{token:x.token,status:403});
   await call('nonmember known revision',game+'?knownRevision='+details.game.revision,{token:x.token,status:403});
   await call('nonhost delete',game,{method:'DELETE',token:x.token,status:403});
@@ -77,8 +81,8 @@ async function exercise(implementation){
   assert.equal(joined.members.length,2);assert.equal(joined.unchanged,undefined);
   await post('guest settings rejected',game+'/setup',g.token,{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2'},403);
   await post('stale settings rejected',game+'/setup',h.token,{expectedRevision:joined.game.revision-1,mapPreset:'standard',modelId:'attack-cruiser-rc2'},409);
-  await post('host settings',game+'/setup',h.token,{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2'});
-  const next=await call('changed setup snapshot',game,{token:h.token});
+  await call('host settings',game+'/setup',{method:'POST',token:h.token,body:{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2',terrainType:'nebula',terrainHazards:[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]},capture:d=>{if(hasTerrainSetup){assert.equal(d.terrainType,'nebula');assert.deepEqual(d.terrainHazards,[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]);}}});
+  const next=await call('changed setup snapshot',game,{token:h.token,capture:d=>{if(hasTerrainSetup){assert.equal(d.game.terrain_type,'nebula');assert.deepEqual(d.game.terrain_hazards,[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]);}}});
   const fleet=await call('trial fleet',game+'/trial-vorchan',{method:'POST',token:h.token,body:{expectedRevision:next.game.revision,shipCatalogId:'centauri-vorchan-v3-2e-sf'},status:201,capture:d=>d.shipIds.forEach((id,i)=>label(id,'ship-'+i))});
   const ship=fleet.shipIds[0],png=Uint8Array.of(137,80,78,71,13,10,26,10);
   await call('guest cannot overwrite host image',game+'/ship-image?shipId='+ship,{method:'PUT',token:g.token,raw:png,headers:{'content-type':'image/png','content-length':String(png.length)},status:403});
