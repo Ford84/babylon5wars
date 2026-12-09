@@ -1,3 +1,5 @@
+import {chooseSatelliteCombatPivot} from './battle-ai-tactics.mjs';
+import {satellitePivotOptions} from './orbital-satellite.mjs';
 import {aiNavigationCommand} from './battle-ai-navigation.mjs';
 import {aiEWCommand,aiFireCommand} from './battle-ai-combat.mjs';
 import {validateFireDeclaration} from './fire-orders.mjs';
@@ -105,6 +107,13 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   let decision=null,targetShipId=null;
   if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
   else if(s.opponentBehaviour==='basic'){
+   if(command.type==='combat-pivot-done'){
+    for(const o of satellitePivotOptions(s,hullProfile,effectiveCondition).filter(x=>x.ownerId===id)){
+     const satellite=s.ships.find(x=>x.id===o.shipId),observation=aiObservation(s,id,satellite,command.type);
+     const selected=decideBasicAI(observation),facing=chooseSatelliteCombatPivot(observation,o.facings,selected.targetId);
+     if(facing!==null){command={type:'satellite-combat-pivot',unitId:o.shipId,facing};decision={...selected,reason:'tactical-satellite-pivot'};targetShipId=o.shipId;break;}
+    }
+   }
    const shipAction=['power','ew','fire'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
    if(shipAction&&ship?.owner_id===id&&live(ship,s.turn)){
     targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
@@ -121,7 +130,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot});
     }
-   }else decision={command:null,reason:'required-passive-action'};
+   }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }
   const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
