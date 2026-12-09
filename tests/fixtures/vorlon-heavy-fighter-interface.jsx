@@ -1,0 +1,11 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import BattleActions from '../../src/BattleActions.jsx';
+import {FighterReference} from '../../src/ShowcaseSheet.jsx';
+import ScsArtwork from '../../src/ScsArtwork.jsx';
+import {fighterFlightData} from '../../shared/fighter-catalog.mjs';
+import '../../src/style.css';
+const root=createRoot(document.getElementById('root')),fighter=fighterFlightData('vorlon-heavy-fighter-v2-2e-sf');
+window.renderBattle=(detail,userId,key)=>{window.lastCommand=null;root.render(<main><BattleActions key={key} detail={detail} userId={userId} busy={false} send={c=>{window.lastCommand=c}}/></main>);};
+window.renderFighterReference=()=>{root.render(<main><FighterReference fighter={fighter} hasOriginal/><svg aria-label="Original Heavy Fighter FCS" viewBox="0 0 612 792" style={{width:'612px',height:'792px'}}><ScsArtwork source={fighter.scsImage}/></svg></main>);};
+window.fixtureReady=true;

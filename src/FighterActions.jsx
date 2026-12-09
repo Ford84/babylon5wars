@@ -37,7 +37,7 @@ export function FighterShipDamage({detail,userId,send,busy}){
 
 export function FighterDamage({detail,userId,send,busy}){
  const p=detail.fighterDamage,f=(detail.fighterFlights||[]).find(x=>x.id===p?.targetId);
- return <section className="panel battle-actions"><h2>Fighter Damage</h2>{!p||p.actorId!==userId?<p>Waiting For Defender</p>:<><p>{f?.label||p.targetId} · Weapon Damage: {p.volleys.join(' + ')}{p.direction?' · '+p.direction+' Aspect':''}{p.linked?' · Linked Guns; Armour Applied To Each Shot':''}</p>{p.slots.map(slot=><button key={slot} disabled={busy} onClick={()=>send({type:'fighter-damage',slot})}>Fighter {slot} · {f?.fighters.find(x=>x.slot===slot)?.damage||0} Damage{p.slotDetails?.some(x=>x.slot===slot)?' · Armour '+p.slotDetails.find(x=>x.slot===slot).armour+' · '+p.slotDetails.find(x=>x.slot===slot).remaining+' Boxes Left':''}</button>)}</>}</section>;
+ return <section className="panel battle-actions"><h2>Fighter Damage</h2>{!p||p.actorId!==userId?<p>Waiting For Defender</p>:<><p>{f?.label||p.targetId} · Weapon Damage: {p.volleys.join(' + ')}{p.direction?' · '+p.direction+' Aspect':''}{p.linked?' · Linked Guns; Armour Applied To Each Shot':''}</p>{p.slots.map(slot=><button key={slot} disabled={busy} onClick={()=>send({type:'fighter-damage',slot})}>Fighter {slot} · {p.slotDetails?.some(x=>x.slot===slot)&&f?pivotFlightData(f.flightType).structureBoxes-p.slotDetails.find(x=>x.slot===slot).remaining:f?.fighters.find(x=>x.slot===slot)?.damage||0} Damage{p.slotDetails?.some(x=>x.slot===slot)?' · Armour '+p.slotDetails.find(x=>x.slot===slot).armour+' · '+p.slotDetails.find(x=>x.slot===slot).remaining+' Boxes Left':''}</button>)}</>}</section>;
 }
 
 export function CombatPivots({detail,userId,send,busy}){
