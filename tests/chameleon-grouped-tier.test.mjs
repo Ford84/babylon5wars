@@ -142,3 +142,33 @@ test('grouped private hit choices survive serialization and do not change public
  assert.equal(JSON.stringify(s.cssGroupedTier.states),original);assert.equal(JSON.stringify(r.publicTape),tape);
  assert.ok(marked(r.states.b.real)>0);assert.equal(privatePhaseActor(s),null);
 });
+
+test('grouped ballistic actual choices replay privately from recorded salvo dice',()=>{
+ let fixture;
+ for(let location=1;location<=20&&!fixture;location++){
+  const {source,target,ships}=setup();
+  const launch=commitBallisticLaunch({state:newBallisticLauncher(),turn:1,source,mountId:'fixture',targets:[target],orders:[{targetId:'b',count:2,mode:'saturation'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+  const args={salvo:launch.salvos[0],source,target,units:ships,turn:1};
+  const roll=Array.from({length:20},(_,i)=>i+1).find(r=>{const p=compareBallisticShipCSS(args,r);return p.actual.result.hits>p.apparent.result.hits;});
+  assert.ok(roll);let first=true;
+  const tier=prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},sides=>first?(first=false,roll):sides===20?location:Math.min(sides,9));
+  const r=replayCSSGroupedTier(tier,{interactivePrivate:true});
+  if(r.pending)fixture={tier,target,r};
+ }
+ assert.ok(fixture,'Expected actual ballistic damage choice on reviewed hit chart');
+ let {tier,target,r}=fixture;
+ const baseline=replayCSSGroupedTier(tier),tape=structuredClone(tier.publicTape),initial=structuredClone(tier.states);
+ let s={turn:1,status:'active',phase:'fire_resolution',locks:{p1:true,p2:true},ships:[target],cssGroupedTier:tier,journal:[]};
+ for(let i=0;r.pending&&i<100;i++){
+  queueCSSGroupedDamage(s,r.pending);s=JSON.parse(JSON.stringify(s));
+  assert.equal(privatePhaseActor(s),'p2');assert.equal(privatePhaseView(s,'p1'),null);
+  const task=privatePhaseView(s,'p2'),command={type:'private-phase-complete',taskId:task.id,value:task.choices.at(-1)};
+  assert.throws(()=>completeCSSGroupedDamage(s,'p1',command));
+  completeCSSGroupedDamage(s,'p2',command);
+  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+ }
+ assert.equal(r.pending,undefined);assert.deepEqual(r.publicResults,baseline.publicResults);
+ assert.deepEqual(r.states.b.css.apparentDamage,baseline.states.b.css.apparentDamage);
+ assert.deepEqual(r.publicTape,tape);assert.deepEqual(s.cssGroupedTier.states,initial);assert.deepEqual(s.journal,[]);
+ assert.ok(marked(r.states.b.real)>0);assert.equal(privatePhaseActor(s),null);
+});

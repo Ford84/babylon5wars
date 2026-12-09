@@ -341,7 +341,11 @@ test('four-ship CSS battle launches ship torpedoes, preserves aliases, intercept
  }
  assert.equal(s.turn,2);assert.ok(launched&&assigned&&grouped,'Missing torpedo lifecycle '+JSON.stringify({launched,assigned,grouped,privateSteps,events}));
  const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
- assert.equal(d.chameleon.apparentDamage.libraryId,fake.id);assert.equal(d.condition.damage.libraryId,id);
+ assert.equal(d.chameleon.disguiseHullId,fake.id);assert.equal(d.libraryId,id);
+ // The historical Vorchan damage record may omit libraryId. Verify the
+ // actual printed system inventories instead of assuming optional metadata.
+ assert.deepEqual(Object.keys(d.chameleon.apparentDamage.tracks).sort(),hullProfile(fake.id).scs.systems.map(x=>x.id).sort());
+ assert.deepEqual(Object.keys(d.condition.damage.tracks).sort(),real.scs.systems.map(x=>x.id).sort());
  assert.ok(events.some(e=>e.type==='ballistic_launches_revealed'&&e.salvos[0].id===alias));
  assert.ok(!JSON.stringify(events).includes(rawId));
 });
