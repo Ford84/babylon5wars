@@ -98,14 +98,19 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id)),ballisticDirections:Object.fromEntries(ballistic.filter(a=>a.requiresAspect).map(a=>[a.id,a.aspectChoices[0]])),ballisticShieldChoices:automaticShieldDecisions(ballistic.filter(a=>a.shieldChoices.length).map(a=>({attackId:a.id,choices:a.shieldChoices})))};
   }else fail('Passive opponent reached an unsupported phase');
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
-  let decision=null;
+  let decision=null,targetShipId=null;
   if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
   else if(s.opponentBehaviour==='basic'){
-   decision=decideBasicAI(aiObservation(s,id,ship,command.type));
-   command=decision.command??command;
+   const shipAction=['power','ew','fire'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
+   if(shipAction&&ship?.owner_id===id&&live(ship,s.turn)){
+    targetShipId=ship.id;decision=decideBasicAI(aiObservation(s,id,ship,command.type));
+    command=decision.command??command;
+   }else decision={command:null,reason:'required-passive-action'};
   }
-  const decisionTurn=s.turn,decisionPhase=s.phase;
+  const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
+  if(targetShipId){s.aiTargets={...targets};if(decision.targetId)s.aiTargets[targetShipId]=decision.targetId;else delete s.aiTargets[targetShipId];}
+  else if(targets)s.aiTargets={...targets};
   if(decision)journal.push({turn:decisionTurn,phase:decisionPhase,type:'ai_decision',playerId:id,action:command.type,reason:decision.reason});
   if(stepOnly){s.journal=journal;return s;}
   journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
