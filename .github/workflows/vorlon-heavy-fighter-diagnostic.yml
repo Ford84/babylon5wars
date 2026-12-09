@@ -1,0 +1,46 @@
+name: Vorlon Heavy Fighter guided and interface verification
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-heavy-fighter-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'diagnostic/vorlon-stage2-guided-interface' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check exact proposed revision and run guided command test
+        run: |
+          test "$(git rev-parse HEAD)" = '309d2d64d0c2b67920e55b4a64c13ec04006e4a8'
+          node --test tests/vorlon-heavy-fighter.test.mjs tests/vorlon-heavy-fighter-guided.test.mjs tests/roll-presentation.test.mjs
+      - name: Install locked application and isolated browser dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Verify actual game components and original FCS against guided battle commands
+        run: |
+          set -euo pipefail
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/vorlon-stage2-vite.log 2>&1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/tests/fixtures/vorlon-heavy-fighter-interface.html > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/vorlon-heavy-fighter-interface.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vorlon-heavy-fighter-guided-interface
+          path: |
+            browser-screens/vorlon-heavy-fighter/
+            /tmp/vorlon-stage2-vite.log
+          if-no-files-found: warn
+          retention-days: 7
