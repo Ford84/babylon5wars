@@ -13,7 +13,8 @@ jobs:
     uses: ./.github/workflows/ci-change-scope.yml
   regression:
     needs: scope
-    runs-on: ubuntu-latest
+    # Keep the pinned Playwright 1.51.1 compatible with the browser host.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +31,32 @@ jobs:
         run: |
           git diff --check "$BASE" HEAD
           node scripts/validate-fast-change.mjs "$BASE" "$ROUTE"
+      - name: Verify historical SCS typography in Chromium
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          ids=$(node scripts/historical-scs-typography.mjs --changed "$BASE")
+          if [ -n "$ids" ]; then
+            echo "Historical SCS typography: $ids"
+            if [[ " $ids " == *" centauri-balciron-v3-2e-wcr"* ]]; then node --test tests/balciron-fonts.test.mjs; fi
+            npm ci --no-audit --no-fund
+            bash scripts/install-ci-playwright.sh 1.51.1
+            node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/historical-scs-vite.log 2>&1 &
+            vite_pid=$!
+            trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+            for attempt in $(seq 1 60); do
+              if curl -fsS http://127.0.0.1:5173/ > /dev/null; then break; fi
+              sleep 1
+            done
+            node scripts/balciron-font-browser.mjs $ids
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: historical-scs-font-previews
+          path: browser-screens/historical-scs-fonts/
+          if-no-files-found: ignore
       - name: Direct SCS audit tests (only when audit code changes)
         if: github.event_name == 'pull_request'
         env:
