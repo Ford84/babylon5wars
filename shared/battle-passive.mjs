@@ -1,3 +1,10 @@
+import {aiVorlonPower} from './battle-ai-vorlon.mjs';
+import {aiHangarCommand,aiFighterMovement,aiFighterPivot,aiFighterOrders} from './battle-ai-carrier.mjs';
+import {prepareModernFire} from './vorlon-combat-bridge.mjs';
+import {fighterShipPreview} from './fighter-ship-combat.mjs';
+import {enormousBlockingHexes} from './weapon-targeting.mjs';
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {environmentalResistance,terrainEntries,resolveAtmospherePass,resolveAsteroidImpact,resolveMeteorSwarm} from './terrain-hazards.mjs';
 import {chooseSatelliteCombatPivot} from './battle-ai-tactics.mjs';
 import {satellitePivotOptions} from './orbital-satellite.mjs';
 import {aiNavigationCommand} from './battle-ai-navigation.mjs';
@@ -107,6 +114,15 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   let decision=null,targetShipId=null;
   if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
   else if(s.opponentBehaviour==='basic'){
+   if(command.type==='fighter-orders'){
+    const observation=aiObservation(s,id,null,command.type),flights=activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]??{}}));
+    const validateOrder=order=>{const a=flights.find(f=>f.id===order.attackerId),b=s.ships.find(x=>x.id===order.targetId);try{return !!a&&!!b&&fighterShipPreview(a,b,{turn:s.turn,weaponId:order.weaponId,blockingHexes:enormousBlockingHexes(s.ships)}).allowed;}catch(e){if(e instanceof RangeError)return false;throw e;}};
+    command={...command,orders:aiFighterOrders(observation,flights,{validateOrder})};decision={reason:'specialist-fighter-orders'};
+   }
+   if(s.operations&&s.phase==='movement'&&['move','movement-done'].includes(command.type)&&currentMover(s)?.kind==='fighter-flight'&&!tractorTargetLink(s,currentMover(s).id)){
+    const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
+    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f))});decision={reason:'specialist-fighter-movement'};
+   }
    if(command.type==='combat-pivot-done'){
     for(const o of satellitePivotOptions(s,hullProfile,effectiveCondition).filter(x=>x.ownerId===id)){
      const satellite=s.ships.find(x=>x.id===o.shipId),observation=aiObservation(s,id,satellite,command.type);
@@ -114,10 +130,16 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      if(facing!==null){command={type:'satellite-combat-pivot',unitId:o.shipId,facing};decision={...selected,reason:'tactical-satellite-pivot'};targetShipId=o.shipId;break;}
     }
    }
-   const shipAction=['power','ew','fire'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
+   if(command.type==='combat-pivot-done'){
+    const observation=aiObservation(s,id,null,command.type);
+    for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
+   }
+   const shipAction=['power','ew','fire','hangar'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
    if(shipAction&&ship?.owner_id===id&&live(ship,s.turn)){
     targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
     command=decision.command??command;
+    if(command.type==='power')command=aiVorlonPower(observation,command);
+    if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId);
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
     if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
      const navigation=aiNavigationCommand(observation,command,decision.targetId);
@@ -128,7 +150,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      // It can reject a proposed shot but cannot expose hidden orders to policy.
      const units=attackShips(s).flatMap(u=>{if(u.owner_id===id||!inDarkMatter(s,u))return [u];const contact=darkMatterContact(s,id,u.id);return contact?[{...u,q:contact.q,r:contact.r}]:[];});
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
-     command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot});
+     const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
+     command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
     }
    }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }
