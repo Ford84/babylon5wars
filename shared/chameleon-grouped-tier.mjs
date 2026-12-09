@@ -40,12 +40,14 @@ function choose(p,target,privateTrack){
  const prefs=privateTrack?cssOf(target)?.defenderPreferences??[]:[];
  return [key,prefs.find(x=>p.choices.includes(x))??p.choices[0]];
 }
-function resolveBallistic(attack,state,volleys,target,turn,privateTrack){
- const choices={};let result;
+function resolveBallistic(attack,state,volleys,target,turn,privateTrack,{interactive=false,choicesByGroup={}}={}){
+ const choices=clone(choicesByGroup);let result;
  for(let i=0;i<=attack.result.hits*3;i++){
   result=advanceBallisticShipAttack({...attack,volleys},state,{die:()=>fail('Missing recorded ballistic dice'),choices,adaptiveArmour:privateTrack||!cssActive(target)?t(target).advancedSystems?.adaptiveArmour??null:apparentAdaptiveArmour(cssOf(target)),turn});
   if(result.complete)return result;
-  const p=result.pending,[key,value]=choose(p,target,privateTrack);
+  const p=result.pending;
+  if(interactive&&privateTrack)return {pending:{group:p.hitIndex,key:{system:'systemChoice',hitChart:'sideChoice'}[p.choiceType],choices:[...p.choices]}};
+  const [key,value]=choose(p,target,privateTrack);
   if(choices[p.hitIndex]?.[key]===value)fail('Repeated ballistic choice');
   choices[p.hitIndex]={...choices[p.hitIndex],[key]:value};
  }
@@ -130,7 +132,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
  const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[];
  for(const p of tier.attacks){
   const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
-  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}});
+  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}}):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}});
   let apparent;
   if(disguise){
    apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);

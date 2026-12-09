@@ -17,6 +17,8 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {checkMountArc,lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {jammerBlocksLink} from './advanced-defences.mjs';
+import {hasBattleChameleon,revealForObservedBallistics} from './battle-chameleon.mjs';
+import {cssBallisticPublicId,cssBallisticSalvoView} from './chameleon-ballistics.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=s=>s.private_state.trial;
 export const ballisticProfile=shipBallisticProfile;
@@ -109,7 +111,13 @@ export function ballisticLaunchActors(s,units){
 export function launchPhaseRequired(s,units){return ballisticLaunchUnits(s).some(ship=>unitLaunchOptions(ship,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).length);}
 export function revealBallisticLaunches(s){
  s.ballisticSalvos=(s.ballisticOrders??[]).flatMap(x=>x.salvos);
- s.ballisticOrders=[];return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):publicShipMissileSalvo(x));
+ s.ballisticOrders=[];
+ if(s.cssInteractiveResearch===2&&hasBattleChameleon(s)){
+  s.ballisticSalvos.forEach((a,i)=>{a.publicCSSId=cssBallisticPublicId(a,i);});
+  for(const u of s.ships)revealForObservedBallistics(s,u,s.ballisticSalvos.filter(a=>a.sourceId===u.id),hullProfile);
+  return s.ballisticSalvos.map(cssBallisticSalvoView);
+ }
+ return s.ballisticSalvos.map(x=>x.proximity?energyMinePublicView(x):publicShipMissileSalvo(x));
 }
 export function ballisticBattleView(s,playerId,units){
  return {ballisticOptions:s.phase==='ballistic_launch'?ballisticLaunchUnits(s).filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).map(o=>({...o,shipId:x.id,shipLabel:x.label}))):[],

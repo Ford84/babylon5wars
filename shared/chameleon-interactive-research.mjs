@@ -21,11 +21,14 @@ import {fighterDefensiveReserve} from './fighter-defensive-fire.mjs';
 import {selectFighterWeapon} from './fighter-weapons.mjs';
 import {effectiveCCEWReserve} from './elint.mjs';
 import {closeCombatTargets} from './close-combat-ew.mjs';
+import {ballisticBattleView} from './ballistic-battle.mjs';
+import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
+import {cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssTorpedoIds,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 const fail=()=>{throw new RangeError('Action unavailable in the restricted battle');};
 const trial=u=>u.private_state.trial;
 const clone=x=>structuredClone(x);
 const basicPhases=['power','initiative','ew_commit','ew_disruption','movement','fire_commit','fire_resolution'];
-const fleetPhases=[...basicPhases,'jump_formation','vortex_closure','hangar','combat_pivot','fighter_orders','fighter_aspect','fighter_damage','close_combat_ew'];
+const fleetPhases=[...basicPhases,'jump_formation','vortex_closure','hangar','combat_pivot','fighter_orders','fighter_aspect','fighter_damage','close_combat_ew','ballistic_launch'];
 const allowedPhases=s=>s.cssInteractiveResearch===2?fleetPhases:basicPhases;
 const units=s=>[...s.ships,...activeSmallCraft(s)];
 // Only conventional ship/ordinary shuttle/Rutarian operations are currently
@@ -34,12 +37,12 @@ const fleetScope=s=>s.cssInteractiveResearch===2&&s.operations===true&&s.ships.l
  !(s.scenario?.terrainHazards??[]).length&&!(s.recoveryObjects??[]).length&&
  !(s.shuttles??[]).some(x=>x.craftType||x.podAttachment||x.capturedBy)&&
  (s.fighterFlights??[]).every(f=>f.flightType==='centauri-rutarian-v2-2e-sf')&&
- !(s.ballisticSalvos??[]).some(a=>!a.cancelled&&!a.resolved)&&!(s.tractorLinks??[]).length;
+ (s.ballisticSalvos??[]).every(cssTorpedoSupported)&&!(s.tractorLinks??[]).length;
 
 export function cssResearchInteractive(s){
  return s&&hasBattleChameleon(s)&&((s.cssInteractiveResearch===1&&s.operations!==true&&s.ships.length===2)||fleetScope(s))&&s.combatFlow==='automatic'&&!s.passivePlayerId&&s.mapEnvironment==='normal-space'&&new Set(s.ships.map(u=>u.owner_id)).size===2&&s.ships.every(u=>{
   const t=trial(u),h=hullProfile(t.libraryId),apparent=t.chameleon?.disguiseHullId?hullProfile(t.chameleon.disguiseHullId):null;
-  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&(s.cssInteractiveResearch!==2||!h.scs.systems.some(x=>['tractor','tractor-beam','self-repair','aegis-sensor-pod','grappling-claw','cargo','marine-barracks'].includes(x.kind)))&&!Object.keys(t.ballisticLaunchers??{}).length&&(!apparent||cssConventionalDefencesSupported(apparent)&&(!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer','shield-generator'].includes(x.kind))||!!t.chameleon.apparentDefences));
+  return h&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!t.advancedSystems&&(s.cssInteractiveResearch!==2||!h.scs.systems.some(x=>['tractor','tractor-beam','self-repair','aegis-sensor-pod','grappling-claw','cargo','marine-barracks'].includes(x.kind)))&&Object.keys(t.ballisticLaunchers??{}).every(id=>s.cssInteractiveResearch===2&&cssTorpedoIds.includes(h.weaponMounts.find(m=>m.id===id)?.weaponId))&&(!apparent||cssConventionalDefencesSupported(apparent)&&(!apparent.adaptiveArmour&&!apparent.scs.systems.some(x=>['shield','jammer','shield-generator'].includes(x.kind))||!!t.chameleon.apparentDefences));
  });
 }
 // Public declarations describe weapon types; actual mount identifiers and
@@ -75,7 +78,7 @@ export function cssResearchView(s,playerId){
  const owns=s.ships.filter(u=>u.owner_id===playerId),attacks=declarations(s);
  // These fields are an owner's local trial, not a command checkpoint, firing
  // snapshot or opposing trial. No authoritative private data enters a mirror.
- const ownFields=['id','ownerId','libraryId','shipDataRevision','condition','movement','powerAllocation','ewAllocation','initiative','weaponReadiness','destroyedSystems','systemDamage','thrusterDamageBoxes','thrusterCriticalEffects','verifiedEngineThrustLoss','verifiedReactorPowerLoss','criticalDamageAdjudicated','activeCommandSystemId','jump','crew','officers','baseRotation','stable','rulesRevision','version'];
+ const ownFields=['id','ownerId','libraryId','shipDataRevision','condition','movement','powerAllocation','ewAllocation','initiative','weaponReadiness','ballisticLaunchers','destroyedSystems','systemDamage','thrusterDamageBoxes','thrusterCriticalEffects','verifiedEngineThrustLoss','verifiedReactorPowerLoss','criticalDamageAdjudicated','activeCommandSystemId','jump','crew','officers','baseRotation','stable','rulesRevision','version'];
  for(const u of v.ships){
   const real=s.ships.find(x=>x.id===u.id),t=trial(real),own=u.owner_id===playerId;
   u.sameHexPrevious=clone(s.approaches?.[u.id]??{});
@@ -103,20 +106,28 @@ export function cssResearchView(s,playerId){
  const damage=s.phase==='fighter_damage'&&s.fighterExchange?fighterExchangePrompt(s.fighterExchange):null;
  // A request is a public roll, not a copy of its private replay checkpoint.
  // No presentation metadata may disclose the actual hidden hull or damage.
+ // Only owner options, and only ship targets in the reviewed tier.
+ const labels=new Map([...v.ships,...v.shuttles,...v.fighterFlights].map(u=>[u.id,u.label]));
+ const rawBallistics=s.cssInteractiveResearch===2?ballisticBattleView(s,playerId,units(s)):null;
+ const ballisticOptions=(rawBallistics?.ballisticOptions??[]).map(o=>({...o,targets:o.targets.filter(t=>s.ships.some(u=>u.id===t.id)).map(t=>({...t,label:labels.get(t.id)??'Vessel'}))}));
+ const ballisticSalvos=s.cssInteractiveResearch===2?(s.ballisticSalvos??[]).filter(a=>a.turn===s.turn).map((a)=>cssBallisticSalvoView(a,(s.ballisticSalvos??[]).indexOf(a))):[];
+ const ballisticMarkers=ballisticSalvos.filter(a=>!a.resolved&&!a.cancelled).map(a=>({id:a.id,kind:'ballistic-marker',label:'Torpedo ×'+a.count,q:a.origin.q,r:a.origin.r,facing:a.launchFacing,owner_id:a.ownerId,targetId:a.targetId}));
+ const aliases=cssBallisticAliasMap(s),reverse=new Map([...aliases].map(([id,internal])=>[internal,id]));
+ const ballisticIncoming=s.cssInteractiveResearch===2&&s.phase==='fire_resolution'&&!s.combatStarted&&s.ballisticResolvedTurn!==s.turn?ballisticDefenceView(s,units(s),playerId).map(a=>({id:reverse.get(a.id),sourceId:a.sourceId,targetId:a.targetId,sourceLabel:labels.get(a.sourceId)??'Vessel',targetLabel:labels.get(a.targetId)??'Vessel',count:a.count,mode:a.mode,aspectChoices:[...a.aspectChoices],requiresAspect:a.requiresAspect,allowedGuns:[...a.allowedGuns]})):[];
  const request=diceRequestView(s);
  const diceRequest=request?Object.fromEntries(['id','actorId','label','sides','count','unitId','targetId','formula','values'].filter(k=>Object.hasOwn(request,k)).map(k=>[k,clone(request[k])])):null;
  const privatePhase=privatePhaseView(s,playerId);
  return {...v,...(privatePhase?{privatePhase}:{}),diceRequest,interactive:true,locked:privatePhase?false:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'?(s.operations?mover?.id:requiredActors(s).includes(playerId)?own.id:null):null,
-  researchDefence:s.phase==='fire_resolution'&&!s.combatStarted?{incoming,reserves,fighterReserves,directions:incomingDirections(s,playerId,attacks)}:null,
+  researchDefence:s.phase==='fire_resolution'&&!s.combatStarted?{incoming,reserves,fighterReserves,ballisticIncoming,directions:incomingDirections(s,playerId,attacks)}:null,
   elintDisruption:s.phase==='ew_disruption'?clone((s.elintDisruptions??[]).find(x=>x.removed===null&&x.actorId===playerId)??null):null,
-  tractorLinks:[],elintContext:null,closeCombatOptions,
+  ballisticOptions,ballisticSalvos,ballisticMarkers,tractorLinks:[],elintContext:null,closeCombatOptions,
   jumpPoints:s.cssInteractiveResearch===2?(s.jumpPoints??[]).filter(p=>p.status!=='closed').map(cssJumpPointView):[],entryPoints:s.cssInteractiveResearch===2&&mover?.owner_id===playerId?entryOptions(s,mover).map(cssJumpPointView):[],fighterRendezvous:[],
   jumpStatus:s.operations?Object.fromEntries(owns.map(u=>[u.id,jumpAvailability(s,u)])):{},
   fighterAspect:aspect?.actorId===playerId?{actorId:playerId,choices:[...aspect.choices]}:null,
   fighterDamage:damage?.actorId===playerId?{actorId:playerId,targetId:damage.targetId,attackerId:damage.attackerId,volleys:clone(damage.volleys),slots:[...damage.slots],direction:damage.direction,linked:damage.linked,slotDetails:clone(damage.slotDetails)}:null,
   carrierEscape:s.carrierEscape?.actorId===playerId?clone(s.carrierEscape):null};
 }
-const commands={power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_disruption:['elint-disrupt'],movement:['move','movement-done','enter-jump'],fire_commit:['fire'],fire_resolution:['defence','damage-choice'],jump_formation:['jump'],vortex_closure:['vortex'],hangar:['hangar'],combat_pivot:['fighter-combat-pivot','combat-pivot-done'],fighter_orders:['fighter-orders'],fighter_aspect:['fighter-aspect'],fighter_damage:['fighter-damage'],close_combat_ew:['close-combat-ew']};
+const commands={ballistic_launch:['ballistic-launch'],power:['power'],initiative:['initiative'],ew_commit:['ew'],ew_disruption:['elint-disrupt'],movement:['move','movement-done','enter-jump'],fire_commit:['fire'],fire_resolution:['defence','damage-choice'],jump_formation:['jump'],vortex_closure:['vortex'],hangar:['hangar'],combat_pivot:['fighter-combat-pivot','combat-pivot-done'],fighter_orders:['fighter-orders'],fighter_aspect:['fighter-aspect'],fighter_damage:['fighter-damage'],close_combat_ew:['close-combat-ew']};
 export function executeCSSResearchCommand(s,playerId,command,die){
  if(!cssResearchInteractive(s)||s.status!=='active'||!allowedPhases(s).includes(s.phase)||!requiredActors(s).includes(playerId))fail();
  if(s.diceRequest){if(!['dice-roll','dice-ok'].includes(command?.type)||Object.keys(command).some(k=>!['type','requestId'].includes(k))||command.requestId!==s.diceRequest.id)fail();const next=executeBattle(s,playerId,command,die);if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases(next).includes(next.phase))fail();return next;}
@@ -138,6 +149,7 @@ export function executeCSSResearchCommand(s,playerId,command,die){
  // still lack a complete reviewed projection; ordinary hangar and fighter
  // commands use the normal authoritative reducers.
  if(s.cssInteractiveResearch!==2&&(c.type==='jump'&&c.open!==false||c.type==='vortex'&&c.maintain!==false||c.type==='enter-jump')||c.type==='fighter-orders'&&(c.flyerOrders??[]).length)fail();
+ if(c.type==='ballistic-launch'&&(s.cssInteractiveResearch!==2||!Array.isArray(c.orders)||c.orders.some(o=>!cssTorpedoIds.includes(hullProfile(trial(own).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId)||o.targetHex!=null||!Array.isArray(o.salvos)||o.salvos.some(a=>a.missileType!=null||!s.ships.some(u=>u.id===a.targetId&&u.owner_id!==playerId)))))fail();
  if(c.type==='fire'){
   if(!Array.isArray(c.fire?.shots)||c.fire.shots.some(x=>x.shipId!==own.id||!cssReplayMode(x,(()=>{const h=hullProfile(trial(own).libraryId),m=h.weaponMounts.find(m=>m.id===x.mountId);return h.weapons.find(w=>w.id===m?.weaponId);})())||x.targetIds!==undefined||x.calledShot!=null))fail();
  }
@@ -145,13 +157,22 @@ export function executeCSSResearchCommand(s,playerId,command,die){
  if(c.type==='defence'){
   const known=new Map(declarations(s).filter(a=>units(s).find(u=>u.id===a.targetId)?.owner_id===playerId).map(a=>[a.id,a.internalId]));
   if(!Array.isArray(c.assignments)||c.assignments.some(a=>!owns.some(u=>u.id===a.shipId)||!known.has(a.attackId)))fail();
-  // Do not accept hidden mount-based IDs, fighter allocations or raw rolls.
+  const ownBallistics=new Map([...cssBallisticAliasMap(s)].filter(([,internal])=>(s.ballisticSalvos??[]).some(a=>a.id===internal&&s.ships.some(u=>u.id===a.targetId&&u.owner_id===playerId))));
+  if(c.ballisticAssignments!==undefined||c.ballisticDirections!==undefined){
+   if(s.cssInteractiveResearch!==2)fail();
+   if(!Array.isArray(c.ballisticAssignments??[])||(c.ballisticAssignments??[]).some(a=>!owns.some(u=>u.id===a.shipId)||!ownBallistics.has(a.attackId)))fail();
+   const directions=c.ballisticDirections??{};if(!directions||typeof directions!=='object'||Array.isArray(directions)||Object.keys(directions).some(id=>!ownBallistics.has(id)))fail();
+   c.ballisticAssignments=(c.ballisticAssignments??[]).map(a=>({shipId:a.shipId,mountId:a.mountId,gun:a.gun,attackId:ownBallistics.get(a.attackId)}));
+   c.ballisticDirections=Object.fromEntries(Object.entries(directions).map(([id,value])=>[ownBallistics.get(id),value]));
+  }
+  // Do not accept hidden mount-based IDs or raw rolls.
   c.assignments=c.assignments.map(a=>({shipId:a.shipId,mountId:a.mountId,gun:a.gun,attackId:known.get(a.attackId)}));
   if(c.fighterAssignments!==undefined){
+   for(const [alias,internal] of ownBallistics)known.set(alias,internal);
    if(!Array.isArray(c.fighterAssignments)||c.fighterAssignments.some(a=>!activeSmallCraft(s).some(f=>f.id===a.flightId&&f.owner_id===playerId&&f.kind==='fighter-flight')||!known.has(a.attackId)))fail();
    c.fighterAssignments=c.fighterAssignments.map(a=>({flightId:a.flightId,groupId:a.groupId,attackId:known.get(a.attackId)}));
   }
-  if(Object.keys(c).some(k=>!['type','shipId','assignments','directions','fighterAssignments'].includes(k)))fail();
+  if(Object.keys(c).some(k=>!['type','shipId','assignments','directions','fighterAssignments','ballisticAssignments','ballisticDirections'].includes(k)))fail();
  }
  const next=executeBattle(s,playerId,c,die);
  if(!cssResearchInteractive(next)||next.status==='active'&&!allowedPhases(next).includes(next.phase))fail();

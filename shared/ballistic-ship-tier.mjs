@@ -8,7 +8,8 @@ import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-tec
 import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
-import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {queueCSSGroupedDamage} from './chameleon-private-phase.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
@@ -180,7 +181,14 @@ function resolveCSSBallisticTier(s,units,die){
   return {target:e.target,args:{aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)}};
  });
  const targets=units.filter(u=>entries.some(e=>e.target.id===u.id));
- const r=resolveCSSGroupedTier({kind:'ballistic',entries,targets,turn:s.turn},die);
+ const args={kind:'ballistic',entries,targets,turn:s.turn};
+ let r;
+ if(s.cssInteractiveResearch===2){
+  s.cssGroupedTier??=prepareCSSGroupedTier(args,die);
+  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+  if(r.pending){queueCSSGroupedDamage(s,r.pending);return false;}
+  delete s.cssGroupedTier;
+ }else r=resolveCSSGroupedTier(args,die);
  for(const ship of s.ships){
   const row=r.states[ship.id];if(!row)continue;
   const t=trial(ship);t.condition.damage=row.real;

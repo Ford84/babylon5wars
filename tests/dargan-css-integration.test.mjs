@@ -265,7 +265,7 @@ test('Dargan opens an ordinary jump point through the fleet coordinator without 
  assert.equal(trial(u).chameleon.reveal.reason,'incompatible-action');
  // Apparent engine absent: an observed opening is impossible.
  const v=saved.ships.find(x=>x.id==='b');
- observeCSSJump(saved,v,point2,'open',()=>({...fake,jumpDelay:0}));
+ observeCSSJump(saved,v,point2,'open',()=>({...hullProfile(fake.id),jumpDelay:0}));
  assert.equal(trial(v).chameleon.reveal.reason,'incompatible-action');
 });
 test('vortex projection never exports real creator label, recharge or forced closure',()=>{

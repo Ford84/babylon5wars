@@ -3,6 +3,7 @@ import {fighterFlightData} from './fighter-catalog.mjs';
 import {hangarOptions} from './carrier-operations.mjs';
 import {SHUTTLE} from './small-craft-state.mjs';
 import {movementHeading} from './movement-rules.mjs';
+import {cssBallisticSalvoView,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 // CSS output boundary. Construct public objects explicitly; never recursively
 // scrub an authoritative snapshot or reuse private result objects in API JSON.
 import {projectedChameleonShip,publicWeaponActivation} from './battle-chameleon.mjs';
@@ -62,6 +63,7 @@ export function cssPublicEvents(events){
   if(e.type==='fighters_recovered')return [{...base,shipId:e.shipId,flightId:e.from??e.flightId,count:e.count}];
   if(e.type==='shuttle_launched')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(e.type==='shuttle_recovered')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId}];
+  if(e.type==='ballistic_launches_revealed')return [{...base,salvos:(e.salvos??[]).filter(cssTorpedoSupported).map((a,i)=>cssBallisticSalvoView(a.publicCSSId?a:{...a,publicCSSId:/^salvo-\d+-\d+$/.test(a.id)?a.id:undefined},i))}];
   if(e.type==='jump_point_opened'&&e.point)return [{...base,shipId:e.shipId,point:cssJumpPointView(e.point)}];
   if(e.type==='jump_point_activated')return [{...base,shipId:e.shipId,pointId:e.pointId,activeTurn:e.activeTurn}];
   if(['jump_point_closed','jump_point_maintained'].includes(e.type))return [{...base,shipId:e.shipId,pointId:e.pointId}];

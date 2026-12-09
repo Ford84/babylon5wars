@@ -9,6 +9,7 @@ import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
 import {jumpPointRange,jumpPointMayMaintain} from './vorlon-power.mjs';
 import {crewJumpDelay,crewQuality} from './crew-rules.mjs';
 import {hexDistance} from './phases.mjs';
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
 export function prepareChameleonTrial(hull,design,lookup,newDamage){
@@ -116,6 +117,18 @@ export function observeCSSJump(s,u,point,action,lookup){
   (action==='open'&&history.readyTurn>s.turn)||
   (action==='maintain'&&!jumpPointMayMaintain(h,{},s.turn,point.activeTurn));
  if(incompatible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Public launch counts are bounded by the apparent hull's installed
+// launchers and printed capacity. Do not reveal hidden stored ammunition.
+export function revealForObservedBallistics(s,u,salvos,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old)||!salvos.length)return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const counts=new Map();
+ for(const a of salvos)counts.set(a.weaponId,(counts.get(a.weaponId)??0)+a.count);
+ for(const [id,count] of counts){
+  const profile=shipBallisticProfile(id),capacity=(h.weaponMounts??[]).filter(m=>m.weaponId===id).length*(profile?.capacity??0);
+  if(count>capacity){storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));return;}
+ }
 }
 // Ordinary activation announcements disclose power, not readiness or charge history.
 export function publicWeaponActivation(u,hull,turn,condition){
