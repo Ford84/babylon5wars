@@ -17,12 +17,15 @@ const t=ship=>ship.private_state.trial;
 function fixture({facing=4,speed=0,libraryId='centauri-vorchan-v3-2e-sf',eq=9,er=10,q=6,r=10}={}){
  const rows=[{id:'a',owner_id:'p1',label:'Target',q:eq,r:er,facing:4,speed:0},{id:'b',owner_id:'bot',label:'AI',q,r,facing,speed}].map(x=>({...x,private_state:{trial:{...newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing),...(x.id==='b'?{libraryId,shipDataRevision:hullProfile(libraryId).dataRevision,...(libraryId==='narn-tgan-v2-2e-sf'?{satelliteControl:'planetary'}:{})}:{})}}}));
  let s=createBattle(rows,players,'standard',{combatFlow:'automatic',operations:libraryId==='narn-tgan-v2-2e-sf'});
+ // Satellite test exercises the isolated legal pivot helper; unmanned
+ // installations do not take ordinary ship initiative actions.
+ if(libraryId==='narn-tgan-v2-2e-sf')return s;
  for(const p of ['p1','bot'])s=executeBattle(s,p,{type:'power'});
  s=executeBattle(s,'p1',{type:'initiative'},()=>2);
  s=executeBattle(s,'bot',{type:'initiative'},()=>19);
  s=executeBattle(s,'p1',{type:'ew',defensive:8});
  s=executeBattle(s,'bot',{type:'ew'});
- if(libraryId!=='narn-tgan-v2-2e-sf')assert.equal(s.phase,'movement');
+ assert.equal(s.phase,'movement');
  return s;
 }
 const observation=s=>aiObservation(s,'bot',s.ships[1],'move');
