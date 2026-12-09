@@ -22,7 +22,12 @@ try{
  for(const text of ['175','1050','1d6+6','2d6+9','Adaptive Armour','Dropout Modifier'])assert.ok((await card.innerText()).toLowerCase().includes(text.toLowerCase()),text);
  const art=page.locator('g.scs-font-artwork');await art.waitFor();await page.evaluate(()=>document.fonts.ready);
  const fonts=await art.evaluate(g=>[...new Set([...g.querySelectorAll('text[font-family]')].map(t=>t.getAttribute('font-family').split(',')[0].trim().replace(/^["']|["']$/g,'')))]);
- assert.ok(fonts.length>=5,JSON.stringify(fonts));await shot('00-reference-and-original');
+ assert.deepEqual(fonts.slice().sort(),['Badloc ICG','City','Engravers Gothic BT'].sort());
+ const probes=await art.evaluate(g=>[...g.querySelectorAll('text[font-family]')].filter(t=>t.textContent.trim()&&t.getAttribute('fill')!=='none').map((t,i)=>{t.setAttribute('data-fcs-probe',i);return {id:i,family:t.getAttribute('font-family'),width:t.getBBox().width,height:t.getBBox().height};}));
+ assert.equal(probes.length,168);
+ const cdp=await page.context().newCDPSession(page);await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root}=await cdp.send('DOM.getDocument');
+ for(const p of probes){assert.ok(p.width>0&&p.height>0);const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'[data-fcs-probe="'+p.id+'"]'});const {fonts:used}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});assert.ok(used.length&&used.every(f=>f.isCustomFont&&f.glyphCount>0),JSON.stringify({p,used}));}
+ await cdp.detach();await shot('00-reference-and-original');
  let s=fixture(),n=0,launches=0,orders=0,adaptive=0,acks=0,damage=0;
  while(s.status==='active'&&s.turn<=3&&n++<1800){
   const actor=requiredActors(s)[0];assert.ok(actor,s.phase);let a=planned(s,actor);const v=battleView(s,actor);
