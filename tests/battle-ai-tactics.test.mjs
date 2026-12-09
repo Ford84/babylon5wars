@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {createBattle,executeBattle,executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {aiObservation} from '../shared/battle-ai.mjs';
 import {AI_TACTICS,tacticalContext,scoreTacticalPosition,searchTacticalMovement,chooseSatelliteCombatPivot} from '../shared/battle-ai-tactics.mjs';
@@ -102,7 +102,14 @@ test('search respects zero voluntary manoeuvre budget and ignores concealed cont
  assert.equal(searchTacticalMovement({...o,enemies:o.enemies.map(e=>({...e,contactOnly:true}))},'a'),null);
 });
 test('satellite combat pivot improves firing geometry within its authoritative allowed facings',()=>{
- const s=fixture({libraryId:'narn-tgan-v2-2e-sf',facing:4}),ship=s.ships[1],h=hullProfile(t(ship).libraryId);
+ let s=fixture({libraryId:'narn-tgan-v2-2e-sf',facing:4});
+ let seed=87;const die=sides=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return 1+seed%sides;};
+ for(let i=0;i<80&&s.phase!=='combat_pivot';i++){
+  const actor=requiredActors(s)[0];assert.ok(actor,'satellite battle must advance');
+  s=executeResearchStep({...s,journal:[]},actor,null,die);
+ }
+ assert.equal(s.phase,'combat_pivot');
+ const ship=s.ships[1],h=hullProfile(t(ship).libraryId);
  const option=satellitePivotOptions(s,hullProfile,effectiveCondition).find(x=>x.shipId==='b');
  assert.ok(option);
  const o=observation(s),before=structuredClone(o);
