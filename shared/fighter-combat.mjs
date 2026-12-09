@@ -49,7 +49,7 @@ export function advanceFighterExchange(exchange,playerId,slot){
   const a=s.attacks[s.attackIndex],i=s.flights.findIndex(f=>f.id===a.targetId);
   if(s.volleyIndex>=a.volleys.length||!fighterFlightStatus(s.flights[i]).activeCount){s.attackIndex++;s.volleyIndex=0;continue;}
   if(playerId!==a.defenderId)fail('Defender must select fighter');
-  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked});
+  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked,...(a.weaponCategory==='plasma'?{plasma:true}:{})});
   const prior=s.flights[i];s.flights[i]=stampFighterDamage(prior,r.flight,s.turn);s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
   break;
  }
@@ -61,7 +61,7 @@ export function normaliseFighterExchange(s){
   if(shuttle){
    while(s.volleyIndex<a.volleys.length&&shuttle.status==='deployed'){
     const group=a.volleys[s.volleyIndex++],traces=[];
-    for(const damage of group){const r=applyShuttleVolleys(shuttle,shuttleDamageState(shuttle),{damage});applyShuttleDamageState(shuttle,r.state,s.turn);traces.push(...r.trace);}
+    for(const damage of group){const r=applyShuttleVolleys(shuttle,shuttleDamageState(shuttle),{damage,...(a.weaponCategory==='plasma'?{plasma:true}:{})});applyShuttleDamageState(shuttle,r.state,s.turn);traces.push(...r.trace);}
     s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:traces});
    }
   }else{const f=s.flights.find(f=>f.id===a.targetId);if(s.volleyIndex<a.volleys.length&&fighterFlightStatus(f).activeCount)break;}
