@@ -40,7 +40,8 @@ test('restricted authenticated engine executes a whole turn with a hidden hull a
  s=act(s,'p2',{type:'fire',fire:{shots:[]}},sides=>Math.min(sides,values[i++]??1));
  for(let n=0;s.phase==='fire_resolution'&&n<12;n++){
   const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
-  if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},()=>1);
+  if(v.privatePhase)s=act(s,actor,{type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]},()=>1);
+  else if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},()=>1);
   else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},sides=>Math.min(sides,values[i++]??1));
  }
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
@@ -115,7 +116,8 @@ test('interactive research fire uses owner-only saved public dice, never a raw r
    s=act(JSON.parse(JSON.stringify(s)),r.actorId,{type:r.values?'dice-ok':'dice-roll',requestId:r.id},random);
   }else{
    const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
-   if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},random);
+   if(v.privatePhase)s=act(s,actor,{type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]},()=>1);
+  else if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},random);
    else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},random);
   }
  }

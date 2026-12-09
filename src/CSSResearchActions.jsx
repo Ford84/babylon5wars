@@ -42,6 +42,7 @@ export default function CSSResearchActions({detail,userId,send,busy}){
  const ship=detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
  if(!t||detail.game.status!=='active')return null;
  if(!detail.needsAction)return <section className="panel"><h2>Waiting For Opponent</h2></section>;
+ if(detail.privatePhase){const task=detail.privatePhase;return <section className="panel"><h2>Private Damage Resolution</h2><p>Resolve the actual hit on your ship before normal fire resolution resumes. Your opponent sees only the public battle phase.</p>{task.choices.map(value=><button key={value} type="button" disabled={busy} onClick={()=>send({type:'private-phase-complete',taskId:task.id,value})}>{labelSystem(value,ship.public_state.libraryId)}</button>)}</section>;}
  const props={ship,t,turn:detail.turn,detail,busy,send:c=>send({...c,shipId:ship.id})};
  return <section className="panel"><h2>Research Battle Actions</h2>
  {phase==='power'&&<SignaturePower {...props}/>}

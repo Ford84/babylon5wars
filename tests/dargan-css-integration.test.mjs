@@ -14,6 +14,9 @@ import {refreshBattleChameleons} from '../shared/battle-chameleon.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {chameleonEquipmentIssues} from '../shared/chameleon-sensors.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {observerSheet,observerSheetKey,observerShipSummary} from '../shared/observer-ship.mjs';
+import {hullAssets,hullModel} from '../shared/ship-assets.mjs';
+import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 const source=JSON.parse(readFileSync(new URL('../docs/import-drafts/centauri-core/bundles/centauri-dargan-v2-2e-sf/ship.json',import.meta.url)));
 // Isolated test registry only; the original draft is not selectable in production.
 const id='custom-test:dargan-source-integration';
@@ -58,7 +61,8 @@ test('actual Dargan survives a complete CSS automatic turn with separately recor
  s=act(s,'p2',{type:'fire',fire:{shots:[]}},roll);
  for(let n=0;s.phase==='fire_resolution'&&n<12;n++){
   const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
-  if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},roll);
+  if(v.privatePhase)s=act(s,actor,{type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]},roll);
+  else if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},roll);
   else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},roll);
  }
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
@@ -103,4 +107,29 @@ test('actual Dargan Rutarian carrier launches and recovers using private craft p
  assert.equal(recover.length,6);applyHangar(s,carrier,{recoverFighters:recover.map(x=>x.id)});
  assert.equal(view('p1').fighterFlights.length,0);
  assert.equal(cssResearchInteractive(s),false,'Private projection is not a release of the full operations coordinator');
+});
+
+test('observer identity drives summary, tactical model, SCS and damage; revelation switches the same ship',t=>{
+ const s=fresh(t),actual=trial(s.ships[1]),apparentHull=hullProfile(fake.id);
+ const realSystem=real.scs.systems.find(x=>x.kind==='sensor'),fakeSystem=apparentHull.scs.systems.find(x=>x.kind==='sensor');
+ actual.condition.damage.tracks[realSystem.id].marked=2;
+ actual.chameleon.apparentDamage.tracks[fakeSystem.id].marked=1;
+ const enemy=cssResearchView(s,'p1').ships[1],own=cssResearchView(s,'p2').ships[1];
+ const summary=observerShipSummary(enemy),sheet=observerSheet(enemy,'p1',true);
+ assert.equal(summary.libraryId,fake.id);assert.equal(summary.label,apparentHull.name);
+ assert.deepEqual(summary.defence,apparentHull.defence);
+ assert.equal(observerSheetKey(sheet),'b:'+fake.id);
+ assert.deepEqual(hullAssets(sheet.public_state.libraryId),hullAssets(fake.id));
+ assert.deepEqual(hullModel(sheet.public_state.libraryId),hullModel(fake.id));
+ assert.equal(scsDamageMarkers(sheet.public_state.damage,sheet.public_state.libraryId).length,1);
+ assert.equal(observerSheet(own,'p2',true).public_state.libraryId,fake.id);
+ assert.deepEqual(observerSheet(own,'p2',true).public_state.damage,sheet.public_state.damage);
+ assert.equal(scsDamageMarkers(observerSheet(own,'p2').public_state.damage,id).length,2);
+ assert.equal(enemy.private_state,undefined);
+ refreshBattleChameleons(s,effectiveCondition,{id:'a',q:8,r:8});
+ const revealed=cssResearchView(s,'p1').ships[1],revealedOwn=cssResearchView(s,'p2').ships[1];
+ assert.equal(revealed.id,enemy.id);assert.equal(observerShipSummary(revealed).libraryId,id);
+ assert.equal(observerSheetKey(revealed),'b:'+id);
+ assert.equal(scsDamageMarkers(revealed.public_state.damage,id).length,2);
+ assert.equal(revealedOwn.private_state.apparentShip,undefined);
 });
