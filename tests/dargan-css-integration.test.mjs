@@ -25,8 +25,8 @@ const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
 const trial=u=>u.private_state.trial;
 function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
- const {fighters=false,fleet=false,...battleOptions}=options;
- const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{}}}});
+ const {fighters=false,fleet=false,pods=false,...battleOptions}=options;
+ const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{})}}});
  const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
