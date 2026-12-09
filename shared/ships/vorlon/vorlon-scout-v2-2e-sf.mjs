@@ -47,7 +47,7 @@ export default {
  "smallCraftDamageTracks": {"ordinaryShuttles":[[{"id":"shuttle-1-001","rect":[405.0001,203.5,411.7501,210.25]},{"id":"shuttle-1-002","rect":[411.7501,203.5,418.5001,210.25]},{"id":"shuttle-1-003","rect":[418.5001,203.5,425.2501,210.25]},{"id":"shuttle-1-004","rect":[425.2501,203.5,432.0001,210.25]},{"id":"shuttle-1-005","rect":[432.0001,203.5,438.7501,210.25]},{"id":"shuttle-1-006","rect":[438.7501,203.5,445.5001,210.25]},{"id":"shuttle-1-007","rect":[445.5001,203.5,452.2501,210.25]},{"id":"shuttle-1-008","rect":[452.2501,203.5,459.0001,210.25]},{"id":"shuttle-1-009","rect":[459.0001,203.5,465.7501,210.25]},{"id":"shuttle-1-010","rect":[465.7501,203.5,472.5001,210.25]},{"id":"shuttle-1-011","rect":[472.5001,203.5,479.2501,210.25]},{"id":"shuttle-1-012","rect":[479.2501,203.5,486.0001,210.25]}],[{"id":"shuttle-2-001","rect":[405.0001,212.5,411.7501,219.25]},{"id":"shuttle-2-002","rect":[411.7501,212.5,418.5001,219.25]},{"id":"shuttle-2-003","rect":[418.5001,212.5,425.2501,219.25]},{"id":"shuttle-2-004","rect":[425.2501,212.5,432.0001,219.25]},{"id":"shuttle-2-005","rect":[432.0001,212.5,438.7501,219.25]},{"id":"shuttle-2-006","rect":[438.7501,212.5,445.5001,219.25]},{"id":"shuttle-2-007","rect":[445.5001,212.5,452.2501,219.25]},{"id":"shuttle-2-008","rect":[452.2501,212.5,459.0001,219.25]},{"id":"shuttle-2-009","rect":[459.0001,212.5,465.7501,219.25]},{"id":"shuttle-2-010","rect":[465.7501,212.5,472.5001,219.25]},{"id":"shuttle-2-011","rect":[472.5001,212.5,479.2501,219.25]},{"id":"shuttle-2-012","rect":[479.2501,212.5,486.0001,219.25]}]]},
  "damageDiagram": {"status":"Independent source comparison complete; exact original vector damage cells verified; runtime acceptance pending","verifiedIndividualBoxes":true,"verifiedArmour":true,"totalBoxes":451,"smallCraftBoxes":24,"totalSmallCraftBoxes":24,"sourceSha256":"6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8"},
  "scsImage": "/images/vorlon-scout-v2-schematic.svg",
- "modelDeferred": true,
+ "modelDeferred": false,
  "selectable": false,
  "automaticCombatReady": false,
  "sourceMechanics": [{"id":"vorlon-capacitor-power","kind":"mechanic","description":"Single printed capacitor network with recharge and damage lifecycle","sourceReference":"2E Compendium PDF pp234–235"},{"id":"vorlon-modern-armament","kind":"mechanic","description":"Discharge Gun printed card; four independent shots and variable power","sourceReference":"2E Compendium PDF pp89–90; original SCS p1"},{"id":"first-one-advanced-armour","kind":"mechanic","description":"Advanced armour and sensor capabilities","sourceReference":"2E Compendium PDF pp232–233"},{"id":"vorlon-limited-autonomy","kind":"mechanic","description":"C&C loss and autonomous penalties","sourceReference":"2E Compendium PDF pp234–235"}],
@@ -56,5 +56,9 @@ export default {
  "deployment": "Uncommon",
  "elint": true,
  "importContractVersion": 2,
- "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":23,"damageBoxCount":451,"mountCount":1,"sourceReviewed":false,"readyForCombat":false}
+ "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":23,"damageBoxCount":451,"mountCount":1,"sourceReviewed":false,"readyForCombat":false},
+ "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "reuseModel": true
 };

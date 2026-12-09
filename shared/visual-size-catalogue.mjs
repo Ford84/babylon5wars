@@ -63,6 +63,7 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
 const familyGroups={
   "patrol": [
+    "vorlon-transport",
     "earth-tethys-plasma-boat",
     "earth-tethys-missile-boat",
     "earth-laertes-police-corvette",

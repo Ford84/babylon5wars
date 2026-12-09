@@ -5226,7 +5226,7 @@
     "sourceSha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785"
   },
   "scsImage": "/images/vorlon-destroyer-escort-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
   "selectable": false,
   "automaticCombatReady": false,
   "sourceMechanics": [
@@ -5260,5 +5260,9 @@
     "discharge": true
   },
   "variantOf": "vorlon-battle-destroyer-v2-2e-sf",
-  "deployment": "Uncommon"
+  "deployment": "Uncommon",
+  "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true
 }

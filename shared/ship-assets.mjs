@@ -96,6 +96,7 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'earth-starfury-v3-2e-sf':{id:'earth-starfury',label:'Starfury Heavy Fighter (Aurora)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'earth-starfury-gamma-v1-2e-sf2':{id:'earth-starfury-gamma',label:'Anti-Raider Starfury (Aurora Gamma Model)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'earth-badger-v2-2e-sf':{id:'earth-badger',label:'Badger Long-Range Fighter',faction:'Earth Alliance',url:'/models/fighters/earth-badger.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'vorlon-heavy-fighter-v2-2e-sf':{id:'vorlon-heavy-fighter',label:'Vorlon Heavy Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,'fighter'))])));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -136,10 +137,16 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
 export function versionedHullFamily(id){
  return typeof id==='string'?id.match(/^(.+?)-v[1-9]\d*(?:-[a-z0-9]+)*$/)?.[1]??null:null;
 }
+// Explicit visual substitutes requested for the currently integrated Vorlon hulls.
+// They do not establish a historical refit relationship or change combat data.
+export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
+ 'vorlon-battle-destroyer-v2-2e-sf':'vorlon-destroyer',
+ 'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser'
+});
 export function matchesPreparedHullModel(ship,model){
  return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&
   ship.faction===model.faction&&ship.modelUrl===model.url&&
-  ship.modelFormat===model.format&&versionedHullFamily(ship.id)===model.id;
+  ship.modelFormat===model.format&&(versionedHullFamily(ship.id)===model.id||REVIEWED_PREPARED_HULL_MODELS[ship.id]===model.id);
 }
 // Explicit owner-approved visual substitutes; not historical variant declarations.
 export const REVIEWED_SHARED_HULL_MODELS=Object.freeze({
@@ -174,7 +181,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
- ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'),
+ ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'),
  // Retain all registered asset records for future imports, but only Shadows
  // may currently appear in the public viewer without an associated sheet.
  ...PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&!hullProfile(m.id)&&!preparedModelSuperseded(m))

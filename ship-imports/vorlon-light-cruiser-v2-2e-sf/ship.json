@@ -6767,7 +6767,7 @@
     "totalSmallCraftBoxes": 24
   },
   "scsImage": "/images/vorlon-light-cruiser-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
   "selectable": false,
   "automaticCombatReady": false,
   "sourceMechanics": [
@@ -6784,5 +6784,9 @@
       "sourceReference": "Vorlon Light Cruiser SCS, Version 2: 2E/SF p1; Rules Compendium pp89\u201390"
     }
   ],
-  "vorlonWeaponProfile": "lightCruiser"
+  "vorlonWeaponProfile": "lightCruiser",
+  "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":9.8,"previewSize":19.6,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true
 }

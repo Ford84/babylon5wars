@@ -63,11 +63,11 @@ test('gravitic movement and printed minus four dropout modifier use actual profi
  const r=finishFighterExchange({flights:[f],attacks:[],attackIndex:0,turn:1,damageLog:[]},()=>10);assert.equal(r.flights[0].fighters[0].droppedOut,false);assert.equal(r.flights[0].fighters[1].droppedOut,true);
 });
 
-test('activation preserves reviewed fighter bytes except availability and enforces legal carrier purchase',()=>{
+test('activation preserves reviewed fighter bytes except availability and model linkage and enforces legal carrier purchase',()=>{
  const dir=new URL('../fighter-imports/'+id+'/',import.meta.url),review=JSON.parse(readFileSync(new URL('source-review.json',dir),'utf8'));
  const raw=readFileSync(new URL('fighter.json',dir),'utf8');
  const sha=x=>createHash('sha256').update(x).digest('hex');
- assert.equal(sha(raw.replace('"selectable": true','"selectable": false')),review.fighterSha256);
+ assert.equal(sha(raw.replace('"selectable": true','"selectable": false').replace('"modelDeferred": false','"modelDeferred": true')),review.fighterSha256);
  assert.equal(sha(readFileSync(new URL('../public/images/vorlon-heavy-fighter-live.svg',import.meta.url))),review.liveSvgSha256);
  assert.equal(sha(readFileSync(new URL('../public/images/vorlon-heavy-fighter-v2-schematic.svg',import.meta.url))),review.schematicSvgSha256);
  const carrier={faction:d.faction,hangar:{fighters:12}};

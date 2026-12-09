@@ -5049,7 +5049,7 @@
     "sourceSha256": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8"
   },
   "scsImage": "/images/vorlon-scout-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
   "selectable": false,
   "automaticCombatReady": false,
   "sourceMechanics": [
@@ -5084,5 +5084,9 @@
   },
   "variantOf": "vorlon-battle-destroyer-v2-2e-sf",
   "deployment": "Uncommon",
-  "elint": true
+  "elint": true,
+  "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true
 }
