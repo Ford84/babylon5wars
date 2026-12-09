@@ -18,7 +18,17 @@ export function shipRaceId(record){
  return SHIP_RACES.find(r=>r.faction===faction||r.label===faction)?.id??null;
 }
 // Presentation only: do not reorder the authoritative catalogue or battle units.
-export const shipDisplayName=name=>typeof name==='string'?name.replace(/^(?:Centauri|EA)\s+/i,'').replace(/\s*\(Minbari Service\)\s*$/i,'').trimEnd():name;
+// Strip faction prefixes from display labels, never from IDs or source records.
+// Civilian is a ship role as well as a faction, so preserve e.g. Civilian Passenger Liner.
+const racePrefixes=[...SHIP_RACES.filter(r=>r.id!=='civilian').flatMap(r=>[r.label,r.faction]),'EA','Earth','Shadow','ISA','Interstellar Alliance','Minbari Federation','EarthForce','Earth Force'].sort((a,b)=>b.length-a.length);
+export function shipDisplayName(name){
+ if(typeof name!=='string')return name;
+ let result=name.trim();
+ const lower=result.toLowerCase();
+ const prefix=racePrefixes.find(p=>lower.startsWith(p.toLowerCase()+' '));
+ if(prefix)result=result.slice(prefix.length).trimStart();
+ return result.replace(/\s*\(Minbari Service\)\s*$/i,'').trimEnd();
+}
 const displayName=record=>shipDisplayName(record.name??record.label??record.id??'');
 export function shipsForRace(records,raceId){
  return records.filter(record=>shipRaceId(record)===raceId).sort((a,b)=>displayName(a).localeCompare(displayName(b),'en',{sensitivity:'base',numeric:true})||String(a.id??'').localeCompare(String(b.id??''),'en'));
