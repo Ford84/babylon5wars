@@ -1,0 +1,103 @@
+name: Vorlon Stage 3 reviewed import transaction
+on:
+  pull_request:
+    paths: ['.github/workflows/vorlon-stage3-transaction.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.head_ref == 'diagnostic/vorlon-stage3-transaction' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      BASE: cf72553665fda8d1ca5237b6aaa9ae5e5882a0e0
+      MECHANICS: codex/vorlon-stage3-carrier-mechanics
+      SHIPS: codex/vorlon-stage3-ships
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify transferred bundles and apply shared mechanics
+        run: |
+          set -euo pipefail
+          echo '098cfd967d54df90425179a3d9558d62f4a7e814d514edd876f695b67603e79a  .diagnostics/vorlon-stage3-a.zip' | sha256sum -c -
+          echo '3b3f224306512206be3d2797acb747d1aae3c4b11ab971f07752d48e02c337e4  .diagnostics/vorlon-stage3-b.zip' | sha256sum -c -
+          p="$RUNNER_TEMP/vorlon-stage3"
+          mkdir -p "$p"
+          unzip -q .diagnostics/vorlon-stage3-a.zip -d "$p"
+          unzip -q .diagnostics/vorlon-stage3-b.zip -d "$p"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          git checkout --detach "$BASE"
+          git apply --check "$p/mechanics.patch"
+          git apply "$p/mechanics.patch"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('shared/battle-ai-carrier.mjs')
+          s=p.read_text()
+          a='if(!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,"if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!hasEnemy||!options.available||options.lossRequired||!options.rate)return baseline;"))
+          PY
+          cp "$p/tests/vorlon-stage3-carriers.test.mjs" tests/
+          node --test tests/vorlon-stage3-carriers.test.mjs tests/vorlon-stage1-capabilities.test.mjs tests/vorlon-activation-blockers.test.mjs tests/vorlon-modern-weapons.test.mjs tests/fighter-repair.test.mjs tests/fighter-hangar.test.mjs tests/partial-fighter-launch.test.mjs tests/fighter-catalog.test.mjs tests/fighter-support.test.mjs | tee "$RUNNER_TEMP/stage3-mechanics.log"
+          npm run verify:ship-activation
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared/vorlon-power.mjs shared/carrier-operations.mjs shared/fighter-repair.mjs shared/ship-mechanic-registry.mjs shared/battle-ai-carrier.mjs src/OperationsActions.jsx tests/vorlon-stage3-carriers.test.mjs
+          git commit -m 'Support reviewed modern Vorlon fighter carriers and autonomous hangar transfers'
+          test -z "$(git ls-remote --heads origin "refs/heads/$MECHANICS")"
+          git push origin HEAD:"refs/heads/$MECHANICS"
+      - name: Import four ships with normal source-review transaction
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/vorlon-stage3"
+          python - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'vorlon-stage3'/'bundles'
+          # Associate existing registered assets, preserving the reviewed source rules and geometry.
+          # The carrier shares the Heavy Cruiser silhouette; Light Carrier is a BD variant.
+          asset=pathlib.Path('shared/ship-assets.mjs')
+          s=asset.read_text()
+          a="'vorlon-light-cruiser-v2-2e-sf':'vorlon-heavy-cruiser'"
+          assert s.count(a)==1
+          asset.write_text(s.replace(a,a+",\n 'vorlon-heavy-carrier-v2-2e-sf':'vorlon-heavy-cruiser'"))
+          vis=pathlib.Path('shared/visual-size-catalogue.mjs')
+          s=vis.read_text()
+          assert s.count('  "heavyCruiser": [\n')==1
+          assert s.count('  "battleship": [\n')==1
+          vis.write_text(s.replace('  "heavyCruiser": [\n','  "heavyCruiser": [\n    "vorlon-heavy-cruiser",\n    "vorlon-heavy-carrier",\n').replace('  "battleship": [\n','  "battleship": [\n    "vorlon-dreadnought",\n'))
+          for slug,model,ms,ps in [('heavy-cruiser','heavy-cruiser',17.5,35),('heavy-carrier','heavy-cruiser',17.5,35),('light-carrier','destroyer',4.9,9.8),('dreadnought','dreadnought',24.5,49)]:
+              f=p/('vorlon-'+slug+'-v2-2e-sf')/'ship.json'
+              data=json.loads(f.read_text())
+              data.update(modelUrl='/models/ships/vorlon-'+model+'.glb.gz',modelFormat='glb-gzip',modelConfig=dict(mapSize=ms,previewSize=ps,mapRotation=[0,0,0],previewRotation=[0,0,0]),modelDeferred=False,reuseModel=True)
+              f.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+          PY
+          node scripts/import-ship.mjs "$p/bundles" --batch | tee "$RUNNER_TEMP/stage3-preflight.log"
+          node scripts/import-ship.mjs "$p/bundles" --batch --apply | tee "$RUNNER_TEMP/stage3-import.log"
+          for slug in heavy-cruiser heavy-carrier light-carrier dreadnought; do
+            id="vorlon-$slug-v2-2e-sf"
+            cp "$p/bundles/docs/historical-scs/typography/$id.json" docs/historical-scs/typography/
+            for f in source-review.json source-evidence.json conversion-report.json browser-font-review.json; do cp "$p/bundles/$id/$f" "ship-imports/$id/$f"; done
+          done
+          cp "$p/tests/vorlon-stage3-battle.test.mjs" tests/
+          cp "$p/docs.md" docs/vorlon-stage3-review.md
+          npm run verify:ship-activation | tee "$RUNNER_TEMP/stage3-activation.log"
+          node --test tests/vorlon-stage3-*.test.mjs | tee "$RUNNER_TEMP/stage3-ships.log"
+          git diff --check
+          git add shared/ship-assets.mjs shared/visual-size-catalogue.mjs shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json shared/ships/vorlon/ public/images/vorlon-* docs/historical-scs/typography/vorlon-* docs/vorlon-stage3-review.md ship-imports/vorlon-* tests/vorlon-stage3-battle.test.mjs
+          git commit -m 'Import four source-reviewed Vorlon capital ships and carriers with model links'
+          test -z "$(git ls-remote --heads origin "refs/heads/$SHIPS")"
+          git push origin HEAD:"refs/heads/$SHIPS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vorlon-stage3-transaction-logs
+          path: ${{ runner.temp }}/stage3-*.log
+          retention-days: 7
