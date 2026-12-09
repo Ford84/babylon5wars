@@ -18,7 +18,9 @@ try{
  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Create Solo Test'}).click();const id=(await (await created).json()).id;
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
- await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  const own=fleet.locator('.fleet-columns > fieldset').first(),enemy=fleet.locator('.fleet-columns > fieldset').last();
  const stableEntry=text=>text.replace(/(Warship|Remove Ship) \d+/g,'$1');
  const before=stableEntry(await enemy.locator('.fleet-entry').innerText());
