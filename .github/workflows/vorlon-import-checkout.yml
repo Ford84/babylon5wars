@@ -17,10 +17,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p "$RUNNER_TEMP/import-checkout"
-          git archive --format=tar.gz --output="$RUNNER_TEMP/import-checkout/repository.tar.gz" HEAD shared scripts modules worker src tests ship-imports ship-imports-pending fighter-imports weapon-imports public/images public/fonts docs package.json package-lock.json release.json
+          node --input-type=module -e 'import {IMPORTED_SHIP_SOURCES} from "./shared/imported-ships.mjs"; for(const p of new Set(IMPORTED_SHIP_SOURCES.filter(h=>h.selectable&&h.importContractVersion===2&&h.activationEvidence?.approvalMode!=="source-reviewed"&&h.modelUrl).map(h=>"public"+h.modelUrl)))console.log(p);' > "$RUNNER_TEMP/import-checkout/model-paths.txt"
+          tar -czf "$RUNNER_TEMP/import-checkout/reviewed-models.tar.gz" -T "$RUNNER_TEMP/import-checkout/model-paths.txt"
           echo "$BASE" > "$RUNNER_TEMP/import-checkout/base.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: vorlon-stage1-import-checkout
+          name: vorlon-stage1-reviewed-models
           path: ${{ runner.temp }}/import-checkout/
           retention-days: 1
