@@ -1,6 +1,6 @@
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
-import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
+import {tacticalShuttleModel,hullAssets,hullModel,fighterModel,activeFighterSlots,FIGHTER_DISPLAY_ATTITUDES,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
@@ -65,7 +65,8 @@ function makeFighterFormation(flight,fighterGeometries){
   const p=positions[slot-1];if(!p)continue;
   const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
   if(!loaded)mesh.scale.setScalar(config.mapSize/4.8);
-  mesh.position.set(p[0],1,p[1]);group.add(mesh);
+  const [height=0,bank=0,pitch=0]=FIGHTER_DISPLAY_ATTITUDES[slot-1]??[];
+  mesh.position.set(p[0],1+height,p[1]);mesh.rotation.set(pitch,0,bank);group.add(mesh);
  }
  return group;
 }
@@ -261,7 +262,8 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
     if(!alive)return;if(!liveShuttles().has(asset.id)){releaseAsset('s:'+asset.id);return;}
     if(!asset.mapSize)shuttleFactories.set(asset.id,()=>source.clone(true));
     else{
-     const group=normaliseMapObject(source.clone(true),asset.mapSize);
+     const object=source.clone(true);if(asset.mapRotation)object.rotation.set(...asset.mapRotation);
+     const group=normaliseMapObject(object,asset.mapSize);
      shuttleFactories.set(asset.id,()=>group.clone(true));
     }
     shuttleLoaded.set(asset.id,loadedAsset);redraw();
