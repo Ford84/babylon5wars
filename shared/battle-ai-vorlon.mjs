@@ -1,3 +1,4 @@
+import {fighterOperationalStats} from './fighter-support.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals} from './vorlon-fighter-petals.mjs';
 import {vorlonAutonomous} from './vorlon-power.mjs';
@@ -13,7 +14,7 @@ export function aiVorlonPower(o,baseline){
  const ship=o.ownShip,t=ship.private_state.trial,h=hullProfile(t.libraryId);
  if(!isCapacitorHull(h))return baseline;
  const condition=effectiveCondition(t,o.turn);
- const targets=o.enemies.filter(e=>eligible(o,e));
+ const targets=[...o.enemies.filter(e=>eligible(o,e)),...(o.enemyFighters??[])];
  const charge=reconcileCapacitors(h,t.vorlonPower,t.condition);
  const preview=prepareVorlonAllocation({hull:h,trial:t,turn:o.turn,condition,shutdown:false});
  const live=h.weaponMounts.some(m=>!condition.destroyedSystems.includes(m.id));
@@ -40,9 +41,9 @@ function combinations(items,n,start=0,chosen=[]){
  return items.slice(start).flatMap((x,i)=>combinations(items,n-1,start+i+1,[...chosen,x]));
 }
 function value(ship,target,profile,condition,turn,trial,critical){
- const hull=hullProfile(target.libraryId);
+ const individual=target.kind==='fighter-flight',hull=individual?fighterOperationalStats(target):hullProfile(target.libraryId);
  if(!hull)return 0;
- const fc=profile.fireControl[targetFireControlIndex(hull.class)];
+ const fc=profile.fireControl[targetFireControlIndex(individual?'fighter':hull.class)];
  if(!Number.isFinite(fc))return 0;
  const d=hexDistance(ship,target),a=facingDirections(ship,target);
  const aspects=a.requiresChoice?a.choices??[]:[a.direction];
@@ -50,7 +51,7 @@ function value(ship,target,profile,condition,turn,trial,critical){
  if(!Number.isFinite(defence))return 0;
  const ew=trial.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.id]??0:0;
  const penalty=weaponRangePenalty({range:d,penaltyPerStep:-(profile.rangePenaltyPerHex+(critical?.effects.includes('range_penalty_worsened')?1:0)),hexesPerStep:profile.rangeHexesPerStep});
- const hit=Math.max(0,Math.min(20,defence+fc+ew-(target.defensiveEW??0)+penalty*(ew?1:2)+(condition.fireModifier??0)));
+ const hit=Math.max(0,Math.min(20,defence+fc+ew-(individual?(target.jinking??0):(target.defensiveEW??0))+penalty*(ew?1:2)+(condition.fireModifier??0)));
  const damage=profile.pulse?profile.pulse.damagePerPulse*2:profile.damageDice.count*((profile.damageDice.sides+1)/2-(critical?.effects.includes('damage_minus_2_per_die_minimum_1')?2:0))+profile.damageDice.bonus;
  return hit/20*damage;
 }
@@ -61,7 +62,7 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
  if(!p||!t.vorlonPower?.recharged||t.vorlonPower.shutdown||condition.shipDestroyed||condition.commandDisabled||condition.powerOff||t.capturedWeaponsLocked)return baseline;
  let charge=capacitorCharge(reconcileCapacitors(h,t.vorlonPower,t.condition));
  const available=h.weaponMounts.filter(m=>m.arc?.verified&&!condition.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id));
- const targets=o.enemies.filter(e=>eligible(o,e)).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id)).slice(0,8).map(e=>({...e,owner_id:e.ownerId,public_state:{libraryId:e.libraryId,rolled:!!e.rolled},hullClass:hullProfile(e.libraryId)?.class}));
+ const targets=[...o.enemies.filter(e=>eligible(o,e)).map(e=>({...e,owner_id:e.ownerId,public_state:{libraryId:e.libraryId,rolled:!!e.rolled},hullClass:hullProfile(e.libraryId)?.class})),...(o.enemyFighters??[]).filter(e=>e.owner_id!==o.actorId&&!e.contactOnly&&e.status==='deployed').map(e=>({...e,hullClass:'fighter'}))].sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id)).slice(0,8);
  const used=new Map(),counts=new Map(),orders=[],criticals=activeLightningCriticals(t);
  for(let step=0;step<16&&charge>0;step++){
   const candidates=[];
@@ -101,7 +102,7 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
 // Adjust only through server-issued options. Reserve open petals for quiet
 // recharge/pursuit, close them under immediate threat to protect armour.
 export function aiVorlonAdjust(o,baseline,option,unit){
- if(!option||!Object.hasOwn(option,'petalsOpen'))return baseline;
+ if(!option)return baseline;
  const enemies=[...o.enemies.filter(e=>eligible(o,e)),...(o.enemyFighters??[])];
  const distance=Math.min(Infinity,...enemies.map(e=>hexDistance(unit,e)));
  if(option.fighterPetals){
@@ -128,5 +129,5 @@ export function aiVorlonAdjust(o,baseline,option,unit){
    allocations.push({repairSystemId:sys.systemId,systemId:x.systemId,boxes:n});usage.set(x.systemId,(usage.get(x.systemId)??0)+n);left-=n;
   }
  }
- return {...baseline,petalsOpen,allocations};
+ return {...baseline,...(Object.hasOwn(option,'petalsOpen')?{petalsOpen}:{}),allocations};
 }

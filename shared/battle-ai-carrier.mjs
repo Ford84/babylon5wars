@@ -41,18 +41,18 @@ const targets=o=>[...shipTargets(o),...(o.enemyFighters??[]).filter(f=>f.owner_i
 const nearest=(f,ts)=>[...ts].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0];
 function bearingError(f,t){const angle=bearingDegrees(f,t).angle;if(!Number.isFinite(angle))return 180;const d=((angle-(-60+60*f.facing))%360+360)%360;return Math.min(d,360-d);}
 function endpoint(f,map){let p={q:f.q,r:f.r};for(let i=0;i<f.movement.remaining;i++){p=advanceHex(p,movementHeading(f));if(!boardContains(map,p))return null;}return {...f,...p};}
-function positionScore(f,t,map){const end=endpoint(f,map);if(!end)return -10000;const distance=hexDistance(end,t),individual=isVorlonAssaultFighter(fighterFlightData(f.flightType));return -3*Math.abs(distance-(individual?2:1))-bearingError(end,t)/30-f.movement.spent*.3-Math.abs(f.speed)*.15;}
-export function aiFighterMovement(o,flight,baseline,{nebula=false}={}){
- const target=nearest(flight,targets(o)),map=MAP_PRESETS[o.mapPreset]??MAP_PRESETS.standard;
+function positionScore(f,t,map,recovering=false){const end=endpoint(f,map);if(!end)return -10000;const distance=hexDistance(end,t),individual=isVorlonAssaultFighter(fighterFlightData(f.flightType));if(recovering){const headingPenalty=t.speed!==0&&movementHeading(end)!==movementHeading(t)?2:0;return -5*distance-headingPenalty-2*Math.max(0,Math.abs(t.speed)-Math.abs(end.speed))-.6*Math.abs(Math.abs(end.speed)-Math.abs(t.speed))-f.movement.spent*.2;}return -3*Math.abs(distance-(individual?2:1))-bearingError(end,t)/30-f.movement.spent*.3-Math.abs(f.speed)*.15;}
+export function aiFighterMovement(o,flight,baseline,{nebula=false,recoveryCarrier=null}={}){
+ const target=recoveryCarrier??nearest(flight,targets(o)),map=MAP_PRESETS[o.mapPreset]??MAP_PRESETS.standard,recovering=!!recoveryCarrier;
  if(!target||!flight.movement)return baseline;
- const initial=positionScore(flight,target,map);
+ const initial=positionScore(flight,target,map,recovering);
  const candidates=[];
  for(const {action} of fighterMovementOptions(flight)){
   if(!['advance','speed','turn','slide','pivot'].includes(action.type))continue;
   try{
    const next=moveFighter(flight,action,{nebula});
    if(action.type==='speed'&&(next.speed<0||next.speed>8))continue;
-   const score=positionScore(next,target,map);
+   const score=positionScore(next,target,map,recovering);
    candidates.push({action,score});
   }catch(e){if(!(e instanceof RangeError))throw e;}
  }

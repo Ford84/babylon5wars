@@ -1,3 +1,5 @@
+import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
+import {hexDistance} from './phases.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 import {applyHangar} from './carrier-operations.mjs';
 import {commitRepairOrders} from './battle-self-repair.mjs';
@@ -123,7 +125,10 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }
    if(s.operations&&s.phase==='movement'&&['move','movement-done'].includes(command.type)&&currentMover(s)?.kind==='fighter-flight'&&!tractorTargetLink(s,currentMover(s).id)){
     const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
-    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f))});decision={reason:'specialist-fighter-movement'};
+    const data=fighterFlightData(f.flightType),damaged=data.faction==='Vorlon Empire'&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut&&(x.pilot==='injured'||x.damage>=Math.ceil(data.structureBoxes*.4)));
+    const home=damaged?s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)&&fighterAllowedInHangar(hullProfile(trial(x).libraryId),data)&&!effectiveCondition(trial(x),s.turn).destroyedSystems.includes('hangar')&&!effectiveCondition(trial(x),s.turn).powerOff).sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0]:null;
+    const recoveryCarrier=home?{id:home.id,q:home.q,r:home.r,speed:home.speed,facing:home.facing,motionFacing:trial(home).movement?.state?.motionFacing??home.facing}:null;
+    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f)),recoveryCarrier});decision={reason:home?'specialist-fighter-rendezvous':'specialist-fighter-movement'};
    }
    if(command.type==='combat-pivot-done'){
     for(const o of satellitePivotOptions(s,hullProfile,effectiveCondition).filter(x=>x.ownerId===id)){

@@ -42,3 +42,12 @@ test('carrier validates damaged individual recovery rather than counting boxes a
  assert.deepEqual(aiHangarCommand(ship,options,base,true,{ownFlights:[f],validateTransfer:()=>false}),base);
  assert.deepEqual(aiHangarCommand(ship,{...options,autonomousShuttleOperation:{kind:'carrier-transfer'}},base,true,{ownFlights:[f]}),base);
 });
+
+import {aiFighterMovement} from '../shared/battle-ai-carrier.mjs';
+import {newFighterMovement,moveFighter} from '../shared/small-craft-movement.mjs';
+test('wounded fighter can pursue friendly carrier instead of enemy',()=>{
+ const f=flight('a','bot',5);f.fighters[0].damage=15;newFighterMovement(f,1);
+ const carrier={q:3,r:5,speed:0,facing:4,motionFacing:4};
+ const cmd=aiFighterMovement({...o,mapPreset:'standard'},f,{type:'movement-done'},{recoveryCarrier:carrier});
+ assert.equal(cmd.type,'move');assert.doesNotThrow(()=>moveFighter(f,cmd.action));
+});
