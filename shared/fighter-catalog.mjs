@@ -1,3 +1,4 @@
+import {VORLON_ASSAULT_FIGHTER_STAGED} from './vorlon-assault-fighter-source.mjs';
 import {VORLON_HEAVY_FIGHTER_SOURCE} from './vorlon-heavy-fighter-source.mjs';
 import {earthFighterCompatible} from './earth-fleet-restrictions.mjs';
 import {EARTH_FIGHTER_CATALOG} from './earth-fighter-source.mjs';
@@ -75,7 +76,7 @@ export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id);
+ const data=FIGHTER_CATALOG.find(x=>x.id===id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }

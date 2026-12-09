@@ -58,3 +58,34 @@ test('publisher FAQ occupancy and points validated for individual Assault Fighte
  assert.equal(plan.points,1770);assert.equal(plan.hangarBoxes,12);assert.equal(plan.units.length,6);assert.ok(plan.units.every(x=>x.fighterCount===1&&!x.usesCatapult));
  assert.throws(()=>assaultFighterPurchasePlan(d,carrier,7));assert.throws(()=>assaultFighterPurchasePlan(d,carrier,6,1));assert.throws(()=>assaultFighterPurchasePlan(d,{...carrier,faction:'Centauri Republic'},1));
 });
+
+import {fighterFlightData,fighterOptionsForCarrier,FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
+import {newFighterFlight,resolveFlightAttack,resolveFighterVolleys} from '../shared/centauri-combat-data.mjs';
+import {newFighterMovement,moveFighter,fighterMovementOptions} from '../shared/small-craft-movement.mjs';
+import {resolveFighterCritical} from '../shared/fighter-support.mjs';
+import {fighterShieldStrength,fighterAdaptiveState} from '../shared/fighter-advanced-defences.mjs';
+test('staged individual craft uses actual shared fighter resolution without appearing in fleet options',()=>{
+ const carrier={faction:'Vorlon Empire',hangar:{fighters:12}},profile=fighterFlightData(d.id);
+ assert.equal(profile.selectable,false);assert.ok(!FIGHTER_CATALOG.some(x=>x.id===d.id));assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===d.id));
+ assert.throws(()=>newFighterFlight(d.id,2));const unit={...newFighterFlight(d.id,1),kind:'fighter-flight',id:'assault'};
+ assert.equal(resolveFlightAttack(unit,10,11,fighterWeaponOptions(profile)[0]).hits,0);
+ assert.equal(resolveFlightAttack(unit,10,10,fighterWeaponOptions(profile)[0]).hits,1);
+ assert.equal(fighterShieldStrength(unit),2);assert.equal(fighterAdaptiveState(profile,unit.fighters[0]).pool,3);
+ const hit=resolveFighterVolleys(unit,{slot:1,direction:'forward',volleys:[8],shieldStrength:2,weaponCategory:'electromagnetic',weaponOrigin:'first-one',turn:1,attackId:'test'});
+ assert.equal(hit.flight.fighters[0].damage,2);
+ const shock=resolveFighterVolleys(unit,{slot:1,direction:'forward',volleys:[8],shock:true,firstOneWeapon:true,turn:1,attackId:'shock'});
+ assert.equal(shock.flight.fighters[0].damage,8);assert.equal(shock.flight.fighters[0].shockDropoutTurn,undefined);assert.equal(shock.results[0].forcedDropout,false);
+ const critical=resolveFighterCritical({...unit,fighters:[{...unit.fighters[0],damage:1,lastDamagedTurn:1}]},1,()=>20);
+ assert.equal(critical.result.total,19);assert.equal(critical.result.effect,'recharge');
+});
+test('individual Assault Fighter carries printed quarter-speed turn delay, retains snap turn and gravitic pivot',()=>{
+ let f={...newFighterFlight(d.id,1),kind:'fighter-flight',q:0,r:0,facing:1,motionFacing:1,speed:8};
+ newFighterMovement(f,1);
+ f=moveFighter(f,{type:'turn',steps:2});assert.equal(f.movement.spent,6);assert.equal(f.movement.turnDelay,2);
+ assert.throws(()=>moveFighter(f,{type:'turn',steps:1}));
+ f=moveFighter(f,{type:'advance'});assert.equal(f.movement.turnDelay,1);
+ newFighterMovement(f,2);assert.equal(f.movement.turnDelay,1);f=moveFighter(f,{type:'advance'});assert.equal(f.movement.turnDelay,0);
+ assert.ok(fighterMovementOptions(f).some(o=>o.action.type==='turn'&&o.action.shortenBy===1));
+ f=moveFighter(f,{type:'turn',steps:1,shortenBy:1});assert.equal(f.movement.turnDelay,1);
+ assert.throws(()=>moveFighter(f,{type:'jink',levels:5}));
+});
