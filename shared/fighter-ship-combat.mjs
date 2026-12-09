@@ -27,7 +27,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const allowed=(!weapon.snapFire||range===0)&&flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&fighterWeaponArc(flight,ship,bearing,weapon)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
  const jammer=jammerState(jammerAgainst(flight,ship,turn));
- const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull,ship)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}

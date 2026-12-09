@@ -24,7 +24,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const a=unit(flyer),b=unit(target),sameHexPrevious=a.sameHexPrevious?.[b.id]??null,incoming=facingDirections(a,b,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const hull=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
- const def=target.kind==='fighter-flight'?fighterFlightData(target.flightType).defence:target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):crewDefence(hull);
+ const def=target.kind==='fighter-flight'?fighterFlightData(target.flightType).defence:target.kind==='shuttle'?(shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10}):crewDefence(hull,target);
  check(def,'Missing verified target defence');
  const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious,collateralSupported:true}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);

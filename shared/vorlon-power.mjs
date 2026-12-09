@@ -1,3 +1,4 @@
+import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
 // B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
 import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
@@ -100,14 +101,15 @@ function rechargeVorlon(state,autonomous=false){
  for(const c of Object.values(n.capacitors)){
   let rate=Math.max(0,c.rechargeRate-c.penalty);
   if(autonomous)rate=Math.floor(rate*.8);
-  if(n.shutdown)rate*=2;c.charge=Math.min(c.intact,c.charge+rate);
+  rate=petalRecharge(rate,{open:n.petalsOpen===true,shutdown:n.shutdown});c.charge=Math.min(c.intact,c.charge+rate);
  }
  n.recharged=true;return n;
 }
 
-export function beginVorlonPower(state,turn,shutdown=false,autonomous=false){
+export function beginVorlonPower(state,turn,shutdown=false,autonomous=false,openPetals=false){
  assert(int(turn)&&turn===state.turn+1&&typeof shutdown==='boolean','Invalid or duplicate power turn');
  const n={...clone(state),turn,shutdown,recharged:false,payments:{}};
+ if(openPetals)n.petalsOpen=true;else delete n.petalsOpen;
  return shutdown?rechargeVorlon(n,autonomous):n;
 }
 
@@ -188,7 +190,7 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
  assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
  const autonomous=vorlonAutonomous(hull,trial);
- let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous);
+ let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous,petalsOpen(hull,trial.condition.damage));
  const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
  // EW is committed before ordinary recharge. Thrust is reserved now and
  // settled immediately after the recharge, before movement begins.
