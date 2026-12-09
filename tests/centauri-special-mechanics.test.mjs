@@ -16,7 +16,7 @@ import {vulnerabilityCriticalModifier} from '../shared/critical-modifiers.mjs';
 import {commandSystems} from '../shared/command-systems.mjs';
 const vor='centauri-vorchan-v3-2e-sf',k='centauri-kendari-v3-2e-wcr',up='centauri-kendari-upgraded-v2-2e-sf2';
 const lupa=['escort','matter','particle','plasma'].map(v=>'centauri-lupa-'+v+'-v2-2e-v4');
-const profile=id=>{const h=hullProfile(id);assert.ok(h?.selectable&&h.automaticCombatReady,id);return h;};
+const profile=id=>{const h=hullProfile(id);assert.ok(h&&getBuiltinShip(id)?.selectable&&getBuiltinShip(id)?.automaticCombatReady,id);return h;};
 const trial=id=>({libraryId:id,condition:newCondition(id)});
 const move=()=>newStagedMovement({q:5,r:10,facing:0,speed:1});
 const entries=ids=>ids.map(catalogId=>({ownerId:'p1',catalogId}));
