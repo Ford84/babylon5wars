@@ -10,7 +10,8 @@ import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
-import {reviewedBattleDestroyerProfile,reviewedLightCruiserProfile,reviewedVorlonCapacitorProfile} from '../shared/vorlon-power.mjs';
+import {reviewedBattleDestroyerProfile,reviewedLightCruiserProfile,reviewedModernVorlonProfile,reviewedVorlonCapacitorProfile} from '../shared/vorlon-power.mjs';
+import {modernProfiles} from '../shared/vorlon-modern-weapons.mjs';
 import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
 import {crewQuality} from '../shared/crew-rules.mjs';
@@ -75,7 +76,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const capacitor=h.powerModel==='capacitor';
  const reviewedVorlon=reviewedBattleDestroyerProfile(h)&&['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy','first-one-advanced-armour'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
  const reviewedLightCruiser=reviewedLightCruiserProfile(h)&&['vorlon-capacitor-power','vorlon-light-cruiser-lightning-profile'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
- if(capacitor){if(reviewedVorlon||reviewedLightCruiser)check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
+ if(capacitor){if(reviewedVorlon||reviewedLightCruiser||reviewedModernVorlonProfile(h))check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
  if(hasFirstOneCapability(h,'advancedArmour'))check('defence','firstOne.capabilities.advancedArmour',true,'Shared advanced armour resolution is available; source review remains required');
  if(hasFirstOneCapability(h,'advancedSensors'))check('ew','firstOne.capabilities.advancedSensors',true,'Shared advanced sensor targeting and EW resolution is available; source review remains required');
  if(hasFirstOneCapability(h,'selfRepair'))check('repair','firstOne.capabilities.selfRepair',ofKind('self-repair').length>0,'Self-repair capability requires at least one printed self-repair system');
@@ -121,7 +122,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
    safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
    try{weaponTechnologyOrigin(w,h);if((isFirstOneTechnology(h)||h.hybridTechnology===true)&&!w.technologyOrigin&&!reviewedVorlonCapacitorProfile(h))unsupported('weapons','weapons.'+w.id+'.technologyOrigin','First One and hybrid imports must explicitly classify each installed weapon as first-one, younger-race or hybrid');}
    catch(e){unsupported('weapons','weapons.'+w.id+'.technologyOrigin',e.message);}
-   if(w.vorlonDynamicOnly)check('weapons','weapons.'+w.id+'.vorlonProfile',h.powerModel==='capacitor'&&['battleDestroyer','lightCruiser'].includes(h.vorlonWeaponProfile),'Vorlon dynamic weapon requires verified capacitor hull and modern profile');
+   if(w.vorlonDynamicOnly){const p=modernProfiles(h);check('weapons','weapons.'+w.id+'.vorlonProfile',reviewedVorlonCapacitorProfile(h)&&!!(w.id==='lightning-cannon'?p?.lightning?.length:w.id==='discharge-gun'?p?.discharge:false),'Vorlon dynamic weapon requires a supported, source-reviewed capacitor configuration and matching card family');}
   }
  }
  for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');

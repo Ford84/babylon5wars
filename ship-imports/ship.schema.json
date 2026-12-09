@@ -418,7 +418,11 @@
             "description": "Mount count"
           },
           "technologyOrigin": {
-            "enum": ["first-one", "younger-race", "hybrid"],
+            "enum": [
+              "first-one",
+              "younger-race",
+              "hybrid"
+            ],
             "description": "Source-reviewed technology origin for this ship's installation of the weapon"
           }
         },
@@ -931,19 +935,38 @@
     },
     "firstOne": {
       "type": "object",
-      "required": ["technology", "capabilities"],
+      "required": [
+        "technology",
+        "capabilities"
+      ],
       "properties": {
-        "technology": {"type": "boolean"},
+        "technology": {
+          "type": "boolean"
+        },
         "capabilities": {
           "type": "object",
           "properties": {
-            "advancedArmour": {"type": "boolean"},
-            "advancedSensors": {"type": "boolean"},
-            "selfRepair": {"type": "boolean"},
-            "environmentalResistance": {"type": "boolean"},
-            "hyperspaceResistance": {"type": "boolean"},
-            "advancedDefensiveFire": {"type": "boolean"},
-            "dimensionalCombat": {"type": "boolean"}
+            "advancedArmour": {
+              "type": "boolean"
+            },
+            "advancedSensors": {
+              "type": "boolean"
+            },
+            "selfRepair": {
+              "type": "boolean"
+            },
+            "environmentalResistance": {
+              "type": "boolean"
+            },
+            "hyperspaceResistance": {
+              "type": "boolean"
+            },
+            "advancedDefensiveFire": {
+              "type": "boolean"
+            },
+            "dimensionalCombat": {
+              "type": "boolean"
+            }
           },
           "additionalProperties": false
         }
@@ -971,6 +994,28 @@
         }
       },
       "description": "Source-verified Chameleon Sensor Suite installation. Runtime activation remains blocked."
+    },
+    "vorlonModernArmament": {
+      "type": "object",
+      "description": "Source-reviewed modern weapon families and printed Lightning Cannon interception note. Does not authorize new weapon behaviour.",
+      "required": [
+        "lightningProngs",
+        "discharge"
+      ],
+      "properties": {
+        "lightningProngs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "lightningInterceptable": {
+          "type": "boolean"
+        },
+        "discharge": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1107,7 +1152,7 @@
           },
           "minItems": 4,
           "maxItems": 4,
-          "description": "Original 612 \u00d7 792 rectangle [x1,y1,x2,y2]"
+          "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
         }
       },
       "required": [

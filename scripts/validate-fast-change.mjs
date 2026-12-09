@@ -75,6 +75,11 @@ if(route==='gameplay'||route==='ship-import'){
   if(tests.has(name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
  }
 }
+// Shared Vorlon card and capacitor changes must exercise the original hull
+// regressions as well as the new capability contract, even on a fast PR.
+if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
+ for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
+}
 // Test-only maintenance may exercise its own changed test, never the whole suite.
 if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
 if(related.size)run(['--test',...related]);
