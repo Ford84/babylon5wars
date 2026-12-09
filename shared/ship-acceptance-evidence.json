@@ -2407,6 +2407,18 @@
         "schematic": "b567b7a67388e77c78a4f0a9f42eed17420f9906ad160b515aa28be966cb88a3",
         "editable": "856c7f105667bfb683d0095b934540f52207116b1cd05b65e34e45081ddbb666"
       }
+    },
+    "vorlon-light-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-light-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
+      "sourceReview": "Compared the Version 2: 2E/SF Vorlon Light Cruiser SCS (page 1) with the ship record, schematic SVG and editable SVG. Confirmed printed hull identity, 2500 point value, Ancient service label, movement values, defence values, sensor strength, hangar/shuttle data, adaptive armour text, special notes, all four d20 hit charts and the Lightning Cannon card values and non-interceptable notes. Matched extracted damage-box geometry to the sheet: 603 hull boxes across 27 runtime systems, with the two fragmented cannon tracks consolidated into four cannon installations. Confirmed the eight numbered installations are Lightning Cannons 1–4 and EM Shields 5–8; shield arcs are mapped to the four shaded arc glyphs by position on the SCS. The record remained disabled during review. Capacitor recharge and damage, all four Lightning Cannon selector strengths and power costs, directional hit-chart routing, shield arcs, the printed to-hit modifier, shield absorption and shield destruction passed focused functional battle checks. Related Vorlon combat checks and the ship activation integrity check also passed.",
+      "recordSha256": "e24c4e8cf9c8cfa1446d35985a4ee56c5e063ab3fa39b87412aa482cb602c999",
+      "assets": {
+        "schematic": "e54722c519ad54708c78ee610b1d8ef304c72c46cc57cf154cb20fd2df8a8221",
+        "editable": "e2f8f4110507128822bf3552b0635ad6a154cbb3671321dad2f164cded24b3c4"
+      }
     }
   }
 }
