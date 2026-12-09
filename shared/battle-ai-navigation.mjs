@@ -63,7 +63,7 @@ export function aiNavigationCommand(observation,baseline,targetId){
   else if(speed===0&&state.turnDelayRemaining>0&&error>30)desired=1;
   else if(distance>AI_NAVIGATION.standOff&&error<=30+1e-6&&movingCloser)desired=Math.min(AI_NAVIGATION.cruiseSpeed,speed+1,distance-AI_NAVIGATION.standOff);
   const speeds=choose(options,(a,c)=>a.type==='speed'&&a.change!==0&&Math.abs(c.position.speed-desired)<Math.abs(speed-desired)&&
-   Math.sign(c.position.speed)===Math.sign(speed||1)||a.type==='speed'&&c.position.speed===0&&desired===0&&speed!==0)
+   (c.position.speed===0||Math.sign(c.position.speed)===Math.sign(speed||1)))
    .filter(c=>routeInside(map,ship,movementHeading({...state,speed:c.position.speed}),c.remaining)||!pathSafe&&c.remaining<state.remaining)
    .sort((a,b)=>Math.abs(a.position.speed-desired)-Math.abs(b.position.speed-desired)||a.cost-b.cost||a.action.change-b.action.change);
   if(speeds.length)return asCommand(speeds[0],speeds[0].position.speed>speed?'navigation-accelerate':'navigation-decelerate');
@@ -73,7 +73,8 @@ export function aiNavigationCommand(observation,baseline,targetId){
  // Straight movement is still compulsory, even when damage or a map edge
  // leaves no safe legal alternative. Never silently discard movement.
  if(state.remaining>0){
-  const single=choose(options,a=>a.type==='advance'&&a.hexes===1,{allowOverthrust:true})[0];
+  const bulk=state.remaining>8&&(!state.turnDelayRemaining||state.turnDelayRemaining>=state.remaining)?choose(options,a=>a.type==='advance'&&a.hexes===state.remaining,{allowOverthrust:true})[0]:null;
+  const single=bulk??choose(options,a=>a.type==='advance'&&a.hexes===1,{allowOverthrust:true})[0];
   if(single)return asCommand(single,state.turnDelayRemaining>0?'navigation-satisfy-turn-delay':'navigation-advance');
   return fallback(baseline,'navigation-compulsory-drift');
  }
