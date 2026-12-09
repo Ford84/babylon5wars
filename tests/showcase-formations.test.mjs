@@ -11,6 +11,7 @@ test('public model viewer groups small craft across factions without altering in
   assert.equal(positions.length,count,m.id);
   assert.equal(new Set(positions.map(JSON.stringify)).size,count,m.id);
   assert.ok(positions.flat().every(Number.isFinite),m.id);
+  if(m.visualSizeCategory==='fighter')assert.ok(new Set(positions.map(p=>p[1])).size>=5,m.id+' should occupy varied heights');
  }
  for(const id of ['scion','minbari-breaching-pod','earth-breaching-pod','narn-breaching-pod','shadow-fighter'])assert.equal(showcaseFormation(SHOWCASE_MODELS.find(m=>m.id===id)).length,6,id);
  for(const id of ['larisi','minbari-flyer'])assert.equal(showcaseFormation(SHOWCASE_MODELS.find(m=>m.id===id)).length,3,id);
