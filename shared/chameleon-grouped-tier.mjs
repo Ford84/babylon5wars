@@ -130,7 +130,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
  const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[];
  for(const p of tier.attacks){
   const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
-  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:tier.privateChoices[p.id]??{}});
+  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}});
   let apparent;
   if(disguise){
    apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);
