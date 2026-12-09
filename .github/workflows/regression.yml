@@ -171,7 +171,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - name: Reuse build from the exact tested revision
-        if: contains(fromJSON('["small-craft","interface","api"]'), matrix.group)
+        if: contains(fromJSON('["small-craft","interface","api","ai"]'), matrix.group)
         uses: actions/download-artifact@v4
         with:
           name: b5w-frontend
