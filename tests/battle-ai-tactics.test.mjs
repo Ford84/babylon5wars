@@ -109,14 +109,21 @@ test('satellite combat pivot improves firing geometry within its authoritative a
   s=executeResearchStep({...s,journal:[]},actor,null,die);
  }
  assert.equal(s.phase,'combat_pivot');
- const ship=s.ships[1],h=hullProfile(t(ship).libraryId);
- const option=satellitePivotOptions(s,hullProfile,effectiveCondition).find(x=>x.shipId==='b');
- assert.ok(option);
- const o=observation(s),before=structuredClone(o);
- const facing=chooseSatelliteCombatPivot(o,option.facings,'a');
- assert.ok(option.facings.includes(facing));
- const result=applySatellitePivot(h,ship,s.turn,facing);
- assert.equal(result.facing,facing);assert.equal(result.thrustSpent,0);
- assert.equal(satellitePivotOptions(s,hullProfile,effectiveCondition).some(x=>x.shipId==='b'),false);
- assert.deepEqual(o,before);
+ // Compare all initial orientations; the T'Gan has side-facing weapons,
+ // so a particular nominal rear facing need not be the least useful one.
+ let improved=0,held=0;
+ for(let initial=0;initial<6;initial++){
+  const copy=structuredClone(s),ship=copy.ships[1],h=hullProfile(t(ship).libraryId);
+  ship.facing=initial;if(t(ship).movement?.state)Object.assign(t(ship).movement.state,{facing:initial,motionFacing:initial});
+  const option=satellitePivotOptions(copy,hullProfile,effectiveCondition).find(x=>x.shipId==='b');assert.ok(option);
+  const o=observation(copy),before=structuredClone(o),facing=chooseSatelliteCombatPivot(o,option.facings,'a');
+  assert.deepEqual(o,before);
+  if(facing===null){held++;continue;}
+  improved++;assert.ok(option.facings.includes(facing));
+  const result=applySatellitePivot(h,ship,copy.turn,facing);
+  assert.equal(result.facing,facing);assert.equal(result.thrustSpent,0);
+  assert.equal(satellitePivotOptions(copy,hullProfile,effectiveCondition).some(x=>x.shipId==='b'),false);
+ }
+ assert.ok(improved>0,'at least one orientation must benefit from a legal pivot');
+ assert.ok(held>0,'an optimal orientation must not waste its pivot');
 });
