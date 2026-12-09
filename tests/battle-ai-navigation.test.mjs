@@ -66,10 +66,13 @@ test('basic pursuit accelerates, while passive movement is unchanged',()=>{
 test('turn delay is satisfied with actual forward movement before a legal turn',()=>{
  const s=movePhase(fresh({facing:0,speed:2,manual:true}),true),ship=bot(s),state=ship.private_state.trial.movement.state;
  state.turnDelayRemaining=1;state.turnDelayOriginal=1;state.hexesSinceTurn=0;state.started=true;
- const first=decide(s);assert.equal(first.command.action.type,'advance');assert.equal(first.command.action.hexes,1);
- apply(s,first);assert.equal(ship.private_state.trial.movement.state.turnDelayRemaining,0);
- const second=decide(s);assert.equal(second.command.action.type,'turn');apply(s,second);
- assert.ok(headingError(ship,enemy(s))<60);
+ // Stage 6 may choose a slide or pivot rather than wait for a turn.
+ const first=decide(s);assert.notEqual(first.command.action.type,'turn');
+ assert.ok(!movementOptions(ship,s.turn,s.mapPreset).some(x=>x.choices.some(c=>c.action.type==='turn')));
+ apply(s,{command:{type:'move',action:{type:'advance',hexes:1}}});
+ assert.equal(ship.private_state.trial.movement.state.turnDelayRemaining,0);
+ assert.ok(movementOptions(ship,s.turn,s.mapPreset).some(x=>x.choices.some(c=>c.action.type==='turn')));
+ const second=decide(s);assert.equal(second.command.type,'move');apply(s,second);
 });
 test('stand-off and map edge braking use legal speed changes',()=>{
  const close=movePhase(fresh({speed:1,eq:7,manual:true}),true);
@@ -83,7 +86,7 @@ test('engine damage preserves compulsory inertia; no extra thrust is invented',(
  const s=movePhase(fresh({speed:2,facing:0,manual:true}),true),ship=bot(s),t=ship.private_state.trial;
  t.condition.damage.tracks.engine.marked=11;ship.private_state.trial=projectTrial(t,s.turn);
  const d=decide(s);assert.equal(d.command.action.type,'advance');const result=apply(s,d);
- assert.equal(result.engineThrustSpent,0);assert.equal(result.movement.remaining,1);
+ assert.equal(result.engineThrustSpent,0);assert.equal(result.movement.remaining,2-d.command.action.hexes);
 });
 test('no target or exhausted manoeuvre budget leaves the validated baseline in place',()=>{
  const s=movePhase(fresh({manual:true}),true),o=aiObservation(s,'bot',bot(s),'move'),baseline={type:'movement-done'};
