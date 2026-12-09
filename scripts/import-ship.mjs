@@ -23,8 +23,8 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  if(!Array.isArray(ship.weapons))throw Error('Missing weapon list');
  ship.weapons=ship.weapons.map(w=>{
   if(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions)throw Error('Unsupported ship weapon: '+w.id);
-  if(Object.keys(w).some(k=>!['id','mounts'].includes(k)))throw Error('Weapon imports accept only id and mounts; review special installations separately');
-  return shipWeapon(w.id,w.mounts);
+  if(Object.keys(w).some(k=>!['id','mounts','technologyOrigin'].includes(k)))throw Error('Weapon imports accept only id, mounts and reviewed technology origin; review special installations separately');
+  return shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{});
  });
  if(ship.sourceMechanics?.length&&developmentPlan(input,{existing}).items.some(i=>i.status==='implementation-required'))throw Error('Unsupported source mechanics; use development import');
  const audit=validateShipRecord(ship);

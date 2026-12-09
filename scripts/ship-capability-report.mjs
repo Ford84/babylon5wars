@@ -10,7 +10,7 @@ import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {SHIP_SCHEMA,validateImportVersion} from './ship-import-schema.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
-import {reviewedBattleDestroyerProfile} from '../shared/vorlon-power.mjs';
+import {reviewedBattleDestroyerProfile,reviewedLightCruiserProfile,reviewedVorlonCapacitorProfile} from '../shared/vorlon-power.mjs';
 import {reviewedShipMechanic} from '../shared/ship-mechanic-registry.mjs';
 import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
 import {crewQuality} from '../shared/crew-rules.mjs';
@@ -21,6 +21,7 @@ import {combatFlyerCapacity,carrierArmedShuttleProfile} from '../shared/flyer-sh
 import {podProfile,boardingPurchase} from '../shared/breaching-pod-rules.mjs';
 import {fighterAllowedInHangar,FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {weaponTypeForRecord} from '../shared/weapon-types.mjs';
+import {hasFirstOneCapability,isFirstOneTechnology,weaponTechnologyOrigin} from '../shared/first-one-technology.mjs';
 import {verifiedClaw} from '../shared/grappling-claw-rules.mjs';
 import {activationEvidenceProblems} from '../shared/ship-activation.mjs';
 import {reviewedMobileEnormousHull} from '../shared/mobile-enormous-hull.mjs';
@@ -51,7 +52,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const review=(cap,path,message)=>add(cap,'unverified',path,message);
  const unsupported=(cap,path,message)=>add(cap,'unsupported',path,message);
  const safe=(cap,path,fn)=>{try{fn();add(cap,'supported',path,'Existing rules helper accepted configuration');}catch(e){add(cap,'missing-or-invalid',path,e.message);}};
- const h={...raw,weapons:list(raw?.weapons).map(w=>Object.hasOwn(WEAPON_CATALOG,w?.id??'')?shipWeapon(w.id,w.mounts):w)};
+ const h={...raw,weapons:list(raw?.weapons).map(w=>Object.hasOwn(WEAPON_CATALOG,w?.id??'')?shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{}):w)};
  const schema=validateImportVersion(raw);
  if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
  if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
@@ -73,9 +74,11 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
  const reviewedVorlon=reviewedBattleDestroyerProfile(h)&&['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy','first-one-advanced-armour'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
- if(capacitor){if(reviewedVorlon)check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
- if(h.advancedArmour===true||h.firstOneTechnology===true){if(reviewedVorlon)check('defence','advancedArmour',true,'');else unsupported('defence','advancedArmour','First Ones hull requires source-specific advanced armour review');}
- if(h.advancedSensors===true){if(reviewedVorlon)check('ew','advancedSensors',true,'');else unsupported('ew','advancedSensors','First Ones hull requires source-specific advanced sensor review');}
+ const reviewedLightCruiser=reviewedLightCruiserProfile(h)&&['vorlon-capacitor-power','vorlon-light-cruiser-lightning-profile'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
+ if(capacitor){if(reviewedVorlon||reviewedLightCruiser)check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
+ if(hasFirstOneCapability(h,'advancedArmour'))check('defence','firstOne.capabilities.advancedArmour',true,'Shared advanced armour resolution is available; source review remains required');
+ if(hasFirstOneCapability(h,'advancedSensors'))check('ew','firstOne.capabilities.advancedSensors',true,'Shared advanced sensor targeting and EW resolution is available; source review remains required');
+ if(hasFirstOneCapability(h,'selfRepair'))check('repair','firstOne.capabilities.selfRepair',ofKind('self-repair').length>0,'Self-repair capability requires at least one printed self-repair system');
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
  if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&reviewedMobileEnormousHull(h)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
@@ -114,7 +117,12 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
   if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');
-  else {safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));if(w.vorlonDynamicOnly)check('weapons','weapons.'+w.id+'.vorlonProfile',h.powerModel==='capacitor'&&['battleDestroyer','lightCruiser'].includes(h.vorlonWeaponProfile),'Vorlon dynamic weapon requires verified capacitor hull and modern profile');}
+  else {
+   safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
+   try{weaponTechnologyOrigin(w,h);if((isFirstOneTechnology(h)||h.hybridTechnology===true)&&!w.technologyOrigin&&!reviewedVorlonCapacitorProfile(h))unsupported('weapons','weapons.'+w.id+'.technologyOrigin','First One and hybrid imports must explicitly classify each installed weapon as first-one, younger-race or hybrid');}
+   catch(e){unsupported('weapons','weapons.'+w.id+'.technologyOrigin',e.message);}
+   if(w.vorlonDynamicOnly)check('weapons','weapons.'+w.id+'.vorlonProfile',h.powerModel==='capacitor'&&['battleDestroyer','lightCruiser'].includes(h.vorlonWeaponProfile),'Vorlon dynamic weapon requires verified capacitor hull and modern profile');
+  }
  }
  for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');
  for(const [section,chart] of Object.entries(h.hitLocationOverrides??{}))for(const [token,ids] of Object.entries(chart))check('damage','hitLocationOverrides.'+section+'.'+token,Array.isArray(ids)&&ids.length>0&&ids.every(id=>byId.has(id)),'Override must resolve to existing physical systems');

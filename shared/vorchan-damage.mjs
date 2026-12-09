@@ -65,12 +65,17 @@ export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoi
   if(forcedChart!==null){if(!baseSections(hull).includes(forcedChart))throw new RangeError('Invalid forced base chart');section=forcedChart;}
   else{if(!choices)throw new RangeError('Verified base incoming bearing required');if(sideChoice===null&&choices.length>1)return {requiresChoice:true,choiceType:'hitChart',choices};section=sideChoice??choices[0];if(!choices.includes(section))throw new RangeError('Base chart must face the incoming shot');}
  }
- if(!base&&!isOrbitalSatellite(hull)&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
+ if(!base&&!isOrbitalSatellite(hull)&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&hitCharts(libraryId).side&&(incoming==='port'||incoming==='starboard')){
+  // Some SCSs print one shared Side Hits table with Port/Stb results. Preserve
+  // the incoming side as the section key so source overrides select that side.
+  section=incoming;
+ }else if(!base&&!isOrbitalSatellite(hull)&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&(incoming==='port'||incoming==='starboard')){
   if(!['forward','aft'].includes(sideChoice))return {requiresChoice:true,choiceType:'hitChart',choices:['forward','aft']};
   section=sideChoice;
  }
  const chart=hitCharts(libraryId);
- let token=hitLocation(chart[section],locationRoll);
+ const rows=chart[section]??(['port','starboard'].includes(section)?chart.side:null);
+ let token=hitLocation(rows,locationRoll);
  if(token==='primary'){
   if(!int(primaryRoll,1)||primaryRoll>20)return {requiresChoice:true,choiceType:'primaryRoll',section};
   token=hitLocation(chart.primary,primaryRoll);section='primary';
