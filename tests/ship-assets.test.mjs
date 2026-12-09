@@ -27,3 +27,13 @@ test('racial breaching pods resolve their own model and viewer entry',()=>{
   assert.equal(tacticalShuttleModel({craftType:id}),asset);assert.ok(SHOWCASE_MODELS.some(m=>m.id===asset.id&&m.url===asset.url));
  }
 });
+
+test('fighter display slots occupy distinct positions in three dimensions for every model',async()=>{
+ const {FIGHTER_DISPLAY_POSITIONS,FIGHTER_MODELS,fighterModel}=await import('../shared/ship-assets.mjs');
+ assert.equal(FIGHTER_DISPLAY_POSITIONS.length,6);
+ assert.equal(new Set(FIGHTER_DISPLAY_POSITIONS.map(p=>p.slice(0,3).join(','))).size,6);
+ assert.ok(new Set(FIGHTER_DISPLAY_POSITIONS.map(p=>p[1])).size>=5);
+ for(const id of [...Object.keys(FIGHTER_MODELS),'unregistered-fighter']){
+  assert.equal(fighterModel(id).formation.length,6);
+ }
+});
