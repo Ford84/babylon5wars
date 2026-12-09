@@ -35,3 +35,10 @@ test('incoming individual damage resolves automatically; ordinary flight still c
  assert.ok(fighterExchangePrompt(normaliseFighterExchange(exchange(ordinary))));
  const weapon=fighterFlightData(A).weapon;assert.equal(resolveFlightAttack(a,10,10,weapon).hits,1);assert.equal(resolveFlightAttack(a,10,11,weapon).hits,0);
 });
+
+test('scout link disruption and later range prevent ship-rate loans',()=>{
+ const a=flight('a','p1',5),b=flight('b','p2',8),x=scout('x','p1',4,{a:1,b:8}),y=scout('y','p2',6,{});const units=[a,b,x,y];
+ const args={shooter:a,target:b,units,initial:units,baseDefence:10};
+ assert.equal(elintAttackEffects({...args,disruptions:[{scoutId:'y',targetId:'x',removed:{a:1}}]}).offensive,0);
+ assert.equal(elintAttackEffects({...args,units:units.map(u=>u.id==='x'?{...u,q:80}:u)}).offensive,0);
+});

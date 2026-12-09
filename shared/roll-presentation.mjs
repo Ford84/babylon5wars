@@ -104,6 +104,7 @@ export function fighterAttackCalculation(p,intercept={total:0}){
   if(p.defensivePenalty)add('Jammer / Target Jinking (Worse Penalty)',p.defensivePenalty);
   if(p.pivotPenalty)add('Combat Pivot',p.pivotPenalty);
   if(p.otherModifier)add('Other / Boarding Lock-On',p.otherModifier);
+  if(p.elintDefensive)add('ELINT Defensive EW',p.elintDefensive);
  }else{
   add('Range',p.baseRangePenalty??p.rangePenalty);
   if(Number.isFinite(p.baseRangePenalty)&&p.rangePenalty!==p.baseRangePenalty)add('Jammer',p.rangePenalty-p.baseRangePenalty);
