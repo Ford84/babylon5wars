@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {STANDARD_VISUAL_SIZES,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue} from '../shared/visual-size-catalogue.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
+import {shipDisplayName} from '../shared/ship-races.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
-import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent} from '../shared/ship-assets.mjs';
+import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent,showcaseFormation} from '../shared/ship-assets.mjs';
 test('visual size targets retain the agreed linear proportions',()=>{
  for(const [id,percent,map,preview] of [['fighter',12,1.68,3.36],['shuttle',20,2.8,5.6],['destroyer',35,4.9,9.8],['cruiser',100,14,28],['battlecruiser',150,21,42]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
@@ -38,4 +40,25 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
  assert.equal(PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-double-cruiser').visualSizeCategory,undefined);
+});
+
+test('viewer groups all actual LCVs, not medium patrol ships',()=>{
+ const lcvs=HULL_PROFILES.filter(isLightCombatVessel);assert.ok(lcvs.length);
+ for(const h of lcvs){
+  const model=hullModel(h.id),formation=showcaseFormation(model);
+  assert.equal(formation.length,4,h.id);
+  assert.equal(new Set(formation.map(p=>p.slice(0,3).join(','))).size,4,h.id);
+  assert.equal(model.mapSize,visualSizeFor(h,{lookup:id=>HULL_PROFILES.find(x=>x.id===id)}).mapSize,h.id);
+ }
+ const tethys=hullModel('earth-tethys-v2-2e-sf');
+ assert.equal(tethys.visualSizeCategory,'patrol');assert.equal(showcaseFormation(tethys).length,1);
+ assert.equal(showcaseFormation(SMALL_CRAFT_ASSETS.sentri).length,6);
+ assert.equal(showcaseFormation(SMALL_CRAFT_ASSETS.scion).length,6);
+ assert.equal(showcaseFormation(SMALL_CRAFT_ASSETS.larisi).length,3);
+});
+test('faction prefixes are removed from display labels without changing names in source records',()=>{
+ for(const [name,expected] of [['Centauri Vorchan Attack Cruiser','Vorchan Attack Cruiser'],['EA Starfury','Starfury'],['Earth Alliance Omega Destroyer','Omega Destroyer'],['Earth Lamprey Breaching Pod','Lamprey Breaching Pod'],['Minbari Flyer','Flyer'],["Narn T'Rakh Breaching Pod","T'Rakh Breaching Pod"],['Vorlon Empire Light Cruiser','Light Cruiser'],['Shadow Cruiser','Cruiser'],['Interstellar Alliance White Star','White Star'],['Civilian Passenger Liner','Civilian Passenger Liner'],['White Star (Standard Model)','White Star (Standard Model)']]){
+  assert.equal(shipDisplayName(name),expected);assert.equal(shipDisplayName(expected),expected);
+ }
+ for(const m of SHOWCASE_MODELS)assert.equal(m.label,shipDisplayName(m.label),m.id);
 });
