@@ -22,7 +22,7 @@ export function aiObservation(state,actorId,ship,actionType){
   const damageFraction=mounts.length?damagedMounts/mounts.length:0;
   const speed=unit.speed??0;
   const travelFacing=speed===0?null:movementHeading({facing:unit.facing,motionFacing:t?.movement?.state?.motionFacing,speed});
-  visible.push({id:unit.id,ownerId:unit.owner_id,q:unit.q,r:unit.r,facing:unit.facing,speed,travelFacing,libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!condition?.shipDestroyed||!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed,damageFraction,rolled:!!t?.movement?.state?.rolled,...(revealedEW&&t?.ewAllocation?.turn===state.turn?{defensiveEW:t.ewAllocation.defensive??0}:{})});
+  visible.push({id:unit.id,ownerId:unit.owner_id,q:unit.q,r:unit.r,facing:unit.facing,speed,travelFacing,movementPending:state.phase==='movement'&&!(state.operations?state.unitLocks?.[unit.id]:state.locks?.[unit.owner_id]),libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!condition?.shipDestroyed||!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed,damageFraction,rolled:!!t?.movement?.state?.rolled,...(revealedEW&&t?.ewAllocation?.turn===state.turn?{defensiveEW:t.ewAllocation.defensive??0}:{})});
  }
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
