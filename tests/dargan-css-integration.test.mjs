@@ -167,3 +167,43 @@ test('four-ship operations coordinator owns every ship and safely projects Rutar
  assert.equal(trial(s.ships.find(u=>u.id==='b')).chameleon.reveal.reason,'incompatible-action');
  assert.equal(enemy.ships.find(u=>u.id==='b').public_state.libraryId,id);
 });
+
+import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
+import {currentMover} from '../shared/vorchan-operations.mjs';
+test('actual Dargan four-ship battle advances three turns with Rutarian launch, fire and recovery through coordinator',t=>{
+ let s=fresh(t,{operations:true,fighters:true,fleet:true}),n=0,launched=false,recovered=false,shot=false,grouped=false;
+ const phases=new Set(),events=[],roll=sides=>1+(n++%sides);
+ for(let step=0;step<350&&s.turn<4&&s.status==='active';step++){
+  phases.add(s.phase);
+  const p=requiredActors(s)[0];assert.ok(p,'No actor in '+s.phase);
+  const v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':{const unit=[...own,...(s.fighterFlights??[]).filter(f=>f.owner_id===p&&f.status==='deployed'),...(s.shuttles??[]).filter(f=>f.owner_id===p&&f.status==='deployed')].find(u=>(u.private_state?trial(u).initiative:u.initiative)?.turn!==s.turn);assert.ok(unit);cmd={type:'initiative',unitId:unit.id};break;}
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':{const mover=currentMover(s);assert.equal(mover.owner_id,p);const remaining=mover.movement?.remaining??trial(mover)?.movement?.state?.remaining??0;cmd=remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};break;}
+   case 'combat_pivot':cmd={type:'combat-pivot-done'};break;
+   case 'fighter_orders':{const flight=s.fighterFlights.find(f=>f.owner_id===p&&f.status==='deployed'),targets=s.ships.filter(u=>u.owner_id!==p&&!effectiveCondition(trial(u),s.turn).shipDestroyed);const target=flight&&targets.find(u=>fighterShipPreview(flight,u,{turn:s.turn}).allowed);const orders=target&&!shot?[{attackerId:flight.id,targetId:target.id,weaponId:'primary'}]:[];if(orders.length)shot=true;cmd={type:'fighter-orders',orders,flyerOrders:[]};break;}
+   case 'close_combat_ew':cmd={type:'close-combat-ew',shipId:v.closeCombatOptions[0].shipId,allocation:{}};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':assert.ok(v.researchDefence,'Missing defence in fire resolution');cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))};break;
+   case 'fighter_aspect':cmd={type:'fighter-aspect',direction:v.fighterAspect.choices[0]};break;
+   case 'fighter_damage':cmd={type:'fighter-damage',slot:v.fighterDamage.slots[0]};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':{const o=v.hangars[ship.id];cmd={type:'hangar',shipId:ship.id};if(ship.id==='b'&&!launched){cmd.launchFighters=[o.fighterAboard[0].id];launched=true;}else if(ship.id==='b'&&s.turn>=2&&shot&&!recovered&&o.fighterSupport.recover.length){cmd.recoverFighters=o.fighterSupport.recover.map(f=>f.id);recovered=true;}break;}
+   default:assert.fail('Unreviewed phase '+s.phase);
+  }
+  try{s=act(s,p,cmd,roll);}catch(e){throw new Error('Turn '+s.turn+' '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  events.push(...s.journal.map(e=>e.type));if(s.journal.some(e=>e.type==='css_grouped_fire'&&e.kind==='fighter'&&e.attacks.length))grouped=true;
+  if(!trial(s.ships.find(u=>u.id==='b')).chameleon.revealed)assert.ok(!JSON.stringify(privateMultiplayerView(s,'p1')).includes(id));
+  if(step%7===0)s=JSON.parse(JSON.stringify(s));
+ }
+ assert.equal(s.turn,4,'Battle must reach turn four through real commands');
+ assert.ok(launched&&shot&&grouped&&recovered,'Expected actual launch, fighter attack, grouped resolution and recovery: '+JSON.stringify({launched,shot,grouped,recovered,phases:[...phases],events}));
+ assert.ok(events.includes('fighter_flight_launched'));assert.ok(events.includes('fighters_recovered'));
+ assert.equal(s.fighterFlights.filter(f=>f.carrierId==='b'&&f.status==='deployed').length,0);
+});

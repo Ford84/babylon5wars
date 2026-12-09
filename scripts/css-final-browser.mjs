@@ -146,9 +146,17 @@ try{
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
   await Promise.all([rendered(host,fake.id,real.id),rendered(guest,real.id)]);
   await sheet(host,'Opposing Fleet',fake,0);
+  const hostCommit=host.waitForResponse(r=>r.url().endsWith('/battle-command')&&r.request().method()==='POST');
   await button(host,'Commit Power').click();
+  const hc=await hostCommit;assert.equal(hc.status(),200,await hc.text());
+  const hostRevision=(await hc.json()).revision;
   await heading(host,'Orders Locked').waitFor();
+  // The ordinary client submits an optimistic revision; wait for the guest's
+  // polling response to contain the host commit before sending its own.
+  await guest.waitForResponse(async r=>{if(!r.url().includes('/api/games/'+fixtureId)||r.request().method()!=='GET'||r.status()!==200)return false;try{const data=await r.json();return data.game?.revision===hostRevision||data.unchanged&&data.revision===hostRevision;}catch{return false;}});
+  const guestCommit=guest.waitForResponse(r=>r.url().endsWith('/battle-command')&&r.request().method()==='POST');
   await button(guest,'Commit Power').click();
+  const gc=await guestCommit;assert.equal(gc.status(),200,await gc.text());
   await button(host,'Roll Initiative').waitFor();await button(guest,'Roll Initiative').waitFor();
   const next=await api(host,'/games/'+fixtureId);
   assert.equal(next.game.phase_id,'initiative');assert.ok(!JSON.stringify(next).includes(real.id));

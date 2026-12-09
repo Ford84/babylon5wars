@@ -45,7 +45,7 @@ export function cssResearchInteractive(s){
 // Public declarations describe weapon types; actual mount identifiers and
 // gun numbering stay private. IDs are unrelated to the source mount.
 function declarations(s){
- if(s.phase!=='fire_resolution')return [];
+ if(s.phase!=='fire_resolution'||s.combatStarted)return [];
  const fire=(s.declarations??[]).flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')).map((shot,i)=>{
   const u=s.ships.find(x=>x.id===shot.shipId),h=hullProfile(trial(u).libraryId),m=h.weaponMounts.find(x=>x.id===shot.mountId);
   return {id:'decl-'+s.turn+'-'+(i+1),internalId:attackId(shot),shipId:u.id,targetId:shot.targetId,weaponId:m.weaponId,mode:shot.mode,order:shot.order};
