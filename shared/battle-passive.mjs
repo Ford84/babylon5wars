@@ -1,3 +1,4 @@
+import {aiNavigationCommand} from './battle-ai-navigation.mjs';
 import {aiEWCommand,aiFireCommand} from './battle-ai-combat.mjs';
 import {validateFireDeclaration} from './fire-orders.mjs';
 import {inDarkMatter,darkMatterContact} from './dark-matter-battle.mjs';
@@ -109,6 +110,10 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
     command=decision.command??command;
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
+    if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
+     const navigation=aiNavigationCommand(observation,command,decision.targetId);
+     command=navigation.command;decision.reason=navigation.reason;
+    }
     if(command.type==='fire'){
      // This guard is the normal server declaration validator, not an AI input.
      // It can reject a proposed shot but cannot expose hidden orders to policy.
