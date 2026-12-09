@@ -30,7 +30,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const interceptorWeb=interceptorWebForAttack({attacker:a,target:b,turn,sameHexPrevious});
  const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none')+chaffPenalty(flyer,turn),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:sensorBypasses(a,b)?0:-(shield?.strength??0),interceptorWeb,targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:profile.weapon.guns??1,linked:profile.weapon.linked===true,interceptable:true};
- return {...p,allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,chanceToHit:direction?p.threshold:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
+ return {...p,allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,...(profile.weapon.class==='Plasma'?{weaponCategory:'plasma'}:{}),chanceToHit:direction?p.threshold:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
 }
 export function validateCombatFlyerOrders({flyers,targets,playerId,turn,orders}){
  check(Array.isArray(orders),'Invalid Flyer orders');const seen=new Set();
@@ -57,7 +57,7 @@ export function prepareCombatFlyerShipAttack(flyer,target,order,turn,die,{defend
  const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
  const presentation={kind:'flyer-attack',threshold:preview.threshold,lines:fighterAttackCalculation(preview,intercept),intercept};
  const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack',presentation})(20),hit=roll<=preview.threshold;
- const damageDie=()=>scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:armedShuttleProfile(flyer).weapon.damage.toUpperCase()})(6);
+ const damageDie=()=>scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:preview.weapon.damage.toUpperCase()+(preview.weapon.damageLossPerHex?' - '+preview.range*preview.weapon.damageLossPerHex:'')})(preview.weapon.damageDiceSides??6);
  const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?(preview.weapon.linked?Array.from({length:preview.weapon.guns},damageDie):damageDie()):null);
  const damages=hit?(shot.result.volleys??[shot.result.damage]):[];
  const locationRoll=hit?scopedDice(die,{...context,label:armedShuttleName(flyer)+' Hit Location'})(20):null,primaryRoll=hit&&!die.interactive?scopedDice(die,{...context,label:armedShuttleName(flyer)+' Primary Location'})(20):null;
@@ -72,8 +72,8 @@ export function prepareCombatFlyerSmallCraftAttack(flyer,target,order,turn,die,{
  const context={actorId:flyer.owner_id,unitId:flyer.id,targetId:target.id};
  const presentation={kind:'flyer-attack',threshold:preview.threshold,lines:fighterAttackCalculation(preview,intercept),intercept};
  const roll=scopedDice(die,{...context,label:armedShuttleName(flyer)+' Attack',presentation})(20),hit=roll<=preview.threshold;
- const damageDie=()=>scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:armedShuttleProfile(flyer).weapon.damage.toUpperCase()})(6);
+ const damageDie=()=>scopedDice(die,{...context,label:armedShuttleName(flyer)+' Damage',formula:preview.weapon.damage.toUpperCase()+(preview.weapon.damageLossPerHex?' - '+preview.range*preview.weapon.damageLossPerHex:'')})(preview.weapon.damageDiceSides??6);
  const shot=resolveFlyerShot(adapt(flyer,turn),preview,roll,hit?(preview.weapon.linked?Array.from({length:preview.weapon.guns},damageDie):damageDie()):null);
  const damages=hit?(shot.result.volleys??[shot.result.damage]):[];
- return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,intercept,presentation,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:preview.weapon.linked},volleys:hit?[damages]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
+ return {attackId,attackerId:flyer.id,defenderId:target.owner_id,targetId:target.id,direction:preview.direction,range:preview.range,...(preview.weaponCategory?{weaponCategory:preview.weaponCategory}:{}),intercept,presentation,targetNumber:preview.threshold,result:{roll,chanceToHit:preview.threshold,hits:Number(hit),activeCount:1,linked:preview.weapon.linked},volleys:hit?[damages]:[],flyer:{...flyer,weaponHistory:shot.craft.weaponHistory}};
 }

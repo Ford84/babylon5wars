@@ -24,7 +24,8 @@ export function recordFighterWeaponFire(data,flight,turn,id='primary'){
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }
-export function rollFighterWeaponDamage(weapon,die){
+export function rollFighterWeaponDamage(weapon,die,range=0){
+ if(!Number.isSafeInteger(range)||range<0)throw new RangeError('Invalid weapon damage range');
  if(Number.isSafeInteger(weapon.fixedDamage)&&weapon.fixedDamage>=0)return weapon.fixedDamage;
  const match=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(weapon.damage);
  if(!match)throw new RangeError('Invalid fighter damage expression');
@@ -32,7 +33,7 @@ export function rollFighterWeaponDamage(weapon,die){
  if(count<1||count>100||sides<2||sides>1000)throw new RangeError('Invalid damage dice');
  let total=Number(match[3]||0);
  for(const roll of rollDice(die,sides,count))total+=roll;
- return Math.max(0,total);
+ return Math.max(0,total-(weapon.damageLossPerHex??0)*range);
 }
 
 // Compendium: Adding Weapon Fire Control Modifiers. Index 0 large, 1 medium, 2 small.
