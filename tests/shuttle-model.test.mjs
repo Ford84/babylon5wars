@@ -58,3 +58,12 @@ test('both breaching pods use the approved compact tactical and viewer scales',(
   assert.equal(viewer.mapSize,2.8);
  }
 });
+
+test('all race breaching pods map their engines aft and clamps forward',()=>{
+ const expected={scion:[0,Math.PI,0],earthPod:[Math.PI/2,0,0],narnPod:[Math.PI/2,0,0],minbariPod:[0,0,0]};
+ for(const [key,rotation] of Object.entries(expected)){
+  const pod=SMALL_CRAFT_ASSETS[key];
+  assert.deepEqual(pod.mapRotation,rotation,key+' tactical orientation');
+  assert.deepEqual(pod.previewRotation,rotation,key+' preview orientation');
+ }
+});
