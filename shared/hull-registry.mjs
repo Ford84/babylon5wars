@@ -14,7 +14,12 @@ import {VORCHAR} from './vorchar-data.mjs';
 import {VORCHAN_LIBRARY_RECORD as base} from './vorchan-trial-library.mjs';
 import {VORCHAN_SCS_IDENTIFICATION} from './vorchan-scs-identification.mjs';
 const vorchan={...base,scs:VORCHAN_SCS_IDENTIFICATION};
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...IMPORTED_SHIPS.map(gateImportedActivation),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+// Presentation associations are separate from the source-reviewed SCS and activation records.
+const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf','earth-omega-command-destroyer-v2-2e-sf']);
+function attachReviewedModel(h){
+ return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
+}
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...IMPORTED_SHIPS.map(gateImportedActivation).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){

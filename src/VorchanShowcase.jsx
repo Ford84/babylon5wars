@@ -1,6 +1,6 @@
 import ShowcaseSheet from './ShowcaseSheet.jsx';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
-import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection,glbPreviewExtent} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,MODEL_DEFAULTS,modelYawCorrection,glbPreviewExtent,showcaseFormation} from '../shared/ship-assets.mjs';
 import {acquireModelAsset} from './model-loaders.js';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -11,6 +11,7 @@ import {SHIP_RACES,shipRaceId,shipsForRace,shipDisplayName} from '../shared/ship
 import {hullProfile} from '../shared/hull-registry.mjs';
 
 export {SHOWCASE_MODELS};
+const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false }) {
   const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused);
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
@@ -103,10 +104,21 @@ function ModelViewport({ model, paused = false }) {
     resize();
     setPaused(pausedRef.current);
 
+    // Clone the already-leased geometry/materials; never load six independent assets.
+    const formation=showcaseFormation(model);
+    const countLabel=formation.length>1?' · '+formation.length+' craft':'';
+    const addFormation=object=>{
+      for(const [x,z] of formation){
+        const slot=new THREE.Group();
+        slot.position.set(x,0,z);
+        slot.add(object.clone(true));
+        group.add(slot);
+      }
+    };
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);group.add(mesh);if(commonScale){group.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mesh),size=b.getSize(new THREE.Vector3()),centre=b.getCenter(new THREE.Vector3()),factor=model.previewSize/glbPreviewExtent(model,size);mesh.position.sub(centre).multiplyScalar(factor);mesh.scale.multiplyScalar(factor);}setStatus(model.label+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);group.add(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);group.add(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);addFormation(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);addFormation(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+countLabel+' · drag to rotate · scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else (lease=acquireModelAsset(model)).ready.then(source=>{
       if(!alive)return;
       const loaded=source.clone();
@@ -121,8 +133,8 @@ function ModelViewport({ model, paused = false }) {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.rotation.set(...(model.previewRotation||MODEL_DEFAULTS.previewRotation));
         mesh.scale.setScalar((model.previewSize||28) / glbPreviewExtent(model,size));
-        group.add(mesh);
-        setStatus(`${model.label} · drag to rotate · scroll to zoom`);
+        addFormation(mesh);
+        setStatus(`${model.label}${countLabel} · drag to rotate · scroll to zoom`);
       }).catch(() => {
         if (alive) setStatus('Could not load this model. Please try another variant.');
       });
@@ -171,10 +183,10 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <h2 id="vorchan-showcase-title">3D Model Viewer</h2>
         <span>Public 3D preview</span>
       </div>
-      <p>Choose A Race, Then Inspect Its Ships, Fighters And Shuttles. Drag To Rotate And Scroll To Zoom.</p>
+      <p>Choose A Race, Then Inspect Its Ships, Fighter Flights, Breaching Pod Groups And Shuttles. Drag To Rotate And Scroll To Zoom.</p>
       <div className="model-showcase-controls">
         {showSelector && <><label htmlFor="model-race-choice">Race</label>
-        <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{SHIP_RACES.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
+        <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{showcaseRaces.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
         <label htmlFor="vorchan-model-choice">Select Model</label>
         <select id="vorchan-model-choice" value={model.id} onChange={(event) => setSelected(event.target.value)}>
           {raceModels.map(item => <option key={item.id} value={item.id}>{shipDisplayName(item.label)}</option>)}
