@@ -84,7 +84,7 @@ if(has('tests/asset-audit.test.mjs')||has('scripts/audit-assets.mjs'))related.ad
 if(has('tests/centauri-fleet-review.test.mjs')){
  related.add('tests/centauri-fleet-review.test.mjs');
  related.add('tests/asset-audit.test.mjs');
- for(const name of ['lakrit-assault-shuttle','lakrit-carrier-integration','mobile-enormous-garut','garut-import-capability','orbital-satellite','fleet-initiative','hangar-bays','cargo-rules','ship-traits','armed-yacht','sentinel-mechanics','kendari-ventrus-weapons','kendari-refit-deployment','advanced-movement','elint','terrain-hazards','centauri-special-mechanics']){
+ for(const name of ['lakrit-assault-shuttle','lakrit-carrier-integration','mobile-enormous-garut','garut-import-capability','orbital-satellite','fleet-initiative','hangar-bays','cargo-rules','ship-traits','armed-yacht','sentinel-mechanics','kendari-ventrus-weapons','kendari-refit-deployment','advanced-movement','elint','terrain-hazards','centauri-special-mechanics','ordinary-called-shots','starbase-rules','fire-orders','guided-combat']){
   related.add('tests/'+name+'.test.mjs');
  }
  // Use the name filter to exercise only registered Centauri configurations.
