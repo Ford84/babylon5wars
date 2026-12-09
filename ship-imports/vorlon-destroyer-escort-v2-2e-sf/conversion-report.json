@@ -1,0 +1,21 @@
+{
+  "source_sha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+  "svg_sha256": "ae422691f006880becb61d88993d5e42b3a5490bd698a8624efbf35d811dd3b7",
+  "schematic_sha256": "559912610f56bbdddbae67162860d72529ff095969512271c4b4ff815eee3d24",
+  "pymupdf": "1.26.7",
+  "viewBox": "0 0 612 792",
+  "editable_text_elements": 167,
+  "font_mapping": {
+    "City": "City",
+    "EngraversGothicBT": "Engravers Gothic BT",
+    "BadlocICG": "Badloc ICG",
+    "OmniBlack": "Omni Black",
+    "OCR": "OCR-A BT",
+    "City:italic": "City Medium Italic"
+  },
+  "reviewed_overrides": {},
+  "visual_acceptance": "local bundled-font Chromium artwork review passed; integrated game typography CI pending",
+  "independent_geometry_review": "source data and editable non-font geometry verified; corrected static non-text geometry identical to live",
+  "font_embedding": "six original faces unembedded; static fallback restored using verified bundled glyph outlines",
+  "original_schematic_sha256": "e6a8e0dd50a8eafe9089a70c76d51bbd567ce931d247a2c9f1eecd0ed87052ed"
+}
