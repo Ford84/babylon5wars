@@ -207,3 +207,23 @@ test('actual Dargan four-ship battle advances three turns with Rutarian launch, 
  assert.ok(events.includes('fighter_flight_launched'));assert.ok(events.includes('fighters_recovered'));
  assert.equal(s.fighterFlights.filter(f=>f.carrierId==='b'&&f.status==='deployed').length,0);
 });
+
+test('normal public hangar barrier conceals individual ship decisions and roster',t=>{
+ let s=fresh(t,{operations:true,fighters:true,fleet:true});
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':hangar';
+ // Both owners commit one normal phase even for ships with no usable hangar.
+ s=act(s,'p1',{type:'hangar',shipId:'a'});
+ s=act(s,'p1',{type:'hangar',shipId:'c'});
+ const before=privateMultiplayerView(s,'p1');
+ assert.equal(before.phase.id,'hangar');assert.equal(before.needsAction,false);
+ s=act(s,'p2',{type:'hangar',shipId:'b'});
+ const after=privateMultiplayerView(s,'p1');
+ assert.equal(after.phase.id,before.phase.id);assert.equal(after.needsAction,before.needsAction);
+ assert.deepEqual(after.unitPhaseLocks,before.unitPhaseLocks);
+ assert.deepEqual(after.ships,before.ships);
+ assert.deepEqual(after.hangars,before.hangars);
+ assert.equal(after.fighterFlights.length,0);
+ assert.ok(!JSON.stringify(after).includes(id));
+ s=act(s,'p2',{type:'hangar',shipId:'d'});
+ assert.equal(s.turn,2);assert.equal(s.phase,'power');
+});

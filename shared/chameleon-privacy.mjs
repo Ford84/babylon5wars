@@ -51,6 +51,13 @@ export function cssPublicEvents(events){
   if(['ship_moved','fighter_moved','shuttle_moved'].includes(e.type))return [{...base,shipId:e.shipId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
   if(['fire_committed','defence_committed'].includes(e.type))return [{...base,playerId:e.playerId}];
   if(e.type==='ship_withdrew')return [{...base,shipId:e.shipId}];
+  // Launch and landing are observable. Never expose the source aboard
+  // fragment, destination aboard fragment, slots, servicing or losses.
+  if(e.type==='fighter_flight_launched')return [{...base,shipId:e.shipId,flightId:e.flightId,count:e.count,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(e.type==='fighters_recovered')return [{...base,shipId:e.shipId,flightId:e.from??e.flightId,count:e.count}];
+  if(e.type==='shuttle_launched')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId,q:e.q,r:e.r,facing:e.facing,speed:e.speed}];
+  if(e.type==='shuttle_recovered')return [{...base,shipId:e.shipId,shuttleId:e.shuttleId}];
+  if(e.type==='battle_finished')return [{...base,winner:e.winner??null}];
   return [];
  });
 }
