@@ -41,6 +41,8 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   const key=shot.shipId+':'+shot.mountId+':'+shot.gun;
   if(used.has(key))throw new RangeError('Gun may be declared only once');
   used.add(key);
+  if(shot.darkMatterBlind!==undefined&&shot.darkMatterBlind!==true)throw new RangeError('Invalid dark-matter blind-fire marker');
+  if(shot.darkMatterBlind&&(!shot.aimHex||!integer(shot.aimHex.q)||!integer(shot.aimHex.r)))throw new RangeError('Dark-matter blind fire requires a valid aim hex');
   const mode=shot.mode??card.modes[0];
   if(card.modeProfiles&&!card.modes.includes(mode))throw new RangeError('Unsupported firing mode');
   const weapon=weaponForMode(card,mode);
@@ -49,13 +51,17 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
+   if(shot.darkMatterBlind&&mode!=='Standard')throw new RangeError('Blind fire supports ordinary single-target Standard mode only');
+   if(shot.darkMatterBlind&&podCollateralHost(ship,target,ships))throw new RangeError('Blind fire cannot target an attached breaching pod');
+   const aimTarget=shot.darkMatterBlind?{...target,q:shot.aimHex.q,r:shot.aimHex.r}:target;
    if(isBurstBeam(weapon)&&!burstTargetEligible(target))throw new RangeError('Burst Beam requires an eligible ship or fighter');
    if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))throw new RangeError('EP gun requires an eligible fighter or shuttle');
    if(podCollateralHost(ship,target,ships)&&!conventionalCollateralSupported(mode))throw new RangeError('This firing mode requires further attached-pod collateral rules');
    if(!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role,target}))throw new RangeError('Guardian offensive mode only targets fighters or shuttles');
-   const arc=checkMountArc({shooter:ship,target,arc:mount.arc,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});
+   const arc=checkMountArc({shooter:ship,target:aimTarget,arc:mount.arc,sameHexPrevious:shot.darkMatterBlind?null:ship.sameHexPrevious?.[target.id]??null});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
-   if(!lineOfSight({shooter:ship,target,units:ships}).clear)throw new RangeError('Line of sight blocked by enormous unit');
+   const aimUnits=shot.darkMatterBlind?ships.map(x=>x.id===target.id?aimTarget:x):ships;
+   if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits}).clear)throw new RangeError('Line of sight blocked by enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
@@ -70,7 +76,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
     const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn})});
     if(!readiness.ready)throw new RangeError(readiness.reason);
    }else if(ship.private_state?.trial?.advancedSystems?.sustained?.[mount.id]?.active)throw new RangeError('Sustained attack must finish before normal fire');
-   if(shot.calledShot!=null)verifyBaseCalledShot({shooter:ship,target,weapon,mode,calledShot:shot.calledShot,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});
+   if(shot.calledShot!=null){if(shot.darkMatterBlind)throw new RangeError('Called shots are unavailable against stale dark-matter contacts');verifyBaseCalledShot({shooter:ship,target,weapon,mode,calledShot:shot.calledShot,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});}
    if(!integer(shot.order)||shot.order<1||shot.order>100)throw new RangeError('Declare firing order before dice');
   }else if(!weapon.intercept||!guardianAllowsRole({weapon,trial:ship.private_state?.trial,mountId:mount.id,role:shot.role}))throw new RangeError(weapon.name+' cannot intercept in its current mode');
   else if(shot.targetId!==undefined||shot.order!==undefined||shot.calledShot!=null)throw new RangeError('Defensive reserve cannot preselect incoming attacks');

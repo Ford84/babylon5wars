@@ -15,6 +15,7 @@ import {weaponTypeForRecord} from './weapon-types.mjs';
 import {fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {beamPlan,applyBeamPart} from './beam-damage.mjs';
 import {hullProfile} from './vorchar.mjs';
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 // W8: deterministic same-tier Vorchan damage reducer. This is a pure
 // adjudicator: no dice generation, no DB writes, and no invented defender
 // choices. The server must persist its input and result atomically.
@@ -22,7 +23,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null}){
+export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null,scenario={}}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
  const dice=new Map(rollJournal.map(r=>[r.attackId,r]));
@@ -98,7 +99,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    ledger=selected.ledger;baseSection=selected.section;
   }
   const deferArmour=state=>queueStructureArmourLoss(state,{weapon,attackId:shot.id,targetHull,sourceHull:sh,incoming,relative:direction.relative,sideChoice:rolled.subVolleys?.[0]?.sideChoice??choice.sideChoice});
-  let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0}):rollVorchanDamage({committedShot:shot,libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,damageLoss:modernShotModifiers(shot,shooter.private_state?.trial)?.damageLoss??(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0)});
+  let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0)+(scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:shot,libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}).class,terrain:scenario?.terrainType??'clear-space',damageLoss:(modernShotModifiers(shot,shooter.private_state?.trial)?.damageLoss??(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0))+(scenario?.terrainType==='nebula'?rolled.damageDice.length:0)});
   if(shot.pulseStack){
    const r=replayPulseAllocation({stack:shot.pulseStack,units:ships,states,damage:rolledDamage,assignments:rolled.pulseAssignments??[],playerId:shot.pulseStack.defenderId});
    if(!r.complete){pending.push({attackId:shot.id,type:'pulse',actorId:r.pending.actorId,choices:r.pending.choices.map(x=>x.key),pulse:r.pending.index});break;}
@@ -117,7 +118,8 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}
    if(!slots.includes(choice.fighterSlot)){pending.push({attackId:shot.id,type:'fighterSlot',choices:slots});break;}
    if(rolledDamage.piercing)throw new RangeError('Piercing mode is not supported against fighters');
-   const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter,armourErosion:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,turn});
+   const sourceProfile=shooter.kind==='fighter-flight'?fighterFlightData(shooter.flightType):hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId);
+   const r=resolveFighterVolleys(flight,{slot:choice.fighterSlot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter,armourErosion:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,turn,weaponCategory:rolledDamage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)});
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
   if(target.kind==='shuttle'){const r=applyShuttleVolleys(target,states[target.id],rolledDamage);states[target.id]=r.state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.trace,shipDestroyed:r.state.shipDestroyed});continue;}
@@ -148,7 +150,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const sideChoice=calledSection??baseSection??(automaticSide||choice.sideChoice||null);
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
-  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});
+  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});
   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType,choices:result.choices||[]});break}
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});

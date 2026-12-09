@@ -52,7 +52,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
+  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
   else if(s.phase==='ew_commit'){
    command={type:'ew',defensive:0,offensive:{}};
    const t=trial(ship),hull=hullProfile(t.libraryId);

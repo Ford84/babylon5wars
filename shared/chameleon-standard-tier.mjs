@@ -47,7 +47,7 @@ export function prepareCSSStandardTier(s,units,die){
  }
  const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers??{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
  const fighterAttacks=[...new Map(s.defences.flatMap(d=>d.fighterAttacks??[]).map(a=>[a.id,a])).values()].map(a=>({...a,direction:directions[a.source.id+':'+a.target.id]??a.direction}));
- const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,fighterAttacks,fighterModifiers,compareChameleon:true});
+ const result=resolveVorchanShipFire({turn:s.turn,ships:snapshot,declarations:s.declarations,defences:s.defences,rolls,terrainVerified:true,defenderChoices:directions,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,fighterAttacks,fighterModifiers,compareChameleon:true,scenario:s.scenario});
  if(!result.complete)fail('CSS standard fire validation failed: '+result.results.flatMap(a=>a.blockers).join('; '));
  if(result.results.some(a=>a.collateralFor))fail('CSS collateral fire is not enabled');
  result.results.forEach((a,i)=>{a.publicId='css-'+s.turn+'-'+(i+1);});
@@ -94,7 +94,7 @@ export function prepareCSSStandardTier(s,units,die){
   const source=snapshot.find(u=>u.id===a.shipId),target=snapshot.find(u=>u.id===a.targetId),d=facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
   choices[a.id]={incoming:d.requiresChoice?directions[source.id+':'+target.id]:d.direction};
  }
- return {turn:s.turn,snapshot,attacks:result.results,publicJournal,privateJournal,choices,privateChoices:{},publicTape,hiddenStarts:Object.fromEntries(hiddenStarts),hiddenUsed:Object.fromEntries([...usedByTarget].map(([id,set])=>[id,[...set]])),beamJournals:{},burstJournals:{}};
+ return {turn:s.turn,scenario:s.scenario,snapshot,attacks:result.results,publicJournal,privateJournal,choices,privateChoices:{},publicTape,hiddenStarts:Object.fromEntries(hiddenStarts),hiddenUsed:Object.fromEntries([...usedByTarget].map(([id,set])=>[id,[...set]])),beamJournals:{},burstJournals:{}};
 }
 // Replay from the immutable tier snapshot. Public defender choices pause the
 // ordinary workflow; private choices use the owning player's predeclared
@@ -171,7 +171,7 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null){
   const privateDie=targetId=>{const locations=progress.public.filter(e=>e.targetId===targetId&&e.type==='location'),i=progress.publicDiceConsumed[targetId]??0;if(i<locations.length){progress.publicDiceConsumed[targetId]=i+1;return locations[i].value;}const used=new Set(tier.hiddenUsed?.[targetId]??[]),index=tier.publicTape.findIndex((d,i)=>i>=(tier.hiddenStarts?.[shot.id]??tier.publicTape.length)&&!used.has(i)&&d.sides===20);if(index>=0){used.add(index);(tier.hiddenUsed??={})[targetId]=[...used];return tier.publicTape[index].value;}if(!die)fail('CSS Flash requires private dice port');return rollDice(die,20,1,{privateTo:tier.snapshot.find(u=>u.id===targetId).owner_id,unitId:targetId,label:'Private CSS Flash Location'})[0];};
   return resolveCSSFlash({ships:tier.snapshot,states,cssStates,shot,weapon,turn:tier.turn,publicJournal:journal,privateJournal:tier.privateJournal[shot.id],incoming,choices:choices[shot.id]?.flashChoices??{},progress,publicDie,privateDie});
  };
- const args={turn:tier.turn,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal,cssEPJournal,cssFlashJournal};
+ const args={turn:tier.turn,scenario:tier.scenario,ships:tier.snapshot,attacks:tier.attacks,rollJournal:tier.publicJournal,cssDamageJournal:tier.privateJournal,defenderChoices:choices,cssDefenderChoices:privateChoices,cssBeamJournal,cssBurstJournal,cssEPJournal,cssFlashJournal};
  for(let i=0;i<=tier.attacks.length*3;i++){
   const r=adjudicateVorchanShipTier(args);
   if(r.complete)return {...r,privateChoices};

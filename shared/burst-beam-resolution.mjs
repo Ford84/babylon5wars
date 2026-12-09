@@ -19,12 +19,14 @@ export function burstTargetEligible(target){
  // extrapolate the separate EP Gun's shuttle-specific rules.
  return !!trial(target)&&(!target.kind||target.kind==='ship')&&!target.withdrawn;
 }
-export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],effects=[],incoming=null}){
+export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],effects=[],incoming=null,automaticDie=null,environmental=false,avoidSystemIds=[],structureNoEffect=false,absorbWithEmShield=false,deactivationTurnOffset=1}){
  if(!source||!target||!state||!Array.isArray(journal)||!burstTargetEligible(target))fail('Ineligible Burst Beam target');
  let cursor=0;
  class Await extends Error{constructor(prompt){super('Burst Beam decision required');this.prompt=prompt;}}
- const read=(kind,choices=[],extra={})=>{
-  const roll=['location','primary'].includes(kind),e=journal[cursor++];
+  const read=(kind,choices=[],extra={})=>{
+  const roll=['location','primary'].includes(kind),e=journal[cursor];
+  if(!e&&automaticDie)return roll?automaticDie(20,kind,extra):choices[automaticDie(choices.length,kind,extra)-1];
+  if(e)cursor++;
   if(!e)throw new Await({kind,choices,actorId:roll?source.owner_id:target.owner_id,...extra});
   if(e.kind!==kind||(roll?!Number.isSafeInteger(e.value)||e.value<1||e.value>20:!choices.includes(e.value)))fail('Invalid Burst Beam replay entry');
   return e.value;
@@ -32,7 +34,7 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
  const done=(next,result,dropout=null)=>{if(cursor!==journal.length)fail('Unused Burst Beam decisions');return {complete:true,state:next,result,dropout,pending:null};};
  const result={attackId:attack.id,targetId:target.id,damage:0,weaponId:'burst-beam'};
  const targetProfile=target.kind==='fighter-flight'?fighterFlightData(target.flightType):hull(target);
- if(advancedEMImmune(targetProfile,hull(source)))return done(state,{...result,immune:true,skipped:true});
+ if(!environmental&&advancedEMImmune(targetProfile,hull(source)))return done(state,{...result,immune:true,skipped:true});
  try{
   if(target.kind==='fighter-flight'){
    const slots=burstFighterChoices({activeSlots:fighterFlightStatus(state).activeSlots,alreadyForced:effects.filter(e=>e.targetId===target.id).map(e=>e.slot)});
@@ -66,6 +68,7 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
    const already=state.burstBeam?.hitsTurn===turn?state.burstBeam.poweredHits:{};
    const fresh=choices.filter(id=>!Object.hasOwn(power,id)||!Object.hasOwn(already,id));
    if(fresh.length)choices=fresh;
+   if(avoidSystemIds.length){const unused=choices.filter(id=>!avoidSystemIds.includes(id));if(unused.length)choices=unused;}
    if(!choices.length){
     const structure=byId.has(hit.section+'_structure')?hit.section+'_structure':'primary_structure';
     choices=alive(structure)?[structure]:alive('primary_structure')?['primary_structure']:[];
@@ -73,9 +76,12 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
    if(!choices.length)return done(state,{...result,skipped:true});
    selected=choices.length===1?choices[0]:read('system',choices,{chart:hit.section,token:hit.token});
   }
+  const chosenSystem=byId.get(selected);
+  if(absorbWithEmShield&&selectedShield&&selected===selectedShield)return done(state,{...result,kind:'storm-shield-absorbed',systemId:selected,shielded:true});
+  if(structureNoEffect&&chosenSystem.kind==='structure')return done(state,{...result,kind:'storm-structure-hit-no-effect',systemId:selected});
   const jumpDelay=h.jumpDelay==null?null:crewJumpDelay(h.jumpDelay,crewQuality(h));
   if(byId.get(selected).kind==='jump-engine'&&!t.jump)t.jump={readyTurn:turn};
-  const applied=applyBurstBeamHit({trial:t,hull:h,turn,systemId:selected,systemPower:power,reactorCapacity:shockReactorCapacityForHull(h),jumpDelay});
+  const applied=applyBurstBeamHit({trial:t,hull:h,turn,systemId:selected,systemPower:power,reactorCapacity:shockReactorCapacityForHull(h),jumpDelay,deactivationTurnOffset});
   const next=applied.trial.condition.damage;
   if(applied.effect.kind==='jump-recharge-reset')next.burstBeam.jumpReset={turn,readyTurn:applied.trial.jump.readyTurn};
   return done(next,{...result,...applied.effect});

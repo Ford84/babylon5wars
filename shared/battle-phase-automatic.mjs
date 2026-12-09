@@ -25,14 +25,23 @@ import {adaptiveDecisionRequired,commitAdaptiveDecision} from './advanced-defenc
 import {jumpAvailability,jumpCheck,hangarOptions,currentMover} from './vorchan-operations.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {fixedEWForUnits,elintBudget} from './elint.mjs';
+import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
 import {movementOptions} from './movement-options.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
+import {meteorDefenceChoices} from './terrain-meteor-defence.mjs';
+import {inDarkMatter,hasDarkMatterZones} from './dark-matter-battle.mjs';
 import {checkMountArc as __arc} from './weapon-targeting.mjs';
 import {validateDefensiveAssignment} from './fire-orders.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {trialOf as trial,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_AUTOMATIC=Object.freeze({
+ power:(s,die)=>{
+  if(s.terrainStormTurn===s.turn)return false;
+  const affected=resolveElectromagneticStorms(s,die);s.terrainStormTurn=s.turn;
+  record(s,'terrain_storm_turn_started',{affectedShipIds:affected});
+  return true;
+ },
  collision_resolution:(s,die,{checkVictory,startFighterDeclarations})=>{
   if(s.collisionPending||s.collisionResolvedTurn!==s.turn)return false;
   if(!checkVictory(s)&&!s.carrierEscape)startFighterDeclarations(s);
@@ -43,7 +52,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
   let changed=false;
   for(const ship of bases)if(trial(ship).initiative?.turn!==s.turn){trial(ship).initiative={turn:s.turn,roll:null,total:0,printedBonus:0,immobile:true};record(s,'initiative_not_applicable',{shipId:ship.id,reason:'Stationary base'});changed=true;}
   for(const id of members(s))if(!s.locks[id]&&s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)).every(x=>trial(x).initiative?.turn===s.turn)&&activeSmallCraft(s).filter(x=>x.owner_id===id).every(x=>x.initiative?.turn===s.turn)){s.locks[id]=true;changed=true;}
-  if(members(s).every(id=>s.locks[id])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');return true;}
+  if(members(s).every(id=>s.locks[id])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))&&!hasDarkMatterZones(s)){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');return true;}
   return changed;
  },
  jump_formation:(s,die,context)=>{
@@ -79,12 +88,15 @@ export const PHASE_AUTOMATIC=Object.freeze({
   const {members,markShip,attackShips,finishEW}=context;
    for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
     const t=trial(ship),e=effectiveCondition(t,s.turn),available=e.sensorStrength+(e.sensorStrength?t.powerAllocation.extraEW:0);
+    if(s.scenario?.terrainType==='nebula'){t.ewAllocation={turn:s.turn,defensive:0,offensive:{},elint:{defensive:{},disruption:{},blanket:0},available,closeCombatReserve:0,unallocated:available};markShip(s,ship);record(s,'ew_automatic',{shipId:ship.id,reason:'Nebula prevents electronic warfare'});changed=true;continue;}
     const hull=hullProfile(t.libraryId),backup=hasBackupCommand(hull);
     // A surviving alternative C&C is a player decision even when current sensors are disabled.
     if(backup&&availableCommandSystems(hull,t).length>1)continue;
     const g=graviticShieldConfig(hull);if(Object.values(g?.emitters??{}).some(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,s.turn,e.destroyedSystems,t.powerAllocation?.deactivated??[])))continue;
     const fixed=fixedEWForUnits(e.ewLock,attackShips(s)),previous=fixed?fixed.defensive+Object.values(fixed.offensive).reduce((a,b)=>a+b,0)+elintBudget(fixed.elint):0;
-    if(!adaptiveDecisionRequired(t,s.turn)&&!cssAdaptiveDecisionRequired(t.chameleon,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,{});t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
+    const meteorDecision=(s.scenario?.terrainHazards??[]).some(h=>h.type==='meteor-swarm')&&meteorDefenceChoices({ship,hull,trial:t,turn:s.turn}).length>0;
+    const pingDecision=available>0&&inDarkMatter(s,ship);
+    if(!meteorDecision&&!pingDecision&&!adaptiveDecisionRequired(t,s.turn)&&!cssAdaptiveDecisionRequired(t.chameleon,s.turn)&&(available===0||fixed&&available>=previous&&(!e.offensiveLimited||Object.values(fixed.offensive).reduce((a,b)=>a+b,0)<=Math.floor(available/2)))){commitAdaptiveDecision(t,s.turn);if(chameleonDisguised(t.chameleon)&&apparentAdaptiveArmour(t.chameleon))t.chameleon=commitCSSAdaptiveEW(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,{});t.ewAllocation={turn:s.turn,...(backup?{commandSystemId:currentCommandSystem(hull,t)}:{}),defensive:available&&fixed?fixed.defensive:0,offensive:available&&fixed?fixed.offensive:{},elint:available&&fixed?structuredClone(fixed.elint||{}):{},available,closeCombatReserve:0,pingEW:0,unallocated:Math.max(0,available-(available?previous:0))};markShip(s,ship);changed=true;record(s,'ew_automatic',{shipId:ship.id,reason:available?'Command-Fixed Allocation':'No Active Sensors'});}
    }
    if(members(s).every(p=>s.locks[p])){finishEW(s,die);changed=true;}
 

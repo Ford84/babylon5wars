@@ -61,6 +61,7 @@ export function prepareBallisticShipAttack(args,die){
  const preview=ballisticShipPreview(args),salvo=args.salvo;
  if(!preview.ready)fail(preview.reason);
  if(preview.automaticMiss)return {salvo,preview,result:{roll:null,hits:0},volleys:[]};
+ if(args.intercepts?.some(x=>x.automaticIntercept))return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true},volleys:[]};
  const result=rollBallisticShipSalvo({salvo,target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
  return {salvo,preview,result,volleys:[]};
 }

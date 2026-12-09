@@ -9,8 +9,9 @@ import {elintAttackEffects} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
-import {jammerBlocksLink,sensorBypasses} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses,unitHull} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
 export function expandBallisticSalvo(s){
  if(s.count===0)return [];
@@ -36,7 +37,7 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.
-export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},usedSlots=[]}={}){
+export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},source=null,usedSlots=[]}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,flight=target.kind==='fighter-flight';
  let current=structuredClone(state);const trace=[],selected=[...usedSlots];
  if(s.missileType==='C')return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
@@ -49,7 +50,7 @@ export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},
    else return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'fighterSlot',choices:slots}};
   }
   const v=a.volleys[i]??=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
-  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage]});current=r.flight;trace.push(...r.results);selected.push(slot);}
+  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:weaponTechnologyOrigin(ballisticSalvoProfile(s),unitHull(source))});current=r.flight;trace.push(...r.results);selected.push(slot);}
   else {const r=applyShuttleVolleys(target,current,{damage:v.damage});current=r.state;trace.push(...r.trace);}
  }
  return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};

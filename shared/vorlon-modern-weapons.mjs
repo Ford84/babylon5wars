@@ -85,7 +85,7 @@ export function modernShotCard(shot,ordinary){
  if(!shot?.vorlon)return ordinary;
  const p=shot.vorlon.profile;
  check(p&&integer(p.damageDice?.count,1)&&p.damageDice.sides===10&&p.modes.includes(shot.mode),'Invalid committed Vorlon profile');
- return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',class:'Electromagnetic',mode:shot.mode,modes:[shot.mode],powerRequired:p.power,maximumRange:null,armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
+ return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',technologyOrigin:'first-one',class:'Electromagnetic',mode:shot.mode,modes:[shot.mode],powerRequired:p.power,maximumRange:null,armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
 }
 export function modernInterceptable(shot,ordinary){
  return shot?.vorlon?shot.vorlon.profile.interceptable===true:ordinary;
@@ -93,7 +93,7 @@ export function modernInterceptable(shot,ordinary){
 export function modernDamageProfile(shot,{range,damageLoss=0,targetClass=null}){
  const card=modernShotCard(shot,null),p=shot.vorlon.profile;
  const piercingLoss=shot.mode==='Piercing'&&['medium','light_combat'].includes(targetClass)?2:0;
- return {weaponId:card.id,weaponCategory:'electromagnetic',mode:shot.mode,range,formula:{...p.damageDice,perHex:0,damageLoss:damageLoss+piercingLoss,piercingLoss},crewBonus:0,plasma:false,matter:false,plasmaStream:false,raking:shot.mode==='Raking'?p.raking:null,piercing:shot.mode==='Piercing'};
+ return {weaponId:card.id,weaponOrigin:'first-one',weaponCategory:'electromagnetic',mode:shot.mode,range,formula:{...p.damageDice,perHex:0,damageLoss:damageLoss+piercingLoss,piercingLoss},crewBonus:0,plasma:false,matter:false,plasmaStream:false,raking:shot.mode==='Raking'?p.raking:null,piercing:shot.mode==='Piercing'};
 }
 export function rollModernDamage(shot,{dice,...args}){
  const p=modernDamageProfile(shot,args),f=p.formula;

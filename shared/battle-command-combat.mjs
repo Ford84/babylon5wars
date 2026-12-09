@@ -28,6 +28,8 @@ import {validateFireDeclaration,validateDefensiveAssignment} from './fire-orders
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {effectiveCondition,projectTrial,finishCriticalUpkeep} from './ship-condition.mjs';
+import {darkMatterTargetable,darkMatterContact,inDarkMatter} from './dark-matter-battle.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -44,8 +46,22 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const ships=attackShips(s),modern=isCapacitorHull(hullProfile(t.libraryId));
   if(!modern&&command.fire?.vorlonOrders!==undefined)fail('Only a verified Vorlon hull may declare modern shots');
   if(modern&&(!Array.isArray(command.fire?.shots)||command.fire.shots.length))fail('Use modern Vorlon orders, not conventional gun declarations');
+  if(modern)for(const order of command.fire?.vorlonOrders??[]){const target=ships.find(x=>x.id===order.targetId);if(target&&target.owner_id!==playerId&&inDarkMatter(s,target)){const contact=darkMatterContact(s,playerId,target.id);if(!contact)fail('Target has not been detected in dark matter');if(!contact.current||contact.lastSeenTurn!==s.turn)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}}
   const prepared=modern?prepareModernFire({ship:ships.find(x=>x.id===ship.id),ships,trial:t,turn:s.turn,orders:command.fire.vorlonOrders??[],ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions}):null;
-  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
+  const fireInput=modern?command.fire:{...command.fire,shots:(command.fire?.shots??[]).map(shot=>{
+   if(shot?.darkMatterBlind!==undefined)fail('Dark-matter blind-fire markers are server generated');
+   const target=ships.find(x=>x.id===shot?.targetId);
+   if(!target||target.owner_id===playerId||!inDarkMatter(s,target)){if(shot?.aimHex!==undefined)fail('An aim hex is only valid for a stale dark-matter contact');return shot;}
+   const contact=darkMatterContact(s,playerId,target.id);if(!contact)fail('Target has not been detected in dark matter');
+   const stale=contact.current!==true||contact.lastSeenTurn!==s.turn;
+   if(!stale){if(shot.aimHex!==undefined)fail('A current dark-matter contact does not need a guessed aim hex');return shot;}
+   const aimHex=shot.aimHex??{q:contact.q,r:contact.r},bounds=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
+   if(!Number.isInteger(aimHex?.q)||!Number.isInteger(aimHex?.r)||!boardContains(bounds,aimHex))fail('Choose a valid map hex for blind fire');
+   return {...shot,aimHex:{q:aimHex.q,r:aimHex.r},darkMatterBlind:true};
+  })};
+  const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
+  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn});
+  for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
   for(const a of s.ballisticSalvos??[])if(cancel.includes(a.id)){a.cancelled=true;record(s,'ballistic_self_destruct',{salvoId:a.id,shipId:ship.id});}

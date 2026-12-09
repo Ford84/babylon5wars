@@ -8,6 +8,12 @@ import {commitMovement} from './movement-commit.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
 import {hullProfile} from './hull-registry.mjs';
+import {terrainEntries,hexInHazard,resolveAtmospherePass,resolveAsteroidImpact,resolveMeteorSwarm} from './terrain-hazards.mjs';
+import {applyTerrainShipDamage} from './terrain-hazard-damage.mjs';
+import {resolveDustPass} from './terrain-hazards.mjs';
+import {applyMeteorDefenceToStrike} from './terrain-meteor-defence.mjs';
+import {noteDarkMatterMovement} from './dark-matter-battle.mjs';
+import {movementHeading} from './movement-rules.mjs';
 import {hasBattleChameleon,refreshBattleChameleons,revealForObservedManoeuvre} from './battle-chameleon.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
@@ -15,6 +21,28 @@ const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
+function travelSide(ship){const heading=movementHeading({facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state?.motionFacing??ship.facing,speed:ship.speed});const relative=((heading-ship.facing)%6+6)%6;return relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';}
+export function resolveDustAfterMovement(s,die){
+ for(const ship of s.ships.filter(x=>live(x,s.turn))){
+  const exposure=trial(ship).terrainAtmosphere;
+  if(exposure?.turn!==s.turn||!exposure.effectiveThickness)continue;
+  const before=Math.abs(ship.speed),after=Math.max(0,before-exposure.effectiveThickness),sign=Math.sign(ship.speed||1);
+  ship.speed=sign*after;if(trial(ship).movement?.state){trial(ship).movement.state.speed=ship.speed;trial(ship).movement.state.remaining=0;}
+  record(s,'terrain_atmosphere_drag',{shipId:ship.id,effectiveThickness:exposure.effectiveThickness,speedBefore:before,speedAfter:after});
+ }
+ const hazards=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='dust');
+ for(const ship of s.ships.filter(x=>live(x,s.turn)))for(const hazard of hazards)if(hexInHazard(hazard,ship)){
+  const hull=hullProfile(trial(ship).libraryId),effect=resolveDustPass({speed:Math.abs(ship.speed),profile:hull}),result=applyTerrainShipDamage({ship,damage:effect.damage,incoming:travelSide(ship),die,linkedStructure:true});
+  record(s,'terrain_hazard_resolved',{shipId:ship.id,hazardId:hazard.id,hazardType:'dust',q:ship.q,r:ship.r,speed:Math.abs(ship.speed),...effect,damage:effect.damage,damageTrace:result.trace});
+ }
+ for(const unit of activeSmallCraft(s)){
+  const exposure=unit.terrainAtmosphere;if(exposure?.turn===s.turn&&exposure.effectiveThickness){const before=Math.abs(unit.speed),after=Math.max(0,before-exposure.effectiveThickness),sign=Math.sign(unit.speed||1);unit.speed=sign*after;if(unit.movement)unit.movement.remaining=0;record(s,'terrain_atmosphere_drag',{shipId:unit.id,effectiveThickness:exposure.effectiveThickness,speedBefore:before,speedAfter:after});}
+  for(const hazard of hazards)if(hexInHazard(hazard,unit)){
+   const heading=movementHeading(unit),relative=((heading-unit.facing)%6+6)%6,direction=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard',effect=resolveDustPass({speed:Math.abs(unit.speed),profile:unit.kind==='fighter-flight'?unit:unit.stats??unit,smallCraft:true}),result=applyTerrainSmallCraftDamage({unit,damage:effect.damage,direction,die,turn:s.turn});
+   record(s,'terrain_hazard_resolved',{shipId:unit.id,hazardId:hazard.id,hazardType:'dust',q:unit.q,r:unit.r,speed:Math.abs(unit.speed),...effect,damage:effect.damage,damageTrace:result.trace});
+  }
+ }
+}
 export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next,beginFighterOrders}=context;
  if(command.type==='hangar-grapple'&&s.operations&&s.phase==='movement'){
@@ -37,13 +65,26 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;const cssPresent=hasBattleChameleon(s);
-  const track=(before,r)=>{noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);if(cssPresent){const observed=r.movement.history.at(-1);for(const point of observed?.path??[])refreshBattleChameleons(s,effectiveCondition,{id:before.id,...point});if(!s.operations&&s.mapEnvironment==='normal-space'&&observed)revealForObservedManoeuvre(s,ship,observed,hullProfile,before.speed);if(trial(ship).chameleon)r.nextPrivateState.trial.chameleon=trial(ship).chameleon;}if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
+  const track=(before,r)=>{noteDarkMatterMovement(s,{...ship,...r.nextShip,private_state:r.nextPrivateState},{q:before.q,r:before.r},{q:r.nextShip.q,r:r.nextShip.r});noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);const observed=r.movement.history.at(-1),hazards=s.scenario?.terrainHazards??[],hazardShip={...ship,private_state:r.nextPrivateState};for(const entry of terrainEntries(hazards,observed?.path??[])){const hazard=hazards.find(x=>x.id===entry.hazardId),hull=hullProfile(trial(ship).libraryId),relative=((r.movement.motionFacing-r.movement.facing)%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';if(entry.hazardType==='atmosphere'){
+    const speed=Math.abs(r.movement.speed),effect=resolveAtmospherePass({thickness:hazard.thickness,speed,profile:hull,atmosphericCapable:hull?.atmosphericCapable===true});let atmosphere=r.nextPrivateState.trial.terrainAtmosphere;
+    if(!atmosphere||atmosphere.turn!==s.turn)atmosphere={turn:s.turn,effectiveThickness:0};atmosphere.effectiveThickness=Math.max(atmosphere.effectiveThickness,effect.effectiveThickness);r.nextPrivateState.trial.terrainAtmosphere=atmosphere;
+    const applied=effect.damage?applyTerrainShipDamage({ship:hazardShip,damage:effect.damage,incoming,die,armourBypass:true}):{trace:[]};
+    record(s,'terrain_hazard_resolved',{shipId:before.id,...entry,effectiveThickness:effect.effectiveThickness,speedDuringPass:speed,damage:effect.damage,damageType:effect.damage?'unarmoured-atmospheric-volley':null,damageTrace:applied.trace});
+   }else if(entry.hazardType==='asteroid'){
+    const speed=Math.abs(r.movement.speed),roll=die(10),impact=resolveAsteroidImpact({speed,roll,profile:hull}),applied=applyTerrainShipDamage({ship:hazardShip,damage:impact.damage,incoming,die});
+    record(s,'terrain_hazard_resolved',{shipId:before.id,...entry,...impact,roll,damage:impact.damage,damageTrace:applied.trace});
+   }else if(entry.hazardType==='meteor-swarm'){
+    const size=hull.class==='medium'?'medium':hull.class==='capital'?'capital':hull.class==='enormous'?'enormous':hull.class==='heavy_combat'?'heavy_combat':'medium',roll=die(20),speed=Math.abs(r.movement.speed),meteor=resolveMeteorSwarm({roll,size,speed,profile:hull,otherModifiers:hazard.classModifier??0}),hits=[];
+    for(let i=0;i<meteor.hits;i++){const damageRoll=die(10),rawDamage=speed+damageRoll,defence=applyMeteorDefenceToStrike(hazardShip.private_state.trial,s.turn,rawDamage),damage=defence.damage,result=applyTerrainShipDamage({ship:hazardShip,damage,incoming,die});hits.push({damageRoll,rawDamage,damage,interceptRating:defence.interceptRating,defensiveGuns:defence.gunIds,...result});}
+    record(s,'terrain_hazard_resolved',{shipId:before.id,...entry,roll,...meteor,damage:hits.reduce((n,x)=>n+x.damage,0),hits:hits.map(x=>({damageRoll:x.damageRoll,rawDamage:x.rawDamage,damage:x.damage,interceptRating:x.interceptRating,defensiveGuns:x.defensiveGuns,trace:x.trace,locationRoll:x.locationRoll,primaryRoll:x.primaryRoll}))});
+   }else record(s,'terrain_hazard_entered',{shipId:before.id,...entry});
+  }if(cssPresent){for(const point of observed?.path??[])refreshBattleChameleons(s,effectiveCondition,{id:before.id,...point});if(!s.operations&&s.mapEnvironment==='normal-space'&&observed)revealForObservedManoeuvre(s,ship,observed,hullProfile,before.speed);if(trial(ship).chameleon)r.nextPrivateState.trial.chameleon=trial(ship).chameleon;}if(s.ballisticSalvos?.length&&(before.q!==r.nextShip.q||before.r!==r.nextShip.r)){s.lastHexEntry??={};s.lastHexEntry[before.id]={q:before.q,r:before.r};}};
   const preserveHistory=r=>{
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
   };
   const apply=(a)=>{const from={q:ship.q,r:ship.r},previous=structuredClone(ship);result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;const followerBefore=new Map([...s.ships,...activeSmallCraft(s)].map(u=>[u.id,structuredClone(u)]));for(const follower of [...moveTractorFollowers(s,previous,ship),...followGrapples(s,previous,ship)]){const prior=followerBefore.get(follower.id);if(prior)noteEnormousEntry(s,prior,follower);sampleSustainedMovement(s,follower);}if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
-  if(!s.operations){result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}
+  if(!s.operations){if(action.type==='advance'&&!advanceAfter){for(let i=0;i<action.hexes&&!ship.withdrawn;i++){if(trial(ship).movement.state.remaining<=0)break;apply({type:'advance',hexes:1});}}else{result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}}
   else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
 
   if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of units.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
@@ -59,7 +100,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s))beginFighterOrders(s);}else{lock();if(members(s).every(p=>s.locks[p])){finishSustainedMovement(s);next(s,'fire_commit');}}
+  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }
