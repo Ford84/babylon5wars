@@ -50,3 +50,18 @@ test('two-box losses and limited autonomy use exact individual craft',()=>{
  assert.equal(s.fighterFlights.find(x=>x.id===id).status,'deployed');
  assert.ok(!hangarOptions(s,ship).fighterSupport.combine.length);
 });
+
+import {processFighterRepairs} from '../shared/fighter-repair.mjs';
+test('optional repair recovery cannot fit a two-box Assault Fighter into a one-box gap',()=>{
+ const {s,ship}=start({[A]:6});const id=hangarOptions(s,ship).fighterAboard[0].id;
+ applyHangar(s,ship,{launchFighters:[id]});
+ const f=s.fighterFlights.find(x=>x.id===id);f.fighters[0].droppedOut=true;f.fighters[0].damage=23;
+ s.scenario={...s.scenario,fighterRepair:true};s.turn=2;
+ ship.private_state.trial.condition.damage.tracks.hangar.marked=1;
+ const deps={hangarOptions,live:x=>!x.withdrawn,record:(state,type,data)=>state.journal.push({type,...data})};
+ processFighterRepairs(s,deps);assert.equal(f.fighters[0].recovery,undefined);
+ ship.private_state.trial.condition.damage.tracks.hangar.marked=0;s.turn=3;
+ processFighterRepairs(s,deps);assert.equal(f.fighters[0].recovery.carrierId,ship.id);
+ s.turn=4;processFighterRepairs(s,deps);
+ assert.equal(f.status,'disbanded');assert.equal(hangarOptions(s,ship).occupiedBoxes,13);
+});

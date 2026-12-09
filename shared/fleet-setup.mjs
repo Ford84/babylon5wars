@@ -63,7 +63,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
   const data=fighterOptionsForCarrier(ship,{stagedAssault}).find(x=>x.id===id);
   const boxes=data?data.fighterCount*fighterHangarBoxCost(data):0;
   if(!data||!Number.isSafeInteger(n)||n<0||n>Math.floor(capacity/boxes))throw new RangeError('Invalid fighter flight purchase');
-  count+=n*data.fighterCount;occupied+=n*boxes;points+=n*data.fighterCount*data.combatPoints;
+  count+=n*data.fighterCount;occupied+=n*boxes;points+=n*(data.fighterCount===1?data.combatPoints:data.fullFlightCombatPoints);
   if(occupied>capacity)throw new RangeError('Fighter hangar capacity exceeded');
   for(let i=0;i<n;i++)flights.push(newFighterFlight(id,data.fighterCount));
  }

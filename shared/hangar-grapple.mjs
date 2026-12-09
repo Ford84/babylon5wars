@@ -6,7 +6,7 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {movementHeading} from './movement-rules.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
-import {fighterFlightData} from './fighter-catalog.mjs';
+import {fighterFlightData,fighterHangarBoxCost} from './fighter-catalog.mjs';
 const heading=x=>x.speed===0?null:movementHeading({facing:x.facing,motionFacing:x.motionFacing??x.facing,speed:x.speed});
 export function hangarGrappleOptions(s,ship){
  if(!s.operations||s.phase!=='movement'||!ship||ship.kind||ship.withdrawn)return [];
@@ -21,7 +21,7 @@ export function hangarGrappleOptions(s,ship){
  const choices=(c,descriptor)=>bays.filter(b=>available(b)&&(!descriptor||bayFits(hull,b,[...occupants.filter(x=>x.bayId===b.systemId),descriptor]))).map(b=>({craftId:c.id,label:c.label,bayId:b.systemId,kind:c.kind}));
  const shuttles=(s.shuttles??[]).filter(c=>c.status==='deployed'&&(c.derelict===true||c.disabled===true)&&c.damage<shuttleBoxes(c)&&matches(c)&&!c.podAttachment&&!(s.tractorLinks??[]).some(l=>l.targetId===c.id||l.sourceId===c.id));
  const contacts=(s.recoveryObjects??[]).filter(c=>c.status==='adrift'&&matches(c));
- return [...shuttles.flatMap(c=>choices(c,shuttleBayCraft(c))),...contacts.flatMap(c=>c.kind==='escape-pod'?choices(c,null):c.kind==='derelict-fighter'?choices(c,{id:c.id,kind:'fighter',flightType:c.flightType,fighterClass:fighterFlightData(c.flightType).class}):[])];
+ return [...shuttles.flatMap(c=>choices(c,shuttleBayCraft(c))),...contacts.flatMap(c=>c.kind==='escape-pod'?choices(c,null):c.kind==='derelict-fighter'&&fighterHangarBoxCost(fighterFlightData(c.flightType))===1?choices(c,{id:c.id,kind:'fighter',flightType:c.flightType,fighterClass:fighterFlightData(c.flightType).class}):[])];
 }
 export function recoverHangarGrapple(s,ship,{craftId,bayId}){
  const option=hangarGrappleOptions(s,ship).find(o=>o.craftId===craftId&&o.bayId===bayId);

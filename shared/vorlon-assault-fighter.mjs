@@ -21,8 +21,8 @@ export function assaultFighterTurnDelay(data,speed){
  if(r?.numerator!==1||r.denominator!==4)throw new RangeError('Unreviewed turn delay');
  return Math.ceil(Math.abs(speed)/4);
 }
-// Occupancy/cost validator only: full fleet purchase and carrier transfer
-// commands still require weighted individual-craft integration.
+// Source-level occupancy/cost validator. The staged shared fleet and carrier
+// reducers also enforce the weighted individual-craft contract.
 export function assaultFighterPurchasePlan(data,carrier,count,occupied=0){
  if(!isVorlonAssaultFighter(data)||carrier?.faction!==data.faction||data.specialRules.hangarBoxesPerFighter!==2||data.specialRules.usesCatapult!==false||!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(occupied)||occupied<0||!Number.isSafeInteger(carrier.hangar?.fighters)||occupied+count*2>carrier.hangar.fighters)throw new RangeError('Invalid Assault Fighter hangar purchase');
  return {count,hangarBoxes:count*2,points:data.combatPoints*count,units:Array.from({length:count},()=>({flightType:data.id,fighterCount:1,hangarBoxes:2,usesCatapult:false}))};
