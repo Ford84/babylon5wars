@@ -11,7 +11,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
-export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity}={}){
+export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10}={}){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isStarbase(hull))return [];
  if(isOrbitalSatellite(hull))return [];
@@ -34,16 +34,16 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
   for(const allocation of allocations()){
    if(attempted++>=allocationLimit)break;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{})};
-   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip});}catch(err){if(diagnostics)reasons.add(err.message);}
+   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,...(navigationOnly?{motionFacing:r.movement.motionFacing,turnDelayRemaining:r.movement.turnDelayRemaining}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
   if(choices.length)templates.push({name,choices});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
  for(const hexes of new Set([1,state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':'Complete Straight Movement',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;
- if(!state.started)for(const change of Array.from({length:navigationOnly?3:10},(_,i)=>[i+1,-i-1]).flat()){
+ if(!state.started)for(const change of Array.from({length:Math.min(10,Math.max(0,speedChangeLimit))},(_,i)=>[i+1,-i-1]).flat()){
   let ids=change>0?aft:forward;
-  if(hull.graviticDrive)ids=all[speedThrusterSection(state,change,{graviticDrive:true})];
+  if(hull.graviticDrive){try{ids=all[speedThrusterSection(state,change,{graviticDrive:true})];}catch{continue;}}
   add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.ceil(Math.abs(change)*hull.accelerationCost),[ids]);
  }
  for(const d of [-1,1]){
