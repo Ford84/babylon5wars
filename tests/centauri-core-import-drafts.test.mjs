@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {mkdtemp,rm,readdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {bayAcceptsFighter,bayFits,configureCarrierHangar,validateHangarBays} from '../shared/hangar-bays.mjs';
+import {FIGHTER_CATALOG,fighterAllowedInHangar} from '../shared/fighter-catalog.mjs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
@@ -97,8 +102,13 @@ for(const name of names){
   if(name==='dargan')assert.equal(expected.length,1,'Dargan still requires the reviewed CSS registration gate');
   assert.deepEqual(actual.filter(f=>!expected.includes(f)),[],'Unexpected import capability blockers');
  });
- test(id+': real importer read-only review (never activate drafts)',async()=>{
-  const report=await importShip(fileURLToPath(new URL(folder(id),root)),{apply:false,existing:HULL_PROFILES});
+ test(id+': real importer read-only review (never activate drafts)',async(t)=>{
+  // Dargan already has a pending import on main. Use an isolated destination so
+  // this exercises the real importer without altering or overwriting that bundle.
+  const repositoryRoot=await mkdtemp(join(tmpdir(),'centauri-core-import-'));
+  t.after(()=>rm(repositoryRoot,{recursive:true,force:true}));
+  const report=await importShip(fileURLToPath(new URL(folder(id),root)),{apply:false,existing:HULL_PROFILES,repositoryRoot});
+  assert.deepEqual(await readdir(repositoryRoot),[],'Read-only import must not write files');
   console.log('CENTAURI CORE IMPORT '+id+' '+JSON.stringify({registered:report.registered,selectable:report.selectable,ready:report.ready,development:report.development,mechanics:report.mechanics,implementationPlan:report.implementationPlan}));
   assert.equal(report.applied,false);
   assert.equal(report.registered,false);
@@ -107,3 +117,26 @@ for(const name of names){
   else{assert.notEqual(report.development,true,'Base still requires development');assert.equal(report.ready,false,'Original PDF and completed source review must precede activation');}
  });
 }
+
+test('Marcanos printed light-fighter restriction is enforced in each physical bay',()=>{
+ const h=draft(idFor('marcanos'));
+ const light=FIGHTER_CATALOG.find(f=>f.id==='centauri-razik-v2-2e-sf');
+ const medium=FIGHTER_CATALOG.find(f=>f.id==='centauri-sentri-v3-2e-sf');
+ assert.ok(light&&medium);
+ assert.deepEqual(validateHangarBays(h),[]);
+ assert.equal(fighterAllowedInHangar(h,light),true);
+ assert.equal(fighterAllowedInHangar(h,medium),false);
+ const perBay=structuredClone(h);delete perBay.hangar.allowedFighterClass;
+ assert.equal(fighterAllowedInHangar(perBay,medium),false,'Per-bay restrictions must work independently');
+ for(const b of h.hangar.bays){
+  assert.equal(b.allowedFighterClass,'light fighter');
+  assert.equal(bayAcceptsFighter(h,b,light),true);
+  assert.equal(bayAcceptsFighter(h,b,medium),false);
+  assert.equal(bayFits(h,b,[{kind:'fighter',flightType:light.id,fighterClass:light.class}]),true);
+  assert.equal(bayFits(h,b,[{kind:'fighter',flightType:medium.id,fighterClass:medium.class}]),false);
+  assert.throws(()=>configureCarrierHangar(h,{[b.systemId]:1}),/medium-capable/);
+ }
+ const invalid=structuredClone(h);invalid.hangar.bays[0].allowedFighterClass=42;
+ assert.equal(validateImportVersion(invalid).valid,false);
+ assert.ok(validateHangarBays(invalid).some(i=>i.path==='hangar.bays.0.allowedFighterClass'));
+});
