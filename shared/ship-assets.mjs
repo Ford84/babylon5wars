@@ -1,4 +1,5 @@
 import modelImports from './model-imports.json' with {type:'json'};
+import {petalsOpen} from './vorlon-ship-petals.mjs';
 import {TEST_POD} from './breaching-pod-rules.mjs';
 import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullProfile,HULL_PROFILES} from './hull-registry.mjs';
@@ -108,6 +109,22 @@ export function hullModel(id){
  if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig},h);
  if(h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig},h);
  return withVisualSize({...DEFAULT_HULL_MODEL,...MODEL_DEFAULTS,...h.modelConfig,...TEXTURED_VORCHAN,id:h.id,label:shipDisplayName(h.name),faction:h.faction},h);
+}
+// Visible committed pose is not a new hull or SCS.
+const OPEN_PETAL_HULL_ASSETS=Object.freeze({
+ '/models/ships/vorlon-transport.glb.gz':'/models/ships/vorlon-transport-open.glb.gz',
+ '/models/ships/vorlon-destroyer.glb.gz':'/models/ships/vorlon-destroyer-open.glb.gz'
+});
+export function tacticalHullModel(unit){
+ const id=unit?.public_state?.libraryId;
+ if(!id)return null;
+ const h=hullProfile(id),model=hullModel(id),openUrl=OPEN_PETAL_HULL_ASSETS[model?.url];
+ if(openUrl&&petalsOpen(h,unit.public_state.damage)&&Object.hasOwn(modelImports.imports,openUrl))return {...model,url:openUrl,petalPose:'open'};
+ return model;
+}
+export function tacticalHullModelKey(unit,model=tacticalHullModel(unit)){
+ const id=unit?.public_state?.libraryId;
+ return model?.petalPose==='open'?id+':petals-open':id;
 }
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
