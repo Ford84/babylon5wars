@@ -1,0 +1,117 @@
+// Offline research only. Uses exactly the production opponent command policy
+// via executeResearchStep; no live accounts, database, or deployment involved.
+import {performance} from 'node:perf_hooks';
+import {pathToFileURL} from 'node:url';
+import {createBattle,executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {effectiveCondition} from '../shared/ship-condition.mjs';
+import {hexDistance} from '../shared/phases.mjs';
+import {preferredEngagementRange} from '../shared/battle-ai-speed.mjs';
+import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
+
+const V='centauri-vorchan-v3-2e-sf',P='centauri-primus-v3-2e-sf',L='vorlon-light-cruiser-v2-2e-sf';
+const owners=['red','blue'];
+const players=owners.map(user_id=>({user_id,role:'player'}));
+const row=(id,owner_id,q,r,facing,speed=0,libraryId=V,extra={})=>{
+ const h=hullProfile(libraryId);
+ if(!h)throw new RangeError('Unknown simulation hull '+libraryId);
+ return {id,owner_id,label:h.name,q,r,facing,speed,private_state:{trial:{...newVorchanTrialState(id,owner_id,q,r,facing),libraryId,shipDataRevision:h.dataRevision,...extra}}};
+};
+function pair({redQ=5,blueQ=14,r=15,redFacing=1,blueFacing=4,redSpeed=0,blueSpeed=0,redHull=V,blueHull=V,redExtra={},blueExtra={}}={}){
+ return [row('r1','red',redQ,r,redFacing,redSpeed,redHull,redExtra),row('b1','blue',blueQ,r,blueFacing,blueSpeed,blueHull,blueExtra)];
+}
+function fleet(count){return owners.flatMap((id,side)=>Array.from({length:count},(_,i)=>row(id[0]+(i+1),id,side?28:10,8+2*i,side?4:1,0)));}
+export const SCENARIOS=Object.freeze({
+ 'stationary':{rows:()=>pair({redQ:7,blueQ:10}),operations:false,turns:12},
+ 'head-on':{rows:()=>pair(),operations:true,turns:16},
+ 'pursuit':{rows:()=>pair({redQ:5,blueQ:12,blueFacing:1,blueSpeed:3}),operations:true,turns:16},
+ 'rear-facing':{rows:()=>pair({redFacing:4,blueFacing:1}),operations:true,turns:12},
+ 'fast-approach':{rows:()=>pair({redSpeed:6,blueSpeed:2}),operations:true,turns:12},
+ 'broadside':{rows:()=>pair({redHull:P,redFacing:2}),operations:true,turns:12},
+ 'damaged-engine':{rows:()=>pair({redSpeed:3}),operations:true,damage:'engine',turns:10},
+ 'mixed-fleet':{rows:()=>[...pair({redHull:P}),row('r2','red',5,18,1),row('b2','blue',14,18,4,P)],operations:true,turns:12},
+ 'carrier':{rows:()=>pair({redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,turns:8},
+ 'vorlon':{rows:()=>pair({redHull:L}),operations:true,turns:8},
+ 'large-fleet':{rows:()=>fleet(17),operations:true,map:'outer',turns:2}
+});
+export function seededDie(seed){
+ let n=seed>>>0;return sides=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return 1+Math.floor(n/4294967296*sides);};
+}
+const trial=s=>s.private_state.trial;
+const live=(s,t)=>!s.withdrawn&&!effectiveCondition(trial(s),t).shipDestroyed;
+const marked=s=>Object.values(trial(s).condition.damage.tracks).reduce((n,x)=>n+(x.marked??0),0);
+function metrics(){return {actions:0,shots:0,hits:0,rawDamage:0,damageMarked:0,withdrawn:0,destroyed:0,overshoots:0,fighterLaunches:0,turnsWithoutFire:0};}
+function nearest(ship,ships,turn){return ships.filter(x=>x.owner_id!==ship.owner_id&&live(x,turn)).sort((a,b)=>hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id))[0];}
+function percentile(values,p){if(!values.length)return 0;const a=[...values].sort((a,b)=>a-b);return a[Math.min(a.length-1,Math.ceil(a.length*p)-1)];}
+export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={red:'basic',blue:'basic'}}={}){
+ const scenario=SCENARIOS[name];if(!scenario)throw new RangeError('Unknown scenario '+name);
+ const maxTurns=turnLimit??scenario.turns;
+ if(!Number.isInteger(maxTurns)||maxTurns<1||!Number.isInteger(actionLimit)||actionLimit<1||owners.some(id=>!['basic','passive'].includes(modes[id])))throw new RangeError('Invalid simulation limits or modes');
+ const die=seededDie(seed),started=performance.now(),timings=[],sides=Object.fromEntries(owners.map(id=>[id,metrics()]));
+ let s=createBattle(scenario.rows(),players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full'}});
+ if(scenario.damage==='engine'){
+  const ship=s.ships.find(x=>x.id==='r1'),h=hullProfile(trial(ship).libraryId),engine=h.scs.systems.find(x=>x.kind==='engine');
+  trial(ship).condition.damage.tracks[engine.id].marked=Math.ceil(engine.boxes/2);
+ }
+ const initial=Object.fromEntries(s.ships.map(x=>[x.id,marked(x)]));
+ const ownerById=new Map(s.ships.map(x=>[x.id,x.owner_id]));
+ const fireTurns={red:new Set(),blue:new Set()},approaches=new Map(),overshootKeys=new Set();
+ const phaseCounts={},reasons={};let actions=0,stop='turn-limit',error=null;
+ while(s.status==='active'&&s.turn<=maxTurns&&actions<actionLimit){
+  const actor=requiredActors(s)[0];
+  if(!actor){stop='no-required-actor';error={turn:s.turn,phase:s.phase,message:'Active battle has no required actor'};break;}
+  const before=s,turn=s.turn,phase=s.phase,t0=performance.now();
+  const beforePositions=new Map(s.ships.map(x=>[x.id,{q:x.q,r:x.r,speed:x.speed}]));
+  const targetPositions=new Map(s.ships.filter(x=>live(x,s.turn)).map(x=>[x.id,nearest(x,s.ships,s.turn)]));
+  try{
+   // Never set a persistent passive player. The offline step uses the same
+   // validated AI path as a solo opponent, selecting the required actor.
+   s=executeResearchStep({...s,journal:[],opponentBehaviour:modes[actor]},actor,null,die);
+  }catch(e){stop='command-error';error={turn,phase,actor,message:String(e.message??e)};break;}
+  timings.push(performance.now()-t0);actions++;sides[actor].actions++;
+  phaseCounts[phase]=(phaseCounts[phase]??0)+1;
+  for(const event of s.journal??[]){
+   if(event.type==='ai_decision')reasons[event.reason]=(reasons[event.reason]??0)+1;
+   if(event.type==='fighter_flight_launched'){const owner=ownerById.get(event.shipId);if(owner)sides[owner].fighterLaunches+=event.count;}
+   if(event.type==='weapons_fired')for(const a of event.attacks??[]){
+    const owner=ownerById.get(a.shipId);if(!owner)continue;
+    sides[owner].shots++;fireTurns[owner].add(event.turn);
+    if(a.hit)sides[owner].hits++;
+    sides[owner].rawDamage+=Number.isFinite(a.damage)?a.damage:0;
+   }
+   if(event.type==='ship_moved'){
+    const ship=s.ships.find(x=>x.id===event.shipId),old=beforePositions.get(event.shipId),target=targetPositions.get(event.shipId);
+    if(!ship||!old||!target)continue;
+    const key=turn+':'+ship.id+':'+target.id,d0=hexDistance(old,target),d1=hexDistance(ship,target);
+    const prev=approaches.get(key)??{min:d0,closed:false};
+    const preferred=preferredEngagementRange(ship,turn);
+    // Conservative observable proxy: after entering desired range while
+    // closing, a later movement primitive increases range by >=2 hexes.
+    prev.closed||=d1<d0;prev.min=Math.min(prev.min,d0,d1);approaches.set(key,prev);
+    if(prev.closed&&prev.min<=preferred&&d1>=prev.min+2&&!overshootKeys.has(key)){overshootKeys.add(key);sides[ship.owner_id].overshoots++;}
+   }
+  }
+  // Catch an unexpected no-op without including transient journal metadata.
+  const strip=x=>{const {journal,opponentBehaviour,...rest}=x;return rest;};
+  if(JSON.stringify(strip(before))===JSON.stringify(strip(s))){stop='no-progress';error={turn,phase,actor,message:'Command did not change battle state'};break;}
+ }
+ if(!error){if(s.status==='finished')stop='finished';else if(actions>=actionLimit)stop='action-limit';}
+ const completedTurns=s.status==='finished'?s.turn:Math.max(0,s.turn-1);
+ for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
+ for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
+ return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
+  offBoardLive:s.ships.filter(x=>live(x,s.turn)&&!boardContains(MAP_PRESETS[s.mapPreset],x)).map(x=>x.id),
+  timing:{elapsedMs:Math.round(performance.now()-started),p50Ms:Math.round(percentile(timings,.5)),p95Ms:Math.round(percentile(timings,.95)),maxMs:Math.round(Math.max(0,...timings))}};
+}
+export function runSimulationMatrix({names=Object.keys(SCENARIOS),seeds=[1,42,87],turnLimit,actionLimit,modes={red:'basic',blue:'basic'}}={}){
+ return names.flatMap(name=>seeds.map(seed=>simulateBattle(name,{seed,turnLimit,actionLimit,modes})));
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const args=process.argv.slice(2),names=args.filter(x=>!x.startsWith('--'));
+ const get=k=>args.find(x=>x.startsWith('--'+k+'='))?.split('=')[1];
+ const options={names:names.length?names:Object.keys(SCENARIOS),seeds:(get('seeds')??'1,42,87').split(',').map(Number),...(get('turns')?{turnLimit:Number(get('turns'))}:{}),...(get('actions')?{actionLimit:Number(get('actions'))}:{}),modes:{red:'basic',blue:get('opponent')??'basic'}};
+ const results=runSimulationMatrix(options);
+ console.log(JSON.stringify({revision:process.env.GITHUB_SHA??null,results},null,2));
+ if(results.some(r=>r.error||r.stop==='action-limit'||r.offBoardLive.length))process.exitCode=1;
+}
