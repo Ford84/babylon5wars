@@ -1,0 +1,370 @@
+{
+  "status": "Independent source data, geometry and local bundled-font Chromium review complete; repository import and runtime validation pending",
+  "source": {
+    "publication": "Vorlon Scout SCS — Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Vorlons/Ships of the Fleet/vorlon scout.pdf",
+    "sha256": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8"
+  },
+  "systemBoxes": 451,
+  "smallCraftBoxes": 24,
+  "allCells": 475,
+  "componentGroups": [
+    {
+      "group": 2,
+      "system": "forward_port_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward",
+      "rows": [
+        5,
+        5,
+        1
+      ]
+    },
+    {
+      "group": 3,
+      "system": "forward_starboard_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward",
+      "rows": [
+        5,
+        5,
+        1
+      ]
+    },
+    {
+      "group": 5,
+      "system": "shield_forward_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward",
+      "rows": [
+        3,
+        3
+      ]
+    },
+    {
+      "group": 4,
+      "system": "shield_forward_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward",
+      "rows": [
+        3,
+        3
+      ]
+    },
+    {
+      "group": 6,
+      "system": "discharge_forward",
+      "boxes": 10,
+      "armour": 4,
+      "section": "forward",
+      "rows": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "group": 7,
+      "system": "forward_structure",
+      "boxes": 80,
+      "armour": 5,
+      "section": "forward",
+      "rows": [
+        16,
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "group": 8,
+      "system": "hangar",
+      "boxes": 2,
+      "armour": 4,
+      "section": "primary",
+      "rows": [
+        2
+      ]
+    },
+    {
+      "group": 10,
+      "system": "starboard_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "starboard",
+      "rows": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "group": 11,
+      "system": "port_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "port",
+      "rows": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "group": 12,
+      "system": "self_repair",
+      "boxes": 6,
+      "armour": 5,
+      "section": "primary",
+      "rows": [
+        3,
+        3
+      ]
+    },
+    {
+      "group": 9,
+      "system": "sensors",
+      "boxes": 24,
+      "armour": 6,
+      "section": "primary",
+      "rows": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "group": 13,
+      "system": "command",
+      "boxes": 16,
+      "armour": 6,
+      "section": "primary",
+      "rows": [
+        2,
+        4,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "group": 14,
+      "system": "primary_structure",
+      "boxes": 60,
+      "armour": 6,
+      "section": "primary",
+      "rows": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "group": 15,
+      "system": "power_capacitor",
+      "boxes": 24,
+      "armour": 6,
+      "section": "primary",
+      "rows": [
+        1,
+        3,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "group": 16,
+      "system": "engine",
+      "boxes": 17,
+      "armour": 6,
+      "section": "primary",
+      "rows": [
+        1,
+        3,
+        5,
+        5,
+        3
+      ]
+    },
+    {
+      "group": 17,
+      "system": "aft_structure",
+      "boxes": 66,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "group": 18,
+      "system": "shield_aft_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft",
+      "rows": [
+        3,
+        3
+      ]
+    },
+    {
+      "group": 19,
+      "system": "shield_aft_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft",
+      "rows": [
+        3,
+        3
+      ]
+    },
+    {
+      "group": 24,
+      "system": "aft_port_outer_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        1,
+        5,
+        5
+      ]
+    },
+    {
+      "group": 20,
+      "system": "aft_port_inner_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        1,
+        5,
+        5
+      ]
+    },
+    {
+      "group": 22,
+      "system": "aft_starboard_inner_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        1,
+        5,
+        5
+      ]
+    },
+    {
+      "group": 23,
+      "system": "aft_starboard_outer_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        1,
+        5,
+        5
+      ]
+    },
+    {
+      "group": 21,
+      "system": "jump_aft_centre",
+      "boxes": 16,
+      "armour": 5,
+      "section": "aft",
+      "rows": [
+        3,
+        5,
+        5,
+        3
+      ]
+    }
+  ],
+  "printedWeaponCard": {
+    "name": "Discharge Gun",
+    "power": 2,
+    "damage": "2D10+2",
+    "mode": "Raking",
+    "rangePenalty": "-1 per 2 hexes",
+    "fireControl": [
+      2,
+      3,
+      4
+    ],
+    "intercept": -2,
+    "maxShots": 4
+  },
+  "printedText": "FORWARD HITS\n\t 1-5:\t Retro Thrust\n\t 6-8:\t Discharge Gun\n\t 9-10:\t EM Shield\n\t11-18: \tForward Struct\n\t19-20:\tPRIMARY Hit\nAFT HITS\n\t 1-6:\t Main Thrust\n\t 7-8:\t Jump Drive\n\t 9-10:\t EM Shield\n\t11-18:\tAft Struct\n\t19-20:\tPRIMARY Hit\nPRIMARY HITS\n\t 1-8:\t Primary Struct\n\t 9-11:\t Port/Stb Thrust\n\t 12:\t Self-Repair\n\t13-14:\tSensors\n\t15-16:\tEngine\n\t\n17:\t Hangar\n\t18-19:\tPower Capacitor\n\t 20:\t C & C\n6\n5\n4\n4\n4\n6\n6\n4\n4\n15\n6\n5\n5\n5\n5\n5\n5\nVorlon Scout\nMANEUVERING\nTurn Cost:\t 2/3 Speed\nTurn Delay: 2/3 Speed\nAccel/Decel Cost: 3 Thrust\nPivot Cost: 2+2 Thrust\nRoll Cost: 1+1 Thrust\nSPECS\nClass: Hvy Combat Vsl\nIn Service: Ancient\nPoint Value: 1250\nRamming Factor: 220\nJump Delay: 12 Turns\nName:  ______________  Counter:   ____________\nWEAPON DATA\n5\n5\n5\n5\n5\n5\n3\n3\n3\n3\nFORWARD\nCOMBAT STATS\nFwd/Aft Defense: 14 (10)\nStb/Port Defense: 17 (13)\nEngine Efficiency: 3/1\nExtra Power: +0\nInitiative Bonus: +8\n2\n1\n3\n5\n6\n5\n6\nHANGAR\n0 Fighters\n2 Shuttles:  Thrust: 6\nArmor: 4    Defense: 7/8\nAFT\nPRIMARY\nPORT\nSTARBOARD\nThruster\nC & C\nSensors\nEngine\nJump Engine\nPower Capacitor\nHangar\nSelf-Repair\nDischarge Gun\nEM Shield\nICON RECOGNITION\nSpeed        1   2   3   4   5   6   7   8   9  10  11  12\nTurn Cost    1   2   2   3   4   4   5   6   6   7   8   8\nTurn Delay   1   2   2   3   4   4   5   6   6   7   8   8\n4\n2\nSENSOR DATA\nDefensive EW\nTarget #1\nTarget #2\nTarget #3\nTarget #4\nTarget #5\nTarget #6\nVersion 2: 2E/SF\n4\n4\n4\n5\n4\n4\n10\n6\n12\n0\nEM Shield\nSubtract Shield Factor from\nincoming chance to hit and any\ndamage scored through arc.\nDefense rating shown in\nparenthesis ( ) indicates\nvalue with shield active.\nDischarge Gun\nClass: Electromagnetic\nMode: Raking\nDamage: 2d10+2\n  Double power: add 1d10+1\n  Triple power: add 2d10+2\nRange Penalty: -1 per 2 hexes\nFire Control: +2/+3/+4\nIntercept Rating: -2\nRate of Fire: 1 or more per turn\n  limited by power; max 4 shots\n2\nSPECIAL NOTES\nAdvanced Sensors\nAdvanced Armor\nAdvanced Jump Drive\nGravitic Drive System\nELINT Ship\nTM &  c  2000 WARNER BROS.\nPERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE\n4\nBattle Destroyer Variant (Uncommon)\nADAPTIVE ARMOR: 4\nWeapon Type    Available/Assigned\n_________\n_________\n_________\n_________\n_________\n_________\nNote: Max 2 pts per weapon type\nCan have 2 points pre-assigned\n",
+  "reviewRequired": [
+    "Run normal importer dry-run and activation integrity checks",
+    "Run integrated historical typography browser check on the proposed PR",
+    "Focused functional verification for the hull"
+  ],
+  "independentReview": {
+    "exactDamageCellMatch": true,
+    "missingCells": 0,
+    "duplicateCells": 0,
+    "corrections": [],
+    "arcsClockwiseFromBow": {
+      "1": [
+        240,
+        120
+      ],
+      "2": [
+        240,
+        60
+      ],
+      "3": [
+        300,
+        120
+      ],
+      "4": [
+        120,
+        300
+      ],
+      "5": [
+        60,
+        240
+      ]
+    },
+    "staticSvgExactSourceConversion": false,
+    "liveSvgPositionedTextAndGeometryMatch": true,
+    "svgHashes": {
+      "schematic": "aad1cd2fc0ad5bb3a5d888049362a72f36e299b7dde9bec5c0592e95127d4342",
+      "editable": "9cf1a43c1192363ac637635808a71feb3f696789e5902b0e88ff3511ebe73568"
+    },
+    "sourceReviewFile": "source-review.json",
+    "reviewedRecordFileSha256": "1fbcf0f6e58bac14e64a444c95d1d82fa87e911d23cd7860f925628bbe077d31",
+    "typographyAcceptance": "local Chromium source-artwork review passed; integrated game CI pending",
+    "activation": "not registered",
+    "originalStaticSvgSha256": "8f9031b6c7dbf4cc32062846b7f83e6d88daebb3e99a7d7b62945e50234a1c17",
+    "staticSvgRestoration": "All text replaced with paths drawn from exact bundled fonts at actual browser glyph origins; all non-text elements, attributes and geometry identical to reviewed editable SVG.",
+    "staticNonTextElementsUnchanged": 1421,
+    "staticOutlinedGlyphs": 1705
+  }
+}
