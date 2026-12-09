@@ -52,8 +52,9 @@ function Sheet(){
  // The Kutai prints one real shuttle track and a second source-only surplus track.
  // Exercise the real shuttle overlay without purchasing the surplus craft.
  const kutai=id==='centauri-plasma-kutai-v1-2e-s5'||id==='centauri-plasma-kutai-v1-2e-s5-2206';
- const ordinary=kutai?[{id:'acceptance-shuttle-1',carrierId:'acceptance',slot:1,label:'Shuttle 1',owner_id:'p1',status:'aboard',damage:marked?h.hangar.shuttleDamageBoxes:0}]:[];
- if(kutai)rects.push(...h.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>b.rect));
+ const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
+ const ordinary=(kutai||reviewedBase)?Array.from({length:reviewedBase?h.hangar.shuttles:1},(_,i)=>({id:'acceptance-shuttle-'+(i+1),carrierId:'acceptance',slot:i+1,label:'Shuttle '+(i+1),owner_id:'p1',status:'aboard',damage:marked?h.hangar.shuttleDamageBoxes:0})):[];
+ if(kutai||reviewedBase)rects.push(...h.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>b.rect));
  window.expectedRects=rects;
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
  <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={[...yachts,...armed,...cargo,...ordinary]} turn={1} onClose={()=>{}}/></>;

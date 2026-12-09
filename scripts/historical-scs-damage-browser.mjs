@@ -14,14 +14,15 @@ export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
 ]);
 export async function checkBatch2DamageAlignment(page,id,dir){
  const repaired=CENTAURI_REPAIRED_SCS_IDS.includes(id);
- if(!repaired&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
+ const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
+ if(!repaired&&!reviewedBase&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
  const h=hullProfile(id),systems=h.scs.systems.flatMap(s=>s.damageBoxes),
   ordinary=h.smallCraftDamageTracks?.ordinaryShuttles?.flat()??[],
   surplus=repaired?(h.smallCraftDamageTracks?.sourceOnlySurplusShuttleTracks?.flat()??[]):[],
   boxes=[...systems,...ordinary,...surplus];
  assert.equal(systems.length,h.damageDiagram.totalBoxes);
  assert.equal(ordinary.length,h.damageDiagram.smallCraftBoxes??0);
- if(repaired){
+ if(repaired||reviewedBase){
   const sheet=page.locator('svg.live-scs-page').first();
   const markerSelector=':scope > g > rect[fill="#df1538"]';
   const readMarkers=()=>sheet.evaluate((svg,selector)=>[...svg.querySelectorAll(selector)].map(r=>{
