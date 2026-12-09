@@ -1,0 +1,5445 @@
+{
+  "fonts": [
+    {
+      "family": "Badloc ICG",
+      "count": 2,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "0",
+          "text": "Vorlon Dreadnought",
+          "computed": "Badloc ICG",
+          "bbox": {
+            "x": 218.25,
+            "y": 31.5,
+            "w": 167.65606689453125,
+            "h": 37
+          },
+          "local": {
+            "w": 167.65606689453125,
+            "h": 37
+          },
+          "platform": [
+            {
+              "familyName": "Badloc ICG",
+              "postScriptName": "BadlocICG",
+              "isCustomFont": true,
+              "glyphCount": 18
+            }
+          ]
+        },
+        {
+          "id": "1",
+          "text": "Name:  ______________  Counter:   ____________",
+          "computed": "Badloc ICG",
+          "bbox": {
+            "x": 330.75,
+            "y": 21.5,
+            "w": 166.25570678710938,
+            "h": 14
+          },
+          "local": {
+            "w": 166.25570678710938,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Badloc ICG",
+              "postScriptName": "BadlocICG",
+              "isCustomFont": true,
+              "glyphCount": 46
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    },
+    {
+      "family": "OCR-A BT",
+      "count": 3,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "2",
+          "text": "Speed        1   2   3   4   5   6   7   8   9  10  11  12",
+          "computed": "OCR-A BT",
+          "bbox": {
+            "x": 216.25,
+            "y": 131.6719970703125,
+            "w": 273.96875,
+            "h": 9
+          },
+          "local": {
+            "w": 273.96875,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "OCR-A BT",
+              "postScriptName": "OCRAbyBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 58
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "text": "Turn Cost    2   3   5   6   8   9  11  12  14  15  17  18",
+          "computed": "OCR-A BT",
+          "bbox": {
+            "x": 216.25,
+            "y": 139.4844970703125,
+            "w": 273.96875,
+            "h": 9
+          },
+          "local": {
+            "w": 273.96875,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "OCR-A BT",
+              "postScriptName": "OCRAbyBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 58
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "text": "Turn Delay   2   3   5   6   8   9  11  12  14  15  17  18",
+          "computed": "OCR-A BT",
+          "bbox": {
+            "x": 216.25,
+            "y": 147.2969970703125,
+            "w": 273.96875,
+            "h": 9
+          },
+          "local": {
+            "w": 273.96875,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "OCR-A BT",
+              "postScriptName": "OCRAbyBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 58
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "count": 60,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "5",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 388.8518981933594,
+            "y": 583.7501831054688,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "6",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 358.49810791015625,
+            "y": 465.5816955566406,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "7",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 333.74810791015625,
+            "y": 399.789794921875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "8",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 135.7480926513672,
+            "y": 346.3316955566406,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "9",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 470.9981994628906,
+            "y": 309.2066955566406,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 212.2480926513672,
+            "y": 373.3316955566406,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "11",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 395.7178039550781,
+            "y": 374.36260986328125,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "12",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 196.4980926513672,
+            "y": 634.3316650390625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "13",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 306.74810791015625,
+            "y": 650.0816650390625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "14",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 455.24810791015625,
+            "y": 632.0816650390625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "15",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 146.9980926513672,
+            "y": 629.8316650390625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "16",
+          "text": "14",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 248.8719940185547,
+            "y": 526.1248779296875,
+            "w": 12.018630981445312,
+            "h": 9
+          },
+          "local": {
+            "w": 12.018630981445312,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "17",
+          "text": "7",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 218.9980926513672,
+            "y": 554.5001831054688,
+            "w": 8,
+            "h": 12
+          },
+          "local": {
+            "w": 8,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "18",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 374.24810791015625,
+            "y": 191.0819091796875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "19",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 241.4980926513672,
+            "y": 189.9998779296875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "20",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 344.4989929199219,
+            "y": 209.7498779296875,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "21",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 276.9989929199219,
+            "y": 209.7498779296875,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "22",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 275.24810791015625,
+            "y": 731.0817260742188,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "23",
+          "text": "8",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 341.7485046386719,
+            "y": 732.996826171875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "24",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 421.49810791015625,
+            "y": 685.0001831054688,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "25",
+          "text": "7",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 367.4978942871094,
+            "y": 507.2499084472656,
+            "w": 8,
+            "h": 11.999969482421875
+          },
+          "local": {
+            "w": 8,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "26",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 126.74810028076172,
+            "y": 755.8317260742188,
+            "w": 7.515632629394531,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515632629394531,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "27",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 128.62399291992188,
+            "y": 705.69677734375,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "28",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 187.3730926513672,
+            "y": 766.135009765625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "29",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 189.24899291992188,
+            "y": 716,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "30",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 432.62310791015625,
+            "y": 766.135009765625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "31",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 434.4989929199219,
+            "y": 716,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "32",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 493.37310791015625,
+            "y": 757.135009765625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "33",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 495.2489929199219,
+            "y": 707,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "34",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 180.7480926513672,
+            "y": 551.0819091796875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "35",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 132.3618927001953,
+            "y": 537.5819091796875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "36",
+          "text": "9",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 150.36279296875,
+            "y": 505.7499084472656,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "37",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 425.99810791015625,
+            "y": 551.0819091796875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "38",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 479.99810791015625,
+            "y": 533.5819091796875,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "39",
+          "text": "9",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 465.4989929199219,
+            "y": 501.7499084472656,
+            "w": 4.015625,
+            "h": 6
+          },
+          "local": {
+            "w": 4.015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "40",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 306.74810791015625,
+            "y": 546.5816650390625,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "41",
+          "text": "12",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 304.49700927734375,
+            "y": 533.9998779296875,
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "local": {
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "42",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 137.74850463867188,
+            "y": 315.24969482421875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "43",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 308.99810791015625,
+            "y": 317.0816955566406,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "44",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 310.9985046386719,
+            "y": 285.99969482421875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "45",
+          "text": "ALL LCs",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 202.40989685058594,
+            "y": 356.2502136230469,
+            "w": 32.225006103515625,
+            "h": 9
+          },
+          "local": {
+            "w": 32.225006103515625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "id": "46",
+          "text": "THIS SIDE",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 198.34910583496094,
+            "y": 363.0002136230469,
+            "w": 38.88600158691406,
+            "h": 9
+          },
+          "local": {
+            "w": 38.88600158691406,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "47",
+          "text": "ALL LCs",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 383.6296081542969,
+            "y": 356.11260986328125,
+            "w": 32.225006103515625,
+            "h": 9
+          },
+          "local": {
+            "w": 32.225006103515625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "id": "48",
+          "text": "THIS SIDE",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 379.56878662109375,
+            "y": 362.86260986328125,
+            "w": 38.885986328125,
+            "h": 9
+          },
+          "local": {
+            "w": 38.885986328125,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "49",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 470.74859619140625,
+            "y": 278.12469482421875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "50",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 153.49850463867188,
+            "y": 665.830810546875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "51",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 463.9985046386719,
+            "y": 668.080810546875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "52",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 365.24810791015625,
+            "y": 715.3317260742188,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "53",
+          "text": "5",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 373.9985046386719,
+            "y": 749.080810546875,
+            "w": 6.015625,
+            "h": 9
+          },
+          "local": {
+            "w": 6.015625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "54",
+          "text": "6",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 266.24810791015625,
+            "y": 760.3317260742188,
+            "w": 7.515625,
+            "h": 12
+          },
+          "local": {
+            "w": 7.515625,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "55",
+          "text": "22",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 237.9969940185547,
+            "y": 603.7498779296875,
+            "w": 12.018630981445312,
+            "h": 9
+          },
+          "local": {
+            "w": 12.018630981445312,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "56",
+          "text": "7",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 414.7481994628906,
+            "y": 640,
+            "w": 8,
+            "h": 12
+          },
+          "local": {
+            "w": 8,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "57",
+          "text": "24",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 375.2471008300781,
+            "y": 659.4996948242188,
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "local": {
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "58",
+          "text": "0",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 579.71728515625,
+            "y": 396.9364929199219,
+            "w": 5,
+            "h": 8
+          },
+          "local": {
+            "w": 5,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "59",
+          "text": "4",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 579.935791015625,
+            "y": 177.56182861328125,
+            "w": 5,
+            "h": 8
+          },
+          "local": {
+            "w": 5,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "60",
+          "text": "12",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 578.1848754882812,
+            "y": 238.61688232421875,
+            "w": 8.01763916015625,
+            "h": 6
+          },
+          "local": {
+            "w": 8.01763916015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "61",
+          "text": "24",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 578.1848754882812,
+            "y": 297.1169128417969,
+            "w": 8.01763916015625,
+            "h": 6
+          },
+          "local": {
+            "w": 8.01763916015625,
+            "h": 6
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "62",
+          "text": "2",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 580.498291015625,
+            "y": 366.5617980957031,
+            "w": 4.515625,
+            "h": 8
+          },
+          "local": {
+            "w": 4.515625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "63",
+          "text": "12",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 385.99700927734375,
+            "y": 536.7498779296875,
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "local": {
+            "w": 12.01861572265625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "64",
+          "text": "1",
+          "computed": "Engravers Gothic BT",
+          "bbox": {
+            "x": 579.935791015625,
+            "y": 119.6865234375,
+            "w": 4.515625,
+            "h": 8
+          },
+          "local": {
+            "w": 4.515625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "EngraversGothic BT",
+              "postScriptName": "EngraversGothicBT-Regular",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    },
+    {
+      "family": "Omni Black",
+      "count": 21,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "65",
+          "text": "FORWARD",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 275.6647033691406,
+            "y": 485.0002136230469,
+            "w": 67.40875244140625,
+            "h": 14
+          },
+          "local": {
+            "w": 67.40875244140625,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "id": "66",
+          "text": "12",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 105.84750366210938,
+            "y": 338.8752136230469,
+            "w": 15.344375610351562,
+            "h": 14
+          },
+          "local": {
+            "w": 15.344375610351562,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "67",
+          "text": "1",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 169.41380310058594,
+            "y": 302.7502136230469,
+            "w": 7.671875,
+            "h": 14
+          },
+          "local": {
+            "w": 7.671875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "68",
+          "text": "3",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 157.66380310058594,
+            "y": 364.0002136230469,
+            "w": 7.671875,
+            "h": 14
+          },
+          "local": {
+            "w": 7.671875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "69",
+          "text": "9",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 279.6637878417969,
+            "y": 401.2080993652344,
+            "w": 8,
+            "h": 14
+          },
+          "local": {
+            "w": 8,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "70",
+          "text": "8",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 456.9137878417969,
+            "y": 362.8752136230469,
+            "w": 8,
+            "h": 14
+          },
+          "local": {
+            "w": 8,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "71",
+          "text": "6",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 430.2887878417969,
+            "y": 275.750244140625,
+            "w": 7.671875,
+            "h": 14
+          },
+          "local": {
+            "w": 7.671875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "72",
+          "text": "13",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 446.8276062011719,
+            "y": 255.50018310546875,
+            "w": 15.344390869140625,
+            "h": 14
+          },
+          "local": {
+            "w": 15.344390869140625,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "73",
+          "text": "AFT",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 298.09698486328125,
+            "y": 678.5001831054688,
+            "w": 24.816253662109375,
+            "h": 14
+          },
+          "local": {
+            "w": 24.816253662109375,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "id": "74",
+          "text": "PRIMARY",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 281.40960693359375,
+            "y": 662.7501831054688,
+            "w": 60.55877685546875,
+            "h": 14
+          },
+          "local": {
+            "w": 60.55877685546875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "id": "75",
+          "text": "PORT",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 211.8636016845703,
+            "y": 468.5765075683594,
+            "w": 14,
+            "h": 35.6612548828125
+          },
+          "local": {
+            "w": 35.6612548828125,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "id": "76",
+          "text": "STARBOARD",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 394.0000915527344,
+            "y": 441.4709167480469,
+            "w": 14,
+            "h": 81.30252075195312
+          },
+          "local": {
+            "w": 81.302490234375,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "77",
+          "text": "4",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 254.91380310058594,
+            "y": 408.5002136230469,
+            "w": 8.000015258789062,
+            "h": 14
+          },
+          "local": {
+            "w": 8.000015258789062,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "78",
+          "text": "2",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 236.91380310058594,
+            "y": 275.750244140625,
+            "w": 7.671875,
+            "h": 14
+          },
+          "local": {
+            "w": 7.671875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "79",
+          "text": "7",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 353.9137878417969,
+            "y": 409.6252136230469,
+            "w": 8,
+            "h": 14
+          },
+          "local": {
+            "w": 8,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "80",
+          "text": "5",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 378.6637878417969,
+            "y": 275.750244140625,
+            "w": 7.671875,
+            "h": 14
+          },
+          "local": {
+            "w": 7.671875,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 1
+            }
+          ]
+        },
+        {
+          "id": "81",
+          "text": "11",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 329.3275146484375,
+            "y": 298.7502136230469,
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "local": {
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "82",
+          "text": "14",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 160.07749938964844,
+            "y": 630.8624267578125,
+            "w": 15.672500610351562,
+            "h": 14
+          },
+          "local": {
+            "w": 15.672500610351562,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "83",
+          "text": "15",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 467.0775146484375,
+            "y": 633.5001831054688,
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "local": {
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "84",
+          "text": "16",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 377.0775146484375,
+            "y": 716.7501831054688,
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "local": {
+            "w": 15.3443603515625,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "85",
+          "text": "10",
+          "computed": "Omni Black",
+          "bbox": {
+            "x": 221.82749938964844,
+            "y": 759.5001831054688,
+            "w": 15.344375610351562,
+            "h": 14
+          },
+          "local": {
+            "w": 15.344375610351562,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "Omni Black",
+              "postScriptName": "OmniBlack",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    },
+    {
+      "family": "City",
+      "count": 144,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "86",
+          "text": "FORWARD ",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 146.6875,
+            "w": 42.855499267578125,
+            "h": 11
+          },
+          "local": {
+            "w": 42.855499267578125,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "id": "87",
+          "text": "HITS",
+          "computed": "City",
+          "bbox": {
+            "x": 63.52000045776367,
+            "y": 146.6875,
+            "w": 18.500003814697266,
+            "h": 11
+          },
+          "local": {
+            "w": 18.500003814697266,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "id": "88",
+          "text": " 1-3: Retro Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 156.4375,
+            "w": 56.27899932861328,
+            "h": 8
+          },
+          "local": {
+            "w": 56.27899932861328,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 18
+            }
+          ]
+        },
+        {
+          "id": "89",
+          "text": " 4-9: Lightning Cannon",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 163.1875,
+            "w": 69.66624450683594,
+            "h": 8
+          },
+          "local": {
+            "w": 69.66624450683594,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "90",
+          "text": " 10: Discharge Gun",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 169.9375,
+            "w": 61.65399932861328,
+            "h": 8
+          },
+          "local": {
+            "w": 61.65399932861328,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 18
+            }
+          ]
+        },
+        {
+          "id": "91",
+          "text": " 11-13: EM Shield",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 176.6875,
+            "w": 50.125,
+            "h": 8
+          },
+          "local": {
+            "w": 50.125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "92",
+          "text": " 14-18:  Forward Struct",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 183.4375,
+            "w": 62.46874237060547,
+            "h": 8
+          },
+          "local": {
+            "w": 62.46874237060547,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 23
+            }
+          ]
+        },
+        {
+          "id": "93",
+          "text": " 19-20: PRIMARY Hit",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 190.1875,
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "local": {
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "94",
+          "text": "SIDE HITS",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 199.1875,
+            "w": 39.423500061035156,
+            "h": 11
+          },
+          "local": {
+            "w": 39.423500061035156,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "95",
+          "text": " 1-4: Port/Stb Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 208.9375,
+            "w": 63.59599304199219,
+            "h": 8
+          },
+          "local": {
+            "w": 63.59599304199219,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "96",
+          "text": " 5-10: Lightning Cannon",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 215.6875,
+            "w": 69.66624450683594,
+            "h": 8
+          },
+          "local": {
+            "w": 69.66624450683594,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 23
+            }
+          ]
+        },
+        {
+          "id": "97",
+          "text": " 11-18: Port/Stb Struct",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 222.4375,
+            "w": 62.05023956298828,
+            "h": 8
+          },
+          "local": {
+            "w": 62.05023956298828,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 23
+            }
+          ]
+        },
+        {
+          "id": "98",
+          "text": " 19-20: PRIMARY Hit",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 229.1875,
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "local": {
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "99",
+          "text": "AFT HITS",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 238.1875,
+            "w": 36.16699981689453,
+            "h": 11
+          },
+          "local": {
+            "w": 36.16699981689453,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "id": "100",
+          "text": " 1-6: Main Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 247.9375,
+            "w": 55.15850067138672,
+            "h": 8
+          },
+          "local": {
+            "w": 55.15850067138672,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "101",
+          "text": " 7-8: Jump Drive",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 254.6875,
+            "w": 52.209754943847656,
+            "h": 8
+          },
+          "local": {
+            "w": 52.209754943847656,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "id": "102",
+          "text": " 9: Discharge Gun",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 261.4375,
+            "w": 61.65399932861328,
+            "h": 8
+          },
+          "local": {
+            "w": 61.65399932861328,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "103",
+          "text": " 10-12: EM Shield",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 268.1875,
+            "w": 50.125,
+            "h": 8
+          },
+          "local": {
+            "w": 50.125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "104",
+          "text": " 13-18: Aft Struct",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 274.9375,
+            "w": 47.84825134277344,
+            "h": 8
+          },
+          "local": {
+            "w": 47.84825134277344,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 18
+            }
+          ]
+        },
+        {
+          "id": "105",
+          "text": " 19-20: PRIMARY Hit",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 281.6875,
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "local": {
+            "w": 57.54124450683594,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "106",
+          "text": "PRIMARY HITS",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 290.6875,
+            "w": 58.10449981689453,
+            "h": 11
+          },
+          "local": {
+            "w": 58.10449981689453,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "107",
+          "text": " 1-10: Primary Struct",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 300.4375,
+            "w": 61.76673889160156,
+            "h": 8
+          },
+          "local": {
+            "w": 61.76673889160156,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "108",
+          "text": " 11-12: Self-Repair",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 307.1875,
+            "w": 52.62825012207031,
+            "h": 8
+          },
+          "local": {
+            "w": 52.62825012207031,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "109",
+          "text": " 13-14: Sensors",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 313.9375,
+            "w": 43.77899932861328,
+            "h": 8
+          },
+          "local": {
+            "w": 43.77899932861328,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "110",
+          "text": " 15-16: Engine",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 320.6875,
+            "w": 40.6875,
+            "h": 8
+          },
+          "local": {
+            "w": 40.6875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 14
+            }
+          ]
+        },
+        {
+          "id": "111",
+          "text": " 17: Hangar",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 327.4375,
+            "w": 42.226497650146484,
+            "h": 8
+          },
+          "local": {
+            "w": 42.226497650146484,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "112",
+          "text": " 18-19: Power Capacitor",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 334.1875,
+            "w": 65.99324798583984,
+            "h": 8
+          },
+          "local": {
+            "w": 65.99324798583984,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 23
+            }
+          ]
+        },
+        {
+          "id": "113",
+          "text": " 20: C & C",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 340.9375,
+            "w": 37.75225067138672,
+            "h": 8
+          },
+          "local": {
+            "w": 37.75225067138672,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 10
+            }
+          ]
+        },
+        {
+          "id": "114",
+          "text": "Note: Lightning cannons are",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 349.9375,
+            "w": 74.71199035644531,
+            "h": 8
+          },
+          "local": {
+            "w": 74.71199035644531,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 27
+            }
+          ]
+        },
+        {
+          "id": "115",
+          "text": "part of both the front and",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 356.6875,
+            "w": 67.4162368774414,
+            "h": 8
+          },
+          "local": {
+            "w": 67.4162368774414,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 26
+            }
+          ]
+        },
+        {
+          "id": "116",
+          "text": "appropriate side sections.",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 363.4375,
+            "w": 67.4898681640625,
+            "h": 8
+          },
+          "local": {
+            "w": 67.4898681640625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 26
+            }
+          ]
+        },
+        {
+          "id": "117",
+          "text": "MANEUVERING",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 67.75,
+            "w": 79.62591552734375,
+            "h": 15
+          },
+          "local": {
+            "w": 79.62591552734375,
+            "h": 15
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "118",
+          "text": "Turn Cost:  3/2 Speed",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 81.75,
+            "w": 75.68600463867188,
+            "h": 10
+          },
+          "local": {
+            "w": 75.68600463867188,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "119",
+          "text": "Turn Delay: 3/2 Speed",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 91.75,
+            "w": 80.73504638671875,
+            "h": 10
+          },
+          "local": {
+            "w": 80.73504638671875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "120",
+          "text": "Accel/Decel Cost: 6 Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 101.75,
+            "w": 93.74700927734375,
+            "h": 10
+          },
+          "local": {
+            "w": 93.74700927734375,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 26
+            }
+          ]
+        },
+        {
+          "id": "121",
+          "text": "Pivot Cost: 5+5 Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 111.75,
+            "w": 81.011962890625,
+            "h": 10
+          },
+          "local": {
+            "w": 81.011962890625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "122",
+          "text": "Roll Cost: 2+2 Thrust",
+          "computed": "City",
+          "bbox": {
+            "x": 301.5,
+            "y": 121.75,
+            "w": 77.636962890625,
+            "h": 10
+          },
+          "local": {
+            "w": 77.636962890625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "123",
+          "text": "SPECS",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 67.75,
+            "w": 33.545989990234375,
+            "h": 15
+          },
+          "local": {
+            "w": 33.545989990234375,
+            "h": 15
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 5
+            }
+          ]
+        },
+        {
+          "id": "124",
+          "text": "Class: Capital Ship",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 81.75,
+            "w": 65.0625,
+            "h": 10
+          },
+          "local": {
+            "w": 65.0625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "125",
+          "text": "In Service: Ancient",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 91.75,
+            "w": 66.73800659179688,
+            "h": 10
+          },
+          "local": {
+            "w": 66.73800659179688,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "126",
+          "text": "Point Value: 5000",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 101.75,
+            "w": 64.06695556640625,
+            "h": 10
+          },
+          "local": {
+            "w": 64.06695556640625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "127",
+          "text": "Ramming Factor: 520",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 111.75,
+            "w": 77.5579833984375,
+            "h": 10
+          },
+          "local": {
+            "w": 77.5579833984375,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "128",
+          "text": "Jump Delay: 6 Turns",
+          "computed": "City",
+          "bbox": {
+            "x": 216,
+            "y": 121.75,
+            "w": 73.36297607421875,
+            "h": 10
+          },
+          "local": {
+            "w": 73.36297607421875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "129",
+          "text": "WEAPON DATA",
+          "computed": "City",
+          "bbox": {
+            "x": 505.6872863769531,
+            "y": 67.93768310546875,
+            "w": 59.615264892578125,
+            "h": 11
+          },
+          "local": {
+            "w": 59.615264892578125,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "130",
+          "text": "COMBAT STATS",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 67.75,
+            "w": 82.82904052734375,
+            "h": 15
+          },
+          "local": {
+            "w": 82.82904052734375,
+            "h": 15
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "131",
+          "text": "Fwd/Aft Defense: 18 (13)",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 81.75,
+            "w": 87.8690185546875,
+            "h": 10
+          },
+          "local": {
+            "w": 87.8690185546875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "132",
+          "text": "Stb/Port Defense: 21 (16)",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 91.75,
+            "w": 89.18301391601562,
+            "h": 10
+          },
+          "local": {
+            "w": 89.18301391601562,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 25
+            }
+          ]
+        },
+        {
+          "id": "133",
+          "text": "Engine Efficiency: 6/1",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 101.75,
+            "w": 78.20462036132812,
+            "h": 10
+          },
+          "local": {
+            "w": 78.20462036132812,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "134",
+          "text": "Extra Power: +0",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 111.75,
+            "w": 58.25299072265625,
+            "h": 10
+          },
+          "local": {
+            "w": 58.25299072265625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "135",
+          "text": "Initiative Bonus: +2",
+          "computed": "City",
+          "bbox": {
+            "x": 405,
+            "y": 121.75,
+            "w": 70.43002319335938,
+            "h": 10
+          },
+          "local": {
+            "w": 70.43002319335938,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "136",
+          "text": "HANGAR",
+          "computed": "City",
+          "bbox": {
+            "x": 405.0000915527344,
+            "y": 157.7498779296875,
+            "w": 45.36199951171875,
+            "h": 15
+          },
+          "local": {
+            "w": 45.36199951171875,
+            "h": 15
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 6
+            }
+          ]
+        },
+        {
+          "id": "137",
+          "text": "12 Fighters",
+          "computed": "City",
+          "bbox": {
+            "x": 405.0000915527344,
+            "y": 171.7498779296875,
+            "w": 41.125,
+            "h": 10
+          },
+          "local": {
+            "w": 41.125,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "138",
+          "text": "2 Shuttles:  Thrust: 6",
+          "computed": "City",
+          "bbox": {
+            "x": 405.0000915527344,
+            "y": 181.7498779296875,
+            "w": 75.51495361328125,
+            "h": 10
+          },
+          "local": {
+            "w": 75.51495361328125,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "139",
+          "text": "Armor: 4    Defense: 7/8",
+          "computed": "City",
+          "bbox": {
+            "x": 405.0000915527344,
+            "y": 191.7498779296875,
+            "w": 86.92703247070312,
+            "h": 10
+          },
+          "local": {
+            "w": 86.92703247070312,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "140",
+          "text": "Thruster",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 599.6605834960938,
+            "w": 25.94055938720703,
+            "h": 9
+          },
+          "local": {
+            "w": 25.94055938720703,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "id": "141",
+          "text": "C & C",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 613.1605834960938,
+            "w": 16.658695220947266,
+            "h": 9
+          },
+          "local": {
+            "w": 16.658695220947266,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 5
+            }
+          ]
+        },
+        {
+          "id": "142",
+          "text": "Sensors",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 626.6605834960938,
+            "w": 23.735610961914062,
+            "h": 9
+          },
+          "local": {
+            "w": 23.735610961914062,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "id": "143",
+          "text": "Engine",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 640.1605834960938,
+            "w": 21.08582305908203,
+            "h": 9
+          },
+          "local": {
+            "w": 21.08582305908203,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 6
+            }
+          ]
+        },
+        {
+          "id": "144",
+          "text": "Jump Engine",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 658.1605834960938,
+            "w": 38.80192565917969,
+            "h": 9
+          },
+          "local": {
+            "w": 38.80192565917969,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "145",
+          "text": "Power Capacitor",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 675.75,
+            "w": 48.554595947265625,
+            "h": 9
+          },
+          "local": {
+            "w": 48.554595947265625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "146",
+          "text": "Hangar",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 689.6605834960938,
+            "w": 21.81719207763672,
+            "h": 9
+          },
+          "local": {
+            "w": 21.81719207763672,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 6
+            }
+          ]
+        },
+        {
+          "id": "147",
+          "text": "Self-Repair",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 702.75,
+            "w": 33.519073486328125,
+            "h": 9
+          },
+          "local": {
+            "w": 33.519073486328125,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "148",
+          "text": "Discharge Gun",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 743.3848266601562,
+            "w": 43.54798889160156,
+            "h": 9
+          },
+          "local": {
+            "w": 43.54798889160156,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 13
+            }
+          ]
+        },
+        {
+          "id": "149",
+          "text": "EM Shield",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 760.91748046875,
+            "w": 30.57794189453125,
+            "h": 9
+          },
+          "local": {
+            "w": 30.57794189453125,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "150",
+          "text": "Lightning Cannon",
+          "computed": "City",
+          "bbox": {
+            "x": 42.75,
+            "y": 723.134765625,
+            "w": 52.56171417236328,
+            "h": 9
+          },
+          "local": {
+            "w": 52.56171417236328,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "id": "151",
+          "text": "ICON RECOGNITION",
+          "computed": "City",
+          "bbox": {
+            "x": 20.25,
+            "y": 584.1605834960938,
+            "w": 79.16085815429688,
+            "h": 12
+          },
+          "local": {
+            "w": 79.16085815429688,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "id": "152",
+          "text": "SENSOR DATA",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 216.406494140625,
+            "w": 74.17926788330078,
+            "h": 14
+          },
+          "local": {
+            "w": 74.17926788330078,
+            "h": 14
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 11
+            }
+          ]
+        },
+        {
+          "id": "153",
+          "text": "Defensive EW",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 228.25018310546875,
+            "w": 51.09368133544922,
+            "h": 11
+          },
+          "local": {
+            "w": 51.09368133544922,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "154",
+          "text": "Target #1",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 238.093994140625,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "155",
+          "text": "Target #2",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 247.93768310546875,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "156",
+          "text": "Target #3",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 257.7813720703125,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "157",
+          "text": "Target #4",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 267.6251220703125,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "158",
+          "text": "Target #5",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 277.46881103515625,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "159",
+          "text": "Target #6",
+          "computed": "City",
+          "bbox": {
+            "x": 108.44519805908203,
+            "y": 287.3125,
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "local": {
+            "w": 38.163291931152344,
+            "h": 11
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "160",
+          "text": "Version 2: 2E/SF",
+          "computed": "City",
+          "bbox": {
+            "x": 217.06739807128906,
+            "y": 27.00018310546875,
+            "w": 47.61003112792969,
+            "h": 8
+          },
+          "local": {
+            "w": 47.61003112792969,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "id": "161",
+          "text": "EM Shield",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 392.4999084472656,
+            "w": 40.000030517578125,
+            "h": 12
+          },
+          "local": {
+            "w": 40.000030517578125,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "162",
+          "text": "Subtract Shield Factor from",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 402.2499084472656,
+            "w": 72.99642944335938,
+            "h": 8
+          },
+          "local": {
+            "w": 72.99642944335938,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 27
+            }
+          ]
+        },
+        {
+          "id": "163",
+          "text": "incoming chance to hit and any",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 408.9999084472656,
+            "w": 83.87258911132812,
+            "h": 8
+          },
+          "local": {
+            "w": 83.87258911132812,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 30
+            }
+          ]
+        },
+        {
+          "id": "164",
+          "text": "damage scored through arc.",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 415.7499084472656,
+            "w": 74.09811401367188,
+            "h": 8
+          },
+          "local": {
+            "w": 74.09811401367188,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 26
+            }
+          ]
+        },
+        {
+          "id": "165",
+          "text": "Defense rating shown in",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 422.4999084472656,
+            "w": 64.74319458007812,
+            "h": 8
+          },
+          "local": {
+            "w": 64.74319458007812,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 23
+            }
+          ]
+        },
+        {
+          "id": "166",
+          "text": "parenthesis ( ) indicates",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 429.2499084472656,
+            "w": 62.615936279296875,
+            "h": 8
+          },
+          "local": {
+            "w": 62.615936279296875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 25
+            }
+          ]
+        },
+        {
+          "id": "167",
+          "text": "value with shield active.",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2497863769531,
+            "y": 435.9999084472656,
+            "w": 63.271087646484375,
+            "h": 8
+          },
+          "local": {
+            "w": 63.271087646484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 25
+            }
+          ]
+        },
+        {
+          "id": "168",
+          "text": "Lightning Cannon (Med)",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 139.2498779296875,
+            "w": 83.36004638671875,
+            "h": 10
+          },
+          "local": {
+            "w": 83.36004638671875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "169",
+          "text": "Class: Electromagnetic",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 147.9998779296875,
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "local": {
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "170",
+          "text": "Mode: Raking",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 154.7498779296875,
+            "w": 37.0345458984375,
+            "h": 8
+          },
+          "local": {
+            "w": 37.0345458984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "171",
+          "text": "Damage: 2d10+16",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 161.4998779296875,
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "local": {
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "172",
+          "text": "Range Penalty: -1 per 2 hexes",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 168.2498779296875,
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "local": {
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 29
+            }
+          ]
+        },
+        {
+          "id": "173",
+          "text": "Fire Control: +5/+5/+4",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 174.9998779296875,
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "local": {
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "174",
+          "text": "Intercept Rating: -3",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 181.7498779296875,
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "local": {
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "175",
+          "text": "Rate of Fire: 1 per turn",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 188.4998779296875,
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "local": {
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "176",
+          "text": "Lightning Cannon (Hvy)",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 197.7498779296875,
+            "w": 81.6680908203125,
+            "h": 10
+          },
+          "local": {
+            "w": 81.6680908203125,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "177",
+          "text": "Class: Electromagnetic",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 206.4998779296875,
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "local": {
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "178",
+          "text": "Mode: Raking (15), P",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 213.2498779296875,
+            "w": 55.31353759765625,
+            "h": 8
+          },
+          "local": {
+            "w": 55.31353759765625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "179",
+          "text": "Damage: 4d10+32",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 219.9998779296875,
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "local": {
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "180",
+          "text": "Range Penalty: -1 per 3 hexes",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 226.7498779296875,
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "local": {
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 29
+            }
+          ]
+        },
+        {
+          "id": "181",
+          "text": "Fire Control: +5/+5/+0",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 233.4998779296875,
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "local": {
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "182",
+          "text": "Intercept Rating: -2",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 240.2498779296875,
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "local": {
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "183",
+          "text": "Rate of Fire: 1 per turn",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 246.9998779296875,
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "local": {
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "184",
+          "text": "Lightning Cannon ",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 256.2498779296875,
+            "w": 64.5081787109375,
+            "h": 10
+          },
+          "local": {
+            "w": 64.5081787109375,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "185",
+          "text": "(Mega)",
+          "computed": "City",
+          "bbox": {
+            "x": 570.742919921875,
+            "y": 257.2498779296875,
+            "w": 20.65594482421875,
+            "h": 9
+          },
+          "local": {
+            "w": 20.65594482421875,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 6
+            }
+          ]
+        },
+        {
+          "id": "186",
+          "text": "Class: Electromagnetic",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 264.9998779296875,
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "local": {
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "187",
+          "text": "Mode: Raking (20), P",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 271.7498779296875,
+            "w": 55.31353759765625,
+            "h": 8
+          },
+          "local": {
+            "w": 55.31353759765625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "188",
+          "text": "Damage: 8d10+64",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 278.4998779296875,
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "local": {
+            "w": 50.96661376953125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 15
+            }
+          ]
+        },
+        {
+          "id": "189",
+          "text": "Range Penalty: -1 per 4 hexes",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 285.2499084472656,
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "local": {
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 29
+            }
+          ]
+        },
+        {
+          "id": "190",
+          "text": "Fire Control: +5/+5/--",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 291.9999084472656,
+            "w": 60.79351806640625,
+            "h": 8
+          },
+          "local": {
+            "w": 60.79351806640625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "191",
+          "text": "Intercept Rating: -1",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 298.7499084472656,
+            "w": 51.61712646484375,
+            "h": 8
+          },
+          "local": {
+            "w": 51.61712646484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "192",
+          "text": "Rate of Fire: 1 per turn",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 305.4999084472656,
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "local": {
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "193",
+          "text": "Discharge Gun",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 313.7499084472656,
+            "w": 57.0799560546875,
+            "h": 12
+          },
+          "local": {
+            "w": 57.0799560546875,
+            "h": 12
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 13
+            }
+          ]
+        },
+        {
+          "id": "194",
+          "text": "Class: Electromagnetic",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 323.4999084472656,
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "local": {
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "195",
+          "text": "Mode: Raking",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 330.2499084472656,
+            "w": 37.0345458984375,
+            "h": 8
+          },
+          "local": {
+            "w": 37.0345458984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "196",
+          "text": "Damage: 2d10+2",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 336.9999084472656,
+            "w": 47.30810546875,
+            "h": 8
+          },
+          "local": {
+            "w": 47.30810546875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 14
+            }
+          ]
+        },
+        {
+          "id": "197",
+          "text": "Range Penalty: -1 per 2 hexes",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 357.2499084472656,
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "local": {
+            "w": 80.04449462890625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 29
+            }
+          ]
+        },
+        {
+          "id": "198",
+          "text": "Fire Control: +2/+3/+4",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 363.9999084472656,
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "local": {
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "199",
+          "text": "Intercept Rating: -2",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 370.7499084472656,
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "local": {
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "200",
+          "text": "Rate of Fire: 1 or more per turn",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 377.4999084472656,
+            "w": 84.70281982421875,
+            "h": 8
+          },
+          "local": {
+            "w": 84.70281982421875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 32
+            }
+          ]
+        },
+        {
+          "id": "201",
+          "text": "  limited by power; max 4 shots",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 384.2499084472656,
+            "w": 83.7164306640625,
+            "h": 8
+          },
+          "local": {
+            "w": 83.7164306640625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 31
+            }
+          ]
+        },
+        {
+          "id": "202",
+          "text": "TM",
+          "computed": "City",
+          "bbox": {
+            "x": 522.736328125,
+            "y": 766.2938232421875,
+            "w": 5.083984375,
+            "h": 5
+          },
+          "local": {
+            "w": 5.083984375,
+            "h": 5
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "id": "203",
+          "text": " &  c  2000 ",
+          "computed": "City",
+          "bbox": {
+            "x": 527.9041748046875,
+            "y": 765.2938232421875,
+            "w": 29.03057861328125,
+            "h": 7
+          },
+          "local": {
+            "w": 29.03057861328125,
+            "h": 7
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "204",
+          "text": "WARNER BROS.",
+          "computed": "City",
+          "bbox": {
+            "x": 556.919921875,
+            "y": 765.2938232421875,
+            "w": 38.24090576171875,
+            "h": 7
+          },
+          "local": {
+            "w": 38.24090576171875,
+            "h": 7
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 12
+            }
+          ]
+        },
+        {
+          "id": "205",
+          "text": "PERMISSION GRANTED TO PHOTOCOPY FOR",
+          "computed": "City",
+          "bbox": {
+            "x": 447.3735046386719,
+            "y": 773.2938232421875,
+            "w": 105.64010620117188,
+            "h": 7
+          },
+          "local": {
+            "w": 105.64010620117188,
+            "h": 7
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 35
+            }
+          ]
+        },
+        {
+          "id": "206",
+          "text": " PERSONAL USE",
+          "computed": "City",
+          "bbox": {
+            "x": 556.0379028320312,
+            "y": 773.2938232421875,
+            "w": 39.0145263671875,
+            "h": 7
+          },
+          "local": {
+            "w": 39.0145263671875,
+            "h": 7
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 13
+            }
+          ]
+        },
+        {
+          "id": "207",
+          "text": "SPECIAL NOTES",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 146.4998779296875,
+            "w": 82.84199523925781,
+            "h": 15
+          },
+          "local": {
+            "w": 82.84199523925781,
+            "h": 15
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 13
+            }
+          ]
+        },
+        {
+          "id": "208",
+          "text": "Limited Deployment",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 160.4998779296875,
+            "w": 70.6619873046875,
+            "h": 10
+          },
+          "local": {
+            "w": 70.6619873046875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 18
+            }
+          ]
+        },
+        {
+          "id": "209",
+          "text": " (33%)",
+          "computed": "City",
+          "bbox": {
+            "x": 178.1002960205078,
+            "y": 161.4998779296875,
+            "w": 20.839996337890625,
+            "h": 9
+          },
+          "local": {
+            "w": 20.839996337890625,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 6
+            }
+          ]
+        },
+        {
+          "id": "210",
+          "text": "Advanced Sensors",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 170.4998779296875,
+            "w": 64.73199462890625,
+            "h": 10
+          },
+          "local": {
+            "w": 64.73199462890625,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "id": "211",
+          "text": "Advanced Armor",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 180.4998779296875,
+            "w": 59.66499328613281,
+            "h": 10
+          },
+          "local": {
+            "w": 59.66499328613281,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 14
+            }
+          ]
+        },
+        {
+          "id": "212",
+          "text": "Advanced Jump Drive",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 190.4998779296875,
+            "w": 75.97299194335938,
+            "h": 10
+          },
+          "local": {
+            "w": 75.97299194335938,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 19
+            }
+          ]
+        },
+        {
+          "id": "213",
+          "text": "Gravitic Drive System",
+          "computed": "City",
+          "bbox": {
+            "x": 108,
+            "y": 200.4998779296875,
+            "w": 76.36297607421875,
+            "h": 10
+          },
+          "local": {
+            "w": 76.36297607421875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "214",
+          "text": "ADAPTIVE ARMOR: 6",
+          "computed": "City",
+          "bbox": {
+            "x": 20.875099182128906,
+            "y": 377.9999084472656,
+            "w": 92.1520004272461,
+            "h": 13
+          },
+          "local": {
+            "w": 92.1520004272461,
+            "h": 13
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 17
+            }
+          ]
+        },
+        {
+          "id": "215",
+          "text": "Weapon Type    Available/Assigned",
+          "computed": "City",
+          "bbox": {
+            "x": 20.875099182128906,
+            "y": 392.4999084472656,
+            "w": 97.73698425292969,
+            "h": 8
+          },
+          "local": {
+            "w": 97.73698425292969,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 33
+            }
+          ]
+        },
+        {
+          "id": "216",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 401.9999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "217",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 412.4999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "218",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 422.9999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "219",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 433.4999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "220",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 443.9999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "221",
+          "text": "_________",
+          "computed": "City",
+          "bbox": {
+            "x": 19.875099182128906,
+            "y": 454.4999084472656,
+            "w": 38,
+            "h": 9
+          },
+          "local": {
+            "w": 38,
+            "h": 9
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 9
+            }
+          ]
+        },
+        {
+          "id": "222",
+          "text": "Lightning Cannon (Lt)",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 80.7498779296875,
+            "w": 75.1160888671875,
+            "h": 10
+          },
+          "local": {
+            "w": 75.1160888671875,
+            "h": 10
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 21
+            }
+          ]
+        },
+        {
+          "id": "223",
+          "text": "Class: Electromagnetic",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 89.4998779296875,
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "local": {
+            "w": 59.8079833984375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "224",
+          "text": "Mode: Standard",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 96.2498779296875,
+            "w": 42.3804931640625,
+            "h": 8
+          },
+          "local": {
+            "w": 42.3804931640625,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 14
+            }
+          ]
+        },
+        {
+          "id": "225",
+          "text": "Damage: 1d10+8",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 102.9998779296875,
+            "w": 47.30810546875,
+            "h": 8
+          },
+          "local": {
+            "w": 47.30810546875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 14
+            }
+          ]
+        },
+        {
+          "id": "226",
+          "text": "Range Penalty: -1 per hex",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 109.7498779296875,
+            "w": 68.792236328125,
+            "h": 8
+          },
+          "local": {
+            "w": 68.792236328125,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 25
+            }
+          ]
+        },
+        {
+          "id": "227",
+          "text": "Fire Control: +5/+5/+8",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 116.4998779296875,
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "local": {
+            "w": 64.04803466796875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 22
+            }
+          ]
+        },
+        {
+          "id": "228",
+          "text": "Intercept Rating: -4",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 123.2498779296875,
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "local": {
+            "w": 51.94525146484375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 20
+            }
+          ]
+        },
+        {
+          "id": "229",
+          "text": "Rate of Fire: 1 per turn",
+          "computed": "City",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 129.9998779296875,
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "local": {
+            "w": 61.78662109375,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMedium",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    },
+    {
+      "family": "City Medium Italic",
+      "count": 4,
+      "loaded": true,
+      "missingSamples": [],
+      "probes": [
+        {
+          "id": "230",
+          "text": "Double power: add 1d10+1",
+          "computed": "City Medium Italic",
+          "bbox": {
+            "x": 509.90789794921875,
+            "y": 343.7499084472656,
+            "w": 73.61279296875,
+            "h": 8
+          },
+          "local": {
+            "w": 73.61279296875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMediumItalic",
+              "isCustomFont": true,
+              "glyphCount": 24
+            }
+          ]
+        },
+        {
+          "id": "231",
+          "text": "  Triple power: add 2d10+2",
+          "computed": "City Medium Italic",
+          "bbox": {
+            "x": 506.2493896484375,
+            "y": 350.4999084472656,
+            "w": 75.8885498046875,
+            "h": 8
+          },
+          "local": {
+            "w": 75.8885498046875,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMediumItalic",
+              "isCustomFont": true,
+              "glyphCount": 26
+            }
+          ]
+        },
+        {
+          "id": "232",
+          "text": "Note: Max 3 pts per weapon type",
+          "computed": "City Medium Italic",
+          "bbox": {
+            "x": 20.875099182128906,
+            "y": 465.9999084472656,
+            "w": 91.36701202392578,
+            "h": 8
+          },
+          "local": {
+            "w": 91.36701202392578,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMediumItalic",
+              "isCustomFont": true,
+              "glyphCount": 31
+            }
+          ]
+        },
+        {
+          "id": "233",
+          "text": "Can have 3 points pre-assigned",
+          "computed": "City Medium Italic",
+          "bbox": {
+            "x": 20.875099182128906,
+            "y": 474.9999084472656,
+            "w": 87.13900756835938,
+            "h": 8
+          },
+          "local": {
+            "w": 87.13900756835938,
+            "h": 8
+          },
+          "platform": [
+            {
+              "familyName": "City",
+              "postScriptName": "CityMediumItalic",
+              "isCustomFont": true,
+              "glyphCount": 30
+            }
+          ]
+        }
+      ],
+      "nonCustom": []
+    }
+  ],
+  "substitutions": 0,
+  "spacing": 69,
+  "id": "vorlon-dreadnought-v2-2e-sf",
+  "warnings": [],
+  "svgSha256": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055"
+}
