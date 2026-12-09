@@ -34,6 +34,7 @@ export function reviewedModernVorlonProfile(h){
  if(!/^[a-f0-9]{64}$/i.test(h.source?.sha256??'')||/^0+$/.test(h.source.sha256))return false;
  if(capacitorHullIssues(h,{allowActive:true}).length)return false;
  const systems=h.scs?.systems??[],mounts=h.weaponMounts??[],weapons=h.weapons??[],hangar=h.hangar??{};
+ if(![systems,mounts,weapons,h.sourceMechanics].every(Array.isArray)||systems.some(s=>!s||typeof s!=='object')||mounts.some(m=>!m||typeof m!=='object')||weapons.some(w=>!w||typeof w!=='object')||h.sourceMechanics.some(r=>!r||typeof r.id!=='string'))return false;
  if(systems.filter(s=>s.kind==='capacitor').length!==1)return false;
  // Multiple networks, stationary bases, fighter operations and other specialist
  // equipment are not covered by this Stage 1 acceptance boundary.
