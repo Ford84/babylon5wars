@@ -24,12 +24,12 @@ const REVERSED_HULL_ASSETS=new Set([
 export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
- scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
+ scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0]}),
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
- // Roll the pod around its long axis so the hull clamp and thrusters face correctly.
- earthPod:Object.freeze({id:'earth-breaching-pod',label:'Earth Lamprey Breaching Pod',faction:'Earth Alliance',url:'/models/ships/earth-alliance-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[Math.PI,0,0],previewRotation:[Math.PI,0,0]}),
- narnPod:Object.freeze({id:'narn-breaching-pod',label:"Narn T'Rakh Breaching Pod",faction:'Narn Regime',url:'/models/ships/narn-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
- minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Ronati Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20}),
+ // Asset-local corrections put pod engines toward game aft (+Z) and clamps forward (-Z).
+ earthPod:Object.freeze({id:'earth-breaching-pod',label:'Earth Lamprey Breaching Pod',faction:'Earth Alliance',url:'/models/ships/earth-alliance-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[Math.PI/2,0,0],previewRotation:[Math.PI/2,0,0]}),
+ narnPod:Object.freeze({id:'narn-breaching-pod',label:"Narn T'Rakh Breaching Pod",faction:'Narn Regime',url:'/models/ships/narn-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[Math.PI/2,0,0],previewRotation:[Math.PI/2,0,0]}),
+ minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Ronati Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[0,0,0],previewRotation:[0,0,0]}),
  minbariFlyer:Object.freeze({id:'minbari-flyer',label:'Minbari Flyer',faction:'Minbari',url:'/models/shuttle/minbari-flyer-textured.glb.gz',format:'glb-gzip',previewSize:28,mapSize:8}),
  sentri:Object.freeze({id:'sentri',label:'Sentri Medium Fighter',url:'/models/fighters/centauri-sentri-smooth.glb.gz',format:'glb-gzip'}),
  sitara:Object.freeze({id:'sitara',label:'Sitara Strike Fighter',url:'/models/fighters/centauri-sentri-painted.glb.gz',format:'glb-gzip'}),
@@ -60,10 +60,11 @@ export function glbPreviewExtent(model,size){
  return Math.max(extent,1);
 }
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
-// Per-slot height, bank and pitch for a more dimensional tactical display.
-export const FIGHTER_DISPLAY_ATTITUDES=Object.freeze([
- Object.freeze([-.15,-.14,.08]),Object.freeze([1.4,.08,-.12]),Object.freeze([-.35,.16,.06]),
- Object.freeze([.8,.12,-.08]),Object.freeze([-.3,-.06,.14]),Object.freeze([.2,-.16,-.04])
+// Explicit 3D display offsets [x, height, z, pitch, bank]. These slots occupy
+// a broad volume and are shared by every fighter model and race.
+export const FIGHTER_DISPLAY_POSITIONS=Object.freeze([
+ Object.freeze([-7,3,-6,-.12,-.14]),Object.freeze([0,13,-8,.08,.08]),Object.freeze([7,7,-3,.16,.16]),
+ Object.freeze([-8,16,4,.12,.12]),Object.freeze([1,2,8,-.06,-.06]),Object.freeze([8,11,6,-.16,-.16])
 ]);
 // Preview formations are display-only; the tactical formation and unit counts are unchanged.
 export function showcaseFormation(model){
