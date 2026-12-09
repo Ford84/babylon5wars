@@ -30,7 +30,7 @@ export const SCENARIOS=Object.freeze({
  'fast-approach':{rows:()=>pair({redSpeed:6,blueSpeed:2}),operations:true,turns:12},
  'broadside':{rows:()=>pair({redHull:P,redFacing:2}),operations:true,turns:12},
  'damaged-engine':{rows:()=>pair({redSpeed:3}),operations:true,damage:'engine',turns:10},
- 'mixed-fleet':{rows:()=>[...pair({redHull:P}),row('r2','red',5,18,1),row('b2','blue',14,18,4,P)],operations:true,turns:12},
+ 'mixed-fleet':{rows:()=>[...pair({redHull:P}),row('r2','red',5,18,1),row('b2','blue',14,18,4,0,P)],operations:true,turns:12},
  'carrier':{rows:()=>pair({redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,turns:8},
  'vorlon':{rows:()=>pair({redHull:L}),operations:true,turns:8},
  'large-fleet':{rows:()=>fleet(17),operations:true,map:'outer',turns:2}
@@ -68,7 +68,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
    // Never set a persistent passive player. The offline step uses the same
    // validated AI path as a solo opponent, selecting the required actor.
    s=executeResearchStep({...s,journal:[],opponentBehaviour:modes[actor]},actor,null,die);
-  }catch(e){stop='command-error';error={turn,phase,actor,message:String(e.message??e)};break;}
+  }catch(e){stop='command-error';error={turn,phase,actor,message:String(e.message??e),stack:e.stack?.split('\n').slice(0,8).join('\n')};break;}
   timings.push(performance.now()-t0);actions++;sides[actor].actions++;
   phaseCounts[phase]=(phaseCounts[phase]??0)+1;
   for(const event of s.journal??[]){
