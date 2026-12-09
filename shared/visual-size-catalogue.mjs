@@ -265,9 +265,11 @@ const familyGroups={
     "narn-tgan"
   ],
   "civilianStation": [
+    "centauri-marcanos",
     "narn-jadul"
   ],
   "starbase": [
+    "centauri-kraken",
     "earth-orion",
     "narn-jastat"
   ]
