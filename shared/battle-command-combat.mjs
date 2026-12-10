@@ -1,3 +1,4 @@
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -89,7 +90,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
    const p=['fighter-flight','shuttle'].includes(target.kind)?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);
    if(!p.allowed)return [];
-   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire||individualFighterEW(source)?{individual:true}:{})}];
+   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,technologyOrigin:weaponTechnologyOrigin(p.weapon,fighterFlightData(source.flightType)),flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire||individualFighterEW(source)?{individual:true}:{})}];
   });
   for(const o of Object.values(s.flyerOrders??{}).flat()){
    const source=activeCombatFlyers(s).find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);

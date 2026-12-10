@@ -1,3 +1,4 @@
+import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
@@ -33,8 +34,11 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const warheadModifier=flight?(ballisticSalvoProfile(salvo).missileFighterModifier??0):0;
  const shield=flight?shieldForAttack({attacker:{...source,kind:'ballistic'},target,turn,range:0}):null;
  const targetNumber=defence-(sensorBypasses(source,target)?0:shield?.strength??0)+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const intercepted=automaticBallisticCount(salvo.count,intercepts);
+ const preview={direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
+ if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[],craft:true};
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Ship Missile Attack':ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
- return {salvo,preview:{direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})},result:{roll,hits:saturationHits({count:salvo.count,targetNumber,roll})},volleys:[],craft:true};
+ return {salvo,preview,result:{roll,hits:saturationHits({count:salvo.count-intercepted,targetNumber,roll}),...(intercepted?{automaticInterceptionCount:intercepted}:{})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.
 export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},source=null,usedSlots=[]}={}){

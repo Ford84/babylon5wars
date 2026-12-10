@@ -185,7 +185,7 @@ function endTurn(s,die){
     refreshBattleChameleons(s,effectiveCondition);
     return endTurn(s,die);
    }
-   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts,shieldChoices,ewContext:{units:attackShips(s),initial:s.ewSnapshot,disruptions:s.elintDisruptions}},die);
+   s.fighterShipTier=prepareFighterShipTier({flights,ships,orders,turn:s.turn,aspects,intercepts,shieldChoices,ewContext:{units:attackShips(s),initial:s.ewSnapshot,disruptions:s.elintDisruptions,firstOneRules:s.scenario?.firstOneRules}},die);
    s.fighterShipTier.baseSectionChoices=structuredClone(s.baseSectionChoices??{});
    for(const a of s.fighterShipTier.attacks)Object.assign(s.fighterFlights.find(f=>f.id===a.attackerId),a.flight);
    for(const o of flyerOrders){

@@ -2,6 +2,7 @@
 import {hasFirstOneCapability,isFirstOneTechnology,weaponTechnologyOrigin} from './first-one-technology.mjs';
 const OPTIONS=Object.freeze([
  'automaticBallisticInterception','doubleYoungerRaceInterception',
+ 'enhancedShipDefence','enhancedFighterDefence',
  'crossDimensionalSensors','concealJumpPointOrigins','simultaneousDimensions',
  'hyperspaceReserves','dimensionalDisengagement','advancedDriveNoScatter'
 ]);
@@ -43,3 +44,19 @@ export function mayStartInHyperspaceReserve(options={}){return firstOneSupplemen
 export function mayDisengageToDimension({options={},driveType,sourceDimension,targetDimension}={}){
  return firstOneSupplementaryOptions(options).dimensionalDisengagement&&['traveller','phasing','extra-dimensional'].includes(driveType)&&typeof targetDimension==='string'&&targetDimension.length>0&&targetDimension!==sourceDimension;
 }
+
+ // FO7: only single-map supplementary combat switches are exposed at Start.
+ // Dimensional policies are intentionally not live scenario controls.
+ export const SUPPLEMENTARY_COMBAT_OPTIONS=Object.freeze(['enhancedShipDefence','enhancedFighterDefence','automaticBallisticInterception','doubleYoungerRaceInterception']);
+ export function validateSupplementaryCombatSetup(input={}, {mode='multiplayer',privateFleets=false,environment='normal-space',terrainType='clear-space',hazards=[],planetCracker=false}={}){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!SUPPLEMENTARY_COMBAT_OPTIONS.includes(k)))throw new RangeError('Invalid supplementary combat options');
+  const c=firstOneSupplementaryOptions(input);
+  if(SUPPLEMENTARY_COMBAT_OPTIONS.some(k=>c[k])&&(mode!=='multiplayer'||privateFleets||environment!=='normal-space'||terrainType!=='clear-space'||hazards.length||planetCracker))throw new RangeError('Supplementary combat trial requires public human multiplayer in clear normal space without hazards or Planet-Cracker');
+  return Object.fromEntries(SUPPLEMENTARY_COMBAT_OPTIONS.map(k=>[k,c[k]]));
+ }
+ // One eligible automatic defensive shot stops one incoming projectile. A
+ // grouped saturation salvo is not a single projectile.
+ export function automaticBallisticCount(count,intercepts=[]){
+  if(!Number.isSafeInteger(count)||count<1)throw new RangeError('Invalid ballistic count');
+  return Math.min(count,intercepts.filter(x=>x.automaticIntercept===true).length);
+ }
