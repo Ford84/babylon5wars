@@ -3,7 +3,7 @@ import {ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
-import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,FIGHTER_DISPLAY_POSITIONS,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
+import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
@@ -65,7 +65,7 @@ function makeFighterFormation(flight,fighterGeometries){
  const group=new THREE.Group();
  const config=tacticalFighterModel(flight),positions=config.formation,loaded=fighterGeometries.get(tacticalFighterModelKey(flight,config));
  for(const slot of activeFighterSlots(flight)){
-  const p=positions[slot-1],display=FIGHTER_DISPLAY_POSITIONS[slot-1];if(!p||!display)continue;
+  const p=positions[slot-1],display=fighterDisplayPosition(config,slot);if(!p||!display)continue;
   const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
   if(!loaded)mesh.scale.setScalar(config.mapSize/4.8);
   const [x,height,z,pitch,bank]=display;

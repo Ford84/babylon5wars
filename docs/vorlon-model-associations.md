@@ -28,3 +28,7 @@ All five Battle Destroyer-family SCSs and both registered poses now use the Frig
 ## Viewer petal control
 
 The public model viewer lists one entry per SCS/FCS. Transport (Open Petals) is no longer a separate list option. A viewer-only Open/Close Petals control appears when the selected Vorlon asset has a registered open-petal counterpart. Identity, original sheet, size and formation are retained; selecting another model starts closed. The tactical public petal state and combat mechanics are unaffected.
+
+## Dedicated Assault Fighter model pair
+
+The owner-supplied closed and open GLBs are imported as separate original assets using the permanent model import workflow, with both exact SHA-256 input receipts retained. Both meshes have distinct port/starboard Light Discharge Gun housings and embedded textures. The open mesh has a wider petal span, with the same longitudinal extent. The native forward gun apertures are at +Z; a 180-degree Y rotation aligns both to the canonical tactical -Z nose. Preserve native geometry, apply 2.275 map / 4.55 viewer maximum extent, display as one centred craft, and use the existing public petal state and viewer control. The original Assault Fighter FCS is unchanged. Only runtime model availability is updated; the archived source receipt is retained. Exact integrated gate pending.

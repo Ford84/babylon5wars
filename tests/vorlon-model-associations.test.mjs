@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {verifyRegistryRenames} from '../scripts/model-import-review.mjs';
 import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel,showcaseOpenPetalModel,showcaseFormation} from '../shared/ship-assets.mjs';
+import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel,showcaseOpenPetalModel,showcaseFormation,tacticalFighterModel,tacticalFighterModelKey,fighterDisplayPosition} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
@@ -95,4 +95,14 @@ test('viewer-only petal toggle uses the matching asset and retains the original 
  }
  for(const id of ['vorlon-light-cruiser-v2-2e-sf','vorlon-heavy-cruiser-v2-2e-sf','vorlon-dreadnought-v2-2e-sf','vorlon-planet-killer-v2-2e-sf','attack-cruiser-rc2'])assert.equal(showcaseOpenPetalModel(SHOWCASE_MODELS.find(m=>m.id===id)),null,id);
  assert.equal(showcaseOpenPetalModel(undefined),null);
+});
+
+test('dedicated Assault Fighter poses are independent, centred, source-linked and share a corrected heading',()=>{
+ const id='vorlon-assault-fighter-v2-2e-sf2',data=fighterFlightData(id),m=fighterModel(id),heavy=fighterModel('vorlon-heavy-fighter-v2-2e-sf');
+ assert.equal(data.modelDeferred,false);assert.equal(data.fighterCount,1);assert.equal(data.combatPoints,295);assert.equal(data.weapon.guns,2);
+ assert.notEqual(m.url,heavy.url);assert.notEqual(m.id,heavy.id);assert.equal(m.visualSizeCategory,'superheavyFighter');assert.equal(m.mapSize,2.275);assert.equal(m.previewSize,4.55);assert.deepEqual(m.mapRotation,[0,Math.PI,0]);assert.deepEqual(m.previewRotation,m.mapRotation);assert.deepEqual(m.formation,[[0,0]]);assert.deepEqual(fighterDisplayPosition(m,1),[0,0,0,0,0]);assert.equal(fighterDisplayPosition(m,2),null);assert.deepEqual(showcaseFormation(m),[[0,0,0,0,0]]);
+ assert.equal(heavy.mapSize,1.75);assert.equal(heavy.formation.length,6);assert.equal(showcaseSheet(m).id,id);assert.equal(showcaseSheet(m).url,data.scsImage);assert.equal(SHOWCASE_MODELS.filter(x=>x.id===m.id).length,1);assert.ok(!SHOWCASE_MODELS.some(x=>x.id==='vorlon-assault-fighter-open'));
+ const hashes=['024e15238c0e3d8ed95c8f504241322fe2d3a1ec8627f8dafa08314ee03b6c6d','ad1bd5ff78d2d53f42471edf4e9cd921df4b76742b1e10e93d183a8cc5fdbe4b'];
+ for(const open of [false,true]){const flight={flightType:id,vorlonPetalsOpen:open},pose=tacticalFighterModel(flight);assert.equal(pose.url,'/models/ships/vorlon-assault-fighter'+(open?'-open':'')+'.glb.gz');assert.equal(pose.id,m.id);assert.equal(pose.mapSize,m.mapSize);assert.deepEqual(pose.mapRotation,m.mapRotation);assert.equal(tacticalFighterModelKey(flight),id+(open?':petals-open':''));verifyAsset(pose);assert.equal(registry.imports[pose.url].inputSha256,hashes[Number(open)]);const raw=gunzipSync(readFileSync(new URL('../public'+pose.url,import.meta.url))),g=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.equal(g.nodes.filter(n=>/^(Port|Starboard) Light Discharge Gun housing$/.test(n.name)).length,2);assert.ok(g.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));}
+ const preview=showcaseOpenPetalModel(m);assert.equal(preview.mapSize,m.mapSize);assert.deepEqual(preview.previewRotation,m.previewRotation);assert.equal(showcaseSheet(preview).id,id);
 });

@@ -44,8 +44,8 @@ test('minimal registration derives target, accepts local source and never invent
 test('replacement history is model-specific and cannot excuse mismatched current bytes',()=>{const old='c'.repeat(64),current='d'.repeat(64),registry={imports:{[source]:{sourceSha256:current,previousHashes:[old]}}};assert.equal(priorModelHashAllowed(source,old,current,registry),true);assert.equal(priorModelHashAllowed(source,old,sha,registry),false);assert.equal(priorModelHashAllowed(source,sha,current,registry),false);assert.equal(priorModelHashAllowed('/models/other.glb.gz',old,current,registry),false);});
 
 test('Shadow cruiser, scout and fighter assets retain agreed relative display sizes in the viewer and tactical configuration',()=>{
- // 17.5/35 base extent; First One ships and fighters are 1.25x their category.
- const specifications=[['shadow-patrol-cruiser',13.125,26.25],['shadow-cruiser',17.5,35],['shadow-battle-cruiser',27.34375,54.6875],['shadow-scout-destroyer',6.5625,13.125],['shadow-fighter',2.1875,4.375]];
+ // 17.5/35 base extent; First One mobile ships are 1.25x, fighters retain standard size.
+ const specifications=[['shadow-patrol-cruiser',13.125,26.25],['shadow-cruiser',17.5,35],['shadow-double-cruiser',17.5,35],['shadow-battle-cruiser',27.34375,54.6875],['shadow-scout-destroyer',6.5625,13.125],['shadow-fighter',1.75,3.5]];
  for(const [id,mapSize,previewSize] of specifications){
   const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===id);
   assert.ok(asset,id);assert.ok(viewer,id);
@@ -56,6 +56,6 @@ test('Shadow cruiser, scout and fighter assets retain agreed relative display si
    }
   }
  }
- const other={url:'/models/ships/shadow-double-cruiser.glb.gz',mapSize:18,previewSize:28};
+ const other={url:'/models/ships/unclassified-example.glb.gz',mapSize:18,previewSize:28};
  assert.equal(withShadowCruiserSize(other),other);assert.equal(glbPreviewExtent(other,{x:.5,y:.2,z:.3}),1);
 });

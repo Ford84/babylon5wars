@@ -44,3 +44,7 @@ Assign missing visual-only categories to the newly registered base families: Tac
 ## Shadow Double Cruiser and viewer camera continuity
 
 The stacked Double Cruiser is assigned the same maximum linear display extent as the ordinary Shadow Cruiser: cruiser 80% base, 100% after Shadow scaling, 17.5 map / 35 viewer units. Its existing geometry and proportions are unchanged; it is a single prepared model, not a new playable hull. All six Shadow previews now use the common orthographic frame. The viewer retains camera orientation, distance and zoom when switching models within the same projection mode, while provisional perspective previews keep their own camera state. Closing the viewer starts a fresh viewing session.
+
+## Super-Heavy Fighter category
+
+Owner-approved `superheavyFighter`: 130% of ordinary Fighter extent, 13% of Sharlin (2.275 tactical / 4.55 viewer units). Both fighter classes are exempt from the First One multiplier. Reviewed printed class determines display size independently of formation size. Single-craft units use a centred slot; flights retain their existing positions. No rules or hangar capacity change.
