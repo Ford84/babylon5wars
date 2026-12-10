@@ -47,7 +47,9 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(user.id!==game.host_id)return error('Only the host can start the battle',403);
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
+    if(members.length!==2)return error('Waiting for a second player to join the battle');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
+    if(members.some(m=>!rows.some(s=>s.owner_id===m.user_id)))return error('Both players must save their fleets before starting');
    if(cssPrivateFleetPresent(rows)){
     if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
     const next=prepareCSSPrivateStart({rows,members,game,body,actorId:user.id});

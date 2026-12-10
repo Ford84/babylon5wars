@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {battleStartBlockers} from '../shared/battle-start-readiness.mjs';
+const members=[{user_id:'host',display_name:'Host'},{user_id:'guest',display_name:'Guest'}];
+const ships=[{owner_id:'host'},{owner_id:'guest'}];
+test('ready saved fleet does not disable start',()=>assert.deepEqual(battleStartBlockers({members,ships}),[]));
+test('missing player, missing fleet and unsaved changes explain disabled button',()=>assert.deepEqual(battleStartBlockers({members:members.slice(0,1),dirty:true}),['Waiting for a second player to join the battle.','Select ships and save your fleet before starting.','Save your fleet and deployment changes before starting.']));
+test('scenario and fleet validation are visible beside start',()=>assert.deepEqual(battleStartBlockers({members,ships,error:'Invalid deployment',planetError:'Enable the Planet-Cracker scenario before starting this fleet'}),['Invalid deployment','Enable the Planet-Cracker scenario before starting this fleet']));
+test('private readiness reveals only submission state and own programming',()=>assert.deepEqual(battleStartBlockers({members,ships:ships.slice(0,1),privateMode:true,readiness:[{id:'host',submitted:true}],cssProgramming:[{programmed:false}]}),['Guest must save their fleet.','Complete the required Chameleon Sensor programming.']));
+test('processing is explained and duplicate reasons are collapsed',()=>assert.deepEqual(battleStartBlockers({members,ships,busy:true,error:'Invalid deployment',planetError:'Invalid deployment'}),['A battle request is being processed.','Invalid deployment']));
