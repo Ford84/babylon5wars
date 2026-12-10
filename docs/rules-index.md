@@ -386,3 +386,7 @@ Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Crui
 - Stage 8 follow-up: original WotA p59 explicitly permits one-turn Heavy Slicer Piercing; staged profile and tests now follow text while preserving SCS discrepancy. Autonomous fighter status derived from carrier presence and applies -3 initiative/-2 offensive; independent scenario purchase helper only. Source initiative check and roster preview added.
 
 - Stage 8 final validation: combined enhancement cost, native pilot capability, unique draft identities, 15 isolated core checks passed, three integration cases authored. Shared optional higher-level Ancients and accelerated jump charging explicitly outside this upgrade.
+
+
+## Shadow Stage 9 — Regeneration Outpost
+Original 2E/SF v2 SCS PDF p1; source reference, scenario valuation, stationary pivot, weighted structure and multi-hangar allocation helpers staged. Six isolated tests passed. No full import/activation. See docs/shadow-outpost.md.
