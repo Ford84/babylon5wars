@@ -499,6 +499,12 @@ class HistoricalReconstructionTests(unittest.TestCase):
                 "copy":[{"source":[99,99,107,107],"destination":[29,29,37,37],"evidence":"printed alternate"}]}
         svg,report=converter.reconstruct_bytes(data,base,target,recipe,{"Helvetica":"Arial"})
         self.assertIn(b"historical-reconstruction-copy-0",svg)
+        import xml.etree.ElementTree as ET
+        root=ET.fromstring(svg)
+        ns="{http://www.w3.org/2000/svg}"
+        self.assertFalse(any(e.tag==ns+"text" for d in root.findall(ns+"defs") for e in d.iter()))
+        ids=[e.get("id") for e in root.iter() if e.get("id")]
+        self.assertEqual(len(ids),len(set(ids)))
         self.assertEqual(report["matchedRegisteredCells"],1)
         self.assertEqual(report["retiredCells"],1)
         self.assertEqual(report["serviceYear"],2000)

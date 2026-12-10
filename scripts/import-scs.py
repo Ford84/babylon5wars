@@ -105,6 +105,8 @@ def reconstruct_bytes(pdf, base, target, recipe, font_map=None):
     Never infer a weapon, generate a registration receipt or change game data."""
     import math
     import importlib.util
+    import copy
+    import re
     def require(ok,message):
         if not ok: raise ValueError(message)
     def rect(v):
@@ -182,10 +184,24 @@ def reconstruct_bytes(pdf, base, target, recipe, font_map=None):
     prefix="historical-reconstruction-"
     require(not any(e.get("id","").startswith(prefix) for e in root.iter()),"Reserved SVG ID collision")
     children=list(root)
+    original_paths=list(root.iter(ns+"path"))
     for child in children: root.remove(child)
     defs=ET.SubElement(root,ns+"defs")
-    source=ET.SubElement(defs,ns+"g",{"id":prefix+"source"})
-    for child in children: source.append(child)
+    def clone_art(group,token):
+        # Expand source groups before static outlining. Inkscape leaves text
+        # in referenced defs untouched. Rename internal IDs in each copy.
+        nodes=[copy.deepcopy(child) for child in children]
+        ids={e.get("id"):prefix+token+"-"+e.get("id") for child in nodes
+             for e in child.iter() if e.get("id")}
+        for child in nodes:
+            for e in child.iter():
+                if e.get("id") in ids: e.set("id",ids[e.get("id")])
+                for name,value in list(e.attrib.items()):
+                    if name.endswith("href") and value.startswith("#") and value[1:] in ids:
+                        e.set(name,"#"+ids[value[1:]])
+                    elif "url(#" in value:
+                        e.set(name,re.sub(r"url\(#([^)]*)\)",lambda m:"url(#"+ids.get(m[1],m[1])+")",value))
+            group.append(child)
     def outline(a):
         x,y,X,Y=a
         return f"M{x} {y}H{X}V{Y}H{x}Z"
@@ -194,15 +210,37 @@ def reconstruct_bytes(pdf, base, target, recipe, font_map=None):
         cp=ET.SubElement(defs,ns+"clipPath",{"id":ident,"clipPathUnits":"userSpaceOnUse"})
         ET.SubElement(cp,ns+"path",{"d":path,"clip-rule":"evenodd","fill-rule":"evenodd"})
         return "url(#"+ident+")"
-    href="{http://www.w3.org/1999/xlink}href"
     ET.SubElement(root,ns+"rect",{"x":"0","y":"0","width":"612","height":"792","fill":"#ffffff"})
+    # Some retired weapon symbols obscure the hull outline underneath.
+    # Restore only reviewed original path geometry, clipped to erased regions.
+    background=recipe.get("restoreBackground")
+    if background:
+        evidence(background)
+        regions=[rect(v) for v in background["regions"]]
+        require(regions and len(set(regions))==len(regions) and all(a in erase for a in regions),
+                "Background regions must be distinct erased regions")
+        require(not any(overlap(a,b) for a in regions for b in new),"Background overlaps active cells")
+        g=ET.SubElement(root,ns+"g",{"clip-path":clip("background","".join(outline(a) for a in regions))})
+        for item in background["paths"]:
+            index=item["index"]
+            require(isinstance(index,int) and 0<=index<len(original_paths),"Invalid background path index")
+            path=original_paths[index]
+            require(sha256(path.get("d","").encode())==item["dSha256"],"Background path geometry mismatch")
+            require(not path.get("id") and not any("url(" in v for v in path.attrib.values()),
+                    "Background path must be self-contained")
+            # Only direct paths inside an untransformed source layer can be
+            # transplanted without changing their original page coordinates.
+            require(any(path in list(child) and child.tag==ns+"g" and
+                        not any(k in child.attrib for k in ("transform","clip-path","mask","opacity"))
+                        for child in children),"Background path parent requires review")
+            g.append(copy.deepcopy(path))
     g=ET.SubElement(root,ns+"g",{"clip-path":clip("base",outline((0,0,612,792))+
                     "".join(outline(a) for a in erase))})
-    ET.SubElement(g,ns+"use",{href:"#"+prefix+"source"})
+    clone_art(g,"base")
     for i,(a,b) in enumerate(copies):
         g=ET.SubElement(root,ns+"g",{"clip-path":clip("copy-"+str(i),outline(b))})
-        ET.SubElement(g,ns+"use",{href:"#"+prefix+"source",
-            "transform":f"translate({b[0]-a[0]} {b[1]-a[1]})"})
+        translated=ET.SubElement(g,ns+"g",{"transform":f"translate({b[0]-a[0]} {b[1]-a[1]})"})
+        clone_art(translated,"copy-"+str(i))
     # Source-reviewed glyph origins; no guessed font or automatic text reflow.
     allowed=set(report["font_mapping"].values())
     for item in recipe.get("labels",[]):
@@ -253,7 +291,15 @@ def reconstruct_cli(args):
                         "--export-filename="+str(static)],check=True)
         static_data=static.read_bytes()
         root=ET.fromstring(static_data)
-        if root.get("viewBox")!="0 0 612 792" or any(root.iter("{"+SVG+"}text")):
+        # Inkscape intentionally leaves whitespace-only text objects. They
+        # have no printed ink; remove only those, never visible glyphs.
+        ns="{"+SVG+"}"
+        for parent in root.iter():
+            for child in list(parent):
+                if child.tag==ns+"text" and not "".join(child.itertext()).strip():
+                    parent.remove(child)
+        static_data=ET.tostring(root,encoding="utf-8",xml_declaration=True)
+        if root.get("viewBox")!="0 0 612 792" or any(root.iter(ns+"text")):
             raise ValueError("Static export did not preserve coordinates or outline text")
         out.mkdir(parents=True,exist_ok=False)
         (out/"draft-live.svg").write_bytes(data)
