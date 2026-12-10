@@ -2,6 +2,7 @@
 const sources={
   "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343": {
     "name": "Shadow Cruiser",
+    "initiativeBonus": 2,
     "class": "capital",
     "points": 2750,
     "era": "Ancient",
@@ -9,6 +10,7 @@ const sources={
   },
   "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d": {
     "name": "Shadow Carrier",
+    "initiativeBonus": 2,
     "class": "capital",
     "points": 3000,
     "era": "Ancient",
@@ -16,6 +18,7 @@ const sources={
   },
   "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa": {
     "name": "Shadow Dreadnought",
+    "initiativeBonus": 2,
     "class": "capital",
     "points": 4250,
     "era": "Ancient",
@@ -23,6 +26,7 @@ const sources={
   },
   "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1": {
     "name": "Shadow Patrol Cruiser",
+    "initiativeBonus": 8,
     "class": "heavy_combat",
     "points": 950,
     "era": "Ancient",
@@ -76,7 +80,7 @@ export function hasPrimordialShadow(h){const s=shadowSource(h);return isNativePr
 
 export function primordialUpgradeQuote(h){
  const s=shadowSource(h);
- if(!s?.upgrade||h.shadow?.primaryOnly!==true||h.shadow?.integratedPilot!==true||h.shadow?.primordial===true||h.primordialUpgrade||h.serviceLabel!=='Ancient'||h.class!==s.class||h.combatPoints!==s.points)fail('Only an unmodified Ancient Shadow capital ship or HCV is eligible');
+ if(!s?.upgrade||h.shadow?.primaryOnly!==true||h.shadow?.integratedPilot!==true||h.shadow?.primordial===true||h.primordialUpgrade||h.serviceLabel!=='Ancient'||h.class!==s.class||h.combatPoints!==s.points||h.initiativeBonus!==s.initiativeBonus)fail('Only an unmodified Ancient Shadow capital ship or HCV is eligible');
  return {basePoints:s.points,upgradePoints:s.points/5,combatPoints:s.points*6/5,initiativeBonus:h.initiativeBonus+1,weaponUpgrades:(h.weaponMounts??[]).filter(m=>Object.hasOwn(upgrades,m.weaponId)).map(m=>({mountId:m.id,from:m.weaponId,to:upgrades[m.weaponId]}))};
 }
 
@@ -117,7 +121,7 @@ export function primordialProfileIssues(h){
   if(h.primordialUpgrade||h.combatPoints!==s.points||h.initiativeBonus!==3)bad('primordialUpgrade','Native Battle Cruiser statistics already include Primordial benefits');
   if(h.limitedDeploymentPercent!==33)bad('limitedDeploymentPercent','Printed Battle Cruiser restriction is 33%');
  }else if(s?.upgrade){
-  if(h.combatPoints!==s.points*6/5||h.primordialUpgrade?.upgradePoints!==s.points/5||h.class!==s.class)bad('primordialUpgrade','Wrong source upgrade valuation or class');
+  if(h.combatPoints!==s.points*6/5||h.primordialUpgrade?.upgradePoints!==s.points/5||h.class!==s.class||h.initiativeBonus!==s.initiativeBonus+1)bad('primordialUpgrade','Wrong source upgrade valuation or class');
   if(h.weaponMounts?.some(m=>m.weaponId==='light-molecular-slicer-beam')||h.primordialUpgrade?.weaponUpgrades?.some(u=>upgrades[u.from]!==u.to||!h.weaponMounts?.some(m=>m.id===u.mountId&&m.weaponId===u.to)))bad('primordialUpgrade.weaponUpgrades','Apply the slicer replacements exactly once');
  }
  return issues;
@@ -203,4 +207,22 @@ export function planShadowEnhancements(h,{diffuserIncreases=[],additionalTendril
  n.combatPoints+=points;n.selectable=false;n.automaticCombatReady=false;n.completeForAutomaticCombat=false;
  n.verification={...n.verification,readyForCombat:false,activationBlocked:['Enhanced diffuser labels and tendril SCS geometry require source review']};delete n.activationEvidence;
  return n;
+}
+
+export function shadowPrimordialRoster(){
+ return Object.entries(sources).filter(([,s])=>s.upgrade||s.era==='Primordial').map(([sha256,s])=>({name:s.name,sourceSha256:sha256,native:s.era==='Primordial',basePoints:s.points,combatPoints:s.upgrade?s.points*6/5:s.points,initiativeBonus:s.upgrade?s.initiativeBonus+1:3,...(s.limitedDeploymentPercent?{limitedDeploymentPercent:s.limitedDeploymentPercent}:{})}));
+}
+// An autonomous flight does not occupy carrier structure. Determine control
+// from authoritative presence of the spawning capital ship rather than from
+// fighter-submitted status, with a distinct opt-in scenario deployment mode.
+export function shadowFighterControl(f,carriers,carrierAvailable){
+ if(f?.flightType!=='shadow-medium-fighter-v2-2e-sf')return f;
+ if(!Array.isArray(carriers)||typeof carrierAvailable!=='function')fail('Authoritative carrier presence required');
+ const parent=carriers.find(u=>u.id===f.carrierId);
+ const autonomous=!parent||!carrierAvailable(parent,f);
+ return {...f,shadowAutonomous:autonomous};
+}
+export function autonomousShadowPurchase(count){
+ if(!uint(count)||count<1||count>6)fail('Autonomous Shadow flight must contain 1–6 fighters');
+ return {count,points:count*150,linkedStructureBoxes:0,initiativeBonus:17,offensiveBonus:6};
 }

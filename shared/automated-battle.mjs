@@ -1,4 +1,4 @@
-import {reconcileShadowBombs,finishShadowFighterTurn} from './shadow-fighter-bomb-battle.mjs';
+import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl} from './shadow-fighter-bomb-battle.mjs';
 import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
@@ -94,6 +94,7 @@ function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseS
 function checkVictory(s,die=rollDie){
  reconcileShadowBombs(s);
  reconcileShadowRescueDestruction(s);
+ refreshShadowFighterControl(s);
  refreshBattleChameleons(s,effectiveCondition);
  refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);refreshSatelliteControl(s,hullProfile,effectiveCondition);
  if(s.operations){
@@ -113,7 +114,7 @@ function checkVictory(s,die=rollDie){
  const alive=s.ships.filter(x=>live(x,s.turn)&&!trial(x).osatControlLost);
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
+function startMovement(s,die=rollDie){refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
  reconcileShadowBombs(s);
@@ -257,6 +258,7 @@ function completeTurn(s,die=rollDie){
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
+ refreshShadowFighterControl(s);
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){

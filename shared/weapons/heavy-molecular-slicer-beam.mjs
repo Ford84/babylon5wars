@@ -30,7 +30,8 @@ export default {
         "perHex": 0
       },
       "allowedModes": [
-        "Raking"
+        "Raking",
+        "Piercing"
       ]
     },
     {
@@ -80,7 +81,7 @@ export default {
     "page": 1,
     "archiveMember": "Shadows/Wars of the Ancients/shadow battlecruiser.pdf",
     "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
-    "reference": "Weapon Data; Kitchen Sink §8.5.4.2 discrepancy"
+    "reference": "Weapon Data; Wars of the Ancients printed p59 explicitly permits single-turn Piercing; original Battle Cruiser card lists Raking only. Staged profile follows the book."
   },
   "verification": {
     "sourceReviewed": true,

@@ -1,5 +1,5 @@
-// Source: 2E Compendium PDF pp84–86 and original Cruiser/Battle Cruiser SCS.
-const profiles={"light-molecular-slicer-beam":{"dice":[4,6,8],"constant":[4,6,8],"raking":10,"defensive":false,"modes":[["Raking"],["Raking"],["Raking"]]},"molecular-slicer-beam":{"dice":[8,12,16],"constant":[12,24,36],"raking":15,"defensive":true,"modes":[["Raking"],["Raking"],["Raking"]]},"heavy-molecular-slicer-beam":{"dice":[8,16,24],"constant":[12,24,36],"raking":15,"defensive":true,"modes":[["Raking"],["Raking","Piercing"],["Piercing"]]}};
+// Source: 2E Compendium PDF pp84–86, Wars of the Ancients printed p59 (explicit heavy one-turn Piercing), original Cruiser/Battle Cruiser SCS. The Battle Cruiser card's one-turn mode conflicts; staged profile follows chapter text.
+const profiles={"light-molecular-slicer-beam":{"dice":[4,6,8],"constant":[4,6,8],"raking":10,"defensive":false,"modes":[["Raking"],["Raking"],["Raking"]]},"molecular-slicer-beam":{"dice":[8,12,16],"constant":[12,24,36],"raking":15,"defensive":true,"modes":[["Raking"],["Raking"],["Raking"]]},"heavy-molecular-slicer-beam":{"dice":[8,16,24],"constant":[12,24,36],"raking":15,"defensive":true,"modes":[["Raking","Piercing"],["Raking","Piercing"],["Piercing"]]}};
 export const isSlicer=w=>Object.hasOwn(profiles,typeof w==='string'?w:w?.id);
 
 export function slicerProfile(w,turns){

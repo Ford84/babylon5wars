@@ -1,4 +1,4 @@
-import {shadowPain} from './shadow-primordial.mjs';
+import {shadowPain,shadowFighterControl} from './shadow-primordial.mjs';
 import {shadowDiffuserState,diffuserOnline} from './shadow-diffusers.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {movementHeading} from './movement-rules.mjs';
@@ -168,5 +168,17 @@ export function applyShadowFighterRecovery(s,u,command,die){
   u.private_state.trial=projectTrial(t,s.turn);
   record(s,'shadow_fighter_reabsorbed',{shipId:u.id,fighterId:o.id,flightId:flight.id,slot:option.slot,transfer:result.transfer,diffuser:o.device??null,absorbed,overflow,randomSystem,randomRoll,trace,reusableTurn:s.turn+1});
   reconcileShadowBombs(s);
+ }
+}
+
+export function refreshShadowFighterControl(s){
+ for(const f of s.fighterFlights??[]){
+  if(!isShadowFighter(f)||f.status!=='deployed')continue;
+  const next=shadowFighterControl(f,s.ships,(u,flight)=>u.owner_id===flight.owner_id&&liveShip(u,s.turn)&&hasFighterBombCarrier(hull(u))&&!trialOf(u).condition.damage.shadowPhase?.escaped);
+  if(next.shadowAutonomous!==f.shadowAutonomous){
+   if(next.shadowAutonomous)record(s,'shadow_fighter_autonomous',{flightId:f.id,carrierId:f.carrierId??null,initiativeModifier:-3,offensiveModifier:-2});
+   else if(f.shadowAutonomous===true)record(s,'shadow_fighter_control_restored',{flightId:f.id,carrierId:f.carrierId});
+   f.shadowAutonomous=next.shadowAutonomous;
+  }
  }
 }
