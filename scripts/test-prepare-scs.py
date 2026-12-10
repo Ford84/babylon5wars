@@ -469,4 +469,46 @@ class PreparationTests(unittest.TestCase):
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
         self.assertEqual(r[0]['registeredId'],'light-particle-beam');self.assertEqual(r[0]['status'],'review-difference')
 
+
+class HistoricalReconstructionTests(unittest.TestCase):
+    def test_transplant_and_reject_unresolved_geometry(self):
+        import importlib.util
+        import fitz
+        import hashlib
+        from pathlib import Path
+        spec=importlib.util.spec_from_file_location("historical_converter",Path(__file__).with_name("import-scs.py"))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with fitz.open() as doc:
+            page=doc.new_page(width=612,height=792)
+            page.draw_rect(fitz.Rect(20,20,26,26))
+            page.draw_rect(fitz.Rect(100,100,106,106))
+            page.insert_text((40,40),"Base",fontname="helv")
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        def record(id,box):
+            return {"id":id,"source":{"sha256":digest,"page":1},"serviceYear":1900,
+                    "combatPoints":100,"scs":{"systems":[{"boxes":1,"damageBoxes":[{"rect":box}]}]}}
+        base=record("base",[20,20,26,26])
+        target=record("refit",[30,30,36,36])
+        target.update(historicalRefitOf="base",servicePeriod={"start":2000},combatPoints=110)
+        recipe={"sourceSha256":digest,"baseId":"base","targetId":"refit","year":2000,"points":110,
+                "erase":[{"rect":[19,19,27,27],"evidence":"retired original"},
+                         {"rect":[29,29,37,37],"evidence":"replacement location"},
+                         {"rect":[99,99,107,107],"evidence":"remove original alternate panel"}],
+                "copy":[{"source":[99,99,107,107],"destination":[29,29,37,37],"evidence":"printed alternate"}]}
+        svg,report=converter.reconstruct_bytes(data,base,target,recipe,{"Helvetica":"Arial"})
+        self.assertIn(b"historical-reconstruction-copy-0",svg)
+        self.assertEqual(report["matchedRegisteredCells"],1)
+        self.assertEqual(report["retiredCells"],1)
+        self.assertEqual(report["serviceYear"],2000)
+        self.assertFalse(report["registrationAllowed"])
+        self.assertEqual(report["visual_acceptance"],"pending")
+        for changes,message in [({"copy":[]},"Missing or ambiguous source damage cell"),
+            ({"sourceSha256":"wrong"},"Recipe source digest mismatch"),
+            ({"year":1900},"Refit date or points mismatch"),
+            ({"erase":recipe["erase"][1:]},"Retired cell remains visible")]:
+            with self.assertRaisesRegex(ValueError,message):
+                converter.reconstruct_bytes(data,base,target,{**recipe,**changes},{"Helvetica":"Arial"})
+
 if __name__=='__main__':unittest.main()

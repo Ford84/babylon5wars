@@ -22,7 +22,7 @@ for(const family of manifest.families){
   const h=readHull(expected.id);
   assert.equal(h.source.sha256,family.sourceSha256,h.id+' source identity');
   assert.equal(h.source.page,1,h.id+' source page');
-  assert.equal(h.serviceYear,expected.year,h.id+' service year');
+  assert.equal(h.servicePeriod?.start??h.serviceYear,expected.year,h.id+' service year');
   assert.equal(h.combatPoints,expected.points,h.id+' points');
   assert.equal(h.sensorStrength,expected.sensorStrength,h.id+' registered sensor rating');
   assert.deepEqual(canonicalMounts(h.weaponMounts),canonicalMounts(expected.mounts),h.id+' active mounts');

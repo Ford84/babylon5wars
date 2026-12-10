@@ -44,6 +44,19 @@ For **every** historical SCS configuration, including changes to already registe
 
 The Balciron test family is the reference: `docs/historical-scs/balciron-test-family.md`. Its restoration script is source-specific; do not assume the same PDF font indices for other families. Run the focused check locally with a Vite server on port 5173 and the project's isolated Playwright installation: `node scripts/balciron-font-browser.mjs <hull-id> [<hull-id> ...]`. CI selects affected historical IDs automatically. For unregistered drafts complete the same source/visual review during preparation; the automatic check runs when the registered live assets are proposed.
 
+
+### 3b. Historical reconstruction drafts
+
+Use preparation/audit evidence to identify printed refit panels and original vector cells. Prepare a source-specific region recipe and run:
+
+```sh
+npm run import:ship -- --reconstruct /local/original.pdf --base-record ship-imports/BASE/ship.json --target-record ship-imports/REFIT/ship.json --recipe /local/refit-recipe.json --output /tmp/refit-draft
+```
+
+The new directory contains draft-live.svg, draft-schematic.svg and reconstruction-report.json. Install Inkscape and the actual mapped fonts in Fontconfig; missing fonts or failed static outline export stop the command. Optional --font-map uses the existing reviewed mapping. No source, registration, review receipt or runtime asset is modified.
+
+The recipe contains sourceSha256, baseId, targetId, year (effective servicePeriod.start), points, erase (array of {rect, evidence}), copy (array of {source, destination, evidence}) and optional labels (array of {rect, evidence, font, text, x, y, size}). Rectangles are [x,y,X,Y] in original 612 × 792 coordinates; label x is an array of individual glyph origins. Each edit needs source evidence. Destination rectangles must fit within erased regions; source artwork is translated without scaling. Start from the original PDF and original base record for every configuration, including cumulative changes. The importer independently checks digest and identity, matches registered target cells against retained or translated vector squares, rejects cuts, ambiguous matches and visible retired cells. It reports unassigned source squares. It does not infer regions, certify written evidence, resolve weapon/armour/arc semantics or guarantee label fit. Compare all displayed values and render both drafts before normal source review. No --apply is supported.
+
 ## 4. Double-check
 Compare the completed ship.json, both SVGs, and the weapon/system/rule references against the original sheet. Consult the Second Edition Rules Compendium and relevant official supplement for mechanics; use Kitchen Sink as supplementary material, identifying discrepancies. Confirm every mechanical requirement is understood, not just listed. A second source reading is required; a hash proves identity, not accuracy.
 
