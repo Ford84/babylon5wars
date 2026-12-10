@@ -58,10 +58,21 @@ try{
  const moved=d.ships.find(x=>x.id===enemy.id);assert.ok(moved.q!==enemy.q||moved.r!==enemy.r||moved.facing!==enemy.facing||moved.speed!==enemy.speed,'AI must manoeuvre');
  const ew=moved.public_state.ew;assert.ok(ew?.offensive?.[own.id]>0);
  await send(id,{type:'fire',fire:{shots:[]}});d=await settleDice(id);
- // A die-driven exchange may already reach critical resolution after the last acknowledgement.
- assert.ok(['fire_resolution','critical_resolution'].includes(d.game.phase_id),JSON.stringify(d.game));
- const shots=d.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
- assert.ok(shots.some(x=>x.role==='offensive'&&x.targetId===own.id),'AI declares a legal attack');
+ // A command can complete an entire exchange, including a lethal hit, before
+ // the HTTP response arrives. The snapshot exposes declarations only during
+ // fire_resolution; the persisted reveal is the authoritative durable proof.
+ // Never treat an empty declaration, early victory or phase advance alone as
+ // acceptance. Require an actual offensive shot in the first turn's reveal.
+ const revealed=await api('/games/'+id+'/events');assert.equal(revealed.status,200);
+ const reveal=revealed.data.find(e=>e.event_type==='fire_revealed'&&e.turn===1);
+ assert.ok(reveal,JSON.stringify({game:d.game,events:revealed.data.map(e=>[e.turn,e.event_type])}));
+ const shots=reveal.public.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
+ assert.ok(shots.some(x=>x.role==='offensive'&&x.shipId===enemy.id&&x.targetId===own.id),JSON.stringify({message:'AI must declare a legal offensive attack',game:d.game,enemy:{q:moved.q,r:moved.r,facing:moved.facing,speed:moved.speed,ew},shots}));
+ if(d.game.phase_id==='fire_resolution'&&d.game.turn===1){
+  const visible=d.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
+  assert.ok(visible.some(x=>x.role==='offensive'&&x.shipId===enemy.id&&x.targetId===own.id),'Revealed attack must be visible during fire resolution');
+ }
+ assert.ok(d.game.status==='finished'||d.game.turn>1||['fire_resolution','critical_resolution','hangar','adjust','vortex_closure','link_unlink'].includes(d.game.phase_id),JSON.stringify(d.game));
  await page.reload({waitUntil:'domcontentloaded'});
  // The authenticated API must retain the selected behaviour and battle.
  const resumed=await snapshot(id);assert.equal(resumed.game.opponent_behaviour,'basic');assert.equal(resumed.game.phase_id,d.game.phase_id);
