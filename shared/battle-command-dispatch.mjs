@@ -22,10 +22,16 @@ import {fighterOperationalStats} from './fighter-support.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {activeSmallCraft,moveFighter,currentMover,noteEntry,enterJump,moveShuttle} from './vorchan-operations.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+import {movementHeading} from './movement-rules.mjs';
 import {unitInitiative,rollSluggishInitiative} from './initiative-sequence.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {refreshBattleChameleons} from './battle-chameleon.mjs';
+import {environmentalResistance,terrainEntries,resolveAtmospherePass,resolveAsteroidImpact,resolveMeteorSwarm} from './terrain-hazards.mjs';
+import {applyTerrainSmallCraftDamage} from './terrain-hazard-damage.mjs';
+import {noteDarkMatterMovement,hasDarkMatterZones} from './dark-matter-battle.mjs';
 
+import {privatePhaseActor} from './battle-private-phases.mjs';
+import {completeCSSPrivateDamage,completeCSSGroupedDamage} from './chameleon-private-phase.mjs';
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function dispatchBattleCommand(state,playerId,command,die,context){
  const {requiredActors,checkVictory,settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage,markShip,attackShips,finishEW,beginJump,startMovement,completeTurn,beginFighterOrders,combat,postTurn,resolveTier}=context;
@@ -34,6 +40,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(privatePhaseActor(s)){
+  if(s.privatePhaseTask.kind==='css-grouped-damage'){const kind=s.cssGroupedTier?.kind;completeCSSGroupedDamage(s,playerId,command);if(kind==='ballistic')combat(s,die);else endTurn(s,die);}
+  else {completeCSSPrivateDamage(s,playerId,command);combat(s,die);}
+  settleAutomaticActions(s,die);return s;
+ }
+ if(command.type==='private-phase-complete')fail('Action unavailable');
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
  if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
@@ -50,12 +62,13 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   if(!Number.isInteger(voluntaryPenalty)||voluntaryPenalty>0||voluntaryPenalty< -20)fail('Invalid voluntary initiative modifier');
   const roll=die(20),sluggishDice=shuttle?null:rollSluggishInitiative(hullProfile(trial(unit).libraryId),die,{actorId:playerId,unitId:unit.id});
   const fleet=fleetInitiativeSupport(s,unit);
-  const result=unitInitiative({roll,sluggishDice,voluntaryPenalty,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?0:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const stormInitiativeLoss=shuttle&&unit.terrainHazardEffects?.turn===s.turn?unit.terrainHazardEffects.initiativeLoss??0:0;
+  const result=unitInitiative({roll,sluggishDice,voluntaryPenalty,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?-stormInitiativeLoss:effectiveCondition(trial(unit),s.turn).initiativeModifier});
   if(fleet.bonus)result.fleetCommandSources=fleet.sources;
   if(!shuttle)result.bonusBreakdown=initiativeBonusBreakdown(hullProfile(trial(unit).libraryId),trial(unit));
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});
   if(!s.operations||[...available,...activeSmallCraft(s).filter(x=>x.owner_id===playerId)].every(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn===s.turn))s.locks[playerId]=true;
-  if(members(s).every(p=>s.locks[p])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');}
+  if(members(s).every(p=>s.locks[p])){initiativeOrder(s,die);if(launchPhaseRequired(s,attackShips(s))&&!hasDarkMatterZones(s)){s.ballisticOrders=[];next(s,'ballistic_launch');}else next(s,'ew_commit');}
    settleAutomaticActions(s,die);return s;
  }
  if(s.operations&&s.phase==='movement'&&(s.podPending||attachedPod(currentMover(s)))){commitPodMovement(s,playerId,command,die,currentMover(s));settleAutomaticActions(s,die);return s;}
@@ -64,7 +77,19 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const mover=currentMover(s);
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
-  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r};Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action):moveShuttle(unit,command.action));noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);refreshBattleChameleons(s,effectiveCondition);
+  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=unit.kind==='fighter-flight'?fighterOperationalStats(unit):unit.stats??unit,nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);
+  if(unit.q!==before.q||unit.r!==before.r){const direction=movementHeading(unit),offset=((direction-unit.facing)%6+6)%6,incoming=offset===0?'forward':offset===3?'aft':offset===1||offset===2?'port':'starboard';for(const entry of terrainEntries(s.scenario?.terrainHazards??[],[{q:unit.q,r:unit.r}])){const hazard=s.scenario.terrainHazards.find(h=>h.id===entry.hazardId),speed=Math.abs(unit.speed);
+   if(entry.hazardType==='atmosphere'){
+    const atmosphericCapable=unit.kind==='fighter-flight'?(profile.atmosphericCapable!==false&&profile.specialRules?.atmosphericCapable!==false):(unit.stats?.atmosphericCapable!==false),effect=resolveAtmospherePass({thickness:hazard.thickness,speed,profile,atmosphericCapable});
+    if(effect.effectiveThickness){if(unit.terrainAtmosphere?.turn!==s.turn)unit.terrainAtmosphere={turn:s.turn,effectiveThickness:0};unit.terrainAtmosphere.effectiveThickness=Math.max(unit.terrainAtmosphere.effectiveThickness,effect.effectiveThickness);}
+    const applied=effect.damage?applyTerrainSmallCraftDamage({unit,damage:effect.damage,direction:incoming,die,turn:s.turn,armourBypass:true}):{trace:[]};record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,effectiveThickness:effect.effectiveThickness,speedDuringPass:speed,damage:effect.damage,damageType:effect.damage?'unarmoured-atmospheric-volley':null,damageTrace:applied.trace});
+   }else if(entry.hazardType==='asteroid'){
+    const roll=die(10),impact=resolveAsteroidImpact({speed,roll,profile}),applied=applyTerrainSmallCraftDamage({unit,damage:impact.damage,direction:incoming,die,turn:s.turn});record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,...impact,roll,damageTrace:applied.trace});
+   }else if(entry.hazardType==='meteor-swarm'){
+    const roll=die(20),size=unit.kind==='fighter-flight'?'fighter':'shuttle',meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0}),hits=[];for(let i=0;i<meteor.hits;i++){const damageRoll=die(10),damage=speed+damageRoll,result=applyTerrainSmallCraftDamage({unit,damage,direction:incoming,die,turn:s.turn});hits.push({damageRoll,damage,...result});}record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,roll,...meteor,damage:hits.reduce((n,x)=>n+x.damage,0),hits});
+   }else record(s,'terrain_hazard_entered',{shipId:unit.id,...entry});
+  }}
+  refreshBattleChameleons(s,effectiveCondition);
   if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});
   if((unit.q!==before.q||unit.r!==before.r)&&queuePulsarAttack(s,unit)){s.pulsarResume={unitId:unit.id,pointId:command.enterPointId??null,done:false};return s;}

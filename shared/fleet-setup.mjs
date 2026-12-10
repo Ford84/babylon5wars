@@ -1,10 +1,12 @@
+import {purchaseAssaultTelepaths} from './telepathic-attacks.mjs';
+import {fleetFirstOneEra,reviewedVorlonDeploymentHull,validateVorlonFighterDeployment} from './vorlon-deployment.mjs';
 import {validateBaseDeployment} from './starbase-rules.mjs';
 import {validateSatelliteDeployment} from './orbital-satellite.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {validateBadgerDeployment} from './earth-fleet-restrictions.mjs';
 import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
-import {fighterFlightData} from './fighter-catalog.mjs';
+import {fighterFlightData,fighterHangarBoxCost,fighterComplementBoxes} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
@@ -24,7 +26,7 @@ export function fighterReserveProfiles(ship){
  const faction=ship?.faction==='Centauri Republic'?'Centauri':ship?.faction;
  return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
 }
-export function fighterPurchase(ship,selection={},ammo={}, {preview=false}={}){
+export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
  if(ship?.faction==='Earth Alliance'){
   if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  }
@@ -58,15 +60,20 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false}={}){
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  const capacity=ship?.hangar?.fighters||0;
  if(ship?.fixedFighterComplement){const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return finish(count,count*data.combatPoints,flights);}
- let count=0,points=0;const flights=[];
+ let count=0,points=0,occupied=0;const flights=[];
  for(const [id,n] of Object.entries(selection)){
-  const data=fighterOptionsForCarrier(ship).find(x=>x.id===id);
-  if(!data||!Number.isInteger(n)||n<0||n>Math.floor(capacity/6))throw new RangeError('Invalid fighter flight purchase');
-  count+=n*6;points+=n*data.fullFlightCombatPoints;
-  if(count>capacity)throw new RangeError('Fighter hangar capacity exceeded');
-  for(let i=0;i<n;i++)flights.push(newFighterFlight(id));
+  const data=fighterOptionsForCarrier(ship,{stagedAssault}).find(x=>x.id===id);
+  const boxes=data?data.fighterCount*fighterHangarBoxCost(data):0;
+  if(!data||!Number.isSafeInteger(n)||n<0||n>Math.floor(capacity/boxes))throw new RangeError('Invalid fighter flight purchase');
+  count+=n*data.fighterCount;occupied+=n*boxes;points+=n*(data.fighterCount===1?data.combatPoints:data.fullFlightCombatPoints);
+  if(occupied>capacity)throw new RangeError('Fighter hangar capacity exceeded');
+  for(let i=0;i<n;i++)flights.push(newFighterFlight(id,data.fighterCount));
  }
- return finish(count,points,flights);
+ const result=finish(count,points,flights);
+ if(!Array.isArray(telepathSlots)||telepathSlots.length&&!stagedAssault)throw new RangeError('Telepath purchases require a staged scenario');
+ const bought=purchaseAssaultTelepaths(result.flights,telepathSlots,{era:firstOneEra,scenarioAuthorised:scenarioTelepaths,assaultId:'vorlon-assault-fighter-v2-2e-sf2'});
+ const equipped=bought.points?{...result,flights:bought.flights,points:result.points+bought.points}:result;
+ return occupied===count?equipped:{...equipped,hangarBoxes:occupied};
 }
 export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  if(!hasIndependentBays(hull))return null;
@@ -78,7 +85,7 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);
 }
-export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},f.count,c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
+export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},fighterComplementBoxes(f.flights),c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
 // Source SCS: Limited Deployment (33%), except in IA service.
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
@@ -87,18 +94,29 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
-  const service=[...services][0],hulls=fleet.map(x=>lookup(x.catalogId));
+  const service=[...services][0],hulls=fleet.map(x=>reviewedVorlonDeploymentHull(lookup(x.catalogId)));
+  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,
   // so a single rare ship can be selected for a standalone test battle.
   validateVariantCounts(hulls.map(h=>({record:h,count:1})),parent=>lookup(parent)?.name??deploymentFamily(parent)?.name??parent);
   const group=h=>h.limitedDeploymentFamily??h.id;
-  for(const h of new Map(hulls.filter(x=>x?.limitedDeploymentPercent!=null).map(x=>[group(x),x])).values()){
+  // Families may have nested limits: ordinary Kendari 33%, upgraded 10%.
+  // Preserve the existing round-up convention, count stricter variants within
+  // the broader family cap, and check the stricter subset independently.
+  // Neither threshold may depend on purchase order.
+  const restricted=hulls.filter(x=>x?.limitedDeploymentPercent!=null&&!(service==='interstellar-alliance'&&x.limitedDeploymentException==='Interstellar Alliance service'));
+  const groups=new Map();
+  for(const h of restricted){
    const limit=h.limitedDeploymentPercent;
    if(!Number.isInteger(limit)||limit<=0||limit>100)throw new RangeError('Invalid reviewed deployment percentage');
-   if(service==='interstellar-alliance'&&h.limitedDeploymentException==='Interstellar Alliance service')continue;
-   const count=hulls.filter(x=>x&&x.limitedDeploymentPercent!=null&&group(x)===group(h)).length,maximum=Math.ceil(fleet.length*limit/100);
+   if(!groups.has(group(h)))groups.set(group(h),[]);
+   groups.get(group(h)).push(h);
+  }
+  for(const family of groups.values())for(const limit of [...new Set(family.map(h=>h.limitedDeploymentPercent))].sort((a,b)=>a-b)){
+   const count=family.filter(h=>h.limitedDeploymentPercent<=limit).length,maximum=Math.ceil(fleet.length*limit/100);
+   const h=family.find(x=>x.limitedDeploymentPercent===limit);
    if(count>maximum)throw new RangeError(h.name+' Limited Deployment ('+limit+'%): '+count+' selected, maximum '+maximum+' in this fleet');
   }
  }
@@ -118,10 +136,10 @@ export function validateFleetPurchaseGroups(entries,members){
  }
  return true;
 }
-export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,combatFlyers}){
+export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,firstOneEra,combatFlyers}){
  const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
  if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
- return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
 }
 export function removeFleetPurchase(entries,index){
  const entry=entries[index];if(!entry)return entries;
@@ -133,18 +151,18 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false}={}){
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
-  if(ship.chameleonSensors!==undefined||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
+  if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
-  const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},f.count,c.count);validateFleetHangarAllocation(ship,f,c,boarding);
+  const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},fighterComplementBoxes(f.flights),c.count);validateFleetHangarAllocation(ship,f,c,boarding);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }

@@ -1,0 +1,58 @@
+{
+  "sourceSha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
+  "sourceReview": "All six original PDF font faces are unembedded. Verified the actual repository font bytes at main b75bef7a3020d6704650caaf72019940798dc54c (diagnostic workflow 48378610064), with local Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie). The editable SVG passed all six source font checks, including 139 visible text elements with actual custom-font use confirmed via Chromium DevTools, required text samples, and no font-decoding warnings or substitutions. Inspected the full sheet for title, movement tables, armour/mount numbers, sections, text clipping and damage geometry. Original static path conversion was found to have substituted outlines. Rebuilt 1529 visible glyphs from the exact bundled typefaces at the browser's glyph origins, preserving all 731 non-text elements and their geometry, and visually inspected the corrected static render. Both SVGs now pass the local artwork review; the registered game/Vite fixture and consolidated CI typography check remain pending.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Vorlon Transport",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement table",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "4",
+        "5",
+        "10"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 600"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "weapon boost and adaptive armour notes",
+      "samples": [
+        "Double power: add 1d10+1",
+        "Can have 2 points pre-assigned"
+      ]
+    }
+  ]
+}

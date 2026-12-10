@@ -53,7 +53,9 @@ try{
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
- await fleet.getByRole('button',{name:'Use Two-Ship Test Setup'}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('minbari');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('minbari-white-star-v3-2e-sf');
  assert.equal(await fleet.getByLabel('Fleet Ship List',{exact:true}).inputValue(),'minbari-white-star-v3-2e-sf');

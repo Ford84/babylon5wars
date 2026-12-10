@@ -2,8 +2,9 @@ import {json,fail} from './http.mjs';
 import {buildCSSPrivatePreview,cssPublicEvents} from '../shared/chameleon-privacy.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
-import {cssResearchInteractive,cssResearchView,executeCSSResearchCommand} from '../shared/chameleon-interactive-research.mjs';
+import {cssResearchInteractive,executeCSSResearchCommand} from '../shared/chameleon-interactive-research.mjs';
 import {cssResearchPersistenceStatements} from './chameleon-persistence.mjs';
+import {privateMultiplayerView} from '../shared/private-multiplayer-view.mjs';
 // Authenticated, read-only inspection of a restricted CSS research snapshot.
 // Live commands and all raw legacy reads remain disabled.
 export async function cssBattleInspection({req,db,game,members,user,route,state}){
@@ -25,10 +26,11 @@ export async function cssBattleInspection({req,db,game,members,user,route,state}
   return json({ok:true,revision,phase:next.phase,turn:next.turn,status:next.status});
  }
  if(!route||route==='export'){
-  const view=cssResearchInteractive(state)?cssResearchView(state,user.id):buildCSSPrivatePreview(state,user.id,{lookup:hullProfile,condition:effectiveCondition,requiredActors:()=>[]});
+  const interactive=cssResearchInteractive(state);
+  const view=interactive?privateMultiplayerView(state,user.id):buildCSSPrivatePreview(state,user.id,{lookup:hullProfile,condition:effectiveCondition,requiredActors:()=>[]});
   // Export uses exactly the same viewer projection as the screen, not the
   // authoritative save or the host's raw roster.
-  return json({...view,game:{id:game.id,title:game.title,status:state.status,turn:state.turn,phase_id:state.phase,revision:game.revision,map_preset:state.mapPreset,map_environment:state.mapEnvironment,mode:game.mode},members:members.map(m=>({user_id:m.user_id,display_name:m.display_name,role:m.role})),cssPreview:true,automated:false});
+  return json({...view,game:{id:game.id,title:game.title,status:state.status,turn:state.turn,phase_id:state.phase,revision:game.revision,map_preset:state.mapPreset,map_environment:state.mapEnvironment,mode:game.mode},members:members.map(m=>({user_id:m.user_id,display_name:m.display_name,role:m.role})),...(!interactive?{cssPreview:true,automated:false}:{automated:true})});
  }
  if(route==='events'){
   const before=new URL(req.url).searchParams.get('before');
@@ -38,7 +40,7 @@ export async function cssBattleInspection({req,db,game,members,user,route,state}
   const rows=(await q.all()).results;
   // Re-project stored events, including historical raw events, fail closed on
   // any event outside the small reviewed vocabulary. No raw JSON is returned.
-  return json(rows.flatMap(e=>cssPublicEvents([JSON.parse(e.public_json)]).map(p=>({id:e.id,turn:e.turn,phase_id:e.phase_id,actor_id:e.actor_id,event_type:p.type,created_at:e.created_at,public:p}))));
+  return json(rows.flatMap(e=>cssPublicEvents([JSON.parse(e.public_json)]).map(p=>({id:e.id,turn:e.turn,phase_id:e.phase_id,actor_id:p.playerId??null,event_type:p.type,created_at:e.created_at,public:p}))));
  }
  // Custom images can disclose a true identity independently of the SCS. Use
  // only the static asset catalogue selected by the projected libraryId.

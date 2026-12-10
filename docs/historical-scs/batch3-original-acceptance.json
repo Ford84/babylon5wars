@@ -47,30 +47,6 @@
       "reference": "Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5-2206 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
     }
   },
-  "centauri-plasma-kutai-v1-2e-s5": {
-    "approvalMode": "source-reviewed",
-    "hullId": "centauri-plasma-kutai-v1-2e-s5",
-    "dataRevision": 1,
-    "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-    "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-    "recordSha256": "89b6f27f4d02ae190ade1a2a526863106e3bfa957c095e522f0b29879a761ceb",
-    "assets": {
-      "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-      "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
-    }
-  },
-  "centauri-plasma-kutai-v1-2e-s5-2206": {
-    "approvalMode": "source-reviewed",
-    "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
-    "dataRevision": 1,
-    "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-    "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-    "recordSha256": "aa8037262e4b41a359a214e56a7a4a1a134c0f8d02cafa14a9dc6c7e91e88135",
-    "assets": {
-      "schematic": "c2e32dac09e8541d79c961b155adffe790043195fbd104d25b54724cafe8bc78",
-      "editable": "f0d4e2ea759b4b1c67865a9438d6985c5fe2b8f131685eeb865465e829c59d67"
-    }
-  },
   "centauri-kendari-upgraded-v2-2e-sf2": {
     "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
     "dataRevision": 1,

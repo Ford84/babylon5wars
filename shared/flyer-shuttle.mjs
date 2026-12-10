@@ -1,17 +1,18 @@
 // Combat Flyers use the shuttle lifecycle, NOT fighter-flight formations.
 // The subtype and stats are constructed by the server from the reviewed SCS.
-import {COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES,assaultShuttleProfileForHull,armedShuttleProfile,armedShuttleName,createArmedShuttles,moveCombatFlyer} from './combat-flyers.mjs';
+import {COMBAT_FLYER,LARISI,LAKRIT,lakritCapacityForHull,ASSAULT_FLYER,TKHAR,HADES,assaultShuttleProfileForHull,armedShuttleProfile,armedShuttleName,createArmedShuttles,moveCombatFlyer} from './combat-flyers.mjs';
 // Legacy API name; now means any individually armed shuttle, never a fighter flight.
 export const isCombatFlyer=x=>!!armedShuttleProfile(x);
 export function carrierArmedShuttleProfile(hull){return assaultShuttleProfileForHull(hull)??COMBAT_FLYER;}
 export function combatFlyerCapacity(hull){
- const profile=carrierArmedShuttleProfile(hull),assault=profile===LARISI||profile===ASSAULT_FLYER||profile===TKHAR||profile===HADES,card=assault?hull?.assaultShuttleComplement:hull?.combatFlyers;
+ const profile=carrierArmedShuttleProfile(hull),assault=profile===LAKRIT||profile===LARISI||profile===ASSAULT_FLYER||profile===TKHAR||profile===HADES,card=assault?hull?.assaultShuttleComplement:hull?.combatFlyers;
  if(hull?.assaultShuttleComplement&&!assault)throw new RangeError('Unknown assault shuttle profile');
  const capacity=card?.capacity??(assault?hull?.hangar?.assaultShuttles:hull?.hangar?.flyers)??0;
- const maximum=profile===HADES?(hull.hangar?.bays??[]).reduce((n,b)=>n+(b.assaultShuttles??0),0):profile===TKHAR?12:profile===ASSAULT_FLYER?2:profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):Math.max(2,card?.capacity===hull?.hangar?.flyers&&Number.isInteger(card?.capacity)?card.capacity:2);
+ const maximum=profile===LAKRIT?lakritCapacityForHull(hull):profile===HADES?(hull.hangar?.bays??[]).reduce((n,b)=>n+(b.assaultShuttles??0),0):profile===TKHAR?12:profile===ASSAULT_FLYER?2:profile===LARISI?(hull.hangar?.bays?.length?hull.hangar.bays.reduce((n,b)=>n+(b.assaultShuttles??0),0):12):Math.max(2,card?.capacity===hull?.hangar?.flyers&&Number.isInteger(card?.capacity)?card.capacity:2);
  if(!Number.isInteger(capacity)||capacity<0||capacity>maximum)throw new RangeError('Invalid reviewed Combat Flyer capacity');
  if(capacity&&card?.combatPointsEach!==undefined&&card.combatPointsEach!==profile.cost&&!sourceFlyerCost(hull,profile))throw new RangeError('Unreviewed Combat Flyer cost');
  if(assault&&capacity!==hull?.hangar?.assaultShuttles)throw new RangeError('Assault shuttle hangar capacity mismatch');
+ if(profile===LAKRIT&&(capacity!==maximum||card.damageBoxesEach!==profile.boxes||card.combatPointsEach!==profile.cost))throw new RangeError('Unreviewed Lakrit complement');
  if(profile===HADES&&(!hull.hangar?.bays?.length||card.damageBoxesEach!==profile.boxes||card.combatPointsEach!==profile.cost))throw new RangeError('Unreviewed Hades complement');
  if(profile===ASSAULT_FLYER&&(hull.faction!=='Minbari'||card.damageBoxesEach!==profile.boxes||card.combatPointsEach!==profile.cost))throw new RangeError('Unreviewed Minbari Assault Flyer complement');
  return capacity;
@@ -36,7 +37,7 @@ export const shuttleInitiativeBonus=x=>armedShuttleProfile(x)?.initiativeBonus??
 export function shuttleDamageState(x){return {shuttleDamage:x.damage,shipDestroyed:x.damage>=shuttleBoxes(x)};}
 export function applyShuttleVolleys(craft,state,damage){
  const cap=shuttleBoxes(craft),armour=armedShuttleProfile(craft)?.armour??craft.stats?.armour??0;
- const effective=damage.matter||damage.shock?0:damage.plasma?Math.floor(armour/2):armour;
+ const effective=damage.armourBypass||damage.matter||damage.shock?0:damage.plasma?Math.floor(armour/2):armour;
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  if(!Array.isArray(volleys)||volleys.some(n=>!Number.isInteger(n)||n<0))throw new RangeError('Invalid shuttle damage');
  let marked=state.shuttleDamage,trace=[];

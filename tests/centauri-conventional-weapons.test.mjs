@@ -9,7 +9,7 @@ import {rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
 import {applyWeaponCriticalEffects} from '../shared/vorchan-criticals.mjs';
 // Independent fixtures transcribed from the printed source cards and power diamonds.
 const cases=[
- ['imperial-laser','Laser','Raking',8,4,4,8,3,[3,2,-5],null],
+ ['imperial-laser','Laser','Raking',5,4,4,8,3,[3,2,-5],null],
  ['heavy-particle-beam','Particle','Standard',2,1,2,6,1,[4,3,2],-2],
  ['light-particle-cannon','Particle','Raking',2,2,2,8,1,[4,2,0],-2]
 ];

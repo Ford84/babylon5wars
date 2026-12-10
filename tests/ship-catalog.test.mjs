@@ -41,3 +41,25 @@ test('Vorchan three weapon mounts resolve to individually tracked SCS systems',(
  assert.equal(ship.weaponMounts.filter(m=>m.weaponId==='plasma-accelerator').length,1);
  assert.equal(ship.weaponMounts.filter(m=>m.weaponId==='twin-array').length,2);
 });
+
+import {shipDisplayName,shipsForRace} from '../shared/ship-races.mjs';
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+test('Earth Alliance display names omit faction prefixes and sort by the displayed ship name',()=>{
+ assert.equal(shipDisplayName('EA Omega Destroyer (Beta Model)'),'Omega Destroyer (Beta Model)');
+ assert.equal(shipDisplayName('ea Hyperion Heavy Cruiser'),'Hyperion Heavy Cruiser');
+ assert.equal(shipDisplayName('Eagle Patrol Ship'),'Eagle Patrol Ship');
+ assert.equal(shipDisplayName('Centauri Vorchan Attack Cruiser'),'Vorchan Attack Cruiser');
+ assert.equal(shipDisplayName('Earth Lamprey Breaching Pod'),'Lamprey Breaching Pod');
+ assert.equal(shipDisplayName('Earth Alliance Omega Destroyer'),'Omega Destroyer');
+ const sample=[{id:'z',name:'EA Omega Destroyer',faction:'Earth Alliance'},{id:'a',name:'Avenger Carrier',faction:'Earth Alliance'},{id:'h',name:'EA Hyperion Cruiser',faction:'Earth Alliance'},{id:'n',name:'Nova Dreadnought',faction:'Earth Alliance'}];
+ assert.deepEqual(shipsForRace(sample,'earth-alliance').map(x=>x.id),['a','h','n','z']);
+ assert.equal(sample[0].name,'EA Omega Destroyer');
+ for(const records of [BUILTIN_SHIP_CATALOG,SHOWCASE_MODELS]){
+  const ships=shipsForRace(records,'earth-alliance');
+  assert.ok(ships.length>0);
+  const labels=ships.map(x=>shipDisplayName(x.name??x.label));
+  assert.ok(labels.every(n=>!/^EA\s/i.test(n)));
+  assert.deepEqual(labels,[...labels].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base',numeric:true})));
+ }
+ assert.ok(SHOWCASE_MODELS.filter(m=>m.faction==='Earth Alliance').every(m=>!/^EA\s/i.test(m.label)));
+});

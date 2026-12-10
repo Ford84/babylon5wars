@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+  "sourceReview": "Original Dargan 2E/SF p1, reopened from centauri_official.zip, original PDF digest confirmed. Unembedded source faces correspond to the existing editable SVG City, Engravers Gothic BT, Badloc ICG, Omni Black and OCR-A BT families. Prior independent source coordinate comparison retained. Exact candidate browser font loading and visual geometry checks are required, not claimed passed.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "Source City-Medium body and table text",
+      "samples": [
+        "FORWARD HITS",
+        "Class: Capital Ship",
+        "Point Value: 750"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and system ratings",
+      "samples": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "Title and name fields",
+      "samples": [
+        "Centauri Dargan Strike Cruiser",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section names and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Source OCR-A printed reference text",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
 import {isStarbase,baseBearingSections,systemDamageCapacity,chooseBaseSection} from './starbase-rules.mjs';
 import {sourceHitLocationOverride} from './source-hit-location.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
@@ -12,6 +13,7 @@ import {defensiveDamage,shieldForAttack,shieldSelectionForAttack} from './advanc
 import {selectedFiringOption} from './weapon-rate-of-fire.mjs';
 import {enhancementDamageDice} from './ship-enhancement-rules.mjs';
 import {weaponDamageAfterRange} from './weapon-damage-range.mjs';
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 const dirs=['forward','aft','port','starboard'],fail=m=>{throw new RangeError(m)},int=n=>Number.isSafeInteger(n);
 const hull=u=>hullProfile(u.public_state?.libraryId??u.private_state?.trial?.libraryId);
 const active=(u,s)=>s&&!s.shipDestroyed&&!u.withdrawn&&(u.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0);
@@ -68,7 +70,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
  };
  const fighter=(u,s,slot,amount,direction,collateral)=>{
   if(!amount||!fighterFlightStatus(s).activeSlots.includes(slot))return s;
-  const r=resolveFighterVolleys(s,{slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{})});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
+  const sourceHull=hull(source),r=resolveFighterVolleys(s,{slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{
   if(damage.raw>0)for(const u of (areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)).filter(u=>recipientIds===null||recipientIds.includes(u.id))){
@@ -127,7 +129,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const choices=lcvFacingHitCandidates({hull:h,candidates:override?override.candidates.filter(alive):token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive),attacker:originFor(u),target:u});
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
-    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened,weaponCategory:category,attackerProfile:hull(source)});
+    const r=applyFlashSystem({state:s,systemId,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,armourMultiplier:hardened?2:1,plasma:!!damage.plasma&&!hardened,weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,hull(source)),attackerProfile:hull(source)});
     s=r.state;next[u.id]=s;amount=r.remaining;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral,chart:override?.section??chart,roll,token,remaining:amount})));
    }
    next[u.id]=s;

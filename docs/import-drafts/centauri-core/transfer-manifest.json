@@ -1,0 +1,97 @@
+{
+  "status": "copied-drafts-not-registered",
+  "originalArchive": "Centauri_Core_Ships_Draft_Bundles.zip",
+  "originalArchiveSha256": "6bc56fd29f26a9f3a96b5d8d34d3e0d018670ba885255c671b691db2bb5cdfc4",
+  "originalArchiveLocation": "Dropbox /Babylon 5 Wars/",
+  "omittedFromGit": [
+    "original source PDFs",
+    "damage-review PNG previews"
+  ],
+  "reason": "Original source PDFs retained outside Git under AGENTS.md and ship import guide; complete source and previews remain in Dropbox archive. No source-review receipt or activation generated.",
+  "files": [
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-dargan-v2-2e-sf/centauri-dargan-v2-2e-sf-live.svg",
+      "bytes": 500864,
+      "sha256": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d",
+      "gitBlob": "2958b0a4f8b8fe87a6adf0f5b6d884666ce2d1dc"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-dargan-v2-2e-sf/centauri-dargan-v2-2e-sf-v1-schematic.svg",
+      "bytes": 736503,
+      "sha256": "4b8d565b037bad47d402a08d1c3979d0fec105b9f39d3783e28fe6b4bbaa701c",
+      "gitBlob": "7fce8de74979747e4e91ec635f9c85b0ee90f6c3"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-dargan-v2-2e-sf/review-status.json",
+      "bytes": 1479,
+      "sha256": "53c2d54c0aaec054d211de1e179429b298ef470df6db86e29c9ba48faaae5e07",
+      "gitBlob": "b1b6ba86bb4f7e1214e8839f2162e5a924c83672"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-dargan-v2-2e-sf/ship.json",
+      "bytes": 114016,
+      "sha256": "84e13dd3dc6e27ae730a6c0b427a4471d4d497068cea494aad701428fafde912",
+      "gitBlob": "849f0576f5a44638980ddfcd7daf673694b322d1"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-kraken-v2-2e-sf/centauri-kraken-v2-2e-sf-live.svg",
+      "bytes": 667939,
+      "sha256": "366ff23d47996340acaba13a523acf45690b3fc5e99123028825f7b11215275d",
+      "gitBlob": "d2fd36902a6f79b2fb6f868353d24a40217c530a"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-kraken-v2-2e-sf/centauri-kraken-v2-2e-sf-v1-schematic.svg",
+      "bytes": 848645,
+      "sha256": "02d9c76735320381c1a1b69856af0ff4866bc6aca1e32e6e32dea8b0d91335db",
+      "gitBlob": "7878079e6a3d38160794e1b77088aff8750c58b6"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-kraken-v2-2e-sf/review-status.json",
+      "bytes": 1356,
+      "sha256": "3fc636c2cdbff9cdda5b345a5bba7b27f6c13c516e37b88a602c472b804d3d6e",
+      "gitBlob": "742c002281523edd8ade4cadbbb2d69f6591cce2"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-kraken-v2-2e-sf/ship.json",
+      "bytes": 315163,
+      "sha256": "7257665d181ddf51af73d77d07b83cbf6eddb6ba5b9cc1e1fe078cb38694e9de",
+      "gitBlob": "c6504eea90d77aa2a4528ebe60e77a1c69455300"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-marcanos-v2-2e-sf/centauri-marcanos-v2-2e-sf-live.svg",
+      "bytes": 443232,
+      "sha256": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8",
+      "gitBlob": "ba3f24f65005a7254c71cc86668f1d6bc494d5c1"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-marcanos-v2-2e-sf/centauri-marcanos-v2-2e-sf-v1-schematic.svg",
+      "bytes": 640748,
+      "sha256": "67c767f951f0001f139f3e31fb0117dbe86ac31dd287822a16a2dcc8eba95e3c",
+      "gitBlob": "9f6a990c7a6680883b84283bd58582040a634ed0"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-marcanos-v2-2e-sf/review-status.json",
+      "bytes": 1379,
+      "sha256": "e69943a2b1fc52b9f3c3f67124e67a8ee8ba8f0824f9176c5fe31f9588d05bc3",
+      "gitBlob": "70680b8b58cfc991bf577e916122a154324710d6"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/bundles/centauri-marcanos-v2-2e-sf/ship.json",
+      "bytes": 177236,
+      "sha256": "670bfbe58e493bc6b7a2e5d04bfc232cf592b913b7d590a99858e35d4bdfadb4",
+      "gitBlob": "484288723620628c9a2b0f51c72d9a3b757a7a1f"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/README.md",
+      "bytes": 1450,
+      "sha256": "7c6d6b484b1e19df579e8596e417adc9bdf1fa0ac65032463ed0595b6822bcc4",
+      "gitBlob": "b6c15f4450fbdaa9fbbfd353ea06381e2334bc25"
+    },
+    {
+      "path": "docs/import-drafts/centauri-core/source-inventory.json",
+      "bytes": 4466,
+      "sha256": "98bad6dcd37069768cf93144dab3ddc4edcd219b83b0272ec862e257257f64ba",
+      "gitBlob": "5bfa296ea57941b1adf3d81792a71f7b803aae6c"
+    }
+  ]
+}

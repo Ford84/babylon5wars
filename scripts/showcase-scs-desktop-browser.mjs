@@ -1,7 +1,10 @@
+import {spawn} from 'node:child_process';
+import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 const chrome=process.argv.includes('--chrome'),isWebKit=process.argv.includes('--webkit');
 const browser=await (isWebKit?webkit:chromium).launch({headless:!process.argv.includes('--headed'),...(chrome?{channel:'chrome'}:isWebKit?{}:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})});
+let fixtureServer;
 try{
  const context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:false,isMobile:false,deviceScaleFactor:1});
  const page=await context.newPage(),errors=[];
@@ -55,6 +58,25 @@ try{
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+12,{steps:5});await page.mouse.up();
  const handle=await canvas.elementHandle();
+ // A real wheel gesture over the canvas must scroll the document, not zoom.
+ async function checkWheel(view=canvas){
+  await view.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const b=await view.boundingBox();assert.ok(b);
+  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
+  const y=await page.evaluate(()=>scrollY),zoom=await view.evaluate(el=>el.parentElement.dataset.cameraZoom);
+  const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
+  assert.ok(max>0,'Document must be scrollable');
+  await page.mouse.wheel(0,y<max-10?160:-160);
+  await page.waitForFunction(y=>Math.abs(scrollY-y)>5,y);
+  assert.equal(await view.evaluate(el=>el.parentElement.dataset.cameraZoom),zoom,'Normal wheel changed model zoom');
+  await view.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const p=await view.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);
+  const before=await page.evaluate(()=>scrollY);
+  await page.keyboard.down('Shift');try{await page.mouse.wheel(0,-120);}finally{await page.keyboard.up('Shift');}
+  await page.waitForFunction(({selector,z})=>Number(document.querySelector(selector).dataset.cameraZoom)>Number(z),{selector:view===canvas?'.model-showcase-canvas':'.map3d-viewport',z:zoom});
+  assert.equal(await page.evaluate(()=>scrollY),before,'Shift zoom scrolled the page');
+ }
+ await checkWheel();
  for(const method of ['mouse','escape','mouse','escape']){
   await preview.click();await dialog.waitFor();
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'true');
@@ -67,8 +89,29 @@ try{
   await canvas.waitFor({state:'visible'});
   assert.equal(await page.locator('.model-viewer-wrap').evaluate(el=>el.inert),false);
   assert.ok(await handle.evaluate(el=>el===document.querySelector('.model-showcase-canvas canvas')));
+  assert.notEqual(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
+  await checkWheel();
  }
  await modelButton.click();
+ // The Worker preview serves dist, not source-only Vite fixtures.
+ // Keep the real application checks on the Worker, and run the exact map
+ // fixture against a separate Vite server only when it is unavailable there.
+ const fixturePath='/tests/fixtures/viewer-scroll.html';
+ let fixtureOrigin='http://127.0.0.1:5173';
+ const fixtureAvailable=async origin=>{try{const res=await fetch(origin+fixturePath,{signal:AbortSignal.timeout(1000)});return res.ok&&(await res.text()).includes('viewer-scroll.jsx');}catch{return false;}};
+ if(!await fixtureAvailable(fixtureOrigin)){
+  fixtureOrigin='http://127.0.0.1:5176';
+  fixtureServer=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5176','--strictPort'],{stdio:'inherit'});
+  let ready=false;for(let i=0;i<60;i++){if(fixtureServer.exitCode!==null)throw Error('Fixture Vite exited');if(await fixtureAvailable(fixtureOrigin)){ready=true;break;}await sleep(500);}
+  assert.ok(ready,'Map wheel fixture server did not start');
+ }
+ await page.goto(fixtureOrigin+fixturePath);
+ const mapCanvas=page.locator('.map3d-viewport canvas');await mapCanvas.waitFor({state:'visible'});
+ await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>0);
+ await checkWheel(mapCanvas);
+ const afterWheel=Number(await page.locator('.map3d-viewport').getAttribute('data-camera-zoom'));
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ await page.waitForFunction(z=>Number(document.querySelector('.map3d-viewport').dataset.cameraZoom)>z,afterWheel);
  assert.deepEqual(errors,[]);
  console.log('PASS desktop dismissal '+(chrome?'Google Chrome':isWebKit?'WebKit':'Chromium')+' '+process.platform);
-}finally{await browser.close();}
+}finally{fixtureServer?.kill();await browser.close();}

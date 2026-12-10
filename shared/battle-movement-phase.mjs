@@ -21,6 +21,7 @@ import {activeShuttles,activeFighterFlights,newShuttleMovement,newFighterMovemen
 import {newStagedMovement} from './staged-movement.mjs';
 import {orientationAtMovementStart,normaliseHaltedPivot} from './orientation-stage.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {environmentalResistance} from './terrain-hazards.mjs';
 const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
@@ -33,6 +34,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const t=trial(ship),old=t.movement?.state;
   const powerHull=hullProfile(t.libraryId);if(isCapacitorHull(powerHull))Object.assign(t,settleVorlonMovement(powerHull,t,s.turn));
+  t.terrainNebulaTurn=s.scenario?.terrainType==='nebula'&&!environmentalResistance(powerHull)?s.turn:null;
   const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
   if(base||immobile&&!t.osatTowed)ship.speed=0;
   const unitCurrent=hyperspaceCurrentForUnit(current,powerHull);
@@ -44,6 +46,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
   const e=effectiveCondition(t,s.turn);
+  if(t.terrainNebulaTurn===s.turn)e.thrusterRatings=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,Math.max(0,rating-1)]));
   if(e.engineShort==='runaway'&&!e.powerOff&&!sourceGrapple(s,ship.id)&&t.grappleMovement?.canManoeuvre!==false){
    if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
    if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);

@@ -3,10 +3,12 @@ import {labelSystem} from '../shared/ship-condition.mjs';
 import {repairPlan} from './repair-draft.mjs';
 export function RepairEditor({option,libraryId,draft={},onAdjust,onReset,send,busy=false,error='',onOpenSheet}){
  const plan=repairPlan(option,draft);
+ const [petals,setPetals]=useState(option.petalsOpen);
  const name=id=>labelSystem(id,libraryId);
- const commit=allocations=>send({type:'self-repair',shipId:option.shipId,allocations});
+ const commit=allocations=>send({type:'self-repair',shipId:option.shipId,allocations,...(Object.hasOwn(option,'petalsOpen')?{petalsOpen:petals??option.petalsOpen}:{})});
  return <section className="repair-editor" aria-label={'Self-Repair Orders For '+option.label}>
   <p>Repair damage and critical effects from previous turns only. Changes are provisional until committed.</p>
+  {Object.hasOwn(option,'petalsOpen')&&<fieldset><legend>{option.fighterPetals?'Fighter Petals':'Ship Petals'}</legend><label>Petal Position<select value={(petals??option.petalsOpen)?'open':'closed'} onChange={e=>setPetals(e.target.value==='open')} disabled={busy}><option value="closed">Closed</option><option value="open">Open</option></select></label><p>{option.fighterPetals?'Open: +1 defence numbers, −2 side armour, +2 free thrust.':'Open: +1 defence numbers, −2 primary armour, +50% recharge next turn.'}</p></fieldset>}
   {option.systems.map(s=><fieldset key={s.systemId} className="repair-source">
    <legend>{name(s.systemId)}</legend>
    <p className="repair-budget" aria-live="polite"><strong>{s.available-(plan.sourceUsed[s.systemId]??0)} / {s.available}</strong> Points Available This Turn</p>
@@ -23,17 +25,17 @@ export function RepairEditor({option,libraryId,draft={},onAdjust,onReset,send,bu
   {!plan.valid&&<p className="error" role="alert">Repair options changed. Clear your draft before committing.</p>}
   {error&&<p className="error" role="alert">{error}</p>}
   <p aria-live="polite"><strong>{plan.planned} Repair Points Allocated</strong>{plan.planned===0?' · No Changes Selected':''}</p>
-  <div className="repair-buttons">{onOpenSheet&&<button className="secondary" type="button" onClick={onOpenSheet}>Open Interactive SCS</button>}<button className="secondary" type="button" disabled={busy||!Object.keys(draft).length} onClick={onReset}>Clear Allocations</button><button type="button" disabled={busy||!plan.valid||plan.planned===0} onClick={()=>commit(plan.allocations)}>Commit Repairs</button><button className="secondary" type="button" disabled={busy} onClick={()=>commit([])}>Decline Repairs</button></div>
+  <div className="repair-buttons">{onOpenSheet&&<button className="secondary" type="button" onClick={onOpenSheet}>Open Interactive SCS</button>}<button className="secondary" type="button" disabled={busy||!Object.keys(draft).length} onClick={onReset}>Clear Allocations</button><button type="button" disabled={busy||!plan.valid||plan.planned===0&&!Object.hasOwn(option,'petalsOpen')} onClick={()=>commit(plan.allocations)}>{Object.hasOwn(option,'petalsOpen')?'Commit Adjustment':'Commit Repairs'}</button><button className="secondary" type="button" disabled={busy} onClick={()=>commit([])}>Decline Repairs</button></div>
  </section>;
 }
 export default function RepairActions({detail,userId,send,busy,repairDrafts,adjustRepair,resetRepair,onOpenRepairSheet}){
- const options=detail.game.status==='active'&&detail.needsAction?(detail.selfRepairOptions??[]).filter(o=>detail.ships.some(s=>s.id===o.shipId&&s.owner_id===userId)):[];
+ const options=detail.game.status==='active'&&detail.needsAction?(detail.selfRepairOptions??[]).filter(o=>[...detail.ships,...(detail.fighterFlights??[])].some(s=>s.id===o.shipId&&s.owner_id===userId)):[];
  const [chosen,setChosen]=useState('');
  const option=options.find(o=>o.shipId===chosen)??options[0];
- return <section className="panel battle-actions" id="battle-actions"><h2>Adjust Ship Systems · Self-Repair</h2>
+ return <section className="panel battle-actions" id="battle-actions"><h2>Adjust Ship Systems · Repairs And Petals</h2>
  {!option?<p>Waiting For Opponent To Complete Repairs.</p>:<>
- {options.length>1&&<label>Acting Ship<select value={option.shipId} onChange={e=>setChosen(e.target.value)}>{options.map(o=><option value={o.shipId} key={o.shipId}>{o.label}</option>)}</select></label>}
+ {options.length>1&&<label>Acting Unit<select value={option.shipId} onChange={e=>setChosen(e.target.value)}>{options.map(o=><option value={o.shipId} key={o.shipId}>{o.label}</option>)}</select></label>}
  <h3>{option.label}</h3>
- <RepairEditor option={option} libraryId={detail.ships.find(s=>s.id===option.shipId)?.public_state.libraryId} draft={repairDrafts[option.shipId]??{}} onAdjust={(k,d)=>adjustRepair(option.shipId,k,d)} onReset={()=>resetRepair(option.shipId)} send={send} busy={busy} onOpenSheet={()=>onOpenRepairSheet(option.shipId)}/>
+ <RepairEditor key={option.shipId+':'+detail.game.turn} option={option} libraryId={detail.ships.find(s=>s.id===option.shipId)?.public_state.libraryId} draft={repairDrafts[option.shipId]??{}} onAdjust={(k,d)=>adjustRepair(option.shipId,k,d)} onReset={()=>resetRepair(option.shipId)} send={send} busy={busy} onOpenSheet={option.fighterPetals?undefined:()=>onOpenRepairSheet(option.shipId)}/>
  </>}</section>;
 }

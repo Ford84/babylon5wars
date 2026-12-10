@@ -56,11 +56,11 @@ try{
  assert.ok(hull);await page.locator('#vorchan-model-choice').selectOption(hull.id);
  const preview=page.getByTestId('model-scs-preview'),modelButton=page.getByTestId('model-3d-preview');
  await modelButton.click();const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();const canvasHandle=await canvas.elementHandle();
- const previousOverflow=await page.evaluate(()=>document.documentElement.style.overflow);
+ const previousOverflow=await page.evaluate(()=>({inline:document.documentElement.style.overflow,computed:getComputedStyle(document.documentElement).overflowY}));
  for(const method of ['escape','touch','backdrop','touch']){
   await preview.tap();const dialog=page.getByRole('dialog');await dialog.waitFor();
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'true');
-  assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),'hidden');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
   assert.ok(await dialog.getByRole('button',{name:'Close',exact:true}).evaluate(el=>el===document.activeElement));
   if(method==='escape')await page.keyboard.press('Escape');
   else if(method==='backdrop')await page.mouse.click(1,1);
@@ -68,10 +68,44 @@ try{
   await dialog.waitFor({state:'detached'});
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'false');
   assert.equal(await canvasHandle.evaluate(el=>el===document.querySelector('.model-showcase-canvas canvas')),true,'3D canvas was recreated');
-  assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),previousOverflow);
+  assert.deepEqual(await page.evaluate(()=>({inline:document.documentElement.style.overflow,computed:getComputedStyle(document.documentElement).overflowY})),previousOverflow);
  }
  await modelButton.click();
  console.log('PASS native modal dismissal, focus/scroll restoration, 3D suspension and canvas retention');
+ // The open pose is a viewer state, never an additional selectable ship.
+ await page.locator('#model-race-choice').selectOption('vorlon');
+ const choices=page.locator('#vorchan-model-choice'),toggle=page.getByTestId('model-petal-toggle');
+ assert.ok(!(await choices.locator('option').evaluateAll(os=>os.map(o=>o.value))).includes('vorlon-transport-open'));
+ await choices.selectOption('vorlon-transport-v2-2e-sf');await modelButton.click();
+ const view=page.locator('.model-showcase-canvas'),status=page.locator('.model-viewer-status');
+ await status.getByText(/drag to rotate/).waitFor();
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ const z=await view.getAttribute('data-camera-zoom');
+ await toggle.click();assert.equal(await toggle.innerText(),'Close Petals');assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+ await status.getByText(/drag to rotate/).waitFor();assert.equal(await view.getAttribute('data-petal-pose'),'open');assert.equal(await view.getAttribute('data-camera-zoom'),z);
+ assert.equal(await choices.inputValue(),'vorlon-transport-v2-2e-sf');
+ await preview.click();await page.getByRole('dialog').getByRole('link',{name:'Open SVG',exact:true}).waitFor();assert.equal(await page.getByRole('dialog').getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),showcaseSheet(SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-v2-2e-sf')).url);await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await toggle.click();assert.equal(await toggle.innerText(),'Open Petals');assert.equal(await view.getAttribute('data-petal-pose'),'closed');
+ await choices.selectOption('vorlon-strike-cruiser-v1-2e-wa');await toggle.waitFor();assert.equal(await toggle.innerText(),'Open Petals');await toggle.click();
+ await choices.selectOption('vorlon-light-cruiser-v2-2e-sf');assert.equal(await toggle.count(),0);
+ await choices.selectOption('vorlon-heavy-fighter');await toggle.waitFor();assert.equal(await toggle.innerText(),'Open Petals');await modelButton.click();
+ console.log('PASS Vorlon viewer petal toggle, SCS identity, zoom retention and selection reset');
+ // All Shadow models share orthographic comparison scale. Switching models
+ // must retain the user's zoom, including the stacked Double Cruiser.
+ await page.locator('#model-race-choice').selectOption('shadows');
+ await choices.selectOption('shadow-cruiser');await modelButton.click();
+ await status.getByText(/drag to rotate/).waitFor();
+ assert.equal(await view.getAttribute('data-camera-projection'),'orthographic');
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ const shadowZoom=await view.getAttribute('data-camera-zoom');assert.ok(Number(shadowZoom)>1);
+ for(const id of ['shadow-double-cruiser','shadow-battle-cruiser','shadow-fighter','shadow-patrol-cruiser','shadow-scout-destroyer','shadow-cruiser']){
+  await choices.selectOption(id);
+  await page.waitForFunction(({label})=>document.querySelector('.model-viewer-status')?.textContent.startsWith(label)&&document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate'),{label:SHOWCASE_MODELS.find(m=>m.id===id).label});
+  assert.equal(await view.getAttribute('data-camera-projection'),'orthographic',id);
+  assert.equal(await view.getAttribute('data-camera-zoom'),shadowZoom,id);
+ }
+ await modelButton.click();
+ console.log('PASS common Shadow camera projection and zoom retention across model selections');
  assert.deepEqual(errors,[]);
  await mkdir('browser-screens/showcase-scs',{recursive:true});await writeFile('browser-screens/showcase-scs/results.json',JSON.stringify(all,null,2));
 }finally{await browser.close();}

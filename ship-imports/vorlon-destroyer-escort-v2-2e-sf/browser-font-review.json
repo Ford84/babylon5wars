@@ -1,0 +1,94 @@
+{
+  "id": "vorlon-destroyer-escort-v2-2e-sf",
+  "sourceSha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+  "mainRevision": "b75bef7a3020d6704650caaf72019940798dc54c",
+  "diagnosticRevision": "2bb445e18243a484a5d5367c3d137362cf1fb298",
+  "diagnosticWorkflowRun": 48378610064,
+  "browser": "Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie)",
+  "scope": "Local Chromium inline SVG using exact repository font-face rules (asset URLs replaced with local data URLs), source text sanitization, whitespace handling and font substitution logic reproduced from ScsArtwork; not a full registered game/Vite fixture or production deployment.",
+  "fontAssetsSha256": {
+    "OCR-a___.ttf": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35",
+    "OmniBlackRegular.ttf": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49",
+    "city-medium.ttf": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5",
+    "Badloc ICG.ttf": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07",
+    "EngraversGothic BT Regular.ttf": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed",
+    "City MediumItalic.ttf": "adecef9d2e9bc066effe93ce605ef720b74511ebe485b231c2682b9922ecb45a"
+  },
+  "fontChecks": [
+    {
+      "family": "Badloc ICG",
+      "visibleTextElements": 2,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "Badloc ICG"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    },
+    {
+      "family": "OCR-A BT",
+      "visibleTextElements": 3,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "OCR-A BT"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "visibleTextElements": 45,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "EngraversGothic BT"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    },
+    {
+      "family": "Omni Black",
+      "visibleTextElements": 12,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "Omni Black"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    },
+    {
+      "family": "City",
+      "visibleTextElements": 100,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "City"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    },
+    {
+      "family": "City Medium Italic",
+      "visibleTextElements": 4,
+      "loaded": true,
+      "actualPlatformCustomFonts": [
+        "City"
+      ],
+      "missingSamples": [],
+      "nonCustomNodes": 0
+    }
+  ],
+  "visibleTextElements": 166,
+  "fontDecodeWarnings": [],
+  "substitutionCount": 0,
+  "liveSha256": "ae422691f006880becb61d88993d5e42b3a5490bd698a8624efbf35d811dd3b7",
+  "originalStaticSha256": "e6a8e0dd50a8eafe9089a70c76d51bbd567ce931d247a2c9f1eecd0ed87052ed",
+  "correctedStaticSha256": "559912610f56bbdddbae67162860d72529ff095969512271c4b4ff815eee3d24",
+  "nonTextElementsUnchanged": 1471,
+  "outlinedGlyphs": 1710,
+  "pixelMeanAbsoluteErrorFromLive": {
+    "originalStatic": 4.808,
+    "correctedStatic": 1.8385,
+    "note": "Residual difference from glyph hinting/antialiasing; not pixel-identical."
+  },
+  "visualInspection": "Titles, name/counter fields, movement tables, armour numbers, weapon and shield cards, section labels, and damage tracks inspected on both live and corrected static screenshots. No visible clipping or overlaps identified.",
+  "integratedCI": "pending"
+}

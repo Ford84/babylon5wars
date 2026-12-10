@@ -1,6 +1,6 @@
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
-import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity} from './starbase-rules.mjs';
+import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
@@ -119,10 +119,23 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
  const alive=s=>(damage?.tracks?.[s.id]?.marked??0)<systemDamageCapacity(h,s);
  if(!isStarbase(h)){
-  // Compendium p47: exposed systems, -8; Aegis exception +2 (Kitchen Sink 5.13).
-  // Scope to Aegis only; other ordinary ship called shots remain unimplemented.
+  // Compendium PDF p48, p112: -8 to hit an exposed system, including
+  // primary weapons whose own physical arc bears on the firing unit.
+  // Aegis retains its separately reviewed +2 exception.
   const facing=bearing.requiresChoice?bearing.choices:[bearing.direction];
-  return (h.scs?.systems??[]).filter(s=>s.kind==='aegis-sensor-pod'&&facing.includes(s.section)&&alive(s)).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
+  const previous=sameHexPrevious??shooter.sameHexPrevious?.[target.id];
+  const reversePrevious=previous?{shooter:previous.target,target:previous.shooter}:null;
+  const exposed=s=>{
+   if(!alive(s)||!ordinaryCalledSystemEligible(h,s))return false;
+   if(s.kind==='aegis-sensor-pod')return facing.includes(s.section);
+   if(s.kind==='weapon'&&(s.section==='primary'||isLightCombatVessel(h))){
+    const mount=h.weaponMounts?.find(m=>m.id===s.id||(s.mountNumber!=null&&m.mountNumber===s.mountNumber));
+    return !!mount&&physicalMountArc({shooter:target,target:shooter,arc:mount.arc,sameHexPrevious:reversePrevious}).allowed;
+   }
+   if(s.section==='primary')return s.kind==='thruster'&&facing.includes(ordinaryCalledSideThruster(s));
+   return facing.includes(s.section);
+  };
+  return (h.scs?.systems??[]).filter(exposed).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
  }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
@@ -141,7 +154,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -156,8 +169,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
- const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull))[direction]:null;
- const fireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)];
+ const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
+ const printedFireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});

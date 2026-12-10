@@ -1,3 +1,4 @@
+import {missileType} from '../shared/ship-missile-technology.mjs';
 import React,{useState,useEffect} from 'react';
 import {attackCalculation,damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult,elintExplanation} from '../shared/roll-presentation.mjs';
 import {InterceptionDetails} from './RollResults.jsx';
@@ -17,6 +18,8 @@ export default function BattleJournal({events,ships,members,loadOlder}){
  const attackRows=a=><><p>{label(a.shipId)} · {systemLabel(a.mountId,a.shipId)} → {label(a.targetId)} · {a.automaticHit?'Automatic Hit':'D20 '+a.roll+' Against '+a.targetNumber} · {a.hit?'Hit':'Miss'}</p>{attackCalculation(a).length>0&&<p>{attackCalculation(a).join(' · ')}</p>}{elintExplanation(a.breakdown?.elintSources,label).map(line=><p key={line}>{line}</p>)}<InterceptionDetails intercept={a.intercept} units={ships}/></>;
  return <details className="panel battle-log" open><summary>Battle Log</summary><ol>{all.filter(e=>!['ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
   {p.shipId&&<span> · {label(p.shipId)}</span>}
+  {e.event_type==='planet_cracker_fired'&&<><p>Beam Fired · {(p.hexes??[]).map(h=>'('+h.q+','+h.r+')').join(' → ')}</p><p>{(p.removedUnits??[]).length} Units And {(p.removedObjects??[]).length} Scenario Objects Removed · Beam Expended</p></>}
+  {e.event_type==='planet_cracker_cancelled'&&<p>Beam Not Expended · {p.reason}</p>}
   {e.event_type==='ablated_armour_initialised'&&<details><summary>Initial Ablated Armour · {(p.rolls??[]).filter(r=>r.reduction>0).length} Systems Reduced</summary>{(p.rolls??[]).map(r=><p key={r.systemId}>{systemLabel(r.systemId,p.shipId)} · D6 {r.roll} · Armour {r.armour}{r.reduction?' · Reduced By '+r.reduction:''}</p>)}</details>}
   {e.event_type==='hyperspace_current'&&<><p>D20 {p.roll} · {p.label}{p.shiftRoll!==null?' · Shift D20 '+p.shiftRoll+' · '+(p.turnSteps<0?'Port':'Starboard'):''}</p><p>{describeHyperspaceCurrent(p)}</p></>}
   {e.event_type==='attack_rolled'&&p.attack&&<details><summary>Attack Calculation</summary>{attackRows(p.attack)}</details>}
@@ -35,6 +38,11 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {e.event_type==='elint_disruption_selected'&&<p>{label(p.scoutId)} Disrupts {label(p.targetId)}: {Object.entries(p.removed).map(([id,n])=>n+' OEW Against '+label(id)).join(', ')}</p>}
   {e.event_type==='elint_disruption_tiebreak'&&<p>Equal Scout Allocations · Random Selection {p.roll} Of {p.scoutIds.length} · {label(p.chosenScoutId)} Controls Disruption Against {label(p.targetId)}</p>}
   {e.event_type==='initiative_order'&&<p>{p.shipIds.map(label).join(' Then ')}</p>}
+  {e.event_type==='css_public_fire'&&p.attacks?.map(a=><p key={a.id}>{label(a.shipId)} → {label(a.targetId)} · {a.weaponId.replaceAll('-',' ')} · D20 {a.roll} · Target {a.targetNumber} · {a.hit?'Hit':'Miss'}</p>)}
+  {e.event_type==='css_public_damage'&&p.outcomes?.map((o,i)=><details key={o.attackId+':'+i}><summary>{label(o.targetId)} · {o.shipDestroyed?'Destroyed':'Damage Applied'}</summary>{o.trace?.length?traceRows(o.trace,o.targetId):<p>No Further Damage</p>}</details>)}
+  {e.event_type==='css_grouped_fire'&&p.attacks?.map(a=><details key={a.id}><summary>{label(a.shipId)} → {label(a.targetId)} · D20 {a.roll} · Target {a.targetNumber} · {a.hits} Hits{a.collateralHit?' · Collateral Hit':''}{a.missileType?' · '+missileType(a.missileType).name:''}</summary>{a.trace?.length?traceRows(a.trace,a.targetId):<p>No Further Damage</p>}</details>)}
+  {['fighter_flight_launched','fighters_recovered'].includes(e.event_type)&&<p>{p.count} Fighters {e.event_type==='fighter_flight_launched'?'Launched':'Recovered'}</p>}
+  {e.event_type==='shuttle_launched'&&<p>Hex ({p.q}, {p.r}) · Speed {p.speed}</p>}
   {e.event_type==='damage_resolved'&&<>{(p.attacks??[]).map(a=><details key={a.id}><summary>{label(a.shipId)} · {systemLabel(a.mountId,a.shipId)} · {a.hit?'Hit':'Miss'}</summary>{attackRows(a)}</details>)}{(p.outcomes??[]).map(o=><details key={o.attackId}><summary>{label(o.targetId)} · {o.alreadyDestroyed?'Already Destroyed':o.shipDestroyed?'Destroyed':'Damage Applied'}</summary>{o.trace?.length?traceRows(o.trace,o.targetId):<p>No Further Damage</p>}</details>)}</>}
   {e.event_type==='raking_damage_assigned'&&<p>Sub-Volley {p.index} Of {p.total} · {p.damage} Points · {(p.trace??[]).map(x=>systemLabel(x.systemId,p.shipId)+': '+traceCalculation(x).join(' · ')).join(', ')}</p>}
   {e.event_type==='critical_checks'&&<>{p.results.length?p.results.map((r,i)=><p key={i}>{systemLabel(r.systemId,p.shipId)} · {r.kind==='overthrust'?'Overthrust':'Damage'} · d20 {r.roll} + {r.modifier} = {r.total}: {r.effects.length?r.effects.map(labelSystem).join(', '):'No Additional Effect'}{r.secondaryRoll?' · Secondary d20 '+r.secondaryRoll:''}{r.clarification?' · '+r.clarification:''}</p>):<p>No Critical Checks Due</p>}</>}

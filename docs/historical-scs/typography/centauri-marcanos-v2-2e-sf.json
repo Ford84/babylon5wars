@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+  "sourceReview": "Original 2E/SF p1 font dictionary and positioned text independently reopened; all source fonts are unembedded. Five source faces mapped to the actual game families in the editable SVG. Original static SVG is an exact PDF-renderer reproduction, not a claim that the source's unembedded fonts were embedded or faithfully substituted. Candidate-specific Chromium font and visual geometry checks required by this PR.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "Body and data tables, source City-Medium",
+      "samples": [
+        "SECTION HITS",
+        "Class: Enormous Base",
+        "In Service: 2113"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Source armour and system ratings, EngraversGothicBT-Regular",
+      "samples": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "Source title and name/counter fields, BadlocICG",
+      "samples": [
+        "Centauri Marcanos Civilian Base",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section names and numbered mounts, source OmniBlack",
+      "samples": [
+        "FORWARD",
+        "PORT",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "Source variable plasma charge note, City-MediumItalic",
+      "samples": [
+        "Special: Can fire at an",
+        "accelerated ROF for less",
+        "1 per turn: 1d10+4 -1/hex"
+      ]
+    }
+  ]
+}

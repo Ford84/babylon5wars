@@ -1,5 +1,5 @@
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
-import {selectFighterWeapon,recordFighterWeaponFire,fighterWeaponOrderKey} from './fighter-weapons.mjs';
+import {selectFighterWeapon,recordFighterWeaponFire,fighterWeaponOrderSlots} from './fighter-weapons.mjs';
 import {bearingDegrees} from './weapon-targeting.mjs';
 import {fighterWeaponArc} from './fighter-targeting.mjs';
 
@@ -9,13 +9,13 @@ export function fighterDefensiveReserve(flight,turn,weaponId='primary'){
  const data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
  const rating=Object.hasOwn(weapon,'interceptRating')?weapon.interceptRating:-1;
  if(!Number.isInteger(rating)||rating>=0||weapon.weaponClass==='laser')throw new RangeError('Weapon cannot intercept');
- const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'?['tail']:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
+ const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'||weapon.id==='secondary'?[weapon.id]:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
  if(!groups.length)throw new RangeError('No surviving fighters');
  return {flightId:flight.id,turn,weaponId,groups,total:groups.reduce((n,g)=>n+g.rating,0)};
 }
 export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assignments,attacks,offensiveOrders=[],defensiveInterceptMission=false}){
  const reserve=fighterDefensiveReserve(flight,turn,weaponId),data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
- if(offensiveOrders.some(o=>o.attackerId===flight.id&&fighterWeaponOrderKey(data,o.weaponId??'primary')===fighterWeaponOrderKey(data,weaponId)))throw new RangeError('Flight cannot fire offensively and defensively');
+ if(offensiveOrders.some(o=>o.attackerId===flight.id&&fighterWeaponOrderSlots(data,o.weaponId??'primary').some(k=>fighterWeaponOrderSlots(data,weaponId).includes(k))))throw new RangeError('Flight cannot fire offensively and defensively');
  if(!Array.isArray(assignments)||!Array.isArray(attacks))throw new RangeError('Invalid defensive orders');
  const used=new Set(),modifiers=Object.create(null);
  for(const a of assignments){

@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {aiObservation,decideBasicAI,AI_LIMITS} from '../shared/battle-ai.mjs';
+import {opponentBehaviour,isOpponentBehaviour} from '../shared/opponent-behaviour.mjs';
+import {lobbyRoute} from '../worker/lobby-routes.mjs';
+import {gameBoard} from '../worker/game-access.mjs';
+const players=[{user_id:'p1',role:'host'},{user_id:'bot',role:'passive'}];
+function rows(){return [{id:'a',owner_id:'p1',label:'Alpha',q:3,r:10,facing:0},{id:'b',owner_id:'bot',label:'Beta',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));}
+const fresh=opponentBehaviour=>createBattle(rows(),players,'standard',{passivePlayerId:'bot',combatFlow:'automatic',opponentBehaviour});
+const sequence=values=>{let i=0;return()=>values[i++]??5;};
+function comparable(s){const {opponentBehaviour,aiTargets,journal,...rest}=s;return {...rest,journal:journal.filter(e=>e.type!=='ai_decision')};}
+test('basic stage 3 preserves passive setup and initiative before tactical EW is enabled',()=>{
+ let passive=fresh('passive'),basic=fresh('basic');
+ assert.equal(basic.opponentBehaviour,'basic');assert.equal(basic.aiTargets.b,'a');assert.equal(passive.opponentBehaviour,undefined);
+ assert.deepEqual(comparable(basic),comparable(passive));
+ assert.ok(basic.journal.some(e=>e.type==='ai_decision'&&e.reason==='select-target'));
+ assert.throws(()=>executeBattle(basic,'bot',{type:'power'}),/controlled/);
+ const apply=(c,values=[])=>{passive=executeBattle(passive,'p1',c,sequence(values));basic=executeBattle(basic,'p1',c,sequence(values));assert.deepEqual(comparable(basic),comparable(passive));};
+ apply({type:'power'});
+ // Initiative completion automatically enters EW and may commit the AI's
+ // tactical allocation. Compare the initial baseline, then test divergence.
+ passive=executeBattle(passive,'p1',{type:'initiative'},sequence([2,1,20]));
+ basic=executeBattle(basic,'p1',{type:'initiative'},sequence([2,1,20]));
+ assert.equal(basic.phase,passive.phase);assert.deepEqual(basic.moveOrder,passive.moveOrder);
+ assert.ok(basic.ships.find(x=>x.id==='b').private_state.trial.ewAllocation.offensive.a>0);
+ assert.ok(basic.journal.some(e=>e.type==='ai_decision'));
+ assert.equal(passive.journal.some(e=>e.type==='ai_decision'),false);
+});
+test('production observation exposes only own state and allowlisted visible enemy facts',()=>{
+ const s=fresh('basic'),own=s.ships[1],enemy=s.ships[0];
+ enemy.private_state.trial.ewAllocation={secret:'private-ew'};
+ s.declarations=[{privateOrder:'secret-fire'}];
+ s.fighterOrders={p1:[{privateOrder:'secret-fighter'}]};
+ s.ewSnapshot=[{secret:'secret-snapshot'}];
+ const view=aiObservation(s,'bot',own,'fire');
+ assert.equal(view.ownShip.id,'b');assert.notEqual(view.ownShip,own);
+ assert.equal(view.enemies[0].id,'a');
+ assert.equal(view.enemies[0].private_state,undefined);
+ assert.equal(view.enemies[0].public_state,undefined);
+ assert.doesNotMatch(JSON.stringify(view),/private-ew|secret-fire|secret-fighter|secret-snapshot/);
+ view.ownShip.q=99;assert.notEqual(own.q,99);
+ assert.equal(aiObservation(s,'bot',enemy,'fire').ownShip,null);
+ assert.deepEqual(decideBasicAI(view),{command:null,targetId:'a',reason:'retain-target'});
+ assert.equal(AI_LIMITS.actionsPerCompletion,500);
+});
+test('dark matter contacts disclose remembered positions rather than hidden live coordinates',()=>{
+ const s=fresh('basic'),own=s.ships[1],enemy=s.ships[0];
+ s.scenario.terrainHazards=[{type:'dark-matter-cloud',hexes:[{q:enemy.q,r:enemy.r}]}];
+ assert.equal(aiObservation(s,'bot',own,'move').enemies.length,0);
+ s.darkMatterContacts={bot:{a:{q:1,r:2,unitClass:'capital',lastSeenTurn:1,current:false}}};
+ const contact=aiObservation(s,'bot',own,'move').enemies[0];
+ assert.equal(contact.contactOnly,true);assert.equal(contact.q,1);assert.equal(contact.r,2);
+ assert.equal(contact.facing,undefined);assert.equal(contact.libraryId,undefined);
+});
+test('legacy defaults and invalid modes remain safe',()=>{
+ assert.equal(opponentBehaviour(undefined),'passive');assert.equal(gameBoard({map_preset:'standard'}).opponent_behaviour,'passive');
+ assert.equal(isOpponentBehaviour('basic'),true);assert.equal(isOpponentBehaviour('constructor'),false);
+ assert.throws(()=>fresh('unknown'),/Invalid opponent behaviour/);
+ assert.throws(()=>createBattle(rows(),players,'standard',{opponentBehaviour:'basic'}),/Invalid opponent behaviour/);
+});
+test('lobby accepts basic only for solo battles and persists its selection with server-controlled membership',async()=>{
+ const batches=[];
+ const db={prepare:sql=>({bind:(...args)=>({sql,args})}),batch:async statements=>{batches.push(statements);return [];}};
+ const post=body=>lobbyRoute({req:new Request('https://example.test/api/games',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),db,path:'/api/games',user:{id:'p1'}});
+ assert.equal((await post({mode:'multiplayer',opponentBehaviour:'basic'})).status,400);
+ assert.equal((await post({mode:'solo-test',opponentBehaviour:'invalid'})).status,400);
+ assert.equal(batches.length,0);
+ const result=await post({mode:'solo-test',opponentBehaviour:'basic'});
+ assert.equal(result.status,201);assert.equal((await result.json()).opponentBehaviour,'basic');
+ assert.match(batches[0][0].sql,/opponent_behaviour/);assert.equal(batches[0][0].args.at(-1),'basic');
+ assert.equal(batches[0][3].args.at(-1),'passive');assert.equal(batches[0][2].args.at(-1),'disabled:passive');
+ const legacy=await post({mode:'solo-test'});assert.equal(legacy.status,201);assert.equal(batches[1][0].args.at(-1),'passive');
+});

@@ -1,0 +1,129 @@
+import {individualFighterEW} from './elint.mjs';
+import {aiRolePreferences} from './battle-ai-roles.mjs';
+import {aiVorlonFire} from './battle-ai-vorlon.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {effectiveCondition,projectTrial} from './ship-condition.mjs';
+import {chooseCommandSystem} from './command-systems.mjs';
+import {purchasedUsableEW} from './sensor-arrays.mjs';
+import {isLightCombatVessel} from './lcv-rules.mjs';
+import {isCapacitorHull} from './vorlon-power.mjs';
+import {weaponReadiness} from './weapon-readiness.mjs';
+import {weaponForMode} from './weapon-mode-profile.mjs';
+import {independentGunCount} from './independent-guns.mjs';
+import {variableRate,rateReadiness} from './weapon-rate-of-fire.mjs';
+import {defensiveOnly} from './interception-policy.mjs';
+import {checkMountArc,lineOfSight,targetFireControlIndex,weaponRangePenalty,facingDirections} from './weapon-targeting.mjs';
+import {guardianAllowsRole} from './guardian-array.mjs';
+import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {hexDistance} from './phases.mjs';
+
+// Heuristics only. The real command handler validates and resolves every order.
+// No private opponent orders or pending attack declarations are inputs here.
+export const AI_FIRE_CHECK_LIMIT=512;
+export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
+const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
+export function aiEWCommand(o,baseline,targetId){
+ const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
+ if(!t||!hull)return baseline;
+ const e=effectiveCondition(chooseCommandSystem(hull,t,baseline.commandSystemId),o.turn);
+ // Preserve the authoritative previous-allocation lock and specialist baseline.
+ if(e.ewLock)return baseline;
+ const available=Math.max(0,e.sensorStrength+purchasedUsableEW(e,t.powerAllocation));
+ if(o.terrainType==='nebula')return {...baseline,defensive:0,offensive:{}};
+ const target=o.enemies.find(x=>x.id===targetId&&targetEligible(o,x));
+ const cap=e.offensiveLimited?Math.floor(available/2):available;
+ if(isLightCombatVessel(hull)){
+  // Compulsory LCV allocation; do not invent a new rule when no lock is possible.
+  if(!target)return baseline;
+  const offensive=Math.min(cap,Math.max(0,available-2));
+  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:Math.min(2,available-offensive)};
+ }
+ const role=aiRolePreferences(o.ownShip,o.turn);
+ if(hull.elint&&hull.faction==='Vorlon Empire'&&target&&available>=5&&cap>=3){
+  const linked=(o.friendlyFighters??[]).filter(f=>individualFighterEW(f)&&hexDistance(o.ownShip,f)<=30&&hexDistance(o.ownShip,target)<=30).sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];
+  if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}
+ }
+ if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
+ const offensive=target?Math.min(cap,Math.ceil(available*role.offensiveFraction)):0;
+ return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
+}
+export function meanDamage(option,distance){
+ if(!option)return 0;
+ if(Number.isFinite(option.fixedDamage))return Math.max(0,option.fixedDamage);
+ const d=option.damageDice;
+ if(d)return Math.max(0,d.count*(d.sides+1)/2+(d.bonus??0)+(d.perHex??0)*Math.ceil(distance/(d.rangeHexesPerStep??1)));
+ const p=option.pulse;
+ if(p)return Math.max(1,(p.baseDice?.sides??6)/2);
+ // Flash and other implemented non-dice damage still require a valid mode.
+ return 1;
+}
+export function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain,turn}){
+ const index=targetFireControlIndex(targetHull.class),printed=weapon.fireControl?.[index];
+ if(!Number.isFinite(printed))return 0;
+ const distance=hexDistance(shooter,target);
+ if(Number.isFinite(weapon.maximumRange)&&distance>weapon.maximumRange)return 0;
+ const aspect=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});
+ const directions=aspect.requiresChoice?aspect.choices??[]:[aspect.direction];
+ const defence=Math.min(...directions.map(d=>targetHull.defence?.[d]).filter(Number.isFinite));
+ if(!Number.isFinite(defence))return 0;
+ const offensive=trial.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.id]??0:0;
+ const rangeExtra=weapon.class==='Antimatter'&&trial.condition?.effects?.weapons?.[mount.id]?.antimatterRangeReduced?3:0;
+ const penalty=weaponRangePenalty({range:distance+rangeExtra,penaltyPerStep:Math.min(0,weapon.rangePenaltyPerHex-(condition.weapons?.[mount.id]?.rangeLoss??0)),hexesPerStep:weapon.rangeHexesPerStep??1});
+ const fireControl=terrain==='nebula'?(printed>=0?Math.trunc(printed/2):printed*2):printed;
+ // A conservative estimate from observable defence, not a substitute for the
+ // engine's full EW, shields, jamming, terrain and guided hit resolution.
+ return Math.max(0,Math.min(20,defence+fireControl+offensive-(target.defensiveEW??0)+penalty*(offensive?1:2)+(condition.fireModifier??0)));
+}
+export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true}={}){
+ const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
+ if(!original||!hull)return baseline;
+ if(isCapacitorHull(hull))return aiVorlonFire(o,baseline,primaryTargetId,{validateOrders});
+ const trial=projectTrial(original,o.turn),condition=effectiveCondition(trial,o.turn);
+ if(condition.shipDestroyed||condition.commandDisabled||condition.powerOff)return baseline;
+ const shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class,private_state:{trial}};
+ const ordered=[...ranked].sort((a,b)=>Number(b.targetId===primaryTargetId)-Number(a.targetId===primaryTargetId)||b.score-a.score||a.targetId.localeCompare(b.targetId));
+ const enemies=ordered.flatMap(r=>{
+  const e=o.enemies.find(x=>x.id===r.targetId&&targetEligible(o,x)),h=hullProfile(e?.libraryId);
+  return e&&h?[{...e,owner_id:e.ownerId,hullClass:h.class,public_state:{libraryId:h.id,rolled:!!e.rolled}}]:[];
+ });
+ const shots=[],orders=new Map();let checks=0;
+ for(const mount of hull.weaponMounts??[]){
+  const card=hull.weapons.find(w=>w.id===mount.weaponId);
+  if(!card||card.vorlonDynamicOnly||card.weaponMovement||condition.destroyedSystems.includes(mount.id))continue;
+  // Use only conventional, engine-supported damage modes at this stage.
+  const modes=(card.modes??[]).filter(supportedMode);
+  for(let gun=1;gun<=independentGunCount(card);gun++){
+   if(checks>=AI_FIRE_CHECK_LIMIT)return {...baseline,fire:{shots}};
+   let best=null;
+   for(const mode of modes){
+    const weapon=weaponForMode(card,mode);
+    if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(hull))continue;
+    const rates=variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
+    for(const rate of rates){
+     const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
+     if(!readiness.ready)continue;
+     const option=rateReadiness({weapon,history:trial.weaponReadiness[mount.id][gun],turn:o.turn,order:rate===null?{}:{rateOfFireTurns:rate}}).option;
+     for(const target of enemies){
+      if(++checks>AI_FIRE_CHECK_LIMIT)break;
+      if(!guardianAllowsRole({weapon,trial,mountId:mount.id,role:'offensive',target}))continue;
+      if(!checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed||!lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear)continue;
+      const targetHull=hullProfile(target.libraryId);
+      const chance=hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn});
+      const damage=meanDamage(option,hexDistance(shooter,target));
+      if(chance<=0||damage<=0)continue;
+      const score=chance*damage*(target.id===primaryTargetId?1.2:1);
+      if(best&&score<=best.score)continue;
+      const order=(orders.get(target.id)??0)+1;
+      if(order>100)continue;
+      const shot={shipId:shooter.id,mountId:mount.id,gun,role:'offensive',targetId:target.id,mode,order,...(rate===null?{}:{rateOfFireTurns:readiness.rateOfFireTurns??rate})};
+      if(validateShot(shot))best={shot,score};
+     }
+     if(checks>=AI_FIRE_CHECK_LIMIT)break;
+    }
+    if(checks>=AI_FIRE_CHECK_LIMIT)break;
+   }
+   if(best){shots.push(best.shot);orders.set(best.shot.targetId,best.shot.order);}
+  }
+ }
+ return {...baseline,fire:{shots}};
+}

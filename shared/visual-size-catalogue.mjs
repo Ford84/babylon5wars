@@ -1,68 +1,85 @@
-// Visual-only scale proposal. No combat class, model file, SCS or saved state is modified.
-// Cruiser = 14 map units and 28 viewer units, matching the existing Shadow baseline.
+// Visual only. Sharlin / heavy cruiser = 100%, 17.5 map units and 35 viewer units.
+// Preserve the existing Sharlin extent; installations retain their former absolute sizes.
+// Shadow and Vorlon mobile craft except fighters use 1.25 times the younger-race category.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
-    "percent": 12
+    "percent": 10
   },
   "shuttle": {
     "label": "Shuttle / breaching pod",
-    "percent": 20
+    "percent": 15
   },
   "patrol": {
     "label": "Patrol boat / light combat vessel",
-    "percent": 25
+    "percent": 20
   },
   "destroyer": {
     "label": "Scout / destroyer",
-    "percent": 35
+    "percent": 30
   },
   "frigate": {
     "label": "Frigate / gunship",
-    "percent": 50
+    "percent": 40
   },
   "lightCruiser": {
     "label": "Light / patrol cruiser",
-    "percent": 70
+    "percent": 60
   },
   "cruiser": {
     "label": "Standard cruiser / carrier",
-    "percent": 100
+    "percent": 80
   },
   "heavyCruiser": {
     "label": "Heavy cruiser / heavy carrier",
-    "percent": 125
+    "percent": 100
   },
   "battlecruiser": {
     "label": "Battlecruiser",
-    "percent": 150
+    "percent": 125
   },
   "battleship": {
     "label": "Battleship / dreadnought",
-    "percent": 175
+    "percent": 150
   },
   "superheavy": {
     "label": "Superheavy vessel",
-    "percent": 200
+    "percent": 175
+  },
+  "planetKiller": {
+    "label": "Planet-killer",
+    "percent": 250
   },
   "satellite": {
     "label": "Orbital satellite (provisional)",
-    "percent": 25,
+    "percent": 20,
     "provisional": true
   },
   "civilianStation": {
     "label": "Civilian station (provisional)",
-    "percent": 250,
+    "percent": 200,
     "provisional": true
   },
   "starbase": {
     "label": "Military starbase (provisional)",
-    "percent": 300,
+    "percent": 240,
     "provisional": true
   }
-}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
+}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
+export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
+export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
+ if(row.provisional||id==='fighter')return [id,row];
+ const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
+ return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
+})));
+export function firstOneVisualRace(record){
+ // Explicit faction takes precedence; technology and borrowed meshes do not confer scale.
+ if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
+ return /^(?:shadow|vorlon)-/i.test(record?.id??'');
+}
 const familyGroups={
   "patrol": [
+    "vorlon-transport",
     "earth-tethys-plasma-boat",
     "earth-tethys-missile-boat",
     "earth-laertes-police-corvette",
@@ -88,7 +105,9 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
-    "vorlon-battle-destroyer",
+    "centauri-tacit",
+    "earth-delphi",
+    "earth-warlock",
     "centauri-altarian",
     "centauri-altarian-magnus",
     "centauri-altaron",
@@ -114,6 +133,7 @@ const familyGroups={
     "narn-vakar"
   ],
   "frigate": [
+    "vorlon-battle-destroyer",
     "earth-olympus-gunship",
     "earth-artemis-gunship",
     "earth-artemis-alpha",
@@ -123,6 +143,7 @@ const familyGroups={
     "earth-cronos-attack-frigate",
     "earth-olympus",
     "earth-hermes",
+    "centauri-falenna",
     "centauri-darkner",
     "centauri-amar",
     "centauri-jenas",
@@ -155,6 +176,9 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "vorlon-light-cruiser",
+    "earth-apollo",
+    "earth-sagittarius",
     "earth-oracle-light-cruiser",
     "earth-hyperion-patrol-cruiser",
     "earth-oracle",
@@ -171,6 +195,9 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "centauri-celerian",
+    "centauri-sakar",
+    "centauri-talvan",
     "earth-hecate-alpha",
     "earth-hecate-beta",
     "earth-hyperion-pulse-cruiser",
@@ -179,7 +206,11 @@ const familyGroups={
     "earth-hyperion-command-cruiser",
     "earth-hyperion",
     "earth-hyperion-rail-cruiser",
+    "centauri-astur",
     "centauri-centurion",
+    // Owner-approved single fighter mesh substitute; retain cruiser sizing, not fighter sizing.
+    "vorlon-strike-cruiser",
+    "centauri-dargan",
     "centauri-decurion",
     "centauri-balvarin",
     "centauri-balvarix",
@@ -207,6 +238,8 @@ const familyGroups={
     "civilian-passenger-liner"
   ],
   "heavyCruiser": [
+    "vorlon-heavy-cruiser",
+    "vorlon-heavy-carrier",
     "earth-avenger-beta",
     "earth-avenger",
     "minbari-sharlin",
@@ -225,6 +258,7 @@ const familyGroups={
     "narn-trann"
   ],
   "battlecruiser": [
+    "centauri-optine",
     "earth-omega",
     "centauri-primus",
     "centauri-secundus",
@@ -235,13 +269,21 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "centauri-centaurum",
+    "vorlon-dreadnought",
     "earth-nova",
+    "earth-nova-alpha",
     "earth-orestes",
     "centauri-octurion",
     "narn-bintak"
   ],
   "superheavy": [
-    "earth-poseidon"
+    "earth-poseidon",
+    "centauri-garut"
+  ],
+  "planetKiller": [
+    // Owner-approved dedicated linear display size; not a physical canon measurement.
+    "vorlon-planet-killer"
   ],
   "satellite": [
     "earth-osat-standard",
@@ -252,9 +294,11 @@ const familyGroups={
     "narn-tgan"
   ],
   "civilianStation": [
+    "centauri-marcanos",
     "narn-jadul"
   ],
   "starbase": [
+    "centauri-kraken",
     "earth-orion",
     "narn-jastat"
   ]
@@ -262,7 +306,9 @@ const familyGroups={
 export const VISUAL_HULL_FAMILIES=Object.freeze(Object.fromEntries(Object.entries(familyGroups).flatMap(([category,families])=>families.map(id=>[id,category]))));
 const assetGroups={
   "fighter": [
-    "shadow-fighter"
+    "shadow-fighter",
+    "vorlon-heavy-fighter",
+    "vorlon-heavy-fighter-open"
   ],
   "shuttle": [
     "centauri-larisi-rc1",
@@ -275,11 +321,20 @@ const assetGroups={
   "destroyer": [
     "shadow-scout-destroyer"
   ],
+  "frigate": [
+    "vorlon-battle-destroyer-open",
+    "vorlon-destroyer",
+    "vorlon-destroyer-open"
+  ],
+  "patrol": [
+    "vorlon-transport-open"
+  ],
   "lightCruiser": [
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser"
+    "shadow-cruiser",
+    "shadow-double-cruiser"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
@@ -312,5 +367,5 @@ export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set
  // Unknown assets deliberately require review; never guess a class from a name.
  return null;
 }
-export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?STANDARD_VISUAL_SIZES[category]:null;}
+export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;}
 export function visualSizeCatalogue(records,options={}){const byId=new Map(records.map(r=>[r.id,r]));const lookup=options.lookup??(id=>byId.get(id));return records.map(record=>({id:record.id,name:record.name??record.label??record.id,faction:record.faction,category:visualSizeCategory(record,{...options,lookup}),size:visualSizeFor(record,{...options,lookup})}));}

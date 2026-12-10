@@ -1,0 +1,6792 @@
+{
+  "schemaVersion": 2,
+  "id": "vorlon-light-cruiser-v2-2e-sf",
+  "name": "Vorlon Light Cruiser",
+  "faction": "Vorlon Empire",
+  "dataRevision": 1,
+  "source": {
+    "publication": "Vorlon Light Cruiser SCS \u2014 Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "page": 1,
+    "archiveMember": "Vorlons/Ships of the Fleet/vorlon light cruiser.pdf",
+    "sha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596"
+  },
+  "serviceYear": null,
+  "serviceLabel": "Ancient",
+  "combatPoints": 2500,
+  "class": "capital",
+  "rammingFactor": 300,
+  "jumpDelay": 10,
+  "initiativeBonus": 2,
+  "extraPower": 0,
+  "powerModel": "capacitor",
+  "engineEfficiency": {
+    "power": 4,
+    "thrust": 1
+  },
+  "accelerationCost": 3,
+  "pivotCost": [
+    2,
+    2
+  ],
+  "rollCost": [
+    1,
+    1
+  ],
+  "turnCost": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "turnDelay": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8
+  ],
+  "turnCostRatio": {
+    "numerator": 2,
+    "denominator": 3
+  },
+  "turnDelayRatio": {
+    "numerator": 2,
+    "denominator": 3
+  },
+  "defence": {
+    "forward": 15,
+    "aft": 15,
+    "port": 18,
+    "starboard": 18
+  },
+  "shieldedDefence": {
+    "forward": 11,
+    "aft": 11,
+    "port": 14,
+    "starboard": 14
+  },
+  "sensorStrength": 13,
+  "graviticDrive": true,
+  "adaptiveArmour": {
+    "pool": 5,
+    "maximumPerWeaponType": 3,
+    "preAvailable": 3
+  },
+  "firstOneTechnology": true,
+  "advancedSensors": true,
+  "advancedArmour": true,
+  "firstOne": {
+    "technology": true,
+    "capabilities": {
+      "advancedSensors": true,
+      "advancedArmour": true,
+      "selfRepair": true,
+      "hyperspaceResistance": true,
+      "environmentalResistance": true
+    }
+  },
+  "specialNotes": [
+    "Advanced Sensors",
+    "Advanced Armor",
+    "Advanced Jump Drive",
+    "Gravitic Drive System"
+  ],
+  "selfRepair": {
+    "systemId": "self-repair",
+    "repairRate": 6,
+    "scenarioRepairLimitPerIntactBox": 10
+  },
+  "shuttles": 2,
+  "hangarRate": 1,
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 2,
+    "shuttleThrust": 6,
+    "shuttleArmour": 4,
+    "shuttleDamageBoxes": 12,
+    "shuttleDefence": [
+      7,
+      8
+    ]
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": "lightning-cannon",
+      "mounts": 4,
+      "technologyOrigin": "first-one"
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": "lightning-1",
+      "mountNumber": 1,
+      "weaponId": "lightning-cannon",
+      "section": "forward",
+      "armour": 5,
+      "damageBoxes": 15,
+      "arc": {
+        "verified": true,
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180,
+        "orientation": "forward-port",
+        "source": "SCS shaded arc glyph matched by printed cannon tracking number; extraction candidate"
+      },
+      "attachedSections": [
+        "forward",
+        "port"
+      ]
+    },
+    {
+      "id": "lightning-2",
+      "mountNumber": 2,
+      "weaponId": "lightning-cannon",
+      "section": "forward",
+      "armour": 5,
+      "damageBoxes": 15,
+      "arc": {
+        "verified": true,
+        "start": 240,
+        "end": 60,
+        "coverageDegrees": 180,
+        "orientation": "forward-port",
+        "source": "SCS shaded arc glyph matched by printed cannon tracking number; extraction candidate"
+      },
+      "attachedSections": [
+        "forward",
+        "port"
+      ]
+    },
+    {
+      "id": "lightning-3",
+      "mountNumber": 3,
+      "weaponId": "lightning-cannon",
+      "section": "forward",
+      "armour": 5,
+      "damageBoxes": 15,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180,
+        "orientation": "forward-starboard",
+        "source": "SCS shaded arc glyph matched by printed cannon tracking number; extraction candidate"
+      },
+      "attachedSections": [
+        "forward",
+        "starboard"
+      ]
+    },
+    {
+      "id": "lightning-4",
+      "mountNumber": 4,
+      "weaponId": "lightning-cannon",
+      "section": "forward",
+      "armour": 5,
+      "damageBoxes": 15,
+      "arc": {
+        "verified": true,
+        "start": 300,
+        "end": 120,
+        "coverageDegrees": 180,
+        "orientation": "forward-starboard",
+        "source": "SCS shaded arc glyph matched by printed cannon tracking number; extraction candidate"
+      },
+      "attachedSections": [
+        "forward",
+        "starboard"
+      ]
+    }
+  ],
+  "scs": {
+    "sections": [
+      "forward",
+      "aft",
+      "primary",
+      "port",
+      "starboard"
+    ],
+    "source": {
+      "publication": "Vorlon Light Cruiser SCS \u2014 Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Vorlons/Ships of the Fleet/vorlon light cruiser.pdf",
+      "sha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596"
+    },
+    "systems": [
+      {
+        "id": "lightning-1",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "lightning-1-001",
+            "rect": [
+              212.625,
+              276.625,
+              219.375,
+              283.375
+            ]
+          },
+          {
+            "id": "lightning-1-002",
+            "rect": [
+              210.375,
+              283.375,
+              217.125,
+              290.125
+            ]
+          },
+          {
+            "id": "lightning-1-003",
+            "rect": [
+              205.875,
+              290.125,
+              212.625,
+              296.875
+            ]
+          },
+          {
+            "id": "lightning-1-004",
+            "rect": [
+              199.125,
+              296.875,
+              205.875,
+              303.625
+            ]
+          },
+          {
+            "id": "lightning-1-005",
+            "rect": [
+              205.875,
+              296.875,
+              212.625,
+              303.625
+            ]
+          },
+          {
+            "id": "lightning-1-006",
+            "rect": [
+              199.125,
+              303.625,
+              205.875,
+              310.375
+            ]
+          },
+          {
+            "id": "lightning-1-007",
+            "rect": [
+              205.875,
+              303.625,
+              212.625,
+              310.375
+            ]
+          },
+          {
+            "id": "lightning-1-008",
+            "rect": [
+              194.625,
+              310.375,
+              201.375,
+              317.125
+            ]
+          },
+          {
+            "id": "lightning-1-009",
+            "rect": [
+              201.375,
+              310.375,
+              208.125,
+              317.125
+            ]
+          },
+          {
+            "id": "lightning-1-010",
+            "rect": [
+              187.875,
+              317.125,
+              194.625,
+              323.875
+            ]
+          },
+          {
+            "id": "lightning-1-011",
+            "rect": [
+              194.625,
+              317.125,
+              201.375,
+              323.875
+            ]
+          },
+          {
+            "id": "lightning-1-012",
+            "rect": [
+              201.375,
+              317.125,
+              208.125,
+              323.875
+            ]
+          },
+          {
+            "id": "lightning-1-013",
+            "rect": [
+              187.875,
+              323.875,
+              194.625,
+              330.625
+            ]
+          },
+          {
+            "id": "lightning-1-014",
+            "rect": [
+              194.625,
+              323.875,
+              201.375,
+              330.625
+            ]
+          },
+          {
+            "id": "lightning-1-015",
+            "rect": [
+              201.375,
+              323.875,
+              208.125,
+              330.625
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-2"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 5,
+        "weaponCardId": "lightning-cannon",
+        "mountNumber": 2
+      },
+      {
+        "id": "lightning-2",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "lightning-2-001",
+            "rect": [
+              205.875,
+              362.125,
+              212.625,
+              368.875
+            ]
+          },
+          {
+            "id": "lightning-2-002",
+            "rect": [
+              203.625,
+              368.875,
+              210.375,
+              375.625
+            ]
+          },
+          {
+            "id": "lightning-2-003",
+            "rect": [
+              199.125,
+              375.625,
+              205.875,
+              382.375
+            ]
+          },
+          {
+            "id": "lightning-2-004",
+            "rect": [
+              192.375,
+              382.375,
+              199.125,
+              389.125
+            ]
+          },
+          {
+            "id": "lightning-2-005",
+            "rect": [
+              199.125,
+              382.375,
+              205.875,
+              389.125
+            ]
+          },
+          {
+            "id": "lightning-2-006",
+            "rect": [
+              192.375,
+              389.125,
+              199.125,
+              395.875
+            ]
+          },
+          {
+            "id": "lightning-2-007",
+            "rect": [
+              199.125,
+              389.125,
+              205.875,
+              395.875
+            ]
+          },
+          {
+            "id": "lightning-2-008",
+            "rect": [
+              187.875,
+              395.875,
+              194.625,
+              402.625
+            ]
+          },
+          {
+            "id": "lightning-2-009",
+            "rect": [
+              194.625,
+              395.875,
+              201.375,
+              402.625
+            ]
+          },
+          {
+            "id": "lightning-2-010",
+            "rect": [
+              181.125,
+              402.625,
+              187.875,
+              409.375
+            ]
+          },
+          {
+            "id": "lightning-2-011",
+            "rect": [
+              187.875,
+              402.625,
+              194.625,
+              409.375
+            ]
+          },
+          {
+            "id": "lightning-2-012",
+            "rect": [
+              194.625,
+              402.625,
+              201.375,
+              409.375
+            ]
+          },
+          {
+            "id": "lightning-2-013",
+            "rect": [
+              181.125,
+              409.375,
+              187.875,
+              416.125
+            ]
+          },
+          {
+            "id": "lightning-2-014",
+            "rect": [
+              187.875,
+              409.375,
+              194.625,
+              416.125
+            ]
+          },
+          {
+            "id": "lightning-2-015",
+            "rect": [
+              194.625,
+              409.375,
+              201.375,
+              416.125
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-8"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 5,
+        "weaponCardId": "lightning-cannon",
+        "mountNumber": 8
+      },
+      {
+        "id": "lightning-3",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "lightning-3-001",
+            "rect": [
+              400.5,
+              274.375,
+              407.25,
+              281.125
+            ]
+          },
+          {
+            "id": "lightning-3-002",
+            "rect": [
+              402.75,
+              281.125,
+              409.5,
+              287.875
+            ]
+          },
+          {
+            "id": "lightning-3-003",
+            "rect": [
+              407.25,
+              287.875,
+              414.0,
+              294.625
+            ]
+          },
+          {
+            "id": "lightning-3-004",
+            "rect": [
+              407.25,
+              294.625,
+              414.0,
+              301.375
+            ]
+          },
+          {
+            "id": "lightning-3-005",
+            "rect": [
+              414.0,
+              294.625,
+              420.75,
+              301.375
+            ]
+          },
+          {
+            "id": "lightning-3-006",
+            "rect": [
+              407.25,
+              301.375,
+              414.0,
+              308.125
+            ]
+          },
+          {
+            "id": "lightning-3-007",
+            "rect": [
+              414.0,
+              301.375,
+              420.75,
+              308.125
+            ]
+          },
+          {
+            "id": "lightning-3-008",
+            "rect": [
+              411.75,
+              308.125,
+              418.5,
+              314.875
+            ]
+          },
+          {
+            "id": "lightning-3-009",
+            "rect": [
+              418.5,
+              308.125,
+              425.25,
+              314.875
+            ]
+          },
+          {
+            "id": "lightning-3-010",
+            "rect": [
+              411.75,
+              314.875,
+              418.5,
+              321.625
+            ]
+          },
+          {
+            "id": "lightning-3-011",
+            "rect": [
+              418.5,
+              314.875,
+              425.25,
+              321.625
+            ]
+          },
+          {
+            "id": "lightning-3-012",
+            "rect": [
+              425.25,
+              314.875,
+              432.0,
+              321.625
+            ]
+          },
+          {
+            "id": "lightning-3-013",
+            "rect": [
+              411.75,
+              321.625,
+              418.5,
+              328.375
+            ]
+          },
+          {
+            "id": "lightning-3-014",
+            "rect": [
+              418.5,
+              321.625,
+              425.25,
+              328.375
+            ]
+          },
+          {
+            "id": "lightning-3-015",
+            "rect": [
+              425.25,
+              321.625,
+              432.0,
+              328.375
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-1",
+          "grid-3",
+          "grid-4",
+          "grid-5"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 5,
+        "weaponCardId": "lightning-cannon",
+        "mountNumber": 1
+      },
+      {
+        "id": "lightning-4",
+        "kind": "weapon",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "boxes": 15,
+        "rows": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "lightning-4-001",
+            "rect": [
+              405.0,
+              358.75,
+              411.75,
+              365.5
+            ]
+          },
+          {
+            "id": "lightning-4-002",
+            "rect": [
+              407.25,
+              365.5,
+              414.0,
+              372.25
+            ]
+          },
+          {
+            "id": "lightning-4-003",
+            "rect": [
+              411.75,
+              372.25,
+              418.5,
+              379.0
+            ]
+          },
+          {
+            "id": "lightning-4-004",
+            "rect": [
+              411.75,
+              379.0,
+              418.5,
+              385.75
+            ]
+          },
+          {
+            "id": "lightning-4-005",
+            "rect": [
+              418.5,
+              379.0,
+              425.25,
+              385.75
+            ]
+          },
+          {
+            "id": "lightning-4-006",
+            "rect": [
+              411.75,
+              385.75,
+              418.5,
+              392.5
+            ]
+          },
+          {
+            "id": "lightning-4-007",
+            "rect": [
+              418.5,
+              385.75,
+              425.25,
+              392.5
+            ]
+          },
+          {
+            "id": "lightning-4-008",
+            "rect": [
+              416.25,
+              392.5,
+              423.0,
+              399.25
+            ]
+          },
+          {
+            "id": "lightning-4-009",
+            "rect": [
+              423.0,
+              392.5,
+              429.75,
+              399.25
+            ]
+          },
+          {
+            "id": "lightning-4-010",
+            "rect": [
+              416.25,
+              399.25,
+              423.0,
+              406.0
+            ]
+          },
+          {
+            "id": "lightning-4-011",
+            "rect": [
+              423.0,
+              399.25,
+              429.75,
+              406.0
+            ]
+          },
+          {
+            "id": "lightning-4-012",
+            "rect": [
+              429.75,
+              399.25,
+              436.5,
+              406.0
+            ]
+          },
+          {
+            "id": "lightning-4-013",
+            "rect": [
+              416.25,
+              406.0,
+              423.0,
+              412.75
+            ]
+          },
+          {
+            "id": "lightning-4-014",
+            "rect": [
+              423.0,
+              406.0,
+              429.75,
+              412.75
+            ]
+          },
+          {
+            "id": "lightning-4-015",
+            "rect": [
+              429.75,
+              406.0,
+              436.5,
+              412.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-7",
+          "grid-9",
+          "grid-10",
+          "grid-11"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 5,
+        "weaponCardId": "lightning-cannon",
+        "mountNumber": 7
+      },
+      {
+        "id": "retro-thrust",
+        "kind": "thruster",
+        "section": "forward",
+        "armour": 5,
+        "verified": true,
+        "boxes": 25,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "retro-thrust-001",
+            "rect": [
+              292.5,
+              358.75,
+              299.25,
+              365.5
+            ]
+          },
+          {
+            "id": "retro-thrust-002",
+            "rect": [
+              299.25,
+              358.75,
+              306.0,
+              365.5
+            ]
+          },
+          {
+            "id": "retro-thrust-003",
+            "rect": [
+              306.0,
+              358.75,
+              312.75,
+              365.5
+            ]
+          },
+          {
+            "id": "retro-thrust-004",
+            "rect": [
+              312.75,
+              358.75,
+              319.5,
+              365.5
+            ]
+          },
+          {
+            "id": "retro-thrust-005",
+            "rect": [
+              319.5,
+              358.75,
+              326.25,
+              365.5
+            ]
+          },
+          {
+            "id": "retro-thrust-006",
+            "rect": [
+              292.5,
+              365.5,
+              299.25,
+              372.25
+            ]
+          },
+          {
+            "id": "retro-thrust-007",
+            "rect": [
+              299.25,
+              365.5,
+              306.0,
+              372.25
+            ]
+          },
+          {
+            "id": "retro-thrust-008",
+            "rect": [
+              306.0,
+              365.5,
+              312.75,
+              372.25
+            ]
+          },
+          {
+            "id": "retro-thrust-009",
+            "rect": [
+              312.75,
+              365.5,
+              319.5,
+              372.25
+            ]
+          },
+          {
+            "id": "retro-thrust-010",
+            "rect": [
+              319.5,
+              365.5,
+              326.25,
+              372.25
+            ]
+          },
+          {
+            "id": "retro-thrust-011",
+            "rect": [
+              292.5,
+              372.25,
+              299.25,
+              379.0
+            ]
+          },
+          {
+            "id": "retro-thrust-012",
+            "rect": [
+              299.25,
+              372.25,
+              306.0,
+              379.0
+            ]
+          },
+          {
+            "id": "retro-thrust-013",
+            "rect": [
+              306.0,
+              372.25,
+              312.75,
+              379.0
+            ]
+          },
+          {
+            "id": "retro-thrust-014",
+            "rect": [
+              312.75,
+              372.25,
+              319.5,
+              379.0
+            ]
+          },
+          {
+            "id": "retro-thrust-015",
+            "rect": [
+              319.5,
+              372.25,
+              326.25,
+              379.0
+            ]
+          },
+          {
+            "id": "retro-thrust-016",
+            "rect": [
+              292.5,
+              379.0,
+              299.25,
+              385.75
+            ]
+          },
+          {
+            "id": "retro-thrust-017",
+            "rect": [
+              299.25,
+              379.0,
+              306.0,
+              385.75
+            ]
+          },
+          {
+            "id": "retro-thrust-018",
+            "rect": [
+              306.0,
+              379.0,
+              312.75,
+              385.75
+            ]
+          },
+          {
+            "id": "retro-thrust-019",
+            "rect": [
+              312.75,
+              379.0,
+              319.5,
+              385.75
+            ]
+          },
+          {
+            "id": "retro-thrust-020",
+            "rect": [
+              319.5,
+              379.0,
+              326.25,
+              385.75
+            ]
+          },
+          {
+            "id": "retro-thrust-021",
+            "rect": [
+              292.5,
+              385.75,
+              299.25,
+              392.5
+            ]
+          },
+          {
+            "id": "retro-thrust-022",
+            "rect": [
+              299.25,
+              385.75,
+              306.0,
+              392.5
+            ]
+          },
+          {
+            "id": "retro-thrust-023",
+            "rect": [
+              306.0,
+              385.75,
+              312.75,
+              392.5
+            ]
+          },
+          {
+            "id": "retro-thrust-024",
+            "rect": [
+              312.75,
+              385.75,
+              319.5,
+              392.5
+            ]
+          },
+          {
+            "id": "retro-thrust-025",
+            "rect": [
+              319.5,
+              385.75,
+              326.25,
+              392.5
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-6"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 8
+      },
+      {
+        "id": "port-structure",
+        "kind": "structure",
+        "section": "port",
+        "armour": 6,
+        "verified": true,
+        "boxes": 70,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "port-structure-001",
+            "rect": [
+              171.0,
+              439.75,
+              177.75,
+              446.5
+            ]
+          },
+          {
+            "id": "port-structure-002",
+            "rect": [
+              177.75,
+              439.75,
+              184.5,
+              446.5
+            ]
+          },
+          {
+            "id": "port-structure-003",
+            "rect": [
+              184.5,
+              439.75,
+              191.25,
+              446.5
+            ]
+          },
+          {
+            "id": "port-structure-004",
+            "rect": [
+              191.25,
+              439.75,
+              198.0,
+              446.5
+            ]
+          },
+          {
+            "id": "port-structure-005",
+            "rect": [
+              198.0,
+              439.75,
+              204.75,
+              446.5
+            ]
+          },
+          {
+            "id": "port-structure-006",
+            "rect": [
+              171.0,
+              446.5,
+              177.75,
+              453.25
+            ]
+          },
+          {
+            "id": "port-structure-007",
+            "rect": [
+              177.75,
+              446.5,
+              184.5,
+              453.25
+            ]
+          },
+          {
+            "id": "port-structure-008",
+            "rect": [
+              184.5,
+              446.5,
+              191.25,
+              453.25
+            ]
+          },
+          {
+            "id": "port-structure-009",
+            "rect": [
+              191.25,
+              446.5,
+              198.0,
+              453.25
+            ]
+          },
+          {
+            "id": "port-structure-010",
+            "rect": [
+              198.0,
+              446.5,
+              204.75,
+              453.25
+            ]
+          },
+          {
+            "id": "port-structure-011",
+            "rect": [
+              171.0,
+              453.25,
+              177.75,
+              460.0
+            ]
+          },
+          {
+            "id": "port-structure-012",
+            "rect": [
+              177.75,
+              453.25,
+              184.5,
+              460.0
+            ]
+          },
+          {
+            "id": "port-structure-013",
+            "rect": [
+              184.5,
+              453.25,
+              191.25,
+              460.0
+            ]
+          },
+          {
+            "id": "port-structure-014",
+            "rect": [
+              191.25,
+              453.25,
+              198.0,
+              460.0
+            ]
+          },
+          {
+            "id": "port-structure-015",
+            "rect": [
+              198.0,
+              453.25,
+              204.75,
+              460.0
+            ]
+          },
+          {
+            "id": "port-structure-016",
+            "rect": [
+              171.0,
+              460.0,
+              177.75,
+              466.75
+            ]
+          },
+          {
+            "id": "port-structure-017",
+            "rect": [
+              177.75,
+              460.0,
+              184.5,
+              466.75
+            ]
+          },
+          {
+            "id": "port-structure-018",
+            "rect": [
+              184.5,
+              460.0,
+              191.25,
+              466.75
+            ]
+          },
+          {
+            "id": "port-structure-019",
+            "rect": [
+              191.25,
+              460.0,
+              198.0,
+              466.75
+            ]
+          },
+          {
+            "id": "port-structure-020",
+            "rect": [
+              198.0,
+              460.0,
+              204.75,
+              466.75
+            ]
+          },
+          {
+            "id": "port-structure-021",
+            "rect": [
+              171.0,
+              466.75,
+              177.75,
+              473.5
+            ]
+          },
+          {
+            "id": "port-structure-022",
+            "rect": [
+              177.75,
+              466.75,
+              184.5,
+              473.5
+            ]
+          },
+          {
+            "id": "port-structure-023",
+            "rect": [
+              184.5,
+              466.75,
+              191.25,
+              473.5
+            ]
+          },
+          {
+            "id": "port-structure-024",
+            "rect": [
+              191.25,
+              466.75,
+              198.0,
+              473.5
+            ]
+          },
+          {
+            "id": "port-structure-025",
+            "rect": [
+              198.0,
+              466.75,
+              204.75,
+              473.5
+            ]
+          },
+          {
+            "id": "port-structure-026",
+            "rect": [
+              171.0,
+              473.5,
+              177.75,
+              480.25
+            ]
+          },
+          {
+            "id": "port-structure-027",
+            "rect": [
+              177.75,
+              473.5,
+              184.5,
+              480.25
+            ]
+          },
+          {
+            "id": "port-structure-028",
+            "rect": [
+              184.5,
+              473.5,
+              191.25,
+              480.25
+            ]
+          },
+          {
+            "id": "port-structure-029",
+            "rect": [
+              191.25,
+              473.5,
+              198.0,
+              480.25
+            ]
+          },
+          {
+            "id": "port-structure-030",
+            "rect": [
+              198.0,
+              473.5,
+              204.75,
+              480.25
+            ]
+          },
+          {
+            "id": "port-structure-031",
+            "rect": [
+              171.0,
+              480.25,
+              177.75,
+              487.0
+            ]
+          },
+          {
+            "id": "port-structure-032",
+            "rect": [
+              177.75,
+              480.25,
+              184.5,
+              487.0
+            ]
+          },
+          {
+            "id": "port-structure-033",
+            "rect": [
+              184.5,
+              480.25,
+              191.25,
+              487.0
+            ]
+          },
+          {
+            "id": "port-structure-034",
+            "rect": [
+              191.25,
+              480.25,
+              198.0,
+              487.0
+            ]
+          },
+          {
+            "id": "port-structure-035",
+            "rect": [
+              198.0,
+              480.25,
+              204.75,
+              487.0
+            ]
+          },
+          {
+            "id": "port-structure-036",
+            "rect": [
+              171.0,
+              487.0,
+              177.75,
+              493.75
+            ]
+          },
+          {
+            "id": "port-structure-037",
+            "rect": [
+              177.75,
+              487.0,
+              184.5,
+              493.75
+            ]
+          },
+          {
+            "id": "port-structure-038",
+            "rect": [
+              184.5,
+              487.0,
+              191.25,
+              493.75
+            ]
+          },
+          {
+            "id": "port-structure-039",
+            "rect": [
+              191.25,
+              487.0,
+              198.0,
+              493.75
+            ]
+          },
+          {
+            "id": "port-structure-040",
+            "rect": [
+              198.0,
+              487.0,
+              204.75,
+              493.75
+            ]
+          },
+          {
+            "id": "port-structure-041",
+            "rect": [
+              171.0,
+              493.791,
+              177.75,
+              500.541
+            ]
+          },
+          {
+            "id": "port-structure-042",
+            "rect": [
+              177.75,
+              493.791,
+              184.5,
+              500.541
+            ]
+          },
+          {
+            "id": "port-structure-043",
+            "rect": [
+              184.5,
+              493.791,
+              191.25,
+              500.541
+            ]
+          },
+          {
+            "id": "port-structure-044",
+            "rect": [
+              191.25,
+              493.791,
+              198.0,
+              500.541
+            ]
+          },
+          {
+            "id": "port-structure-045",
+            "rect": [
+              198.0,
+              493.791,
+              204.75,
+              500.541
+            ]
+          },
+          {
+            "id": "port-structure-046",
+            "rect": [
+              171.0,
+              500.541,
+              177.75,
+              507.291
+            ]
+          },
+          {
+            "id": "port-structure-047",
+            "rect": [
+              177.75,
+              500.541,
+              184.5,
+              507.291
+            ]
+          },
+          {
+            "id": "port-structure-048",
+            "rect": [
+              184.5,
+              500.541,
+              191.25,
+              507.291
+            ]
+          },
+          {
+            "id": "port-structure-049",
+            "rect": [
+              191.25,
+              500.541,
+              198.0,
+              507.291
+            ]
+          },
+          {
+            "id": "port-structure-050",
+            "rect": [
+              198.0,
+              500.541,
+              204.75,
+              507.291
+            ]
+          },
+          {
+            "id": "port-structure-051",
+            "rect": [
+              171.0,
+              507.291,
+              177.75,
+              514.041
+            ]
+          },
+          {
+            "id": "port-structure-052",
+            "rect": [
+              177.75,
+              507.291,
+              184.5,
+              514.041
+            ]
+          },
+          {
+            "id": "port-structure-053",
+            "rect": [
+              184.5,
+              507.291,
+              191.25,
+              514.041
+            ]
+          },
+          {
+            "id": "port-structure-054",
+            "rect": [
+              191.25,
+              507.291,
+              198.0,
+              514.041
+            ]
+          },
+          {
+            "id": "port-structure-055",
+            "rect": [
+              198.0,
+              507.291,
+              204.75,
+              514.041
+            ]
+          },
+          {
+            "id": "port-structure-056",
+            "rect": [
+              171.0,
+              514.041,
+              177.75,
+              520.791
+            ]
+          },
+          {
+            "id": "port-structure-057",
+            "rect": [
+              177.75,
+              514.041,
+              184.5,
+              520.791
+            ]
+          },
+          {
+            "id": "port-structure-058",
+            "rect": [
+              184.5,
+              514.041,
+              191.25,
+              520.791
+            ]
+          },
+          {
+            "id": "port-structure-059",
+            "rect": [
+              191.25,
+              514.041,
+              198.0,
+              520.791
+            ]
+          },
+          {
+            "id": "port-structure-060",
+            "rect": [
+              198.0,
+              514.041,
+              204.75,
+              520.791
+            ]
+          },
+          {
+            "id": "port-structure-061",
+            "rect": [
+              171.0,
+              520.791,
+              177.75,
+              527.541
+            ]
+          },
+          {
+            "id": "port-structure-062",
+            "rect": [
+              177.75,
+              520.791,
+              184.5,
+              527.541
+            ]
+          },
+          {
+            "id": "port-structure-063",
+            "rect": [
+              184.5,
+              520.791,
+              191.25,
+              527.541
+            ]
+          },
+          {
+            "id": "port-structure-064",
+            "rect": [
+              191.25,
+              520.791,
+              198.0,
+              527.541
+            ]
+          },
+          {
+            "id": "port-structure-065",
+            "rect": [
+              198.0,
+              520.791,
+              204.75,
+              527.541
+            ]
+          },
+          {
+            "id": "port-structure-066",
+            "rect": [
+              171.0,
+              527.541,
+              177.75,
+              534.291
+            ]
+          },
+          {
+            "id": "port-structure-067",
+            "rect": [
+              177.75,
+              527.541,
+              184.5,
+              534.291
+            ]
+          },
+          {
+            "id": "port-structure-068",
+            "rect": [
+              184.5,
+              527.541,
+              191.25,
+              534.291
+            ]
+          },
+          {
+            "id": "port-structure-069",
+            "rect": [
+              191.25,
+              527.541,
+              198.0,
+              534.291
+            ]
+          },
+          {
+            "id": "port-structure-070",
+            "rect": [
+              198.0,
+              527.541,
+              204.75,
+              534.291
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-12"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "starboard-structure",
+        "kind": "structure",
+        "section": "starboard",
+        "armour": 6,
+        "verified": true,
+        "boxes": 70,
+        "rows": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard-structure-001",
+            "rect": [
+              414.0,
+              439.75,
+              420.75,
+              446.5
+            ]
+          },
+          {
+            "id": "starboard-structure-002",
+            "rect": [
+              420.75,
+              439.75,
+              427.5,
+              446.5
+            ]
+          },
+          {
+            "id": "starboard-structure-003",
+            "rect": [
+              427.5,
+              439.75,
+              434.25,
+              446.5
+            ]
+          },
+          {
+            "id": "starboard-structure-004",
+            "rect": [
+              434.25,
+              439.75,
+              441.0,
+              446.5
+            ]
+          },
+          {
+            "id": "starboard-structure-005",
+            "rect": [
+              441.0,
+              439.75,
+              447.75,
+              446.5
+            ]
+          },
+          {
+            "id": "starboard-structure-006",
+            "rect": [
+              414.0,
+              446.5,
+              420.75,
+              453.25
+            ]
+          },
+          {
+            "id": "starboard-structure-007",
+            "rect": [
+              420.75,
+              446.5,
+              427.5,
+              453.25
+            ]
+          },
+          {
+            "id": "starboard-structure-008",
+            "rect": [
+              427.5,
+              446.5,
+              434.25,
+              453.25
+            ]
+          },
+          {
+            "id": "starboard-structure-009",
+            "rect": [
+              434.25,
+              446.5,
+              441.0,
+              453.25
+            ]
+          },
+          {
+            "id": "starboard-structure-010",
+            "rect": [
+              441.0,
+              446.5,
+              447.75,
+              453.25
+            ]
+          },
+          {
+            "id": "starboard-structure-011",
+            "rect": [
+              414.0,
+              453.25,
+              420.75,
+              460.0
+            ]
+          },
+          {
+            "id": "starboard-structure-012",
+            "rect": [
+              420.75,
+              453.25,
+              427.5,
+              460.0
+            ]
+          },
+          {
+            "id": "starboard-structure-013",
+            "rect": [
+              427.5,
+              453.25,
+              434.25,
+              460.0
+            ]
+          },
+          {
+            "id": "starboard-structure-014",
+            "rect": [
+              434.25,
+              453.25,
+              441.0,
+              460.0
+            ]
+          },
+          {
+            "id": "starboard-structure-015",
+            "rect": [
+              441.0,
+              453.25,
+              447.75,
+              460.0
+            ]
+          },
+          {
+            "id": "starboard-structure-016",
+            "rect": [
+              414.0,
+              460.0,
+              420.75,
+              466.75
+            ]
+          },
+          {
+            "id": "starboard-structure-017",
+            "rect": [
+              420.75,
+              460.0,
+              427.5,
+              466.75
+            ]
+          },
+          {
+            "id": "starboard-structure-018",
+            "rect": [
+              427.5,
+              460.0,
+              434.25,
+              466.75
+            ]
+          },
+          {
+            "id": "starboard-structure-019",
+            "rect": [
+              434.25,
+              460.0,
+              441.0,
+              466.75
+            ]
+          },
+          {
+            "id": "starboard-structure-020",
+            "rect": [
+              441.0,
+              460.0,
+              447.75,
+              466.75
+            ]
+          },
+          {
+            "id": "starboard-structure-021",
+            "rect": [
+              414.0,
+              466.75,
+              420.75,
+              473.5
+            ]
+          },
+          {
+            "id": "starboard-structure-022",
+            "rect": [
+              420.75,
+              466.75,
+              427.5,
+              473.5
+            ]
+          },
+          {
+            "id": "starboard-structure-023",
+            "rect": [
+              427.5,
+              466.75,
+              434.25,
+              473.5
+            ]
+          },
+          {
+            "id": "starboard-structure-024",
+            "rect": [
+              434.25,
+              466.75,
+              441.0,
+              473.5
+            ]
+          },
+          {
+            "id": "starboard-structure-025",
+            "rect": [
+              441.0,
+              466.75,
+              447.75,
+              473.5
+            ]
+          },
+          {
+            "id": "starboard-structure-026",
+            "rect": [
+              414.0,
+              473.5,
+              420.75,
+              480.25
+            ]
+          },
+          {
+            "id": "starboard-structure-027",
+            "rect": [
+              420.75,
+              473.5,
+              427.5,
+              480.25
+            ]
+          },
+          {
+            "id": "starboard-structure-028",
+            "rect": [
+              427.5,
+              473.5,
+              434.25,
+              480.25
+            ]
+          },
+          {
+            "id": "starboard-structure-029",
+            "rect": [
+              434.25,
+              473.5,
+              441.0,
+              480.25
+            ]
+          },
+          {
+            "id": "starboard-structure-030",
+            "rect": [
+              441.0,
+              473.5,
+              447.75,
+              480.25
+            ]
+          },
+          {
+            "id": "starboard-structure-031",
+            "rect": [
+              414.0,
+              480.25,
+              420.75,
+              487.0
+            ]
+          },
+          {
+            "id": "starboard-structure-032",
+            "rect": [
+              420.75,
+              480.25,
+              427.5,
+              487.0
+            ]
+          },
+          {
+            "id": "starboard-structure-033",
+            "rect": [
+              427.5,
+              480.25,
+              434.25,
+              487.0
+            ]
+          },
+          {
+            "id": "starboard-structure-034",
+            "rect": [
+              434.25,
+              480.25,
+              441.0,
+              487.0
+            ]
+          },
+          {
+            "id": "starboard-structure-035",
+            "rect": [
+              441.0,
+              480.25,
+              447.75,
+              487.0
+            ]
+          },
+          {
+            "id": "starboard-structure-036",
+            "rect": [
+              414.0,
+              487.0,
+              420.75,
+              493.75
+            ]
+          },
+          {
+            "id": "starboard-structure-037",
+            "rect": [
+              420.75,
+              487.0,
+              427.5,
+              493.75
+            ]
+          },
+          {
+            "id": "starboard-structure-038",
+            "rect": [
+              427.5,
+              487.0,
+              434.25,
+              493.75
+            ]
+          },
+          {
+            "id": "starboard-structure-039",
+            "rect": [
+              434.25,
+              487.0,
+              441.0,
+              493.75
+            ]
+          },
+          {
+            "id": "starboard-structure-040",
+            "rect": [
+              441.0,
+              487.0,
+              447.75,
+              493.75
+            ]
+          },
+          {
+            "id": "starboard-structure-041",
+            "rect": [
+              414.0,
+              493.75,
+              420.75,
+              500.5
+            ]
+          },
+          {
+            "id": "starboard-structure-042",
+            "rect": [
+              420.75,
+              493.75,
+              427.5,
+              500.5
+            ]
+          },
+          {
+            "id": "starboard-structure-043",
+            "rect": [
+              427.5,
+              493.75,
+              434.25,
+              500.5
+            ]
+          },
+          {
+            "id": "starboard-structure-044",
+            "rect": [
+              434.25,
+              493.75,
+              441.0,
+              500.5
+            ]
+          },
+          {
+            "id": "starboard-structure-045",
+            "rect": [
+              441.0,
+              493.75,
+              447.75,
+              500.5
+            ]
+          },
+          {
+            "id": "starboard-structure-046",
+            "rect": [
+              414.0,
+              500.5,
+              420.75,
+              507.25
+            ]
+          },
+          {
+            "id": "starboard-structure-047",
+            "rect": [
+              420.75,
+              500.5,
+              427.5,
+              507.25
+            ]
+          },
+          {
+            "id": "starboard-structure-048",
+            "rect": [
+              427.5,
+              500.5,
+              434.25,
+              507.25
+            ]
+          },
+          {
+            "id": "starboard-structure-049",
+            "rect": [
+              434.25,
+              500.5,
+              441.0,
+              507.25
+            ]
+          },
+          {
+            "id": "starboard-structure-050",
+            "rect": [
+              441.0,
+              500.5,
+              447.75,
+              507.25
+            ]
+          },
+          {
+            "id": "starboard-structure-051",
+            "rect": [
+              414.0,
+              507.25,
+              420.75,
+              514.0
+            ]
+          },
+          {
+            "id": "starboard-structure-052",
+            "rect": [
+              420.75,
+              507.25,
+              427.5,
+              514.0
+            ]
+          },
+          {
+            "id": "starboard-structure-053",
+            "rect": [
+              427.5,
+              507.25,
+              434.25,
+              514.0
+            ]
+          },
+          {
+            "id": "starboard-structure-054",
+            "rect": [
+              434.25,
+              507.25,
+              441.0,
+              514.0
+            ]
+          },
+          {
+            "id": "starboard-structure-055",
+            "rect": [
+              441.0,
+              507.25,
+              447.75,
+              514.0
+            ]
+          },
+          {
+            "id": "starboard-structure-056",
+            "rect": [
+              414.0,
+              514.0,
+              420.75,
+              520.75
+            ]
+          },
+          {
+            "id": "starboard-structure-057",
+            "rect": [
+              420.75,
+              514.0,
+              427.5,
+              520.75
+            ]
+          },
+          {
+            "id": "starboard-structure-058",
+            "rect": [
+              427.5,
+              514.0,
+              434.25,
+              520.75
+            ]
+          },
+          {
+            "id": "starboard-structure-059",
+            "rect": [
+              434.25,
+              514.0,
+              441.0,
+              520.75
+            ]
+          },
+          {
+            "id": "starboard-structure-060",
+            "rect": [
+              441.0,
+              514.0,
+              447.75,
+              520.75
+            ]
+          },
+          {
+            "id": "starboard-structure-061",
+            "rect": [
+              414.0,
+              520.75,
+              420.75,
+              527.5
+            ]
+          },
+          {
+            "id": "starboard-structure-062",
+            "rect": [
+              420.75,
+              520.75,
+              427.5,
+              527.5
+            ]
+          },
+          {
+            "id": "starboard-structure-063",
+            "rect": [
+              427.5,
+              520.75,
+              434.25,
+              527.5
+            ]
+          },
+          {
+            "id": "starboard-structure-064",
+            "rect": [
+              434.25,
+              520.75,
+              441.0,
+              527.5
+            ]
+          },
+          {
+            "id": "starboard-structure-065",
+            "rect": [
+              441.0,
+              520.75,
+              447.75,
+              527.5
+            ]
+          },
+          {
+            "id": "starboard-structure-066",
+            "rect": [
+              414.0,
+              527.5,
+              420.75,
+              534.25
+            ]
+          },
+          {
+            "id": "starboard-structure-067",
+            "rect": [
+              420.75,
+              527.5,
+              427.5,
+              534.25
+            ]
+          },
+          {
+            "id": "starboard-structure-068",
+            "rect": [
+              427.5,
+              527.5,
+              434.25,
+              534.25
+            ]
+          },
+          {
+            "id": "starboard-structure-069",
+            "rect": [
+              434.25,
+              527.5,
+              441.0,
+              534.25
+            ]
+          },
+          {
+            "id": "starboard-structure-070",
+            "rect": [
+              441.0,
+              527.5,
+              447.75,
+              534.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-13"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "forward-structure",
+        "kind": "structure",
+        "section": "forward",
+        "armour": 6,
+        "verified": true,
+        "boxes": 48,
+        "rows": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "damageBoxes": [
+          {
+            "id": "forward-structure-001",
+            "rect": [
+              283.542,
+              440.918,
+              290.292,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-002",
+            "rect": [
+              290.292,
+              440.918,
+              297.042,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-003",
+            "rect": [
+              297.042,
+              440.918,
+              303.792,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-004",
+            "rect": [
+              303.792,
+              440.918,
+              310.542,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-005",
+            "rect": [
+              310.5,
+              440.918,
+              317.25,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-006",
+            "rect": [
+              317.25,
+              440.918,
+              324.0,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-007",
+            "rect": [
+              324.0,
+              440.918,
+              330.75,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-008",
+            "rect": [
+              330.75,
+              440.918,
+              337.5,
+              447.668
+            ]
+          },
+          {
+            "id": "forward-structure-009",
+            "rect": [
+              283.542,
+              447.668,
+              290.292,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-010",
+            "rect": [
+              290.292,
+              447.668,
+              297.042,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-011",
+            "rect": [
+              297.042,
+              447.668,
+              303.792,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-012",
+            "rect": [
+              303.792,
+              447.668,
+              310.542,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-013",
+            "rect": [
+              310.5,
+              447.668,
+              317.25,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-014",
+            "rect": [
+              317.25,
+              447.668,
+              324.0,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-015",
+            "rect": [
+              324.0,
+              447.668,
+              330.75,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-016",
+            "rect": [
+              330.75,
+              447.668,
+              337.5,
+              454.418
+            ]
+          },
+          {
+            "id": "forward-structure-017",
+            "rect": [
+              283.542,
+              454.418,
+              290.292,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-018",
+            "rect": [
+              290.292,
+              454.418,
+              297.042,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-019",
+            "rect": [
+              297.042,
+              454.418,
+              303.792,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-020",
+            "rect": [
+              303.792,
+              454.418,
+              310.542,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-021",
+            "rect": [
+              310.5,
+              454.418,
+              317.25,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-022",
+            "rect": [
+              317.25,
+              454.418,
+              324.0,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-023",
+            "rect": [
+              324.0,
+              454.418,
+              330.75,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-024",
+            "rect": [
+              330.75,
+              454.418,
+              337.5,
+              461.168
+            ]
+          },
+          {
+            "id": "forward-structure-025",
+            "rect": [
+              283.5,
+              461.168,
+              290.25,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-026",
+            "rect": [
+              290.25,
+              461.168,
+              297.0,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-027",
+            "rect": [
+              297.0,
+              461.168,
+              303.75,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-028",
+            "rect": [
+              303.75,
+              461.168,
+              310.5,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-029",
+            "rect": [
+              310.5,
+              461.168,
+              317.25,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-030",
+            "rect": [
+              317.25,
+              461.168,
+              324.0,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-031",
+            "rect": [
+              324.0,
+              461.168,
+              330.75,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-032",
+            "rect": [
+              330.75,
+              461.168,
+              337.5,
+              467.918
+            ]
+          },
+          {
+            "id": "forward-structure-033",
+            "rect": [
+              283.5,
+              467.918,
+              290.25,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-034",
+            "rect": [
+              290.25,
+              467.918,
+              297.0,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-035",
+            "rect": [
+              297.0,
+              467.918,
+              303.75,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-036",
+            "rect": [
+              303.75,
+              467.918,
+              310.5,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-037",
+            "rect": [
+              310.5,
+              467.918,
+              317.25,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-038",
+            "rect": [
+              317.25,
+              467.918,
+              324.0,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-039",
+            "rect": [
+              324.0,
+              467.918,
+              330.75,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-040",
+            "rect": [
+              330.75,
+              467.918,
+              337.5,
+              474.668
+            ]
+          },
+          {
+            "id": "forward-structure-041",
+            "rect": [
+              283.5,
+              474.668,
+              290.25,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-042",
+            "rect": [
+              290.25,
+              474.668,
+              297.0,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-043",
+            "rect": [
+              297.0,
+              474.668,
+              303.75,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-044",
+            "rect": [
+              303.75,
+              474.668,
+              310.5,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-045",
+            "rect": [
+              310.5,
+              474.668,
+              317.25,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-046",
+            "rect": [
+              317.25,
+              474.668,
+              324.0,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-047",
+            "rect": [
+              324.0,
+              474.668,
+              330.75,
+              481.418
+            ]
+          },
+          {
+            "id": "forward-structure-048",
+            "rect": [
+              330.75,
+              474.668,
+              337.5,
+              481.418
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-14"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "em-shield-port",
+        "kind": "shield",
+        "section": "port",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "em-shield-port-001",
+            "rect": [
+              137.25,
+              444.25,
+              144.0,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-port-002",
+            "rect": [
+              144.0,
+              444.25,
+              150.75,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-port-003",
+            "rect": [
+              150.75,
+              444.25,
+              157.5,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-port-004",
+            "rect": [
+              137.25,
+              451.0,
+              144.0,
+              457.75
+            ]
+          },
+          {
+            "id": "em-shield-port-005",
+            "rect": [
+              144.0,
+              451.0,
+              150.75,
+              457.75
+            ]
+          },
+          {
+            "id": "em-shield-port-006",
+            "rect": [
+              150.75,
+              451.0,
+              157.5,
+              457.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-15"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "shieldFactor": 4,
+        "arc": {
+          "verified": true,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180,
+          "orientation": "port-side",
+          "source": "SCS shaded arc glyph matched to shield installation by position; source extraction candidate"
+        },
+        "mountNumber": 5
+      },
+      {
+        "id": "em-shield-starboard",
+        "kind": "shield",
+        "section": "starboard",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "em-shield-starboard-001",
+            "rect": [
+              461.25,
+              444.25,
+              468.0,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-starboard-002",
+            "rect": [
+              468.0,
+              444.25,
+              474.75,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-starboard-003",
+            "rect": [
+              474.75,
+              444.25,
+              481.5,
+              451.0
+            ]
+          },
+          {
+            "id": "em-shield-starboard-004",
+            "rect": [
+              461.25,
+              451.0,
+              468.0,
+              457.75
+            ]
+          },
+          {
+            "id": "em-shield-starboard-005",
+            "rect": [
+              468.0,
+              451.0,
+              474.75,
+              457.75
+            ]
+          },
+          {
+            "id": "em-shield-starboard-006",
+            "rect": [
+              474.75,
+              451.0,
+              481.5,
+              457.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-16"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "shieldFactor": 4,
+        "arc": {
+          "verified": true,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180,
+          "orientation": "starboard-side",
+          "source": "SCS shaded arc glyph matched to shield installation by position; source extraction candidate"
+        },
+        "mountNumber": 6
+      },
+      {
+        "id": "port-thrusters",
+        "kind": "thruster",
+        "section": "port",
+        "armour": 5,
+        "verified": true,
+        "boxes": 21,
+        "rows": [
+          3,
+          5,
+          5,
+          5,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "port-thrusters-001",
+            "rect": [
+              110.271,
+              490.958,
+              117.021,
+              497.708
+            ]
+          },
+          {
+            "id": "port-thrusters-002",
+            "rect": [
+              117.021,
+              490.958,
+              123.771,
+              497.708
+            ]
+          },
+          {
+            "id": "port-thrusters-003",
+            "rect": [
+              123.771,
+              490.958,
+              130.521,
+              497.708
+            ]
+          },
+          {
+            "id": "port-thrusters-004",
+            "rect": [
+              110.271,
+              497.708,
+              117.021,
+              504.458
+            ]
+          },
+          {
+            "id": "port-thrusters-005",
+            "rect": [
+              117.021,
+              497.708,
+              123.771,
+              504.458
+            ]
+          },
+          {
+            "id": "port-thrusters-006",
+            "rect": [
+              123.771,
+              497.708,
+              130.521,
+              504.458
+            ]
+          },
+          {
+            "id": "port-thrusters-007",
+            "rect": [
+              130.521,
+              497.708,
+              137.271,
+              504.458
+            ]
+          },
+          {
+            "id": "port-thrusters-008",
+            "rect": [
+              137.271,
+              497.708,
+              144.021,
+              504.458
+            ]
+          },
+          {
+            "id": "port-thrusters-009",
+            "rect": [
+              110.271,
+              504.458,
+              117.021,
+              511.208
+            ]
+          },
+          {
+            "id": "port-thrusters-010",
+            "rect": [
+              117.021,
+              504.458,
+              123.771,
+              511.208
+            ]
+          },
+          {
+            "id": "port-thrusters-011",
+            "rect": [
+              123.771,
+              504.458,
+              130.521,
+              511.208
+            ]
+          },
+          {
+            "id": "port-thrusters-012",
+            "rect": [
+              130.521,
+              504.458,
+              137.271,
+              511.208
+            ]
+          },
+          {
+            "id": "port-thrusters-013",
+            "rect": [
+              137.271,
+              504.458,
+              144.021,
+              511.208
+            ]
+          },
+          {
+            "id": "port-thrusters-014",
+            "rect": [
+              110.271,
+              511.208,
+              117.021,
+              517.958
+            ]
+          },
+          {
+            "id": "port-thrusters-015",
+            "rect": [
+              117.021,
+              511.208,
+              123.771,
+              517.958
+            ]
+          },
+          {
+            "id": "port-thrusters-016",
+            "rect": [
+              123.771,
+              511.208,
+              130.521,
+              517.958
+            ]
+          },
+          {
+            "id": "port-thrusters-017",
+            "rect": [
+              130.521,
+              511.208,
+              137.271,
+              517.958
+            ]
+          },
+          {
+            "id": "port-thrusters-018",
+            "rect": [
+              137.271,
+              511.208,
+              144.021,
+              517.958
+            ]
+          },
+          {
+            "id": "port-thrusters-019",
+            "rect": [
+              110.271,
+              517.958,
+              117.021,
+              524.708
+            ]
+          },
+          {
+            "id": "port-thrusters-020",
+            "rect": [
+              117.021,
+              517.958,
+              123.771,
+              524.708
+            ]
+          },
+          {
+            "id": "port-thrusters-021",
+            "rect": [
+              123.771,
+              517.958,
+              130.521,
+              524.708
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-18"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 6
+      },
+      {
+        "id": "starboard-thrusters",
+        "kind": "thruster",
+        "section": "starboard",
+        "armour": 5,
+        "verified": true,
+        "boxes": 21,
+        "rows": [
+          3,
+          4,
+          1,
+          5,
+          4,
+          1,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "starboard-thrusters-001",
+            "rect": [
+              490.5,
+              490.5,
+              497.25,
+              497.25
+            ]
+          },
+          {
+            "id": "starboard-thrusters-002",
+            "rect": [
+              497.25,
+              490.5,
+              504.0,
+              497.25
+            ]
+          },
+          {
+            "id": "starboard-thrusters-003",
+            "rect": [
+              504.0,
+              490.5,
+              510.75,
+              497.25
+            ]
+          },
+          {
+            "id": "starboard-thrusters-004",
+            "rect": [
+              477.0,
+              497.25,
+              483.75,
+              504.0
+            ]
+          },
+          {
+            "id": "starboard-thrusters-005",
+            "rect": [
+              483.75,
+              497.25,
+              490.5,
+              504.0
+            ]
+          },
+          {
+            "id": "starboard-thrusters-006",
+            "rect": [
+              490.5,
+              497.25,
+              497.25,
+              504.0
+            ]
+          },
+          {
+            "id": "starboard-thrusters-007",
+            "rect": [
+              497.25,
+              497.25,
+              504.0,
+              504.0
+            ]
+          },
+          {
+            "id": "starboard-thrusters-008",
+            "rect": [
+              504.0,
+              497.292,
+              510.75,
+              504.042
+            ]
+          },
+          {
+            "id": "starboard-thrusters-009",
+            "rect": [
+              477.0,
+              504.0,
+              483.75,
+              510.75
+            ]
+          },
+          {
+            "id": "starboard-thrusters-010",
+            "rect": [
+              483.75,
+              504.0,
+              490.5,
+              510.75
+            ]
+          },
+          {
+            "id": "starboard-thrusters-011",
+            "rect": [
+              490.5,
+              504.0,
+              497.25,
+              510.75
+            ]
+          },
+          {
+            "id": "starboard-thrusters-012",
+            "rect": [
+              497.25,
+              504.0,
+              504.0,
+              510.75
+            ]
+          },
+          {
+            "id": "starboard-thrusters-013",
+            "rect": [
+              504.0,
+              504.042,
+              510.75,
+              510.792
+            ]
+          },
+          {
+            "id": "starboard-thrusters-014",
+            "rect": [
+              477.0,
+              510.75,
+              483.75,
+              517.5
+            ]
+          },
+          {
+            "id": "starboard-thrusters-015",
+            "rect": [
+              483.75,
+              510.75,
+              490.5,
+              517.5
+            ]
+          },
+          {
+            "id": "starboard-thrusters-016",
+            "rect": [
+              490.5,
+              510.75,
+              497.25,
+              517.5
+            ]
+          },
+          {
+            "id": "starboard-thrusters-017",
+            "rect": [
+              497.25,
+              510.75,
+              504.0,
+              517.5
+            ]
+          },
+          {
+            "id": "starboard-thrusters-018",
+            "rect": [
+              504.0,
+              510.792,
+              510.75,
+              517.542
+            ]
+          },
+          {
+            "id": "starboard-thrusters-019",
+            "rect": [
+              490.5,
+              517.5,
+              497.25,
+              524.25
+            ]
+          },
+          {
+            "id": "starboard-thrusters-020",
+            "rect": [
+              497.25,
+              517.5,
+              504.0,
+              524.25
+            ]
+          },
+          {
+            "id": "starboard-thrusters-021",
+            "rect": [
+              504.0,
+              517.5,
+              510.75,
+              524.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-17"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 6
+      },
+      {
+        "id": "hangar",
+        "kind": "hangar",
+        "section": "primary",
+        "armour": 5,
+        "verified": true,
+        "boxes": 2,
+        "rows": [
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "hangar-001",
+            "rect": [
+              303.75,
+              516.25,
+              310.5,
+              523.0
+            ]
+          },
+          {
+            "id": "hangar-002",
+            "rect": [
+              310.5,
+              516.25,
+              317.25,
+              523.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-19"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 1
+      },
+      {
+        "id": "self-repair",
+        "kind": "self-repair",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 9,
+        "rows": [
+          3,
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "self-repair-001",
+            "rect": [
+              353.25,
+              531.486,
+              360.0,
+              538.236
+            ]
+          },
+          {
+            "id": "self-repair-002",
+            "rect": [
+              360.0,
+              531.486,
+              366.75,
+              538.236
+            ]
+          },
+          {
+            "id": "self-repair-003",
+            "rect": [
+              366.75,
+              531.486,
+              373.5,
+              538.236
+            ]
+          },
+          {
+            "id": "self-repair-004",
+            "rect": [
+              353.25,
+              538.236,
+              360.0,
+              544.986
+            ]
+          },
+          {
+            "id": "self-repair-005",
+            "rect": [
+              360.0,
+              538.236,
+              366.75,
+              544.986
+            ]
+          },
+          {
+            "id": "self-repair-006",
+            "rect": [
+              366.75,
+              538.236,
+              373.5,
+              544.986
+            ]
+          },
+          {
+            "id": "self-repair-007",
+            "rect": [
+              353.25,
+              544.986,
+              360.0,
+              551.736
+            ]
+          },
+          {
+            "id": "self-repair-008",
+            "rect": [
+              360.0,
+              544.986,
+              366.75,
+              551.736
+            ]
+          },
+          {
+            "id": "self-repair-009",
+            "rect": [
+              366.75,
+              544.986,
+              373.5,
+              551.736
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-20"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 6,
+        "repairRate": 6,
+        "scenarioRepairLimitPerIntactBox": 10
+      },
+      {
+        "id": "sensors",
+        "kind": "sensor",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 18,
+        "rows": [
+          2,
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "sensors-001",
+            "rect": [
+              247.5,
+              545.5,
+              254.25,
+              552.25
+            ]
+          },
+          {
+            "id": "sensors-002",
+            "rect": [
+              254.25,
+              545.5,
+              261.0,
+              552.25
+            ]
+          },
+          {
+            "id": "sensors-003",
+            "rect": [
+              240.75,
+              552.25,
+              247.5,
+              559.0
+            ]
+          },
+          {
+            "id": "sensors-004",
+            "rect": [
+              247.5,
+              552.25,
+              254.25,
+              559.0
+            ]
+          },
+          {
+            "id": "sensors-005",
+            "rect": [
+              254.25,
+              552.25,
+              261.0,
+              559.0
+            ]
+          },
+          {
+            "id": "sensors-006",
+            "rect": [
+              261.0,
+              552.25,
+              267.75,
+              559.0
+            ]
+          },
+          {
+            "id": "sensors-007",
+            "rect": [
+              240.75,
+              559.0,
+              247.5,
+              565.75
+            ]
+          },
+          {
+            "id": "sensors-008",
+            "rect": [
+              247.5,
+              559.0,
+              254.25,
+              565.75
+            ]
+          },
+          {
+            "id": "sensors-009",
+            "rect": [
+              254.25,
+              559.0,
+              261.0,
+              565.75
+            ]
+          },
+          {
+            "id": "sensors-010",
+            "rect": [
+              261.0,
+              559.0,
+              267.75,
+              565.75
+            ]
+          },
+          {
+            "id": "sensors-011",
+            "rect": [
+              240.75,
+              565.75,
+              247.5,
+              572.5
+            ]
+          },
+          {
+            "id": "sensors-012",
+            "rect": [
+              247.5,
+              565.75,
+              254.25,
+              572.5
+            ]
+          },
+          {
+            "id": "sensors-013",
+            "rect": [
+              254.25,
+              565.75,
+              261.0,
+              572.5
+            ]
+          },
+          {
+            "id": "sensors-014",
+            "rect": [
+              261.0,
+              565.75,
+              267.75,
+              572.5
+            ]
+          },
+          {
+            "id": "sensors-015",
+            "rect": [
+              240.75,
+              572.5,
+              247.5,
+              579.25
+            ]
+          },
+          {
+            "id": "sensors-016",
+            "rect": [
+              247.5,
+              572.5,
+              254.25,
+              579.25
+            ]
+          },
+          {
+            "id": "sensors-017",
+            "rect": [
+              254.25,
+              572.5,
+              261.0,
+              579.25
+            ]
+          },
+          {
+            "id": "sensors-018",
+            "rect": [
+              261.0,
+              572.5,
+              267.75,
+              579.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-21"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 13,
+        "sensorStrength": 13,
+        "powerRequired": 0
+      },
+      {
+        "id": "primary-structure",
+        "kind": "structure",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 60,
+        "rows": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "damageBoxes": [
+          {
+            "id": "primary-structure-001",
+            "rect": [
+              290.25,
+              563.5,
+              297.0,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-002",
+            "rect": [
+              297.0,
+              563.5,
+              303.75,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-003",
+            "rect": [
+              303.75,
+              563.5,
+              310.5,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-004",
+            "rect": [
+              310.5,
+              563.5,
+              317.25,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-005",
+            "rect": [
+              317.25,
+              563.5,
+              324.0,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-006",
+            "rect": [
+              324.0,
+              563.5,
+              330.75,
+              570.25
+            ]
+          },
+          {
+            "id": "primary-structure-007",
+            "rect": [
+              290.25,
+              570.25,
+              297.0,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-008",
+            "rect": [
+              297.0,
+              570.25,
+              303.75,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-009",
+            "rect": [
+              303.75,
+              570.25,
+              310.5,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-010",
+            "rect": [
+              310.5,
+              570.25,
+              317.25,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-011",
+            "rect": [
+              317.25,
+              570.25,
+              324.0,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-012",
+            "rect": [
+              324.0,
+              570.25,
+              330.75,
+              577.0
+            ]
+          },
+          {
+            "id": "primary-structure-013",
+            "rect": [
+              290.25,
+              577.0,
+              297.0,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-014",
+            "rect": [
+              297.0,
+              577.0,
+              303.75,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-015",
+            "rect": [
+              303.75,
+              577.0,
+              310.5,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-016",
+            "rect": [
+              310.5,
+              577.0,
+              317.25,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-017",
+            "rect": [
+              317.25,
+              577.0,
+              324.0,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-018",
+            "rect": [
+              324.0,
+              577.0,
+              330.75,
+              583.75
+            ]
+          },
+          {
+            "id": "primary-structure-019",
+            "rect": [
+              290.25,
+              583.75,
+              297.0,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-020",
+            "rect": [
+              297.0,
+              583.75,
+              303.75,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-021",
+            "rect": [
+              303.75,
+              583.75,
+              310.5,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-022",
+            "rect": [
+              310.5,
+              583.75,
+              317.25,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-023",
+            "rect": [
+              317.25,
+              583.75,
+              324.0,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-024",
+            "rect": [
+              324.0,
+              583.75,
+              330.75,
+              590.5
+            ]
+          },
+          {
+            "id": "primary-structure-025",
+            "rect": [
+              290.25,
+              590.5,
+              297.0,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-026",
+            "rect": [
+              297.0,
+              590.5,
+              303.75,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-027",
+            "rect": [
+              303.75,
+              590.5,
+              310.5,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-028",
+            "rect": [
+              310.5,
+              590.5,
+              317.25,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-029",
+            "rect": [
+              317.25,
+              590.5,
+              324.0,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-030",
+            "rect": [
+              324.0,
+              590.5,
+              330.75,
+              597.25
+            ]
+          },
+          {
+            "id": "primary-structure-031",
+            "rect": [
+              290.25,
+              597.25,
+              297.0,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-032",
+            "rect": [
+              297.0,
+              597.25,
+              303.75,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-033",
+            "rect": [
+              303.75,
+              597.25,
+              310.5,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-034",
+            "rect": [
+              310.5,
+              597.25,
+              317.25,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-035",
+            "rect": [
+              317.25,
+              597.25,
+              324.0,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-036",
+            "rect": [
+              324.0,
+              597.25,
+              330.75,
+              604.0
+            ]
+          },
+          {
+            "id": "primary-structure-037",
+            "rect": [
+              290.25,
+              604.0,
+              297.0,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-038",
+            "rect": [
+              297.0,
+              604.0,
+              303.75,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-039",
+            "rect": [
+              303.75,
+              604.0,
+              310.5,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-040",
+            "rect": [
+              310.5,
+              604.0,
+              317.25,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-041",
+            "rect": [
+              317.25,
+              604.0,
+              324.0,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-042",
+            "rect": [
+              324.0,
+              604.0,
+              330.75,
+              610.75
+            ]
+          },
+          {
+            "id": "primary-structure-043",
+            "rect": [
+              290.25,
+              610.75,
+              297.0,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-044",
+            "rect": [
+              297.0,
+              610.75,
+              303.75,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-045",
+            "rect": [
+              303.75,
+              610.75,
+              310.5,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-046",
+            "rect": [
+              310.5,
+              610.75,
+              317.25,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-047",
+            "rect": [
+              317.25,
+              610.75,
+              324.0,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-048",
+            "rect": [
+              324.0,
+              610.75,
+              330.75,
+              617.5
+            ]
+          },
+          {
+            "id": "primary-structure-049",
+            "rect": [
+              290.25,
+              617.5,
+              297.0,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-050",
+            "rect": [
+              297.0,
+              617.5,
+              303.75,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-051",
+            "rect": [
+              303.75,
+              617.5,
+              310.5,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-052",
+            "rect": [
+              310.5,
+              617.5,
+              317.25,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-053",
+            "rect": [
+              317.25,
+              617.5,
+              324.0,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-054",
+            "rect": [
+              324.0,
+              617.5,
+              330.75,
+              624.25
+            ]
+          },
+          {
+            "id": "primary-structure-055",
+            "rect": [
+              290.25,
+              624.25,
+              297.0,
+              631.0
+            ]
+          },
+          {
+            "id": "primary-structure-056",
+            "rect": [
+              297.0,
+              624.25,
+              303.75,
+              631.0
+            ]
+          },
+          {
+            "id": "primary-structure-057",
+            "rect": [
+              303.75,
+              624.25,
+              310.5,
+              631.0
+            ]
+          },
+          {
+            "id": "primary-structure-058",
+            "rect": [
+              310.5,
+              624.25,
+              317.25,
+              631.0
+            ]
+          },
+          {
+            "id": "primary-structure-059",
+            "rect": [
+              317.25,
+              624.25,
+              324.0,
+              631.0
+            ]
+          },
+          {
+            "id": "primary-structure-060",
+            "rect": [
+              324.0,
+              624.25,
+              330.75,
+              631.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-22"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "command",
+        "kind": "command",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 16,
+        "rows": [
+          2,
+          4,
+          4,
+          4,
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "command-001",
+            "rect": [
+              356.604,
+              572.5,
+              363.354,
+              579.25
+            ]
+          },
+          {
+            "id": "command-002",
+            "rect": [
+              363.354,
+              572.5,
+              370.104,
+              579.25
+            ]
+          },
+          {
+            "id": "command-003",
+            "rect": [
+              349.854,
+              579.25,
+              356.604,
+              586.0
+            ]
+          },
+          {
+            "id": "command-004",
+            "rect": [
+              356.604,
+              579.25,
+              363.354,
+              586.0
+            ]
+          },
+          {
+            "id": "command-005",
+            "rect": [
+              363.354,
+              579.25,
+              370.104,
+              586.0
+            ]
+          },
+          {
+            "id": "command-006",
+            "rect": [
+              370.104,
+              579.25,
+              376.854,
+              586.0
+            ]
+          },
+          {
+            "id": "command-007",
+            "rect": [
+              349.854,
+              586.0,
+              356.604,
+              592.75
+            ]
+          },
+          {
+            "id": "command-008",
+            "rect": [
+              356.604,
+              586.0,
+              363.354,
+              592.75
+            ]
+          },
+          {
+            "id": "command-009",
+            "rect": [
+              363.354,
+              586.0,
+              370.104,
+              592.75
+            ]
+          },
+          {
+            "id": "command-010",
+            "rect": [
+              370.104,
+              586.0,
+              376.854,
+              592.75
+            ]
+          },
+          {
+            "id": "command-011",
+            "rect": [
+              349.854,
+              592.75,
+              356.604,
+              599.5
+            ]
+          },
+          {
+            "id": "command-012",
+            "rect": [
+              356.604,
+              592.75,
+              363.354,
+              599.5
+            ]
+          },
+          {
+            "id": "command-013",
+            "rect": [
+              363.354,
+              592.75,
+              370.104,
+              599.5
+            ]
+          },
+          {
+            "id": "command-014",
+            "rect": [
+              370.104,
+              592.75,
+              376.854,
+              599.5
+            ]
+          },
+          {
+            "id": "command-015",
+            "rect": [
+              356.604,
+              599.5,
+              363.354,
+              606.25
+            ]
+          },
+          {
+            "id": "command-016",
+            "rect": [
+              363.354,
+              599.5,
+              370.104,
+              606.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-23"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "engine",
+        "kind": "engine",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 21,
+        "rows": [
+          3,
+          5,
+          5,
+          5,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "engine-001",
+            "rect": [
+              353.25,
+              622.0,
+              360.0,
+              628.75
+            ]
+          },
+          {
+            "id": "engine-002",
+            "rect": [
+              360.0,
+              622.0,
+              366.75,
+              628.75
+            ]
+          },
+          {
+            "id": "engine-003",
+            "rect": [
+              366.75,
+              622.0,
+              373.5,
+              628.75
+            ]
+          },
+          {
+            "id": "engine-004",
+            "rect": [
+              346.5,
+              628.75,
+              353.25,
+              635.5
+            ]
+          },
+          {
+            "id": "engine-005",
+            "rect": [
+              353.25,
+              628.75,
+              360.0,
+              635.5
+            ]
+          },
+          {
+            "id": "engine-006",
+            "rect": [
+              360.0,
+              628.75,
+              366.75,
+              635.5
+            ]
+          },
+          {
+            "id": "engine-007",
+            "rect": [
+              366.75,
+              628.75,
+              373.5,
+              635.5
+            ]
+          },
+          {
+            "id": "engine-008",
+            "rect": [
+              373.5,
+              628.75,
+              380.25,
+              635.5
+            ]
+          },
+          {
+            "id": "engine-009",
+            "rect": [
+              346.5,
+              635.5,
+              353.25,
+              642.25
+            ]
+          },
+          {
+            "id": "engine-010",
+            "rect": [
+              353.25,
+              635.5,
+              360.0,
+              642.25
+            ]
+          },
+          {
+            "id": "engine-011",
+            "rect": [
+              360.0,
+              635.5,
+              366.75,
+              642.25
+            ]
+          },
+          {
+            "id": "engine-012",
+            "rect": [
+              366.75,
+              635.5,
+              373.5,
+              642.25
+            ]
+          },
+          {
+            "id": "engine-013",
+            "rect": [
+              373.5,
+              635.5,
+              380.25,
+              642.25
+            ]
+          },
+          {
+            "id": "engine-014",
+            "rect": [
+              346.5,
+              642.25,
+              353.25,
+              649.0
+            ]
+          },
+          {
+            "id": "engine-015",
+            "rect": [
+              353.25,
+              642.25,
+              360.0,
+              649.0
+            ]
+          },
+          {
+            "id": "engine-016",
+            "rect": [
+              360.0,
+              642.25,
+              366.75,
+              649.0
+            ]
+          },
+          {
+            "id": "engine-017",
+            "rect": [
+              366.75,
+              642.25,
+              373.5,
+              649.0
+            ]
+          },
+          {
+            "id": "engine-018",
+            "rect": [
+              373.5,
+              642.25,
+              380.25,
+              649.0
+            ]
+          },
+          {
+            "id": "engine-019",
+            "rect": [
+              353.25,
+              649.0,
+              360.0,
+              655.75
+            ]
+          },
+          {
+            "id": "engine-020",
+            "rect": [
+              360.0,
+              649.0,
+              366.75,
+              655.75
+            ]
+          },
+          {
+            "id": "engine-021",
+            "rect": [
+              366.75,
+              649.0,
+              373.5,
+              655.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-24"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 12
+      },
+      {
+        "id": "power-capacitor",
+        "kind": "capacitor",
+        "section": "primary",
+        "armour": 6,
+        "verified": true,
+        "boxes": 24,
+        "rows": [
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "power-capacitor-001",
+            "rect": [
+              236.25,
+              624.25,
+              243.0,
+              631.0
+            ]
+          },
+          {
+            "id": "power-capacitor-002",
+            "rect": [
+              243.0,
+              624.25,
+              249.75,
+              631.0
+            ]
+          },
+          {
+            "id": "power-capacitor-003",
+            "rect": [
+              256.5,
+              624.25,
+              263.25,
+              631.0
+            ]
+          },
+          {
+            "id": "power-capacitor-004",
+            "rect": [
+              263.25,
+              624.25,
+              270.0,
+              631.0
+            ]
+          },
+          {
+            "id": "power-capacitor-005",
+            "rect": [
+              236.25,
+              631.0,
+              243.0,
+              637.75
+            ]
+          },
+          {
+            "id": "power-capacitor-006",
+            "rect": [
+              243.0,
+              631.0,
+              249.75,
+              637.75
+            ]
+          },
+          {
+            "id": "power-capacitor-007",
+            "rect": [
+              249.75,
+              631.0,
+              256.5,
+              637.75
+            ]
+          },
+          {
+            "id": "power-capacitor-008",
+            "rect": [
+              256.5,
+              631.0,
+              263.25,
+              637.75
+            ]
+          },
+          {
+            "id": "power-capacitor-009",
+            "rect": [
+              263.25,
+              631.0,
+              270.0,
+              637.75
+            ]
+          },
+          {
+            "id": "power-capacitor-010",
+            "rect": [
+              236.25,
+              637.75,
+              243.0,
+              644.5
+            ]
+          },
+          {
+            "id": "power-capacitor-011",
+            "rect": [
+              243.0,
+              637.75,
+              249.75,
+              644.5
+            ]
+          },
+          {
+            "id": "power-capacitor-012",
+            "rect": [
+              249.75,
+              637.75,
+              256.5,
+              644.5
+            ]
+          },
+          {
+            "id": "power-capacitor-013",
+            "rect": [
+              256.5,
+              637.75,
+              263.25,
+              644.5
+            ]
+          },
+          {
+            "id": "power-capacitor-014",
+            "rect": [
+              263.25,
+              637.75,
+              270.0,
+              644.5
+            ]
+          },
+          {
+            "id": "power-capacitor-015",
+            "rect": [
+              236.25,
+              644.5,
+              243.0,
+              651.25
+            ]
+          },
+          {
+            "id": "power-capacitor-016",
+            "rect": [
+              243.0,
+              644.5,
+              249.75,
+              651.25
+            ]
+          },
+          {
+            "id": "power-capacitor-017",
+            "rect": [
+              249.75,
+              644.5,
+              256.5,
+              651.25
+            ]
+          },
+          {
+            "id": "power-capacitor-018",
+            "rect": [
+              256.5,
+              644.5,
+              263.25,
+              651.25
+            ]
+          },
+          {
+            "id": "power-capacitor-019",
+            "rect": [
+              263.25,
+              644.5,
+              270.0,
+              651.25
+            ]
+          },
+          {
+            "id": "power-capacitor-020",
+            "rect": [
+              236.25,
+              651.25,
+              243.0,
+              658.0
+            ]
+          },
+          {
+            "id": "power-capacitor-021",
+            "rect": [
+              243.0,
+              651.25,
+              249.75,
+              658.0
+            ]
+          },
+          {
+            "id": "power-capacitor-022",
+            "rect": [
+              249.75,
+              651.25,
+              256.5,
+              658.0
+            ]
+          },
+          {
+            "id": "power-capacitor-023",
+            "rect": [
+              256.5,
+              651.25,
+              263.25,
+              658.0
+            ]
+          },
+          {
+            "id": "power-capacitor-024",
+            "rect": [
+              263.25,
+              651.25,
+              270.0,
+              658.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-25"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "rechargeRate": 10
+      },
+      {
+        "id": "aft-structure",
+        "kind": "structure",
+        "section": "aft",
+        "armour": 6,
+        "verified": true,
+        "boxes": 54,
+        "rows": [
+          18,
+          18,
+          18
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft-structure-001",
+            "rect": [
+              249.75,
+              691.75,
+              256.5,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-002",
+            "rect": [
+              256.5,
+              691.75,
+              263.25,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-003",
+            "rect": [
+              263.25,
+              691.75,
+              270.0,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-004",
+            "rect": [
+              270.0,
+              691.75,
+              276.75,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-005",
+            "rect": [
+              276.75,
+              691.75,
+              283.5,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-006",
+            "rect": [
+              283.5,
+              691.75,
+              290.25,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-007",
+            "rect": [
+              290.25,
+              691.75,
+              297.0,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-008",
+            "rect": [
+              297.0,
+              691.75,
+              303.75,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-009",
+            "rect": [
+              303.75,
+              691.75,
+              310.5,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-010",
+            "rect": [
+              310.5,
+              691.75,
+              317.25,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-011",
+            "rect": [
+              317.25,
+              691.75,
+              324.0,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-012",
+            "rect": [
+              324.0,
+              691.75,
+              330.75,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-013",
+            "rect": [
+              330.75,
+              691.75,
+              337.5,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-014",
+            "rect": [
+              337.5,
+              691.75,
+              344.25,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-015",
+            "rect": [
+              344.25,
+              691.75,
+              351.0,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-016",
+            "rect": [
+              351.0,
+              691.75,
+              357.75,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-017",
+            "rect": [
+              357.75,
+              691.75,
+              364.5,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-018",
+            "rect": [
+              364.5,
+              691.75,
+              371.25,
+              698.5
+            ]
+          },
+          {
+            "id": "aft-structure-019",
+            "rect": [
+              249.75,
+              698.5,
+              256.5,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-020",
+            "rect": [
+              256.5,
+              698.5,
+              263.25,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-021",
+            "rect": [
+              263.25,
+              698.5,
+              270.0,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-022",
+            "rect": [
+              270.0,
+              698.5,
+              276.75,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-023",
+            "rect": [
+              276.75,
+              698.5,
+              283.5,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-024",
+            "rect": [
+              283.5,
+              698.5,
+              290.25,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-025",
+            "rect": [
+              290.25,
+              698.5,
+              297.0,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-026",
+            "rect": [
+              297.0,
+              698.5,
+              303.75,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-027",
+            "rect": [
+              303.75,
+              698.5,
+              310.5,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-028",
+            "rect": [
+              310.5,
+              698.5,
+              317.25,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-029",
+            "rect": [
+              317.25,
+              698.5,
+              324.0,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-030",
+            "rect": [
+              324.0,
+              698.5,
+              330.75,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-031",
+            "rect": [
+              330.75,
+              698.5,
+              337.5,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-032",
+            "rect": [
+              337.5,
+              698.5,
+              344.25,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-033",
+            "rect": [
+              344.25,
+              698.5,
+              351.0,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-034",
+            "rect": [
+              351.0,
+              698.5,
+              357.75,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-035",
+            "rect": [
+              357.75,
+              698.5,
+              364.5,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-036",
+            "rect": [
+              364.5,
+              698.5,
+              371.25,
+              705.25
+            ]
+          },
+          {
+            "id": "aft-structure-037",
+            "rect": [
+              249.75,
+              705.25,
+              256.5,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-038",
+            "rect": [
+              256.5,
+              705.25,
+              263.25,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-039",
+            "rect": [
+              263.25,
+              705.25,
+              270.0,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-040",
+            "rect": [
+              270.0,
+              705.25,
+              276.75,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-041",
+            "rect": [
+              276.75,
+              705.25,
+              283.5,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-042",
+            "rect": [
+              283.5,
+              705.25,
+              290.25,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-043",
+            "rect": [
+              290.25,
+              705.25,
+              297.0,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-044",
+            "rect": [
+              297.0,
+              705.25,
+              303.75,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-045",
+            "rect": [
+              303.75,
+              705.25,
+              310.5,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-046",
+            "rect": [
+              310.5,
+              705.25,
+              317.25,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-047",
+            "rect": [
+              317.25,
+              705.25,
+              324.0,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-048",
+            "rect": [
+              324.0,
+              705.25,
+              330.75,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-049",
+            "rect": [
+              330.75,
+              705.25,
+              337.5,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-050",
+            "rect": [
+              337.5,
+              705.25,
+              344.25,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-051",
+            "rect": [
+              344.25,
+              705.25,
+              351.0,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-052",
+            "rect": [
+              351.0,
+              705.25,
+              357.75,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-053",
+            "rect": [
+              357.75,
+              705.25,
+              364.5,
+              712.0
+            ]
+          },
+          {
+            "id": "aft-structure-054",
+            "rect": [
+              364.5,
+              705.25,
+              371.25,
+              712.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-26"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review"
+      },
+      {
+        "id": "em-shield-aft-port",
+        "kind": "shield",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "em-shield-aft-port-001",
+            "rect": [
+              119.25,
+              709.75,
+              126.0,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-port-002",
+            "rect": [
+              126.0,
+              709.75,
+              132.75,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-port-003",
+            "rect": [
+              132.75,
+              709.75,
+              139.5,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-port-004",
+            "rect": [
+              119.25,
+              716.5,
+              126.0,
+              723.25
+            ]
+          },
+          {
+            "id": "em-shield-aft-port-005",
+            "rect": [
+              126.0,
+              716.5,
+              132.75,
+              723.25
+            ]
+          },
+          {
+            "id": "em-shield-aft-port-006",
+            "rect": [
+              132.75,
+              716.5,
+              139.5,
+              723.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-27"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "shieldFactor": 4,
+        "arc": {
+          "verified": true,
+          "start": 120,
+          "end": 300,
+          "coverageDegrees": 180,
+          "orientation": "aft-port",
+          "source": "SCS shaded arc glyph matched to shield installation by position; source extraction candidate"
+        },
+        "mountNumber": 7
+      },
+      {
+        "id": "em-shield-aft-starboard",
+        "kind": "shield",
+        "section": "aft",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "em-shield-aft-starboard-001",
+            "rect": [
+              479.25,
+              709.75,
+              486.0,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-starboard-002",
+            "rect": [
+              486.0,
+              709.75,
+              492.75,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-starboard-003",
+            "rect": [
+              492.75,
+              709.75,
+              499.5,
+              716.5
+            ]
+          },
+          {
+            "id": "em-shield-aft-starboard-004",
+            "rect": [
+              479.25,
+              716.5,
+              486.0,
+              723.25
+            ]
+          },
+          {
+            "id": "em-shield-aft-starboard-005",
+            "rect": [
+              486.0,
+              716.5,
+              492.75,
+              723.25
+            ]
+          },
+          {
+            "id": "em-shield-aft-starboard-006",
+            "rect": [
+              492.75,
+              716.5,
+              499.5,
+              723.25
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-28"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "shieldFactor": 4,
+        "arc": {
+          "verified": true,
+          "start": 60,
+          "end": 240,
+          "coverageDegrees": 180,
+          "orientation": "aft-starboard",
+          "source": "SCS shaded arc glyph matched to shield installation by position; source extraction candidate"
+        },
+        "mountNumber": 8
+      },
+      {
+        "id": "aft-thruster-starboard-outer",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 5,
+        "verified": true,
+        "boxes": 11,
+        "rows": [
+          3,
+          3,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft-thruster-starboard-outer-001",
+            "rect": [
+              430.75,
+              718.75,
+              437.5,
+              725.5
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-002",
+            "rect": [
+              437.5,
+              718.75,
+              444.25,
+              725.5
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-003",
+            "rect": [
+              444.25,
+              718.75,
+              451.0,
+              725.5
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-004",
+            "rect": [
+              430.75,
+              725.5,
+              437.5,
+              732.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-005",
+            "rect": [
+              437.5,
+              725.5,
+              444.25,
+              732.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-006",
+            "rect": [
+              444.25,
+              725.5,
+              451.0,
+              732.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-007",
+            "rect": [
+              424.0,
+              732.25,
+              430.75,
+              739.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-008",
+            "rect": [
+              430.75,
+              732.25,
+              437.5,
+              739.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-009",
+            "rect": [
+              437.5,
+              732.25,
+              444.25,
+              739.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-010",
+            "rect": [
+              444.25,
+              732.25,
+              451.0,
+              739.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-outer-011",
+            "rect": [
+              451.0,
+              732.25,
+              457.75,
+              739.0
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-29"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 3
+      },
+      {
+        "id": "aft-thruster-port-outer",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 5,
+        "verified": true,
+        "boxes": 11,
+        "rows": [
+          3,
+          3,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft-thruster-port-outer-001",
+            "rect": [
+              169.75,
+              719.167,
+              176.5,
+              725.917
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-002",
+            "rect": [
+              176.5,
+              719.167,
+              183.25,
+              725.917
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-003",
+            "rect": [
+              183.25,
+              719.167,
+              190.0,
+              725.917
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-004",
+            "rect": [
+              169.75,
+              725.917,
+              176.5,
+              732.667
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-005",
+            "rect": [
+              176.5,
+              725.917,
+              183.25,
+              732.667
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-006",
+            "rect": [
+              183.25,
+              725.917,
+              190.0,
+              732.667
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-007",
+            "rect": [
+              163.0,
+              732.667,
+              169.75,
+              739.417
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-008",
+            "rect": [
+              169.75,
+              732.667,
+              176.5,
+              739.417
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-009",
+            "rect": [
+              176.5,
+              732.667,
+              183.25,
+              739.417
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-010",
+            "rect": [
+              183.25,
+              732.667,
+              190.0,
+              739.417
+            ]
+          },
+          {
+            "id": "aft-thruster-port-outer-011",
+            "rect": [
+              190.0,
+              732.667,
+              196.75,
+              739.417
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-30"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 3
+      },
+      {
+        "id": "aft-thruster-port-inner",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 5,
+        "verified": true,
+        "boxes": 11,
+        "rows": [
+          3,
+          3,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft-thruster-port-inner-001",
+            "rect": [
+              228.25,
+              734.5,
+              235.0,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-002",
+            "rect": [
+              235.0,
+              734.5,
+              241.75,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-003",
+            "rect": [
+              241.75,
+              734.5,
+              248.5,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-004",
+            "rect": [
+              228.25,
+              741.25,
+              235.0,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-005",
+            "rect": [
+              235.0,
+              741.25,
+              241.75,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-006",
+            "rect": [
+              241.75,
+              741.25,
+              248.5,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-007",
+            "rect": [
+              221.5,
+              748.0,
+              228.25,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-008",
+            "rect": [
+              228.25,
+              748.0,
+              235.0,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-009",
+            "rect": [
+              235.0,
+              748.0,
+              241.75,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-010",
+            "rect": [
+              241.75,
+              748.0,
+              248.5,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-port-inner-011",
+            "rect": [
+              248.5,
+              748.0,
+              255.25,
+              754.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-31"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 3
+      },
+      {
+        "id": "aft-thruster-starboard-inner",
+        "kind": "thruster",
+        "section": "aft",
+        "armour": 5,
+        "verified": true,
+        "boxes": 11,
+        "rows": [
+          3,
+          3,
+          5
+        ],
+        "damageBoxes": [
+          {
+            "id": "aft-thruster-starboard-inner-001",
+            "rect": [
+              372.25,
+              734.5,
+              379.0,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-002",
+            "rect": [
+              379.0,
+              734.5,
+              385.75,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-003",
+            "rect": [
+              385.75,
+              734.5,
+              392.5,
+              741.25
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-004",
+            "rect": [
+              372.25,
+              741.25,
+              379.0,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-005",
+            "rect": [
+              379.0,
+              741.25,
+              385.75,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-006",
+            "rect": [
+              385.75,
+              741.25,
+              392.5,
+              748.0
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-007",
+            "rect": [
+              365.5,
+              748.0,
+              372.25,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-008",
+            "rect": [
+              372.25,
+              748.0,
+              379.0,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-009",
+            "rect": [
+              379.0,
+              748.0,
+              385.75,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-010",
+            "rect": [
+              385.75,
+              748.0,
+              392.5,
+              754.75
+            ]
+          },
+          {
+            "id": "aft-thruster-starboard-inner-011",
+            "rect": [
+              392.5,
+              748.0,
+              399.25,
+              754.75
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-33"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "iconValue": 3
+      },
+      {
+        "id": "jump-drive",
+        "kind": "jump-engine",
+        "section": "aft",
+        "armour": 5,
+        "verified": true,
+        "boxes": 16,
+        "rows": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "jump-drive-001",
+            "rect": [
+              299.25,
+              734.5,
+              306.0,
+              741.25
+            ]
+          },
+          {
+            "id": "jump-drive-002",
+            "rect": [
+              306.0,
+              734.5,
+              312.75,
+              741.25
+            ]
+          },
+          {
+            "id": "jump-drive-003",
+            "rect": [
+              312.75,
+              734.5,
+              319.5,
+              741.25
+            ]
+          },
+          {
+            "id": "jump-drive-004",
+            "rect": [
+              292.5,
+              741.25,
+              299.25,
+              748.0
+            ]
+          },
+          {
+            "id": "jump-drive-005",
+            "rect": [
+              299.25,
+              741.25,
+              306.0,
+              748.0
+            ]
+          },
+          {
+            "id": "jump-drive-006",
+            "rect": [
+              306.0,
+              741.25,
+              312.75,
+              748.0
+            ]
+          },
+          {
+            "id": "jump-drive-007",
+            "rect": [
+              312.75,
+              741.25,
+              319.5,
+              748.0
+            ]
+          },
+          {
+            "id": "jump-drive-008",
+            "rect": [
+              319.5,
+              741.25,
+              326.25,
+              748.0
+            ]
+          },
+          {
+            "id": "jump-drive-009",
+            "rect": [
+              292.5,
+              748.0,
+              299.25,
+              754.75
+            ]
+          },
+          {
+            "id": "jump-drive-010",
+            "rect": [
+              299.25,
+              748.0,
+              306.0,
+              754.75
+            ]
+          },
+          {
+            "id": "jump-drive-011",
+            "rect": [
+              306.0,
+              748.0,
+              312.75,
+              754.75
+            ]
+          },
+          {
+            "id": "jump-drive-012",
+            "rect": [
+              312.75,
+              748.0,
+              319.5,
+              754.75
+            ]
+          },
+          {
+            "id": "jump-drive-013",
+            "rect": [
+              319.5,
+              748.0,
+              326.25,
+              754.75
+            ]
+          },
+          {
+            "id": "jump-drive-014",
+            "rect": [
+              299.25,
+              754.75,
+              306.0,
+              761.5
+            ]
+          },
+          {
+            "id": "jump-drive-015",
+            "rect": [
+              306.0,
+              754.75,
+              312.75,
+              761.5
+            ]
+          },
+          {
+            "id": "jump-drive-016",
+            "rect": [
+              312.75,
+              754.75,
+              319.5,
+              761.5
+            ]
+          }
+        ],
+        "sourceGroups": [
+          "grid-32"
+        ],
+        "auditSource": "SCS extraction; record is disabled pending independent source review",
+        "powerRequired": 5
+      }
+    ]
+  },
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        4,
+        "retro_thrust"
+      ],
+      [
+        5,
+        10,
+        "lightning_cannon"
+      ],
+      [
+        11,
+        18,
+        "forward_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "side": [
+      [
+        1,
+        5,
+        "side_thrust"
+      ],
+      [
+        6,
+        7,
+        "em_shield"
+      ],
+      [
+        8,
+        11,
+        "lightning_cannon"
+      ],
+      [
+        12,
+        18,
+        "side_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        6,
+        "main_thrust"
+      ],
+      [
+        7,
+        8,
+        "jump_drive"
+      ],
+      [
+        9,
+        10,
+        "em_shield"
+      ],
+      [
+        11,
+        18,
+        "aft_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        10,
+        "primary_structure"
+      ],
+      [
+        11,
+        12,
+        "self_repair"
+      ],
+      [
+        13,
+        14,
+        "sensors"
+      ],
+      [
+        15,
+        16,
+        "engine"
+      ],
+      [
+        17,
+        17,
+        "hangar"
+      ],
+      [
+        18,
+        19,
+        "power_capacitor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ]
+  },
+  "hitLocationOverrides": {
+    "forward": {
+      "retro_thrust": [
+        "retro-thrust"
+      ],
+      "lightning_cannon": [
+        "lightning-1",
+        "lightning-2",
+        "lightning-3",
+        "lightning-4"
+      ],
+      "forward_structure": [
+        "forward-structure"
+      ]
+    },
+    "side": {
+      "side_thrust": [
+        "port-thrusters",
+        "starboard-thrusters"
+      ],
+      "em_shield": [
+        "em-shield-port",
+        "em-shield-starboard"
+      ],
+      "lightning_cannon": [
+        "lightning-1",
+        "lightning-2",
+        "lightning-3",
+        "lightning-4"
+      ],
+      "side_structure": [
+        "port-structure",
+        "starboard-structure"
+      ]
+    },
+    "aft": {
+      "main_thrust": [
+        "aft-thruster-starboard-outer",
+        "aft-thruster-port-outer",
+        "aft-thruster-port-inner",
+        "aft-thruster-starboard-inner"
+      ],
+      "jump_drive": [
+        "jump-drive"
+      ],
+      "em_shield": [
+        "em-shield-aft-port",
+        "em-shield-aft-starboard"
+      ],
+      "aft_structure": [
+        "aft-structure"
+      ]
+    },
+    "primary": {
+      "primary_structure": [
+        "primary-structure"
+      ],
+      "self_repair": [
+        "self-repair"
+      ],
+      "sensors": [
+        "sensors"
+      ],
+      "engine": [
+        "engine"
+      ],
+      "hangar": [
+        "hangar"
+      ],
+      "power_capacitor": [
+        "power-capacitor"
+      ],
+      "command": [
+        "command"
+      ]
+    },
+    "port": {
+      "side_thrust": [
+        "port-thrusters"
+      ],
+      "em_shield": [
+        "em-shield-port"
+      ],
+      "lightning_cannon": [
+        "lightning-1",
+        "lightning-2"
+      ],
+      "side_structure": [
+        "port-structure"
+      ]
+    },
+    "starboard": {
+      "side_thrust": [
+        "starboard-thrusters"
+      ],
+      "em_shield": [
+        "em-shield-starboard"
+      ],
+      "lightning_cannon": [
+        "lightning-3",
+        "lightning-4"
+      ],
+      "side_structure": [
+        "starboard-structure"
+      ]
+    }
+  },
+  "smallCraftDamageTracks": {
+    "ordinaryShuttles": [
+      [
+        {
+          "id": "shuttle-1-001",
+          "rect": [
+            405.0,
+            203.5,
+            411.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-002",
+          "rect": [
+            411.75,
+            203.5,
+            418.5,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-003",
+          "rect": [
+            418.5,
+            203.5,
+            425.25,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-004",
+          "rect": [
+            425.25,
+            203.5,
+            432.0,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-005",
+          "rect": [
+            432.0,
+            203.5,
+            438.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-006",
+          "rect": [
+            438.75,
+            203.5,
+            445.5,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-007",
+          "rect": [
+            445.5,
+            203.5,
+            452.25,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-008",
+          "rect": [
+            452.25,
+            203.5,
+            459.0,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-009",
+          "rect": [
+            459.0,
+            203.5,
+            465.75,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-010",
+          "rect": [
+            465.75,
+            203.5,
+            472.5,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-011",
+          "rect": [
+            472.5,
+            203.5,
+            479.25,
+            210.25
+          ]
+        },
+        {
+          "id": "shuttle-1-012",
+          "rect": [
+            479.25,
+            203.5,
+            486.0,
+            210.25
+          ]
+        }
+      ],
+      [
+        {
+          "id": "shuttle-2-001",
+          "rect": [
+            405.0,
+            212.5,
+            411.75,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-002",
+          "rect": [
+            411.75,
+            212.5,
+            418.5,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-003",
+          "rect": [
+            418.5,
+            212.5,
+            425.25,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-004",
+          "rect": [
+            425.25,
+            212.5,
+            432.0,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-005",
+          "rect": [
+            432.0,
+            212.5,
+            438.75,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-006",
+          "rect": [
+            438.75,
+            212.5,
+            445.5,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-007",
+          "rect": [
+            445.5,
+            212.5,
+            452.25,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-008",
+          "rect": [
+            452.25,
+            212.5,
+            459.0,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-009",
+          "rect": [
+            459.0,
+            212.5,
+            465.75,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-010",
+          "rect": [
+            465.75,
+            212.5,
+            472.5,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-011",
+          "rect": [
+            472.5,
+            212.5,
+            479.25,
+            219.25
+          ]
+        },
+        {
+          "id": "shuttle-2-012",
+          "rect": [
+            479.25,
+            212.5,
+            486.0,
+            219.25
+          ]
+        }
+      ]
+    ]
+  },
+  "damageDiagram": {
+    "status": "source-vector-extracted; disabled draft pending independent review",
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": false,
+    "totalBoxes": 603,
+    "sourceSha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
+    "smallCraftBoxes": 24,
+    "totalSmallCraftBoxes": 24
+  },
+  "scsImage": "/images/vorlon-light-cruiser-v2-schematic.svg",
+  "modelDeferred": false,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "sourceMechanics": [
+    {
+      "id": "vorlon-capacitor-power",
+      "kind": "mechanic",
+      "description": "Shared Vorlon capacitor charge, recharge, damage, allocation and payment lifecycle for the Light Cruiser.",
+      "sourceReference": "2E Rules Compendium pp234\u2013235"
+    },
+    {
+      "id": "vorlon-light-cruiser-lightning-profile",
+      "kind": "mechanic",
+      "description": "Light Cruiser lightning strength selector maps one through four active cannon prongs to the four printed card profiles; all costs are paid from capacitor charge.",
+      "sourceReference": "Vorlon Light Cruiser SCS, Version 2: 2E/SF p1; Rules Compendium pp89\u201390"
+    }
+  ],
+  "vorlonWeaponProfile": "lightCruiser",
+  "modelUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":9.8,"previewSize":19.6,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true
+}

@@ -8,7 +8,7 @@ import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import React,{useState} from 'react';
 import {hullProfile} from '../shared/vorchar.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
-import {elintBudget,validateElint,ewKey,fixedEWForUnits} from '../shared/elint.mjs';
+import {elintBudget,validateElint,ewKey,fixedEWForUnits,individualFighterEW} from '../shared/elint.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
 function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select aria-label={label} value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
@@ -21,7 +21,7 @@ export function EWActions(props){
 }
 function EWAllocation({t,ship,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),crew=crewFor(hull),e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(purchasedUsableEW(e,t.powerAllocation)),limit=e.offensiveLimited?Math.floor(available/2):available;
- const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.owner_id!==ship.owner_id)];
+ const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&(x.owner_id!==ship.owner_id||scout&&individualFighterEW(x)))];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
  const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
  const g=graviticShieldConfig(hull),projectors=Object.values(g?.emitters??{}).filter(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,turn,e.destroyedSystems,t.powerAllocation?.deactivated??[]));
@@ -35,6 +35,9 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  const armour=t.advancedSystems?.adaptiveArmour,[adaptiveArmour,setAdaptiveArmour]=useState({}),adaptive=armour?adaptiveOptions(armour,turn):null;
  const adaptiveSpent=sum(adaptiveArmour),priorSpent=Object.entries(adaptiveArmour).reduce((a,[c,n])=>a+Math.max(0,n-(adaptive?.learned[c]??0)),0);
  const adaptiveRequired=!!adaptive&&armour.lastEWTurn<turn&&Object.values(adaptive.available).some(n=>n>0);
+ const [fighterAdaptiveArmour,setFighterAdaptiveArmour]=useState({}),fighterOptions=detail.fighterAdaptiveOptions??[];
+ const fighterChoices=o=>fighterAdaptiveArmour[o.flightId]?.[o.slot]??{};
+ const fighterOver=fighterOptions.some(o=>sum(fighterChoices(o))>o.remaining);
  const attack=sum(offensive),spent=defensive+attack+elintBudget(elint)+closeCombatReserve;
  let error='';try{validateElint({ship,units,offensive,elint,fixed:!!e.ewLock});if(isLightCombatVessel(hull)&&!e.ewLock)validateLcvEW({available,offensive,defensive,closeCombat:closeCombatReserve,other:elintBudget(elint),offensiveCap:limit});}catch(err){error=err.message;}
  const update=(field,id,n)=>setElint(old=>({...old,[field]:{...old[field],[id]:n}}));
@@ -45,7 +48,7 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  {enemies.some(x=>x.kind==='shuttle')&&<p>Each Shuttle Group Shares Its Offensive EW Lock-On (Up To Six Individual Shuttles).</p>}
  {scout&&<fieldset><legend>ELINT Fleet Support</legend><p>Support uses this same EW pool. Ranges for offensive, defensive and disruption support must be legal now and when weapons fire.</p>
  <Amount label="Blanket Protection · 4 EW Per +1 DEW Within 20 Hexes At Fire" min={e.ewLock?1:4} max={available} value={elint.blanket||0} onChange={n=>{setElint(n?{blanket:n,defensive:{},disruption:{}}:{...elint,blanket:0});if(n)setOffensive(old=>Object.fromEntries(Object.entries(old).filter(([id])=>enemies.some(x=>x.id===id))));}}/>
- {!elint.blanket&&<><h3>Offensive Support</h3><p>Spend 1 OEW to link each friendly ship, and at least 2 OEW against its enemy. That ship must commit at least 2 own OEW against the same enemy. Each pair of scout OEW adds +1; only the best scout applies. Both ships must be within 30 hexes of the scout.</p>
+ {!elint.blanket&&<><h3>Offensive Support</h3><p>Spend 1 OEW to link each friendly ship, and at least 2 OEW against its enemy. That ship must commit at least 2 own OEW against the same enemy. Each pair of scout OEW adds +1; only the best scout applies. Both units must be within 30 hexes of the scout. A super-heavy Assault Fighter uses its printed offensive bonus to qualify and receives full ship-rate loans.</p>
  {friends.filter(x=>x.kind!=='shuttle'&&(hexDistance(ship,x)<=30||offensive[x.id])).map(x=><Amount key={x.id} label={'Friendly OEW Link · '+x.label} value={offensive[x.id]||0} max={limit} onChange={n=>setOffensive(old=>({...old,[x.id]:n}))}/>)}
  <h3>Defensive Support</h3><p>Each pair of EW loaned to a friendly unit adds +1 DEW. Maximum range 50 hexes. Loans cannot reduce its defence below zero.</p>
  {friends.filter(x=>hexDistance(ship,x)<=50||elint.defensive?.[x.id]).map(x=><Amount key={x.id} label={'Loan DEW · '+x.label} min={e.ewLock?1:2} value={elint.defensive?.[x.id]||0} max={available} onChange={n=>update('defensive',x.id,n)}/>)}
@@ -54,8 +57,9 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  </fieldset>}
  {projectors.length>0&&<fieldset><legend>Shield Projectors · Public EW Announcement</legend><p>Choose A Friendly Target Now. At Fire It Must Be Within Five Hexes And The Projector's Arc. A Projecting Emitter Cannot Protect Its Own Platform.</p>{projectors.map(x=><label key={x.id}>{x.id.replaceAll('_',' ')}<select value={projectorOrders[x.id]??''} onChange={ev=>setProjectorOrders(old=>({...old,[x.id]:ev.target.value}))}><option value="">Protect Own Platform</option>{projectorTargets.map(y=><option key={y.key} value={y.key}>{y.label}</option>)}</select></label>)}</fieldset>}
  {adaptiveRequired&&<fieldset><legend>Adaptive Armour · Permanent Public Allocation</legend><p>{adaptive.remaining-adaptiveSpent} Of {armour.pool} Points Remaining · Separate From Sensor EW</p>{Object.entries(armour.allocated).map(([c,n])=><p key={c}>{weaponType(c).label} +{n} Armour</p>)}{Object.entries(adaptive.available).filter(([,n])=>n>0).map(([c,n])=><Amount key={c} label={'Add '+weaponType(c).label+' Armour'} value={adaptiveArmour[c]??0} max={Math.min(n,adaptive.remaining-adaptiveSpent+(adaptiveArmour[c]??0))} onChange={v=>setAdaptiveArmour(old=>({...old,[c]:v}))}/>)}{!Object.values(adaptive.available).some(Boolean)&&<p>No New Eligible Exposure This Turn.</p>}</fieldset>}
+ {fighterOptions.map(o=><fieldset key={o.flightId+':'+o.slot}><legend>{o.label} · Fighter {o.slot} Adaptive Armour</legend><p>{o.remaining-sum(fighterChoices(o))} Points Remaining</p>{Object.entries(o.available).filter(([,n])=>n>0).map(([c,n])=><Amount key={c} label={'Add '+weaponType(c).label+' Armour'} value={fighterChoices(o)[c]??0} max={Math.min(n,o.remaining-sum(fighterChoices(o))+(fighterChoices(o)[c]??0))} onChange={v=>setFighterAdaptiveArmour(old=>({...old,[o.flightId]:{...old[o.flightId],[o.slot]:{...old[o.flightId]?.[o.slot],[c]:v}}}))}/>)}</fieldset>)}
  {error&&<p className="error">{error}</p>}
- <button disabled={busy||!!error||spent>available||attack>limit||!!adaptive&&(adaptiveSpent>adaptive.remaining||priorSpent>adaptive.preRemaining)} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint,...(projectors.length?{shieldProjectors:Object.fromEntries(Object.entries(projectorOrders).filter(([,key])=>projectorTargets.some(y=>y.key===key)).map(([id,key])=>[id,projectorTargets.find(y=>y.key===key).target]))}:{}),...(adaptiveRequired?{adaptiveArmour}:{})})}>Lock EW Allocation</button></>;
+ <button disabled={busy||fighterOver||!!error||spent>available||attack>limit||!!adaptive&&(adaptiveSpent>adaptive.remaining||priorSpent>adaptive.preRemaining)} onClick={()=>send({type:'ew',defensive,closeCombatReserve,offensive:Object.fromEntries(Object.entries(offensive).filter(([,n])=>n)),elint,...(projectors.length?{shieldProjectors:Object.fromEntries(Object.entries(projectorOrders).filter(([,key])=>projectorTargets.some(y=>y.key===key)).map(([id,key])=>[id,projectorTargets.find(y=>y.key===key).target]))}:{}),...(adaptiveRequired?{adaptiveArmour}:{}),...(fighterOptions.length?{fighterAdaptiveArmour:Object.fromEntries([...new Set(fighterOptions.map(o=>o.flightId))].map(id=>[id,Object.fromEntries(fighterOptions.filter(o=>o.flightId===id).map(o=>[o.slot,fighterChoices(o)]))]))}:{})})}>Lock EW Allocation</button></>;
 }
 export function ElintDisruption({detail,userId,send,busy}){
  const r=detail.elintDisruption,[removed,setRemoved]=useState({});if(!r)return null;

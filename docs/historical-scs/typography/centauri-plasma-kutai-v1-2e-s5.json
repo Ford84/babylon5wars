@@ -1,17 +1,31 @@
 {
   "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-  "sourceReview": "Original published PDF font list and positioned text traces independently matched to existing live source text. The source fonts are unembedded. Retained the correct bundled City, Badloc, Engravers, Omni and OCR-A faces. Historical notes and service text use the original City size/coordinates and source glyph advances. No damage geometry was altered. Static fallback still has substituted outlines; not typography-certified.",
+  "configuration": "2047-2205",
+  "candidateRuntimeId": "centauri-plasma-kutai-v1-2e-s5",
+  "sourceReview": "Historical presentation correction against Showdowns-5/centauri plasma kutai gunship.pdf, Version 1: 2E/S5 p1. The original states Unreliable (After 2205): Vulnerable to Criticals. 2047–2205 displays No Unreliable trait, with service-period label. The printed 2047 commissioning year, 500 points, eight weapon mounts, armour, arcs, all non-text geometry, and all 316 ship and 20 printed shuttle-track coordinates are unchanged. Original unembedded PDF font names were inspected (City-Medium, BadlocICG, EngraversGothicBT-Regular, OCR-A, OmniBlack); live text retains project font mapping and new labels use City. Source-derived static preview inspected; exact bundled font rendering of the original unembedded static outlines is not independently verified. Registered-game Chromium and merge gate pending.",
   "requiredFonts": [
     {
-      "family": "Badloc ICG",
-      "role": "ship title and name/counter fields",
+      "family": "City",
+      "role": "specifications and historical notes",
       "samples": [
-        "Centauri Plasma Kutai Gunship"
+        "Class:",
+        "2047-2205",
+        "No Unreliable trait",
+        "2047-2205 only"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter fields",
+      "samples": [
+        "Centauri Plasma Kutai Gunship",
+        "Name:",
+        "Counter:"
       ]
     },
     {
       "family": "OCR-A BT",
-      "role": "movement table",
+      "role": "movement chart",
       "samples": [
         "Speed",
         "Turn Cost",
@@ -20,30 +34,28 @@
     },
     {
       "family": "Engravers Gothic BT",
-      "role": "armour and system ratings",
+      "role": "armour and ratings",
       "samples": [
+        "3",
+        "4",
         "5",
         "6"
       ]
     },
     {
       "family": "Omni Black",
-      "role": "section names and weapon numbers",
+      "role": "section and mount labels",
       "samples": [
         "FORWARD",
         "PRIMARY",
-        "AFT",
-        "PORT",
-        "STARBOARD"
-      ]
-    },
-    {
-      "family": "City",
-      "role": "body text",
-      "samples": [
-        "Service: 2047-2205",
-        "Point Value: 500"
+        "AFT"
       ]
     }
-  ]
+  ],
+  "artwork": {
+    "schematicSha256": "e0f40dcb5a554835f2711c4ce7fbccaa1bf022eb1867e0ae8613a20830189a2c",
+    "liveSha256": "056b847dcfbfe7eaf1b9b5ce8359288e3f1799554b3c6135a1bfb7c1915e1716"
+  },
+  "standaloneBrowserStatus": "pending",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate"
 }

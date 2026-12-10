@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,70);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,73);
  for(const id of ['heavy-bolter','medium-bolter','light-bolter','heavy-particle-cannon','class-lh-missile-rack'])assert.ok(WEAPON_CATALOG[id],id);
- assert.equal(WEAPON_CATALOG['lightning-cannon'].vorlonDynamicOnly,true);
+ for(const id of ['lightning-cannon','discharge-cannon','lightning-gun','discharge-pulsar'])assert.equal(WEAPON_CATALOG[id].vorlonDynamicOnly,true,id);
  assert.equal(WEAPON_CATALOG['discharge-gun'].verification.registeredForShipFire,false);
  assert.equal(weaponBehaviour('heavy-array').armourMode,'normal');
  assert.equal(weaponBehaviour('plasma-accelerator').variableCharge,true);
@@ -23,3 +23,18 @@ test('ship installations cannot mutate catalogue',()=>{
 import {NIAL_FLIGHT_DATA,TISHAT_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
 import {COMBAT_FLYER} from '../shared/combat-flyers.mjs';
 test('Shared light fusion weapon preserves Nial, Tishat and Combat Flyer printed combat values',()=>{const w=WEAPON_CATALOG['light-fusion-cannon'];assert.equal(w.damage,'1d6+4');assert.equal(w.rangePenaltyPerHex,-2);assert.equal(w.fireControl,null);for(const f of [NIAL_FLIGHT_DATA,TISHAT_FLIGHT_DATA]){assert.equal(f.weapon.damage,w.damage);assert.equal(f.weapon.rangePenaltyPerHex,w.rangePenaltyPerHex);assert.equal(f.weapon.linked,true);assert.equal(f.weapon.weaponClass,'molecular');}assert.equal(NIAL_FLIGHT_DATA.weapon.guns,3);assert.equal(TISHAT_FLIGHT_DATA.weapon.guns,2);assert.equal(COMBAT_FLYER.weapon.damage,w.damage);assert.equal(COMBAT_FLYER.weapon.rangePenaltyPerHex,w.rangePenaltyPerHex);assert.deepEqual(COMBAT_FLYER.weapon.gunIds,[1,2]);});
+
+// Centaurum v2 2E/WCR p1, corroborated by eight other Centauri SCS cards.
+test('Imperial Laser uses the printed five-point power demand without changing its firing profile',()=>{
+ const w=WEAPON_CATALOG['imperial-laser'];
+ assert.equal(w.powerRequired,5);
+ assert.equal(shipWeapon('imperial-laser',6).powerRequired,5);
+ assert.equal(shipWeapon('imperial-laser',6).mounts,6);
+ assert.equal(w.damage,'4d10+8');
+ assert.deepEqual(w.fireControl,[3,2,-5]);
+ assert.equal(w.rangePenaltyPerHex,-1);
+ assert.equal(w.rangeHexesPerStep,3);
+ assert.equal(w.armingTurns,4);
+ assert.deepEqual(w.modes,['Raking']);
+ assert.equal(weaponBehaviour('imperial-laser').rakingVolleySize,10);
+});

@@ -1,25 +1,23 @@
-import {existsSync,readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 export const reviewPath=id=>'docs/historical-scs/typography/'+id+'.json';
-let archives;
-function archiveRecords(){
- if(!archives){
-  archives=new Map();
-  for(const dir of readdirSync('ship-imports',{withFileTypes:true})){
-   const path='ship-imports/'+dir.name+'/ship.json';
-   if(!dir.isDirectory()||!existsSync(path))continue;
-   const h=JSON.parse(readFileSync(path,'utf8'));
-   if(typeof h.id!=='string')continue;
-   if(!archives.has(h.id)||dir.name===h.id)archives.set(h.id,{path,h});
-  }
- }
- return archives;
+// Legacy historical bundles predate canonical directory names. Resolve by the
+// recorded hull identity, preferring the canonical archive when present.
+const legacyArchiveDirs=Object.freeze({
+ 'centauri-accelerator-primus-v1-2e-s5':'accelerator-primus',
+ 'centauri-accelerator-primus-v1-2e-s5-2206':'accelerator-primus-2206',
+ 'centauri-kendari-upgraded-v2-2e-sf2':'kendari-upgraded',
+ 'centauri-kendari-upgraded-v2-2e-sf2-2196':'kendari-upgraded-2196'
+});
+function archivePath(id){
+ const canonical='ship-imports/'+id+'/ship.json';
+ return existsSync(canonical)?canonical:legacyArchiveDirs[id]?'ship-imports/'+legacyArchiveDirs[id]+'/ship.json':canonical;
 }
 export function historicalArchive(id){
- const record=archiveRecords().get(id);
- assert.ok(record,id+' archive not found by canonical hull ID');
- return record.h;
+ const hull=JSON.parse(readFileSync(archivePath(id),'utf8'));
+ assert.equal(hull.id,id,id+' historical archive identity mismatch');
+ return hull;
 }
 export function typographyReview(id){
  assert.match(id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -39,14 +37,22 @@ export function typographyReview(id){
  return review;
 }
 export function changedHistoricalSheets(paths){
- const changed=new Set(paths),candidates=new Set();
- for(const [id,{h}] of archiveRecords()){
-  if(!(h.historicalRefitOf||h.servicePeriod||existsSync(reviewPath(id))))continue;
-  const staticPath='public'+h.scsImage;
-  const livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+ const candidates=new Set();
+ const changed=new Set(paths);
+ for(const id of Object.keys(legacyArchiveDirs)){
+  const h=historicalArchive(id),staticPath='public'+h.scsImage,livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
   if(changed.has(staticPath)||changed.has(livePath)||changed.has(reviewPath(id)))candidates.add(id);
  }
- return [...candidates].sort();
+ for(const path of paths){
+  const match=path.match(/^public\/images\/([a-z0-9-]+)-live\.svg$/)||path.match(/^docs\/historical-scs\/typography\/([a-z0-9-]+)\.json$/);
+  if(match)candidates.add(match[1]);
+ }
+ return [...candidates].filter(id=>{
+  const path=archivePath(id);
+  if(!existsSync(path))return false;
+  const h=historicalArchive(id);
+  return !!(h.historicalRefitOf||h.servicePeriod||existsSync(reviewPath(id)));
+ }).sort();
 }
 if(process.argv[2]==='--changed'){
  const base=process.argv[3];assert.match(base??'',/^[a-f0-9]{40}$/);

@@ -1,3 +1,4 @@
+import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // Compendium, PDF pp74–75. Pause actual small-craft movement, not ship movement.
 // Decisions and dice belong to the correct player. One ledger per mount per turn.
@@ -49,7 +50,7 @@ function prepareDamage(s,p,target){
  let trace=[];
  if(target.kind==='fighter-flight'){
   let next=structuredClone(target);
-  for(const slot of p.hitSlots){const r=resolveFighterVolleys(next,{slot,direction:p.direction,volleys:[p.result.damagePerHit]});next=r.flight;trace.push(...r.results);}
+  for(const slot of p.hitSlots){const r=resolveFighterVolleys(next,{slot,direction:p.direction,volleys:[p.result.damagePerHit],shieldStrength:fighterShieldStrength(target),weaponCategory:'particle',weaponOrigin:'younger-race',turn:s.turn,attackId:p.id});next=r.flight;trace.push(...r.results);}
   Object.assign(target,stampFighterDamage(target,next,s.turn));
  }else if(r.hits){const result=applyShuttleVolleys(target,shuttleDamageState(target),{damage:r.damagePerHit});applyShuttleDamageState(target,result.state,s.turn);trace=result.trace;}
  p.trace=trace;p.stage='result';p.actorId=o.actorId;p.choices=[];
@@ -65,7 +66,7 @@ export function advancePulsarAttack(s,playerId,command,die,options={}){
  else if(p.stage==='aspect'){p.direction=command.value;prepareRoll(p);}
  else if(p.stage==='roll'){
   const defence=(target.kind==='fighter-flight'?fighterOperationalStats(target).defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[p.direction];
-  p.result=resolvePulsarOpportunity({opportunity:o,selectedSlots:p.selected,defence,die:scopedDice(die,{actorId:o.actorId,unitId:o.sourceId,targetId:o.targetId,attackId:p.id,label:'Pulsar Mine Attack'})});
+  p.result=resolvePulsarOpportunity({opportunity:o,selectedSlots:p.selected,defence:Math.max(0,defence-fighterShieldStrength(target)),die:scopedDice(die,{actorId:o.actorId,unitId:o.sourceId,targetId:o.targetId,attackId:p.id,label:'Pulsar Mine Attack'})});
   (s.pulsarLedgers??={})[p.key]=p.result.ledger;
   if(p.result.hits===p.selected.length)p.hitSlots=[...p.selected];
   prepareDamage(s,p,target);

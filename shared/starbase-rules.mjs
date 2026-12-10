@@ -1,3 +1,5 @@
+import {planetCrackerSystem} from './planet-cracker-beam.mjs';
+import {planetKillerMegaboxIds} from './planet-killer-source-layout.mjs';
 // B5W 2E Rules Compendium PDF pp115–117; Kitchen Sink §§9.4.1–9.4.8.
 // Base rules are selected by reviewed physical section data, never faction or size.
 const data=(h,id)=>h?.sourceMechanics?.find(m=>m.id===id)?.printedData;
@@ -19,11 +21,11 @@ const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f2304
 export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
-const megas=(h,s)=>data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[];
-export function damageCellCapacity(h,s,box){return isStarbase(h)&&megas(h,s).includes(box.id)?10:1;}
+const megas=(h,s)=>isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
+export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;
- return s.boxes+(isStarbase(h)?9*megas(h,s).length:0);
+ return s.boxes+9*megas(h,s).length;
 }
 // Mark complete ten-point cells first, ordinary boxes next; use an explicit
 // partial megabox when the remaining ordinary cells cannot represent the total.
@@ -180,12 +182,36 @@ export function baseSectionPowerDemand(hull,{ewPower=0,doubleMountPower={},tract
 export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){return systems(hull).filter(s=>s.kind==='sensor'&&!destroyed.includes(s.id)&&!deactivated.includes(s.id)).reduce((n,s)=>n+Math.max(0,(s.sensorStrength??s.iconValue??0)-(trial.condition?.effects?.baseSensorLoss?.[s.id]??0)),0);}
 
 // A destroyed called side system reverts to random location in that side.
+// Compendium PDF pp48,112,236: ordinary called shots may only hit exposed
+// systems, primary weapons bearing on the attacker, or side thrusters on
+// HCV/medium hulls. LCVs allow only weapons. Shadow systems are prohibited.
+// Geometry is checked at declaration; this predicate also protects replay.
+export function ordinaryCalledSystemEligible(h,s){
+ if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
+ if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
+ if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
+ // Preserve existing special Aegis exception. Nonstandard First One hulls
+ // are left to their own reviewed rules instead of inferring exposed systems.
+ if(s.kind==='aegis-sensor-pod')return true;
+ if(h.firstOne?.technology||h.firstOneTechnology||h.powerModel==='capacitor')return false;
+ const lcv=['light_combat','light-combat-vessel','light_combat_vessel','lcv'].includes(h.class);
+ if(lcv)return s.kind==='weapon';
+ if(!['medium','heavy_combat','capital','enormous','osat','orbital_satellite'].includes(h.class))return false;
+ if(s.section!=='primary')return ['forward','aft','port','starboard'].includes(s.section);
+ if(s.kind==='weapon')return true;
+ return s.kind==='thruster'&&['medium','heavy_combat'].includes(h.class)&&['port','starboard'].includes(ordinaryCalledSideThruster(s));
+}
+export function ordinaryCalledSideThruster(s){
+ const side=s.thrustSection??s.section;
+ if(side==='port'||side==='starboard')return side;
+ return s.id==='port_thrust'?'port':s.id==='starboard_thrust'?'starboard':null;
+}
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
 export function baseCalledSystemLocation(hull,damage,calledShot){
  if(!hull||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&x.section===calledShot.section);
- if(!s||s.kind==='structure'||(!isStarbase(hull)&&s.kind!=='aegis-sensor-pod')||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ if(!s||s.kind==='structure'||(!isStarbase(hull)&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
  return {section:s.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
 }
 

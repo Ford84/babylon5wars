@@ -37,7 +37,7 @@ test('new and legacy Centauri boarding pods use the Scion tactical model',()=>{
  assert.equal(tacticalShuttleModel({craftType:'larisi'}),SMALL_CRAFT_ASSETS.larisi);
 });
 
-test('Minbari combat flyer uses its own textured model on the tactical map',()=>{assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),SMALL_CRAFT_ASSETS.minbariFlyer);assert.equal(SMALL_CRAFT_ASSETS.minbariFlyer.mapSize,2.8);assert.ok(shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id==='scion'));});
+test('Minbari combat flyer uses its own textured model on the tactical map',()=>{assert.equal(tacticalShuttleModel({craftType:'minbari-combat-flyer'}),SMALL_CRAFT_ASSETS.minbariFlyer);assert.equal(SMALL_CRAFT_ASSETS.minbariFlyer.mapSize,2.625);assert.ok(shipsForRace(SHOWCASE_MODELS,'centauri').some(m=>m.id==='scion'));});
 
 test('Minbari pod resolves to its own mesh in saved craft and the Minbari viewer',()=>{
  const pod=SMALL_CRAFT_ASSETS.minbariPod;
@@ -50,11 +50,20 @@ test('Minbari pod resolves to its own mesh in saved craft and the Minbari viewer
 
 test('both breaching pods use the approved compact tactical and viewer scales',()=>{
  for(const pod of [SMALL_CRAFT_ASSETS.scion,SMALL_CRAFT_ASSETS.minbariPod]){
-  assert.equal(pod.mapSize,2.8);
-  assert.equal(pod.previewSize,5.6);
+  assert.equal(pod.mapSize,2.625);
+  assert.equal(pod.previewSize,5.25);
   const viewer=SHOWCASE_MODELS.find(m=>m.id===pod.id);
   assert.ok(viewer);
-  assert.equal(viewer.previewSize,5.6);
-  assert.equal(viewer.mapSize,2.8);
+  assert.equal(viewer.previewSize,5.25);
+  assert.equal(viewer.mapSize,2.625);
+ }
+});
+
+test('all race breaching pods map their engines aft and clamps forward',()=>{
+ const expected={scion:[0,Math.PI,0],earthPod:[Math.PI/2,0,0],narnPod:[Math.PI/2,0,0],minbariPod:[0,0,0]};
+ for(const [key,rotation] of Object.entries(expected)){
+  const pod=SMALL_CRAFT_ASSETS[key];
+  assert.deepEqual(pod.mapRotation,rotation,key+' tactical orientation');
+  assert.deepEqual(pod.previewRotation,rotation,key+' preview orientation');
  }
 });

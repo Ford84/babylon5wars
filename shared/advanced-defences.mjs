@@ -1,3 +1,4 @@
+import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
 import {sensorBypassesTechnology} from './vorlon-power.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
@@ -13,6 +14,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
 import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
+import {isFirstOneTechnology,hasFirstOneCapability} from './first-one-technology.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
@@ -56,9 +58,10 @@ export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
  const canonical=x=>x==='Centauri Republic'?'Centauri':x==='Minbari Federation'?'Minbari':x==='Narn'?'Narn Regime':x;
- const ancientTarget=sensorProfile(target)?.firstOneTechnology===true;
+ const ancientTarget=isFirstOneTechnology(sensorProfile(target));
  const penetrates=sensorBypasses(attacker,target)||!!a&&canonical(a)===canonical(b)||!ancientTarget&&(!!a&&['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a)||unitHull(attacker)?.specialRules?.jammerPenetration===true);
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
+ if(trial(target)?.darkMatterJammerDisabledTurn===turn)return {};
  if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});
  if(target?.status==='deployed'&&breachingPodProfileById(target.craftType)?.jammer===true)states.push({installed:true,powered:true,penetrates});
  return states.find(j=>jammerState(j)==='full')??states.find(j=>jammerState(j)==='partial')??{};
@@ -70,6 +73,7 @@ export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,
 // Shield coverage is authoritative. Preview-only callers may use the strongest
 // shield; committed defence orders require a defender choice at overlaps.
 export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId}){
+ if(target.kind==='fighter-flight')return fighterShieldSelection(target,{range,attackerKind:attacker.kind??'ship',selectedId});
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
@@ -139,7 +143,7 @@ export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unit
 // Rebuild the projection bonus from current authoritative geometry at each
 // combat tier. The snapshot contains only a scalar bonus, not the source trial.
 export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={}){
- units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'?{...clean,shieldTerrain:terrain}:clean;});
+ units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'&&!hasFirstOneCapability(sensorProfile(u),'environmentalResistance')?{...clean,shieldTerrain:terrain}:clean;});
  if(!units.some(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn&&Object.keys(trial(u).advancedSystems.projectorOrders.targets).length))return units;
  const sources=units.filter(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn).map(u=>{
   const t=trial(u),h=unitHull(u),c=effectiveCondition(t,turn);

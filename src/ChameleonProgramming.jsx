@@ -16,7 +16,7 @@ function ProgrammingOrder({order,busy,onSave}){
  </fieldset>;
 }
 export default function ChameleonProgramming({orders,busy,onSave}){
- return <section className="panel" aria-label="Private Fleet Programming"><h2>Private Fleet Programming</h2><p>Pre-Battle Orders Are Visible Only To Their Owner. The Restricted Test Room Cannot Yet Start Live Combat.</p>
+ return <section className="panel" aria-label="Private Fleet Programming"><h2>Private Fleet Programming</h2><p>Pre-Battle Orders Are Visible Only To Their Owner. Programme Each Chameleon-Equipped Vessel Before Starting A Private Battle.</p>
  {orders.length?orders.map(o=><ProgrammingOrder key={o.shipId+':'+JSON.stringify([o.programmed,o.disguiseHullId,o.preferences])} order={o} busy={busy} onSave={onSave}/>):<p>No Private Programming Orders For Your Fleet.</p>}
  </section>;
 }

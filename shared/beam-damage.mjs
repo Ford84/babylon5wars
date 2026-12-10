@@ -10,7 +10,7 @@ export function piercingSections(libraryId,incoming,sideChoice=null,baseOpposite
  if(isStarbase(h)){if(!sideChoice)return null;const result=basePiercingSections(h,sideChoice,baseOpposite);return result.sections??null;}
  if(isLightCombatVessel(h))return ['primary'];
  if(h.class==='medium')return [incoming];
- if(h.class==='capital'||h.class==='base')return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
+ if(h.class==='capital'||h.class==='base'||h.class==='enormous'&&h.hitCharts?.port&&h.hitCharts?.starboard)return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
  if(['forward','aft'].includes(incoming))return [incoming,'primary',incoming==='forward'?'aft':'forward'];
  if(!['forward','aft'].includes(sideChoice))return null;
  return [sideChoice,'primary'];
@@ -26,7 +26,7 @@ export function beamPlan(damage,libraryId,incoming,sideChoice,extras=[],baseOppo
 export function applyBeamPart({state,damage,part,location,incoming,armourPaid=[],attacker=null,target=null,linkedLocation=null}){
  if(!part.damage||state.shipDestroyed||damage.piercing&&state.sectionsLost?.includes(part.chart))return {state:structuredClone(state),trace:[],requiresChoice:false};
  if(damage.piercing&&part.chart&&(hullProfile(state.libraryId)||LIB).hitCharts[part.chart]?.find(([lo,hi])=>location.locationRoll>=lo&&location.locationRoll<=hi)?.[2]==='primary')throw new RangeError('Piercing primary redirects must be rerolled');
- const result=applyVorchanStandardVolley({state,attacker,target,linkedLocation,damage:part.damage,plasma:damage.plasma,plasmaStream:damage.plasmaStream,weaponCategory:damage.weaponCategory,incoming,locationRoll:location.locationRoll,primaryRoll:location.primaryRoll??null,sideChoice:location.sideChoice,systemChoice:location.systemChoice,forcedChart:damage.piercing?part.chart:null,noOverkill:!!damage.piercing,adaptiveArmour:damage.adaptiveArmour??0,armourPaid:damage.raking&&!damage.plasmaStream?armourPaid:[],eligibleSystemIds:location.primaryRoll&&['port','starboard'].includes(incoming)&&(hullProfile(state.libraryId)||LIB).hitCharts.primary.find(([lo,hi])=>location.primaryRoll>=lo&&location.primaryRoll<=hi)?.[2]==='side_thrust'?[incoming+'_thrust']:null});
+ const result=applyVorchanStandardVolley({state,attacker,target,linkedLocation,damage:part.damage,plasma:damage.plasma,plasmaStream:damage.plasmaStream,weaponCategory:damage.weaponCategory,weaponOrigin:damage.weaponOrigin,incoming,locationRoll:location.locationRoll,primaryRoll:location.primaryRoll??null,sideChoice:location.sideChoice,systemChoice:location.systemChoice,forcedChart:damage.piercing?part.chart:null,noOverkill:!!damage.piercing,adaptiveArmour:damage.adaptiveArmour??0,armourPaid:damage.raking&&!damage.plasmaStream?armourPaid:[],eligibleSystemIds:location.primaryRoll&&['port','starboard'].includes(incoming)&&(hullProfile(state.libraryId)||LIB).hitCharts.primary.find(([lo,hi])=>location.primaryRoll>=lo&&location.primaryRoll<=hi)?.[2]==='side_thrust'?[incoming+'_thrust']:null});
  if(result.requiresChoice)return result;
  return result;
 }

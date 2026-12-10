@@ -1,17 +1,22 @@
+import {isOpponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {uuid,bytes,hex,sha} from './auth.mjs';
 import {gameBoard,storedBoard} from './game-access.mjs';
 import {isMapPreset} from '../shared/battle-setup.mjs';
 import {isVorchanModelId} from '../shared/vorchan-models.mjs';
+import {validateTerrainHazards} from '../shared/terrain-hazards.mjs';
+import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 // Called only with an authenticated user.
 export async function lobbyRoute({req,db,path,user}){
  if(path==='/api/games'&&req.method==='GET'){const rows=await db.prepare('SELECT g.* FROM games g JOIN memberships m ON m.game_id=g.id WHERE m.user_id=? ORDER BY g.created_at DESC').bind(user.id).all();return json(rows.results.map(gameBoard));}
  if(path==='/api/games'&&req.method==='POST'){
   const b=await readBody(req),id=uuid(),title=String(b.title||'New battle').trim().slice(0,100),mapPreset=b.mapPreset??'standard',modelId=b.modelId??'attack-cruiser-rc2',mode=b.mode??'multiplayer';
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId)||!['multiplayer','solo-test'].includes(mode))return fail('Invalid battlefield setup choice');
+  const opponent=b.opponentBehaviour??'passive';
+  if(!isOpponentBehaviour(opponent)||opponent==='basic'&&mode!=='solo-test')return fail('Invalid opponent behaviour');
   if(b.privateFleets!==undefined&&(typeof b.privateFleets!=='boolean'||b.privateFleets&&mode!=='multiplayer'))return fail('Private fleets require multiplayer');
   const board=storedBoard(mapPreset);
-  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets) VALUES(?,?,?,'setup',?,?,?,?,1)").bind(id,title,user.id,board.size,board.shape,modelId,mode):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode);
+  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets) VALUES(?,?,?,'setup',?,?,?,?,1)").bind(id,title,user.id,board.size,board.shape,modelId,mode):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,opponent_behaviour) VALUES(?,?,?,'setup',?,?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,opponent);
   const statements=[create,db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
   if(mode==='solo-test'){
    const passiveId='passive:'+id;
@@ -19,7 +24,7 @@ export async function lobbyRoute({req,db,path,user}){
    statements.push(db.prepare('INSERT INTO users(id,display_name,password_hash) VALUES(?,?,?)').bind(passiveId,'Passive Opponent ('+id+')','disabled:passive'));
    statements.push(db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,passiveId,'passive'));
   }
-  await db.batch(statements);return json({id,mode},201);
+  await db.batch(statements);return json({id,mode,opponentBehaviour:opponent},201);
  }
  if(path==='/api/invitations/redeem'&&req.method==='POST'){const b=await readBody(req);if(typeof b.token!=='string'||b.token.length>200)return fail('Invalid invitation');const key=await sha(b.token);const invite=await db.prepare("SELECT * FROM invitations WHERE token_hash=? AND used_by IS NULL AND expires_at>datetime('now')").bind(key).first();if(!invite)return fail('Invitation expired or already used',404);const invitedGame=await db.prepare('SELECT status,mode FROM games WHERE id=?').bind(invite.game_id).first();if(invitedGame?.mode==='solo-test')return fail('Solo tests do not accept other players',409);if(invitedGame?.status!=='setup')return fail('This battle has already started',409);const result=await db.batch([db.prepare('UPDATE invitations SET used_by=? WHERE token_hash=? AND used_by IS NULL').bind(user.id,key),db.prepare('INSERT OR IGNORE INTO memberships(game_id,user_id) VALUES(?,?)').bind(invite.game_id,user.id)]);if(result[0].meta.changes!==1)return fail('Invitation already used',409);return json({gameId:invite.game_id});}
  return null;
@@ -51,13 +56,15 @@ export async function gameLobbyRoute({req,db,gameId,game,route,user}){
  if(route==='setup'&&req.method==='POST'){
   if(game.host_id!==user.id)return fail('Only the battle host can change these settings',403);
   if(game.status!=='setup')return fail('Battle setup is locked after the battle starts',409);
-  const b=await readBody(req),mapPreset=b.mapPreset,modelId=b.modelId;
+  const b=await readBody(req),mapPreset=b.mapPreset??game.map_preset,modelId=b.modelId??game.model_id;
   if(b.expectedRevision!==game.revision)return fail('Battle changed; refresh and try again',409);
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId))return fail('Invalid battlefield setup choice');
+  const terrainType=b.terrainType??game.terrain_type??'clear-space';if(!['clear-space','hyperspace','nebula'].includes(terrainType))return fail('Invalid terrain type');
+  let hazards;try{hazards=validateTerrainHazards(b.terrainHazards??game.terrain_hazards??[]);const board=MAP_PRESETS[mapPreset];for(const h of hazards){if(h.hexes.some(x=>!boardContains(board,x))||h.type==='gravity'&&h.source&&!boardContains(board,h.source))throw new Error('Terrain hazards must be inside the selected map');}}catch(e){return fail(e.message);}
   const board=storedBoard(mapPreset);
-  const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,gameId,game.revision).run();
+  const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,terrainType,JSON.stringify(hazards),gameId,game.revision).run();
   if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
-  return json({updated:true,mapPreset,modelId});
+  return json({updated:true,mapPreset,modelId,terrainType,terrainHazards:hazards});
  }
  if(route==='invite'&&req.method==='POST'){if(game.mode==='solo-test')return fail('Solo tests do not need invitations',409);if(game.status!=='setup')return fail('Invitations are closed after battle start',409);if(user.id!==game.host_id)return fail('Host only',403);const token=hex(bytes(24));await db.prepare("INSERT INTO invitations(token_hash,game_id,created_by,expires_at) VALUES(?,?,?,datetime('now','+7 days'))").bind(await sha(token),gameId,user.id).run();return json({token,expiresInDays:7});}
  return null;

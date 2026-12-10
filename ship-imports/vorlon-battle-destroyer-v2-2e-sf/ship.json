@@ -5360,5 +5360,10 @@
       "description": "Complete specialist electromagnetic immunity and combat tier coverage",
       "sourceReference": "Rules Compendium PDF pp232–233"
     }
-  ]
+  ],
+  "modelUrl": "/models/ships/vorlon-battle-destroyer.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "modelDeferred": false,
+  "reuseModel": true
 }

@@ -3,7 +3,7 @@ import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
-import {cssOf,chameleonCombatTarget,compareCSSAttack,cssReplayMode} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSAttack,cssReplayMode,cssApparentShieldChoice} from './chameleon-combat.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {isPulseCraft,validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
@@ -13,6 +13,7 @@ import {weaponBehaviour,weaponRecord} from './weapon-catalog.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {isFirstOneTechnology} from './first-one-technology.mjs';
 // W4: deterministic, replayable Vorchan ship-weapon attack resolution.
 // B5W 2E Combat Sequence: ship tier is simultaneous; damage is a separate step.
 // This module never changes ship damage or invents defensive interception dice.
@@ -23,16 +24,16 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>s.collateralFor?collateralKey(s):[s.shipId,s.mountId,s.gun].join(':');
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:0,lastActivatedTurn:turn}]))]));
 }
-export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false}){
+export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false,scenario={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
  blockingHexes=[...blockingHexes,...enormousBlockingHexes(ships)];
  const byId=new Map(ships.map(s=>[s.id,s]));
  const defenceMap=new Map(defences.flatMap(d=>(d.defence?.assignments||[]).map(a=>[a.attackId,a])));
  const shieldChoices=Object.assign({},...defences.map(d=>d.shieldChoices??{}));
  const rollMap=new Map(rolls.map(r=>[r.attackId,r.roll]));
- const intercepts=interceptModifiers({declarations,defences,ships,fighterAttacks,fighterModifiers});
+ const intercepts=interceptModifiers({declarations,defences,ships,fighterAttacks,fighterModifiers,scenario});
  const seen=new Set(),results=[];
  const shots=declarations.flatMap(d=>d.fire.shots.filter(s=>s.role==='offensive').map(s=>({...s,playerId:d.playerId})));
  for(const shot of shots){
@@ -40,6 +41,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
   const blockers=[],weapon=shot.vorlon?modernShotCard(shot,null):weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
+  if(scenario.terrainType==='nebula'&&weapon?.class==='Electromagnetic'&&!isFirstOneTechnology(hullProfile(source.public_state.libraryId)))blockers.push('Electromagnetic weapons do not function in a nebula');
   if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
   if(!shot.vorlon&&trial?.condition?.effects.weapons[shot.mountId]?.destroyedGuns?.includes(shot.gun))blockers.push('Gun destroyed by a critical hit');
@@ -65,6 +67,13 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const effects=modernShotModifiers(shot,trial)??condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
   const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
+  if(shot.darkMatterBlind&&(target.q!==shot.aimHex.q||target.r!==shot.aimHex.r)){
+   const defensive=defenceMap.get(id)??null,intercept=intercepts[id]??{total:0,contributions:[]},roll=rollMap.get(id);
+   if(!Number.isInteger(roll)||roll<1||roll>20)blockers.push('Attacker d20 roll missing');
+   const uniqueBlockers=[...new Set(blockers)];
+   results.push({id,tier:'ship',shipId:source.id,targetId:target.id,mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,defensive,intercept,roll:Number.isInteger(roll)?roll:null,targetNumber:null,hit:uniqueBlockers.length?null:false,blockers:uniqueBlockers,aimHex:{...shot.aimHex},darkMatterBlind:true,damageApplied:false});
+   continue;
+  }
   let preview=null,pulseStack=null,apparentPreview=null;
   // Shared calculation for single-target and stack attacks. The EW key and
   // incoming aspect are re-evaluated separately for each candidate.
@@ -74,7 +83,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    const targetLibraryId=target.public_state?.libraryId;
    const targetHullClass=target.kind==='fighter-flight'?'fighter':hullProfile(targetLibraryId)?.class??target.public_state?.hullClass;
    const sourceLibraryId=source.public_state?.libraryId,sourceHullClass=hullProfile(sourceLibraryId)?.class??source.public_state?.hullClass;
-   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,committedShot:shot,calledShot:shot.calledShot??null,turn,sameHexPrevious:source.sameHexPrevious?.[target.id]??null,selectedShieldId,rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
+   const args={shooter:{...source,libraryId:sourceLibraryId,hullClass:sourceHullClass},target:{...target,libraryId:targetLibraryId,hullClass:targetHullClass},mountId:shot.mountId,mode:shot.mode,committedShot:shot,calledShot:shot.calledShot??null,turn,terrain:scenario?.terrainType??'clear-space',sameHexPrevious:source.sameHexPrevious?.[target.id]??null,selectedShieldId,rangePenaltyAdjustment:effects?.rangeLoss||0,otherModifiers,blockingHexes,verifiedTerrain:terrainVerified,defenderDirection:defenderChoices[source.id+':'+target.id]??null,attackerOffensiveEW:attackerEW??0,targetDefensiveEW:defenderEW??0};
    let p=vorchanTargetingPreview(args);
    const elint=elintAttackEffects({shooter:source,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:p.breakdown.baseDefence??0});
    p=vorchanTargetingPreview({...args,attackerOffensiveEW:elint.ownOffensive,elintOffensive:elint.offensive,elintDefensive:elint.defensive,disruptedEW:elint.disrupted});
@@ -90,7 +99,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    }else{preview=previewTarget(target);blockers.push(...preview.blockers);}
    if(chameleonDisguised(cssOf(target))){
     if(!compareChameleon||automaticHit||!cssReplayMode({...shot,pulseStack},weapon))throw new RangeError('CSS attack requires dual-record combat resolution');
-    apparentPreview=previewTarget(chameleonCombatTarget(target),null);blockers.push(...apparentPreview.blockers);
+    const apparentTarget=chameleonCombatTarget(target);apparentPreview=previewTarget(apparentTarget,cssApparentShieldChoice(source,apparentTarget,turn));blockers.push(...apparentPreview.blockers);
    }
   }catch(e){blockers.push('Targeting unavailable: '+e.message)}
   const defensive=defenceMap.get(id)??null;
@@ -100,7 +109,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false};
+  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false};
   if(apparentPreview&&!uniqueBlockers.length){
    const p={...apparentPreview,hitOnD20AtOrBelow:apparentPreview.hitOnD20AtOrBelow+intercept.total};
    const a=resolveToHit(p,roll);

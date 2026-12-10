@@ -123,3 +123,9 @@ test('ELINT breakdown retains contributing scouts and the capped final value',()
  assert.ok(lines.includes('Defensive Loan: LOAN · +3 DEW'));
  assert.ok(lines.includes('Effective ELINT DEW: 2 (Capped By Target Defence)'));
 });
+
+test('dropout explanation separates repair penalty and intrinsic fighter modifier, retaining the authoritative total',()=>{
+ assert.deepEqual(dropoutExplanation(3,0,-4),{kind:'dropout',remaining:3,penalty:-4,lines:['Remaining Structure: 3','Drop-Out Modifier: −4','Remain In Combat On Modified D10 ≤ 3']});
+ assert.deepEqual(dropoutExplanation(3,2,-4),{kind:'dropout',remaining:3,penalty:-2,lines:['Remaining Structure: 3','Repair Penalty: +2','Drop-Out Modifier: −4','Remain In Combat On Modified D10 ≤ 3']});
+ assert.equal(dropoutExplanation(3,4,-4).penalty,0);
+});

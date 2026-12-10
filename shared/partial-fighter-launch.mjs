@@ -1,6 +1,7 @@
+import {fighterPetalsOpen} from './vorlon-fighter-petals.mjs';
 // Kitchen Sink 10.1.2: a launch may contain fewer than six fighters.
 // Missing slots do not count as active fighters; no airframe is duplicated or marked destroyed.
-import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {fighterFlightStatus,fighterFlightData} from './centauri-combat-data.mjs';
 import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {movementHeading} from './movement-rules.mjs';
 const fail=m=>{throw new RangeError(m);};
@@ -35,7 +36,7 @@ export function launchFighterGroup(s,ship,group,log){
  return launched;
 }
 function compatible(a,b){
- return a!==b&&a.status==='deployed'&&b.status==='deployed'&&a.owner_id===b.owner_id&&a.carrierId===b.carrierId&&a.flightType===b.flightType&&root(a)===root(b)&&a.q===b.q&&a.r===b.r&&fighterFlightStatus(a).activeCount>0&&fighterFlightStatus(b).activeCount>0&&a.fighters.length+b.fighters.length<=6&&!a.fighters.some(x=>b.fighters.some(y=>x.slot===y.slot));
+ return !fighterFlightData(a.flightType).specialRules?.individualCombat&&a!==b&&a.status==='deployed'&&b.status==='deployed'&&a.owner_id===b.owner_id&&a.carrierId===b.carrierId&&a.flightType===b.flightType&&fighterPetalsOpen(a,fighterFlightData(a.flightType))===fighterPetalsOpen(b,fighterFlightData(b.flightType))&&root(a)===root(b)&&a.q===b.q&&a.r===b.r&&fighterFlightStatus(a).activeCount>0&&fighterFlightStatus(b).activeCount>0&&a.fighters.length+b.fighters.length<=6&&!a.fighters.some(x=>b.fighters.some(y=>x.slot===y.slot));
 }
 function rendezvous(a,b){return compatible(a,b)&&Math.abs(a.speed)===Math.abs(b.speed)&&heading(a)===heading(b);}
 export function fighterRendezvousOptions(s,ship){

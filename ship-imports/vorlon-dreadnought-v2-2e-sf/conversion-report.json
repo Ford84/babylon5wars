@@ -1,0 +1,18 @@
+{
+  "source_sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+  "pymupdf": "1.26.7",
+  "viewBox": "0 0 612 792",
+  "font_mapping": {
+    "City": "City",
+    "EngraversGothicBT": "Engravers Gothic BT",
+    "BadlocICG": "Badloc ICG",
+    "OmniBlack": "Omni Black",
+    "OCR": "OCR-A BT",
+    "City:italic": "City Medium Italic"
+  },
+  "editable_text_elements": 235,
+  "visual_acceptance": "Local exact-font Chromium passed; integrated browser pending",
+  "svg_sha256": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055",
+  "schematic_sha256": "6170d68a587c37b9ea9ff4215009dc03a76779b1b3cbdcce7cdd541b9114624c",
+  "static_outlines": "Rebuilt using actual bundled fonts and positioned glyphs"
+}

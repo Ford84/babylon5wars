@@ -1,0 +1,109 @@
+{
+  "sourceSha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+  "configuration": "astur-1985",
+  "candidateRuntimeId": "centauri-astur-v2-2e-wcr-1985",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body text and weapon datacards",
+      "samples": [
+        "Class:",
+        "Fighters",
+        "Shuttles"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Counter:",
+        "Name:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn",
+        "Cost",
+        "Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Astur Assault Ship p.1 (original PDF SHA-256 fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc), including the 1985 refit inset. Rechecked all unchanged ship statistics, the 12-speed manoeuvring tables, 1985 armour/sensor column, points and both replacement instructions; verified replacement of Particle Projectors 6 and 7 with Light Particle Beams 6–9 and each refitted mount, system, damage boxes, power diamond, arc and d20 chart against ship.json and both SVGs. The 24 eight-box Lakrit tracks and two 12-space side hangars remain distinct; five ordinary shuttles remain in the primary hangar. Source-origin typography exceptions and the full-size standalone browser screenshot were reviewed; no missing or clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Registered-game browser typography remains for the consolidated repository gate. Source font names checked with pdffonts; font binaries are unembedded. Role mapping follows the original SVG regions and the project’s existing bundled faces; no font was introduced.",
+  "sourceOriginMatches": 2159,
+  "sourceOriginMatchesByFace": {
+    "City": 1842,
+    "Badloc ICG": 73,
+    "OCR-A BT": 174,
+    "Omni Black": 35,
+    "Engravers Gothic BT": 35
+  },
+  "sourceOriginNonmatchesByFace": {
+    "City": 95,
+    "Engravers Gothic BT": 11,
+    "Omni Black": 4
+  },
+  "visibleSourceOriginNonmatches": 71,
+  "nonmatchExplanation": "Includes changed/translated refit text, synthetic labels and source PDF extraction differences. Exact source or refit-specific manual validation still required for nonmatching origins; stage 5 geometry evidence does not prove typography.",
+  "draftPositionComparison": {
+    "glyphsCompared": 2269,
+    "manualMountLabels": 0,
+    "invisibleBlankNormalisations": 390,
+    "maxMatrixDelta": 0,
+    "mismatches": []
+  },
+  "fontCountsVisible": {
+    "City": 1659,
+    "Badloc ICG": 63,
+    "OCR-A BT": 73,
+    "Omni Black": 39,
+    "Engravers Gothic BT": 45
+  },
+  "staticOutlineGlyphs": 1879,
+  "fontGlyphDefsRemoved": 692,
+  "artwork": {
+    "liveSha256": "ef6e89ecda282c702da0e1315fe2c14a22321435bb036698639adca957878b1d",
+    "schematicSha256": "6cca5da47d2599f4a83bc2e6f89d226248c1435689a4ec7a99f7d0b7fe515222",
+    "oldSchematicSha256": "2138c1385d376e5f3a38a0859d2633460bc83c2f59f385c0e66d318686822535"
+  },
+  "stage5NonTextGeometryUnchanged": true,
+  "nonTextGeometrySha256": "ccaa4538d8aa8567963bc1d0def641363d41dae88e5f2ccf22a21603fab1650c",
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true,
+  "sourceOriginExceptionReviewStatus": "reviewed",
+  "browserEvidence": "stage6/results/astur-1985-browser.json",
+  "screenshotsArchive": "Centauri-stage6-browser-screenshots.zip",
+  "screenshots": [
+    "astur-1985-live.png",
+    "astur-1985-schematic.png"
+  ],
+  "sourceOriginExceptionReview": "Reviewed the source-origin exception groups against the original source artwork and full-page standalone live screenshot. Existing glyph positions and no-new-font face mapping were retained; the exceptions are translated/refit or synthetic labels and extraction-origin differences. Source-vs-candidate glyph-position report has zero mismatches; visual check found no clipping or damage-grid displacement.",
+  "reviewedScreenshot": "astur-1985-live.png"
+}

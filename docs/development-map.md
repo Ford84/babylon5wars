@@ -15,7 +15,7 @@ Read only the row relevant to the task, then targeted functions and tests. Paths
 | Guided damage | shared/guided-combat.mjs; vorchan-damage.mjs; vorchan-tier-adjudicator.mjs | src/GuidedCombat.jsx |
 | Dice | shared/dice.mjs; battle-dice.mjs | src/DiceRequest.jsx; src/AnimatedDice.jsx |
 | Fighters | shared/fighter-catalog.mjs; fighter-combat.mjs; fighter-orders.mjs; fighter-targeting.mjs; centauri-combat-data.mjs | src/FighterActions.jsx; src/WeaponActions.jsx |
-| Player view / passive opponent | shared/battle-view.mjs; battle-passive.mjs | src/ShipSummaries.jsx |
+| Player view / passive opponent / AI | shared/battle-view.mjs; battle-passive.mjs; battle-ai.mjs; battle-ai-combat.mjs; battle-ai-navigation.mjs; battle-ai-speed.mjs; battle-ai-tactics.mjs; battle-ai-roles.mjs; battle-ai-carrier.mjs; battle-ai-vorlon.mjs; opponent-behaviour.mjs | src/ShipSummaries.jsx; src/LobbyScreen.jsx |
 | Hull data | shared/hull-registry.mjs (HULL_PROFILES); ship-catalog.mjs; ship-validation.mjs; individual hull records | src/FleetSetup.jsx |
 | SCS | shared/scs-markers.mjs; ship-assets.mjs; scripts/import-scs.py | src/ShipSystems.jsx; src/ScsArtwork.jsx; src/ship-negative-effects.mjs; src/style.css |
 | Models | shared/ship-assets.mjs; vorchan-models.mjs | src/Map3D.jsx; src/VorchanShowcase.jsx; src/model-loaders.js |

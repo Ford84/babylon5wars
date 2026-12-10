@@ -1,0 +1,3 @@
+# Vorlon Stage 1 — capability-driven imports
+
+This mechanics-only change retains the historical Battle Destroyer and Light Cruiser source aliases and receipts. New ships declare `vorlonModernArmament` with `lightningProngs` (0–4), `lightningInterceptable` when present, and `discharge` (boolean). Physical mounts, attachment, source mechanics and a single printed capacitor network must agree. Ordinary shuttles are supported; fighters, multiple networks, bases and unimplemented specialist weapons remain blocked. No new hull is activated by this PR. The original three candidate PDFs have been inspected, but their full geometry, review receipts and normal import are separate work. Local checkout blocked by DNS; CI required. No test pass is claimed before CI reports it.

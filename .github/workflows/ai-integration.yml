@@ -1,0 +1,52 @@
+name: Integrated AI browser and simulation
+on:
+  pull_request:
+    paths:
+      - 'shared/battle-ai*.mjs'
+      - 'shared/battle-passive.mjs'
+      - 'shared/opponent-behaviour.mjs'
+      - 'scripts/ai-*.mjs'
+      - 'tests/ai-*.mjs'
+      - '.github/workflows/ai-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  integrated-ai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Journal pagination regression
+        run: node --test tests/ai-journal-pagination.test.mjs
+      - name: Browser acceptance with local Worker
+        run: node scripts/run-ci-browser.mjs ai
+      - name: Extended seeded simulation matrix
+        if: always() && !cancelled()
+        run: |
+          mkdir -p ai-reports
+          node scripts/ai-battle-simulation.mjs stationary head-on pursuit rear-facing fast-approach broadside damaged-engine mixed-fleet carrier vorlon --seeds=42,87 > ai-reports/matrix.json
+      - name: Maximum fleet benchmark (one turn)
+        if: always() && !cancelled()
+        run: |
+          mkdir -p ai-reports
+          node scripts/ai-battle-simulation.mjs large-fleet --seeds=42 --turns=1 > ai-reports/large-fleet.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-ai-evidence
+          path: |
+            ai-reports/
+            ci-browser-results/ai/
+          if-no-files-found: warn

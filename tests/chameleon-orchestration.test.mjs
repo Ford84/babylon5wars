@@ -294,3 +294,51 @@ test('CSS simultaneous tier uses registered Bin\'Tak Mag Gun against both signat
  assert.ok(!JSON.stringify(view).includes(real.id));
  assert.ok(target.chameleon.combatJournal.some(x=>x.dice?.flashJournal?.length));
 });
+
+import {privatePhaseActor,privatePhaseView,queuePrivatePhase,completePrivatePhase} from '../shared/battle-private-phases.mjs';
+import {completeCSSPrivateDamage} from '../shared/chameleon-private-phase.mjs';
+import {requiredActors} from '../shared/automated-battle.mjs';
+test('generic private phase is durable, invisible to other viewers and cannot be skipped or forged',()=>{
+ const s={turn:3,phase:'fire_resolution',status:'active',locks:{p1:true,p2:true},journal:[]};
+ queuePrivatePhase(s,{actorId:'p2',kind:'test',choices:['one','two'],context:{private:'server-only'}});
+ const saved=JSON.parse(JSON.stringify(s)),task=privatePhaseView(saved,'p2');
+ assert.equal(saved.phase,'fire_resolution');assert.deepEqual(saved.locks,{p1:true,p2:true});
+ assert.equal(privatePhaseView(saved,'p1'),null);assert.equal(privatePhaseActor(saved),'p2');
+ assert.deepEqual(Object.keys(task),['id','kind','choices']);assert.deepEqual(saved.journal,[]);
+ const c={type:'private-phase-complete',taskId:task.id,value:'one'};
+ for(const [actor,cmd] of [['p1',c],['p2',{...c,taskId:'stale'}],['p2',{...c,value:'fake'}],['p2',{...c,context:{}}]])assert.throws(()=>completePrivatePhase(saved,actor,cmd));
+ assert.equal(completePrivatePhase(saved,'p2',c).value,'one');
+ assert.equal(privatePhaseActor(saved),null);assert.equal(saved.phase,'fire_resolution');assert.deepEqual(saved.journal,[]);
+ assert.throws(()=>completePrivatePhase(saved,'p2',c));
+});
+test('actual hidden-only choice holds fire resolution without a public hit or secret-step journal',()=>{
+ // Find an actual source hit-chart choice (not a manufactured pending result).
+ let selected;
+ for(let location=1;location<=20&&!selected;location++){
+  const s=setup(),roll=hiddenRoll(s),values=[roll,location,6,9];
+  const tier=prepareCSSStandardTier(s,s.ships,sequence(values));
+  const r=replayCSSStandardTier(tier,{},null,{interactivePrivate:true});
+  if(r.pending[0]?.privateCSS)selected={s,values};
+ }
+ assert.ok(selected,'Expected a real defender choice in the reviewed hit charts');
+ let {s,values}=selected;s.cssInteractiveResearch=1;
+ let ended=0;const ctx={attackShips:x=>x.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}};
+ coordinateCombat(s,sequence(values),ctx);
+ assert.equal(s.phase,'fire_resolution');assert.equal(ended,0);assert.deepEqual(s.pending,[]);
+ assert.deepEqual(requiredActors(s),['p2']);
+ const opponent=buildCSSPrivatePreview(s,'p1',{...options,requiredActors});
+ assert.equal(opponent.needsAction,false);assert.equal(opponent.damageChoice,null);
+ assert.equal(opponent.attacks[0].hit,false);assert.equal(opponent.privatePhase,undefined);
+ assert.ok(!JSON.stringify(opponent).includes(real.id));
+ s=JSON.parse(JSON.stringify(s));
+ for(let i=0;privatePhaseActor(s)&&i<10;i++){
+  const task=privatePhaseView(s,'p2'),cmd={type:'private-phase-complete',taskId:task.id,value:task.choices[0]};
+  assert.equal(privatePhaseView(s,'p1'),null);assert.throws(()=>completeCSSPrivateDamage(s,'p1',cmd));
+  completeCSSPrivateDamage(s,'p2',cmd);
+  coordinateCombat(s,()=>{throw Error('Private replay must reuse the stored dice');},ctx);
+ }
+ assert.equal(ended,1);assert.equal(s.privatePhaseTask,undefined);
+ const t=s.ships[1].private_state.trial;
+ assert.ok(marked(t.condition.damage)>0);assert.equal(marked(t.chameleon.apparentDamage),0);
+ assert.ok(!cssPublicEvents(s.journal).some(e=>e.type.includes('private')));
+});

@@ -1,0 +1,8 @@
+{
+  "status": "source-reviewed-staged",
+  "sourceSha256": "e2cbce9ffbccc046ab3a1bfb8033cba541869b13efc75a5fe3bccf479cbb3aa9",
+  "fighterSha256": "c0c34d25403cc9c8df328a79e85e40066bb62feb1e59f2d7e9ef98899edcc8d1",
+  "liveSvgSha256": "5d353c47137a5ccdf298aa696dae40168da28f3340508983d4f27c7017c3198f",
+  "schematicSvgSha256": "6990b135e43cfc9d4d7da0833e9477c1e1731bb3aefe37180e8f540ea209ff17",
+  "review": "Compared original Version 2: 2E/SF FCS with record, 8 complete flights, 48 tracks, 720 damage cells, 96 status cells, exact standard forward shaded diagram compared with Nial. All 168 live text elements rendered with actual bundled Badloc ICG, City and Engravers Gothic BT; corrected fallback outlines. Original source retained outside runtime. Source confirms two shots or one combined shot, not a ship power capacitor. No preassigned adaptive values printed; implement no preassigned points in free-form play, per-fighter pool of 2; note interpretation, not explicit source statement. Compendium PDF p90 mode header Raking conflicts with prose single volley and Kitchen Sink PDF p108 Standard; use single volley. Activation intentionally deferred until integrated battle/UI checks and rule review."
+}

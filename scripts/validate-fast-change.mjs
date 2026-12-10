@@ -75,7 +75,35 @@ if(route==='gameplay'||route==='ship-import'){
   if(tests.has(name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
  }
 }
+// Shared Vorlon card and capacitor changes must exercise the original hull
+// regressions as well as the new capability contract, even on a fast PR.
+if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
+ for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
+}
+// Shared presentation modules use focused domain regressions instead of
+// automatically launching the independent Planet-Cracker browser workflow.
+for(const [files,names] of [
+ [['shared/visual-size-catalogue.mjs'],['visual-size-catalogue']],
+ [['src/FleetSetup.jsx','src/BattleSetupPanel.jsx'],['fleet-setup','planet-cracker-scenario-ui']],
+ [['src/Map2D.jsx','src/Map3D.jsx'],['map-camera','map-environment','map-unit-scene','planet-cracker-scenario-ui']],
+ [['shared/weapon-effects.mjs','src/WeaponEffects.jsx','src/weapon-effects-3d.js'],['weapon-effects']]
+]){
+ if(paths.some(p=>files.includes(p)))for(const name of names)related.add('tests/'+name+'.test.mjs');
+}
 // Test-only maintenance may exercise its own changed test, never the whole suite.
 if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
+// The asset ownership regression must actually execute on maintenance PRs.
+if(has('tests/asset-audit.test.mjs')||has('scripts/audit-assets.mjs'))related.add('tests/asset-audit.test.mjs');
+// Explicit fleet-review diagnostic, not a gate for routine future imports.
+// Reuse the existing real guided battles and focused mechanic tests.
+if(has('tests/centauri-fleet-review.test.mjs')){
+ related.add('tests/centauri-fleet-review.test.mjs');
+ related.add('tests/asset-audit.test.mjs');
+ for(const name of ['lakrit-assault-shuttle','lakrit-carrier-integration','mobile-enormous-garut','garut-import-capability','orbital-satellite','fleet-initiative','hangar-bays','cargo-rules','ship-traits','armed-yacht','sentinel-mechanics','kendari-ventrus-weapons','kendari-refit-deployment','advanced-movement','elint','terrain-hazards','centauri-special-mechanics','ordinary-called-shots','stored-osat-cargo','starbase-rules','fire-orders','guided-combat']){
+  related.add('tests/'+name+'.test.mjs');
+ }
+ // Use the name filter to exercise only registered Centauri configurations.
+ run(['--test','--test-name-pattern=Complete guided battle acceptance: centauri-','tests/hull-battle-acceptance.test.mjs']);
+}
 if(related.size)run(['--test',...related]);
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');

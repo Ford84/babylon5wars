@@ -19,26 +19,6 @@
     "craft": 20,
     "source": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f"
   },
-  "centauri-plasma-kutai-v1-2e-s5": {
-    "points": 500,
-    "period": "2047-2205",
-    "traits": [],
-    "asset": "/images/centauri-plasma-kutai-v1-2e-s5-v1-schematic.svg",
-    "boxes": 316,
-    "craft": 10,
-    "source": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97"
-  },
-  "centauri-plasma-kutai-v1-2e-s5-2206": {
-    "points": 500,
-    "period": "2206+",
-    "traits": [
-      "Vulnerable to Criticals"
-    ],
-    "asset": "/images/centauri-plasma-kutai-v1-2e-s5-2206-v1-schematic.svg",
-    "boxes": 316,
-    "craft": 10,
-    "source": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97"
-  },
   "centauri-kendari-upgraded-v2-2e-sf2": {
     "points": 625,
     "period": "2193-2195",

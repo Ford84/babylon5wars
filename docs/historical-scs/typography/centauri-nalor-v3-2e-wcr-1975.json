@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Nalor Armored Cruiser"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri nalor armored cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 395 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Blank sensor icon is intentional: original Sensor Refit table expressly states 1857 rating 7 and 1975 rating 8. Original and 1975 dated retro/main thrust armour applied. 1975 replaces projectors 8 and 9 with beams 8\u201311; shared panel arc symbols refer to the paired same-side mounts. Celerian variant (Uncommon). All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred."
+}

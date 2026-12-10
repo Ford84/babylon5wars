@@ -95,7 +95,7 @@
     "combatPoints": {
       "type": "integer",
       "minimum": 0,
-      "description": "Printed combat points; zero only with provisionalCombatPoints and a source-listed unknown value"
+      "description": "Printed combat points or reviewed game valuation; zero requires a provisional unknown value or the exact Planet-Killer N/A source with user-directed zero points"
     },
     "provisionalCombatPoints": {
       "type": "boolean",
@@ -416,6 +416,14 @@
             "type": "integer",
             "minimum": 1,
             "description": "Mount count"
+          },
+          "technologyOrigin": {
+            "enum": [
+              "first-one",
+              "younger-race",
+              "hybrid"
+            ],
+            "description": "Source-reviewed technology origin for this ship's installation of the weapon"
           }
         },
         "required": [
@@ -913,6 +921,10 @@
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
     },
+    "hybridTechnology": {
+      "type": "boolean",
+      "description": "The vessel combines First One and Younger Race technology; weapon origins remain explicit per installation"
+    },
     "advancedSensors": {
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
@@ -921,10 +933,53 @@
       "type": "boolean",
       "description": "Explicit SCS/source-backed First Ones capability; activation requires capability review"
     },
+    "firstOne": {
+      "type": "object",
+      "required": [
+        "technology",
+        "capabilities"
+      ],
+      "properties": {
+        "technology": {
+          "type": "boolean"
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "advancedArmour": {
+              "type": "boolean"
+            },
+            "advancedSensors": {
+              "type": "boolean"
+            },
+            "selfRepair": {
+              "type": "boolean"
+            },
+            "environmentalResistance": {
+              "type": "boolean"
+            },
+            "hyperspaceResistance": {
+              "type": "boolean"
+            },
+            "advancedDefensiveFire": {
+              "type": "boolean"
+            },
+            "dimensionalCombat": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Technology identity and individually assigned First One capabilities"
+    },
     "vorlonWeaponProfile": {
       "enum": [
         "battleDestroyer",
-        "lightCruiser"
+        "lightCruiser",
+        "heavyDestroyer",
+        "strikeCruiser"
       ],
       "description": "Verified source-specific modern Vorlon card set"
     },
@@ -941,6 +996,31 @@
         }
       },
       "description": "Source-verified Chameleon Sensor Suite installation. Runtime activation remains blocked."
+    },
+    "vorlonModernArmament": {
+      "type": "object",
+      "description": "Source-reviewed modern weapon families and printed Lightning Cannon interception note. Does not authorize new weapon behaviour.",
+      "required": [
+        "lightningProngs",
+        "discharge"
+      ],
+      "properties": {
+        "lightningProngs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "lightningInterceptable": {
+          "type": "boolean"
+        },
+        "discharge": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenarioOnly": {
+      "const": true
     }
   },
   "required": [
@@ -1077,7 +1157,13 @@
           },
           "minItems": 4,
           "maxItems": 4,
-          "description": "Original 612 \u00d7 792 rectangle [x1,y1,x2,y2]"
+          "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+        },
+        "value": {
+          "enum": [
+            1,
+            10
+          ]
         }
       },
       "required": [
@@ -1106,8 +1192,8 @@
         },
         "coverageDegrees": {
           "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 360
+          "maximum": 360,
+          "minimum": 0
         },
         "orientation": {
           "type": "string",
@@ -1437,6 +1523,11 @@
           "type": "string",
           "minLength": 1,
           "description": "Printed restriction"
+        },
+        "allowedFighterClass": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Single printed fighter class allowed in this physical bay"
         },
         "allowedFighterClasses": {
           "type": "array",

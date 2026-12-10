@@ -1,6 +1,7 @@
+import {individualFighterEW} from './elint.mjs';
 import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
-import {cssOf,chameleonCombatTarget,compareCSSFighterAttack} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSFighterAttack,cssApparentShieldChoice} from './chameleon-combat.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -8,6 +9,7 @@ import {scopedDice} from './dice.mjs';
 import {defenceState,jammerAgainst,shieldForAttack,defensiveDamage,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
 import {jammerState} from './jammers.mjs';
 import {fighterFlightData,fighterFlightStatus,fighterEWModifiers,resolveFlightAttack} from './centauri-combat-data.mjs';
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponFireControl} from './fighter-weapons.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {targetFireControlIndex,bearingDegrees,facingDirections,lineOfSight} from './weapon-targeting.mjs';
@@ -17,7 +19,7 @@ import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 
 // Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
-export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=flight.sameHexPrevious?.[ship.id]??null,interceptionPenalty=0,targetJammer=false,selectedShieldId=null}){
+export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=flight.sameHexPrevious?.[ship.id]??null,interceptionPenalty=0,targetJammer=false,selectedShieldId=null,ewContext=null}){
  const hull=hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId);
  if(!hull)throw new RangeError('Unverified ship profile');
  if(!Number.isInteger(interceptionPenalty)||interceptionPenalty<0)throw new RangeError('Invalid interception penalty');
@@ -26,14 +28,14 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const allowed=(!weapon.snapFire||range===0)&&flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&fighterWeaponArc(flight,ship,bearing,weapon)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
  const jammer=jammerState(jammerAgainst(flight,ship,turn));
- const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none'});
+ const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull,ship)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none',turn,ewContext});
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
  const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
- const weaponCategory=category?.toLowerCase(),firstOneWeapon=fighterFlightData(flight.flightType).firstOneTechnology===true;
+ const weaponCategory=category?.toLowerCase(),firstOneWeapon=weaponTechnologyOrigin(weapon,fighterFlightData(flight.flightType))==='first-one';
  const defensive=advanced?{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory}:null;
  const havocBonus=weapon.snapFire?0:havocLockOn(ship,turn,!targetJammer&&jammer==='none'),shieldModifier=sensorBypasses(flight,ship)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:flight,target:ship,turn,sameHexPrevious});
  return {allowed,ready:allowed&&!!direction,weapon,hitGeometry:{attacker:{id:flight.id,q:flight.q,r:flight.r,facing:flight.facing,sameHexPrevious:flight.sameHexPrevious},target:{id:ship.id,q:ship.q,r:ship.r,facing:ship.facing,public_state:{rolled:ship.private_state?.trial?.movement?.state?.rolled??ship.public_state?.rolled??false}}},range,incoming,direction,weaponCategory,firstOneWeapon,...modifiers,havocBonus,shieldModifier,...(interceptorWeb?{interceptorWeb}:{}),...(defensive?{advancedDefence:defensive}:{}),interceptionPenalty,chanceToHit:direction?modifiers.chanceToHit+havocBonus-interceptionPenalty+shieldModifier+interceptorWeb:null};
@@ -41,7 +43,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
- return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:preview.weapon.snapFire?1:fighterFlightStatus(flight).activeCount,...(preview.weapon.snapFire?{individual:true}:{})}];
+ return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:preview.weapon.snapFire?1:fighterFlightStatus(flight).activeCount,...(preview.weapon.snapFire||individualFighterEW(flight)?{individual:true}:{})}];
 }
 export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
  const attacks=fighterShipAttackDeclarations(flight,ship,options);
@@ -61,7 +63,7 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  const targetNumber=preview.chanceToHit+intercept.total;
  const context={actorId:flight.owner_id,unitId:flight.id,targetId:ship.id};
  const presentation={kind:'fighter-attack',threshold:targetNumber,lines:fighterAttackCalculation(preview,intercept),intercept};
- const roll=scopedDice(die,{...context,label:weapon.snapFire?'Y-Missile Snap Fire':'Fighter Flight Attack',presentation})(20);
+ const roll=scopedDice(die,{...context,label:weapon.snapFire?'Y-Missile Snap Fire':individualFighterEW(flight)?'Individual Fighter Attack':'Fighter Flight Attack',presentation})(20);
  const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
  const shots=Array.from({length:result.hits},(_,i)=>{
   const locationRoll=scopedDice(die,{...context,label:'Fighter Hit Location'})(20),primaryRoll=die.interactive?null:scopedDice(die,{...context,label:'Fighter Primary Location'})(20);
@@ -73,7 +75,8 @@ export function prepareFighterShipAttack(flight,ship,options,die){
 export function compareFighterShipCSS(flight,ship,options,roll,interception=0){
  if(!chameleonDisguised(cssOf(ship)))throw new RangeError('No active CSS disguise');
  const actualPreview=fighterShipPreview(flight,ship,options);
- const apparentPreview=fighterShipPreview(flight,chameleonCombatTarget(ship),{...options,selectedShieldId:null});
+ const apparentTarget=chameleonCombatTarget(ship);
+ const apparentPreview=fighterShipPreview(flight,apparentTarget,{...options,selectedShieldId:cssApparentShieldChoice(flight,apparentTarget,options.turn)});
  return {...compareCSSFighterAttack({flight,roll,actualPreview,apparentPreview,interception}),actualPreview,apparentPreview};
 }
 export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={},turn=ship.private_state?.trial?.ewAllocation?.turn??1,attackId=null}){

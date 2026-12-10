@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {rankAITargets,selectAITarget,aiObservation,AI_LIMITS} from '../shared/battle-ai.mjs';
+import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+const ship={id:'bot-ship',owner_id:'bot',q:0,r:0,facing:0};
+const target=(id,q,r,extra={})=>({id,ownerId:'p1',q,r,facing:3,speed:0,...extra});
+const view=(enemies,previousTargetId=null)=>({actorId:'bot',turn:1,ownShip:ship,enemies,previousTargetId});
+test('nearest eligible target wins and ties are deterministic independent of order',()=>{
+ const a=target('a',3,0),b=target('b',3,0),c=target('c',5,0);
+ for(const list of [[b,c,a],[c,a,b]])assert.equal(selectAITarget(view(list)).targetId,'a');
+});
+test('target remains selected for a minor advantage but switches for a substantial one',()=>{
+ const old=target('old',4,0);
+ assert.deepEqual(selectAITarget(view([old,target('new',3,0)],'old')),{targetId:'old',reason:'retain-target'});
+ assert.deepEqual(selectAITarget(view([old,target('new',1,0)],'old')),{targetId:'new',reason:'select-target'});
+});
+test('destroyed, withdrawn, friendly and unidentified contacts never become primary targets',()=>{
+ const bad=[target('dead',1,0,{destroyed:true}),target('gone',1,0,{withdrawn:true}),target('friend',1,0,{ownerId:'bot'}),target('contact',1,0,{contactOnly:true})];
+ const live=target('live',7,0);
+ assert.equal(selectAITarget(view([...bad,live],'dead')).targetId,'live');
+ assert.equal(selectAITarget(view(bad,'dead')).targetId,null);
+});
+test('visible motion affects priority without consulting future orders',()=>{
+ const approaching=target('approaching',4,0,{speed:2,travelFacing:4});
+ const fleeing=target('fleeing',4,0,{speed:2,travelFacing:1});
+ const ranked=rankAITargets(view([fleeing,approaching]));
+ assert.equal(ranked[0].targetId,'approaching');assert.ok(ranked[0].retreat<ranked[1].retreat);
+});
+test('target candidate limit is enforced',()=>{
+ const enemies=Array.from({length:100},(_,i)=>target('e'+i,i+1,0));
+ assert.equal(rankAITargets(view(enemies)).length,AI_LIMITS.candidatesPerDecision);
+});
+test('real battle selects a target, replaces a destroyed target and persists choice across JSON save',()=>{
+ const players=[{user_id:'p1',role:'host'},{user_id:'bot',role:'passive'}];
+ const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p1',q:9,r:10,facing:0},{id:'bot-ship',owner_id:'bot',q:4,r:10,facing:4}].map(x=>({...x,label:x.id,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ let s=createBattle(rows,players,'standard',{passivePlayerId:'bot',opponentBehaviour:'basic',combatFlow:'automatic'});
+ assert.equal(s.aiTargets['bot-ship'],'a');
+ s=JSON.parse(JSON.stringify(s));const destroyed=s.ships.find(x=>x.id==='a');destroyed.private_state.trial.condition.damage.shipDestroyed=true;
+ const own=s.ships.find(x=>x.id==='bot-ship');
+ const obs=aiObservation(s,'bot',own,'ew');
+ assert.equal(obs.enemies.find(e=>e.id==='a').destroyed,true);
+ assert.equal(selectAITarget(obs).targetId,'b');
+ assert.equal(s.aiTargets['bot-ship'],'a','read-only decision does not change authoritative state');
+});

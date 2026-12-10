@@ -1,0 +1,108 @@
+{
+  "sourceSha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+  "configuration": "astur-1860",
+  "candidateRuntimeId": "centauri-astur-v2-2e-wcr",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body text and weapon datacards",
+      "samples": [
+        "Class:",
+        "Fighters",
+        "Shuttles"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Counter:",
+        "Name:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn",
+        "Cost",
+        "Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Astur Assault Ship p.1 (original PDF SHA-256 fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc), the printed Lakrit card and Second Edition Rules Compendium pp. 120–121 and 135. Compared all printed ship statistics, 12-speed turn cost/delay tables, 1860 armour/sensor ratings, weapon cards and power diamonds, numbered mounts and firing diagrams, section system damage tracks, d20 hit charts, primary hangar and all shuttle tracks with ship.json and both SVGs. The physical side hangars are separate 12-space systems and the source prints 24 separate eight-box Lakrit tracks; applied the printed 12 assault-shuttle capacity to each side hangar (24 total), retaining the five ordinary primary shuttles. Confirmed weapon arcs from the source diagrams. Source-origin typography exceptions and the full-size standalone browser screenshot were reviewed; no missing or clipped labels or damage-grid displacement found. Mechanics match the merged Lakrit carrier/runtime implementation. All five original faces are retained; source font objects are unembedded. Source font names checked with pdffonts; font binaries are unembedded. Role mapping follows the original SVG regions and the project’s existing bundled faces; no font was introduced.",
+  "sourceOriginMatches": 2014,
+  "sourceOriginMatchesByFace": {
+    "City": 1694,
+    "Badloc ICG": 73,
+    "OCR-A BT": 174,
+    "Omni Black": 37,
+    "Engravers Gothic BT": 36
+  },
+  "sourceOriginNonmatchesByFace": {
+    "City": 80,
+    "Engravers Gothic BT": 7
+  },
+  "visibleSourceOriginNonmatches": 52,
+  "nonmatchExplanation": "Includes changed/translated refit text, synthetic labels and source PDF extraction differences. Exact source or refit-specific manual validation still required for nonmatching origins; stage 5 geometry evidence does not prove typography.",
+  "draftPositionComparison": {
+    "glyphsCompared": 2101,
+    "manualMountLabels": 0,
+    "invisibleBlankNormalisations": 368,
+    "maxMatrixDelta": 0,
+    "mismatches": []
+  },
+  "fontCountsVisible": {
+    "City": 1518,
+    "Badloc ICG": 63,
+    "OCR-A BT": 73,
+    "Omni Black": 37,
+    "Engravers Gothic BT": 42
+  },
+  "staticOutlineGlyphs": 1733,
+  "fontGlyphDefsRemoved": 692,
+  "artwork": {
+    "liveSha256": "34b0985b09672385a0191c934650c061962643f4842e594f2153aad258e6f6a7",
+    "schematicSha256": "e6aefa63c0fe57c4393529f6f69a7d78f28021a56406669043731ae71ecab227",
+    "oldSchematicSha256": "567cabda0c53ecdf2a2f932929ade3c62d6ded215da10867dc729e6b7b99c276"
+  },
+  "stage5NonTextGeometryUnchanged": true,
+  "nonTextGeometrySha256": "9c0f3184b9ca60f2666e93a62985c3b53eacd4ed98161d2d2299cbb22d00ea4d",
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true,
+  "sourceOriginExceptionReviewStatus": "reviewed",
+  "browserEvidence": "stage6/results/astur-1860-browser.json",
+  "screenshotsArchive": "Centauri-stage6-browser-screenshots.zip",
+  "screenshots": [
+    "astur-1860-live.png",
+    "astur-1860-schematic.png"
+  ],
+  "sourceOriginExceptionReview": "Reviewed the source-origin exception groups against the original source artwork and full-page standalone live screenshot. Existing glyph positions and no-new-font face mapping were retained; the exceptions are translated/refit or synthetic labels and extraction-origin differences. Source-vs-candidate glyph-position report has zero mismatches; visual check found no clipping or damage-grid displacement.",
+  "reviewedScreenshot": "astur-1860-live.png"
+}

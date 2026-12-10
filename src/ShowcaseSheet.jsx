@@ -6,18 +6,18 @@ import {fighterCardStats,craftCardStats,weaponCardRows,fighterSpecialRules,fight
 // Cards are generated from the same immutable catalogue records used by the game.
 // The original FCS remains separately available; never depict a carrier as a craft.
 function Stats({rows}){return <dl className="craft-card-stats">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>;}
-function Defences({data,armour}){return <table className="craft-card-table"><thead><tr><th>Facing</th><th>Defence</th><th>Armour</th></tr></thead><tbody>{['forward','port','starboard','aft'].map(k=><tr key={k}><td>{k[0].toUpperCase()+k.slice(1)}</td><td>{data?.[k]??'—'}</td><td>{typeof armour==='number'?armour:armour?.[k]??'—'}</td></tr>)}</tbody></table>;}
+function Defences({data,armour,shielded}){return <table className="craft-card-table"><thead><tr><th>Facing</th><th>Defence</th><th>Armour</th></tr></thead><tbody>{['forward','port','starboard','aft'].map(k=><tr key={k}><td>{k[0].toUpperCase()+k.slice(1)}</td><td>{data?.[k]??'—'}{shielded?.[k]!=null?' ('+shielded[k]+')':''}</td><td>{typeof armour==='number'?armour:armour?.[k]??'—'}</td></tr>)}</tbody></table>;}
 function WeaponCard({weapon,arcs}){if(!weapon)return <p>Unarmed</p>;return <section className="craft-weapon-card"><h4>{weapon.name??weapon.label??weapon.id}</h4><Stats rows={weaponCardRows(weapon)}/>{arcs&&Object.keys(arcs).length>0&&<p>Firing Arcs (relative to forward): {Object.entries(arcs).map(([id,a])=>'Gun '+id+': '+a.start+'°–'+a.end+'° ('+a.coverageDegrees+'°)').join(' · ')}</p>}</section>;}
 export function FighterReference({fighter:f,hasOriginal=false}){
  const layout=fighterDamageLayout(f),width=Math.max(1,...layout.map(p=>p[0]+1)),height=Math.max(1,...layout.map(p=>p[1]+1)),rules=fighterSpecialRules(f);
  return <section className="small-craft-card" role="img" aria-label={f.name+' generated reference sheet'} data-fighter-card={f.id}>
- <h3>{f.name}</h3><p>{f.faction} · {f.class} · Service year {f.serviceYear}</p>
- <Stats rows={fighterCardStats(f)}/><Defences data={f.defence} armour={f.armour}/>
+ <h3>{f.name}</h3><p>{f.faction} · {f.class} · Service {f.serviceEra??f.serviceYear}</p>
+ <Stats rows={fighterCardStats(f)}/><Defences data={f.defence} armour={f.armour} shielded={f.shieldedDefence}/>
  <h4>Weapons</h4>{[f.weapon,f.alternateWeapon,f.ammunitionWeapon].filter(Boolean).map((w,i)=><WeaponCard key={i} weapon={w}/>)}
  {rules.length>0&&<><h4>Special Rules</h4><Stats rows={rules}/></>}
  {f.flightLevelCombat?.length>0&&<><h4>Relative Flight Level Combat</h4><Stats rows={f.flightLevelCombat.map(x=>[x.relative,x.fraction])}/></>}
- <h4>One Flight — {f.fighterCount} Fighters</h4><div className="fighter-card-tracks">{Array.from({length:f.fighterCount},(_,i)=><div key={i}><span>Fighter {i+1}</span><svg viewBox={'0 0 '+(width*14+2)+' '+(height*14+2)} role="img" aria-label={'Fighter '+(i+1)+' structure track'}>{layout.map(([x,y],j)=><rect data-fighter-damage-box={j+1} key={j} x={x*14+1} y={y*14+1} width="13" height="13" fill="none" stroke="currentColor"/>)}</svg></div>)}</div>
- <p className="hint">Read-only game data · {hasOriginal?'original FCS available separately':'printed flight sheet not yet imported'} · {f.flightTracks?'printed structure arrangement':'schematic structure track'}</p></section>;
+ <h4>{f.fighterCount===1?'Individual Fighter':'One Flight — '+f.fighterCount+' Fighters'}</h4><div className="fighter-card-tracks">{Array.from({length:f.fighterCount},(_,i)=><div key={i}><span>Fighter {i+1}</span><svg viewBox={'0 0 '+(width*14+2)+' '+(height*14+2)} role="img" aria-label={'Fighter '+(i+1)+' structure track'}>{layout.map(([x,y],j)=><rect data-fighter-damage-box={j+1} key={j} x={x*14+1} y={y*14+1} width="13" height="13" fill="none" stroke="currentColor"/>)}</svg></div>)}</div>
+ <p className="hint">Read-only game data · {hasOriginal?'original FCS available separately':'printed flight sheet not yet imported'} · {f.flightTracks||f.individualTracks?'printed structure arrangement':'schematic structure track'}</p></section>;
 }
 export function CraftReference({craft,arcs,label,sourceLabel}){
  return <section className="small-craft-card" role="img" aria-label={label+' control card'} data-individual-craft-card={craft.id}><h3>{label}</h3><p>Individual Craft · Read-only Catalogue Reference</p><Stats rows={craftCardStats(craft)}/><Defences data={craft.defence} armour={craft.armour}/><h4>Weapons</h4><WeaponCard weapon={craft.weapon} arcs={arcs}/><h4>Individual Structure Track</h4><div className="craft-reference-damage-track">{Array.from({length:craft.boxes},(_,i)=><span data-craft-damage-box={i+1} key={i}/>)}</div><p className="hint">{sourceLabel}</p></section>;
@@ -27,7 +27,7 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
  useLayoutEffect(()=>{closeCallback.current=onClose;},[onClose]);
  useLayoutEffect(()=>{
   const dialog=dialogRef.current,button=closeRef.current,doc=dialog.ownerDocument,win=doc.defaultView;
-  const opener=openerRef?.current??doc.activeElement,previousOverflow=doc.documentElement.style.overflow;
+  const opener=openerRef?.current??doc.activeElement;
   let dismissed=false,backdropPress=false;
   // Close the native top layer synchronously and synchronise owner state once.
   const dismiss=()=>{
@@ -57,7 +57,6 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
   dialog.addEventListener('click',backdropClick);
   win.addEventListener('keydown',escape,true);
   dialog.showModal();
-  doc.documentElement.style.overflow='hidden';
   button.focus({preventScroll:true});
   return ()=>{
    button.removeEventListener('click',closeClick);
@@ -68,7 +67,6 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
    dialog.removeEventListener('click',backdropClick);
    win.removeEventListener('keydown',escape,true);
    if(dialog.open)dialog.close();
-   doc.documentElement.style.overflow=previousOverflow;
    if(opener?.isConnected)opener.focus({preventScroll:true});
   };
  },[openerRef]);

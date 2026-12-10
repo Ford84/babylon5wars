@@ -15,3 +15,8 @@ test('interception cannot reuse a gun, intercept an unannounced shot or target a
  assert.throws(()=>interceptModifiers({declarations:d,defences:[{playerId:'p2',defence:{assignments:[{...a[0],attackId:'missing'}]}}]}),/Invalid/);
  assert.throws(()=>interceptModifiers({declarations:d,defences:[{playerId:'p1',defence:{assignments:[a[0]]}}]}),/Invalid/);
 });
+test('advanced First One fire control doubles interception ratings against Younger Race weapons',()=>{
+ const ships=[{id:'a',owner_id:'p1',public_state:{libraryId:'demo'}},{id:'b',owner_id:'p2',public_state:{firstOne:{technology:true,capabilities:{advancedDefensiveFire:true}}}}];
+ const result=interceptModifiers({declarations:d,defences:[{playerId:'p2',defence:{assignments:a.slice(0,1)}}],ships,scenario:{firstOneRules:{doubleYoungerRaceInterception:true}}});
+ assert.equal(result['a:plasma_forward:1'].total,-4);
+});

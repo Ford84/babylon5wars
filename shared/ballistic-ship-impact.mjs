@@ -42,7 +42,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
+ const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th,target)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
@@ -61,6 +61,7 @@ export function prepareBallisticShipAttack(args,die){
  const preview=ballisticShipPreview(args),salvo=args.salvo;
  if(!preview.ready)fail(preview.reason);
  if(preview.automaticMiss)return {salvo,preview,result:{roll:null,hits:0},volleys:[]};
+ if(args.intercepts?.some(x=>x.automaticIntercept))return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true},volleys:[]};
  const result=rollBallisticShipSalvo({salvo,target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
  return {salvo,preview,result,volleys:[]};
 }
@@ -111,7 +112,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
   const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
-  const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&targetHull?.class!=='capital'&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
+  const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&!targetHull?.hitCharts?.[p.direction]&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
   let sideChoice=automaticSide??c.sideChoice??null;
   if(isStarbase(targetHull)){
    const sections=baseBearingSections(targetHull,relative),saved=a.baseSection??(sections.includes(baseSection)?baseSection:null);

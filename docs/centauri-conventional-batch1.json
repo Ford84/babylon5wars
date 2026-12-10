@@ -1,0 +1,184 @@
+{
+  "formatVersion": 1,
+  "archive": "centauri_official.zip",
+  "archiveSha256": "403bc5ec688a0a2ca176e804d791f4add0c1adfa0eb04e2563a85177285885d8",
+  "baseCommit": "5896a5d841b9cee02517a33aeedd8b8465568590",
+  "status": "source-preparation-only",
+  "registrationAllowed": false,
+  "sourceCount": 13,
+  "historicalSourceCount": 10,
+  "historicalConfigurationCandidates": 24,
+  "manualCandidateCount": 3,
+  "sources": [
+    {
+      "member": "Variants-6/centauri aurillia cruiser.pdf",
+      "sha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "revision": "Version 1: 2E/V6",
+      "baseCP": 575,
+      "historicalConfigurations": 3,
+      "rawCellGroups": 40,
+      "rawCellCount": 508,
+      "staticSha256": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+      "liveSha256": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+    },
+    {
+      "member": "Variants-6/centauri falassa escort carrier.pdf",
+      "sha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "revision": "Version 1: 2E/V6",
+      "baseCP": 450,
+      "historicalConfigurations": 0,
+      "rawCellGroups": 31,
+      "rawCellCount": 323,
+      "staticSha256": "b2c6d0ae405132498ec517b23f7ae11be616b85e084a11cdb160be211ca33373",
+      "liveSha256": "e02e955ad43b2f2da1f9e00e3b9561fb48ea27cc787003ef314d0858386cd70c",
+      "manualCandidate": {
+        "id": "centauri-falassa-v1-2e-v6",
+        "shipCells": 305,
+        "shuttleCells": 18,
+        "mounts": 10,
+        "variantOf": "centauri-falenna-v2-2e-wcr",
+        "status": "validated-source-candidate",
+        "registrationAllowed": false
+      }
+    },
+    {
+      "member": "Variants-6/centauri soladon escort cruiser.pdf",
+      "sha256": "d568a9bce910ed5e96839045c6b9da21723c3755e76ce71ab4863a955b234589",
+      "revision": "Version 1: 2E/V6",
+      "baseCP": 475,
+      "historicalConfigurations": 0,
+      "rawCellGroups": 35,
+      "rawCellCount": 444,
+      "staticSha256": "3bbd01a02289e0c891a187271a87b965f19e49befdc812ce533de1f37cdf95b1",
+      "liveSha256": "d96ba428ee916cb7b3306d24766872301d2c72271608dd0bf390ee30b010be75",
+      "manualCandidate": {
+        "id": "centauri-soladon-v1-2e-v6",
+        "shipCells": 426,
+        "shuttleCells": 18,
+        "mounts": 14,
+        "variantOf": "centauri-celerian-v4-2e-wcr",
+        "status": "validated-source-candidate",
+        "registrationAllowed": false
+      }
+    },
+    {
+      "member": "Variants-6/centauri taras strike destroyer.pdf",
+      "sha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "revision": "Version 1: 2E/V6",
+      "baseCP": 355,
+      "historicalConfigurations": 0,
+      "rawCellGroups": 26,
+      "rawCellCount": 280,
+      "staticSha256": "838992f2849abe15ed21cbaafb9021f149be3c66edee2ce0048a2b26cf36abd5",
+      "liveSha256": "e15f73b265774b67284ffbbccc16eff8be050f3f45156f2b94fbd91b428945ca",
+      "manualCandidate": {
+        "id": "centauri-taras-v1-2e-v6",
+        "shipCells": 253,
+        "shuttleCells": 27,
+        "mounts": 6,
+        "variantOf": "centauri-tacit-v3-2e-wcr",
+        "status": "validated-source-candidate",
+        "registrationAllowed": false
+      }
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri celerian warcruiser.pdf",
+      "sha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "revision": "Version 4: 2E/WCR",
+      "baseCP": 580,
+      "historicalConfigurations": 3,
+      "rawCellGroups": 45,
+      "rawCellCount": 483,
+      "staticSha256": "bc11ff9fc718eccbef8efa90830e5d4c24cf9069905a53c022cf817569af60f5",
+      "liveSha256": "9d49458a8e61119c6cf73139a4f84dd4e189350de369a0cd03fbbe4fd518c6d1"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri centaurum battleship.pdf",
+      "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "revision": "Version 2: 2E/WCR",
+      "baseCP": 750,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 57,
+      "rawCellCount": 740,
+      "staticSha256": "cf84c4fb231f7d3edb0fa61aade7edfb00787080ca4346dc7feb3a22f9385853",
+      "liveSha256": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri kasta support carrier.pdf",
+      "sha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 575,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 35,
+      "rawCellCount": 438,
+      "staticSha256": "9a854fd9c7b9fe50335d0a3770b521fc1299f6048a81168e767b981f57fb0d15",
+      "liveSha256": "400f0a4190fd3082cd84e69bcdafe2b504fe01b8fea2ca31239c6ba3f81cb37c"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri nalor armored cruiser.pdf",
+      "sha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 580,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 37,
+      "rawCellCount": 425,
+      "staticSha256": "b9fbceb5ec773223a9c50a6a19e9ec3086d3b088b9e5e26f4039e6d76d619639",
+      "liveSha256": "97ea46f363bdd2d36e21f360c6a9b240271de3f8b9636291d66f6f37fa9e0abb"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri optine battlecruiser.pdf",
+      "sha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 665,
+      "historicalConfigurations": 3,
+      "rawCellGroups": 58,
+      "rawCellCount": 583,
+      "staticSha256": "1ce698dbfc0a0d7df258665100b1166b0091bb29a050d6d52474bc5b5b3fabb2",
+      "liveSha256": "8516b060d288e892f713773bad72ff004a948ba970f61a1e8526dacdbd467b4a"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri sakar carrier.pdf",
+      "sha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 485,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 43,
+      "rawCellCount": 599,
+      "staticSha256": "3f9326fe6bb5e05df78d8d5531078c95fbfcc65538849ff921875cedd2ef49eb",
+      "liveSha256": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri tacit police cruiser.pdf",
+      "sha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 300,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 30,
+      "rawCellCount": 305,
+      "staticSha256": "865d38c8bae04e4887963c0a54192121b63bcdbf9a13f4529fa460fb575e7d14",
+      "liveSha256": "56d265d5a6788fc0d3f656d960d33581903b291f6a3b4039371e26400a87baa9"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri talvan attack cruiser.pdf",
+      "sha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "revision": "Version 2: 2E/WCR",
+      "baseCP": 600,
+      "historicalConfigurations": 3,
+      "rawCellGroups": 43,
+      "rawCellCount": 512,
+      "staticSha256": "729433d34ee5e7d6f1695e3c98bf7ddefb5b6950a4a2235b01223301f4ee70b3",
+      "liveSha256": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+    },
+    {
+      "member": "Wars of the Centauri Republic/centauri valtor strike cruiser.pdf",
+      "sha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "revision": "Version 3: 2E/WCR",
+      "baseCP": 675,
+      "historicalConfigurations": 2,
+      "rawCellGroups": 47,
+      "rawCellCount": 529,
+      "staticSha256": "4c5f512d175efb3c118d36a77bc26b4f715c6590f29db8792bcd3c8bfec8d576",
+      "liveSha256": "9554fcf3c5b741b3e34104c2014efc720e8842cc66d3733171e596d603e3238e"
+    }
+  ]
+}

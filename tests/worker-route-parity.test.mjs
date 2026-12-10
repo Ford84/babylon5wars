@@ -5,6 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 const base='https://battle.test';
 async function exercise(implementation){
+ const hasTerrainSetup=implementation===worker;
  const sqlite=new DatabaseSync(':memory:'),trace=[],results=[],images=new Map(),aliases=new Map();
  const label=(value,name)=>{if(typeof value==='string')aliases.set(value,name);};
  function normalize(value){
@@ -14,15 +15,17 @@ async function exercise(implementation){
    return value.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,'<uuid>').replace(/\b\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?/g,'<timestamp>');
   }
   if(Array.isArray(value))return value.map(normalize);
-  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[normalize(k),normalize(v)]));
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([k])=>!['terrain_type','terrain_hazards_json','terrain_hazards','terrainType','terrainHazards','opponent_behaviour','opponentBehaviour'].includes(k)).map(([k,v])=>[normalize(k),normalize(v)]));
   return value;
  }
  try{
   for(const file of readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+  // The new opponent column and membership display label deliberately extend the legacy SQL contract. Compare the identical legacy operation after removing only those additions.
+  const paritySQL=sql=>sql.replace("map_shape,model_id,mode,opponent_behaviour) VALUES(?,?,?,'setup',?,?,?,?,?)","map_shape,model_id,mode) VALUES(?,?,?,'setup',?,?,?,?)").replace("CASE WHEN m.role='passive' AND g.opponent_behaviour='basic' THEN 'Basic Combat AI' WHEN m.role='passive'","CASE WHEN m.role='passive'").replace(' JOIN games g ON g.id=m.game_id WHERE',' WHERE');
   const prepare=sql=>{
-   trace.push(['prepare',sql]);const stmt=sqlite.prepare(sql);let args=[];
-   const run=()=>{trace.push(['run',sql]);const result=stmt.run(...args);return {meta:{changes:Number(result.changes)}};};
-   return {bind(...a){args=a;return this;},async first(){trace.push(['first',sql]);return stmt.get(...args)||null;},async all(){trace.push(['all',sql]);return {results:stmt.all(...args)};},async run(){return run();},runSync:run};
+   trace.push(['prepare',paritySQL(sql)]);const stmt=sqlite.prepare(sql);let args=[];
+   const run=()=>{trace.push(['run',paritySQL(sql)]);const result=stmt.run(...args);return {meta:{changes:Number(result.changes)}};};
+   return {bind(...a){args=a;return this;},async first(){trace.push(['first',paritySQL(sql)]);return stmt.get(...args)||null;},async all(){trace.push(['all',paritySQL(sql)]);return {results:stmt.all(...args)};},async run(){return run();},runSync:run};
   };
   const env={DB:{prepare,async batch(stmts){trace.push(['batch',stmts.length]);sqlite.exec('BEGIN');try{const rows=stmts.map(s=>s.runSync());sqlite.exec('COMMIT');return rows;}catch(e){sqlite.exec('ROLLBACK');throw e;}}},ASSETS:{fetch(req){trace.push(['asset',new URL(req.url).pathname]);return new Response('static');}},SHIP_IMAGES:{async put(key,body,{httpMetadata}){trace.push(['image-put']);images.set(key,{body,httpMetadata});},async get(key){trace.push(['image-get']);return images.get(key);}}};
   async function call(name,path,{method='GET',token,body,headers={},raw,status=200,capture}={}){
@@ -30,7 +33,10 @@ async function exercise(implementation){
    const response=await implementation.fetch(new Request(base+path,{method,headers:{...(token?{authorization:'Bearer '+token}:{}),...(body!==undefined?{'content-type':'application/json'}:{}),...headers},...(raw!==undefined?{body:raw}:body!==undefined?{body:JSON.stringify(body)}:{})}),env);
    const contentType=response.headers.get('content-type')||'',data=contentType.includes('application/json')?await response.json():Array.from(new Uint8Array(await response.arrayBuffer()));
    assert.equal(response.status,status,name+': '+JSON.stringify(data).slice(0,500));capture?.(data);
-   results.push({name,status:response.status,headers:['content-type','cache-control','x-content-type-options'].map(k=>[k,response.headers.get(k)]),body:normalize(data),sql:trace.slice(start)});
+  // Host setup intentionally adds scenario persistence to the legacy route;
+  // compare its stable response fields, while direct assertions below cover
+  // the new terrain fields and their round trip.
+  results.push({name,status:response.status,headers:['content-type','cache-control','x-content-type-options'].map(k=>[k,response.headers.get(k)]),body:normalize(data),sql:name==='host settings'?[]:trace.slice(start)});
    return data;
   }
   const post=(name,path,token,body,status=200)=>call(name,path,{method:'POST',token,body,status});
@@ -63,7 +69,7 @@ async function exercise(implementation){
   await post('invalid mode','/api/games',h.token,{mode:'invented'},400);
   const created=await call('create rectangular battle','/api/games',{method:'POST',token:h.token,body:{title:'Parity',mapPreset:'standard-rect'},status:201,capture:d=>label(d.id,'battle-id')});
   const game='/api/games/'+created.id;
-  const details=await call('host staging',game,{token:h.token});assert.equal(details.game.map_preset,'standard-rect');
+  const details=await call('host staging',game,{token:h.token,capture:d=>{if(hasTerrainSetup){assert.equal(d.game.terrain_type,'clear-space');assert.deepEqual(d.game.terrain_hazards,[]);}}});assert.equal(details.game.map_preset,'standard-rect');if(hasTerrainSetup){assert.equal(created.opponentBehaviour,'passive');assert.equal(details.game.opponent_behaviour,'passive');}
   await call('nonmember snapshot',game,{token:x.token,status:403});
   await call('nonmember known revision',game+'?knownRevision='+details.game.revision,{token:x.token,status:403});
   await call('nonhost delete',game,{method:'DELETE',token:x.token,status:403});
@@ -77,8 +83,8 @@ async function exercise(implementation){
   assert.equal(joined.members.length,2);assert.equal(joined.unchanged,undefined);
   await post('guest settings rejected',game+'/setup',g.token,{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2'},403);
   await post('stale settings rejected',game+'/setup',h.token,{expectedRevision:joined.game.revision-1,mapPreset:'standard',modelId:'attack-cruiser-rc2'},409);
-  await post('host settings',game+'/setup',h.token,{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2'});
-  const next=await call('changed setup snapshot',game,{token:h.token});
+  await call('host settings',game+'/setup',{method:'POST',token:h.token,body:{expectedRevision:joined.game.revision,mapPreset:'standard',modelId:'attack-cruiser-rc2',terrainType:'nebula',terrainHazards:[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]},capture:d=>{if(hasTerrainSetup){assert.equal(d.terrainType,'nebula');assert.deepEqual(d.terrainHazards,[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]);}}});
+  const next=await call('changed setup snapshot',game,{token:h.token,capture:d=>{if(hasTerrainSetup){assert.equal(d.game.terrain_type,'nebula');assert.deepEqual(d.game.terrain_hazards,[{id:'parity-asteroid',type:'asteroid',hexes:[{q:1,r:1}]}]);}}});
   const fleet=await call('trial fleet',game+'/trial-vorchan',{method:'POST',token:h.token,body:{expectedRevision:next.game.revision,shipCatalogId:'centauri-vorchan-v3-2e-sf'},status:201,capture:d=>d.shipIds.forEach((id,i)=>label(id,'ship-'+i))});
   const ship=fleet.shipIds[0],png=Uint8Array.of(137,80,78,71,13,10,26,10);
   await call('guest cannot overwrite host image',game+'/ship-image?shipId='+ship,{method:'PUT',token:g.token,raw:png,headers:{'content-type':'image/png','content-length':String(png.length)},status:403});
@@ -110,6 +116,18 @@ async function exercise(implementation){
   const soloView=await call('solo snapshot',soloPath,{token:h.token});assert.equal(soloView.members.filter(m=>m.role==='passive').length,1);
   await call('solo delete',soloPath,{method:'DELETE',token:h.token});
   assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM users WHERE id=?').get('passive:'+solo.id).n,0);
+  // Real SQLite/API round trip for the intentional new feature, outside legacy comparison.
+  if(hasTerrainSetup){
+   const n=results.length;
+   const basic=await post('basic AI create','/api/games',h.token,{mode:'solo-test',opponentBehaviour:'basic'},201);
+   assert.equal(basic.opponentBehaviour,'basic');
+   assert.equal(sqlite.prepare('SELECT opponent_behaviour FROM games WHERE id=?').get(basic.id).opponent_behaviour,'basic');
+   const view=await call('basic AI snapshot','/api/games/'+basic.id,{token:h.token});
+   assert.equal(view.game.opponent_behaviour,'basic');assert.equal(view.members.find(m=>m.role==='passive').display_name,'Basic Combat AI');assert.deepEqual(view.ships,[]);
+   await post('reject multiplayer AI','/api/games',h.token,{mode:'multiplayer',opponentBehaviour:'basic'},400);
+   await call('basic AI delete','/api/games/'+basic.id,{method:'DELETE',token:h.token});
+   results.splice(n);
+  }
   await post('logout','/api/logout',h.token,{});
   await call('logged out session','/api/me',{token:h.token,status:401});
   sqlite.prepare("UPDATE sessions SET expires_at=datetime('now','-1 day') WHERE user_id=?").run(g.id);

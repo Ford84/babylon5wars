@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seededDie,simulateBattle,runSimulationMatrix,SCENARIOS} from '../scripts/ai-battle-simulation.mjs';
+
+function assertHealthy(result){
+ assert.equal(result.error,null,JSON.stringify(result));
+ assert.ok(['finished','turn-limit'].includes(result.stop),JSON.stringify(result));
+ assert.deepEqual(result.offBoardLive,[]);
+ assert.ok(result.completedTurns>=1);
+ assert.ok(result.actions>0);
+}
+function withoutTiming(r){const {timing,...rest}=r;return rest;}
+test('seeded dice are reproducible and bounded for D10 and D20',()=>{
+ const a=seededDie(42),b=seededDie(42);
+ for(let i=0;i<100;i++){const sides=i%2?10:20,n=a(sides);assert.equal(n,b(sides));assert.ok(n>=1&&n<=sides);}
+});
+test('production AI fires against a passive opponent and the passive side never voluntarily fires',()=>{
+ const result=simulateBattle('stationary',{seed:42,turnLimit:16,modes:{red:'basic',blue:'passive'}});
+ console.log(JSON.stringify(result));
+ assertHealthy(result);assert.ok(result.sides.red.shots>0);assert.equal(result.sides.blue.shots,0);
+});
+test('mirrored AI fight is reproducible and both sides fire',()=>{
+ const a=simulateBattle('head-on',{seed:87,turnLimit:4}),b=simulateBattle('head-on',{seed:87,turnLimit:4});
+ console.log(JSON.stringify(a));
+ assertHealthy(a);assert.deepEqual(withoutTiming(a),withoutTiming(b));
+ assert.ok(a.sides.red.shots>0);assert.ok(a.sides.blue.shots>0);
+});
+test('rear-facing, fast closing and damaged ships complete the bounded simulation',()=>{
+ const results=runSimulationMatrix({names:['rear-facing','fast-approach','damaged-engine'],seeds:[42],turnLimit:3});
+ for(const r of results){console.log(JSON.stringify(r));assertHealthy(r);}
+});
+test('simulation reports limits instead of mislabelling a truncated battle as a win',()=>{
+ const r=simulateBattle('head-on',{seed:1,actionLimit:1});
+ assert.equal(r.stop,'action-limit');assert.equal(r.winner,null);assert.equal(r.actions,1);
+});
+test('stress scenario deploys exactly 17 ships per side, with unique legal starting hexes',()=>{
+ const rows=SCENARIOS['large-fleet'].rows();
+ assert.equal(rows.length,34);assert.equal(rows.filter(x=>x.owner_id==='red').length,17);assert.equal(rows.filter(x=>x.owner_id==='blue').length,17);
+ assert.equal(new Set(rows.map(x=>x.q+':'+x.r)).size,34);
+});
+
+test('specialised ships and multi-ship operations complete real combat turns',()=>{
+ const results=runSimulationMatrix({names:['mixed-fleet','carrier','vorlon'],seeds:[42],turnLimit:3});
+ for(const r of results){console.log(JSON.stringify(r));assertHealthy(r);}
+ assert.ok(results[1].sides.red.fighterLaunches>0,'carrier must launch purchased fighters');
+ assert.ok(results[2].sides.red.shots>0,'Vorlon must use its weapon ledger');
+});

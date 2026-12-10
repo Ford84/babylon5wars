@@ -396,7 +396,7 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5",
       "dataRevision": 1,
       "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical artwork follow-up (original PR #175): the previously prepared source-positioned service and conditional-note text is retained. Source font review is documented in docs/historical-scs/typography/centauri-accelerator-primus-v1-2e-s5.json. Original evidence is archived in docs/historical-scs/batch3-original-acceptance.json; the historical CI references apply to the original revision, not the revised artwork. Focused Chromium font and damage alignment checks and visual inspection pending. Original static fallback font substitutions are not typography-certified.",
       "recordSha256": "25f2aea0b038ed4b50c0cca9c2e6ef23c59ffa3532e7f18bb6d4f6fb482fd360",
       "assets": {
         "schematic": "11e732235a52fa330a1548b37714180e8ae8e9d13c2da37c742b52e77d64e589",
@@ -444,7 +444,7 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
       "dataRevision": 1,
       "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical artwork follow-up (original PR #175): the previously prepared source-positioned service and conditional-note text is retained. Source font review is documented in docs/historical-scs/typography/centauri-kendari-upgraded-v2-2e-sf2.json. Original evidence is archived in docs/historical-scs/batch3-original-acceptance.json; the historical CI references apply to the original revision, not the revised artwork. Focused Chromium font and damage alignment checks and visual inspection pending. Original static fallback font substitutions are not typography-certified.",
       "recordSha256": "f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472",
       "assets": {
         "schematic": "c5e9e782b70b7991c69edb1eb757b72b206e4cbb77d9084e508f4db113e61e53",
@@ -492,7 +492,7 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
       "dataRevision": 1,
       "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical artwork follow-up (original PR #175): the previously prepared source-positioned service and conditional-note text is retained. Source font review is documented in docs/historical-scs/typography/centauri-accelerator-primus-v1-2e-s5-2206.json. Original evidence is archived in docs/historical-scs/batch3-original-acceptance.json; the historical CI references apply to the original revision, not the revised artwork. Focused Chromium font and damage alignment checks and visual inspection pending. Original static fallback font substitutions are not typography-certified.",
       "recordSha256": "859ca0cf9e8d71fcaca495f555f176d8ee2db76cd175e3ab67bda74a8ad822ff",
       "assets": {
         "schematic": "ce9ac7294c366496764c7fa75d3ff09e7b0216659d4fa6633ee78959b1029ca9",
@@ -516,7 +516,7 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
       "dataRevision": 1,
       "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
-      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026. Historical artwork follow-up (original PR #175): the previously prepared source-positioned service and conditional-note text is retained. Source font review is documented in docs/historical-scs/typography/centauri-kendari-upgraded-v2-2e-sf2-2196.json. Original evidence is archived in docs/historical-scs/batch3-original-acceptance.json; the historical CI references apply to the original revision, not the revised artwork. Focused Chromium font and damage alignment checks and visual inspection pending. Original static fallback font substitutions are not typography-certified.",
       "recordSha256": "2af2d33bc8d2207fb24a0416031aefeb39a63e46ac7c05059d63c3426010fed9",
       "assets": {
         "schematic": "a9b87328b8c286f6eb17302633b82eb9cf7ae12b717ca0aac37081c84a21c0f0",
@@ -1489,11 +1489,11 @@
       "hullId": "centauri-lupa-escort-v2-2e-v4",
       "dataRevision": 1,
       "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "6a54d03ce26a0045946248fbfccf52a3e6b5603691d72b5d596d50af79effbe0",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Individual Lupa diagram, original weapon cards, printed year and points reconstructed from source vector selections. The normalized XML of both standalone assets matches the locally inspected reconstruction. All original damage coordinates verified against source and translated by (-120.60349000000002, -123.25) without resizing the 6.75pt squares; runtime and bundle geometry updated together. Source font names and glyph positions retained in editable SVG. Static outlines derive from the original unembedded PDF fonts; exact bundled-font rendering not yet independently verified. Registered-game Chromium typography and overlay acceptance pending. No system IDs or combat statistics changed.",
+      "recordSha256": "3b1e3f2759a2253191e8061a7fd3878f9f3b8d442032488f7bcf8389a870198d",
       "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+        "schematic": "4b24fbb58f0c0f954900f9b5d5d5287a317d5828efc18f197ffdef9a00723806",
+        "editable": "52529b376ca176962be91917c4bea43200eaf69705ba075c9faadfdb133f5ab5"
       }
     },
     "centauri-lupa-matter-v2-2e-v4": {
@@ -1501,11 +1501,11 @@
       "hullId": "centauri-lupa-matter-v2-2e-v4",
       "dataRevision": 1,
       "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "5782ae04f31afbcf6d8ef40841ceb15444b9b529a8c084b55923b4eb50e45106",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000041 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Individual Lupa diagram, original weapon cards, printed year and points reconstructed from source vector selections. The normalized XML of both standalone assets matches the locally inspected reconstruction. All original damage coordinates verified against source and translated by (104.5625, 145.625) without resizing the 6.75pt squares; runtime and bundle geometry updated together. Source font names and glyph positions retained in editable SVG. Static outlines derive from the original unembedded PDF fonts; exact bundled-font rendering not yet independently verified. Registered-game Chromium typography and overlay acceptance pending. No system IDs or combat statistics changed.",
+      "recordSha256": "54b17c5ded242518400b71536b8bed1628202026babd092023fa61b55adffc53",
       "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+        "schematic": "af554f93194896516cfff3e9dd6ebac3847ab941a9cde56ff9d24edac0a446f0",
+        "editable": "9351b4ebcb01f55583480d42d723905eb09384d8122aad39bb6f63d8fb2a0583"
       }
     },
     "centauri-lupa-particle-v2-2e-v4": {
@@ -1513,11 +1513,11 @@
       "hullId": "centauri-lupa-particle-v2-2e-v4",
       "dataRevision": 1,
       "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "892ca41a9a3bb0d875a333f970bcbfee61b5fa54a90b1886a6bc68c9219a4bb9",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000049 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Individual Lupa diagram, original weapon cards, printed year and points reconstructed from source vector selections. The normalized XML of both standalone assets matches the locally inspected reconstruction. All original damage coordinates verified against source and translated by (-120.61719, 145.625) without resizing the 6.75pt squares; runtime and bundle geometry updated together. Source font names and glyph positions retained in editable SVG. Static outlines derive from the original unembedded PDF fonts; exact bundled-font rendering not yet independently verified. Registered-game Chromium typography and overlay acceptance pending. No system IDs or combat statistics changed.",
+      "recordSha256": "a567643a2ff125aa6da5995fda98203c65a1b30db4ce00c5eb244d7942749e2e",
       "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+        "schematic": "8434edaad29c247f36acbb4cd1284b76b2bec366622ef39f81f8359cf12b0bfa",
+        "editable": "91109601eeb55229d069afe6e416c5b20bec23c0480add8b1d3ed7a0c32f679a"
       }
     },
     "centauri-lupa-plasma-v2-2e-v4": {
@@ -1525,11 +1525,11 @@
       "hullId": "centauri-lupa-plasma-v2-2e-v4",
       "dataRevision": 1,
       "sourceSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000047 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run.",
-      "recordSha256": "4ba5d99cb71e9049c5c5aa44b8da9811218189beb823e3ceff99d9dfafaabbce",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000047 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. One active vessel from four printed variant panels; exact variant price, year and nose weapon selected. All 312 squares across four configurations partitioned. LCV single-chart rules and combined Control/Drive reused; general called shots remain outside scope. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Individual Lupa diagram, original weapon cards, printed year and points reconstructed from source vector selections. The normalized XML of both standalone assets matches the locally inspected reconstruction. All original damage coordinates verified against source and translated by (104.5625, -123.25) without resizing the 6.75pt squares; runtime and bundle geometry updated together. Source font names and glyph positions retained in editable SVG. Static outlines derive from the original unembedded PDF fonts; exact bundled-font rendering not yet independently verified. Registered-game Chromium typography and overlay acceptance pending. No system IDs or combat statistics changed.",
+      "recordSha256": "61ba7b5411b2b9cb2385f8e3934e24eedbda7219816833076e075c2bdc89208e",
       "assets": {
-        "schematic": "9e87d02c901a5beb6075d75a224c3f4b7906b185310d86ac1df0dc7871ff1763",
-        "editable": "16592ff91ae71a9d3b4f6a0e838da41e31488f379a7ed4d804eaeb49578de476"
+        "schematic": "a75b8dfbbf25e33d0cec6fdd43b607a4414f7ab0db15751320008564dbaa4b21",
+        "editable": "87b38c8eb91cf8ef685994a7693ad57d3a63068bff5b5d684a5db3a82306f3a9"
       }
     },
     "centauri-plasma-kutai-v1-2e-s5": {
@@ -1537,11 +1537,11 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5",
       "dataRevision": 1,
       "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical presentation correction against Showdowns-5/centauri plasma kutai gunship.pdf, Version 1: 2E/S5 p1. The original states Unreliable (After 2205): Vulnerable to Criticals. 2047–2205 displays No Unreliable trait, with service-period label. The printed 2047 commissioning year, 500 points, eight weapon mounts, armour, arcs, all non-text geometry, and all 316 ship and 20 printed shuttle-track coordinates are unchanged. Original unembedded PDF font names were inspected (City-Medium, BadlocICG, EngraversGothicBT-Regular, OCR-A, OmniBlack); live text retains project font mapping and new labels use City. Source-derived static preview inspected; exact bundled font rendering of the original unembedded static outlines is not independently verified. Registered-game Chromium and merge gate pending.",
       "recordSha256": "89b6f27f4d02ae190ade1a2a526863106e3bfa957c095e522f0b29879a761ceb",
       "assets": {
-        "schematic": "944656c38d15e835f7455f4cea1d36a702eca6d9623fd9b374fa7c5f87ebc41b",
-        "editable": "cb75823ab88eb17b9c3efe9a4296549bbf6b60d4c0eec02a8500a732d52efd6f"
+        "schematic": "e0f40dcb5a554835f2711c4ce7fbccaa1bf022eb1867e0ae8613a20830189a2c",
+        "editable": "056b847dcfbfe7eaf1b9b5ce8359288e3f1799554b3c6135a1bfb7c1915e1716"
       }
     },
     "centauri-plasma-kutai-v1-2e-s5-2206": {
@@ -1549,11 +1549,11 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
       "dataRevision": 1,
       "sourceSha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
-      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical standalone typography follow-up: independently compared the original PDF's font identities and positioned service/dated reliability text with the existing reviewed source artwork. Only the service row and dated note rows were replaced; original geometry, combat record, model and other positioned text preserved. Actual browser font and damage-cell checks pending. Static fallback still contains original unembedded-font substitutes.",
+      "sourceReview": "Second comparison of original single-page PDF against transcribed header, printed movement table, weapon cards and physical system/armour tracks; checked original diagram and highlighted damage boxes. All selected rectangles matched distinct original vector squares (max coordinate error 0.0000038 pt); mount arcs independently reconstructed from shaded radial boundaries, rounded to existing canonical hex lanes. All d20 charts transcribed with exact ranges and physical target mappings. Static SVG matches original path export; live SVG preserves non-text geometry and positioned text, mapping only installed project fonts. Existing shared weapon definitions checked against printed cards. Printed Kurai Variant interpreted as Kutai from title and shared shape. Source prints 1 shuttle and two 10-box rows; first row active, second source-only surplus, following existing Kutai ten-box shuttle profile. Sensor rating 7, 13 damage boxes. Separate unconditional 2047–2205 and 2206+ vulnerable-to-criticals configurations; no scenario-year automation. Source classification preserved; model intentionally deferred. Source review only; full importer validation, GitHub gate and battle acceptance have not been run. Historical presentation correction against Showdowns-5/centauri plasma kutai gunship.pdf, Version 1: 2E/S5 p1. The original states Unreliable (After 2205): Vulnerable to Criticals. 2206+ displays Unreliable and Vulnerable to Criticals unconditionally. The printed 2047 commissioning year, 500 points, eight weapon mounts, armour, arcs, all non-text geometry, and all 316 ship and 20 printed shuttle-track coordinates are unchanged. Original unembedded PDF font names were inspected (City-Medium, BadlocICG, EngraversGothicBT-Regular, OCR-A, OmniBlack); live text retains project font mapping and new labels use City. Source-derived static preview inspected; exact bundled font rendering of the original unembedded static outlines is not independently verified. Registered-game Chromium and merge gate pending.",
       "recordSha256": "aa8037262e4b41a359a214e56a7a4a1a134c0f8d02cafa14a9dc6c7e91e88135",
       "assets": {
-        "schematic": "0281dacf6f39605ca6017e02fa167a1ea10e83126bffd406c57d5c18fea2f1fe",
-        "editable": "5e5559e9320ff85c1870e462f67d96c6338b834b2ebba7ab8cd6793337bfd3fc"
+        "schematic": "055afaef6b8023fdf6904d9c889964a8b7ad85a6329854f94e1f3e78c750396f",
+        "editable": "5f0f4ad7c8e32ebe6e844b259177ad65386061cf2cedcc9d773d4d7d1498b4ef"
       }
     },
     "centauri-privateer-mogortha-v1-2e-rp2": {
@@ -2197,8 +2197,8 @@
       "hullId": "vorlon-battle-destroyer-v2-2e-sf",
       "dataRevision": 1,
       "sourceSha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
-      "sourceReview": "Compared the original Agents of Gaming Vorlon Battle Destroyer Version 2: 2E/SF SCS against the exact source record and both converted SVGs. Checked all 473 ship and 24 shuttle damage rectangles, printed ratings, shield and weapon arc glyphs, hit charts, adaptive armour, and system labels. Compendium PDF pp89–90 and 232–235 support the implemented rules; HCV prong survival and two-step autonomous shuttle handling are documented interpretations, and full initial charge is the explicit standard fleet scenario convention. Source-specific normal-space and supported hyperspace-current mechanics tested; no assertion of support for unimplemented general terrain or other Vorlon hulls.",
-      "recordSha256": "f835ea2e517b9bd6672a98f7856d0235bf58b23e4d1f576ad693979470410c4d",
+      "sourceReview": "Compared the original Agents of Gaming Vorlon Battle Destroyer Version 2: 2E/SF SCS against the exact source record and both converted SVGs. Checked all 473 ship and 24 shuttle damage rectangles, printed ratings, shield and weapon arc glyphs, hit charts, adaptive armour, and system labels. Compendium PDF pp89–90 and 232–235 support the implemented rules; HCV prong survival and two-step autonomous shuttle handling are documented interpretations, and full initial charge is the explicit standard fleet scenario convention. Source-specific normal-space and supported hyperspace-current mechanics tested; no assertion of support for unimplemented general terrain or other Vorlon hulls. The canonical profile now also records environmental resistance as a general First One capability; terrain types remain individually selected by scenarios.",
+      "recordSha256": "4293303f298a58e59bec1e5f9a6bba184b14cad904483905377c91ee14fe71bc",
       "assets": {
         "schematic": "4f36dfd12b9d3da5e896a1524b9576099d682ddc8c1711f1c03e865b428e3e97",
         "editable": "5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5"
@@ -2322,6 +2322,570 @@
       "assets": {
         "schematic": "4819cba4b4634ac3545aae20bac0cf8d0838004a9ee37193607ca4292d86062a",
         "editable": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08"
+      }
+    },
+    "centauri-astur-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-astur-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Astur Assault Ship p.1 (original PDF SHA-256 fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc), the printed Lakrit card and Second Edition Rules Compendium pp. 120–121 and 135. Compared all printed ship statistics, 12-speed turn cost/delay tables, 1860 armour/sensor ratings, weapon cards and power diamonds, numbered mounts and firing diagrams, section system damage tracks, d20 hit charts, primary hangar and all shuttle tracks with ship.json and both SVGs. The physical side hangars are separate 12-space systems and the source prints 24 separate eight-box Lakrit tracks; applied the printed 12 assault-shuttle capacity to each side hangar (24 total), retaining the five ordinary primary shuttles. Confirmed weapon arcs from the source diagrams. Source-origin typography exceptions and the full-size standalone browser screenshot were reviewed; no missing or clipped labels or damage-grid displacement found. Mechanics match the merged Lakrit carrier/runtime implementation. All five original faces are retained; source font objects are unembedded.",
+      "recordSha256": "b68a20bf6e9b3346a2723d282cf3a41fc6daa17b47b7b70960acc4ac25171eb9",
+      "assets": {
+        "schematic": "e6aefa63c0fe57c4393529f6f69a7d78f28021a56406669043731ae71ecab227",
+        "editable": "34b0985b09672385a0191c934650c061962643f4842e594f2153aad258e6f6a7"
+      }
+    },
+    "centauri-astur-v2-2e-wcr-1985": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-astur-v2-2e-wcr-1985",
+      "dataRevision": 1,
+      "sourceSha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Astur Assault Ship p.1 (original PDF SHA-256 fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc), including the 1985 refit inset. Rechecked all unchanged ship statistics, the 12-speed manoeuvring tables, 1985 armour/sensor column, points and both replacement instructions; verified replacement of Particle Projectors 6 and 7 with Light Particle Beams 6–9 and each refitted mount, system, damage boxes, power diamond, arc and d20 chart against ship.json and both SVGs. The 24 eight-box Lakrit tracks and two 12-space side hangars remain distinct; five ordinary shuttles remain in the primary hangar. Source-origin typography exceptions and the full-size standalone browser screenshot were reviewed; no missing or clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Registered-game browser typography remains for the consolidated repository gate.",
+      "recordSha256": "059cdbe9737e1b147385e3007f3d9a33f85a9452de8676525aa3aebaa507e390",
+      "assets": {
+        "schematic": "6cca5da47d2599f4a83bc2e6f89d226248c1435689a4ec7a99f7d0b7fe515222",
+        "editable": "ef6e89ecda282c702da0e1315fe2c14a22321435bb036698639adca957878b1d"
+      }
+    },
+    "centauri-astur-v2-2e-wcr-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-astur-v2-2e-wcr-2005",
+      "dataRevision": 1,
+      "sourceSha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Astur Assault Ship p.1 (original PDF SHA-256 fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc), including the 2005 cumulative refit inset. Rechecked all printed ship statistics and manoeuvring tables, 2005 armour/sensor columns, 455 points and the cumulative 1985/2005 weapon replacements; checked all resulting numbered weapon mounts, tracks, arcs, hit-chart references and source artwork against ship.json and both SVGs. The 24 eight-box Lakrit tracks and two 12-space side hangars remain distinct; five ordinary shuttles remain in the primary hangar. Source-origin typography exceptions and the full-size standalone browser screenshot were reviewed; no missing or clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Registered-game browser typography remains for the consolidated repository gate.",
+      "recordSha256": "3f7465768a7928224b418f3d09ba349c5a6f2443c96457697241f29811260987",
+      "assets": {
+        "schematic": "c742fedb0775df34c36abf6192f4c40aafd74353b297ad2d8818af3754fe8aed",
+        "editable": "9b07d7f5872cbf495086d23e07ae979dd2b6db7ac412a6b0dcc798a151283945"
+      }
+    },
+    "centauri-falenna-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-falenna-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Falenna Garrison Ship p.1 (original PDF SHA-256 5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c), the printed Lakrit card and Second Edition Rules Compendium pp. 120–121 and 135. Compared all ship statistics, manoeuvring table, 1857 armour ratings, weapon cards, numbered mounts and firing diagrams, all physical systems/tracks and d20 charts with ship.json and both SVGs. Confirmed the single 14-space forward bay contains the printed 6 fighters, 6 Lakrit assault shuttles and 2 ordinary shuttles; the six separate eight-box Lakrit tracks match the complement. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Mechanics match the merged Lakrit carrier/runtime implementation.",
+      "recordSha256": "af175a2d97d1ae50b93aa0ee20424a757478c1d1cd8be2e3cae332e3f9927f36",
+      "assets": {
+        "schematic": "08d15a527fd977401e160538f5e9968895f889b1876296121b03de8dcb2737e8",
+        "editable": "18fbd2e64e40d1221b7c67006ca8537f9009250e9041f845f301ebd37500fa39"
+      }
+    },
+    "centauri-falenna-v2-2e-wcr-1975": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-falenna-v2-2e-wcr-1975",
+      "dataRevision": 1,
+      "sourceSha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "sourceReview": "Second source comparison completed against Wars of the Centauri Republic, Version 2: 2E/WCR, Centauri Falenna Garrison Ship p.1 (original PDF SHA-256 5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c), including the 1975 refit inset. Rechecked all ship statistics, 12-speed manoeuvring table, updated 1975 armour column, 425 points, all 1985-style refit replacement instructions, resulting numbered mounts, weapon cards/power, physical damage tracks, firing arcs and d20 charts against ship.json and both SVGs. Confirmed the 14-space forward bay remains 6 fighters, 6 Lakrits and 2 ordinary shuttles, with six eight-box Lakrit tracks. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source font objects are unembedded. Registered-game browser typography remains for the consolidated repository gate.",
+      "recordSha256": "c1220adcc2675000846c9fc509a6d66bb306818aaba1f52f0f3b901730c8adb3",
+      "assets": {
+        "schematic": "9669946ada083ab34e531faa916a06703676a500b62f79de2876de815a82fead",
+        "editable": "af7623123f1448cf877bbabba1504d18807242fa77c38f5bf3e7b7ae74133c18"
+      }
+    },
+    "centauri-garut-v3-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-garut-v3-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+      "sourceReview": "Second source comparison completed against Showdowns-8, Version 3: 2E/S8, Centauri Garut Survey Ship p.1 (original PDF SHA-256 1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8) and Second Edition Rules Compendium pp. 43, 104, 115, 139, 145–146. Compared all ship statistics, speed tables, four-side plus primary structure/damage layout, sensor/ELINT fields, system ratings and tracks, ten weapon mounts/cards/power/individual arcs, complete hit charts including the 1966 primary roll 9, hangar/cargo fields and both special notes with ship.json and both SVGs. Confirmed two separate hangars: 18 forward fighters and 8 primary shuttles; both 64-box cargo systems retain transfer rate 2. Restricted Deployment (10%) is represented by the machine-readable 10% limit and Garut family ID; ELINT Vessel by elint=true. Full-hull source-based class/side-hit routing and capability guard match the merged implementation. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source fonts are unembedded. Registered-game browser typography remains for the consolidated repository gate.",
+      "recordSha256": "29184085bd5d498e16acb25e2ace31cee29a86bd5f42e25f7ba055e23b19e8f8",
+      "assets": {
+        "schematic": "9d4cf9f2904952c544c78af8a76f14733d6fe5d9b4ea9e28f380385b07a78e2c",
+        "editable": "add9d1cb2179e1d23d858a7c219d550a76dfebc168a2726b95b5ca90f47d9cd4"
+      }
+    },
+    "centauri-garut-v3-2e-s8-2006": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-garut-v3-2e-s8-2006",
+      "dataRevision": 1,
+      "sourceSha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+      "sourceReview": "Second source comparison completed against Showdowns-8, Version 3: 2E/S8, Centauri Garut Survey Ship p.1 (original PDF SHA-256 1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8) and Second Edition Rules Compendium pp. 43, 104, 115, 139, 145–146, including the cumulative 2006 refit inset. Rechecked all statistics and systems, 800 points, 2006 weapon replacements/addition, 11 resulting numbered mounts/cards/power/individual arcs, source damage tracks, four-side plus primary hit charts and primary roll 9 mapping to the installed Light Particle Beam 11; compared ship.json and both SVGs. Confirmed two separate hangars (18 forward fighters; 8 primary shuttles) and both 64-box cargo systems at rate 2. Restricted Deployment (10%) remains machine-readable and grouped in the 1966 Garut family; ELINT Vessel is represented by elint=true. Full-hull source-based class/side-hit routing and capability guard match the merged implementation. Source-origin typography exceptions and full-size standalone browser screenshot reviewed; no missing/clipped labels or damage-grid displacement found. All five original faces are retained; source fonts are unembedded. Registered-game browser typography remains for the consolidated repository gate.",
+      "recordSha256": "39f952b4e42901930025d490d2a5941a15fa1b9a590f118298978ef424ab230e",
+      "assets": {
+        "schematic": "b567b7a67388e77c78a4f0a9f42eed17420f9906ad160b515aa28be966cb88a3",
+        "editable": "856c7f105667bfb683d0095b934540f52207116b1cd05b65e34e45081ddbb666"
+      }
+    },
+    "vorlon-light-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-light-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
+      "sourceReview": "Compared the Version 2: 2E/SF Vorlon Light Cruiser SCS (page 1) with the ship record, schematic SVG and editable SVG. Confirmed printed hull identity, 2500 point value, Ancient service label, movement values, defence values, sensor strength, hangar/shuttle data, adaptive armour text, special notes, all four d20 hit charts and the Lightning Cannon card values and non-interceptable notes. Matched extracted damage-box geometry to the sheet: 603 hull boxes across 27 runtime systems, with the two fragmented cannon tracks consolidated into four cannon installations. Confirmed the eight numbered installations are Lightning Cannons 1–4 and EM Shields 5–8; shield arcs are mapped to the four shaded arc glyphs by position on the SCS. The record remained disabled during review. Capacitor recharge and damage, all four Lightning Cannon selector strengths and power costs, directional hit-chart routing, shield arcs, the printed to-hit modifier, shield absorption and shield destruction passed focused functional battle checks. Related Vorlon combat checks and the ship activation integrity check also passed.",
+      "recordSha256": "e24c4e8cf9c8cfa1446d35985a4ee56c5e063ab3fa39b87412aa482cb602c999",
+      "assets": {
+        "schematic": "e54722c519ad54708c78ee610b1d8ef304c72c46cc57cf154cb20fd2df8a8221",
+        "editable": "e2f8f4110507128822bf3552b0635ad6a154cbb3671321dad2f164cded24b3c4"
+      }
+    },
+    "vorlon-destroyer-escort-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-destroyer-escort-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+      "sourceReview": "Independent second-pass review of Vorlon Destroyer Escort, Ships of the Fleet Version 2: 2E/SF, p1, against the original archive PDF (SHA-256 matched). Compared the printed identity, class, service label, 1300 points, ramming, movement table and ratios, initiative, defence and shielded defence, adaptive armour, special notes, hangar and shuttles, all three complete d20 hit charts, physical system armour, ratings, section placement, damage tracks, numbered weapon and shield arcs. Independently re-extracted 463 hull cells in 25 systems plus 24 ordinary shuttle cells: exact coordinate set equality, no missing or duplicate cells. Capacitor 24 capacity, recharge 12; self-repair 4 per turn, 6 boxes, scenario limit ten times intact repair boxes (Compendium PDF pp232–233). Printed Discharge Gun card: EM, Raking, 2D10+2, 2 power, -1 per two hexes, +2/+3/+4 fire control, -2 interception, max four independent shots, double/triple power adds 1D10+1/2D10+2; Compendium PDF p90 confirms boosted interception and pre-roll allocation. EM shield factors and arcs checked against the printed card. Advanced armour, sensors, adaptive armour, autonomy, jump and capacitor rules checked against Compendium PDF pp232–235. The original labels this ship an Uncommon Battle Destroyer variant. All three Discharge Guns are in the forward section, not separate side structures. Corrected mount 2 from 150–30 to 120–0 degrees and mount 3 from 330–210 to 0–240 degrees; measured source radial angles about 121.3/359.0 and 1.0/238.7 respectively, rounded to the standard 30-degree hex-grid boundaries. The centre gun remains 240–120 degrees. All six original PDF font faces are unembedded. Verified the actual repository font bytes at main b75bef7a3020d6704650caaf72019940798dc54c (diagnostic workflow 48378610064), with local Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie). The editable SVG passed all six source font checks, including 166 visible text elements with actual custom-font use confirmed via Chromium DevTools, required text samples, and no font-decoding warnings or substitutions. Inspected the full sheet for title, movement tables, armour/mount numbers, sections, text clipping and damage geometry. Original static path conversion was found to have substituted outlines. Rebuilt 1710 visible glyphs from the exact bundled typefaces at the browser's glyph origins, preserving all 1471 non-text elements and their geometry, and visually inspected the corrected static render. Both SVGs now pass the local artwork review; the registered game/Vite fixture and consolidated CI typography check remain pending. Ship remains disabled; normal importer, registration, battle tests and production deployment have not been performed.",
+      "recordSha256": "2aa3376a58465f9b469c4312200d5c6f81d922bc943a50396c49cc583526d3d3",
+      "assets": {
+        "schematic": "559912610f56bbdddbae67162860d72529ff095969512271c4b4ff815eee3d24",
+        "editable": "ae422691f006880becb61d88993d5e42b3a5490bd698a8624efbf35d811dd3b7"
+      }
+    },
+    "vorlon-scout-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-scout-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8",
+      "sourceReview": "Independent second-pass review of Vorlon Scout, Ships of the Fleet Version 2: 2E/SF, p1, against the original archive PDF (SHA-256 matched). Compared the printed identity, class, service label, 1250 points, ramming, movement table and ratios, initiative, defence and shielded defence, adaptive armour, special notes, hangar and shuttles, all three complete d20 hit charts, physical system armour, ratings, section placement, damage tracks, numbered weapon and shield arcs. Independently re-extracted 451 hull cells in 23 systems plus 24 ordinary shuttle cells: exact coordinate set equality, no missing or duplicate cells. Capacitor 24 capacity, recharge 10; self-repair 4 per turn, 6 boxes, scenario limit ten times intact repair boxes (Compendium PDF pp232–233). Printed Discharge Gun card: EM, Raking, 2D10+2, 2 power, -1 per two hexes, +2/+3/+4 fire control, -2 interception, max four independent shots, double/triple power adds 1D10+1/2D10+2; Compendium PDF p90 confirms boosted interception and pre-roll allocation. EM shield factors and arcs checked against the printed card. Advanced armour, sensors, adaptive armour, autonomy, jump and capacitor rules checked against Compendium PDF pp232–235. The original labels this ship an Uncommon Battle Destroyer variant and explicitly lists ELINT Ship. Sensor rating 15 and 24 sensor boxes, capacitor recharge 10 with 24 boxes, and adaptive armour 4 are distinct from the Destroyer Escort. Advanced sensors and ELINT interactions are governed by Compendium PDF p233: ordinary defensive ELINT and disruption do not affect advanced sensors, but offensive aid still applies and First One ELINT can use all its abilities normally. A Scout-specific functional check remains outstanding. All six original PDF font faces are unembedded. Verified the actual repository font bytes at main b75bef7a3020d6704650caaf72019940798dc54c (diagnostic workflow 48378610064), with local Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie). The editable SVG passed all six source font checks, including 163 visible text elements with actual custom-font use confirmed via Chromium DevTools, required text samples, and no font-decoding warnings or substitutions. Inspected the full sheet for title, movement tables, armour/mount numbers, sections, text clipping and damage geometry. Original static path conversion was found to have substituted outlines. Rebuilt 1705 visible glyphs from the exact bundled typefaces at the browser's glyph origins, preserving all 1421 non-text elements and their geometry, and visually inspected the corrected static render. Both SVGs now pass the local artwork review; the registered game/Vite fixture and consolidated CI typography check remain pending. Ship remains disabled; normal importer, registration, battle tests and production deployment have not been performed.",
+      "recordSha256": "bd76c05d0488d8be11b0fab3792283fc2bacf61d4251b0ff5b38ccf71badc0a6",
+      "assets": {
+        "schematic": "aad1cd2fc0ad5bb3a5d888049362a72f36e299b7dde9bec5c0592e95127d4342",
+        "editable": "9cf1a43c1192363ac637635808a71feb3f696789e5902b0e88ff3511ebe73568"
+      }
+    },
+    "vorlon-transport-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-transport-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
+      "sourceReview": "Independent second-pass review of Vorlon Transport, Ships of the Fleet Version 2: 2E/SF, p1, against the original archive PDF (SHA-256 matched). Compared the printed identity, class, service label, 600 points, ramming, movement table and ratios, initiative, defence and shielded defence, adaptive armour, special notes, hangar and shuttles, all three complete d20 hit charts, physical system armour, ratings, section placement, damage tracks, numbered weapon and shield arcs. Independently re-extracted 214 hull cells in 16 systems plus 0 ordinary shuttle cells: exact coordinate set equality, no missing or duplicate cells. Capacitor 16 capacity, recharge 8; self-repair 2 per turn, 3 boxes, scenario limit ten times intact repair boxes (Compendium PDF pp232–233). Printed Discharge Gun card: EM, Raking, 2D10+2, 2 power, -1 per two hexes, +2/+3/+4 fire control, -2 interception, max four independent shots, double/triple power adds 1D10+1/2D10+2; Compendium PDF p90 confirms boosted interception and pre-roll allocation. EM shield factors and arcs checked against the printed card. Advanced armour, sensors, adaptive armour, autonomy, jump and capacitor rules checked against Compendium PDF pp232–235. The Medium Ship and Agile Ship labels, single primary structure, central retro thruster, no hangar, no shuttles, and no jump-engine track match the source. Jump Delay is printed N/A; the generic Advanced Jump Drive special note is preserved as printed, but no executable jump drive is invented. Single primary structure routing, agile movement and the central retro thruster need targeted runtime checks. The scenario may specify autonomous operation; transport status alone does not force it (Compendium PDF pp234–235). All six original PDF font faces are unembedded. Verified the actual repository font bytes at main b75bef7a3020d6704650caaf72019940798dc54c (diagnostic workflow 48378610064), with local Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie). The editable SVG passed all six source font checks, including 139 visible text elements with actual custom-font use confirmed via Chromium DevTools, required text samples, and no font-decoding warnings or substitutions. Inspected the full sheet for title, movement tables, armour/mount numbers, sections, text clipping and damage geometry. Original static path conversion was found to have substituted outlines. Rebuilt 1529 visible glyphs from the exact bundled typefaces at the browser's glyph origins, preserving all 731 non-text elements and their geometry, and visually inspected the corrected static render. Both SVGs now pass the local artwork review; the registered game/Vite fixture and consolidated CI typography check remain pending. Ship remains disabled; normal importer, registration, battle tests and production deployment have not been performed.",
+      "recordSha256": "a81319532cfe66fc5b4ca76c55c0119a8df8bdcf469192a867cecc4a289eb1ba",
+      "assets": {
+        "schematic": "b592439ab4bc43a2e6180475f6570ea1fe9e55e725919a4efe89adeb512b1071",
+        "editable": "e401cd6c06a3001b9befa8218de6ec67d06f2666112750a96e720d78c8703198"
+      }
+    },
+    "centauri-kraken-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-kraken-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+      "sourceReview": "Original Centauri Kraken Starbase, Ships of the Fleet Version 2: 2E/SF p1, independently reopened from centauri_official.zip and rendered. 5000 CP; service 2202; ram 900; defence 24 all directions; six outer sections armour 5 and primary 7; seven reactors, two 10-strength sensors at five power each, two C&C, six 30-box cargo holds at rate five, three 14-space hangars each with 12 fighters and two shuttles, rate six. Mounts 1–12 Battle Laser, 13–24 Matter Cannon, 25–48 Twin Array; printed section and primary d20 charts, numbered mount groups and section arcs checked. Weapon cards match the shared catalogue (Battle Laser 4d10+12, Matter Cannon 2d10+2, Twin Array 1d10+4). PDF physical damage geometry checked against the draft by matching rounded-to-0.01-point coordinate-set count, FNV-1a sum and XOR; 1362 unique system and shuttle rectangles matched, excluding two printed sensor power diamonds. Static artwork regenerated byte-identically (Git blob SHA matches); all 3058 editable SVG path geometries match original static SVG paths, correct 612x792 viewBox and mapped text inspected. Compendium PDF pp115–117 re-read: stationary bases, 6/4 sides, 10-point megaboxes, section armour/arcs and local reactors. Source review covers printed data and vector geometry; actual candidate-specific editable browser font rendering remains to be checked before release. No claim of fresh runtime acceptance or registration.",
+      "recordSha256": "7dd477b680717bce1d91223373e9e647a983b7bda167c62644f23b085f8d418c",
+      "assets": {
+        "schematic": "02d9c76735320381c1a1b69856af0ff4866bc6aca1e32e6e32dea8b0d91335db",
+        "editable": "366ff23d47996340acaba13a523acf45690b3fc5e99123028825f7b11215275d"
+      }
+    },
+    "centauri-marcanos-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-marcanos-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+      "sourceReview": "Original Centauri Marcanos Civilian Base, Ships of the Fleet Version 2: 2E/SF p1, independently reopened from centauri_official.zip and rendered. 1200 CP; service 2113; ram 460; defence 18 all directions; four outer sections armour 4 and primary 5; five reactors, two six-strength sensors at three power each, one C&C, four 24-box cargo holds at rate four, two 14-space hangars each with 12 LIGHT fighters and two shuttles, rate six. Mounts 1–4 Plasma Accelerator, 5–24 Twin Array; printed section and primary d20 charts, numbered mount groups and section arcs checked. Plasma Accelerator card matches variable 1/2/3-turn charge profiles 1d10+4/2d10+8/4d10+12, each minus range; Twin Array matches the shared card. PDF physical damage geometry checked against the draft by matching rounded-to-0.01-point coordinate-set count, FNV-1a sum and XOR; 768 unique system and shuttle rectangles matched, excluding two printed sensor power diamonds. Static artwork regenerated byte-identically (Git blob SHA matches); all 1820 editable SVG path geometries match original static SVG paths, correct 612x792 viewBox and mapped text inspected. Compendium PDF pp115–117 re-read: stationary bases, 6/4 sides, 10-point megaboxes, section armour/arcs and local reactors. Source review covers printed data and vector geometry; actual candidate-specific editable browser font rendering remains to be checked before release. No claim of fresh runtime acceptance or registration.",
+      "recordSha256": "26b3140c2201647d70dea33e28e42397f9c8c9b335ad418de3d8223bbc998297",
+      "assets": {
+        "schematic": "67c767f951f0001f139f3e31fb0117dbe86ac31dd287822a16a2dcc8eba95e3c",
+        "editable": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8"
+      }
+    },
+    "vorlon-dreadnought-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-dreadnought-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+      "sourceReview": "Compared original Vorlon Dreadnought, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 1103 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 234 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "589714e10d89289eb16856db00ba764443e7c2fc4ada8c60daf5d1518893d8bc",
+      "assets": {
+        "schematic": "6170d68a587c37b9ea9ff4215009dc03a76779b1b3cbdcce7cdd541b9114624c",
+        "editable": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055"
+      }
+    },
+    "vorlon-heavy-carrier-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-heavy-carrier-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
+      "sourceReview": "Compared original Vorlon Heavy Carrier, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 791 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 219 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "a4ec8d38b4647fd379b2ba588c2183632c413f1d3d5df704e10abb490fc91cda",
+      "assets": {
+        "schematic": "00154fd44eecef32039bebdd51e253b797f802a146b2340e51d464272c6e4024",
+        "editable": "2dce97fd7e7c79c2ae2be5ba1cf63ca8f7e72ae496cb5ee49a139fa4edcdd5f3"
+      }
+    },
+    "vorlon-heavy-cruiser-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-heavy-cruiser-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
+      "sourceReview": "Compared original Vorlon Heavy Cruiser, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 781 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 221 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "11dd89bb62a4e08cb5aec6b48402ecbe794400722d2e667bb4aa769e0c489997",
+      "assets": {
+        "schematic": "c317a3223b025bf3903abf89cf6ecc803f9f16cad5ef8f0b35a4a49cd8961602",
+        "editable": "43e72d477d48b10b5bc97976c7b9f4613f07ee9b7e5d4c1a3e29c40686d32c13"
+      }
+    },
+    "vorlon-light-carrier-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-light-carrier-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "1971fbfa8b48a8abc544e3d1fda38b2665d7de014e07ac044ab8b55cf578d9f1",
+      "sourceReview": "Compared original Vorlon Light Carrier, Ships of the Fleet Version 2: 2E/SF p1, to transcribed hull, movement, shield and defence values, capacitor recharge, hangar counts and printed launch rate, adaptive armour, d20 charts, system ratings and armour. Re-extracted 479 exact vector coordinates including shuttle tracks, no missing or duplicated cells. Diagonal cannon fragments combined by printed mount numbers; original dark radial glyph angles measured and rounded to 30-degree hex boundaries. Each cannon attaches to front and its side; maximum four combined prongs. Heavy Cruiser explicitly non-interceptable; other Stage 3 sheets omit that note and retain printed ratings. Local Chromium using exact repository fonts checked 186 visible text elements, all six families, no non-custom font or decode warnings; static outlines rebuilt from those glyph positions. Integrated browser validation and battles remain pending. Compendium PDF pp89–90 and 234–235 support power, weapon and autonomy rules; two consecutive hangar steps follows the existing discrete-turn interpretation. No claim of CI or production activation.",
+      "recordSha256": "14c00d3cbd641cc910a6258cbbaaf541d7d16243a3c05a875f24a67b90ede1b5",
+      "assets": {
+        "schematic": "12d169d912c1f3bbb8d0691d2a40143ef68d8d91356dcf321d75f71371df0745",
+        "editable": "2966810061b4f051f7dbb5c9044e83f74ce3118d1803b8aaaaf7556d3d7385af"
+      }
+    },
+    "vorlon-heavy-destroyer-v1-2e-wa": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-heavy-destroyer-v1-2e-wa",
+      "dataRevision": 1,
+      "sourceSha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+      "sourceReview": "Compared original source text, system/individual fighter tracks, exact drawing rectangles, shaded arc glyphs, hit charts and printed weapon data; local Chromium actual bundled font checks and rebuilt static fallback. Specialist runtime activation is separate; no claim of complete battle acceptance. The printed Discharge Cannon has three distinct power levels; the sole printed intercept rating -2 is retained at every level. No modern Discharge Gun boost formula applied.",
+      "recordSha256": "99b8d4fc000f7c1818c2c5b90d38c62fde85e49c46bd09d34cd3461e72cf68e8",
+      "assets": {
+        "schematic": "3271002e487068c6dc736b6ba2f3acb5b34b7fc4a46f28cd004eae912b2a8baa",
+        "editable": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f"
+      }
+    },
+    "vorlon-strike-cruiser-v1-2e-wa": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-strike-cruiser-v1-2e-wa",
+      "dataRevision": 1,
+      "sourceSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+      "sourceReview": "Compared original source text, system/individual fighter tracks, exact drawing rectangles, shaded arc glyphs, hit charts and printed weapon data; local Chromium actual bundled font checks and rebuilt static fallback. Specialist runtime activation is separate; no claim of complete battle acceptance.",
+      "recordSha256": "520f8c645ea607c400a8dc6e654db3a174c7e5ccc1e6e6d9fc2d3ba5867bd4b6",
+      "assets": {
+        "schematic": "727f62199190b5a69237f82e956244fac18730c78ab24f666703850976fcd3a2",
+        "editable": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a"
+      }
+    },
+    "centauri-dargan-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-dargan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+      "sourceReview": "Original Centauri Dargan Strike Cruiser Version 2: 2E/SF p1, reopened from centauri_official.zip; PDF fingerprint verified. Printed 750 CP, service 2258, ramming 230, 16-turn jump, 2/3 speed turn cost, 1/2 speed delay, 3 thrust acceleration, 3+3 pivot, 2+2 roll, defence 15/16, engine efficiency 3/1, zero extra power, initiative 0, 10-EW sensors requiring 6 power, ELINT, restricted 10%, 12 Rutarian fighters, 2 ordinary shuttles (thrust 4, armour 0, defence 8/10). CSS belongs to the 20-box sensors, armour 6; no separate system or power demand. Printed mounts 1–3 Matter Cannon, 4–5 Battle Laser, 6–10 Twin Array; source weapon cards and forward/side/aft/primary hit charts reviewed. Independent exact rounded-to-0.01-point coordinate set comparison matched all 479 system and 20 shuttle squares; no power diamonds counted. Static SVG reproduced byte-identically with PyMuPDF 1.26.7; all 1844 live drawing paths match static paths; both viewBoxes 0 0 612 792. Original City-Medium, EngraversGothicBT-Regular, BadlocICG, OmniBlack, OCR-A fonts unembedded; live mappings reviewed, actual Chromium typography and final visual review outstanding. Kitchen Sink §§10.6–10.6.2 pp195–196: preprogrammed apparent ship, separate damage, reveal on sensor shutdown/destruction, incompatible action or enemy ship within five or fighter/shuttle within two, weapon signature remains masked while CSS powered. Existing runtime CSS installation linked in a scoped test, not a release approval; full normal command/view integration and unsupported specialist phases remain blocked. Stage 4: original archive PDF reopened and its SHA-256 confirmed; unchanged reviewed source SVG blobs verified against the recorded digests. Candidate acceptance is required before merge; no browser pass is claimed here.",
+      "recordSha256": "7d5e5f618c5ffc742b1d687c1c119a549689b4b49bea1435d016665f07728688",
+      "assets": {
+        "schematic": "4b8d565b037bad47d402a08d1c3979d0fec105b9f39d3783e28fe6b4bbaa701c",
+        "editable": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d"
+      }
+    },
+    "vorlon-planet-killer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-planet-killer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+      "sourceReview": "Compared original Version 2: 2E/SF p1 to the import record and editable/static vector art. Confirmed printed Ancient, N/A, 1200 ram, 18 acceleration/deceleration, 3x speed turn cost/delay, -10 initiative, 26 (20) defence, 10/1 efficiency, jump 8, six shields, adaptive armour 6/3/4, 36 engine, 14 sensors, repair 12, 100 capacitor cells/recharge 10, six 12-box shuttles. Independently matched 1237 standalone system rectangles and 72 shuttle rectangles with PDF vector extraction, one capacitor cell confirmed by surrounding printed lines; 60 ten-point cells, 1128 structure points. Compared shield glyphs and five directional d20 tables. Beam is a forward row only, printed 96 power notation retained but no capacitor charge or generic fire per Compendium p89. Source review compared original diagram with exact project-font path-rendered static SVG; live SVG uses original glyph coordinates and exact six font families through pinned converter. Application typography and scenario battle acceptance remain CI/stage 5 checks. Existing registered model reused unchanged; its standard 14/28 fallback display scale and zero rotation are provisional pending tactical scale review in stage 4. User-directed game valuation: 0 fleet construction points, not a printed price; original N/A remains in source and SCS. Explicit Planet-Cracker scenario still required at battle start.",
+      "recordSha256": "71776a2b1243852f80c2f0fcf0774e0f88b51e9416e37df8bbb503a3fbec8447",
+      "assets": {
+        "schematic": "5aa4585fa7d64ca5be9efbab8595e085e72b5c68e0c6f7226a753e69f54118ee",
+        "editable": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e"
+      }
+    },
+    "centauri-falassa-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-falassa-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "sourceReview": "Independent source reconstruction and second visual comparison of original Variants-6 Falassa Escort Carrier, Version 1: 2E/V6, page 1. Original hash matches prior batch manifest. Reopened source PDF, compared all datacard and movement values, armour and ratings against 25 physical systems, 305 ship boxes and 18 ordinary shuttle boxes; all 31 raw groups assigned exactly once and inspected in PDF overlay. Two Tactical Lasers and eight Light Particle Beams match catalogue printed cards, including power, arming, class, damage, ranges, fire control and interception. Examined filled vector wedge endpoints/curvature; paired port and starboard beams share their respective 180-degree diagrams, forward tactical lasers use 120 degrees, mount 3 and mount 10 forward/aft half-circle. All three printed d20 tables compared against individual physical IDs, including PRIMARY redirects. The forward 14-box hangar has 12 light-fighter slots, two ordinary shuttles, launch rate 6, source-specific class restriction and printed shuttle profile. Source spelling Fallena recorded as Falenna parent (existing registered family); Uncommon; 2003, 450 CP, -3 power. Static and editable conversions from original source using pinned 1.26.7 reproduce prior static/live fingerprints; source PDF embedded subsets preserved for static path conversion. Standalone Chromium comparison with actual recovered game CSS font faces confirmed all five loaded and CDP reported custom glyph rendering (CityMedium, BadlocICG, OmniBlack, EngraversGothicBT-Regular, OCRAbyBT-Regular). Inspected rendered static and live sheets and damage overlay; title, movement values, armour numbers, section labels and damage geometry legible and aligned. Live OCR-A uses actual project face and source glyph positions; source static paths retain embedded source glyph appearance. No source PDF or font binaries distributed in runtime registration. Local source review permits trial importer transaction in isolated recovered reference tree; integrated historical typography and consolidated merge gate remain required on current branch. No production approval or deployment claimed.",
+      "recordSha256": "b01af502ecda22e1f4ebe9d6b95a3c8980028d326a9b72e420cd9ccd25f21165",
+      "assets": {
+        "schematic": "b2c6d0ae405132498ec517b23f7ae11be616b85e084a11cdb160be211ca33373",
+        "editable": "e02e955ad43b2f2da1f9e00e3b9561fb48ea27cc787003ef314d0858386cd70c"
+      }
+    },
+    "centauri-tacit-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-tacit-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 266 ship cells, 27 shuttle cells, 5 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1820 configuration uses original five mounts and original armour column; refit panel is inactive. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "847a69156cf21c154fb1c9f82391ffe2b0f09648a345959955d1e24de36cb750",
+      "assets": {
+        "schematic": "d3874bf4f08bea105c96d3685551513abd19b0fca7f5c9af702eb32784c3a4d8",
+        "editable": "5bae7a1cbee1c9d4b64c544123d6557f550fd6b75ea138c6887f92aebadb4036"
+      }
+    },
+    "centauri-tacit-v3-2e-wcr-1990": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-tacit-v3-2e-wcr-1990",
+      "dataRevision": 1,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 254 ship cells, 27 shuttle cells, 7 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1990 refit panel replaces Projectors 2–5 with LPBs 2–7; 325 CP; dated armour changes applied; original inactive tracks not registered; original service year 1820 retained, period from 1990. Printed power deficit retained because source panel gives no changed datacard power. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "e02bc070343a077ed9be2bcf96820ac3ec973868cb491f7a5554805a556f231e",
+      "assets": {
+        "schematic": "d3874bf4f08bea105c96d3685551513abd19b0fca7f5c9af702eb32784c3a4d8",
+        "editable": "5bae7a1cbee1c9d4b64c544123d6557f550fd6b75ea138c6887f92aebadb4036"
+      }
+    },
+    "centauri-taras-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-taras-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "sourceReview": "Second reading of the original one-page Version 1: 2E/V6 Variants-6/centauri taras strike destroyer.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 253 ship cells, 27 shuttle cells, 6 mounts. Taras source 2002 355 CP, 0 extra power, Uncommon Tacit variant. 0.02-point deduplication removes one duplicated vector cell in aft structure (38 actual cells). Two medium plasma cannons, four light particle beams. Original V6 embedded-font static SVG preserved. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "7a7013c854f16176066e3eec482923f552410cfc03258c066d09934f785a70a1",
+      "assets": {
+        "schematic": "838992f2849abe15ed21cbaafb9021f149be3c66edee2ce0048a2b26cf36abd5",
+        "editable": "e15f73b265774b67284ffbbccc16eff8be050f3f45156f2b94fbd91b428945ca"
+      }
+    },
+    "centauri-celerian-v4-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-celerian-v4-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri celerian warcruiser.pdf Version 4: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 419 active ship cells, 18 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Dated armour and sensor table used; sensor armour independently confirmed as 5. Original 1850 rating 7, 1975 and 2007 rating 8; 2007 includes the 1975 refit. 1975 replaces two projectors with four light particle beams; 2007 replaces remaining projectors, imperial lasers and tactical lasers with printed light particle beams, heavy plasma cannons and assault lasers. Current active period 1850. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "d02e27635df0709e550ed0ec0afde43f93488e9043c2bc0fa55912b867137a00",
+      "assets": {
+        "schematic": "e8db0836a4a82a9ea4077fdb1473d8686c36297c56cf9827d2af9fe2b79c1878",
+        "editable": "9d49458a8e61119c6cf73139a4f84dd4e189350de369a0cd03fbbe4fd518c6d1"
+      }
+    },
+    "centauri-celerian-v4-2e-wcr-1975": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-celerian-v4-2e-wcr-1975",
+      "dataRevision": 1,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri celerian warcruiser.pdf Version 4: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 415 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Dated armour and sensor table used; sensor armour independently confirmed as 5. Original 1850 rating 7, 1975 and 2007 rating 8; 2007 includes the 1975 refit. 1975 replaces two projectors with four light particle beams; 2007 replaces remaining projectors, imperial lasers and tactical lasers with printed light particle beams, heavy plasma cannons and assault lasers. Current active period 1975. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "d584e272411b9719f45c99f4dd9d8bcb77283952b199c39a952f138f45f0bfc1",
+      "assets": {
+        "schematic": "e8db0836a4a82a9ea4077fdb1473d8686c36297c56cf9827d2af9fe2b79c1878",
+        "editable": "9d49458a8e61119c6cf73139a4f84dd4e189350de369a0cd03fbbe4fd518c6d1"
+      }
+    },
+    "centauri-celerian-v4-2e-wcr-2007": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-celerian-v4-2e-wcr-2007",
+      "dataRevision": 1,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri celerian warcruiser.pdf Version 4: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 410 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Dated armour and sensor table used; sensor armour independently confirmed as 5. Original 1850 rating 7, 1975 and 2007 rating 8; 2007 includes the 1975 refit. 1975 replaces two projectors with four light particle beams; 2007 replaces remaining projectors, imperial lasers and tactical lasers with printed light particle beams, heavy plasma cannons and assault lasers. Current active period 2007. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "ed8970a35462f0b17faa7da3f71d111b0db339999057d42e0bb1a804b35283ea",
+      "assets": {
+        "schematic": "e8db0836a4a82a9ea4077fdb1473d8686c36297c56cf9827d2af9fe2b79c1878",
+        "editable": "9d49458a8e61119c6cf73139a4f84dd4e189350de369a0cd03fbbe4fd518c6d1"
+      }
+    },
+    "centauri-kasta-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-kasta-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri kasta support carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 404 active ship cells, 18 ordinary shuttle cells and 8 mounts. Refit panels remain on the original page; superseded tracks are excluded. 1973 Kasta Rare; 2007 refit explicitly Uncommon, corroborated by WCR description p.38. Separate 12-fighter forward hangar (launch 6) and 2-shuttle primary hangar (launch 2); extracted upper two nine-cell shuttle tracks assigned as ordinary craft, not ship systems. 2007 replaces Imperial Lasers 1/2 with Assault Lasers, adds beams 9/10, applies dated armour and sensor table. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "4d0a2f934c59a521dcf0aca98a010535d5606668ce3a23c7ebbf960e8d9644ae",
+      "assets": {
+        "schematic": "efd33a03ae31aa2c65d1efe9bafbf1ab5b2ba9b9795d044c1a0e654c6f4fb7b5",
+        "editable": "400f0a4190fd3082cd84e69bcdafe2b504fe01b8fea2ca31239c6ba3f81cb37c"
+      }
+    },
+    "centauri-kasta-v3-2e-wcr-2007": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-kasta-v3-2e-wcr-2007",
+      "dataRevision": 1,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri kasta support carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 404 active ship cells, 18 ordinary shuttle cells and 10 mounts. Refit panels remain on the original page; superseded tracks are excluded. 1973 Kasta Rare; 2007 refit explicitly Uncommon, corroborated by WCR description p.38. Separate 12-fighter forward hangar (launch 6) and 2-shuttle primary hangar (launch 2); extracted upper two nine-cell shuttle tracks assigned as ordinary craft, not ship systems. 2007 replaces Imperial Lasers 1/2 with Assault Lasers, adds beams 9/10, applies dated armour and sensor table. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "696c815795a15f540cf39978c0f7f1ccfa07b391ebd2a6f309abbf840952995a",
+      "assets": {
+        "schematic": "efd33a03ae31aa2c65d1efe9bafbf1ab5b2ba9b9795d044c1a0e654c6f4fb7b5",
+        "editable": "400f0a4190fd3082cd84e69bcdafe2b504fe01b8fea2ca31239c6ba3f81cb37c"
+      }
+    },
+    "centauri-nalor-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-nalor-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri nalor armored cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 399 active ship cells, 18 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Blank sensor icon is intentional: original Sensor Refit table expressly states 1857 rating 7 and 1975 rating 8. Original and 1975 dated retro/main thrust armour applied. 1975 replaces projectors 8 and 9 with beams 8–11; shared panel arc symbols refer to the paired same-side mounts. Celerian variant (Uncommon). All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "2b751db0dec3c6bdb0635d990bdb1b3715c4a6f9f1c676bbb46ff7422f7bc1ed",
+      "assets": {
+        "schematic": "855c615bc95a6ccaba659c46a052fb53c0ef1fdb667bfac22f2a86050d0dc6a2",
+        "editable": "97ea46f363bdd2d36e21f360c6a9b240271de3f8b9636291d66f6f37fa9e0abb"
+      }
+    },
+    "centauri-nalor-v3-2e-wcr-1975": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-nalor-v3-2e-wcr-1975",
+      "dataRevision": 1,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri nalor armored cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 395 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Blank sensor icon is intentional: original Sensor Refit table expressly states 1857 rating 7 and 1975 rating 8. Original and 1975 dated retro/main thrust armour applied. 1975 replaces projectors 8 and 9 with beams 8–11; shared panel arc symbols refer to the paired same-side mounts. Celerian variant (Uncommon). All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "2fca6e2ae9fb3a3620843230051667d52a0c83e1e6121f8f20f54ef4356ff1a7",
+      "assets": {
+        "schematic": "855c615bc95a6ccaba659c46a052fb53c0ef1fdb667bfac22f2a86050d0dc6a2",
+        "editable": "97ea46f363bdd2d36e21f360c6a9b240271de3f8b9636291d66f6f37fa9e0abb"
+      }
+    },
+    "centauri-optine-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-optine-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri optine battlecruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 499 active ship cells, 18 ordinary shuttle cells and 15 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "2a8a78e916ceddd93ce7aadfdd1a87cf176aebaafb7188a719ecfc556af70b73",
+      "assets": {
+        "schematic": "64501e87b4f7e8482d0e42cfc8f6713fb2495f5397fbb6d2e194a1ee3d78ae09",
+        "editable": "c697a0d8d2055a53513d38cdaffa660a56f13324306d89a129f8b4845d2ca5d3"
+      }
+    },
+    "centauri-optine-v3-2e-wcr-1966": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-optine-v3-2e-wcr-1966",
+      "dataRevision": 1,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri optine battlecruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 487 active ship cells, 18 ordinary shuttle cells and 17 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "71d33b164aa5ef198958f09a4ad06ba8702c67c1d1bcf45096c7dd1c593e3a80",
+      "assets": {
+        "schematic": "64501e87b4f7e8482d0e42cfc8f6713fb2495f5397fbb6d2e194a1ee3d78ae09",
+        "editable": "c697a0d8d2055a53513d38cdaffa660a56f13324306d89a129f8b4845d2ca5d3"
+      }
+    },
+    "centauri-optine-v3-2e-wcr-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-optine-v3-2e-wcr-2005",
+      "dataRevision": 1,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri optine battlecruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 471 active ship cells, 18 ordinary shuttle cells and 17 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "094302cfbff440a74d0a0fb9aa70a5793277bbdec1c91f34b3767a5411d66fb5",
+      "assets": {
+        "schematic": "64501e87b4f7e8482d0e42cfc8f6713fb2495f5397fbb6d2e194a1ee3d78ae09",
+        "editable": "c697a0d8d2055a53513d38cdaffa660a56f13324306d89a129f8b4845d2ca5d3"
+      }
+    },
+    "centauri-valtor-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-valtor-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri valtor strike cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 499 active ship cells, 18 ordinary shuttle cells and 15 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "139f41c6f96b68cc052e3bab4265a8fd3c07f08ed49a8c619a408ca0fab39120",
+      "assets": {
+        "schematic": "7e09144f98bd1c1e81a0bcd2ba6ed58829f753b2189df042359854e0c6c15a02",
+        "editable": "60be60223cb766df2dd290b5808543016ec55e09fd463cbbf872350c4a7aaa28"
+      }
+    },
+    "centauri-valtor-v3-2e-wcr-1966": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-valtor-v3-2e-wcr-1966",
+      "dataRevision": 1,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri valtor strike cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 487 active ship cells, 18 ordinary shuttle cells and 17 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "1e96ad39f80d0cc7186e60db2b4a4bf17376359876b2f31bc185ae3a0242143d",
+      "assets": {
+        "schematic": "7e09144f98bd1c1e81a0bcd2ba6ed58829f753b2189df042359854e0c6c15a02",
+        "editable": "60be60223cb766df2dd290b5808543016ec55e09fd463cbbf872350c4a7aaa28"
+      }
+    },
+    "centauri-aurillia-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 457 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "95392bc9c27da3e61754ebaa000f4a4242f10639469b7bb160cc4328134bf526",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-1985": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6-1985",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 449 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "7d28947a452c561e72e886f081d0e46bfd3e80676f0d84b4bcabad28c9ec4d65",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-2010": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6-2010",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 441 active ship cells, 27 shuttle cells, 11 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "1fee91d6936e9dbb9fe3215c31b4a24479dd907495cc54967f726b7c7b744dfd",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-centaurum-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri centaurum battleship.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 648 active ship cells, 36 ordinary shuttle cells and 20 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained across both dated Centaurum configurations; detached light-particle-beam panel assigned only to 2005. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "a90e3c7a5548c533314386c7752fa2a80b001659b57e36079483905205da9569",
+      "assets": {
+        "schematic": "852f2e3e184532adc995323c71d6a15af6794d3c3cb324624b8fe85b72aab114",
+        "editable": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-centaurum-v2-2e-wcr-2005",
+      "dataRevision": 1,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri centaurum battleship.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 622 active ship cells, 36 ordinary shuttle cells and 20 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained across both dated Centaurum configurations; detached light-particle-beam panel assigned only to 2005. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "8830047f7dcb309b9f0116bea039dc73153dcc7e8f4353a6addba84ef0731a36",
+      "assets": {
+        "schematic": "852f2e3e184532adc995323c71d6a15af6794d3c3cb324624b8fe85b72aab114",
+        "editable": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+      }
+    },
+    "centauri-sakar-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-sakar-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri sakar carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 545 active ship cells, 36 ordinary shuttle cells and 6 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained; all four other Sakar hangars have 12 fighters each (48 total confirmed by WCR Sakar Class Carrier narrative) and separate six launch rates; primary hangar holds 4 shuttles. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "72b76f05f6894306b73fbf0b71dca8776e9bacf7fee425c67cd28f360716c1e5",
+      "assets": {
+        "schematic": "2c2ce7a378ddd5b31f9c207a17fbf8a10417158eda42c4cf39a1036c980902b2",
+        "editable": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+      }
+    },
+    "centauri-sakar-v3-2e-wcr-1980": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-sakar-v3-2e-wcr-1980",
+      "dataRevision": 1,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri sakar carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 527 active ship cells, 36 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained; all four other Sakar hangars have 12 fighters each (48 total confirmed by WCR Sakar Class Carrier narrative) and separate six launch rates; primary hangar holds 4 shuttles. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "2d5da38f575273140bd08d67b332f2a2440bb2654553cd915c557ee0e8dbba62",
+      "assets": {
+        "schematic": "2c2ce7a378ddd5b31f9c207a17fbf8a10417158eda42c4cf39a1036c980902b2",
+        "editable": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 464 active ship cells, 18 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "93111995ff928d2d4a309b93c8a47efead8e4b6f6edcd4c6159536581dde09b0",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-1990": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr-1990",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 452 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "4cbad2195dab99c27d2cccf8246669f3f94c7ad26c7b5bf2404b841b25697dd5",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-2006": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr-2006",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 452 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "4ac1099cb1d1493574b9a2b45539da4eccc9cd8ef6583fe6d4e89bbd5545562c",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
       }
     }
   }

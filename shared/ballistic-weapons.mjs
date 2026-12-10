@@ -7,6 +7,7 @@ import {crewDamageDice} from './crew-rules.mjs';
 import {rollDice} from './dice.mjs';
 import {ballisticProfile as BALLISTIC_TORPEDO} from './weapons/ballistic-torpedo.mjs';
 import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 export {BALLISTIC_TORPEDO};
 const require=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -62,13 +63,14 @@ export function commitBallisticLaunch({state,profile=BALLISTIC_TORPEDO,turn,sour
   require(profile.magazine||order.missileType===undefined,'Missile type only applies to missile racks');
   const rawShot=code?missileProfileForType(profile,code):profile;
   const reduce=n=>{for(let i=0;i<(profile.rangeLoss??0);i++)n=Math.round(n*.8);return n;};
-  const shot=code?{...rawShot,maximumLaunchRange:reduce(rawShot.maximumLaunchRange),maximumTravelRange:reduce(rawShot.maximumTravelRange)}:rawShot;
+  const nebula=n=>profile.terrain==='nebula'?Math.floor(n/2):n;
+  const shot=code?{...rawShot,maximumLaunchRange:nebula(reduce(rawShot.maximumLaunchRange)),maximumTravelRange:nebula(reduce(rawShot.maximumTravelRange))}:rawShot;
   if(code){require(!missileType(code).pendingImpact&&missileTargetAllowed(code,target.kind??'ship'),'Missile type unavailable or illegal target');next=spendShipMissile(next,profile.id,code);}
   const g=geometry(source,target,mountId);
   require(g?.arcAllowed===true&&g.losClear===true&&typeof g.jammed==='boolean','Launch geometry not verified');
   require(ballisticDistance(source,target)<=ballisticLaunchLimit(shot,g.jammed),'Target outside launch range');
   seen.add(target.id);spent+=order.count;
-  return {id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id,...(profile.magazine?{ammunitionId:shot.ammunitionId,missileType:code,maximumTravelRange:shot.maximumTravelRange}:{})};
+  return {id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id,technologyOrigin:weaponTechnologyOrigin(profile,source.public_state),...(profile.magazine?{ammunitionId:shot.ammunitionId,missileType:code,maximumTravelRange:shot.maximumTravelRange}:{})};
  });
  require(spent<=state.stored,'Insufficient stored torpedoes or missiles');
  if(profile.magazine)require(spent<=1&&(!spent||state.chargedTurns===profile.armingTurns),'Missile rack not ready');
@@ -86,10 +88,10 @@ export function ballisticInterception(contributions){
  require(Array.isArray(contributions),'Invalid interception');
  const seen=new Set();
  const items=contributions.map(c=>{
-  require(c&&typeof c.gunId==='string'&&!seen.has(c.gunId)&&Number.isSafeInteger(c.base)&&c.base<0,'Invalid or repeated interception');
+  require(c&&typeof c.gunId==='string'&&!seen.has(c.gunId)&&Number.isSafeInteger(c.base)&&(c.base<0||c.automaticIntercept===true&&c.base===0),'Invalid or repeated interception');
   seen.add(c.gunId);return {...c};
  });
- const applied=markNonStackingInterceptors(items).map(c=>({...c,modifier:c.suppressedByNonStacking?0:c.base}));
+ const applied=markNonStackingInterceptors(items).map(c=>({...c,modifier:c.automaticIntercept?0:c.suppressedByNonStacking?0:c.base}));
  return {total:applied.reduce((n,c)=>n+c.modifier,0),contributions:applied};
 }
 export function saturationHits({count,targetNumber,roll,step=4}){

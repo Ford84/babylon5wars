@@ -1,4 +1,5 @@
-import {isCapacitorHull} from './vorlon-power.mjs';
+import {fighterHangarBoxCost} from './fighter-catalog.mjs';
+import {isCapacitorHull,reviewedVorlonFighterCarrier,vorlonAutonomous} from './vorlon-power.mjs';
 import {autonomousShuttlePlan} from './vorlon-autonomous-shuttles.mjs';
 import {shuttleEffectiveThrust} from './breaching-pod-catalog.mjs';
 import {cargoRecoveryCompatible,nativeCargoCapacity,isCargoFlyer,hangarBoxCost,cargoLossValid} from './cargo-rules.mjs';
@@ -43,11 +44,12 @@ export function hangarOptions(s,ship){
  const heading=x=>Math.abs(x.speed)===0?null:movementHeading(x);
  const recover=activeShuttles(s).filter(x=>compatibleCargo(x)&&!attachedPod(x)&&(!isBreachingPod(x)||x.originalCarrierId===ship.id)&&!tractorTargetLink(s,x.id)&&x.owner_id===ship.owner_id&&(isBreachingPod(x)||!isCombatFlyer(x)||x.carrierId===ship.id&&(isEliteArmedShuttle(x)||isYacht(x)&&x.originalCarrierId===ship.id&&yachtCapacity(hull)>0||x.craftType===carrierArmedShuttleProfile(hull).id))&&(!hullProfile(t.libraryId)?.combatFlyers||isCombatFlyer(x)||isBreachingPod(x))&&x.q===ship.q&&x.r===ship.r&&heading(x)===heading({...ship,motionFacing:m.motionFacing})&&Math.abs(x.speed)>=Math.abs(ship.speed)&&Math.abs(x.speed)<=Math.abs(ship.speed)+shuttleEffectiveThrust(x,SHUTTLE.thrust));
  const fighterAboard=(s.fighterFlights||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
- const fighterSlots=fighterAboard.flatMap(f=>[...fighterFlightStatus(f).activeSlots,...fighterRepairOccupants(f).map(x=>x.slot)].map(slot=>({id:f.id+':'+slot,flightId:f.id,slot,label:f.label+' · Fighter '+slot})));const prisoners=(s.shuttles??[]).filter(x=>x.status==='captured'&&x.capturedBy===ship.id);const lossOptions=[...aboard.map(x=>({id:x.id,label:x.label})),...prisoners.map(x=>({id:x.id,label:x.label})),...fighterSlots];
- const result={fighterSupport:fighterHangarOptions(s,ship,hull,!reasons.length,bays),podReload:podReloadOptions(s,ship),podReloadTurns:podReloadDuration(ship),marineLoad:marineLoadOptions(s,ship),tractorRecover:tractorCaptureOptions(s,ship).filter(x=>compatibleCargo(s.shuttles.find(c=>c.id===x.id))),fighterSlots,lossOptions,fighterAboard:fighterAboard.filter(x=>fighterFlightStatus(x).activeCount).map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount,activeSlots:fighterFlightStatus(x).activeSlots})),rejoinFlights:fighterRendezvousOptions(s,ship),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
+ const fighterSlots=fighterAboard.flatMap(f=>[...fighterFlightStatus(f).activeSlots,...fighterRepairOccupants(f).map(x=>x.slot)].map(slot=>({id:f.id+':'+slot,flightId:f.id,slot,label:f.label+' · Fighter '+slot,...(fighterHangarBoxCost(fighterFlightData(f.flightType))===2?{boxes:2,individual:true}:{})})));const prisoners=(s.shuttles??[]).filter(x=>x.status==='captured'&&x.capturedBy===ship.id);const lossOptions=[...aboard.map(x=>({id:x.id,label:x.label})),...prisoners.map(x=>({id:x.id,label:x.label})),...fighterSlots];
+ const result={fighterSupport:fighterHangarOptions(s,ship,hull,!reasons.length,bays),podReload:podReloadOptions(s,ship),podReloadTurns:podReloadDuration(ship),marineLoad:marineLoadOptions(s,ship),tractorRecover:tractorCaptureOptions(s,ship).filter(x=>compatibleCargo(s.shuttles.find(c=>c.id===x.id))),fighterSlots,lossOptions,fighterAboard:fighterAboard.filter(x=>fighterFlightStatus(x).activeCount).map(x=>({id:x.id,label:x.label,count:fighterFlightStatus(x).activeCount,activeSlots:fighterFlightStatus(x).activeSlots,...(fighterHangarBoxCost(fighterFlightData(x.flightType))===2?{boxesPerFighter:2,individual:true}:{})})),rejoinFlights:fighterRendezvousOptions(s,ship),capacity,rate,aboard:aboard.map(x=>x.id),recover:recover.map(x=>x.id),lossRequired:Math.max(0,lossOptions.length-capacity),reasons,available:!reasons.length};
  if(bays){Object.assign(result,carrierBayOptions(s,ship,hull,bays,result));result.lossRequired=result.bays.reduce((n,b)=>n+b.lossRequired,0);result.lossOptions=result.bays.flatMap(b=>b.occupants);}
- if(!bays&&[...aboard,...prisoners,...recover,...result.tractorRecover.map(x=>s.shuttles.find(c=>c.id===x.id))].some(isCargoFlyer)){
+ if(!bays&&(fighterSlots.some(x=>x.boxes===2)||result.fighterSupport.recover.some(x=>x.boxes===2)||[...aboard,...prisoners,...recover,...result.tractorRecover.map(x=>s.shuttles.find(c=>c.id===x.id))].some(isCargoFlyer))){
   const weights=Object.fromEntries([...aboard,...prisoners,...recover,...result.tractorRecover.map(x=>s.shuttles.find(c=>c.id===x.id))].filter(Boolean).map(c=>[c.id,hangarBoxCost(c,hull)]));
+  for(const x of [...fighterSlots,...result.fighterSupport.recover])if(x.boxes===2)weights[x.id]=2;
   result.boxWeights=weights;result.lossOptions=result.lossOptions.map(x=>({...x,boxes:weights[x.id]??1}));
   result.occupiedBoxes=result.lossOptions.reduce((n,x)=>n+x.boxes,0);result.lossRequired=Math.max(0,result.occupiedBoxes-capacity);
  }
@@ -55,7 +57,36 @@ export function hangarOptions(s,ship){
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  return result;
 }
-export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
+// Stage 3: a transfer under limited autonomy spans two consecutive hangar
+// steps. Validate the full transaction before reserving the exact craft slots.
+// The existing pilot/recombination/ammunition timers already use vorlonHangarSlow.
+export function applyHangar(s,ship,orders={}){
+ const t=ship.private_state.trial,hull=hullProfile(t.libraryId),pending=t.autonomousShuttleOperation;
+ if(!reviewedVorlonFighterCarrier(hull))return applyHangarImmediate(s,ship,orders);
+ const keys=['launch','recover','launchFighters','launchFighterSlots','tractorRecover','recoverFighters'];
+ const transferring=keys.some(k=>Array.isArray(orders[k])&&orders[k].length);
+ const validate=cmd=>{const copy=structuredClone(s),carrier=copy.ships.find(x=>x.id===ship.id);applyHangarImmediate(copy,carrier,cmd);};
+ if(pending?.kind==='carrier-transfer'){
+  if(transferring||['rejoinFlights','marineLoad','podReload','replacePilots','recombineFlights','reloadAmmo','cargoTransfers'].some(k=>orders[k]?.length)||orders.collectOnLaunch)fail('Finish the pending autonomous carrier transfer before declaring new orders');
+  if(s.turn<pending.completeTurn)fail('Pending autonomous carrier transfer is not ready');
+  // Mandatory losses are settled even if movement, damage or a changed
+  // rendezvous invalidates the reserved transfer.
+  const lossOnly={loss:orders.loss??[]};validate(lossOnly);
+  const complete={...pending.orders,...lossOnly};let valid=s.turn===pending.completeTurn;
+  if(valid)try{validate(complete);}catch(e){if(!(e instanceof RangeError))throw e;valid=false;}
+  applyHangarImmediate(s,ship,valid?complete:lossOnly);delete t.autonomousShuttleOperation;
+  log(s,valid?'autonomous_carrier_transfer_completed':'autonomous_carrier_transfer_cancelled',{shipId:ship.id});return;
+ }
+ if(!vorlonAutonomous(hull,t)||!transferring)return applyHangarImmediate(s,ship,orders);
+ validate(orders);
+ const selected=planFighterLaunches(hangarOptions(s,ship),orders);
+ const transfer={...Object.fromEntries(keys.map(k=>[k,structuredClone(orders[k]??[])])),launchFighters:[],launchFighterSlots:selected.slots,collectOnLaunch:!!orders.collectOnLaunch};
+ const service={...orders,...Object.fromEntries(keys.map(k=>[k,[]])),collectOnLaunch:false};
+ applyHangarImmediate(s,ship,service);
+ t.autonomousShuttleOperation={kind:'carrier-transfer',startedTurn:s.turn,completeTurn:s.turn+1,orders:transfer};
+ log(s,'autonomous_carrier_transfer_started',{shipId:ship.id,completeTurn:s.turn+1});
+}
+function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
  reconcileBattleCargo(s);
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');
@@ -73,7 +104,7 @@ export function applyHangar(s,ship,{launch=[],recover=[],loss=[],launchFighters=
  if((launch.length||recover.length||fighterCount||tractorRecover.length||recoverFighters.length)&&(!o.available||launch.length+recover.length+fighterCount+tractorRecover.length+recoverFighters.length>o.rate))fail(o.reasons.join('; ')||'Hangar launch / recovery rate exceeded');
  if(launch.some(id=>!o.aboard.includes(id)||loss.includes(id))||recover.some(id=>!o.recover.includes(id)))fail('Shuttle is not eligible for this hangar action');
  const weight=ids=>ids.reduce((n,id)=>n+(o.boxWeights?.[id]??1),0);
- if((o.occupiedBoxes??o.lossOptions.length)-weight(loss)-weight(launch)-fighterCount+weight(recover)+weight(tractorRecover)+recoverFighters.length>o.capacity)fail('Insufficient intact hangar boxes');
+ if((o.occupiedBoxes??o.lossOptions.length)-weight(loss)-weight(launch)-weight(fighterLaunch.slots)+weight(recover)+weight(tractorRecover)+weight(recoverFighters)>o.capacity)fail('Insufficient intact hangar boxes');
  if(tractorRecover.some(id=>!o.tractorRecover.some(x=>x.id===id)))fail('Illegal tractor recovery');
  const hull=configuredCarrierHull(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial.hangarConversions);
  const bayPlan=validateCarrierBayOrders(hull,o,{loss,launch,launchFighters,launchFighterSlots:fighterLaunch.slots,recover,tractorRecover,recoverFighters,recoveryBays});

@@ -6,6 +6,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {podAttachment,boardingModifier,deliveryOutcome} from './boarding-rules.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
 import {rollDice} from './dice.mjs';
+import {hasFirstOneCapability} from './first-one-technology.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);},t=x=>x.private_state.trial,h=x=>hullProfile(t(x).libraryId);
 const find=(s,id)=>s.ships.find(x=>x.id===id),pod=(s,id)=>s.shuttles.find(x=>x.id===id);
 const log=(s,type,data)=>(s.journal??=[]).push({turn:s.turn,phase:s.phase,type,...data});
@@ -23,7 +24,7 @@ export function podOptions(s,ownerId){
   if((s.grappleLinks??[]).some(l=>l.targetId===b.id&&l.section===section))return [];
   const count=(s.shuttles??[]).filter(x=>attachedPod(x)&&x.podAttachment.targetId===b.id&&x.podAttachment.section===section).length;
   if(count>=podSectionLimit(h(b)))return [];
-  const a=podAttachment({pod:{...p,thrust:shuttleEffectiveThrust(p)},target:{...b,class:h(b).class},turn:s.turn,section,attachedCount:count,advancedArmour:!!(h(b).advancedArmour||h(b).specialRules?.advancedArmour)});
+  const a=podAttachment({pod:{...p,thrust:shuttleEffectiveThrust(p)},target:{...b,class:h(b).class},turn:s.turn,section,attachedCount:count,advancedArmour:hasFirstOneCapability(h(b),'advancedArmour')});
   return a.eligible?[{podId:p.id,podLabel:p.label,targetId:b.id,targetLabel:b.label,section,side,structureId:sys.id,needsRoll:!!a.needsRoll}]:[];
  }));
 }

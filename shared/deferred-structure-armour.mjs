@@ -1,10 +1,11 @@
 // Compendium: Molecular Disruptor; Kitchen Sink §§8.5.2, 10.18.1.
 // One pending loss per successful shot, never one per rake or system hit.
 import {hullProfile,hullSystems} from './hull-registry.mjs';
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const directions=['forward','aft','port','starboard'];
 const side=direction=>direction==='port'||direction==='starboard';
-const advanced=h=>h?.advancedArmour===true||h?.specialRules?.advancedArmour===true||h?.specialRules?.advancedArmor===true||h?.traits?.includes('advanced-armour');
-const advancedRace=h=>h?.firstOneTechnology===true||h?.advancedRace===true||h?.specialRules?.advancedRace===true;
+const advanced=h=>hasFirstOneCapability(h,'advancedArmour');
+const advancedRace=h=>isFirstOneTechnology(h)||h?.advancedRace===true||h?.specialRules?.advancedRace===true;
 export function facingStructure(h,incoming,relative,sideChoice){
  if(!h||!directions.includes(incoming))throw new RangeError('Invalid facing structure aspect');
  const systems=h.scs.systems,has=id=>systems.some(x=>x.id===id&&x.kind==='structure');

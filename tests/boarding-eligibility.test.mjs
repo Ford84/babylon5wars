@@ -51,7 +51,20 @@ test('Centauri registered hulls retain their source-designated class limits in f
   "centauri-varilon-v1-2e-v6": 1,
   "centauri-varilon-v1-2e-v6-2005": 1,
   "centauri-privateer-pillum-v1-2e-v6": 2,
-  "centauri-lias-v2-2e-sf": 2
+  "centauri-lias-v2-2e-sf": 2,
+  "centauri-dargan-v2-2e-sf": 2,
+  // Source-backed classes from the reviewed WCR/S8 families and SF bases.
+  // The registered Astur/Falenna records do not declare assaultShip; the
+  // printed assault-shuttle bays alone do not set a troop designation.
+  "centauri-astur-v2-2e-wcr": 2,
+  "centauri-astur-v2-2e-wcr-1985": 2,
+  "centauri-astur-v2-2e-wcr-2005": 2,
+  "centauri-falenna-v2-2e-wcr": 1,
+  "centauri-falenna-v2-2e-wcr-1975": 1,
+  "centauri-garut-v3-2e-s8": 4,
+  "centauri-garut-v3-2e-s8-2006": 4,
+  "centauri-kraken-v2-2e-sf": 4,
+  "centauri-marcanos-v2-2e-sf": 4
 });
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){

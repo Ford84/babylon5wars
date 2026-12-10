@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {SHOWCASE_MODELS,hullModel,fighterModel,showcaseFormation} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 test('public model viewer groups small craft across factions without altering individual visual scale',()=>{
  for(const m of SHOWCASE_MODELS){
-  const count=m.visualSizeCategory==='fighter'||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
+  const count=isLightCombatVessel(hullProfile(m.id)??m)?4:m.visualSizeCategory==='fighter'||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
   const positions=showcaseFormation(m);
   assert.equal(positions.length,count,m.id);
   assert.equal(new Set(positions.map(JSON.stringify)).size,count,m.id);
   assert.ok(positions.flat().every(Number.isFinite),m.id);
+  if(m.visualSizeCategory==='fighter')assert.ok(new Set(positions.map(p=>p[1])).size>=5,m.id+' should occupy varied heights');
  }
  for(const id of ['scion','minbari-breaching-pod','earth-breaching-pod','narn-breaching-pod','shadow-fighter'])assert.equal(showcaseFormation(SHOWCASE_MODELS.find(m=>m.id===id)).length,6,id);
  for(const id of ['larisi','minbari-flyer'])assert.equal(showcaseFormation(SHOWCASE_MODELS.find(m=>m.id===id)).length,3,id);
@@ -20,7 +22,7 @@ test('Omega hull and registered variants share model only, each keeps its own sh
  for(const id of ids){
   const m=hullModel(id),v=SHOWCASE_MODELS.find(x=>x.id===id);
   assert.equal(m.url,'/models/ships/earth-omega.glb.gz');
-  assert.equal(m.previewSize,42);assert.equal(showcaseFormation(m).length,1);
+  assert.equal(m.previewSize,43.75);assert.equal(m.mapSize,21.875);assert.equal(showcaseFormation(m).length,1);
   assert.equal(v.url,m.url);assert.equal(showcaseSheet(v).url,hullProfile(id).scsImage);
  }
  assert.equal(new Set(ids.map(id=>showcaseSheet(hullModel(id)).url)).size,3);

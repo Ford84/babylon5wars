@@ -40,7 +40,8 @@ test('restricted authenticated engine executes a whole turn with a hidden hull a
  s=act(s,'p2',{type:'fire',fire:{shots:[]}},sides=>Math.min(sides,values[i++]??1));
  for(let n=0;s.phase==='fire_resolution'&&n<12;n++){
   const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
-  if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},()=>1);
+  if(v.privatePhase)s=act(s,actor,{type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]},()=>1);
+  else if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},()=>1);
   else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},sides=>Math.min(sides,values[i++]??1));
  }
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
@@ -115,7 +116,8 @@ test('interactive research fire uses owner-only saved public dice, never a raw r
    s=act(JSON.parse(JSON.stringify(s)),r.actorId,{type:r.values?'dice-ok':'dice-roll',requestId:r.id},random);
   }else{
    const actor=requiredActors(s)[0],v=cssResearchView(s,actor);
-   if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},random);
+   if(v.privatePhase)s=act(s,actor,{type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]},()=>1);
+  else if(v.damageChoice)s=act(s,actor,{type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]},random);
    else s=act(s,actor,{type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))},random);
   }
  }
@@ -145,4 +147,21 @@ test('provisioned adaptive CSS research EW validates owner choice and publishes 
  assert.ok(!JSON.stringify(enemy).includes(real.id));
  assert.ok(!JSON.stringify(enemy).includes('previous-hit'));
  assert.ok(!s.ships[1].private_state.trial.advancedSystems);
+});
+
+import {privateMultiplayerView} from '../shared/private-multiplayer-view.mjs';
+test('normal multiplayer envelope uses the same public phase and visible hull as private projection',async()=>{
+ const s=fresh(),game={id:'g',title:'Fleet battle',revision:0,status:'active',private_fleets:1};
+ const owner=privateMultiplayerView(s,'p2'),enemy=privateMultiplayerView(s,'p1');
+ assert.equal(enemy.automated,true);assert.equal(enemy.phase.id,s.phase);assert.equal(owner.phase.id,s.phase);
+ assert.equal(enemy.ships[1].public_state.libraryId,fake.id);
+ assert.equal(enemy.ships[1].public_state.combatPoints,fake.combatPoints);
+ assert.equal(owner.ships[1].public_state.libraryId,real.id);
+ assert.equal(owner.ships[1].private_state.apparentShip.public_state.libraryId,fake.id);
+ assert.equal(enemy.ships[1].private_state,undefined);
+ assert.ok(!JSON.stringify(enemy).includes(real.id));
+ assert.equal(enemy.cssPreview,undefined);assert.equal(enemy.interactive,undefined);
+ const get=async(player,route)=>await (await cssBattleInspection({req:new Request('https://test.invalid/games/g'+(route?'/'+route:'')),db:null,game,members,user:{id:player},route,state:s})).json();
+ const response=await get('p1');assert.equal(response.automated,true);assert.equal(response.cssPreview,undefined);assert.deepEqual(await get('p1','export'),response);
+ assert.equal(response.game.phase_id,response.phase.id);assert.ok(!JSON.stringify(response).includes(real.id));
 });

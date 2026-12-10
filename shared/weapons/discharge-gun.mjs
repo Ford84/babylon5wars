@@ -1,6 +1,7 @@
 // Printed single-prong / unboosted baseline. All combat requires server-minted modern profile.
 export default {
   "id": "discharge-gun",
+  "technologyOrigin": "first-one",
   "name": "Discharge Gun",
   "class": "Electromagnetic",
   "mode": "Raking",

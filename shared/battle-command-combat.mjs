@@ -1,3 +1,6 @@
+import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
+import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
+import {individualFighterEW} from './elint.mjs';
 import {prepareModernFire,settleModernDefence} from './vorlon-combat-bridge.mjs';
 import {modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
@@ -28,6 +31,8 @@ import {validateFireDeclaration,validateDefensiveAssignment} from './fire-orders
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {effectiveCondition,projectTrial,finishCriticalUpkeep} from './ship-condition.mjs';
+import {darkMatterTargetable,darkMatterContact,inDarkMatter} from './dark-matter-battle.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -40,12 +45,31 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const x=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||s.locks[playerId])fail('Fighter combat pivot unavailable');Object.assign(x,fighterCombatPivot(x,command.steps));record(s,'fighter_combat_pivot',{flightId:x.id,facing:x.facing,thrustSpent:x.thrustUsed});
  }else if(command.type==='shuttle-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
   const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
+ }else if(command.type==='fire'&&s.phase==='fire_commit'&&isPlanetCrackerHull(hullProfile(t.libraryId))){
+  const fire=planetCrackerDeclaration(s,playerId,ship,command);
+  s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
+  if(members(s).every(p=>s.locks[p])){for(const u of s.ships)revealForObservedGuns(s,u,s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.shipId===u.id&&x.role==='offensive')),hullProfile);next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
+  if(command.fire?.planetCracker!==undefined)fail('Only a reviewed scenario Planet-Killer can declare the Planet-Cracker Beam');
   const ships=attackShips(s),modern=isCapacitorHull(hullProfile(t.libraryId));
   if(!modern&&command.fire?.vorlonOrders!==undefined)fail('Only a verified Vorlon hull may declare modern shots');
   if(modern&&(!Array.isArray(command.fire?.shots)||command.fire.shots.length))fail('Use modern Vorlon orders, not conventional gun declarations');
+  if(modern)for(const order of command.fire?.vorlonOrders??[]){const target=ships.find(x=>x.id===order.targetId);if(target&&target.owner_id!==playerId&&inDarkMatter(s,target)){const contact=darkMatterContact(s,playerId,target.id);if(!contact)fail('Target has not been detected in dark matter');if(!contact.current||contact.lastSeenTurn!==s.turn)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}}
   const prepared=modern?prepareModernFire({ship:ships.find(x=>x.id===ship.id),ships,trial:t,turn:s.turn,orders:command.fire.vorlonOrders??[],ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions}):null;
-  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships,fire:command.fire,turn:s.turn});
+  const fireInput=modern?command.fire:{...command.fire,shots:(command.fire?.shots??[]).map(shot=>{
+   if(shot?.darkMatterBlind!==undefined)fail('Dark-matter blind-fire markers are server generated');
+   const target=ships.find(x=>x.id===shot?.targetId);
+   if(!target||target.owner_id===playerId||!inDarkMatter(s,target)){if(shot?.aimHex!==undefined)fail('An aim hex is only valid for a stale dark-matter contact');return shot;}
+   const contact=darkMatterContact(s,playerId,target.id);if(!contact)fail('Target has not been detected in dark matter');
+   const stale=contact.current!==true||contact.lastSeenTurn!==s.turn;
+   if(!stale){if(shot.aimHex!==undefined)fail('A current dark-matter contact does not need a guessed aim hex');return shot;}
+   const aimHex=shot.aimHex??{q:contact.q,r:contact.r},bounds=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
+   if(!Number.isInteger(aimHex?.q)||!Number.isInteger(aimHex?.r)||!boardContains(bounds,aimHex))fail('Choose a valid map hex for blind fire');
+   return {...shot,aimHex:{q:aimHex.q,r:aimHex.r},darkMatterBlind:true};
+  })};
+  const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
+  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn});
+  for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
   for(const a of s.ballisticSalvos??[])if(cancel.includes(a.id)){a.cancelled=true;record(s,'ballistic_self_destruct',{salvoId:a.id,shipId:ship.id});}
@@ -65,7 +89,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
    const p=['fighter-flight','shuttle'].includes(target.kind)?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);
    if(!p.allowed)return [];
-   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire?{individual:true}:{})}];
+   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire||individualFighterEW(source)?{individual:true}:{})}];
   });
   for(const o of Object.values(s.flyerOrders??{}).flat()){
    const source=activeCombatFlyers(s).find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);

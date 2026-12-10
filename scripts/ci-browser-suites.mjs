@@ -10,5 +10,7 @@ export const BROWSER_SUITES=Object.freeze({
  interface:{server:'worker',cases:[c('babylon5-font-browser.mjs'),c('scs-positioned-text-browser.mjs'),c('showcase-scs-desktop-browser.mjs'),c('self-repair-browser-smoke.mjs'),c('churio-browser-smoke.mjs'),c('map-environment-browser-smoke.mjs')]},
  tactical:{server:'vite',cases:[c('minbari-tactical-acceptance.mjs',['--regression-only']),c('small-craft-tactical-browser.mjs'),c('tactical-lod-browser.mjs')]},
  performance:{server:'vite',cases:[c('stage3-fleet-performance.mjs'),c('stage3-worker-performance.mjs')]},
+ 'planet-cracker':{server:'worker',cases:[c('planet-cracker-browser.mjs'),c('planet-cracker-browser.mjs',['--victory'],'planet-cracker-victory')]},
+ ai:{server:'worker',cases:[c('ai-opponent-browser-smoke.mjs')]},
  api:{server:'worker',cases:[c('solo-circle-browser-smoke.mjs'),c('lobby-preview-browser-smoke.mjs'),c('hyperspace-current-browser-smoke.mjs')]}
 });

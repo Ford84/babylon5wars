@@ -86,3 +86,16 @@ test('restricted event inspection does not return historical private payloads',a
  const events=await res.json();
  assert.equal(events.length,1);assert.equal(events[0].id,'2');assert.equal(JSON.stringify(events).includes('secret'),false);
 });
+
+import {cssPublicEvents} from '../shared/chameleon-privacy.mjs';
+test('observable launch and recovery logs do not disclose private aboard fragment or servicing',()=>{
+ const base={turn:2,phase:'hangar',shipId:'b'};
+ const e=cssPublicEvents([
+  {...base,type:'fighter_flight_launched',flightId:'deployed-1',from:'secret-aboard',count:6,slots:[1,2,3,4,5,6],q:4,r:4,facing:0,speed:0},
+  {...base,type:'fighters_recovered',flightId:'secret-landing',from:'deployed-1',count:6},
+  {...base,type:'fighter_ammunition_reloaded',remaining:100},
+  {...base,type:'fighter_lost_in_hangar',flightId:'secret-lost'}
+ ]);
+ assert.equal(e.length,2);assert.equal(e[1].flightId,'deployed-1');assert.ok(!JSON.stringify(e).includes('secret'));assert.equal(e[0].slots,undefined);
+ assert.deepEqual(cssPublicEvents(e),e);
+});

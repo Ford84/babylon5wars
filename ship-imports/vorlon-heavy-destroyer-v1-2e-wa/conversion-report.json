@@ -1,0 +1,15 @@
+{
+  "source_sha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+  "pymupdf": "1.26.7",
+  "viewBox": "0 0 612 792",
+  "font_mapping": {
+    "City": "City",
+    "EngraversGothicBT": "Engravers Gothic BT",
+    "BadlocICG": "Badloc ICG",
+    "OmniBlack": "Omni Black",
+    "OCR": "OCR-A BT",
+    "City:italic": "City Medium Italic"
+  },
+  "editable_text_elements": 197,
+  "visual_acceptance": "pending"
+}

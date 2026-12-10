@@ -104,6 +104,7 @@ export function fighterAttackCalculation(p,intercept={total:0}){
   if(p.defensivePenalty)add('Jammer / Target Jinking (Worse Penalty)',p.defensivePenalty);
   if(p.pivotPenalty)add('Combat Pivot',p.pivotPenalty);
   if(p.otherModifier)add('Other / Boarding Lock-On',p.otherModifier);
+  if(p.elintDefensive)add('ELINT Defensive EW',p.elintDefensive);
  }else{
   add('Range',p.baseRangePenalty??p.rangePenalty);
   if(Number.isFinite(p.baseRangePenalty)&&p.rangePenalty!==p.baseRangePenalty)add('Jammer',p.rangePenalty-p.baseRangePenalty);
@@ -147,8 +148,9 @@ export function criticalCalculation(parts){
  if(!parts)return [];
  return [['Damage',parts.marked],['Overthrust',parts.excess],['Crew',parts.crew],['Officer',parts.officer],['Vulnerable To Criticals',parts.vulnerability],['Burst Beam',parts.burst]].filter(([k,v])=>Number.isFinite(v)&&(v!==0||k==='Damage')).map(([k,v])=>k+' '+signed(v));
 }
-export function dropoutExplanation(remaining,penalty=0){
- return {kind:'dropout',remaining,penalty,lines:['Remaining Structure: '+remaining,...(penalty?['Repair Penalty: +'+penalty]:[]),'Remain In Combat On Modified D10 ≤ '+remaining]};
+export function dropoutExplanation(remaining,repairPenalty=0,intrinsicModifier=0){
+ const penalty=repairPenalty+intrinsicModifier;
+ return {kind:'dropout',remaining,penalty,lines:['Remaining Structure: '+remaining,...(repairPenalty?['Repair Penalty: '+signed(repairPenalty)]:[]),...(intrinsicModifier?['Drop-Out Modifier: '+signed(intrinsicModifier)]:[]),'Remain In Combat On Modified D10 ≤ '+remaining]};
 }
 
 export function fighterDamageArithmetic(request){

@@ -26,10 +26,13 @@ test('live fleet options and model viewer are alphabetical within each race',()=
  }
 });
 
-test('Centauri prefix is presentation only and does not remove other faction names',()=>{
+test('Faction prefix removal is presentation only, including the Minbari service suffix',()=>{
  assert.equal(shipDisplayName('Centauri Balciron Destroyer'),'Balciron Destroyer');
  assert.equal(shipDisplayName('Centauri Privateer Alzara Destroyer'),'Privateer Alzara Destroyer');
- assert.equal(shipDisplayName('Minbari White Star (Minbari Service)'),'Minbari White Star');
+ assert.equal(shipDisplayName('Minbari White Star (Minbari Service)'),'White Star');
+ const minbari={id:'m',name:'Minbari White Star (Minbari Service)',faction:'Minbari'};
+ assert.equal(shipsForRace([minbari],'minbari')[0].name,minbari.name);
+ assert.equal(shipDisplayName('Civilian Passenger Liner'),'Civilian Passenger Liner');
  const raw={id:'x',name:'Centauri Amar',faction:'Centauri Republic'};
  assert.equal(shipsForRace([raw],'centauri')[0].name,'Centauri Amar');
 });

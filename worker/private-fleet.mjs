@@ -1,3 +1,4 @@
+import {CSS_PRIVATE_START_ENABLED} from './chameleon-release-policy.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {uuid} from './auth.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
@@ -12,7 +13,7 @@ export async function savePrivateFleet({req,db,game,gameId,members,user}){
   b=await readBody(req);
   if(b.expectedRevision!==game.revision)return fail('Battle changed; reload',409);
   if(Object.keys(b).some(k=>!['entries','expectedRevision'].includes(k)))return fail('Invalid fleet order');
-  fleet=validatePrivateFleet(b.entries,members,user.id,game.map_preset,game.deployment_mode||'free');
+  fleet=validatePrivateFleet(b.entries,members,user.id,game.map_preset,game.deployment_mode||'free',{allowCSS:CSS_PRIVATE_START_ENABLED});
  }catch(e){return fail(e instanceof RangeError?e.message:'Invalid fleet order');}
  const revision=game.revision+1,ids=fleet.map(()=>uuid());
  try{

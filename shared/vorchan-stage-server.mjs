@@ -1,3 +1,5 @@
+import {isCapacitorHull} from './vorlon-power.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel} from './lcv-rules.mjs';
@@ -32,6 +34,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
  if(trial.grappleAttached||hull.grappleCanManoeuvre===false&&action.type!=='advance')throw new RangeError('Grappling claws prohibit this manoeuvre');
  if(hull.pivotCost===null&&['pivot-start','pivot-halt','agile-pivot'].includes(action.type))throw new RangeError('Hull cannot pivot');
+ if(hull.rollCost===null&&['roll-start','roll-halt','agile-roll'].includes(action.type))throw new RangeError('Hull cannot roll');
  const previous=trial.movement?.turn===turn-1?trial.movement.state:null;
  const base=newStagedMovement({q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,version:0});
  const carried=previous?orientationAtMovementStart({...previous,turn:turn-1},turn):null;
@@ -65,7 +68,15 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const committed=trial.powerAllocation?.turn===turn?trial.powerAllocation:null;
  if(!committed&&nextPurchase>0)throw new RangeError('Uncommitted thrust purchase prohibited');
  if(committed&&nextPurchase!==committed.purchasedThrust)throw new RangeError('Thrust purchase must match committed power allocation');
- const power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
+ // Capacitor ships settle purchased thrust once, before movement. Do not
+ // route them through the conventional reactor budget or debit them again.
+ let power;
+ if(isCapacitorHull(hull)){
+  const paid=trial.vorlonPower?.payments?.['movement-thrust'];
+  if(!committed||trial.vorlonPower?.turn!==turn||!trial.vorlonPower.recharged||paid?.purpose!=='thrust'||paid.cost!==committed.thrustPower)throw new RangeError('Missing settled capacitor movement allocation');
+  const c=effectiveCondition(trial,turn),engineUnavailable=c.commandDisabled||c.shipDestroyed||c.engineShort==='off'||c.destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='engine')?.id);
+  power={availableThrust:engineUnavailable?0:c.freeThrust+nextPurchase,engineDestroyed:engineUnavailable};
+ }else power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
  const limits={availableThrust:power.availableThrust,accelCost:hull.accelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
  if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
@@ -77,7 +88,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
   const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
-  const rating=id=>dead.has(id)?0:currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn);
+  const rating=id=>dead.has(id)?0:Math.max(0,currentThrusterRating(effectiveThrusterRating(ratings[id],damage[id]),trial,turn)-(trial.terrainNebulaTurn===turn?1:0));
   const side=sideIds.reduce((n,id)=>n+rating(id)*2,0);
   const main=mainIds.reduce((n,id)=>n+rating(id)*2,0);
   const physicalMaximum=isLightCombatVessel(hull)?limits.availableThrust:Math.min(side,Math.ceil(needed/2)) + Math.min(main,Math.ceil(needed/2));
@@ -150,7 +161,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const criticalEffects=trial.thrusterCriticalEffects??{};
  assertVorchanMovementDamageConsistent(trial);
  const destroyed=new Set(trial.destroyedSystems??[]);
- const effectiveRatings=Object.fromEntries(Object.entries(ratings).map(([id,rating])=>[id,destroyed.has(id)?0:currentThrusterRating(effectiveThrusterRating(rating,criticalEffects[id]),trial,turn)]));
+ const effectiveRatings=Object.fromEntries(Object.entries(ratings).map(([id,rating])=>[id,destroyed.has(id)?0:Math.max(0,currentThrusterRating(effectiveThrusterRating(rating,criticalEffects[id]),trial,turn)-(trial.terrainNebulaTurn===turn?1:0))]));
  const ledger=previousLedger??createThrusterLedger(effectiveRatings);
  for(const [id,entry] of Object.entries(ledger))if(entry.rating!==effectiveRatings[id])throw new RangeError('Thruster rating changed during turn; requires adjudication');
  // Existing damage and critical effects must be adjudicated before trusting undamaged ratings.

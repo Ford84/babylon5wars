@@ -11,13 +11,14 @@ import {PRIMUS} from './primus.mjs';
 import {MOGRATTI} from './mogratti.mjs';
 import {MOGRATH} from './mograth.mjs';
 import {VORCHAR} from './vorchar.mjs';
+import {improvedDefensiveFire} from './first-one-supplementary.mjs';
 // B5W 2E Rules Compendium, Defensive Fire: a reserved gun may engage
 // exactly one incoming shot. Additional guns degrade by one point each,
 // never contributing a positive modifier. All decisions precede attack dice.
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 const attackId=s=>[s.shipId,s.mountId,s.gun].join(':');
 const mounts=new Map([...LIB.weaponMounts,...VORCHAR.weaponMounts,...MOGRATH.weaponMounts,...MOGRATTI.weaponMounts,...PRIMUS.weaponMounts].map(m=>[m.id,m]));
-export function interceptModifiers({declarations,defences,fighterAttacks=[],ships=[],fighterModifiers={}}){
+export function interceptModifiers({declarations,defences,fighterAttacks=[],ships=[],fighterModifiers={},scenario={}}){
  if(!Array.isArray(declarations)||!Array.isArray(defences))throw new RangeError('Committed fire and defence required');
  const attacks=new Map(),reserves=new Map(),used=new Set(),byAttack=new Map();
  for(const d of declarations)for(const shot of d.fire.shots){
@@ -45,7 +46,13 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
-  const base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
+  let base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
+  if(scenario.terrainType==='nebula')base=Math.min(0,base+1);
+  const defenderProfile=byId.get(a.shipId)?.public_state;
+  const attackerProfile=attack.fighter?attack.source?.public_state:byId.get(attack.shipId)?.public_state;
+  const incomingWeapon=attack.fighter?{category:attack.ballistic?'ballistic':attack.weaponCategory,technologyOrigin:attack.weaponOrigin??attack.weapon?.technologyOrigin}:attack.vorlon?modernShotCard(attack,null):attackMount?{...weaponRecord(attackMount.weaponId),...(attack.technologyOrigin?{technologyOrigin:attack.technologyOrigin}:{})}:null;
+  const firstOne=improvedDefensiveFire({defenderProfile,incomingWeapon,attackerProfile,options:scenario.firstOneRules??{}});
+  if(firstOne.ratingMultiplier>1)base*=firstOne.ratingMultiplier;
   const nonStackingGroup=nonStackingInterceptionGroup(weapon);
   group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);

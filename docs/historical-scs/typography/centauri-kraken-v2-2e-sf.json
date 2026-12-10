@@ -1,0 +1,40 @@
+{
+  "sourceSha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+  "sourceReview": "Original 2E/SF p1 font dictionary and positioned text independently reopened; all source fonts are unembedded. Four source faces mapped to the actual game families in the editable SVG. Original static SVG is an exact PDF-renderer reproduction, not a claim that the source's unembedded fonts were embedded or faithfully substituted. Candidate-specific Chromium font and visual geometry checks required by this PR.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "Body and data tables, source City-Medium",
+      "samples": [
+        "SECTION HITS",
+        "Class: Enormous Base",
+        "In Service: 2202"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Source armour and system ratings, EngraversGothicBT-Regular",
+      "samples": [
+        "7",
+        "6"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "Source title and name/counter fields, BadlocICG",
+      "samples": [
+        "Centauri Kraken Starbase",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section names and numbered mounts, source OmniBlack",
+      "samples": [
+        "FORWARD",
+        "FORWARD PORT",
+        "PRIMARY"
+      ]
+    }
+  ]
+}

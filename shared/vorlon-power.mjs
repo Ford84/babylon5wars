@@ -1,4 +1,7 @@
+import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
+import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
 // B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -9,6 +12,64 @@ export function reviewedBattleDestroyerProfile(h){
  const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
  return h?.id==='vorlon-battle-destroyer-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='battleDestroyer'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===12&&systems.length===25&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon').length===2&&mounts.filter(m=>m.weaponId==='discharge-gun').length===1&&h.hangar?.fighters===0&&h.hangar?.shuttles===2&&!h.hangar.breachingPods&&!h.hangar.assaultShuttles&&!h.hangar.flyers&&!h.hangar.cargoFlyers;
 }
+// Separate source fingerprint and physical loadout gate for the Light Cruiser.
+// This prevents the Battle Destroyer proof from being reused to activate a
+// different hull merely because both share the capacitor engine.
+export function reviewedLightCruiserProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[];
+ return h?.id==='vorlon-light-cruiser-v2-2e-sf'&&h.dataRevision===1&&h.source?.sha256==='733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&isCapacitorHull(h)&&h.vorlonWeaponProfile==='lightCruiser'&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true&&caps.length===1&&caps[0].id==='power-capacitor'&&caps[0].boxes===24&&caps[0].rechargeRate===10&&mounts.length===4&&mounts.every(m=>m.weaponId==='lightning-cannon')&&new Set(mounts.map(m=>m.mountNumber)).size===4&&systems.filter(s=>s.kind==='weapon').length===4&&systems.filter(s=>s.kind==='shield').length===4&&h.hangar?.fighters===0&&h.hangar?.shuttles===2;
+}
+// New imports describe supported card families, not hull IDs. Historical aliases
+// retain their original source fingerprints and save/receipt compatibility.
+export function modernVorlonArmament(h){
+ const a=h?.vorlonModernArmament;
+ if(!a||typeof a!=='object'||Array.isArray(a)||h.vorlonWeaponProfile!==undefined)return null;
+ if(Object.keys(a).some(k=>!['lightningProngs','lightningInterceptable','discharge'].includes(k)))return null;
+ if(!int(a.lightningProngs)||a.lightningProngs>4||typeof a.discharge!=='boolean'||(!a.lightningProngs&&!a.discharge))return null;
+ if(a.lightningProngs?typeof a.lightningInterceptable!=='boolean':a.lightningInterceptable!==undefined)return null;
+ return a;
+}
+// Carrier support is explicit: one printed bay, ordinary shuttles and the reviewed Heavy Fighter.
+export function reviewedVorlonFighterCarrier(h){
+ const b=h?.hangar??{};if(!Array.isArray(h?.scs?.systems)||!Array.isArray(h?.sourceMechanics))return false;
+ const bays=h.scs.systems.filter(s=>s?.kind==='hangar');
+ return isCapacitorHull(h)&&h.faction==='Vorlon Empire'&&['heavy_combat','capital'].includes(h.class)&&int(b.fighters)&&b.fighters>0&&b.fighters%6===0&&int(b.shuttles)&&!b.bays?.length&&bays.length===1&&bays[0].id==='hangar'&&bays[0].boxes===b.fighters+b.shuttles&&int(h.hangarRate)&&h.hangarRate>0&&h.hangarRate<=bays[0].boxes&&bays[0].iconValue===h.hangarRate&&Array.isArray(b.allowedFighterIds)&&b.allowedFighterIds.length===1&&b.allowedFighterIds[0]==='vorlon-heavy-fighter-v2-2e-sf'&&h.sourceMechanics.some(r=>r?.id==='vorlon-fighter-carrier');
+}
+export function reviewedModernVorlonProfile(h){
+ const a=modernVorlonArmament(h);
+ if(!a||!isCapacitorHull(h)||h.faction!=='Vorlon Empire'||!['medium','heavy_combat','capital'].includes(h.class))return false;
+ if(!isFirstOneTechnology(h)||!hasFirstOneCapability(h,'advancedArmour')||!hasFirstOneCapability(h,'advancedSensors'))return false;
+ if(!/^[a-f0-9]{64}$/i.test(h.source?.sha256??'')||/^0+$/.test(h.source.sha256))return false;
+ if(capacitorHullIssues(h,{allowActive:true}).length)return false;
+ const systems=h.scs?.systems??[],mounts=h.weaponMounts??[],weapons=h.weapons??[],hangar=h.hangar??{};
+ if(![systems,mounts,weapons,h.sourceMechanics].every(Array.isArray)||systems.some(s=>!s||typeof s!=='object')||mounts.some(m=>!m||typeof m!=='object')||weapons.some(w=>!w||typeof w!=='object')||h.sourceMechanics.some(r=>!r||typeof r.id!=='string'))return false;
+ if(systems.filter(s=>s.kind==='capacitor').length!==1)return false;
+ // Multiple networks, stationary bases and other specialist
+ // equipment remain outside the reviewed modern carrier boundary.
+ if(systems.some(s=>!['capacitor','weapon','shield','self-repair','engine','command','sensor','thruster','structure','jump-engine','hangar'].includes(s.kind)))return false;
+ if(!int(hangar.fighters)||!int(hangar.shuttles)||hangar.breachingPods||hangar.assaultShuttles||hangar.flyers||hangar.cargoFlyers||hangar.yachts||h.fighterComplement?.length)return false;
+ if(hangar.fighters>0&&!reviewedVorlonFighterCarrier(h))return false;
+ const rules=new Set((h.sourceMechanics??[]).map(r=>r.id));
+ if(!['vorlon-capacitor-power','vorlon-modern-armament','first-one-advanced-armour','vorlon-limited-autonomy'].every(k=>rules.has(k)))return false;
+ if(a.lightningProngs&&!rules.has('vorlon-lightning-attachment'))return false;
+ if(mounts.some(m=>!['lightning-cannon','discharge-gun'].includes(m.weaponId))||weapons.some(w=>!['lightning-cannon','discharge-gun'].includes(w.id)))return false;
+ const lc=mounts.filter(m=>m.weaponId==='lightning-cannon'),dg=mounts.filter(m=>m.weaponId==='discharge-gun');
+ if(lc.length<a.lightningProngs||(!a.lightningProngs&&lc.length)||!!dg.length!==a.discharge)return false;
+ if(lc.some(m=>!Array.isArray(m.attachedSections)||m.attachedSections.length!==2))return false;
+ if(weapons.length!==Number(lc.length>0)+Number(dg.length>0))return false;
+ if(weapons.some(w=>w.mounts!==mounts.filter(m=>m.weaponId===w.id).length))return false;
+ if(new Set(mounts.map(m=>m.id)).size!==mounts.length||mounts.some(m=>!m.arc?.verified||!systems.some(s=>s.id===m.id&&s.kind==='weapon')))return false;
+ return true;
+}
+export function reviewedHeavyDestroyerProfile(h){
+ const caps=h?.scs?.systems?.filter(s=>s.kind==='capacitor')??[],mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
+ return h?.id==='vorlon-heavy-destroyer-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&h.vorlonWeaponProfile==='heavyDestroyer'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&caps.length===1&&caps[0].boxes===26&&caps[0].rechargeRate===13&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon'&&m.attachedSections?.length===2).length===2&&mounts.filter(m=>m.weaponId==='discharge-cannon').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===2&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament'].every(r=>rules.has(r))&&!capacitorHullIssues(h,{allowActive:true}).length;
+}
+export function reviewedStrikeCruiserProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
+ return h?.id==='vorlon-strike-cruiser-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&h.vorlonWeaponProfile==='strikeCruiser'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&systems.length===26&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===40&&caps[0].rechargeRate===10&&mounts.length===5&&mounts.filter(m=>m.weaponId==='lightning-gun'&&m.attachedSections?.length===2).length===4&&mounts.filter(m=>m.weaponId==='discharge-pulsar').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===0&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament','vorlon-ship-petals'].every(k=>rules.has(k))&&!capacitorHullIssues(h,{allowActive:true}).length;
+}
+export const reviewedVorlonCapacitorProfile=h=>reviewedPlanetKillerProfile(h)||reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h)||reviewedStrikeCruiserProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}
@@ -45,14 +106,15 @@ function rechargeVorlon(state,autonomous=false){
  for(const c of Object.values(n.capacitors)){
   let rate=Math.max(0,c.rechargeRate-c.penalty);
   if(autonomous)rate=Math.floor(rate*.8);
-  if(n.shutdown)rate*=2;c.charge=Math.min(c.intact,c.charge+rate);
+  rate=petalRecharge(rate,{open:n.petalsOpen===true,shutdown:n.shutdown});c.charge=Math.min(c.intact,c.charge+rate);
  }
  n.recharged=true;return n;
 }
 
-export function beginVorlonPower(state,turn,shutdown=false,autonomous=false){
+export function beginVorlonPower(state,turn,shutdown=false,autonomous=false,openPetals=false){
  assert(int(turn)&&turn===state.turn+1&&typeof shutdown==='boolean','Invalid or duplicate power turn');
  const n={...clone(state),turn,shutdown,recharged:false,payments:{}};
+ if(openPetals)n.petalsOpen=true;else delete n.petalsOpen;
  return shutdown?rechargeVorlon(n,autonomous):n;
 }
 
@@ -133,7 +195,7 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
  assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
  const autonomous=vorlonAutonomous(hull,trial);
- let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous);
+ let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous,petalsOpen(hull,trial.condition.damage));
  const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
  // EW is committed before ordinary recharge. Thrust is reserved now and
  // settled immediately after the recharge, before movement begins.
@@ -162,10 +224,10 @@ export function vorlonRepairCondition(hull,trial,turn){
  // Explicit sheet-backed capabilities. Hybrid ships are not First Ones unless
  // separately verified as such, even when they possess advanced armour.
 export function sensorBypassesTechnology(shooterProfile,defenceProfile){
- return shooterProfile?.advancedSensors===true&&defenceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(shooterProfile,'advancedSensors')&&!isFirstOneTechnology(defenceProfile);
 }
 export function attachmentBlocked(targetProfile,sourceProfile){
- return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
 }
 export function attachmentSectionsDestroyed(mount,sections){
  const attached=mount.attachedSections??[mount.section];
@@ -195,7 +257,7 @@ export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,
  // Compendium PDF p232: only secondary effects of younger-race EM weapons
  // are ignored. First Ones weapons and direct damage retain their usual rules.
 export function advancedEMImmune(targetProfile,sourceProfile){
- return (targetProfile?.advancedArmour===true||targetProfile?.specialRules?.advancedArmour===true)&&sourceProfile?.firstOneTechnology!==true;
+ return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
 }
 // Whole-turn hangar services use the existing multiplicative slow count.
 // Launch/recovery throughput is a separate operation; do not silently halve it.
@@ -212,7 +274,7 @@ export function vorlonScenarioCharge(hull,scenario,shipId){
  return undefined;
 }
 export function publicVorlonScenario(scenario){
- if(!scenario||!Object.hasOwn(scenario,'vorlonStartingCharge'))return scenario;
+ if(!scenario)return scenario;
  const {vorlonStartingCharge,...publicScenario}=scenario;
  return publicScenario;
 }

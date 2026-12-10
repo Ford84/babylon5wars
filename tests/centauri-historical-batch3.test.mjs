@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {BATCH3_HISTORICAL_IDS,CENTAURI_REPAIRED_SCS_IDS} from '../scripts/historical-scs-damage-browser.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {changedHistoricalSheets,historicalArchive,typographyReview} from '../scripts/historical-scs-typography.mjs';
 const expected=JSON.parse(readFileSync('docs/historical-scs/batch3-manifest.json','utf8'));
-for(const [id,want] of Object.entries(expected))test(id+' standalone service period, traits and typography',()=>{
+for(const [id,want] of Object.entries(expected))test(id+' standalone service period, traits and typography',async()=>{
  const h=hullProfile(id),arch=historicalArchive(id);
+ assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(r=>r.id===id)),[]);
+ assert.ok(BATCH3_HISTORICAL_IDS.includes(id));
  assert.ok(h.selectable&&h.automaticCombatReady);
  assert.equal(h.source.sha256,want.source);assert.equal(h.combatPoints,want.points);
  assert.equal(h.servicePeriod.end===null?h.servicePeriod.start+'+':h.servicePeriod.start+'-'+h.servicePeriod.end,want.period);
@@ -26,4 +31,12 @@ for(const [id,want] of Object.entries(expected))test(id+' standalone service per
  for(const font of typographyReview(id).requiredFonts)assert.ok(live.includes('font-family="'+font.family+'"'));
  const boxes=[...h.scs.systems.flatMap(s=>s.damageBoxes),...(h.smallCraftDamageTracks?.ordinaryShuttles??[]).flat()];
  for(let i=0;i<boxes.length;i++)for(let j=0;j<i;j++)assert.ok(Math.max(...boxes[i].rect.map((x,k)=>Math.abs(x-boxes[j].rect[k])))>=.01,id+' duplicate '+boxes[i].id+' '+boxes[j].id);
+});
+
+test('newer Plasma Kutai typography and surplus-shuttle proof routing remain active',()=>{
+ for(const id of ['centauri-plasma-kutai-v1-2e-s5','centauri-plasma-kutai-v1-2e-s5-2206']){
+  assert.ok(CENTAURI_REPAIRED_SCS_IDS.includes(id));assert.ok(!BATCH3_HISTORICAL_IDS.includes(id));
+  assert.deepEqual(changedHistoricalSheets(['docs/historical-scs/typography/'+id+'.json']),[id]);
+  assert.ok(typographyReview(id).requiredFonts.some(f=>f.family==='City'));
+ }
 });

@@ -154,6 +154,160 @@
         0,
         0
       ]
+    },
+    {
+      "id": "vorlon-battle-destroyer",
+      "label": "Battle Destroyer",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-battle-destroyer.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-battle-destroyer-open",
+      "label": "Battle Destroyer (Open Petals)",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-battle-destroyer-open.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-light-cruiser",
+      "label": "Light Cruiser",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-light-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-heavy-cruiser",
+      "label": "Heavy Cruiser",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-heavy-fighter",
+      "label": "Heavy Fighter",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-heavy-fighter.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-heavy-fighter-open",
+      "label": "Heavy Fighter (Open Petals)",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-heavy-fighter-open.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-supercarrier",
+      "label": "Supercarrier",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-supercarrier.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-planet-killer",
+      "label": "Planet Killer",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-planet-killer.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-transport",
+      "label": "Transport",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-transport.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-transport-open",
+      "label": "Transport (Open Petals)",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-transport-open.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-dreadnought",
+      "label": "Dreadnought",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-dreadnought.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -276,6 +430,105 @@
       "inputSha256": "559d10bf1e9d19f25309c9c70e3a0394b10913d38cfd4373a79f79b3b72e864e",
       "attribution": "EAS Badger by Chris Clark (https://sketchfab.com/Dalekseth); https://sketchfab.com/3d-models/eas-badger-5b143079f74e4722a654b9dd798ca24a",
       "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+    },
+    "/models/ships/vorlon-battle-destroyer.glb.gz": {
+      "sourceSha256": "ec1379167de37ead129b1012fd74aae3e338d9c452e03d77cac826433c94c016",
+      "previousHashes": [],
+      "inputSha256": "885ed3c10606e043d9e236932e18f2e2d9efe75cc8de23c9476d36bdc8aa9e96"
+    },
+    "/models/ships/vorlon-battle-destroyer-open.glb.gz": {
+      "sourceSha256": "221957870b3de9c52d8f05bf1c70c5e0a38c763fa31467bc70c57fc990bc4181",
+      "previousHashes": [],
+      "inputSha256": "3ef45d765268032c57600a26f770fdd532ea0ba89fc1ca6f3c8390b979ad11ca"
+    },
+    "/models/ships/vorlon-light-cruiser.glb.gz": {
+      "sourceSha256": "94de39805795e9ddd3ad64b5a6fb4fa1d51a0b94af2e61e5c419e2f8cd1153a3",
+      "previousHashes": [],
+      "inputSha256": "e3ce0b28346d1f95cd00641d5617ac1519c8ec894412f481335d394aa31768d3"
+    },
+    "/models/ships/vorlon-heavy-cruiser.glb.gz": {
+      "sourceSha256": "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e",
+      "previousHashes": [],
+      "inputSha256": "fff94281e5e6128324ab4d7e58c1eea0e028f99d3e4aae09bbe72865b596a682"
+    },
+    "/models/ships/vorlon-heavy-fighter.glb.gz": {
+      "sourceSha256": "5d308bd7773036e9530c8362152df1ac7e7653da23122d56b897e141d0f1bcb7",
+      "previousHashes": [],
+      "inputSha256": "cbd450d46c7c32c726baedd5ac948c818f914e253529f6cd4c07781f10d31fb9"
+    },
+    "/models/ships/vorlon-heavy-fighter-open.glb.gz": {
+      "sourceSha256": "cb25ef3a35c214d2e06619cc18e2dd5f7d900cfc58636405b694dccd5430033e",
+      "previousHashes": [],
+      "inputSha256": "bcd60b14d4896b2dc74b04acd862a1802bc417004ff4e9d1af0df86d892fc0ed"
+    },
+    "/models/ships/vorlon-supercarrier.glb.gz": {
+      "sourceSha256": "3a7952c8247d0d0657f0f4d3d6172cf45e18317e2a18bca775826ae716cf8efa",
+      "previousHashes": [],
+      "inputSha256": "4af71d4ebb30d9ac4b802a2ba786a14fe4ec5bff09af41862ab2c0429c5e7ca9"
+    },
+    "/models/ships/vorlon-planet-killer.glb.gz": {
+      "sourceSha256": "0ec0d0fddeaa3517aba5966136cc54a812c5bc3d1a28ce421b36f621a1a5cf71",
+      "previousHashes": [],
+      "inputSha256": "5572e2ce6171fbadcee727d120e41b250c2d8ca79f7fb8dac2393fc1394f5dd3"
+    },
+    "/models/ships/vorlon-transport.glb.gz": {
+      "sourceSha256": "f77b3a51417f57e120ce73f10fecda114fe18c52e4752104c062fe7180683f43",
+      "previousHashes": [],
+      "inputSha256": "4d1cc3630941f0d8dc3cdbf6bd6f4705d238aae8cee3fcd9298f711cde96188f"
+    },
+    "/models/ships/vorlon-transport-open.glb.gz": {
+      "sourceSha256": "dc6ffb7b67b71599e91e35ab41ed4fad29ed066edf7c89826a9f0734b948fc2f",
+      "previousHashes": [],
+      "inputSha256": "ba7ed65e6500065d31df2a6c7317b2a02083408adb3263171fa20a5cb586755a"
+    },
+    "/models/ships/vorlon-dreadnought.glb.gz": {
+      "sourceSha256": "cd4a2196a464b4e1de033bea0c147adc8a29fbdb3f75d118430a8dc7a90e034e",
+      "previousHashes": [
+        "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e"
+      ],
+      "inputSha256": "cd4a2196a464b4e1de033bea0c147adc8a29fbdb3f75d118430a8dc7a90e034e"
     }
-  }
+  },
+  "renames": [
+    {
+      "fromId": "vorlon-novo-carrier",
+      "toId": "vorlon-supercarrier",
+      "toLabel": "Supercarrier",
+      "fromUrl": "/models/ships/vorlon-novo-carrier.glb.gz",
+      "toUrl": "/models/ships/vorlon-supercarrier.glb.gz",
+      "sourceSha256": "3a7952c8247d0d0657f0f4d3d6172cf45e18317e2a18bca775826ae716cf8efa"
+    },
+    {
+      "fromId": "vorlon-heavy-cruiser",
+      "toId": "vorlon-light-cruiser",
+      "toLabel": "Light Cruiser",
+      "fromUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+      "toUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
+      "sourceSha256": "94de39805795e9ddd3ad64b5a6fb4fa1d51a0b94af2e61e5c419e2f8cd1153a3"
+    },
+    {
+      "fromId": "vorlon-dreadnought",
+      "toId": "vorlon-heavy-cruiser",
+      "toLabel": "Heavy Cruiser",
+      "fromUrl": "/models/ships/vorlon-dreadnought.glb.gz",
+      "toUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+      "sourceSha256": "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e"
+    },
+    {
+      "fromId": "vorlon-destroyer",
+      "toId": "vorlon-battle-destroyer",
+      "toLabel": "Battle Destroyer",
+      "fromUrl": "/models/ships/vorlon-destroyer.glb.gz",
+      "toUrl": "/models/ships/vorlon-battle-destroyer.glb.gz",
+      "sourceSha256": "ec1379167de37ead129b1012fd74aae3e338d9c452e03d77cac826433c94c016"
+    },
+    {
+      "fromId": "vorlon-destroyer-open",
+      "toId": "vorlon-battle-destroyer-open",
+      "toLabel": "Battle Destroyer (Open Petals)",
+      "fromUrl": "/models/ships/vorlon-destroyer-open.glb.gz",
+      "toUrl": "/models/ships/vorlon-battle-destroyer-open.glb.gz",
+      "sourceSha256": "221957870b3de9c52d8f05bf1c70c5e0a38c763fa31467bc70c57fc990bc4181"
+    }
+  ]
 }

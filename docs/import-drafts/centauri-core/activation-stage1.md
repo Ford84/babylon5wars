@@ -1,0 +1,9 @@
+# Kraken and Marcanos registration — 9 December 2026
+
+Source review PR #210 merged. The source-only handoff archive from Actions run 48406801802 identified revision `cd2b1db3e00e39c1dd600af6befdf75de6a04e64`. The original archive remained local; neither source PDFs nor download links enter Git. Both actual source PDFs were hash-verified by the canonical importer. The reviewed original ship.json and SVG blobs are reused unchanged.
+
+Ran `node scripts/import-ship.mjs BUNDLES --batch` and then `--batch --apply` in the exact source kit. Read-only: ready 2, development 0. Apply: registered 2, enabled 2, development 0. The new source-reviewed fingerprint receipts and module output were reproduced byte-for-byte against the local import-generated Git blob hashes. Both hulls pass registry and individual activation checks and normal fleet selection. No new model: existing generic counter.
+
+35/35 targeted tests passed locally (Centauri draft/registration, actual base weighted damage/section destruction, reactor isolation, sensors, physical hangars, multiple-sensors and hangar-bays). Both existing complete guided battle tests passed locally with one actual shot each, turn 3 victory (Kraken 43 commands, Marcanos 38). A separate attempt to run the historical Narn starbase test in the source kit lacked the retained Narn pending fixtures; it was not counted as a pass. The actual Centauri tests above cover the relevant behaviour. No claim of a full repository or fresh browser pass. Candidate-specific typography entries and actual SVG geometry/overlay test coverage are included for the integrated merge gate; original static paths preserve the PDF renderer output, while editable text uses the reviewed font mappings.
+
+Dargan remains outside the registry and is unaffected. No gameplay rules changed. The handoff workflow is removed from the proposed branch before review.
