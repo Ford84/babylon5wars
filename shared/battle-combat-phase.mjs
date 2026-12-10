@@ -1,3 +1,4 @@
+import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPiercingClass} from './shadow-stage1.mjs';
 import {preparePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {modernShotModifiers} from './vorlon-modern-weapons.mjs';
@@ -106,14 +107,14 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  preparePlanetCrackerTier(s);
- if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
+ if((s.combatFlow==='guided'||attackShips(s).some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
  const ships=attackShips(s);
- if(!s.combatStarted&&shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId)))&&beginGuidedCombat(s,ships))return;
+ if(!s.combatStarted&&(ships.some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&beginGuidedCombat(s,ships))return;
  if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;

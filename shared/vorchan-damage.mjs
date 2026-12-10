@@ -1,3 +1,4 @@
+import {hasShadowDiffusers,initialShadowDiffusers,absorbShadowTrack,markDiffuserDestroyed,diffuserReplay,AwaitDiffuser} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPrimaryToken,shadowPilotDestroyed} from './shadow-stage1.mjs';
 import {petalArmour} from './vorlon-ship-petals.mjs';
 import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs';
@@ -49,7 +50,7 @@ function structureDestroyed(state,systems,section){
 }
 
 export function initialVorchanDamage(libraryId){
- return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
+ const h=hullProfile(libraryId);return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...(hasShadowDiffusers(h)?{shadowDiffusers:initialShadowDiffusers(h)}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
 }
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
@@ -131,7 +132,7 @@ export function rollVorchanDamage({dice,...args}){
  const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
  return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
-function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false}={}){
+function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false}={}){
  const s=systems.get(id);
  if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
@@ -141,20 +142,31 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  const policy=advancedTrackArmour({advanced,firstOneWeapon,category:weaponCategory==='electromagnetic-ignore'?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null),ignoresArmour:weaponCategory==='electromagnetic-ignore',permanent:currentArmour,ordinaryPermanent,adaptive:armourBypass?0:adaptiveArmour,alreadyPaid:armourPaid.includes(id),erodesArmour:plasmaStream}),armour=armourBypass?0:policy.armour,adaptive=armourBypass?0:policy.adaptive,allowErosion=policy.allowErosion;
  const erosion=allowErosion&&damage>=5&&currentArmour>0;
  if(erosion){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+1;}
- const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);
+ const postArmour=Math.max(0,damage-armour-adaptive),hull=hullProfile(next.libraryId),absorption=absorbShadowTrack(hull,next,postArmour,{...diffuserContext,systemId:id},chooseDiffuser),penetrated=absorption.penetrating;
+ // Shadow Flash overflow starts a fresh location roll if a tendril absorbs anything.
+ const marked=flashShadow&&absorption.absorbed?0:Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
+ if(marked&&s.kind==='energy-diffuser')markDiffuserDestroyed(hull,next,id);
  if(marked&&s.kind!=='cargo'&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
+ trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
-export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false}){
+export function applyVorchanStandardVolley(args){
+ const h=hullProfile(args.state?.libraryId);
+ if(!hasShadowDiffusers(h))return applyStandardVolleyCore(args);
+ const replay=diffuserReplay(args.diffuserJournal??[]);
+ try{const result=applyStandardVolleyCore({...args,chooseDiffuser:replay.choose});if(!result.requiresChoice)replay.finish();return result;}catch(e){if(e instanceof AwaitDiffuser)return {requiresChoice:true,choiceType:'diffuser',choices:e.prompt.choices,diffuserPending:e.prompt};throw e;}
+}
+function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,chooseDiffuser=null,diffuserTurn=null,diffuserAttackerId=null,diffuserRelative=null}){
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
  const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,{...system,boxes:systemDamageCapacity(hull,system),armour:isStarbase(hull)?system.armour:petalArmour(hull,state,system)}]));
  const chart=hitCharts(state.libraryId);
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile??attackerHull):weaponOrigin==='first-one';
- const armourContext={advanced,firstOneWeapon,weaponCategory};
+ const relative=Number.isFinite(diffuserRelative)?diffuserRelative:hasShadowDiffusers(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
+ const diffuserContext={incoming,relative,turn:diffuserTurn??attacker?.private_state?.trial?.powerAllocation?.turn,attackerId:diffuserAttackerId??attacker?.id};
+ const armourContext={advanced,firstOneWeapon,weaponCategory,diffuserContext,chooseDiffuser};
  const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const lostBaseSection=isStarbase(hull)&&!noOverkill&&state.sectionsLost?.includes(forcedChart??sideChoice);
  const hit=linkedLocation?structuredClone(linkedLocation):vorchanHitToken({incoming,locationRoll:lostBaseSection?(primaryRoll??locationRoll):locationRoll,primaryRoll,sideChoice,libraryId:state.libraryId,forcedChart:lostBaseSection?'primary':forcedChart,baseBearing});
@@ -174,9 +186,10 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  let structure=sectionStructure(hit.section);
  if(shock&&advanced&&!firstOneWeapon){
   // Direct damage still applies; the ordinary EM power-drain conversion is suppressed.
-  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponCategory:'electromagnetic-ignore'});
+  return applyStandardVolleyCore({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',chooseDiffuser,diffuserTurn,diffuserAttackerId,diffuserRelative});
  }
  if(shock){
+  if(hasShadowDiffusers(hull))throw new RangeError('First One Shock Cannon versus Shadow diffusers requires reviewed special damage routing');
   const actualSelected=candidates.includes(selected)?selected:null;
   if(actualSelected){const sys=systems.get(actualSelected);structure=sys.kind==='structure'?actualSelected:sectionStructure(sys.section);}
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
@@ -220,12 +233,12 @@ export function vorchanPostTurnStructureLoss(state){
  return next;
 }
 
-export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null}){
+export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null,incoming=null,diffuserRelative=null,diffuserTurn=null,diffuserAttackerId=null,chooseDiffuser=null}){
  if(!state||state.shipDestroyed||!int(damage,1)||!int(adaptiveArmour)||![1,2].includes(armourMultiplier))throw new RangeError('Invalid Flash volley');
  const next=structuredClone(state),hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,{...s,boxes:systemDamageCapacity(hull,s),armour:isStarbase(hull)?s.armour:petalArmour(hull,state,s)}])),s=systems.get(systemId),trace=[];
  if(!s||!next.tracks[systemId]||next.tracks[systemId].marked>=s.boxes)throw new RangeError('Flash requires a surviving physical system');
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile):weaponOrigin==='first-one';
- const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory});
+ const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory,diffuserContext:{incoming,relative:diffuserRelative,turn:diffuserTurn,attackerId:diffuserAttackerId},chooseDiffuser,flashShadow:hasShadowDiffusers(hull)});
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
  next.shipDestroyed=shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};
