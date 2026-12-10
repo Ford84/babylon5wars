@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {IMPORTED_SHIP_DEFINITIONS} from '../shared/imported-ships.mjs';
+import {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {prepareShip} from '../scripts/import-ship.mjs';
 import {sourceReviewFingerprint,verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {serializeImportedShipRecord} from '../shared/imported-ship-serialization.mjs';
@@ -19,7 +19,7 @@ test('registered Dargan matches the canonical importer, verified asset fingerpri
  const h=getBuiltinShip(id),raw=JSON.parse(await readFile(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8'));
  assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.combatPoints,750);assert.equal(h.limitedDeploymentPercent,10);
  const prepared=prepareShip(raw,HULL_PROFILES.filter(x=>x.id!==id));
- assert.deepEqual(await verifyActivation(h),[]);
+ assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(x=>x.id===id)),[]);
  assert.equal(sourceReviewFingerprint(prepared),h.activationEvidence.recordSha256);
  const definition=IMPORTED_SHIP_DEFINITIONS.find(x=>x.id===id);
  assert.equal(sourceReviewFingerprint(definition),sourceReviewFingerprint(prepared));
@@ -43,3 +43,6 @@ test('real registered Dargan is only admitted through private start, with indepe
  state=executeCSSResearchCommand(state,'p2',{type:'power',shipId:'s1',deactivated:['sensors']},()=>5);
  assert.equal(cssResearchView(state,'p1').ships[1].public_state.libraryId,id);
 });
+
+import {assertDarganPrivateAcceptance} from './helpers/dargan-private-acceptance.mjs';
+test('registered Dargan completes automatic private combat turn, saved damage choices and sensor revelation',t=>t.diagnostic(JSON.stringify(assertDarganPrivateAcceptance())));

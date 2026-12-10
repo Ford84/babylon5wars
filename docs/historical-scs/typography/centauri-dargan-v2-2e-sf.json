@@ -40,7 +40,9 @@
       "family": "OCR-A BT",
       "role": "Source OCR-A printed reference text",
       "samples": [
-        "Version 2: 2E/SF"
+        "Speed 1 2 3 4",
+        "Turn Cost",
+        "Turn Delay"
       ]
     }
   ]

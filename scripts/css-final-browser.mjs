@@ -198,13 +198,42 @@ try{
   assert.equal(owner.ships.find(x=>x.id===order.shipId).private_state.trial.libraryId,actual.id);
   assert.ok(!JSON.stringify(enemy).includes(actual.id));assert.deepEqual(await api(host,'/games/'+battle+'/export'),enemy);
   await sheet(host,'Opposing Fleet',fake,0);await sheet(guest,'Your Fleet',actual,0);
+  const send=async(p,v,command)=>api(p,'/games/'+battle+'/battle-command',{body:{expectedRevision:v.game.revision,command}});
+  let turn=1,steps=0,shots=0;
+  for(;turn===1&&steps<100;steps++){
+   const [a,b]=await Promise.all([get(host),get(guest)]);
+   assert.equal(a.game.revision,b.game.revision);assert.equal(a.game.phase_id,b.game.phase_id);assert.ok(!JSON.stringify(a).includes(actual.id));
+   const p=a.needsAction?host:guest,v=p===host?a:b;assert.ok(v.needsAction);
+   const ship=v.ships.find(x=>x.owner_id===(p===host?h.id:g.id));let cmd;
+   if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+   else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+   else switch(v.game.phase_id){
+    case 'power':cmd={type:'power',shipId:ship.id};break;
+    case 'initiative':cmd={type:'initiative',unitId:ship.id};break;
+    case 'ew_commit':cmd={type:'ew',shipId:ship.id,offensive:p===host?{[order.shipId]:8}:{}};break;
+    case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+    case 'movement':cmd={type:'movement-done'};break;
+    case 'fire_commit':{const fire=p===host?[{shipId:ship.id,targetId:order.shipId,mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1}]:[];shots+=fire.length;cmd={type:'fire',shipId:ship.id,fire:{shots:fire}};break;}
+    case 'fire_resolution':{const d=v.privateDefence;cmd={type:'defence',assignments:[],directions:Object.fromEntries(d.directions.map(x=>[x.id,x.choices[0]])),shieldChoices:Object.fromEntries(d.shieldChoices.map(x=>[x.id,x.choices[0].id]))};break;}
+    case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+    case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+    default:assert.fail('Unexpected live Dargan phase '+v.game.phase_id);
+   }
+   const result=await send(p,v,cmd);turn=result.turn;
+  }
+  assert.equal(turn,2);assert.equal(shots,1);assert.ok(steps<100);
+  const nextOwner=await get(guest),nextEnemy=await get(host),privateTrial=nextOwner.ships.find(x=>x.id===order.shipId).private_state.trial;
+  const marked=d=>Object.values(d.tracks).reduce((n,t)=>n+t.marked,0);
+  const actualMarks=marked(privateTrial.condition.damage),apparentMarks=marked(privateTrial.chameleon.apparentDamage);
+  assert.equal(marked(nextEnemy.ships.find(x=>x.id===order.shipId).public_state.damage),apparentMarks);
+  assert.ok((await api(host,'/games/'+battle+'/events')).some(e=>e.event_type==='css_public_fire'));
   // Genuine command through Worker, not a SQL-injected reveal.
-  await api(guest,'/games/'+battle+'/battle-command',{body:{expectedRevision:owner.game.revision,command:{type:'power',shipId:order.shipId,deactivated:['sensors']}}});
+  await send(guest,nextOwner,{type:'power',shipId:order.shipId,deactivated:['sensors']});
   const revealed=await get(host);assert.equal(revealed.ships.find(x=>x.id===order.shipId).public_state.libraryId,actual.id);
   assert.equal(revealed.ships.find(x=>x.id===order.shipId).private_state,undefined);
   assert.ok((await api(host,'/games/'+battle+'/events')).some(e=>e.event_type==='chameleon_revealed'));
   await host.waitForFunction(id=>document.querySelector('.ship-status-grid')?.textContent?.includes('Dargan'),actual.id);
-  await sheet(host,'Opposing Fleet',actual,0);
+  await sheet(host,'Opposing Fleet',actual,actualMarks);
  });
  assert.deepEqual(errors,[],'Browser page errors');
  console.log('PASS synthetic privacy and registered Dargan private start/reveal acceptance');
