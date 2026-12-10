@@ -5,6 +5,8 @@ import {recordHarmHit,recordChaffHit} from './ship-missile-technology.mjs';
 import {replayCSSPiercingMissile} from './chameleon-piercing-missile.mjs';
 import {assertCSSFlashRecipients,resolveCSSFlashMissile} from './chameleon-flash-journal.mjs';
 import {flashRecipients} from './flash-damage.mjs';
+import {prepareBallisticCraftAttack,advanceBallisticCraftAttack} from './ballistic-craft-impact.mjs';
+import {cssImpactAlias} from './chameleon-ballistics.mjs';
 import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack,flyerAttackId} from './flyer-fire.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
@@ -22,6 +24,7 @@ const t=u=>u.private_state.trial;
 const cssActive=u=>chameleonDisguised(cssOf(u));
 function initialTargets(units){
  return Object.fromEntries(units.map(u=>{
+  if(u.kind==='fighter-flight')return [u.id,{real:clone(u),css:null}];
   if(!u.private_state?.trial?.condition?.damage||isStarbase(hullProfile(t(u).libraryId)))fail('CSS grouped tier requires ordinary ship targets');
   return [u.id,{real:clone(t(u).condition.damage),realMissileEffects:Object.fromEntries(['harmSensorLoss','chaff'].filter(k=>Object.hasOwn(t(u),k)).map(k=>[k,clone(t(u)[k])])),css:cssOf(u)?clone(cssOf(u)):null}];
  }));
@@ -108,7 +111,11 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
   const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
   const roll=visible(20);
   let actual,apparent,make,update=null,groups;
-  if(kind==='ballistic'){
+  if(kind==='ballistic'&&target.kind==='fighter-flight'){
+   if(e.args.salvo.missileType!=='M'||e.args.salvo.count!==1)fail('Only expanded multiwarhead submunitions supported');
+   actual=apparent=prepareBallisticCraftAttack({...e.args,target},()=>roll);
+   make=(index,d)=>rollBallisticDamage({salvo:e.args.salvo,hitIndex:index+1,die:d,damageLoss:e.args.salvo.damageLoss??0});
+  }else if(kind==='ballistic'){
    const args={...e.args,target};
    if(cssActive(target)){const p=compareBallisticShipCSS(args,roll);actual=p.actual;apparent=p.apparent;}
    else{
@@ -155,7 +162,7 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
   // before hidden hits borrow later public dice. Earlier public damage is
   // replayed through the same reducer, so destroyed sections are respected.
   let piercingPublicJournal,flashProgress,flashUnits;
-  if(publicDamage){
+  if(publicDamage&&target.kind!=='fighter-flight'){
    const state=publicDamage[target.id];
    if(apparent.salvo.missileType==='P'){
     piercingPublicJournal={dice:[]};
@@ -182,9 +189,24 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
 // Replay from a serializable tier. Only new private piercing location rolls
 // need the server dice port; recorded journals survive private decisions.
 export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}){
- const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[],craftUpdates=[];
+ const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[],craftUpdates=[],usedSlots=new Map();
  for(const p of tier.attacks){
   const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
+  if(kind==='ballistic'&&p.target.kind==='fighter-flight'){
+   const a=p.actual,s=a.salvo,key=JSON.stringify([s.sourceId,s.mountId,s.targetId]),used=usedSlots.get(key)??[];
+   const choices={};let result;
+   for(let attempt=0;attempt<8;attempt++){
+    result=advanceBallisticCraftAttack({...a,volleys:p.realGroups},p.target,row.real,{source:p.source,usedSlots:used,choices,die:()=>fail('Missing recorded submunition dice')});
+    if(result.complete)break;
+    const pending=result.pending;
+    if(pending.choiceType!=='fighterSlot'||!pending.choices.length)fail('Unexpected multiwarhead damage choice');
+    choices[pending.hitIndex]={fighterSlot:pending.choices[0]};
+   }
+   if(!result.complete)fail('Multiwarhead fighter choice limit exceeded');
+   row.real=result.state;usedSlots.set(key,result.usedSlots);
+   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,salvoId:cssImpactAlias(s),missileType:'M',trace:result.trace});
+   continue;
+  }
   if(kind==='ballistic'&&p.apparent.salvo.missileType==='F'){
    const progress=p.flashProgress;
    if(!progress||!p.flashUnits)fail('Missing CSS Flash missile journal');

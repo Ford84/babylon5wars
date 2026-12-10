@@ -348,11 +348,47 @@ test('CSS Flash missile ordinary primary hit applies ordinary and concealed same
  const tier=prepareCSSGroupedTier({kind:'ballistic',entries:[{target:primary,args}],targets:[primary],turn:1},die);
  const r=replayCSSGroupedTier(tier,{die});
  assert.ok(marked(r.states.c.real)>0);assert.ok(marked(r.states.d.real)>0);
- assert.ok(marked(r.states.b.real)>0);assert.ok(marked(r.states.b.css.apparentDamage)>0);
+ const privateRow=r.privateResults[0],a=tier.attacks[0].actual,origin=a.preview.origin;
+ const canonical=advanceFlashMissile({...a,flashOrigin:{q:origin.q,r:origin.r,sameHexPrevious:origin.sameHexPrevious},flashJournal:tier.attacks[0].flashProgress.private.b},units.filter(u=>u.id!=='d'),{b:tier.states.b.real},1,()=>assert.fail('Unexpected canonical collateral die'));
+ assert.equal(canonical.complete,true);assert.deepEqual(r.states.b.real,canonical.states.b);assert.deepEqual(privateRow.trace,canonical.trace);
  assert.equal(r.privateResults.length,1);assert.equal(r.privateResults[0].targetId,'b');assert.equal(r.privateResults[0].collateral,true);
  assert.ok(r.publicResults[0].trace.some(e=>e.targetId==='d'&&e.collateral));
  assert.ok(r.publicResults[0].trace.some(e=>e.targetId==='b'&&e.collateral));
  // A hidden primary with ordinary collateral remains outside the existing
  // CSS Flash policy. Do not silently double-apply or suppress physical damage.
  assert.throws(()=>prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args:{...args,target,salvo:{...salvo,targetId:'b'}}}],targets:[target],turn:1},die),/ordinary collateral/);
+});
+
+import {expandBallisticSalvo,prepareBallisticCraftAttack,advanceBallisticCraftAttack} from '../shared/ballistic-craft-impact.mjs';
+import {multiwarheadCount} from '../shared/ship-missile-technology.mjs';
+import {cssImpactAlias} from '../shared/chameleon-ballistics.mjs';
+test('CSS multiwarhead uses independent canonical fighter impacts with distinct slots and public aliases',()=>{
+ const {source,ships}=setup(),profile=shipBallisticProfile('class-s-missile-rack');
+ const target={...newFighterFlight('centauri-rutarian-v2-2e-sf'),id:'flight',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:4,r:0,facing:4};
+ const units=[...ships,target],order={targetId:target.id,count:1,mode:'normal',missileType:'M'};
+ assert.ok(cssBallisticOrderSupported(profile.id,order,'fighter-flight'));
+ assert.equal(cssBallisticOrderSupported(profile.id,order,'ship'),false);
+ const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{M:1}}),profile,turn:1,source,mountId:'rack-secret',orders:[order],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ assert.equal(launch.state.stored,0);
+ const parent={...launch.salvos[0],publicCSSId:'salvo-1-1',submunitionCount:6};
+ assert.equal(cssBallisticSalvoView(parent,0).missileType,'M');
+ const salvos=expandBallisticSalvo({...parent,count:multiwarheadCount(parent,6)});
+ assert.equal(salvos.length,6);assert.equal(new Set(salvos.map(cssImpactAlias)).size,6);
+ const entries=salvos.map(salvo=>({target,args:{salvo,source,target,units,turn:1,initial:units,disruptions:[],aspect:{direction:'forward'}}}));
+ const tier=prepareCSSGroupedTier({kind:'ballistic',entries,targets:[target],turn:1},()=>1);
+ const r=replayCSSGroupedTier(JSON.parse(JSON.stringify(tier)));
+ assert.equal(r.publicResults.length,6);assert.equal(r.publicTape.length,6);
+ assert.ok(r.publicResults.every(a=>a.missileType==='M'&&a.hits===1));
+ const slots=r.publicResults.flatMap(a=>a.trace.map(x=>x.slot));assert.equal(new Set(slots).size,6);
+ let expected=structuredClone(target),usedSlots=[];
+ for(const entry of entries){
+  const a=prepareBallisticCraftAttack(entry.args,()=>1);
+  let result=advanceBallisticCraftAttack(a,target,expected,{source,usedSlots,die:()=>1});
+  if(!result.complete)result=advanceBallisticCraftAttack(a,target,expected,{source,usedSlots,choices:{0:{fighterSlot:result.pending.choices[0]}},die:()=>1});
+  assert.equal(result.complete,true);expected=result.state;usedSlots=result.usedSlots;
+ }
+ assert.deepEqual(r.states.flight.real,expected);
+ const event=cssPublicEvents([{type:'css_grouped_fire',kind:'ballistic',turn:1,phase:'fire_resolution',attacks:r.publicResults}]);
+ assert.ok(event[0].attacks.every(a=>a.missileType==='M'&&a.salvoId.startsWith('salvo-1-1-sub-')));
+ assert.ok(!JSON.stringify(event).includes('rack-secret'));
 });
