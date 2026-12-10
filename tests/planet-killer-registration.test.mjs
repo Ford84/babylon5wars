@@ -13,6 +13,11 @@ import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {validateFleet,fleetEntryPoints} from '../shared/fleet-setup.mjs';
 import {listBuiltinShips,getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {initialiseBattle} from '../shared/battle-initialisation.mjs';
+import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
+import {movementOptions} from '../shared/movement-options.mjs';
+import {applyVorchanStage} from '../shared/vorchan-stage-server.mjs';
+import {runPassiveActions} from '../shared/battle-passive.mjs';
+import {combinedTowingHull} from '../shared/battle-tractors.mjs';
 import {SCENARIO_RULES} from '../shared/battle-phase-data.mjs';
 import {planetCrackerReadiness} from '../shared/planet-cracker-beam.mjs';
 const id='vorlon-planet-killer-v2-2e-sf';
@@ -36,4 +41,25 @@ test('ordinary fleet construction accepts the real hull at zero points, special 
  assert.equal(entries.length,2);
  const rows=entries.map((x,i)=>({id:i?'enemy':'subject',owner_id:x.ownerId,label:getBuiltinShip(x.catalogId).name,q:x.q,r:x.r,facing:x.facing,speed:x.speed,private_state:{trial:{libraryId:x.catalogId,shipDataRevision:getBuiltinShip(x.catalogId).dataRevision,fighterFlights:x.fighterFlights}}}));
  assert.throws(()=>initialiseBattle(rows,players,'standard',{operations:true,scenario:SCENARIO_RULES}),/explicit scenario/);
+});
+
+test('registered Planet-Killer enters movement through ordinary battle commands, and cannot pivot or roll',()=>{
+ const players=[{user_id:'p1'},{user_id:'p2'}],entries=validateFleet([{ownerId:'p1',catalogId:id,q:5,r:10,facing:1,speed:0,fighterFlights:{}},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:13,r:10,facing:4,speed:0,fighterFlights:{}}],players,'standard','free');
+ const rows=entries.map((e,i)=>{const h=hullProfile(e.catalogId);return {id:i?'enemy':'pk',owner_id:e.ownerId,label:h.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:e.fighterFlights}}};});
+ let s=createBattle(rows,players,'standard',{operations:true,scenario:{...SCENARIO_RULES,planetCracker:{readyTurn:1,objects:[]}}});
+ const die=(n,ctx)=>n===20?(ctx?.actorId==='p2'?19:2):1;
+ for(let i=0;i<40&&s.phase!=='movement'&&s.phase!=='fire_commit';i++){
+  const actor=requiredActors(s)[0];assert.ok(actor,s.phase);
+  const view=battleView(s,actor);let cmd;
+  runPassiveActions({...s,passivePlayerId:actor},die,{requiredActors:x=>cmd?[]:requiredActors(x),attackShips:x=>x.ships,ccewEligible:x=>x.ships.filter(ship=>view.closeCombatOptions.some(o=>o.shipId===ship.id)),executeCommand:(x,who,action)=>{cmd=action;return {...x,journal:[]};}});
+  assert.ok(cmd,s.phase);s=executeBattle(s,actor,cmd,die);
+ }
+ assert.equal(s.phase,'movement');
+ const ship=s.ships.find(x=>x.id==='pk'),h=hullProfile(id);
+ assert.equal(h.rollCost,null);assert.equal(h.pivotCost,null);
+ const opts=movementOptions(ship,s.turn,s.mapPreset);assert.ok(opts.length);assert.ok(opts.flatMap(o=>o.choices).every(c=>!/pivot|roll/.test(c.action.type)));
+ for(const type of ['roll-start','roll-halt','agile-roll','pivot-start','pivot-halt','agile-pivot']){
+  assert.throws(()=>applyVorchanStage({ship,privateState:ship.private_state,action:{type,thrusters:{}},turn:s.turn}),/Hull cannot (pivot|roll)/);
+ }
+ const enemy=hullProfile('centauri-vorchan-v3-2e-sf');assert.equal(combinedTowingHull(enemy,h).rollCost,null);assert.equal(combinedTowingHull(h,enemy).rollCost,null);
 });

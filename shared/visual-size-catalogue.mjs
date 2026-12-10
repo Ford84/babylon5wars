@@ -270,7 +270,9 @@ const familyGroups={
   ],
   "superheavy": [
     "earth-poseidon",
-    "centauri-garut"
+    "centauri-garut",
+    // Planet-Killer uses the largest established mobile category as a display convention, not a physical dimension.
+    "vorlon-planet-killer"
   ],
   "satellite": [
     "earth-osat-standard",

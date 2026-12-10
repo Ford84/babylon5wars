@@ -27,6 +27,7 @@ function mountFor(hull){
 }
 export const isPlanetCrackerHull=hull=>!!mountFor(hull);
 export const planetCrackerObjectKind=kind=>physicalKinds.has(kind)||zoneKinds.has(kind);
+export const planetCrackerObjectCategory=kind=>stellarKinds.has(kind)?'stellar':physicalKinds.has(kind)?'physical':zoneKinds.has(kind)?'zone':null;
 export const planetCrackerSystem=(hull,systemId)=>mountFor(hull)?.id===systemId&&id(systemId);
 export function planetCrackerHexes(ship){
  requireRule(hex(ship)&&Number.isInteger(ship.facing)&&ship.facing>=0&&ship.facing<6,'Invalid beam origin or facing');

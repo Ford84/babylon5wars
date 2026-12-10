@@ -99,3 +99,10 @@ test('every mobile category receives exactly 1.25x for Shadow and Vorlon, not hy
 test('model-deferred Vorlon Strike Cruiser uses the standard cruiser category and First One multiplier',()=>{
  const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.ok(h?.modelDeferred);const m=hullModel(h.id);assert.equal(m.format,'token');assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
 });
+
+test('Planet-Killer uses the largest existing mobile display category with Vorlon scaling',()=>{
+ const id='vorlon-planet-killer-v2-2e-sf',m=hullModel(id);
+ assert.equal(m.visualSizeCategory,'superheavy');assert.equal(m.mapSize,38.28125);assert.equal(m.previewSize,76.5625);
+ assert.equal(SHOWCASE_MODELS.find(x=>x.id===id).mapSize,m.mapSize);assert.equal(PREPARED_SHIP_MODELS.find(x=>x.id==='vorlon-planet-killer').mapSize,m.mapSize);
+ assert.ok(m.mapSize>hullModel('vorlon-dreadnought-v2-2e-sf').mapSize);
+});
