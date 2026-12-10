@@ -12,5 +12,5 @@ export function storedBoard(preset){
 export function gameBoard(row){
  if(!row)return row;
  let terrain_hazards=[];try{terrain_hazards=JSON.parse(row.terrain_hazards_json||'[]');}catch{/* Older or malformed snapshots fail closed. */}
- return {...row,opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+ return {...row,map_environment:row.map_environment==='hyperspace'?'hyperspace':(row.map_artwork||row.map_environment||'normal-space'),opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
 }

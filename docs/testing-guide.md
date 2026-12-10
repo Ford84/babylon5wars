@@ -97,3 +97,36 @@ On source-preparation/registration changes and ship-import PRs, fast validation 
 
 ### Bundle assembly
 `tests/assemble-scs-bundles.test.mjs` exercises source digest verification, unreviewed system/mount/arc status, missing/ambiguous fields, exact hit-chart links, duplicate cell and mount rejection, fighter track completeness, historical dependency isolation and non-importable output. It runs in scoped preparation/registration checks together with the source-reviewed transaction tests. `scripts/test-prepare-scs.py` also exercises the actual Node/Python `--prepare` path from a synthetic PDF through assembly. No test supplies a fabricated review receipt for a published source.
+
+## Native desktop test routing (10 December 2026)
+The central CI planner owns the Chrome and WebKit desktop diagnostic. The separate SCS desktop workflow is callable by the consolidated gate or manually dispatched for all three domains; it no longer independently auto-runs on broad PR path filters.
+
+| Changed domain | Native desktop scope |
+|---|---|
+| Model asset bytes, registry orientation, size or texture metadata | None; technical asset checks and applicable model/facing unit checks |
+| Tactical Map3D or map wheel fixture | Map controls |
+| SCS modal component | SCS dismissal, including live WebGL pause/resume |
+| Shared wheel input | Showcase and map controls |
+| Combined showcase component | Showcase controls and SCS dismissal |
+| Global styles, shared model loader, runtime dependency or desktop harness changes | All applicable desktop domains |
+| Manual full regression | All three |
+
+A combined showcase component remains a conservative shared boundary because the original Chrome defect occurred while a live WebGL canvas was open. Future ordinary orientation changes should be made in the shared asset registry rather than editing renderer lifecycle code. Further separation of camera, geometry and modal lifecycle code can narrow this boundary. No tests are deleted: the diagnostic defaults to all scopes, preserves mouse/Escape/keyboard/native/backdrop, focus, canvas identity, pause/resume, and wheel assertions, and is available manually. The consolidated gate requires each planned native desktop workflow to succeed, or be skipped only when unplanned. The existing gate name and branch protection are unchanged. Candidate CI verification is pending.
+
+## Domain dependency routing and viewer separation (stage 2)
+The fast gate uses `scripts/ci-test-dependencies.mjs` to map actual changed paths to explicit, additive test dependencies. The plan lists domains and test files in CI logs; the fast validator also selects directly imported specialist tests and explicitly changed test files. Mixed changes take the union; a new rule module with no mapping receives battle-phase, guided-combat and API integration smoke tests. Unmapped frontend modules receive a locked frontend compile. The two explicit fleet-wide diagnostics remain manual unless specifically edited, and source-only hull/model imports retain their existing focused verification.
+
+| Changed domain | Selected coverage (plus directly dependent specialist tests) |
+|---|---|
+| Movement primitives / commands | Movement rules, manoeuvres, applicable map camera and integrated movement paths |
+| Weapon catalogue, targeting, firing, damage | The applicable type/mode/behaviour, targeting, fire order, damage and integrated guided-combat tests |
+| Terrain / hyperspace | Hazard resolution, environment, current and relevant movement checks |
+| Initiative, EW, power, fighters, boarding, hangars, dice, AI, API/persistence | Respective domain tests and relevant shared command/phase integration |
+| Model registry yaw | Ship-assets assertions, without desktop browsers |
+| Preview geometry | Three.js geometry and formation assertions under Node, without desktop browsers |
+| Camera configuration and controls | Showcase input checks, not SCS dismissal |
+| SCS component / WebGL pause lifecycle | SCS dismissal, canvas identity and pause/resume; showcase checks for shared lifecycle |
+| Pure model-file replacements | Existing asset integrity/import receipt checks |
+| Unknown rules / frontend | Logged fallback, not a silent syntax-only pass |
+
+The public viewer is split into `VorchanShowcase.jsx` (selection/modal state), `ModelViewport.jsx` (WebGL lifetime, asset leases and pause/resume), `showcase-camera.js` (camera and controls), and `showcase-model-geometry.js` (orientation, centring, scale and formation). Changes to camera or geometry no longer trigger the SCS dismissal suite by themselves. Shared styles, loaders and modal lifecycle remain conservative. Existing asset orientations, viewer controls, game rules and persistence are unchanged. All tests remain available in manual full regression. This is explicit routing with direct-import detection, not a complete transitive dependency proof; uncertain new modules use the documented fallback. Candidate automated and browser verification pending.

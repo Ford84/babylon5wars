@@ -45,7 +45,7 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-map-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await visible(page.getByRole('heading',{name:'Battle Lobby'}));
- for(const environment of ['normal-space','hyperspace']){
+ for(const environment of ['normal-space','hyperspace','nebula','electromagnetic-storm']){
   const title='Map Test '+environment;
   await page.getByLabel('Battle Name').fill(title);
   await page.getByLabel('New Battle Map').selectOption('standard-rect');

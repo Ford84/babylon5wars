@@ -37,3 +37,27 @@ test('fighter display slots occupy distinct positions in three dimensions for ev
   const model=fighterModel(id);if(id==='vorlon-assault-fighter-v2-2e-sf2'){assert.deepEqual(model.formation,[[0,0]]);assert.deepEqual(fighterDisplayPosition(model,1),[0,0,0,0,0]);assert.equal(fighterDisplayPosition(model,2),null);}else assert.equal(model.formation.length,6);
  }
 });
+
+test('only requested new assets receive the extra half-turn, including shared aliases and petal poses',async()=>{
+ const {modelYawCorrection,tacticalModelYaw,PREPARED_SHIP_MODELS,FIGHTER_MODELS,showcaseOpenPetalModel}=await import('../shared/ship-assets.mjs');
+ const {facingYawRadians}=await import('../shared/ship-facing.mjs');
+ const vorlons=PREPARED_SHIP_MODELS.filter(m=>m.faction==='Vorlon Empire');
+ assert.ok(vorlons.length>=10);
+ for(const model of [...vorlons,...SHOWCASE_MODELS.filter(m=>m.faction==='Vorlon Empire'&&m.url)]){
+  assert.equal(modelYawCorrection(model),Math.PI,model.id);
+  for(let facing=0;facing<6;facing++)assert.equal(tacticalModelYaw(facing,model),facingYawRadians(facing)+Math.PI);
+ }
+ for(const model of Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Vorlon Empire')){
+  assert.equal(modelYawCorrection(model),Math.PI);
+  const open=showcaseOpenPetalModel(model);assert.ok(open);assert.equal(modelYawCorrection(open),Math.PI);
+ }
+ for(const type of ['centauri-breaching-pod','earth-breaching-pod','narn-breaching-pod','narn-armed-breaching-pod']){
+  assert.equal(modelYawCorrection(tacticalShuttleModel({craftType:type})),Math.PI,type);
+ }
+ assert.equal(modelYawCorrection(tacticalShuttleModel({craftType:'minbari-breaching-pod'})),0);
+ assert.equal(modelYawCorrection(SMALL_CRAFT_ASSETS.larisi),0);
+ assert.equal(modelYawCorrection(SMALL_CRAFT_ASSETS.minbariFlyer),0);
+ const scout=PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-scout-destroyer');assert.ok(scout);
+ assert.equal(modelYawCorrection(scout),Math.PI);
+ for(const model of PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&m.id!==scout.id))assert.equal(modelYawCorrection(model),0,model.id);
+});
