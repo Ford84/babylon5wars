@@ -166,7 +166,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  let structure=sectionStructure(hit.section);
  if(shock&&advanced&&!firstOneWeapon){
   // Direct damage still applies; the ordinary EM power-drain conversion is suppressed.
-  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponCategory:'electromagnetic-ignore'});
+  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore'});
  }
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;

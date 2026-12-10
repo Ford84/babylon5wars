@@ -1,7 +1,7 @@
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
-import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
+import {ballisticSalvoProfile,ballisticWeaponOrigin} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {shuttleDefence,applyShuttleVolleys} from './flyer-shuttle.mjs';
@@ -9,9 +9,8 @@ import {elintAttackEffects,individualFighterEW} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
-import {jammerBlocksLink,sensorBypasses,unitHull,shieldForAttack} from './advanced-defences.mjs';
+import {jammerBlocksLink,sensorBypasses,unitHull,shieldForAttack,sensorProfile} from './advanced-defences.mjs';
 import {rollDice} from './dice.mjs';
-import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 export const isBallisticCraft=u=>['fighter-flight','shuttle','combat-flyer'].includes(u?.kind);
 export function expandBallisticSalvo(s){
  if(s.count===0)return [];
@@ -51,7 +50,7 @@ export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},
    else return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'fighterSlot',choices:slots}};
   }
   const v=a.volleys[i]??=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
-  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:weaponTechnologyOrigin(ballisticSalvoProfile(s),unitHull(source)),shieldStrength:p.shield?.strength??0,turn:p.turn??null,attackId:JSON.stringify([s.id,i])});current=r.flight;trace.push(...r.results);selected.push(slot);}
+  if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(source)),shieldStrength:p.shield?.strength??0,turn:p.turn??null,attackId:JSON.stringify([s.id,i])});current=r.flight;trace.push(...r.results);selected.push(slot);}
   else {const r=applyShuttleVolleys(target,current,{damage:v.damage});current=r.state;trace.push(...r.trace);}
  }
  return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};

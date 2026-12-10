@@ -34,7 +34,8 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
  const done=(next,result,dropout=null)=>{if(cursor!==journal.length)fail('Unused Burst Beam decisions');return {complete:true,state:next,result,dropout,pending:null};};
  const result={attackId:attack.id,targetId:target.id,damage:0,weaponId:'burst-beam'};
  const targetProfile=target.kind==='fighter-flight'?fighterFlightData(target.flightType):hull(target);
- if(!environmental&&advancedEMImmune(targetProfile,hull(source)))return done(state,{...result,immune:true,skipped:true});
+ const sourceHull=hull(source),mount=sourceHull?.weaponMounts?.find(m=>m.id===attack.mountId),weapon=sourceHull?.weapons?.find(w=>w.id===mount?.weaponId)??null;
+ if(!environmental&&advancedEMImmune(targetProfile,sourceHull,weapon))return done(state,{...result,immune:true,skipped:true});
  try{
   if(target.kind==='fighter-flight'){
    const slots=burstFighterChoices({activeSlots:fighterFlightStatus(state).activeSlots,alreadyForced:effects.filter(e=>e.targetId===target.id).map(e=>e.slot)});

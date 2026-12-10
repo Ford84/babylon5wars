@@ -1,6 +1,6 @@
 // B5W Rules Compendium PDF p232; shared First One armour rules.
-// FO1: pure extraction; no change to weapon origin, rounding or eligibility.
-import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
+// FO2: explicit weapon origin at effect boundaries; legacy two-argument API retained.
+import {hasFirstOneCapability,isFirstOneTechnology,isFirstOneWeapon} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 
@@ -23,6 +23,9 @@ export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,
  return {armour:result.effective-adaptive,adaptive,allowErosion:result.allowErosion};
 }
 
-export function advancedEMImmune(targetProfile,sourceProfile){
- return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
+export function advancedEMImmune(targetProfile,sourceProfile,weapon=null){
+ // An actual weapon record (including an explicit hybrid/younger origin) takes
+ // precedence over the platform. Omitted card preserves historical callers.
+ const firstOne=weapon===null?isFirstOneTechnology(sourceProfile):isFirstOneWeapon(weapon,sourceProfile);
+ return hasFirstOneCapability(targetProfile,'advancedArmour')&&!firstOne;
 }

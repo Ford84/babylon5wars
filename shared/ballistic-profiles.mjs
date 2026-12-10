@@ -1,3 +1,4 @@
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {ballisticProfile as CLASS_LH_MISSILE_RACK} from './weapons/class-lh-missile-rack.mjs';
 import {ballisticProfile as CLASS_SO_MISSILE_RACK} from './weapons/class-so-missile-rack.mjs';
@@ -34,4 +35,15 @@ export function ballisticSalvoProfile(salvo){
  if(!p)throw new RangeError('Unknown ballistic weapon '+salvo.weaponId);
  const typed=p.magazine&&salvo.missileType?missileProfileForType(p,salvo.missileType):p;
  return {...typed,maximumTravelRange:salvo.maximumTravelRange??typed.maximumTravelRange};
+}
+
+// Resolve server-owned salvo technology from the reviewed physical mount or
+// fighter ammunition record, not the defender or the race name. Legacy salvos
+// without an origin retain the existing profile fallback.
+export function ballisticWeaponOrigin(salvo,sourceProfile){
+ const profile=ballisticSalvoProfile(salvo);
+ const mount=sourceProfile?.weaponMounts?.find(m=>m.id===salvo.mountId);
+ const card=sourceProfile?.weapons?.find(w=>w.id===(mount?.weaponId??salvo.weaponId));
+ const weapon=card?{...profile,...card}:profile;
+ return weaponTechnologyOrigin(weapon,sourceProfile);
 }
