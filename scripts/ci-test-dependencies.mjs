@@ -1,0 +1,51 @@
+// Explicit change-to-test dependencies, independent of source/test basename matching.
+// Rules are additive: a mixed PR receives the union, never the last matched domain.
+// Keep expensive fleet acceptance and full-browser suites on the existing manual route.
+const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
+export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('model-facing',/^(shared\/ship-assets\.mjs|src\/showcase-model-geometry\.js|shared\/ship-facing\.mjs)$/,'ship-assets'),
+ entry('model-scale',/^shared\/visual-size-catalogue\.mjs$/,'visual-size-catalogue'),
+ entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
+ entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
+ entry('map-environment',/^(shared\/map-environment\.mjs|src\/(?:ScenarioMapOverlay|BattleSetupPanel)\.jsx)$/,'map-environment planet-cracker-scenario-ui'),
+ entry('weapon-visuals',/^(shared\/weapon-effects\.mjs|src\/(?:WeaponEffects\.jsx|weapon-effects-3d\.js))$/,'weapon-effects'),
+ entry('movement-primitives',/^shared\/(movement-rules|advanced-movement|movement-options|manoeuvre-thrusters|speed-integration|staged-movement|sustained-movement-history)\.mjs$/,'movement-rules advanced-movement map-camera'),
+ entry('movement-integration',/^(shared\/(battle-movement-phase|battle-command-movement|battle-tractors)\.mjs|src\/MovementActions\.jsx)$/,'movement-rules advanced-movement guided-combat battle-phase-registry hyperspace-currents'),
+ entry('movement-rules-integration',/^shared\/(movement-options|staged-movement|speed-integration)\.mjs$/,'guided-combat hyperspace-currents'),
+ entry('initiative',/^shared\/(battle-initiative|fleet-initiative|initiative-sequence|command-systems|roll-presentation)\.mjs$/,'fleet-initiative initiative-sequence'),
+ entry('electronic-warfare',/^(shared\/(elint|close-combat-ew|battle-ew-phase|battle-command-ew|sensor-arrays|chameleon-sensors)\.mjs|src\/(?:ElintActions|CloseCombatActions)\.jsx)$/,'elint close-combat-ew weapon-targeting guided-combat'),
+ entry('weapon-catalogue',/^shared\/(weapons\/.+\.mjs|weapon-(catalog|types|modes|behaviours)\.mjs|advanced-weapon-profiles\.mjs|imported-weapons\.mjs)$/,'weapon-types weapon-modes weapon-behaviours weapon-targeting weapon-resolution fire-orders'),
+ entry('weapon-targeting',/^(shared\/(weapon-targeting|weapon-readiness|fire-orders)\.mjs|src\/WeaponActions\.jsx)$/,'weapon-targeting fire-orders guided-combat'),
+ entry('weapon-resolution',/^shared\/(weapon-resolution|advanced-fire-resolution|ship-damage-dice|burst-beam-resolution|ballistic-ship-tier|ballistic-profiles|ballistic-battle|ship-missile-technology|energy-mine-battle|pulse-target-interface)\.mjs$/,'weapon-resolution weapon-targeting fire-orders guided-combat'),
+ entry('combat-integration',/^shared\/(battle-command-combat|battle-combat-phase|guided-combat)\.mjs$|^src\/GuidedCombat\.jsx$/,'fire-orders weapon-targeting weapon-resolution guided-combat fighter-combat vorchan-damage battle-phase-registry'),
+ entry('damage-and-criticals',/^shared\/(vorchan-damage|vorchan-tier-adjudicator|critical-modifiers|ship-condition|ablated-armour|advanced-defences|shield-decisions|reactor-survival)\.mjs$/,'vorchan-damage guided-combat ship-traits weapon-resolution'),
+ entry('power',/^(shared\/(battle-command-power|jump-power|advanced-ship-state)\.mjs|src\/PowerActions\.jsx)$/,'guided-combat battle-phase-registry vorlon-power-stage2'),
+ entry('terrain',/^shared\/(terrain-[^/]+|dark-matter-battle|hyperspace-currents)\.mjs$/,'terrain-hazards hyperspace-currents map-environment movement-rules'),
+ entry('fighters',/^(shared\/(fighter-(combat|orders|targeting|weapons|advanced-defences)|centauri-combat-data|small-craft-pulse)\.mjs|src\/FighterActions\.jsx)$/,'fighter-combat fighter-catalog fire-orders battle-dice'),
+ entry('hangars-and-boarding',/^(shared\/(carrier-[^/]+|hangar-[^/]+|small-craft-(state|movement)|breaching-pod-[^/]+|grappling-claw-[^/]+|flyer-shuttle|flyer-fire|cargo-rules|vorchan-operations|operations-initialisation|battle-command-operations|jump-operations|crew-rules|recovery-objects)\.mjs|src\/OperationsActions\.jsx)$/,'hangar-bays cargo-rules fighter-catalog guided-combat fleet-setup'),
+ entry('dice',/^(shared\/(dice|battle-dice)\.mjs|src\/(?:DiceRequest|AnimatedDice)\.jsx)$/,'battle-dice fleet-initiative'),
+ entry('battle-orchestration',/^(shared\/(automated-battle|battle-phase-(data|registry)|battle-command-dispatch|battle-automatic-phases|battle-initialisation|battle-state-access|battle-view|battle-passive)\.mjs|src\/BattleActions\.jsx)$/,'battle-phase-registry guided-combat fleet-setup battle-dice automated-api'),
+ entry('ai',/^shared\/(battle-ai(?:-[^/]+)?|opponent-behaviour)\.mjs$/,'battle-ai ai-battle-simulation'),
+ entry('fleet-catalogue',/^(shared\/(fleet-setup|ship-catalog|hull-registry|fighter-catalog|ship-traits|ship-enhancement-rules)\.mjs|src\/FleetSetup\.jsx)$/,'fleet-setup fighter-catalog ship-traits planet-cracker-scenario-ui'),
+ entry('persistence',/^worker\/(battle-persistence|game-access|game-routes|staging-routes|lobby-routes)\.mjs$|^migrations\/.+\.sql$/,'battle-persistence automated-api worker-smoke'),
+ entry('api',/^worker\/(index|account-routes|auth)\.mjs$/,'worker-smoke automated-api battle-persistence'),
+]);
+const exemptShared=new Set(['shared/imported-ships.mjs','shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs','shared/ship-races.mjs','shared/showcase-sheets.mjs','shared/small-craft-card.mjs','shared/ship-activation.mjs','shared/ship-activation-registry.mjs','shared/imported-ship-serialization.mjs']);
+const exemptUI=new Set(['src/VorchanShowcase.jsx','src/ModelViewport.jsx','src/ShowcaseSheet.jsx','src/showcase-camera.js','src/model-loaders.js','src/style.css']);
+export function domainTestPlan(paths){
+ const domains=new Set(),tests=new Set(),unmapped=new Set(),unmappedUI=new Set();
+ for(const p of paths){
+  const matches=DOMAIN_DEPENDENCIES.filter(d=>d.paths.test(p));
+  for(const d of matches){domains.add(d.domain);for(const t of d.tests)tests.add('tests/'+t+'.test.mjs');}
+  // Data-only hull imports retain their own source-review gate. New or unknown
+  // runtime rules must not silently receive syntax-only validation.
+  if(!matches.length&&/^(shared|worker)\/.+\.(mjs|js)$/.test(p)&&!p.startsWith('shared/ships/')&&!exemptShared.has(p))unmapped.add(p);
+  if(!matches.length&&/^src\/.+\.(jsx|js|mjs)$/.test(p)&&!exemptUI.has(p))unmappedUI.add(p);
+ }
+ if(unmapped.size){
+  domains.add('unmapped-runtime');
+  for(const t of ['battle-phase-registry','guided-combat','automated-api'])tests.add('tests/'+t+'.test.mjs');
+ }
+ if(unmappedUI.size)domains.add('unmapped-ui');
+ return {domains:[...domains].sort(),tests:[...tests].sort(),unmapped:[...unmapped].sort(),unmappedUI:[...unmappedUI].sort()};
+}
