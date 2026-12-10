@@ -1,3 +1,4 @@
+import {vortexDisruptorOptions} from './shadow-vortex-battle.mjs';
 import {shadowHalfOptions} from './shadow-phase-battle.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerAvailable} from './planet-cracker-battle.mjs';
@@ -134,6 +135,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
     const any=isPlanetCrackerHull(hull)?planetCrackerAvailable(s,ship):hull.powerModel==='capacitor'?modernFireAvailable(ship,s.turn):hull.weaponMounts.some(m=>{
+     if(m.weaponId==='vortex-disruptor')return vortexDisruptorOptions(s,ship).some(o=>o.mountId===m.id);
      if(ballisticProfile(m.weaponId)||['gravity-net','pulsar-mine'].includes(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);

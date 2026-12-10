@@ -24,7 +24,7 @@ export function slicerSegments(shots,history,turn){
  if(!budget||!Array.isArray(shots)||!shots.length||shots.length>budget)throw new RangeError('Slicer not armed or too many segments');
  const sorted=[...shots].sort((a,b)=>a.order-b.order),seen=new Set();let spent=0;
  return sorted.map((s,i)=>{
-  if(s.role!=='offensive'||s.mode!=='Raking'||!Number.isSafeInteger(s.order)||s.order<1||seen.has(s.order)||s.rateOfFireTurns!==charge||s.chargeTurns!=null&&s.chargeTurns!==charge||s.slicerSegment!==undefined||s.calledShot!=null||s.targetIds!==undefined)throw new RangeError('Invalid light slicer order');
+  if(s.role!=='offensive'||s.mode!=='Raking'||!Number.isSafeInteger(s.order)||s.order<1||seen.has(s.order)||s.rateOfFireTurns!==charge||s.chargeTurns!=null&&s.chargeTurns!==charge||s.slicerSegment!==undefined||s.slicerConstant!==undefined||s.slicerIntercept!==undefined||s.slicerOffensiveIndex!==undefined||s.calledShot!=null||s.targetIds!==undefined)throw new RangeError('Invalid light slicer order');
   seen.add(s.order);
   const dice=s.slicerDice??(shots.length===1?budget:null);slicerFormula(charge,dice);spent+=dice;
   if(spent>budget)throw new RangeError('Slicer damage pool exceeded');

@@ -364,3 +364,5 @@ Compendium PDF pp85–86 and Destroyer, Scout, Shadow Omega 2E/SF SCS. Four sour
 Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitchen Sink §§8.5.4.2, 8.6.8. Source profiles and shared offensive/defensive charge allocation and vortex transit reducer staged. Standard and heavy modes follow cards; 20 vs 24 vortex base explicit unresolved choice. Seven standalone checks passed; see docs/shadow-stage6.md. No promotion yet.
 
 - Stage 6 staged standard/heavy adapters: shared pool, defensive assignments with segment identities (ship and ballistic), actual defensive sweep count, source card heavy piercing-specific FC and overkill, allocation controls. Vortex transit lifecycle remains outstanding. No activation.
+
+- Stage 6 staged dedicated vortex battle route with pending ship transits, victory guard, server-owned attack/escape dice, explicit base selection and open jump-point UI. Scenario configuration and combined battle acceptance outstanding; no activation.

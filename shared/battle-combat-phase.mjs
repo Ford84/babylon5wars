@@ -1,3 +1,5 @@
+import {closePoint} from './jump-operations.mjs';
+import {settleVortexOrders} from './shadow-vortex-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPiercingClass} from './shadow-stage1.mjs';
 import {preparePlanetCrackerTier} from './planet-cracker-battle.mjs';
@@ -106,6 +108,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  }
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
+ settleVortexOrders(s,die,closePoint);
  preparePlanetCrackerTier(s);
  if((s.combatFlow==='guided'||attackShips(s).some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});

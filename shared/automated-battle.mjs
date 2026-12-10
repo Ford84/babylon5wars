@@ -1,3 +1,4 @@
+import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
@@ -106,6 +107,7 @@ function checkVictory(s,die=rollDie){
   }
  }
  if(s.operations)reconcileBattleCargo(s);
+ if(pendingVortexTransits(s))return false;
  const alive=s.ships.filter(x=>live(x,s.turn)&&!trial(x).osatControlLost);
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }

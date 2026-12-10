@@ -1,3 +1,4 @@
+import {recordVortexTransit} from './shadow-vortex-battle.mjs';
 import {shadowPhaseAvailability} from './shadow-phase-battle.mjs';
 import {hasPhasing,phaseRestrictions} from './shadow-phasing.mjs';
 import {isCapacitorHull,vorlonJumpCost,payVorlonJump,capacitorCharge,jumpPointRange,jumpPointMayMaintain} from './vorlon-power.mjs';
@@ -59,7 +60,8 @@ export function entryOptions(s,unit){if(phaseRestrictions(unit.private_state?.tr
 export function enterJump(s,unit,id){
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');
  const p=entryOptions(s,unit).find(p=>p.id===id);if(!p)fail('Enter an active jump point through its marked entry side');
- if(unit.kind==='shuttle'||unit.kind==='fighter-flight')unit.status='escaped';else{unit.withdrawn=true;unit.escaped=true;}
+ const pending=recordVortexTransit(s,unit,p);
+ if(unit.kind==='shuttle'||unit.kind==='fighter-flight')unit.status='escaped';else{unit.withdrawn=true;unit.escaped=!pending;}
  unit.escapedTo=p.destinationEnvironment??jumpDestination(s.mapEnvironment);if(targetGrapples(s,unit.id).length)leaveWithGrapples(s,unit);
  if(unit.movement)unit.movement.remaining=0;
  if(unit.private_state?.trial.movement)unit.private_state.trial.movement.state.remaining=0;

@@ -1,3 +1,4 @@
+import {validateVortexOrders} from './shadow-vortex-battle.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -69,6 +70,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
   const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn});
+ const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],fire.shots);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
   for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
