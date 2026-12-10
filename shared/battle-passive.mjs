@@ -1,3 +1,4 @@
+import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
 import {hexDistance} from './phases.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
@@ -160,7 +161,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      // This guard is the normal server declaration validator, not an AI input.
      // It can reject a proposed shot but cannot expose hidden orders to policy.
      const units=attackShips(s).flatMap(u=>{if(u.owner_id===id||!inDarkMatter(s,u))return [u];const contact=darkMatterContact(s,id,u.id);return contact?[{...u,q:contact.q,r:contact.r}]:[];});
-     const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
+     const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,blockingHexes:terrainBlockingHexes(s.scenario)});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
     }

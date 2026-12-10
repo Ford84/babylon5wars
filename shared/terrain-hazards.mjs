@@ -2,9 +2,10 @@
 // Source: Babylon 5 Wars 2E Rules Compendium, terrain rules (PDF pp. 200–202)
 // and First One resistance (PDF p. 233).
 import {atmosphereThickness,gravitySourceStrength,asteroidDamageSpeed,dustDamage,meteorEffectRoll,darkMatterPing,resistsEnvironment} from './first-one-environment.mjs';
+import {isPlanetModel,PLANET_EDGES} from './terrain-models.mjs';
 const fail=m=>{throw new RangeError(m);};
 const int=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
-const HAZARD_TYPES=Object.freeze(['atmosphere','gravity','asteroid','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
+const HAZARD_TYPES=Object.freeze(['planet','moon','debris','atmosphere','gravity','asteroid','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
 export const TERRAIN_HAZARD_TYPES=HAZARD_TYPES;
 const hex=h=>h&&int(h.q,-10000,10000)&&int(h.r,-10000,10000);
 const resistant=resistsEnvironment;
@@ -14,6 +15,9 @@ export function validateTerrainHazards(input=[]){
  return input.map(h=>{
   if(!h||typeof h!=='object'||Array.isArray(h)||typeof h.id!=='string'||!h.id||h.id.length>80||ids.has(h.id)||!HAZARD_TYPES.includes(h.type))fail('Invalid terrain hazard');ids.add(h.id);
   if(!Array.isArray(h.hexes)||!h.hexes.length||h.hexes.length>10000||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
+  if(['planet','moon'].includes(h.type)&&!isPlanetModel(h.modelId))fail('Invalid planetary model');
+  if(h.type==='planet'&&(!PLANET_EDGES.includes(h.boardEdge)||!int(h.curvature,0,2)))fail('Invalid planetary edge');
+  if(h.type==='debris'&&!int(h.strength,1,20))fail('Invalid debris strength');
   if(h.type==='atmosphere'&&!int(h.thickness,1,20))fail('Invalid atmospheric thickness');
   if(h.type==='gravity'&&(!int(h.strength,1,20)||!(hex(h.source)||int(h.edge,0,5))))fail('Invalid gravity source');
   if(h.type==='gravity'&&h.physicalSource!==undefined&&typeof h.physicalSource!=='boolean')fail('Invalid gravity source setting');
