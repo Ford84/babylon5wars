@@ -1,13 +1,5 @@
 name: Integrated AI browser and simulation
 on:
-  pull_request:
-    paths:
-      - 'shared/battle-ai*.mjs'
-      - 'shared/battle-passive.mjs'
-      - 'shared/opponent-behaviour.mjs'
-      - 'scripts/ai-*.mjs'
-      - 'tests/ai-*.mjs'
-      - '.github/workflows/ai-integration.yml'
   workflow_dispatch:
 permissions:
   contents: read

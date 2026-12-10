@@ -1,6 +1,6 @@
 name: Starship Designer module verification
 on:
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 concurrency:
   group: designer-${{ github.event.pull_request.number || github.ref }}
@@ -8,11 +8,7 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  scope:
-    uses: ./.github/workflows/ci-change-scope.yml
   verification:
-    needs: scope
-    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,8 +32,6 @@ jobs:
       - run: npx wrangler deploy --dry-run --outdir /tmp/shipyard-worker-dry-run
       - run: npx wrangler d1 migrations apply b5w-private --local --persist-to /tmp/shipyard-migration-check
   browser:
-    needs: scope
-    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -72,8 +66,6 @@ jobs:
           path: browser-screens/
           if-no-files-found: ignore
   worker-runtime:
-    needs: scope
-    if: needs.scope.outputs.designer == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
