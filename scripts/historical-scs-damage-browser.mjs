@@ -34,7 +34,7 @@ export async function checkBatch2DamageAlignment(page,id,dir){
   assert.deepEqual(await readMarkers(),[],id+' initially undamaged');
   await page.locator('#damage-all').click();
   const expected=[...systems,...ordinary].map(b=>b.rect);
-  await page.waitForFunction(({n,selector})=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===n,{n:expected.length,selector:markerSelector});
+  await page.waitForFunction(({n,selector})=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===n,{n:expected.length,selector:markerSelector}).catch(async error=>{throw new Error(id+' actual damage overlay count: expected '+expected.length+', observed '+(await readMarkers()).length,{cause:error});});
   const sortRects=rects=>rects.map(r=>r.map(n=>n.toFixed(4)).join(',')).sort();
   assert.deepEqual(sortRects(await readMarkers()),sortRects(expected),id+' actual game damage overlays');
   const surplusMarkers=await sheet.locator('g[data-craft-track="sourceOnlySurplusShuttleTracks"]').evaluateAll(gs=>gs.map(g=>({marked:g.getAttribute('data-marked'),craft:g.getAttribute('data-craft-id')})));
