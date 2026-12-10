@@ -217,6 +217,6 @@ export function chooseBallisticDamage(s,playerId,command){
  if(p.choiceType==='piercingRemainder'){const a=s.ballisticTier.attacks.find(a=>a.salvo.id===p.attackId);if(!a||a.piercingExtras.length!==p.hitIndex)fail('Piercing remainder choice changed');a.piercingExtras.push(command.value);s.ballisticPending=null;return;}
  if(p.choiceType==='missileFlash'){const a=s.ballisticTier.attacks.find(a=>a.salvo.id===p.attackId);if(!a||a.flashJournal.length!==p.hitIndex)fail('Flash missile choice changed');a.flashJournal.push({type:p.flashChoice,targetId:p.targetId,value:command.value});s.ballisticPending=null;return;}
  const all=s.ballisticTier.choices[p.attackId]??={};const hit=all[p.hitIndex]??={};
- if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else fail('Unsupported ballistic damage choice');
+ if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else if(p.choiceType==='diffuser')(hit.diffuserJournal??=[]).push(command.value);else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
 }

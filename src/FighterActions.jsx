@@ -33,7 +33,7 @@ export function FighterOrders({detail,userId,send,busy}){
 }
 export function FighterShipDamage({detail,userId,send,busy}){
  const p=detail.fighterShipPending;
- return <section className="panel battle-actions"><h2>Fighter Attack Damage</h2>{p?.actorId===userId?<><p>Select {p.choiceType==='system'?'System':'Hit Chart'}</p>{p.choices.map(choice=><button key={choice} disabled={busy} onClick={()=>send({type:'fighter-ship-damage',choice})}>{choice.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender</p>}</section>;
+ return <section className="panel battle-actions"><h2>Fighter Attack Damage</h2>{p?.actorId===userId?<><p>{p.choiceType==='diffuser'?(p.diffuserPending?.kind==='side'?'Choose Diffuser Side':p.diffuserPending?.amount+' Damage After Armour · Choose Tendril Or Accept Damage'):'Select '+(p.choiceType==='system'?'System':'Hit Chart')}</p>{p.choices.map(choice=><button key={choice} disabled={busy} onClick={()=>send({type:'fighter-ship-damage',choice})}>{choice==='accept-damage'?'Accept Physical Damage':p.diffuserPending?.tendrils?.find(t=>t.id===choice)?choice.replaceAll('_',' ')+' · '+p.diffuserPending.tendrils.find(t=>t.id===choice).available+' Capacity Remaining':choice.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender</p>}</section>;
 }
 
 export function FighterDamage({detail,userId,send,busy}){
