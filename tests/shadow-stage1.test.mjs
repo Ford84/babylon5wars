@@ -54,3 +54,6 @@ test('real shared repair engine excludes structure, pilot and tendrils',()=>{
  assert.equal(applySelfRepair(hull,c,2,[{repairSystemId:'repair',systemId:'drive-a',boxes:1}]).damage.tracks['drive-a'].marked,0);
  assert.equal(shadowRepairForbidden({},hull.scs.systems[0]),false);
 });
+
+// Shadow source is not a real registered hull yet; full guided/tier replay tests
+// must use the later independently source-reviewed record, not a guessed SCS.

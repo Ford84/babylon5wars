@@ -55,6 +55,7 @@ export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
  const override=hullProfile(libraryId)?.hitLocationOverrides?.[section]?.[token];
  if(override){if(!override.length||override.some(id=>!systems.has(id)))throw new RangeError('Invalid source hit-location override');return [...override];}
+ if(token==='pilot'&&hasShadowLayout(hullProfile(libraryId)))return [...systems.values()].filter(s=>s.kind==='pilot').map(s=>s.id);
  if(token==='reload_rack')return [...systems.values()].filter(s=>s.kind==='reload-rack'&&s.section===section).map(s=>s.id);
  if(token==='cargo'||token==='cargo_side'||token==='cargo_aft')return [...systems.values()].filter(s=>s.kind==='cargo'&&s.section===section).map(s=>s.id);
  if(['passengers_forward','passengers_aft','passengers'].includes(token))return passengerHitCandidates([...systems.values()],token);

@@ -1,3 +1,4 @@
+import {hasShadowLayout,shadowPiercingClass} from './shadow-stage1.mjs';
 import {preparePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {modernShotModifiers} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
@@ -136,7 +137,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   record(s,'weapons_fired',{attacks:fire.results.map(attack=>{
    const source=ships.find(x=>x.id===attack.shipId),target=ships.find(x=>x.id===attack.targetId),dice=s.dice.find(r=>r.attackId===attack.id);
    const range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
-   const damage=attack.hit?rollVorchanDamage({committedShot:attack,libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,terrain:s.scenario?.terrainType??'clear-space',damageLoss:(modernShotModifiers(attack,trial(source))?.damageLoss??(trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'?dice.damageDice.length:0)}):null;
+   const damage=attack.hit?rollVorchanDamage({committedShot:attack,libraryId:source.private_state.trial.libraryId,mountId:attack.mountId,chargeTurns:attack.chargeTurns||1,dice:dice.damageDice,range,mode:attack.mode,...(hasShadowLayout(hullProfile(target.public_state?.libraryId))?{targetClass:shadowPiercingClass(hullProfile(target.public_state.libraryId))}:{}),terrain:s.scenario?.terrainType??'clear-space',damageLoss:(modernShotModifiers(attack,trial(source))?.damageLoss??(trial(source).condition.effects.weapons[attack.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'?dice.damageDice.length:0)}):null;
    return {...darkMatterPublicAttack(attack),from:{q:source.q,r:source.r},to:attack.darkMatterBlind?{...attack.aimHex}:{q:target.q,r:target.r},effect:['Raking','Piercing','Sustained'].includes(attack.mode)?'beam':hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===hullProfile(source.public_state.libraryId).weaponMounts.find(m=>m.id===attack.mountId)?.weaponId)?.class==='Plasma'?'plasma':'pulse',damageDice:dice.damageDice,damageResult:damage,damage:damage?.damage??null};
   })});
  }
