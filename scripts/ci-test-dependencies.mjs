@@ -4,6 +4,7 @@
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('model-facing',/^(shared\/ship-assets\.mjs|src\/showcase-model-geometry\.js)$/,'ship-assets'),
+ entry('preview-geometry',/^src\/showcase-model-geometry\.js$/,'showcase-model-geometry'),
  entry('map-facing',/^shared\/ship-facing\.mjs$/,'ship-assets map-camera'),
  entry('model-scale',/^shared\/visual-size-catalogue\.mjs$/,'visual-size-catalogue'),
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
