@@ -48,3 +48,33 @@ function drive(name,entries,{scout=false,agile=false}={}){let s=start(entries),s
 
 
 test('Heavy Destroyer: persisted guided archaic cannon fire and enemy return fire',()=>drive('heavy-destroyer',[[id('heavy-destroyer'),'p1',5,10,1,0],[enemyId,'p2',9,10,4,0]]));
+
+// Real registered Strike Cruiser, not a custom or staged fixture.
+test('Strike Cruiser: guided archaic gun strengths, Pulsar, capacitor ledger and enemy return fire',()=>{
+ let s=start([[id('strike-cruiser'),'p1',5,10,1,0],['centauri-primus-v3-2e-sf','p2',9,10,4,0]]),steps=0,events={},receipt=[],strengths=new Set(),pulsar=new Set(),returned=0;
+ const own=()=>s.ships.find(x=>x.id==='u0');
+ while(s.status==='active'&&s.turn<=2&&steps++<1200){
+  const actor=requiredActors(s)[0];assert.ok(actor,s.phase);let action=defaultCommand(s,actor);
+  const ship=s.ships.find(x=>x.owner_id===actor),target=s.ships.find(x=>x.owner_id!==actor&&!x.withdrawn&&!effectiveCondition(trial(x),s.turn).shipDestroyed);
+  if(action.type==='power'&&actor==='p1')action={...action,shutdown:false};
+  if(action.type==='ew'&&target&&!effectiveCondition(trial(ship),s.turn).ewLock)action={...action,defensive:0,offensive:{[target.id]:4}};
+  if(action.type==='fire'&&target){
+   if(actor==='p1'){
+    const m=['lightning_1','lightning_2','lightning_3','lightning_4'];
+    const lightning=(n,ids)=>({id:'lightning-'+n,kind:'lightning',mountIds:ids,role:'offensive',mode:ids.length===1?'Standard':'Raking',targetId:target.id,order:n});
+    const orders=s.turn===1?[lightning(1,m),lightning(2,m.slice(0,1))]:[lightning(1,m.slice(0,2)),lightning(2,m.slice(1,4))];
+    orders.push({id:'pulsar',kind:'discharge',mountId:'discharge_5',powerLevel:s.turn,role:'offensive',mode:'Pulse',targetId:target.id,order:3});
+    const energy=capacitorCharge(trial(ship).vorlonPower),prepared=prepareModernFire({ship:units(s).find(x=>x.id===ship.id),ships:units(s),trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});
+    const shots=prepared.fire.shots;assert.deepEqual(shots.map(x=>x.vorlon.power),s.turn===1?[18,1,4]:[3,9,8]);
+    const debit=shots.reduce((a,x)=>a+x.vorlon.power,0);assert.equal(capacitorCharge(prepared.trial.vorlonPower),energy-debit);
+    for(const shot of shots){if(shot.vorlon.kind==='lightning')strengths.add(shot.vorlon.mountIds.length);else pulsar.add(shot.vorlon.power);}
+    receipt.push({turn:s.turn,energy,debit,remaining:capacitorCharge(prepared.trial.vorlonPower)});
+    action={...action,fire:{shots:[],vorlonOrders:orders}};
+   }else{const shot=enemyShot(s,ship,target);if(shot){action={...action,fire:{shots:[shot]}};returned++;}}
+  }
+  s=exec(s,actor,action);for(const e of s.journal??[])events[e.type]=(events[e.type]??0)+1;
+ }
+ assert.ok(s.turn>=3||s.status==='finished');assert.deepEqual([...strengths].sort(),[1,2,3,4]);assert.deepEqual([...pulsar].sort(),[4,8]);assert.ok(returned>0);assert.ok(events.damage_resolved>=2);assert.ok(Object.values(trial(own()).condition.damage.tracks).some(x=>x.marked>0));
+ assert.deepEqual(receipt,[{turn:1,energy:40,debit:23,remaining:17},{turn:2,energy:27,debit:20,remaining:7}]);
+ console.log('STRIKE_CRUISER_BATTLE '+JSON.stringify({turn:s.turn,status:s.status,steps,returned,strengths:[...strengths].sort(),pulsar:[...pulsar].sort(),receipt,events,damage:Object.fromEntries(s.ships.map(x=>[x.id,Object.values(trial(x).condition.damage.tracks).reduce((a,b)=>a+b.marked,0)]))}));
+});
