@@ -64,7 +64,9 @@ try{
  assert.equal(await map.getAttribute('data-scenario-hex-count'),'3');
  await page.screenshot({path:'browser-screens/planet-cracker-model.png'});
  // Reach the real fire phase without modifying state or bypassing ownership.
+ const powerResponse=page.waitForResponse(r=>r.url().endsWith('/battle-command')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Commit Power',exact:true}).click();
+ assert.equal((await powerResponse).status(),200);
  d=await until(game,x=>x.game.phase_id==='fire_commit'&&!x.diceRequest,async x=>{
   const command=({initiative:{type:'initiative'},ew_commit:{type:'ew',defensive:0,offensive:{}},jump_formation:{type:'jump',open:false},movement:{type:'movement-done'},combat_pivot:{type:'combat-pivot-done'},enormous_ew:{type:'enormous-ew',redirects:[]},boarding_approach:{type:'boarding-approach-done'},fighter_orders:{type:'fighter-orders',orders:[]}})[x.game.phase_id];
   assert.ok(command,'Unexpected phase '+x.game.phase_id);await send(game,{...command,shipId:own.id});
@@ -77,7 +79,9 @@ try{
  await page.locator('.battle .sectionhead select').selectOption('2d');
  await page.waitForFunction(()=>document.querySelectorAll('svg.map [data-beam-preview="true"]').length===4);
  await page.screenshot({path:'browser-screens/planet-cracker-2d-preview.png'});
+ const fireResponse=page.waitForResponse(r=>r.url().endsWith('/battle-command')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Commit Planet-Cracker Beam'}).click();
+ assert.equal((await fireResponse).status(),200);
  // Real settled event and removal, not a fabricated UI state.
  d=await until(game,x=>x.planetCrackerObjects?.length===1,async x=>{
   assert.equal(x.game.phase_id,'fire_resolution',JSON.stringify(x.game));await send(game,{type:'defence',assignments:[],directions:{},shieldChoices:{},ballisticDirections:{},ballisticShieldChoices:{}});
