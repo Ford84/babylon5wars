@@ -1,6 +1,7 @@
 import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 // Restricted CSS grouped-fire orchestration. Authoritative input only.
 import {rollDice} from './dice.mjs';
+import {recordHarmHit,recordChaffHit} from './ship-missile-technology.mjs';
 import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack,flyerAttackId} from './flyer-fire.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
@@ -19,7 +20,7 @@ const cssActive=u=>chameleonDisguised(cssOf(u));
 function initialTargets(units){
  return Object.fromEntries(units.map(u=>{
   if(!u.private_state?.trial?.condition?.damage||isStarbase(hullProfile(t(u).libraryId)))fail('CSS grouped tier requires ordinary ship targets');
-  return [u.id,{real:clone(t(u).condition.damage),css:cssOf(u)?clone(cssOf(u)):null}];
+  return [u.id,{real:clone(t(u).condition.damage),realMissileEffects:Object.fromEntries(['harmSensorLoss','chaff'].filter(k=>Object.hasOwn(t(u),k)).map(k=>[k,clone(t(u)[k])])),css:cssOf(u)?clone(cssOf(u)):null}];
  }));
 }
 // Public rolls in chronological order, with a per-target consumption ledger.
@@ -71,7 +72,7 @@ function resolveFighter(preview,state,groups,target,privateTrack,{interactive=fa
  }
  return {state:current,trace,exposures};
 }
-const makeBallisticVolley=(salvo,index,die)=>({...rollBallisticDamage({salvo,hitIndex:index+1,die,damageLoss:salvo.damageLoss??0}),locationRoll:die(20),primaryRoll:die(20)});
+const makeBallisticVolley=(salvo,index,die)=>salvo.missileType==='X'?{harmRoll:die(6)}:salvo.missileType==='C'?{}:({...rollBallisticDamage({salvo,hitIndex:index+1,die,damageLoss:salvo.damageLoss??0}),locationRoll:die(20),primaryRoll:die(20)});
 function makeFighterGroup(weapon,index,die){
  const locationRoll=die(20),primaryRoll=die(20);
  return {hitIndex:index+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
@@ -159,6 +160,11 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
   const real=replay(p.actual,row.real,realGroups,disguise);
   if(real.pending)return {pending:{...real.pending,attackId:p.id,targetId:p.target.id,actorId:p.target.owner_id}};
   row.real=real.state;apparent??=real;
+  if(kind==='ballistic'){
+   const apply=(effects,attack,groups)=>{if(!attack.result.hits)return effects;const s=attack.salvo;if(s.missileType==='X')return groups.reduce((e,v)=>recordHarmHit(e,turn,v.harmRoll),effects);if(s.missileType==='C')return recordChaffHit(effects,s.sourceId,turn);return effects;};
+   row.realMissileEffects=apply(row.realMissileEffects??{},p.actual,realGroups);
+   if(disguise)row.css={...row.css,apparentMissileEffects:apply(row.css.apparentMissileEffects??{},p.apparent,p.groups)};
+  }
   const salvoId=kind==='ballistic'?p.apparent.salvo.publicCSSId:undefined;
   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,...(salvoId?{salvoId,...(p.apparent.result.hits>0&&p.apparent.salvo.missileType?{missileType:p.apparent.salvo.missileType}:{})}:{}),trace:apparent.trace});
   if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,...(kind==='ballistic'&&p.actual.result.hits>0&&p.actual.salvo.missileType?{missileType:p.actual.salvo.missileType}:{}),trace:real.trace});

@@ -191,7 +191,7 @@ function resolveCSSBallisticTier(s,units,die){
  }else r=resolveCSSGroupedTier(args,die);
  for(const ship of s.ships){
   const row=r.states[ship.id];if(!row)continue;
-  const t=trial(ship);t.condition.damage=row.real;
+  const t=trial(ship);t.condition.damage=row.real;Object.assign(t,row.realMissileEffects??{});
   if(row.css)t.chameleon={...row.css,combatJournal:[...(row.css.combatJournal??[]),...r.privateResults.filter(a=>a.targetId===ship.id).map(a=>({...a,turn:s.turn,kind:'ballistic'}))].slice(-200)};
   for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
   ship.private_state.trial=projectTrial(t,s.turn);

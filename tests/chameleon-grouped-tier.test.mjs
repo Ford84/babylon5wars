@@ -237,3 +237,18 @@ test('standard warheads share the existing damage profile and retain secrecy on 
   assert.equal(cssBallisticSalvoView({...salvo,missileRevealed:true},0).missileType,code);
  }
 });
+
+ test('CSS HARM and chaff preserve independent effects without location dice',()=>{
+ for(const code of ['X','C']){
+ const {source,target,ships}=setup(),profile=shipBallisticProfile('class-s-missile-rack');
+ const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{[code]:2}}),profile,turn:1,source,mountId:'rack-secret',orders:[{targetId:'b',count:1,mode:'normal',missileType:code}],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units:ships,turn:1};
+ const tier=prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},()=>1),r=replayCSSGroupedTier(tier),row=r.states.b;
+ assert.equal(r.publicResults[0].hits,1);assert.equal(r.privateResults[0].hits,1);
+ assert.equal(marked(row.real),0);assert.equal(marked(row.css.apparentDamage),0);
+ assert.deepEqual(tier.publicTape.map(d=>d.sides),code==='X'?[20,6]:[20]);
+ const expected=code==='X'?{harmSensorLoss:{turn:2,loss:1}}:{chaff:{turn:1,sources:['a']}};
+ assert.deepEqual(row.realMissileEffects,expected);assert.deepEqual(row.css.apparentMissileEffects,expected);
+ assert.equal(cssBallisticSalvoView(salvo,0).missileType,undefined);
+ }
+ });

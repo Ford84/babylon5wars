@@ -27,7 +27,7 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const jumpReset=condition.damage.burstBeam?.jumpReset;
  return {id:unit.id,owner_id:unit.owner_id,label:h.name,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,withdrawn:unit.withdrawn,sameHexPrevious:unit.sameHexPrevious,...(unit.projectedShieldBonus?{projectedShieldBonus:structuredClone(unit.projectedShieldBonus)}:{}),...(unit.shieldTerrain?{shieldTerrain:unit.shieldTerrain}:{}),
  public_state:{libraryId:h.id,hullClass:h.class,rolled:unit.public_state?.rolled},
- private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition,...defences,powerAllocation,...(jumpReset?{jump:{readyTurn:jumpReset.readyTurn}}:{})}}};
+ private_state:{trial:{libraryId:h.id,movement:{state:{rolled:!!(t.movement?.state?.rolled??unit.public_state?.rolled)}},ewAllocation:structuredClone(t.ewAllocation),condition,...defences,...structuredClone(css.apparentMissileEffects??{}),powerAllocation,...(jumpReset?{jump:{readyTurn:jumpReset.readyTurn}}:{})}}};
 }
 // A pair contains both outcomes and breakdowns. Only the apparent result is
 // eligible for opponent publication; the real result is server/owner private.

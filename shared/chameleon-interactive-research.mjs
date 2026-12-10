@@ -23,7 +23,7 @@ import {effectiveCCEWReserve} from './elint.mjs';
 import {closeCombatTargets} from './close-combat-ew.mjs';
 import {ballisticBattleView} from './ballistic-battle.mjs';
 import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
-import {cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssBallisticLauncherSupported,cssBallisticOrderSupported,cssDirectMissileTypes,cssMissileRackSupported,cssTorpedoSupported} from './chameleon-ballistics.mjs';
+import {cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssBallisticLauncherSupported,cssBallisticOrderSupported,cssShipMissileTypes,cssMissileRackSupported,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 import {cssBoardingCraftSupported,cssBoardingContactsSafe,cssBoardingView} from './chameleon-boarding.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
@@ -133,7 +133,7 @@ export function cssResearchView(s,playerId){
  const labels=new Map([...v.ships,...v.shuttles,...v.fighterFlights].map(u=>[u.id,u.label]));
  const rawBallistics=s.cssInteractiveResearch===2?ballisticBattleView(s,playerId,units(s)):null;
  const ballisticOptions=(rawBallistics?.ballisticOptions??[]).map(o=>({...o,targets:o.targets.filter(t=>s.ships.some(u=>u.id===t.id)).flatMap(t=>{
-  const choices=t.missileChoices?.filter(x=>cssDirectMissileTypes.includes(x.code));
+  const choices=t.missileChoices?.filter(x=>cssShipMissileTypes.includes(x.code));
   return choices&&!choices.length?[]:[{...t,label:labels.get(t.id)??'Vessel',...(choices?{missileChoices:choices,limit:Math.max(...choices.map(x=>x.limit))}:{})}];
  })}));
  const ballisticSalvos=s.cssInteractiveResearch===2?(s.ballisticSalvos??[]).filter(a=>a.turn===s.turn).map((a)=>cssBallisticSalvoView(a,(s.ballisticSalvos??[]).indexOf(a),{owner:a.ownerId===playerId,scenarioOver:s.status==='finished'})):[];
