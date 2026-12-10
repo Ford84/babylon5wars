@@ -280,6 +280,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "vorlon-transport-open",
+      "label": "Transport (Open Petals)",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-transport-open.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -447,6 +461,11 @@
       "sourceSha256": "f77b3a51417f57e120ce73f10fecda114fe18c52e4752104c062fe7180683f43",
       "previousHashes": [],
       "inputSha256": "4d1cc3630941f0d8dc3cdbf6bd6f4705d238aae8cee3fcd9298f711cde96188f"
+    },
+    "/models/ships/vorlon-transport-open.glb.gz": {
+      "sourceSha256": "dc6ffb7b67b71599e91e35ab41ed4fad29ed066edf7c89826a9f0734b948fc2f",
+      "previousHashes": [],
+      "inputSha256": "ba7ed65e6500065d31df2a6c7317b2a02083408adb3263171fa20a5cb586755a"
     }
   }
 }

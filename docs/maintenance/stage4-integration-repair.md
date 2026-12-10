@@ -1,0 +1,3 @@
+# Stage 4 integration repair
+
+SCS mobile acceptance now checks computed scroll lock (CSS :modal selector), as well as restoration of the prior computed and inline values. Desktop fixture checks run on Vite when the Worker serves only built dist; all real application checks remain on the Worker and the map wheel/Shift zoom assertions remain intact. Guided location selection now uses the original shared Side Hits chart for port/starboard hits instead of choosing forward/aft; the primary-only side-thrust filter is not applied to source side tracks. Existing seeded simulation and browser cases must pass; no test or merge gate removed.

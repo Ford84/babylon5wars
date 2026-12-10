@@ -44,12 +44,13 @@ test('Vorchan three weapon mounts resolve to individually tracked SCS systems',(
 
 import {shipDisplayName,shipsForRace} from '../shared/ship-races.mjs';
 import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
-test('Earth Alliance display names omit only the leading EA prefix and sort by the displayed ship name',()=>{
+test('Earth Alliance display names omit faction prefixes and sort by the displayed ship name',()=>{
  assert.equal(shipDisplayName('EA Omega Destroyer (Beta Model)'),'Omega Destroyer (Beta Model)');
  assert.equal(shipDisplayName('ea Hyperion Heavy Cruiser'),'Hyperion Heavy Cruiser');
  assert.equal(shipDisplayName('Eagle Patrol Ship'),'Eagle Patrol Ship');
  assert.equal(shipDisplayName('Centauri Vorchan Attack Cruiser'),'Vorchan Attack Cruiser');
- assert.equal(shipDisplayName('Earth Lamprey Breaching Pod'),'Earth Lamprey Breaching Pod');
+ assert.equal(shipDisplayName('Earth Lamprey Breaching Pod'),'Lamprey Breaching Pod');
+ assert.equal(shipDisplayName('Earth Alliance Omega Destroyer'),'Omega Destroyer');
  const sample=[{id:'z',name:'EA Omega Destroyer',faction:'Earth Alliance'},{id:'a',name:'Avenger Carrier',faction:'Earth Alliance'},{id:'h',name:'EA Hyperion Cruiser',faction:'Earth Alliance'},{id:'n',name:'Nova Dreadnought',faction:'Earth Alliance'}];
  assert.deepEqual(shipsForRace(sample,'earth-alliance').map(x=>x.id),['a','h','n','z']);
  assert.equal(sample[0].name,'EA Omega Destroyer');

@@ -56,11 +56,11 @@ try{
  assert.ok(hull);await page.locator('#vorchan-model-choice').selectOption(hull.id);
  const preview=page.getByTestId('model-scs-preview'),modelButton=page.getByTestId('model-3d-preview');
  await modelButton.click();const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();const canvasHandle=await canvas.elementHandle();
- const previousOverflow=await page.evaluate(()=>document.documentElement.style.overflow);
+ const previousOverflow=await page.evaluate(()=>({inline:document.documentElement.style.overflow,computed:getComputedStyle(document.documentElement).overflowY}));
  for(const method of ['escape','touch','backdrop','touch']){
   await preview.tap();const dialog=page.getByRole('dialog');await dialog.waitFor();
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'true');
-  assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),'hidden');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
   assert.ok(await dialog.getByRole('button',{name:'Close',exact:true}).evaluate(el=>el===document.activeElement));
   if(method==='escape')await page.keyboard.press('Escape');
   else if(method==='backdrop')await page.mouse.click(1,1);
@@ -68,7 +68,7 @@ try{
   await dialog.waitFor({state:'detached'});
   assert.equal(await page.locator('.model-viewer-wrap').getAttribute('data-model-paused'),'false');
   assert.equal(await canvasHandle.evaluate(el=>el===document.querySelector('.model-showcase-canvas canvas')),true,'3D canvas was recreated');
-  assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),previousOverflow);
+  assert.deepEqual(await page.evaluate(()=>({inline:document.documentElement.style.overflow,computed:getComputedStyle(document.documentElement).overflowY})),previousOverflow);
  }
  await modelButton.click();
  console.log('PASS native modal dismissal, focus/scroll restoration, 3D suspension and canvas retention');
