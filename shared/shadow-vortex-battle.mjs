@@ -1,3 +1,4 @@
+import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 // Dedicated, opt-in Vortex Disruptor route. Compendium PDF p86 / Cruiser SCS.
 // Scenario must expressly choose printed card base 24 or Compendium base 20.
 import {hullProfile} from './hull-registry.mjs';
@@ -25,7 +26,7 @@ export function recordVortexTransit(s,u,p){
 }
 export function vortexDisruptorOptions(s,u){
  if(!supported(s)||!u?.private_state?.trial||!liveShip(u,s.turn)||s.scenario?.terrainType==='dark-matter'||phaseRestrictions(trialOf(u).condition.damage,s.turn,'vortex-disruptor').fireBlocked)return [];
- const points=(s.jumpPoints??[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===s.mapEnvironment));
+ const points=(s.jumpPoints??[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT)));
  return mounts(u).flatMap(m=>{
   const r=weaponReadiness({trial:trialOf(u),mountId:m.id,turn:s.turn,mode:'Special'});if(!r.ready)return [];
   return points.filter(p=>checkMountArc({shooter:u,target:p,arc:m.arc}).allowed&&lineOfSight({shooter:u,target:p,units:s.ships}).clear).map(p=>({mountId:m.id,pointId:p.id,label:p.label,range:hexDistance(u,p),targetNumber:base(s)-hexDistance(u,p)}));
