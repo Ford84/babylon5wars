@@ -29,7 +29,7 @@ export function validateMapHazards(mapPreset,hazards){
  return checked;
 }
 export const hexKey=p=>p.q+','+p.r;
-export const hexDistance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+b.q-a.r-b.r));
+export const hexDistance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs((a.q+a.r)-(b.q+b.r)));
 export function paintTerrainHexes(map,hexes,centre,radius=0,erase=false){
  if(!boardContains(map,centre)||!Number.isInteger(radius)||radius<0||radius>4)throw RangeError('Invalid terrain brush');
  const cells=new Map(hexes.map(p=>[hexKey(p),p]));
