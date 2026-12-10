@@ -1,0 +1,492 @@
+{
+  "formatVersion": 1,
+  "status": "all-source-transcriptions-complete-one-deployment-blocker",
+  "referenceCommit": "5896a5d841b9cee02517a33aeedd8b8465568590",
+  "newRegisteredOnDraftBranch": [
+    "centauri-aurillia-v1-2e-v6",
+    "centauri-aurillia-v1-2e-v6-1985",
+    "centauri-aurillia-v1-2e-v6-2010",
+    "centauri-centaurum-v2-2e-wcr",
+    "centauri-centaurum-v2-2e-wcr-2005",
+    "centauri-sakar-v3-2e-wcr",
+    "centauri-sakar-v3-2e-wcr-1980",
+    "centauri-talvan-v2-2e-wcr",
+    "centauri-talvan-v2-2e-wcr-1990",
+    "centauri-talvan-v2-2e-wcr-2006"
+  ],
+  "registeredCount": 26,
+  "preparedCount": 27,
+  "remainingUnregistered": [
+    {
+      "id": "centauri-soladon-v1-2e-v6",
+      "path": "ship-imports-prepared/centauri-soladon-v1-2e-v6",
+      "printedDeployment": "Uncommon/Rare",
+      "blocker": "Primary narrative defining conditional deployment unavailable; candidate disabled."
+    }
+  ],
+  "validation": {
+    "actualParentFirstImporterApplied": 10,
+    "sourceReviews": 10,
+    "standaloneChromiumTypography": 11,
+    "soladonDryRun": "supported",
+    "integratedGate": "pending"
+  },
+  "decisions": [
+    "Aurillia V6 source retains embedded static glyphs and shared refit geometry.",
+    "Sakar has 48 fighters in four separate 12-fighter bays, confirmed by Wars of the Centauri Republic narrative; primary hangar has four shuttles.",
+    "Sakar and Centaurum use the printed 33% limited-deployment family restriction.",
+    "Historical replacement weapon cells included only in active configurations.",
+    "Soladon printed deployment wording preserved without inventing a condition."
+  ],
+  "blockers": [
+    "Soladon conditional deployment requires primary source confirmation.",
+    "Consolidated integrated gate and merge not yet verified."
+  ],
+  "files": [
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6.mjs",
+      "sha": "74cabce6a1ea3cd780ff8baecd81465af82e2770",
+      "size": 7740,
+      "start": 2,
+      "count": 11
+    },
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6-scs.mjs",
+      "sha": "037e94546ae7f644f0ad826f5a551274fb08625a",
+      "size": 34639,
+      "start": 13,
+      "count": 49
+    },
+    {
+      "path": "ship-imports/centauri-aurillia-v1-2e-v6/ship.json",
+      "sha": "3989971638062ee06757eb9bb0bf911ad1fe0424",
+      "size": 108840,
+      "start": 62,
+      "count": 152
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-live.svg",
+      "sha": "c0729fd85de31f38ad6d927330e092e9d5bb3158",
+      "size": 241788,
+      "start": 214,
+      "count": 336
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-v1-schematic.svg",
+      "sha": "7c804cf7242aeac50255e87a741ece8d22f58ccc",
+      "size": 575795,
+      "start": 550,
+      "count": 800
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-aurillia-v1-2e-v6.json",
+      "sha": "141b8af2fa5a1a1c5047ebdca56c5282f561e5c4",
+      "size": 1587,
+      "start": 1350,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6-1985.mjs",
+      "sha": "dba58df50f827d0860ebf910c5351e92371cf9ba",
+      "size": 7849,
+      "start": 1353,
+      "count": 11
+    },
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6-1985-scs.mjs",
+      "sha": "8e0f73b91e22daeea07c755e375f75552b953414",
+      "size": 34150,
+      "start": 1364,
+      "count": 48
+    },
+    {
+      "path": "ship-imports/centauri-aurillia-v1-2e-v6-1985/ship.json",
+      "sha": "588c080e56eed44d194b158d3857d351b9bb4ccd",
+      "size": 107476,
+      "start": 1412,
+      "count": 150
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-1985-live.svg",
+      "sha": "c0729fd85de31f38ad6d927330e092e9d5bb3158",
+      "size": 241788,
+      "reuse": 3
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-1985-v1-schematic.svg",
+      "sha": "7c804cf7242aeac50255e87a741ece8d22f58ccc",
+      "size": 575795,
+      "reuse": 4
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-aurillia-v1-2e-v6-1985.json",
+      "sha": "0a8d08f5626623f5d097a55f939d674e751933bb",
+      "size": 1587,
+      "start": 1562,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6-2010.mjs",
+      "sha": "ad3117f396b4b286b787096326a8c133da70380f",
+      "size": 8395,
+      "start": 1565,
+      "count": 12
+    },
+    {
+      "path": "shared/ships/centauri/centauri-aurillia-v1-2e-v6-2010-scs.mjs",
+      "sha": "d78445a818f5c6c97bd8665bc42f27c6ed863ff4",
+      "size": 34019,
+      "start": 1577,
+      "count": 48
+    },
+    {
+      "path": "ship-imports/centauri-aurillia-v1-2e-v6-2010/ship.json",
+      "sha": "76a0b5bf5f8a7ff1771af0cf4339d8a5f02bfd6f",
+      "size": 107380,
+      "start": 1625,
+      "count": 150
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-2010-live.svg",
+      "sha": "c0729fd85de31f38ad6d927330e092e9d5bb3158",
+      "size": 241788,
+      "reuse": 3
+    },
+    {
+      "path": "public/images/centauri-aurillia-v1-2e-v6-2010-v1-schematic.svg",
+      "sha": "7c804cf7242aeac50255e87a741ece8d22f58ccc",
+      "size": 575795,
+      "reuse": 4
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-aurillia-v1-2e-v6-2010.json",
+      "sha": "3f40b2aee37ca4f8f63b85c44501c145c6ac0d5f",
+      "size": 1588,
+      "start": 1775,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-sakar-v3-2e-wcr.mjs",
+      "sha": "87a55445a01708a5e19a78c401bd66b3228566fb",
+      "size": 7917,
+      "start": 1778,
+      "count": 11
+    },
+    {
+      "path": "shared/ships/centauri/centauri-sakar-v3-2e-wcr-scs.mjs",
+      "sha": "57bf311cf7edfc9dcf83c600a9469390294a2311",
+      "size": 38969,
+      "start": 1789,
+      "count": 55
+    },
+    {
+      "path": "ship-imports/centauri-sakar-v3-2e-wcr/ship.json",
+      "sha": "42f58857196262b286a8ac0c891019a55f6a7968",
+      "size": 126529,
+      "start": 1844,
+      "count": 176
+    },
+    {
+      "path": "public/images/centauri-sakar-v3-2e-wcr-live.svg",
+      "sha": "5bfba827ae7f3f442a25e184e230ba087049597a",
+      "size": 417912,
+      "start": 2020,
+      "count": 581
+    },
+    {
+      "path": "public/images/centauri-sakar-v3-2e-wcr-v1-schematic.svg",
+      "sha": "d2326a568b51fb03dd7220b9c79de3f80a05cb79",
+      "size": 580884,
+      "start": 2601,
+      "count": 807
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-sakar-v3-2e-wcr.json",
+      "sha": "fa50c85db66d4041cddabc2daa314776f06b0699",
+      "size": 2047,
+      "start": 3408,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-sakar-v3-2e-wcr-1980.mjs",
+      "sha": "efbdddc6e360013d06c82ed795732881702c5932",
+      "size": 8859,
+      "start": 3411,
+      "count": 13
+    },
+    {
+      "path": "shared/ships/centauri/centauri-sakar-v3-2e-wcr-1980-scs.mjs",
+      "sha": "76a839452f23760c7c486dd5f6d91d155e652852",
+      "size": 38397,
+      "start": 3424,
+      "count": 54
+    },
+    {
+      "path": "ship-imports/centauri-sakar-v3-2e-wcr-1980/ship.json",
+      "sha": "f584be27640438d831ef10ae714b64b628330c65",
+      "size": 125442,
+      "start": 3478,
+      "count": 175
+    },
+    {
+      "path": "public/images/centauri-sakar-v3-2e-wcr-1980-live.svg",
+      "sha": "5bfba827ae7f3f442a25e184e230ba087049597a",
+      "size": 417912,
+      "reuse": 21
+    },
+    {
+      "path": "public/images/centauri-sakar-v3-2e-wcr-1980-v1-schematic.svg",
+      "sha": "d2326a568b51fb03dd7220b9c79de3f80a05cb79",
+      "size": 580884,
+      "reuse": 22
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-sakar-v3-2e-wcr-1980.json",
+      "sha": "c150f7605f7c05822608334adb0aaac023366a3f",
+      "size": 2047,
+      "start": 3653,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr.mjs",
+      "sha": "2d214552cbd100ff96a1f30c40badc4d3a741501",
+      "size": 7177,
+      "start": 3656,
+      "count": 10
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr-scs.mjs",
+      "sha": "d4bc7c3365d916b0b66bbcafebc4fd65bf56e3f9",
+      "size": 33015,
+      "start": 3666,
+      "count": 46
+    },
+    {
+      "path": "ship-imports/centauri-talvan-v2-2e-wcr/ship.json",
+      "sha": "5db4d6fae83dd4206aa50dc5491f1a571ac92ca7",
+      "size": 107199,
+      "start": 3712,
+      "count": 149
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-live.svg",
+      "sha": "e224871de5449f4863e6723b0de7f8fd5978dfc6",
+      "size": 402661,
+      "start": 3861,
+      "count": 560
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-v1-schematic.svg",
+      "sha": "4ea61daadc8cf2ac9119aa534727289c65b566f1",
+      "size": 630808,
+      "start": 4421,
+      "count": 877
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-talvan-v2-2e-wcr.json",
+      "sha": "b1d13cef1663628dd9c269cacaf66a6a70920fd7",
+      "size": 1949,
+      "start": 5298,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr-1990.mjs",
+      "sha": "3cd81a07b01771dd399bc3e138dedff5c71dd2eb",
+      "size": 7838,
+      "start": 5301,
+      "count": 11
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr-1990-scs.mjs",
+      "sha": "723d2c5b3029faf6b60df1c40565a9ef7220ea9b",
+      "size": 32639,
+      "start": 5312,
+      "count": 46
+    },
+    {
+      "path": "ship-imports/centauri-talvan-v2-2e-wcr-1990/ship.json",
+      "sha": "84ab8abfe69171eb686c4c0b83975b92e09e323c",
+      "size": 106525,
+      "start": 5358,
+      "count": 148
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-1990-live.svg",
+      "sha": "e224871de5449f4863e6723b0de7f8fd5978dfc6",
+      "size": 402661,
+      "reuse": 33
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-1990-v1-schematic.svg",
+      "sha": "4ea61daadc8cf2ac9119aa534727289c65b566f1",
+      "size": 630808,
+      "reuse": 34
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-talvan-v2-2e-wcr-1990.json",
+      "sha": "becebef760b0d8629326f4e31bd02135c53b0863",
+      "size": 1950,
+      "start": 5506,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr-2006.mjs",
+      "sha": "cced70c4ab99c10d866744ae6ca47f63ea89d974",
+      "size": 7799,
+      "start": 5509,
+      "count": 11
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-v2-2e-wcr-2006-scs.mjs",
+      "sha": "1f6c2f1359cf1b7d551095de3a04283dd89c02a4",
+      "size": 32572,
+      "start": 5520,
+      "count": 46
+    },
+    {
+      "path": "ship-imports/centauri-talvan-v2-2e-wcr-2006/ship.json",
+      "sha": "3affd892001a7411e2d8c36e29d85ddc467ffb39",
+      "size": 106416,
+      "start": 5566,
+      "count": 148
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-2006-live.svg",
+      "sha": "e224871de5449f4863e6723b0de7f8fd5978dfc6",
+      "size": 402661,
+      "reuse": 33
+    },
+    {
+      "path": "public/images/centauri-talvan-v2-2e-wcr-2006-v1-schematic.svg",
+      "sha": "4ea61daadc8cf2ac9119aa534727289c65b566f1",
+      "size": 630808,
+      "reuse": 34
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-talvan-v2-2e-wcr-2006.json",
+      "sha": "becebef760b0d8629326f4e31bd02135c53b0863",
+      "size": 1950,
+      "reuse": 41
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-v2-2e-wcr.mjs",
+      "sha": "dec032b64bd29dadda55502e755ba77dee228cd2",
+      "size": 11820,
+      "start": 5714,
+      "count": 17
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-v2-2e-wcr-scs.mjs",
+      "sha": "9e4b9be62a6b00af72f09e274a2eebbed9bca04c",
+      "size": 47100,
+      "start": 5731,
+      "count": 66
+    },
+    {
+      "path": "ship-imports/centauri-centaurum-v2-2e-wcr/ship.json",
+      "sha": "25007cde04b8f56d374140f13519bfbdda2401fe",
+      "size": 154444,
+      "start": 5797,
+      "count": 215
+    },
+    {
+      "path": "public/images/centauri-centaurum-v2-2e-wcr-live.svg",
+      "sha": "7ae54634e3359bb144400022b6f7f4d1b23070c6",
+      "size": 534945,
+      "start": 6012,
+      "count": 743
+    },
+    {
+      "path": "public/images/centauri-centaurum-v2-2e-wcr-v1-schematic.svg",
+      "sha": "e524bd12baaa2b9df299df9433301893c946b2f7",
+      "size": 764435,
+      "start": 6755,
+      "count": 1062
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-centaurum-v2-2e-wcr.json",
+      "sha": "c91e5d46911ed691ea9939b85e83be9ae51bdd9a",
+      "size": 1990,
+      "start": 7817,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-v2-2e-wcr-2005.mjs",
+      "sha": "3f4d3a28e0219b90449975a4c201e8500de4a2f1",
+      "size": 11811,
+      "start": 7820,
+      "count": 17
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-v2-2e-wcr-2005-scs.mjs",
+      "sha": "e9d8cb97f5fa2fcea49c55aeefa672131976b58a",
+      "size": 45587,
+      "start": 7837,
+      "count": 64
+    },
+    {
+      "path": "ship-imports/centauri-centaurum-v2-2e-wcr-2005/ship.json",
+      "sha": "bcf65ebd30f3329b34ebf61f7407666c58608f56",
+      "size": 149542,
+      "start": 7901,
+      "count": 208
+    },
+    {
+      "path": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "sha": "7ae54634e3359bb144400022b6f7f4d1b23070c6",
+      "size": 534945,
+      "reuse": 51
+    },
+    {
+      "path": "public/images/centauri-centaurum-v2-2e-wcr-2005-v1-schematic.svg",
+      "sha": "e524bd12baaa2b9df299df9433301893c946b2f7",
+      "size": 764435,
+      "reuse": 52
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-centaurum-v2-2e-wcr-2005.json",
+      "sha": "92aed310305ca09106e85e2faafc0522382e2e6e",
+      "size": 1990,
+      "start": 8109,
+      "count": 3
+    },
+    {
+      "path": "ship-imports-prepared/centauri-soladon-v1-2e-v6/centauri-soladon-v1-2e-v6-live.svg",
+      "sha": "06f3d1f24162ce86515bf044262d2c4c94bb82a1",
+      "size": 199107,
+      "start": 8112,
+      "count": 277
+    },
+    {
+      "path": "ship-imports-prepared/centauri-soladon-v1-2e-v6/centauri-soladon-v1-2e-v6-v1-schematic.svg",
+      "sha": "b191c5204b9978a51547ca25964f764aa59a3862",
+      "size": 416973,
+      "start": 8389,
+      "count": 580
+    },
+    {
+      "path": "ship-imports-prepared/centauri-soladon-v1-2e-v6/review-pending.json",
+      "sha": "4a7e9280320e813b22e9c6b7606721303af5ec03",
+      "size": 1250,
+      "start": 8969,
+      "count": 2
+    },
+    {
+      "path": "ship-imports-prepared/centauri-soladon-v1-2e-v6/ship.json",
+      "sha": "e9a1a45c624d1569eaec6bfbb8ed81694216d651",
+      "size": 105428,
+      "start": 8971,
+      "count": 147
+    }
+  ],
+  "registryBefore": {
+    "shared/imported-ships.mjs": "ec567b9027b64bf83b8e2e20862ff259a30df4b3",
+    "shared/ship-activations.json": "e951df7378feae936046bad04bb6e2f2818d58ac",
+    "shared/ship-acceptance-evidence.json": "81b23edc22fd90a0e3e894647fa72103f2862fd0"
+  },
+  "registryAfter": {
+    "shared/imported-ships.mjs": "ddf7d0507d4f96acec77c5ddbb237dedf9669f57",
+    "shared/ship-activations.json": "f8ee735164e4b94aa23cfd1292b0a1fb7a04d951",
+    "shared/ship-acceptance-evidence.json": "0f4a23e5141d31f63fd7ea39df2a3552def1e05f"
+  }
+}

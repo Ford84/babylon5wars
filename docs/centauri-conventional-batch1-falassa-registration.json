@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "stage": "partial-registration",
+  "referenceCommit": "5896a5d841b9cee02517a33aeedd8b8465568590",
+  "sourceReview": "Falassa reconstructed independently from original V6 sheet; prior package bytes inaccessible. Original source and both SVG hashes reproduce previous manifest. Real importer dry run and --apply in isolated checkout, plus 15 runtime registry/deployment assertions, passed. Standalone Chromium confirmed all five actual custom font faces; source/static/live and geometry inspected. Required integrated historical typography and consolidated gate still pending. No production activation.",
+  "originalCandidateRecordSha256": "18bb8f1754c29cd0c28392b3f47bc8651c8325df9f08facfe14e245fc7801591",
+  "newRecordSha256": "035116b2a94fffc31d94295d5d93604248988d52cce22be36d2f5b9d0756bcdd",
+  "registeredOnDraftBranch": [
+    "centauri-falassa-v1-2e-v6"
+  ],
+  "remainingConfigurations": 26,
+  "remainingBlockers": [
+    "Original 27-record transcription archive inaccessible via Project raw-byte transfer",
+    "Nalor and movement corrections not applied to original candidate records",
+    "Soladon conditional deployment unresolved",
+    "Remaining 26 configurations not registered; no full batch merge"
+  ],
+  "registeredCount": 1,
+  "productionRegisteredCount": 0
+}

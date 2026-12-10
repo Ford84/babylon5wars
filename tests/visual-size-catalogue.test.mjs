@@ -129,3 +129,18 @@ test('all First One fighter assets, including open petals, retain standard per-c
  }
  assert.equal(hullModel('vorlon-strike-cruiser-v1-2e-wa').mapSize,17.5);
 });
+
+test('newly registered historical Centauri families have explicit visual sizes, inherited by dated refits and variants',()=>{
+ const rows=visualSizeCatalogue(HULL_PROFILES),byId=new Map(rows.map(x=>[x.id,x]));
+ for(const [family,category,ids] of [
+  ['tacit','destroyer',['tacit-v3-2e-wcr','tacit-v3-2e-wcr-1990','taras-v1-2e-v6']],
+  ['celerian','cruiser',['celerian-v4-2e-wcr','celerian-v4-2e-wcr-1975','celerian-v4-2e-wcr-2007','kasta-v3-2e-wcr','kasta-v3-2e-wcr-2007','nalor-v3-2e-wcr','nalor-v3-2e-wcr-1975']],
+  ['optine','battlecruiser',['optine-v3-2e-wcr','optine-v3-2e-wcr-1966','optine-v3-2e-wcr-2005','valtor-v3-2e-wcr','valtor-v3-2e-wcr-1966']],
+  ['centaurum','battleship',['centaurum-v2-2e-wcr','centaurum-v2-2e-wcr-2005']],
+  ['sakar','cruiser',['sakar-v3-2e-wcr','sakar-v3-2e-wcr-1980']],
+  ['talvan','cruiser',['talvan-v2-2e-wcr','talvan-v2-2e-wcr-1990','talvan-v2-2e-wcr-2006']]
+ ]){
+  assert.equal(VISUAL_HULL_FAMILIES['centauri-'+family],category);
+  for(const slug of ids){const id='centauri-'+slug;assert.equal(byId.get(id)?.category,category,id);assert.equal(byId.get(id)?.size,STANDARD_VISUAL_SIZES[category],id);}
+ }
+});

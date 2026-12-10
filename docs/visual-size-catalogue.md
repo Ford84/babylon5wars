@@ -36,3 +36,7 @@ Owner-approved dedicated category `planetKiller`: 250% of the current Sharlin ba
 ## Owner-approved Battle Destroyer and fighter scaling revision
 
 The Battle Destroyer family (Battle Destroyer, Destroyer Escort, Scout, Light Carrier and Heavy Destroyer) uses `frigate` visual size: 40% base, 50% after the Vorlon multiplier (8.75 map / 17.5 viewer). Its HCV rules classification, SCS and mechanics are unchanged. Both prepared petal poses use that same target. All fighters, including Shadow and Vorlon fighters, now use the standard 10% per-craft extent (1.75 map / 3.5 viewer), without the 1.25 multiplier. Other mobile categories retain their prior racial scaling; the Strike Cruiser remains a cruiser even though it reuses the fighter mesh.
+
+## Concurrent historical Centauri registrations (PR #237)
+
+Assign missing visual-only categories to the newly registered base families: Tacit (and Taras variant) Destroyer; Celerian (and Kasta/Nalor variants), Sakar and Talvan Cruiser; Optine (and Valtor variant) Battlecruiser; Centaurum Battleship. Dated configurations inherit their parent category. These are proposed display classifications based on the registered source names, HCV/capital classes, family links and existing comparable ships, not new canon dimensions. No source, activation or combat data changes.

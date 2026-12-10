@@ -105,6 +105,7 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "centauri-tacit",
     "earth-delphi",
     "earth-warlock",
     "centauri-altarian",
@@ -194,6 +195,9 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "centauri-celerian",
+    "centauri-sakar",
+    "centauri-talvan",
     "earth-hecate-alpha",
     "earth-hecate-beta",
     "earth-hyperion-pulse-cruiser",
@@ -254,6 +258,7 @@ const familyGroups={
     "narn-trann"
   ],
   "battlecruiser": [
+    "centauri-optine",
     "earth-omega",
     "centauri-primus",
     "centauri-secundus",
@@ -264,6 +269,7 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "centauri-centaurum",
     "vorlon-dreadnought",
     "earth-nova",
     "earth-nova-alpha",
