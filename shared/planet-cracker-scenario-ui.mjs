@@ -22,7 +22,7 @@ export function planetCrackerStartOptions(draft,{mapPreset,environment,terrainTy
  return {planetCrackerScenario};
 }
 export function deploymentPlanetCrackerOptions(entries){
- return entries.filter(e=>e.catalogId===PLANET_KILLER_ID).map((e,i)=>({shipId:'deployment-'+i,ready:true,hexes:planetCrackerHexes(e)}));
+ return entries.filter(e=>e.catalogId===PLANET_KILLER_ID&&Number.isSafeInteger(e.q)&&Number.isSafeInteger(e.r)&&Number.isInteger(e.facing)&&e.facing>=0&&e.facing<6).map((e,i)=>({shipId:'deployment-'+i,ready:true,hexes:planetCrackerHexes(e)}));
 }
 // These are presentation layers, not ships, and not submitted orders.
 // Only caller-supplied owner-filtered options may be used in live battle.
