@@ -1,4 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
+import {largeAllocationSpace,representativeThrusterAllocations} from './thruster-allocation-preview.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
@@ -11,7 +12,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
-export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity}={}){
+export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false}={}){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isStarbase(hull))return [];
  if(isOrbitalSatellite(hull))return [];
@@ -19,6 +20,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
+  if(firstLegalOnly&&templates.length)return;
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
@@ -30,16 +32,18 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    else if(groups.length===1)yield* distribute(groups[0],cost);
    else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))yield {...a,...b};
   }
+  const ledger=t.movement.thrusterLedger??{},compact=(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&largeAllocationSpace(groups,cost)&&groups.flat().every(id=>Object.hasOwn(ledger,id));
   const choices=[],reasons=new Set();
   let attempted=0;
-  for(const allocation of allocations()){
+  for(const allocation of compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
    previews++;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{})};
    try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing,turnDelayRemaining:r.movement.turnDelayRemaining}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
+   if(firstLegalOnly&&choices.length)break;
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
-  if(choices.length)templates.push({name,choices});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
+  if(choices.length)templates.push({name,choices,...(compact?{compact:true,thrusterIds:[...new Set(groups.flat())]}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
  for(const hexes of new Set([1,...(tacticalSearch?[Math.min(state.remaining,state.turnDelayRemaining)]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':'Complete Straight Movement',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;
@@ -77,3 +81,6 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
 }
 
 export const movementOptionGroup=option=>['advance','speed'].includes(option.choices[0]?.action.type)?'movement':'manoeuvre';
+
+// Automatic progression requires existence, not a full catalogue of distributions.
+export function hasMovementOptions(ship,turn,mapPreset){return movementOptions(ship,turn,mapPreset,null,{firstLegalOnly:true}).length>0;}

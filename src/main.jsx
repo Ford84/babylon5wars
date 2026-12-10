@@ -1,3 +1,4 @@
+import {readApiResponse} from './api-response.mjs';
 import {setClientBattleHulls} from '../shared/hull-registry.mjs';
 import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
@@ -43,7 +44,7 @@ function App(){
  const requestScope=useRef(''),loadNumber=useRef(0),syncCache=useRef(null),inFlight=useRef(null);requestScope.current=token+':'+gameId+':'+previewOnly;
  const api=useCallback(async(path,method='GET',body)=>{
   const response=await fetch('/api'+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  const value=await response.json();if(!response.ok){const e=new Error(value.error||'Request Failed');e.status=response.status;throw e;}return value;
+  return readApiResponse(response);
  },[token]);
  // Optional capability discovery fails closed without blocking the ordinary game.
  useEffect(()=>{let active=true;const refresh=async()=>{try{const f=await api('/features');if(active){setModuleSettings(f.starshipDesigner??null);if(!f.starshipDesigner?.enabled)setDesignerOpen(false);}}catch{/* Preserve the last confirmed capability during transient network errors. Initial discovery remains closed. */}};setModuleSettings(null);if(token){refresh();const timer=setInterval(refresh,15000);return()=>{active=false;clearInterval(timer);};}return()=>{active=false;};},[api,token]);
