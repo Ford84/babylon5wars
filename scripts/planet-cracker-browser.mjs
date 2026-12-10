@@ -41,7 +41,8 @@ try{
  const enable=fleet.getByLabel('Enable Planet-Cracker Scenario'),start=fleet.getByRole('button',{name:'Start Battle With Saved Fleets'});
  await enable.waitFor();await page.waitForFunction(()=>!document.querySelector('[aria-label="Planet-Cracker Scenario Setup"]').disabled);
  assert.equal(await start.isDisabled(),true);
- const staged=await snapshot(game);assert.equal(staged.ships.find(s=>s.public_state.libraryId===id).public_state.combatPoints,0);
+ const staged=await snapshot(game);const stagedOwn=staged.ships.find(s=>s.public_state.libraryId===id),stagedEnemy=staged.ships.find(s=>s.owner_id!==stagedOwn.owner_id);assert.equal(stagedOwn.public_state.combatPoints,0);
+ assert.deepEqual([stagedOwn.q,stagedOwn.r,stagedOwn.facing,stagedOwn.speed],[5,10,1,0]);assert.deepEqual([stagedEnemy.q,stagedEnemy.r,stagedEnemy.facing,stagedEnemy.speed],[victory?9:13,10,4,0]);
  const refused=await api('/games/'+game+'/start','POST',{expectedRevision:staged.game.revision});
  assert.equal(refused.status,400);assert.match(refused.data.error,/explicit scenario/);
  await enable.check();await fleet.getByLabel('Earliest Beam Firing Turn').fill('1');
@@ -87,16 +88,31 @@ try{
   assert.equal(x.game.phase_id,'fire_resolution',JSON.stringify(x.game));await send(game,{type:'defence',assignments:[],directions:{},shieldChoices:{},ballisticDirections:{},ballisticShieldChoices:{}});
  });
  assert.equal(d.planetCrackerObjects[0].kind,'star');
- if(victory){assert.equal(d.game.status,'finished');assert.equal(d.winner,d.game.host_id);}
+ if(victory){
+  // The ship-fire tier settles before end-of-turn operations. The surviving
+  // carrier still has a real hangar decision; complete it through the API.
+  // Do not claim victory from destruction alone, or advance into another turn.
+  assert.ok(!d.ships.some(s=>s.id===stagedEnemy.id),'Annihilated opponent must be absent from live view');
+  d=await until(game,x=>x.game.status==='finished',async x=>{
+   assert.equal(x.game.turn,1,'Victory must finish on the firing turn');
+   const phase=x.game.phase_id;console.log('VICTORY_POST_FIRE_PHASE '+phase);
+   if(phase==='hangar'){const h=x.hangars[own.id];assert.ok(h);assert.equal(h.lossRequired,0);await send(game,{type:'hangar',shipId:own.id,loss:[],launch:[],recover:[]});}
+   else if(phase==='vortex_closure')await send(game,{type:'vortex',shipId:own.id,maintain:false});
+   else if(phase==='link_unlink')await send(game,{type:'tractor-orders',attach:[],release:[],consent:[]});
+   else if(phase==='adjust')await send(game,{type:'self-repair',shipId:own.id,allocations:[]});
+   else throw Error('Unexpected post-beam phase '+phase+' '+JSON.stringify(x.game));
+  });
+  assert.equal(d.game.status,'finished');assert.equal(d.winner,d.game.host_id);assert.equal(d.game.turn,1);
+ }
  const journal=await readAIJournal(api,game),event=journal.find(e=>e.event_type==='planet_cracker_fired');
  assert.ok(event);assert.equal(event.public.hexes.length,4);assert.deepEqual(event.public.removedObjects,['scenario-object-1']);
- if(victory){assert.equal(event.public.removedUnits.length,1);assert.ok(journal.some(e=>e.event_type==='battle_finished'));}
+ if(victory){assert.deepEqual(event.public.removedUnits,[stagedEnemy.id]);const finished=journal.find(e=>e.event_type==='battle_finished');assert.ok(finished);assert.equal(finished.public.winner,d.game.host_id);}
  await page.waitForFunction(()=>document.querySelectorAll('svg.map [data-scenario-category="physical"]').length===0&&document.querySelectorAll('svg.map [data-scenario-category="stellar"]').length===1);
  await page.getByRole('button',{name:'Replay Weapon Effects'}).click();
  await page.locator('[data-planet-cracker-effect="true"]').waitFor();
  await page.screenshot({path:'browser-screens/planet-cracker-beam.png'});
  await page.reload({waitUntil:'domcontentloaded'});
  const restored=await snapshot(game);assert.equal(restored.planetCrackerObjects.length,1);assert.equal(restored.planetCrackerObjects[0].kind,'star');
- if(victory){assert.equal(restored.game.status,'finished');assert.equal(restored.winner,restored.game.host_id);const rejected=await api('/games/'+game+'/battle-command','POST',{expectedRevision:restored.game.revision,command:{type:'fire',shipId:own.id,fire:{shots:[],planetCracker:true}}});assert.notEqual(rejected.status,200);}
+ if(victory){assert.equal(restored.game.status,'finished');assert.equal(restored.winner,restored.game.host_id);assert.ok(!restored.ships.some(s=>s.id===stagedEnemy.id));const rejected=await api('/games/'+game+'/battle-command','POST',{expectedRevision:restored.game.revision,command:{type:'fire',shipId:own.id,fire:{shots:[],planetCracker:true}}});assert.notEqual(rejected.status,200);}
  assert.deepEqual(errors,[]);console.log('PASS authenticated Planet-Cracker setup, tactical model, preview, settled shot, replay and reload');
 }finally{await browser.close();}

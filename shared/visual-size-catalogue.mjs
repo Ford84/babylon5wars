@@ -46,6 +46,10 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "label": "Superheavy vessel",
     "percent": 175
   },
+  "planetKiller": {
+    "label": "Planet-killer",
+    "percent": 250
+  },
   "satellite": {
     "label": "Orbital satellite (provisional)",
     "percent": 20,
@@ -200,9 +204,8 @@ const familyGroups={
     "earth-hyperion-rail-cruiser",
     "centauri-astur",
     "centauri-centurion",
-    // Strike Cruiser has no reviewed mesh yet; assign the standard cruiser token category.
+    // Owner-approved single fighter mesh substitute; retain cruiser sizing, not fighter sizing.
     "vorlon-strike-cruiser",
-    // Temporary strike-cruiser tactical token sizing; not a source dimension or model approval.
     "centauri-dargan",
     "centauri-decurion",
     "centauri-balvarin",
@@ -270,8 +273,10 @@ const familyGroups={
   ],
   "superheavy": [
     "earth-poseidon",
-    "centauri-garut",
-    // Planet-Killer uses the largest established mobile category as a display convention, not a physical dimension.
+    "centauri-garut"
+  ],
+  "planetKiller": [
+    // Owner-approved dedicated linear display size; not a physical canon measurement.
     "vorlon-planet-killer"
   ],
   "satellite": [

@@ -52,7 +52,7 @@ export default {
  "automaticCombatReady": false,
  "sourceMechanics": [{"id":"vorlon-capacitor-power","kind":"mechanic","description":"Single printed capacitor network","sourceReference":"Compendium PDF pp234–235"},{"id":"vorlon-modern-armament","kind":"mechanic","description":"Printed Lightning Cannon and Discharge Gun cards","sourceReference":"Compendium PDF pp89–90"},{"id":"vorlon-lightning-attachment","kind":"mechanic","description":"Physical front and side attachment","sourceReference":"Compendium PDF pp89–90"},{"id":"first-one-advanced-armour","kind":"mechanic","description":"Advanced armour and sensors","sourceReference":"Compendium PDF pp232–233"},{"id":"vorlon-limited-autonomy","kind":"mechanic","description":"Limited autonomy and hangar duration","sourceReference":"Compendium PDF p234"},{"id":"vorlon-fighter-carrier","kind":"mechanic","description":"Printed heavy fighter capacity and launch/recovery rates","sourceReference":"Original SCS p1; Compendium PDF p234"}],
  "vorlonModernArmament": {"lightningProngs":4,"lightningInterceptable":false,"discharge":true},
- "modelUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
+ "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":17.5,"previewSize":35,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "importContractVersion": 2,
