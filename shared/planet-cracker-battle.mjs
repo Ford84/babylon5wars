@@ -103,10 +103,25 @@ export function settlePlanetCrackerTier(s,deps=defaultDeps){
  for(const x of s.recoveryObjects??[])if(units.has(x.id)||x.status==='recovered'&&destroyedShips.has(x.recoveredBy)){markRemoved(x,s.turn);x.status='lost';}
  // A physical object's declared attached terrain effects disappear with it;
  // unlinked environmental zones and stellar bodies remain untouched.
- const list=s.scenario.planetCracker.objects,links=new Set(list.filter(x=>objects.has(x.id)).flatMap(x=>x.hazardIds));
+ const list=s.scenario.planetCracker.objects,links=new Set(list.filter(x=>objects.has(x.id)).flatMap(x=>x.hazardIds)),associated=new Set(list.flatMap(x=>x.hazardIds));
  s.scenario.planetCracker.objects=list.filter(x=>!objects.has(x.id));
- s.scenario.terrainHazards=s.scenario.terrainHazards.filter(h=>!links.has(h.id));
+ // Existing unlinked asteroid hazards represent physical obstacles at their
+ // listed cells. Delete only hit cells, not an entire extended asteroid field.
+ // Do not infer the type of an unclassified gravity source or diffuse zone.
+ const affected=new Set(shots.flatMap(e=>e.hexes.map(p=>p.q+','+p.r))),removedTerrainHexes=[],removedHazardIds=[];
+ s.scenario.terrainHazards=s.scenario.terrainHazards.flatMap(h=>{
+  if(links.has(h.id)){removedHazardIds.push(h.id);return [];}
+  if(h.type!=='asteroid'||associated.has(h.id)||!shots.length)return [h];
+  const hit=h.hexes.filter(p=>affected.has(p.q+','+p.r)),hexes=h.hexes.filter(p=>!affected.has(p.q+','+p.r));
+  if(hit.length)removedTerrainHexes.push({hazardId:h.id,hexes:hit});
+  if(!hexes.length){removedHazardIds.push(h.id);return [];}
+  return [{...h,hexes}];
+ });
+ // Fighter collateral queued by ordinary ship fire must not resurrect or
+ // re-target units annihilated in this simultaneous ship tier.
+ if(s.fighterCollateralAttacks)s.fighterCollateralAttacks=s.fighterCollateralAttacks.filter(a=>!units.has(a.attackerId)&&!units.has(a.targetId));
  s.planetCrackerFired??={};for(const e of shots)s.planetCrackerFired[e.shipId]=s.turn;
  tier.applied=true;
  for(const e of tier.events)s.journal.push({phase:'fire_resolution',...e});
+ if(removedTerrainHexes.length||removedHazardIds.length)s.journal.push({type:'planet_cracker_terrain_removed',turn:s.turn,phase:'fire_resolution',removedHazardIds,removedTerrainHexes});
 }

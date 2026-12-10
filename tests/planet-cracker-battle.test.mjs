@@ -48,8 +48,8 @@ test('ship-tier snapshot and persistence: friendly and hostile ships, embarked c
  assert.ok(s.recoveryObjects.every(x=>x.status==='lost'));
  assert.deepEqual(planetCrackerPublicObjects(s).map(x=>x.id),['star','moon']);
  assert.deepEqual(s.scenario.terrainHazards.map(x=>x.id),['star-gravity','dust']);
- assert.equal(s.planetCrackerFired.pk,1);assert.equal(s.journal.length,1);
- settlePlanetCrackerTier(s,deps);assert.equal(s.journal.length,1);
+ assert.equal(s.planetCrackerFired.pk,1);assert.equal(s.journal.filter(x=>x.type==='planet_cracker_fired').length,1);assert.equal(s.journal.filter(x=>x.type==='planet_cracker_terrain_removed').length,1);
+ const count=s.journal.length;settlePlanetCrackerTier(s,deps);assert.equal(s.journal.length,count);
  s.turn=1001;s.phase='fire_commit';s.ships[0].private_state.trial.condition.damage.tracks.command.marked=0;s.unitPhaseLocks={};
  assert.equal(planetCrackerOptions(s,'p1',deps)[0].reason,'already-fired');assert.throws(()=>declare(s),/already-fired/);
 });
@@ -61,4 +61,14 @@ test('earlier ballistic loss cancels without spending; readiness can recover on 
 test('opposing beams use one shared snapshot and may destroy each other',()=>{
  const s=state();s.ships=[pk(),ship('second',9,10,'p2',true,4)];initialisePlanetCrackerScenario(s,deps);declare(s,s.ships[0]);declare(s,s.ships[1]);s.phase='fire_resolution';
  preparePlanetCrackerTier(s,deps);settlePlanetCrackerTier(s,deps);assert.ok(s.ships.every(x=>x.planetCrackerRemoved));assert.deepEqual(s.planetCrackerFired,{pk:1,second:1});assert.equal(s.journal.filter(x=>x.type==='planet_cracker_fired').length,2);
+});
+
+test('unlinked asteroid field loses only hit cells, empty hazards disappear, linked stellar fields remain',()=>{
+ const s=state();s.scenario.terrainHazards.push({id:'asteroids',type:'asteroid',hexes:[{q:6,r:10},{q:7,r:11},{q:11,r:10}]},{id:'single',type:'asteroid',hexes:[{q:8,r:10}]},{id:'stellar-obstacles',type:'asteroid',hexes:[{q:9,r:10}]});
+ s.scenario.planetCracker.objects[1].hazardIds.push('stellar-obstacles');
+ initialisePlanetCrackerScenario(s,deps);declare(s);s.phase='fire_resolution';preparePlanetCrackerTier(s,deps);settlePlanetCrackerTier(s,deps);
+ assert.deepEqual(s.scenario.terrainHazards.find(h=>h.id==='asteroids').hexes,[{q:7,r:11},{q:11,r:10}]);
+ assert.ok(!s.scenario.terrainHazards.some(h=>h.id==='single'));
+ assert.ok(s.scenario.terrainHazards.some(h=>h.id==='stellar-obstacles'));
+ const e=s.journal.find(e=>e.type==='planet_cracker_terrain_removed');assert.deepEqual(e.removedHazardIds,['planet-gravity','single']);assert.deepEqual(e.removedTerrainHexes,[{hazardId:'asteroids',hexes:[{q:6,r:10}]},{hazardId:'single',hexes:[{q:8,r:10}]}]);
 });
