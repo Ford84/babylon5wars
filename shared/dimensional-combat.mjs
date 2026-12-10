@@ -138,7 +138,7 @@ export function resolveDimensionalClosure(state,{scatter,confirmDrive,resolvePro
   const u=lookup(s,order.unitId);if(!confirmed){event(s,'dimension_transition_cancelled',{unitId:u.id,ownerId:u.ownerId});continue;}
   const from=board(s,order.sourceId);check(u.locationId===from.id,'Transition source changed');
   if(!s.simultaneous){u.disengaged=true;u.escapedTo=order.dimension;event(s,'dimension_refuge',{unitId:u.id,ownerId:u.ownerId,dimension:order.dimension});continue;}
-  let dest,g;
+  let dest,g,arrivalScatter=null;
   if(order.mode==='sfa'){
    const key=JSON.stringify([u.ownerId,order.dimension]);
    // Same-side SFA transitions in a closure share a new local map; initial
@@ -156,17 +156,19 @@ export function resolveDimensionalClosure(state,{scatter,confirmDrive,resolvePro
    g={...order.target,speed:u.speed,rolled:u.rolled,motionFacing:(order.target.facing+u.motionFacing-u.facing+6)%6};
    if(!driveAvoidsScatter(order.driveType,s.options)){
     check(typeof scatter==='function','Approved vortex scatter resolver required');
-    g=geometry({...g,...scatter({unit:clone(u),order:clone(order),arrival:clone(g),mapPreset:dest.mapPreset,turn:s.turn})},MAP_PRESETS[dest.mapPreset]);
+    const result=scatter({unit:clone(u),order:clone(order),arrival:clone(g),mapPreset:dest.mapPreset,turn:s.turn});
+    g=geometry({...g,...result},MAP_PRESETS[dest.mapPreset]);
+    if(result?.initiativePenalty!==undefined){check(int(result.initiativePenalty)&&result.initiativePenalty>=0,'Invalid vortex initiative penalty');arrivalScatter={turn:s.turn+1,penalty:result.initiativePenalty,details:result.scatter??null};}
    }
   }
-  Object.assign(u,g,{locationId:dest.id});
+  Object.assign(u,g,{locationId:dest.id});if(arrivalScatter)u.arrivalScatter=arrivalScatter;else delete u.arrivalScatter;
   // Witnesses at departure establish locality; arrival alone does not reveal
   // the hidden far end. Observation entries are never public journal fields.
   for(const ownerId of order.observerOwners){
    const eligible=departureSnapshot.some(v=>alive(v)&&v.ownerId===ownerId&&v.locationId===from.id); // witness establishes locality, sensor capability is checked at read time
    if(eligible&&!observed(s,ownerId,dest.id))s.observations.push({ownerId,locationId:dest.id});
   }
-  event(s,'dimension_arrived',{unitId:u.id,ownerId:u.ownerId,sourceId:from.id,destinationId:dest.id,dimension:dest.dimension});
+  event(s,'dimension_arrived',{unitId:u.id,ownerId:u.ownerId,sourceId:from.id,destinationId:dest.id,dimension:dest.dimension,...(arrivalScatter?{scatter:arrivalScatter}:{} )});
  }
  s.pending=[];delete s.boardCompletion;s.phase='adjust';return s;
 }

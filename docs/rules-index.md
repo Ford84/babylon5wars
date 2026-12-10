@@ -369,3 +369,5 @@ Kitchen Sink §§5.8.1 (printed pp51–52), 10.18.3 (p206); Compendium printed p
 
 ### FO8 dimensional combat (research)
 Kitchen Sink §§12.6–12.6.3, printed pp265–266. Separate localities, SFA reserves, closure transitions, conditional scans, origin concealment, scatter policy and primary-map absence ledger implemented as a server-owned research kernel. Standard scatter and operational drive checks must be supplied by approved engine; no live multi-map activation. See docs/first-one-fo8.md and tests/dimensional-combat.test.mjs.
+
+FO8 operational extension: Kitchen Sink §10.3.10 Table 11 p188 and §10.9 p196; scatter and next-turn initiative penalty, local reducer closure and turn barrier. See `shared/vortex-scatter.mjs`, `shared/dimensional-battle-controller.mjs`, and corresponding tests. Standard live game admission remains disabled pending private Worker/UI integration.
