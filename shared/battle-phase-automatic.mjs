@@ -1,3 +1,4 @@
+import {shadowHalfOptions} from './shadow-phase-battle.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerAvailable} from './planet-cracker-battle.mjs';
 import {fighterAdaptiveOptionsForOwner} from './fighter-advanced-defences.mjs';
@@ -119,7 +120,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
   const {members,requiredActors,beginFighterOrders}=context;
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
    if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){s.unitLocks[ship.id]=true;changed=true;}
-   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0&&!hangarGrappleOptions(s,ship).length){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&movementOptions(ship,s.turn,s.mapPreset).length===0&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){beginFighterOrders(s);changed=true;}
 
   return changed;

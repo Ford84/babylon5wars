@@ -1,3 +1,5 @@
+import {declareShadowHalfPhase} from './shadow-phase-battle.mjs';
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {noteEnormousEntry} from './enormous-collision.mjs';
 import {recoverHangarGrapple} from './hangar-grapple.mjs';
 import {followGrapples,leaveWithGrapples,targetGrapples} from './grappling-claw-battle.mjs';
@@ -45,11 +47,15 @@ export function resolveDustAfterMovement(s,die){
 }
 export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next,beginFighterOrders}=context;
- if(command.type==='hangar-grapple'&&s.operations&&s.phase==='movement'){
+ if(command.type==='half-phase'&&s.phase==='movement'&&s.operations){
+  if(currentMover(s)?.id!==ship.id||ship.owner_id!==playerId)fail('Wait for your movement step');declareShadowHalfPhase(s,ship,command.drives);
+ }else if(command.type==='hangar-grapple'&&s.operations&&s.phase==='movement'){
+  if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)fail('Phasing prevents recovery');
   if(currentMover(s)?.id!==ship.id||ship.owner_id!==playerId)fail('Wait for your carrier movement');
   recoverHangarGrapple(s,ship,command);
  }else if(command.type==='move'&&s.phase==='movement'){
   const action=command.action,advanceAfter=command.advanceAfter??0;
+  if(t.condition.damage.shadowRescue&&(action?.type!=='advance'||command.enterPointId))fail('Rescue pair must maintain matched straight-line movement during docking and escape');
   const held=tractorTargetLink(s,ship.id);
   if(held){
    if(held.kind!=='tow'||action?.type==='advance'||!Object.values(action?.thrusters??{}).some(n=>n>0)||e.commandDisabled||e.powerOff||e.freeThrust+(t.powerAllocation?.purchasedThrust??0)<=0)fail('Tractored target must hold or spend thrust to break the tow');
@@ -71,6 +77,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
     const applied=effect.damage?applyTerrainShipDamage({ship:hazardShip,damage:effect.damage,incoming,die,armourBypass:true}):{trace:[]};
     record(s,'terrain_hazard_resolved',{shipId:before.id,...entry,effectiveThickness:effect.effectiveThickness,speedDuringPass:speed,damage:effect.damage,damageType:effect.damage?'unarmoured-atmospheric-volley':null,damageTrace:applied.trace});
    }else if(entry.hazardType==='asteroid'){
+    if(phaseRestrictions(r.nextPrivateState.trial.condition.damage,s.turn).half){record(s,'shadow_half_phase_asteroid_pass',{shipId:before.id,...entry});continue;}
     const speed=Math.abs(r.movement.speed),roll=die(10),impact=resolveAsteroidImpact({speed,roll,profile:hull}),applied=applyTerrainShipDamage({ship:hazardShip,damage:impact.damage,incoming,die});
     record(s,'terrain_hazard_resolved',{shipId:before.id,...entry,...impact,roll,damage:impact.damage,damageTrace:applied.trace});
    }else if(entry.hazardType==='meteor-swarm'){
