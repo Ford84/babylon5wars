@@ -26,7 +26,7 @@ export function travellerHyperspaceChoice({type='traveller',ignore=false,singula
 function phasingCondition(input){
  check(input&&pos(input.driveBoxes)&&nat(input.driveMarked)&&input.driveMarked<=input.driveBoxes&&Array.isArray(input.diffusers)&&input.diffusers.length&&input.diffusers.every(d=>typeof d.id==='string'&&pos(d.boxes)&&nat(d.marked)&&d.marked<=d.boxes),'Invalid phasing drive condition');
  check(new Set(input.diffusers.map(d=>d.id)).size===input.diffusers.length,'Duplicate diffuser');
- return input.driveMarked<input.driveBoxes&&input.diffusers.every(d=>d.marked<d.boxes);
+ return input.driveMarked<input.driveBoxes&&input.diffusers.every(d=>d.marked<d.boxes)&&!(input.destroyedSegments?.length);
 }
 export function beginFullPhasing({condition,turn,direction,phase,ready,powered,roll=null,halfPhasing=false,docking=false}){
  check(pos(turn)&&['in','out'].includes(direction)&&phase==='jump_formation'&&typeof ready==='boolean'&&typeof powered==='boolean','Full phasing must be announced at Jump Point Formation');

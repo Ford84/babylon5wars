@@ -378,3 +378,5 @@ Kitchen Sink §§10.18.5–5.2 pp207–208, §10.18.10 pp210–211, §12.6–12.
 FO9 advanced jump recharge: Kitchen Sink §10.18.5 p207, paid extra recharge points, four total turn maximum, multiplied detonation probability and reset on closure. `shared/advanced-jump-recharge.mjs`, `shared/vorlon-power.mjs`, `shared/jump-operations.mjs`, Power UI, focused real hull test.
 
 FO9 special drive rules: Kitchen Sink §§10.18.5.1–2, 10.18.10–.1, 12.6; `shared/special-dimensional-drives.mjs` and tests. Rule reducers only for unactivated special drive types; no-scatter consumer integrated. Local reviewed craft hangar service enabled, deployed cross-map and specialist links blocked. Original Shadow Cruiser SCS v2 2E/SF, `shadows.zip`, page 1 reviewed for blockers.
+
+FO9 Shadow equipment foundation: Rules Compendium PDF pp84–86, 237–239; Kitchen Sink §§7.4.16, 8.5.4, 8.6.8, 10.18.8–11; Shadow Cruiser 2E/SF v2 SCS p1. `shared/shadow-equipment.mjs`, `shared/shadow-weapon-rules.mjs`, corresponding tests. Rule modules only; no hull activation or live guided damage integration. Printed vortex base discrepancy explicitly parameterised.
