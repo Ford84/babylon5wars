@@ -1,3 +1,4 @@
+import {beginShadowPilotTurn} from './shadow-stage1.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals,fighterPetalsOpen,setFighterPetals} from './vorlon-fighter-petals.mjs';
 import {hasVorlonShipPetals,petalsOpen,setShipPetals} from './vorlon-ship-petals.mjs';
@@ -15,7 +16,7 @@ export function snapshotRepairTurn(s,deps=defaults){
  for(const ship of s.ships){
   if(!deps.live(ship,s.turn))continue;
   const t=trial(ship),h=deps.profile(t.libraryId);
-  if(h)t.condition=beginSelfRepairTurn(h,t.condition,s.turn);
+  if(h)t.condition=beginSelfRepairTurn(h,beginShadowPilotTurn(h,t.condition,s.turn),s.turn);
  }
 }
 function eligibleShips(s,deps){

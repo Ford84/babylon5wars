@@ -1,3 +1,4 @@
+import {hasShadowLayout,shadowPrimaryToken,shadowPilotDestroyed} from './shadow-stage1.mjs';
 import {petalArmour} from './vorlon-ship-petals.mjs';
 import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs';
 import {advancedTrackArmour} from './vorlon-power.mjs';
@@ -75,6 +76,12 @@ export function damageSystemCandidates(token,section,libraryId){
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null,baseBearing=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
  const hull=hullProfile(libraryId),base=isStarbase(hull);
+ if(hasShadowLayout(hull)){
+  const hit=shadowPrimaryToken(hitCharts(libraryId).primary,locationRoll,primaryRoll);
+  if(hit.requiresChoice)return hit;
+  const candidates=hit.token==='pilot'?hullSystems(libraryId).filter(s=>s.kind==='pilot').map(s=>s.id):damageSystemCandidates(hit.token,'primary',libraryId);
+  return {requiresChoice:false,section:'primary',token:hit.token,candidates};
+ }
  const sourceOverride=sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;
  let section=isLightCombatVessel(hull)||isOrbitalSatellite(hull)?'primary':forcedChart||incoming;
  if(base){
@@ -174,7 +181,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
   if(next.tracks[structure]?.marked===systems.get(structure)?.boxes&&structure!==primary)structure=primary;
   const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
-  const n=result.state;n.shipDestroyed=structureDestroyed(n,systems,'primary')||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
+  const n=result.state;n.shipDestroyed=shadowPilotDestroyed(hullProfile(n.libraryId??LIB.id),n)||structureDestroyed(n,systems,'primary')||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
   return {requiresChoice:false,hit:{...hit,systemId:actualSelected},state:n,trace:result.trace,unallocated:0,powerLost:result.powerLost,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
  }
  let remaining=damage;
@@ -198,7 +205,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   }
  }
  next.destroyedSections=isStarbase(hullProfile(next.libraryId))?baseDestroyedSections(hullProfile(next.libraryId),next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
- next.shipDestroyed=structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {requiresChoice:false,hit:{...hit,systemId:selected},state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,unallocated:remaining,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
 }
 export function vorchanPostTurnStructureLoss(state){
@@ -219,6 +226,6 @@ export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourM
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile):weaponOrigin==='first-one';
  const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory});
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
- next.shipDestroyed=structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};
 }

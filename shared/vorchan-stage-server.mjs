@@ -1,3 +1,4 @@
+import {hasBioDrives,assignBioDirections,bioDirectionGroups} from './shadow-stage1.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -28,6 +29,9 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const trial=privateState?.trial;
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
  const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
+ const bio=hasBioDrives(hull),requestedDirections=action?.bioDriveDirections??{};
+ if(action&&Object.hasOwn(action,'bioDriveDirections')){if(!bio)throw new RangeError('Bio-Drive directions unavailable');action={...action};delete action.bioDriveDirections;}
+ if(bio&&action?.type?.startsWith('extended-'))throw new RangeError('Shadow extended turn routing pending');
  if(isStarbase(hull))throw new RangeError('Base is stationary and cannot manoeuvre');
  if(isOrbitalSatellite(hull))throw new RangeError('Orbital satellite is immobile; use the combat pivot phase');
  if(!action||typeof action!=='object'||Array.isArray(action)||!['speed','advance','turn','slide','pivot-start','pivot-halt','roll-start','roll-halt','extended-start','extended-complete','extended-cancel','agile-pivot','agile-roll'].includes(action.type))throw new RangeError('Invalid staged action');
@@ -71,7 +75,10 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  // Capacitor ships settle purchased thrust once, before movement. Do not
  // route them through the conventional reactor budget or debit them again.
  let power;
- if(isCapacitorHull(hull)){
+ if(bio){
+  if(nextPurchase)throw new RangeError('Bio-Drive purchased thrust unresolved');
+  const c=effectiveCondition(trial,turn);power={availableThrust:c.freeThrust,engineDestroyed:c.shipDestroyed||c.commandDisabled||c.powerOff};
+ }else if(isCapacitorHull(hull)){
   const paid=trial.vorlonPower?.payments?.['movement-thrust'];
   if(!committed||trial.vorlonPower?.turn!==turn||!trial.vorlonPower.recharged||paid?.purpose!=='thrust'||paid.cost!==committed.thrustPower)throw new RangeError('Missing settled capacitor movement allocation');
   const c=effectiveCondition(trial,turn),engineUnavailable=c.commandDisabled||c.shipDestroyed||c.engineShort==='off'||c.destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='engine')?.id);
@@ -148,7 +155,8 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(manoeuvreCost<0)throw new RangeError('Movement thrust cannot decrease');
  const allocation=action.thrusters??{};
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||Object.values(allocation).reduce((a,b)=>a+b,0)!==manoeuvreCost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
- validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId,graviticDrive:hull.graviticDrive});
+ const bioDirections=bio?assignBioDirections({ratings:effectiveCondition(trial,turn).thrusterRatings,prior:trial.movement?.turn===turn?trial.movement.bioDirections??{}:{},requested:requestedDirections,allocation}):null;
+ validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId,graviticDrive:hull.graviticDrive,bioGroups:bio?bioDirectionGroups(bioDirections):null});
  // A combined drive channels all generated thrust without directional ratings or overthrust.
  if(isLightCombatVessel(hull)){
   const previousEngineSpent=trial.movement?.turn===turn?(trial.movement.engineThrustSpent??old.thrustSpent):0;
@@ -172,6 +180,6 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(engineThrustSpent>limits.availableThrust)throw new RangeError('Insufficient engine thrust after thruster efficiency/outlet losses');
  const accounted=allocateThrusterThrust(ledger,allocation,{availableThrust:Math.max(limits.availableThrust,old.thrustSpent+manoeuvreCost),alreadySpent:old.thrustSpent});
  const checks=overthrustChecksForTurn(accounted.ledger,trial.thrusterDamageBoxes??{});
- const updatedTrial={...trial,movement:{turn,purchasedThrust:nextPurchase,powerSpent:trial.powerAllocation?.turn===turn?trial.powerAllocation.thrustPower:nextPurchase*hull.engineEfficiency.power,state:next,engineThrustSpent,thrusterLedger:accounted.ledger,pendingOverthrustChecks:checks}};
+ const updatedTrial={...trial,movement:{turn,purchasedThrust:nextPurchase,powerSpent:bio?0:trial.powerAllocation?.turn===turn?trial.powerAllocation.thrustPower:nextPurchase*hull.engineEfficiency.power,...(bio?{bioDirections}:{}),state:next,engineThrustSpent,thrusterLedger:accounted.ledger,pendingOverthrustChecks:checks}};
  return {nextShip:{q:next.q,r:next.r,facing:next.facing,speed:next.speed},nextPrivateState:{...privateState,trial:updatedTrial},movement:next,spent:next.thrustSpent,engineThrustSpent,powerSpent:updatedTrial.movement.powerSpent};
 }
