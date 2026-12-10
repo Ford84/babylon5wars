@@ -203,26 +203,38 @@ jobs:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'css')
     uses: ./.github/workflows/css-final-diagnostics.yml
+    with:
+      consolidated: true
   specialist-centauri:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'centauri')
     uses: ./.github/workflows/centauri-stage8c-import.yml
+    with:
+      consolidated: true
   specialist-vorlon:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'vorlon')
     uses: ./.github/workflows/vorlon-specialist-acceptance.yml
+    with:
+      consolidated: true
   specialist-positioned-text:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'positioned-text')
     uses: ./.github/workflows/scs-positioned-text.yml
+    with:
+      consolidated: true
   specialist-secundus:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'secundus')
     uses: ./.github/workflows/secundus-original-artwork.yml
+    with:
+      consolidated: true
   specialist-worker-parity:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'worker-parity')
     uses: ./.github/workflows/worker-route-parity.yml
+    with:
+      consolidated: true
   specialist-gpu-compression:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'gpu-compression')
