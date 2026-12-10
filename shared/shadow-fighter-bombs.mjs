@@ -70,7 +70,17 @@ export function initialBombLedger({carrierId,structureId,structureBoxes,marked=0
 }
 
 function copyLedger(l){
- if(!l||!uint(l.structureBoxes)||!uint(l.purchased)||!uint(l.nextSerial)||!Array.isArray(l.destroyedCells)||!Array.isArray(l.links))fail('Missing Fighter Bomb ledger');
+ if(!l||!uint(l.structureBoxes)||!l.structureBoxes||!uint(l.purchased)||!uint(l.printedCapacity)||l.purchased>l.printedCapacity||!uint(l.nextSerial)||!l.nextSerial||!Array.isArray(l.destroyedCells)||!Array.isArray(l.links))fail('Missing Fighter Bomb ledger');
+ const cells=l.destroyedCells,validCell=n=>uint(n)&&n>=1&&n<=l.structureBoxes,ids=new Set(),active=new Set();
+ if(cells.some(n=>!validCell(n))||new Set(cells).size!==cells.length)fail('Invalid destroyed structure cells');
+ for(const x of l.links){
+  if(!x||typeof x.id!=='string'||ids.has(x.id)||!validCell(x.cell)||!uint(x.launchedTurn)||x.launchedTurn<1||!['active','severed','lost','recovered'].includes(x.status))fail('Invalid Fighter Bomb link');
+  ids.add(x.id);
+  if(x.status==='active'){if(cells.includes(x.cell)||active.has(x.cell))fail('Duplicate or destroyed active link');active.add(x.cell);}
+  if(['lost','severed'].includes(x.status)&&!cells.includes(x.cell))fail('Lost or severed link requires destroyed structure');
+  if(x.status==='recovered'&&(!uint(x.reusableTurn)||x.reusableTurn<=x.launchedTurn))fail('Invalid recovery timing');
+ }
+ if(l.links.filter(x=>['active','lost','severed'].includes(x.status)).length>l.purchased)fail('Purchased Fighter Bomb allowance exceeded');
  return JSON.parse(JSON.stringify(l));
 }
 

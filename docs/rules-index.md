@@ -376,3 +376,5 @@ Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/
 - Stage 7 carrier launch: source-locked capability and purchase points, essence ledger, Weapons Fire bomb declaration and launch, new flight state, linked hull loss, end-turn fighter discharge, no jump-point transit. Source hulls disabled; recovery adapter and combined acceptance pending.
 
 - Stage 7 recovery adapter: dedicated landing options, chosen carrier diffuser, no-armour/no-second-diffuser overflow damage route, released structure link and next-turn replenishment, late pain and phase UI. Random system selection and late critical timing are documented provisional decisions, pending battle acceptance.
+
+- Stage 7 follow-up: Compendium PDF p57 default fighter interception, distinct three-shot UI/defensive identities, fighter diffuser display and strict link validation. Original nine committed pure tests re-executed successfully; additional core and integration tests prepared.

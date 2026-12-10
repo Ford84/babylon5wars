@@ -46,7 +46,7 @@ export const SHADOW_MEDIUM_FIGHTER_SOURCE=Object.freeze({
     "guns": 1,
     "linked": false,
     "interceptable": true,
-    "interceptRating": null,
+    "interceptRating": -1,
     "damageMode": "standard",
     "technologyOrigin": "first-one",
     "firingArc": "standard-fighter-forward"
@@ -98,7 +98,7 @@ export const SHADOW_MEDIUM_FIGHTER_SOURCE=Object.freeze({
   "source": {
     "publication": "Agents of Gaming, Ships of the Fleet",
     "revision": "Version 2: 2E/SF",
-    "reference": "Shadows/Ships of the Fleet/shadow medium fighters.pdf, page 1",
+    "reference": "Shadows/Ships of the Fleet/shadow medium fighters.pdf, page 1; Compendium PDF pp57,86,243",
     "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664"
   },
   "selectable": false,
