@@ -5,6 +5,6 @@ export function commitMovement({ship,privateState=ship.private_state,turn,action
  const args={ship,privateState,turn,action,mapBounds:MAP_PRESETS[mapPreset],allowExit:true};
  let result=applyVorchanStage(args);
  if(onStep)onStep({...ship,private_state:privateState},result);
- if(advanceAfter){const before={...ship,...result.nextShip,private_state:result.nextPrivateState};result=applyVorchanStage({...args,ship:before,privateState:before.private_state,action:{type:'advance',hexes:advanceAfter}});if(onStep)onStep(before,result);}
+ if(advanceAfter&&!result.nextPrivateState.trial.condition.damage.shipDestroyed){const before={...ship,...result.nextShip,private_state:result.nextPrivateState};result=applyVorchanStage({...args,ship:before,privateState:before.private_state,action:{type:'advance',hexes:advanceAfter}});if(onStep)onStep(before,result);}
  return result;
 }

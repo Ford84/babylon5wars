@@ -3,7 +3,7 @@ import {MAP_PRESETS,boardHexes,boardRowStart} from './battle-setup.mjs';
 const key=p=>p.q+','+p.r;
 const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs((a.q+a.r)-(b.q+b.r)));
 const solid=h=>['planet','moon'].includes(h.type??h.kind)&&h.modelId!=='planet-gas-giant'&&h.gasGiant!==true;
-const objects=s=>[...(s?.terrainHazards??[]),...(s?.planetCracker?.objects??[])];
+const objects=s=>{const hazards=s?.terrainHazards??[],linked=new Set(hazards.filter(h=>['planet','moon'].includes(h.type)).map(h=>h.id));return [...hazards,...(s?.planetCracker?.objects??[]).filter(o=>!(o.hazardIds??[]).some(id=>linked.has(id)))];};
 export function solidTerrainAt(scenario,p){return objects(scenario).find(h=>solid(h)&&h.hexes?.some(x=>key(x)===key(p)))??null;}
 export function terrainBlockingHexes(scenario){const cells=new Map();for(const h of objects(scenario))if(solid(h)||h.type==='asteroid'||h.kind==='asteroid')for(const p of h.hexes??[])cells.set(key(p),{q:p.q,r:p.r});return [...cells.values()];}
 export function resolveSurfaceEntry({speed,unspentThrust=0,smallCraft=false,atmosphere=false,atmosphericCapable=false,forced=false}){

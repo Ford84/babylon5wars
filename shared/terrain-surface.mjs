@@ -36,3 +36,15 @@ export function applyDebrisEntry(s,unit,hazard,incoming,die){
   results.push({slot,roll,damageRoll,...impact,trace:applied.trace});if(unit.private_state?.trial?.condition?.damage?.shipDestroyed)break;
  }record(s,'terrain_debris_impact',{shipId:unit.id,hazardId:hazard.id,q:unit.q,r:unit.r,incoming,results});return results;
 }
+
+export function surfaceLaunchOptions(s,ownerId){
+ return [...(s.fighterFlights??[]),...(s.shuttles??[])].filter(u=>u.owner_id===ownerId&&u.terrainLanded&&u.status==='deployed'&&(u.kind!=='fighter-flight'||eligibleFighterSlots(u).length>0)).map(u=>({id:u.id,label:u.label??u.id,q:u.q,r:u.r}));
+}
+export function launchSurfaceCraft(s,ownerId,ids=[]){
+ if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw RangeError('Invalid surface launch selection');
+ const allowed=new Set(surfaceLaunchOptions(s,ownerId).map(x=>x.id));
+ if(ids.some(id=>!allowed.has(id)))throw RangeError('Choose your own landed craft');
+ for(const u of [...(s.fighterFlights??[]),...(s.shuttles??[])].filter(u=>ids.includes(u.id))){
+  delete u.terrainLanded;u.speed=0;u.jinking=0;u.motionFacing=u.facing;record(s,'terrain_surface_launch',{shipId:u.id,q:u.q,r:u.r});
+ }
+}
