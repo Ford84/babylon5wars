@@ -4,7 +4,7 @@
 import {hasFirstOneCapability} from './first-one-technology.mjs';
 const fail=m=>{throw new RangeError(m);};
 const int=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
-const HAZARD_TYPES=Object.freeze(['atmosphere','gravity','asteroid','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
+const HAZARD_TYPES=Object.freeze(['planet','moon','debris','atmosphere','gravity','asteroid','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
 export const TERRAIN_HAZARD_TYPES=HAZARD_TYPES;
 const hex=h=>h&&int(h.q,-10000,10000)&&int(h.r,-10000,10000);
 const resistant=p=>hasFirstOneCapability(p,'environmentalResistance');
@@ -14,6 +14,7 @@ export function validateTerrainHazards(input=[]){
  return input.map(h=>{
   if(!h||typeof h!=='object'||Array.isArray(h)||typeof h.id!=='string'||!h.id||h.id.length>80||ids.has(h.id)||!HAZARD_TYPES.includes(h.type))fail('Invalid terrain hazard');ids.add(h.id);
   if(!Array.isArray(h.hexes)||!h.hexes.length||h.hexes.length>10000||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
+  if(h.type==='debris'&&!int(h.strength,1,20))fail('Invalid debris strength');
   if(h.type==='atmosphere'&&!int(h.thickness,1,20))fail('Invalid atmospheric thickness');
   if(h.type==='gravity'&&(!int(h.strength,1,20)||!(hex(h.source)||int(h.edge,0,5))))fail('Invalid gravity source');
   if(h.type==='gravity'&&h.physicalSource!==undefined&&typeof h.physicalSource!=='boolean')fail('Invalid gravity source setting');
@@ -49,9 +50,9 @@ export function resolveAsteroidImpact({speed,roll,profile}){
 }
 export function resolveDustPass({speed,profile,smallCraft=false}){
  if(!int(speed))fail('Invalid dust pass');
- const raw=smallCraft?Math.floor(Math.max(0,speed-10)/3):Math.floor(speed/2);
+ const raw=smallCraft?Math.max(0,speed-10)/3:speed/2;
  const damage=Math.floor(raw*(resistant(profile)?0.75:1));
- return {rawDamage:raw,damage,armourApplies:true,direction:'motion'};
+ return {rawDamage:Math.floor(raw),damage,armourApplies:true,direction:'motion'};
 }
 export function resolveNebulaEffects(profile,{thrusterPenalty=1,jinkingPenalty=1,fireControlBonus=0,fireControlPenalty=0,weaponDamageDice=[],pulseHits=0,missileRange=0,defensiveIntercept=0,emWeapon=false,firstOneWeapon=false}={}){
  if(!int(thrusterPenalty)||!int(jinkingPenalty)||!int(fireControlBonus)||!int(fireControlPenalty)||!Array.isArray(weaponDamageDice)||weaponDamageDice.some(x=>!int(x,0))||!int(pulseHits)||!int(missileRange)||!int(defensiveIntercept))fail('Invalid nebula effect');

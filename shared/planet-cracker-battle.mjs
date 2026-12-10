@@ -1,3 +1,4 @@
+import {startPlanetaryDebris} from './terrain-physical.mjs';
 // Server-owned Planet-Cracker scenario integration. Published 2E Compendium
 // printed p89 / PDF p90. Use the ship-fire tier's original live board,
 // then apply all committed beams together after normal ship fire resolves.
@@ -103,6 +104,7 @@ export function settlePlanetCrackerTier(s,deps=defaultDeps){
  for(const x of s.recoveryObjects??[])if(units.has(x.id)||x.status==='recovered'&&destroyedShips.has(x.recoveredBy)){markRemoved(x,s.turn);x.status='lost';}
  // A physical object's declared attached terrain effects disappear with it;
  // unlinked environmental zones and stellar bodies remain untouched.
+ const originalHazards=s.scenario.terrainHazards.slice();
  const list=s.scenario.planetCracker.objects,links=new Set(list.filter(x=>objects.has(x.id)).flatMap(x=>x.hazardIds)),associated=new Set(list.flatMap(x=>x.hazardIds));
  s.scenario.planetCracker.objects=list.filter(x=>!objects.has(x.id));
  // Existing unlinked asteroid hazards represent physical obstacles at their
@@ -117,6 +119,7 @@ export function settlePlanetCrackerTier(s,deps=defaultDeps){
   if(!hexes.length){removedHazardIds.push(h.id);return [];}
   return [{...h,hexes}];
  });
+ for(const object of list.filter(x=>objects.has(x.id)))startPlanetaryDebris(s,object,originalHazards);
  // Fighter collateral queued by ordinary ship fire must not resurrect or
  // re-target units annihilated in this simultaneous ship tier.
  if(s.fighterCollateralAttacks)s.fighterCollateralAttacks=s.fighterCollateralAttacks.filter(a=>!units.has(a.attackerId)&&!units.has(a.targetId));

@@ -23,7 +23,7 @@ test('atmosphere and gravity-source strengths reduce by one for First Ones',()=>
 });
 test('asteroid and dust exposure calculate source damage before applying armour',()=>{
  assert.deepEqual(resolveAsteroidImpact({speed:8,roll:4,profile:firstOne}),{effectiveSpeed:6,damage:24,armourApplies:true,mode:'raking'});
- assert.equal(resolveDustPass({speed:11,profile:ordinary}).damage,5);assert.equal(resolveDustPass({speed:11,profile:firstOne}).damage,3);
+ assert.equal(resolveDustPass({speed:11,profile:ordinary}).damage,5);assert.equal(resolveDustPass({speed:11,profile:firstOne}).damage,4);
  assert.equal(resolveDustPass({speed:16,profile:firstOne,smallCraft:true}).damage,1);
 });
 test('nebula applies all published effects; First Ones ignore its thruster and jinking penalties only',()=>{

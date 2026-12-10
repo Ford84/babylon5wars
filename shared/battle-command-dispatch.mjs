@@ -1,3 +1,4 @@
+import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {noteEnormousEntry,advanceEnormousCollision} from './enormous-collision.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {advanceEnergyMineAttack} from './energy-mine-battle.mjs';
@@ -85,10 +86,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
     const applied=effect.damage?applyTerrainSmallCraftDamage({unit,damage:effect.damage,direction:incoming,die,turn:s.turn,armourBypass:true}):{trace:[]};record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,effectiveThickness:effect.effectiveThickness,speedDuringPass:speed,damage:effect.damage,damageType:effect.damage?'unarmoured-atmospheric-volley':null,damageTrace:applied.trace});
    }else if(entry.hazardType==='asteroid'){
     const roll=die(10),impact=resolveAsteroidImpact({speed,roll,profile}),applied=applyTerrainSmallCraftDamage({unit,damage:impact.damage,direction:incoming,die,turn:s.turn});record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,...impact,roll,damageTrace:applied.trace});
+   }else if(entry.hazardType==='debris'){applyDebrisEntry(s,unit,hazard,incoming,die);
    }else if(entry.hazardType==='meteor-swarm'){
     const roll=die(20),size=unit.kind==='fighter-flight'?'fighter':'shuttle',meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0}),hits=[];for(let i=0;i<meteor.hits;i++){const damageRoll=die(10),damage=speed+damageRoll,result=applyTerrainSmallCraftDamage({unit,damage,direction:incoming,die,turn:s.turn});hits.push({damageRoll,damage,...result});}record(s,'terrain_hazard_resolved',{shipId:unit.id,...entry,roll,...meteor,damage:hits.reduce((n,x)=>n+x.damage,0),hits});
    }else record(s,'terrain_hazard_entered',{shipId:unit.id,...entry});
   }}
+  if((unit.q!==before.q||unit.r!==before.r)&&unit.status==='deployed'){const contact=resolveTerrainSurface(s,unit,die);if(contact){s.unitLocks[unit.id]=true;checkVictory(s);settleAutomaticActions(s,die);return s;}}
   refreshBattleChameleons(s,effectiveCondition);
   if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});

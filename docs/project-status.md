@@ -284,3 +284,6 @@ Host setup now supports four battlefield types using the existing database field
 
 ## Model viewer presentation restoration
 Restore the pre-#260 camera angle, automatic orbit and per-projection camera persistence across model selections. Remove the Forward/Aft labels and forced forward reset; retain #271 asset-local orientation corrections and individual formation facing. Restore the previous desktop diagnostic with explicit marker-absence checks. Candidate CI and deployment not yet verified.
+
+## Terrain stage 3 candidate
+Source-reviewed surface collision and landing, gravity collision, raking asteroid damage, First One dust and storm corrections, debris impact and planetary/moon debris expansion. Stage 2 PR #270 remains separate and needs reconciliation with intervening main commits/assets. Landing takeoff/crew recovery UI, optional drifting debris, player-selected defensive meteor/debris fire and complete nebula/dark matter acceptance remain outstanding. Focused tests added; exact-head CI pending.
