@@ -1,0 +1,51 @@
+{
+  "fonts": [
+    {
+      "family": "Badloc ICG",
+      "count": 2,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "OCR-A BT",
+      "count": 3,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "count": 47,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "Omni Black",
+      "count": 12,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "City",
+      "count": 120,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    },
+    {
+      "family": "City Medium Italic",
+      "count": 12,
+      "loaded": true,
+      "missingSamples": [],
+      "nonCustom": []
+    }
+  ],
+  "substitutions": 0,
+  "spacing": 57,
+  "id": "vorlon-heavy-destroyer-v1-2e-wa",
+  "warnings": [],
+  "svgSha256": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f"
+}
