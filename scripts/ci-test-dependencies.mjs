@@ -10,6 +10,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
  entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
  entry('map-environment',/^(shared\/map-environment\.mjs|src\/(?:ScenarioMapOverlay|BattleSetupPanel)\.jsx)$/,'map-environment planet-cracker-scenario-ui'),
+ entry('setup-panel',/^src\/BattleSetupPanel\.jsx$/,'fleet-setup'),
  entry('weapon-visuals',/^(shared\/weapon-effects\.mjs|src\/(?:WeaponEffects\.jsx|weapon-effects-3d\.js))$/,'weapon-effects'),
  entry('movement-primitives',/^shared\/(movement-rules|advanced-movement|movement-options|manoeuvre-thrusters|speed-integration|staged-movement|sustained-movement-history)\.mjs$/,'movement-rules advanced-movement map-camera'),
  entry('movement-integration',/^(shared\/(battle-movement-phase|battle-command-movement|battle-tractors)\.mjs|src\/MovementActions\.jsx)$/,'movement-rules advanced-movement guided-combat battle-phase-registry hyperspace-currents'),
@@ -33,6 +34,13 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('api',/^worker\/(index|account-routes|auth)\.mjs$/,'worker-smoke automated-api battle-persistence'),
 ]);
 const exemptShared=new Set(['shared/imported-ships.mjs','shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs','shared/ship-races.mjs','shared/showcase-sheets.mjs','shared/small-craft-card.mjs','shared/ship-activation.mjs','shared/ship-activation-registry.mjs','shared/imported-ship-serialization.mjs']);
+// Direct test imports supplement the explicit integration mapping for runtime
+// code. Do not expand a model registry or source-only hull import into a
+// transitive, fleet-wide dependency scan.
+const directScanExempt=new Set(['shared/ship-assets.mjs','shared/visual-size-catalogue.mjs','src/showcase-model-geometry.js','src/showcase-camera.js','shared/ship-catalog.mjs','shared/hull-registry.mjs','shared/fighter-catalog.mjs']);
+export function directImportPaths(paths){
+ return paths.filter(p=>/^(shared|worker|src)\/.+\.(mjs|js|jsx)$/.test(p)&&!p.startsWith('shared/ships/')&&!exemptShared.has(p)&&!directScanExempt.has(p));
+}
 const exemptUI=new Set(['src/VorchanShowcase.jsx','src/ModelViewport.jsx','src/ShowcaseSheet.jsx','src/showcase-camera.js','src/model-loaders.js','src/style.css']);
 export function domainTestPlan(paths){
  const domains=new Set(),tests=new Set(),unmapped=new Set(),unmappedUI=new Set();
