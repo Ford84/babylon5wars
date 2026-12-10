@@ -51,31 +51,14 @@ try{
  await modelButton.click();
  const canvas=page.locator('.model-showcase-canvas canvas');await canvas.waitFor();
  await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
- // The actual camera and grid labels share the tactical -Z bow convention.
- const modelHost=page.locator('.model-showcase-canvas');
- const forward=modelHost.locator('[data-grid-direction="forward"]'),aft=modelHost.locator('[data-grid-direction="aft"]');
- async function assertForwardView(){
-  await page.waitForFunction(()=>{const y=Number(document.querySelector('.model-showcase-canvas')?.dataset.cameraAzimuth);return Number.isFinite(y)&&Math.abs(Math.abs(y)-Math.PI)<1e-5;});
-  assert.equal(await forward.textContent(),'Forward');assert.equal(await aft.textContent(),'Aft');
-  assert.equal(await forward.getAttribute('data-world-z'),'-36');assert.equal(await aft.getAttribute('data-world-z'),'36');
-  assert.ok(await forward.isVisible());assert.ok(await aft.isVisible());
-  assert.ok((await forward.boundingBox()).y>(await aft.boundingBox()).y,'Forward marker should be nearer the viewer on the grid');
- }
- await assertForwardView();
+ assert.equal(await page.locator('.model-showcase-canvas [data-grid-direction]').count(),0,'Viewer must not display orientation markers');
+ assert.equal(await page.getByRole('button',{name:'Reset Forward View',exact:true}).count(),0,'Viewer must not force a forward reset');
  // Exercise the live renderer and real OrbitControls pointer capture, not an unloaded canvas.
  await canvas.scrollIntoViewIfNeeded();
  const box=await canvas.boundingBox();assert.ok(box&&box.width>0&&box.height>0);
  assert.ok(box.y+box.height/2>=0&&box.y+box.height/2<900,'Live canvas drag must be inside the viewport');
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+12,{steps:5});await page.mouse.up();
- await page.waitForFunction(()=>Math.abs(Math.abs(Number(document.querySelector('.model-showcase-canvas')?.dataset.cameraAzimuth))-Math.PI)>.05);
- await page.getByRole('button',{name:'Reset Forward View',exact:true}).click();await assertForwardView();
- const azimuth=await modelHost.getAttribute('data-camera-azimuth');await sleep(250);assert.equal(await modelHost.getAttribute('data-camera-azimuth'),azimuth,'Viewer must not auto-rotate');
- // Changing models starts bow-on even after the previous model was orbited.
- await canvas.scrollIntoViewIfNeeded();const again=await canvas.boundingBox();await page.mouse.move(again.x+again.width/2,again.y+again.height/2);await page.mouse.down();await page.mouse.move(again.x+again.width/2+70,again.y+again.height/2,{steps:5});await page.mouse.up();
- await page.waitForFunction(()=>Math.abs(Math.abs(Number(document.querySelector('.model-showcase-canvas')?.dataset.cameraAzimuth))-Math.PI)>.05);
- await page.locator('#vorchan-model-choice').selectOption('sentri');await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});await assertForwardView();
- await page.locator('#vorchan-model-choice').selectOption('attack-cruiser-rc2');await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});await assertForwardView();
  const handle=await canvas.elementHandle();
  // A real wheel gesture over the canvas must scroll the document, not zoom.
  async function checkWheel(view=canvas){
