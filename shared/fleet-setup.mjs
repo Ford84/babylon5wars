@@ -1,3 +1,4 @@
+import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
 import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
 import {purchaseAssaultTelepaths} from './telepathic-attacks.mjs';
@@ -102,8 +103,8 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
-  const service=[...services][0],hulls=fleet.map(x=>reviewedVorlonDeploymentHull(lookup(x.catalogId)));
-  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);
+  const service=[...services][0],hulls=fleet.map(x=>reviewedShadowDeploymentHull(reviewedVorlonDeploymentHull(lookup(x.catalogId))));
+  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);for(const h of hulls)validateShadowEra(h,era);
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,

@@ -1,3 +1,4 @@
+import {primordialPilotProtection} from './shadow-primordial.mjs';
 import {isSlicer,isFullSlicer,fullSlicerDamageFormula,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {phaseDamageFatal} from './shadow-phasing.mjs';
@@ -148,13 +149,16 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  if(erosion){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+1;}
  const postArmour=Math.max(0,damage-armour-adaptive),hull=hullProfile(next.libraryId),absorption=bypassDiffuser?{penetrating:postArmour,absorbed:0,tendrilId:null}:absorbShadowTrack(hull,next,postArmour,{...diffuserContext,systemId:id},chooseDiffuser),penetrated=absorption.penetrating;
  // Shadow Flash overflow starts a fresh location roll if a tendril absorbs anything.
- const marked=flashShadow&&absorption.absorbed?0:Math.min(remaining,penetrated);
+ const flashDeferred=flashShadow&&absorption.absorbed;
+ const protection=primordialPilotProtection(hull,next,s,flashDeferred?0:penetrated);
+ if(protection.ignored)next.primordialPilotHitIgnored=true;
+ const marked=flashDeferred?0:Math.min(remaining,protection.penetrating);
  next.tracks[id]={marked:previous+marked};
  if(marked)phaseDamageFatal(next,id,previous+marked);
  if(marked&&s.kind==='energy-diffuser')markDiffuserDestroyed(hull,next,id);
  if(marked&&s.kind!=='cargo'&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter||ignorePermanentArmour?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
- return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
+ trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter||ignorePermanentArmour?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,...(protection.ignored?{primordialPilotHitIgnored:protection.ignored}:{}),damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked-protection.ignored),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
+ return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked-protection.ignored);
 }
 export function applyVorchanStandardVolley(args){
  const h=hullProfile(args.state?.libraryId);

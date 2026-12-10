@@ -1,3 +1,4 @@
+import {shadowPain} from './shadow-primordial.mjs';
 import {shadowDiffuserState,diffuserOnline} from './shadow-diffusers.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {movementHeading} from './movement-rules.mjs';
@@ -106,7 +107,7 @@ function refreshLateShadowPain(t,turn){
  // newly marked cells without re-running the closed critical queue.
  const marked=t.condition.damage.tracks;
  const damage=Object.entries(p.marked).reduce((n,[id,start])=>n+Math.max(0,(marked[id]?.marked??0)-start),0);
- Object.assign(p,{penetratingDamage:damage,pain:Math.floor((damage+p.tendrilLoss)/10),penaltyTurn:turn+1});
+ Object.assign(p,{penetratingDamage:damage,pain:shadowPain(hullProfile(t.libraryId),damage,p.tendrilLoss),penaltyTurn:turn+1});
 }
 const heading=u=>Math.abs(u.speed)===0?null:movementHeading(u);
 function recoveryDevices(h,d){

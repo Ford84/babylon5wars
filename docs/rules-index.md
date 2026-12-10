@@ -378,3 +378,7 @@ Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/
 - Stage 7 recovery adapter: dedicated landing options, chosen carrier diffuser, no-armour/no-second-diffuser overflow damage route, released structure link and next-turn replenishment, late pain and phase UI. Random system selection and late critical timing are documented provisional decisions, pending battle acceptance.
 
 - Stage 7 follow-up: Compendium PDF p57 default fighter interception, distinct three-shot UI/defensive identities, fighter diffuser display and strict link validation. Original nine committed pure tests re-executed successfully; additional core and integration tests prepared.
+
+
+## Shadow Stage 8 — Primordial Shadow Technology
+Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Cruiser and Ancient Shadow cards. Staged source-locked upgrades, pilot first-hit/pain rules, era exclusions/33% limit, telepathy eligibility and pricing, autonomous fighter modifiers and symmetric diffuser/tendril enhancement planner. Eleven isolated cases passed; no activation. See docs/shadow-primordial.md.

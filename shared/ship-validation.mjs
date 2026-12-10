@@ -1,3 +1,4 @@
+import {primordialProfileIssues} from './shadow-primordial.mjs';
 import {fighterBombCarrierIssues} from './shadow-fighter-bomb-carrier.mjs';
 import {phasingIssues} from './shadow-phasing.mjs';
 import {diffuserIssues} from './shadow-diffusers.mjs';
@@ -27,6 +28,7 @@ export function validateShipRecord(ship){
  for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
  for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
  for(const issue of shadowStage1Issues(ship))bad(issue.path,issue.message);
+ for(const issue of primordialProfileIssues(ship))bad(issue.path,issue.message);
  for(const issue of fighterBombCarrierIssues(ship))bad(issue.path,issue.message);
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);

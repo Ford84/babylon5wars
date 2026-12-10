@@ -1,3 +1,4 @@
+import {shadowPain} from './shadow-primordial.mjs';
 // B5W 2E Rules Compendium PDF pp236–237,239,242. No activation.
 // Explicit per-hull capabilities, not race/faction or First One technology alone.
 export const hasShadowLayout=h=>h?.shadow?.primaryOnly===true;
@@ -12,7 +13,7 @@ export function shadowStage1Issues(h){
  if(h?.shadow===undefined)return [];
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!h.shadow||typeof h.shadow!=='object'||Array.isArray(h.shadow))return [{path:'shadow',message:'Invalid Shadow capability profile'}];
- const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions','phasingDrive','fighterBomb'];
+ const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions','phasingDrive','fighterBomb','primordial'];
  if(Object.keys(h.shadow).some(k=>k!=='diffusers'&&(!keys.includes(k)||typeof h.shadow[k]!=='boolean')))bad('shadow','Unreviewed Shadow capability');
  if(h.selectable===true||h.automaticCombatReady===true)bad('shadow','Stage 1 only; diffuser, phasing and weapon integration not reviewed');
  if(hasShadowLayout(h)){
@@ -65,7 +66,7 @@ export function finishShadowPilotTurn(h,condition,turn){
  if(p?.turn!==turn)fail('Missing start-of-turn pilot damage snapshot');
  if(p.closed)return condition;
  const damage=Object.entries(p.marked).reduce((n,[id,start])=>n+Math.max(0,(condition.damage.tracks[id]?.marked??0)-start),0);
- return {...condition,shadowPilot:{...p,closed:true,penetratingDamage:damage,penaltyTurn:turn+1,pain:Math.floor((damage+p.tendrilLoss)/10)}};
+ return {...condition,shadowPilot:{...p,closed:true,penetratingDamage:damage,penaltyTurn:turn+1,pain:shadowPain(h,damage,p.tendrilLoss)}};
 }
 export function shadowPilotEffects(h,condition,turn){
  if(!hasIntegratedPilot(h))return {pain:0,wounds:0,penalty:0,destroyed:false};
