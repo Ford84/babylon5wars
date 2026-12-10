@@ -1,3 +1,4 @@
+import {planetKillerScenarioValuation,planetKillerWeightedLayout} from './planet-killer-source-layout.mjs';
 import {chameleonEquipmentIssues} from './chameleon-sensors.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -23,7 +24,7 @@ export function validateShipRecord(ship){
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- if(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true)bad('combatPoints','Zero requires explicitly provisional unknown printed valuation');
+ if(!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires explicitly provisional unknown printed valuation; N/A is restricted to the exact scenario-only Planet-Killer');
  for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
@@ -32,6 +33,7 @@ export function validateShipRecord(ship){
  if(!systems.length)bad('scs.systems','Missing systems');
  unique(systems,'scs.systems');const weaponIds=unique(weapons,'weapons');unique(mounts,'weaponMounts');
  const boxes=new Set(),numbers=new Set();let total=0;
+ if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1))&&(!planetKillerScenarioValuation(ship)||!planetKillerWeightedLayout(ship)||systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1&&(s.kind!=='structure'||b.value!==10)))))bad('scs.systems','Invalid source-specific weighted damage cells');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');

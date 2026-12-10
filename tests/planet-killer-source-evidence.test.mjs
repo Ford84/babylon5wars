@@ -31,3 +31,28 @@ test('existing capacitor engine accepts the transcribed 100 capacity, 10 recharg
  let state=createVorlonPower(profile,{power_capacitor:80});state=beforeVorlonMovement(beginVorlonPower(state,1),1);assert.equal(state.capacitors.power_capacitor.charge,90);
  state=reconcileCapacitors(profile,state,{damage:{tracks:{power_capacitor:{marked:25}}}});assert.equal(state.capacitors.power_capacitor.intact,75);assert.equal(state.capacitors.power_capacitor.charge,75);
 });
+
+import {planetKillerScenarioValuation,planetKillerWeightedLayout} from '../shared/planet-killer-source-layout.mjs';
+import {isStarbase,systemDamageCapacity,damageCellCapacity,weightedDamageMarkers} from '../shared/starbase-rules.mjs';
+import {beginSelfRepairTurn,selfRepairOptions,applySelfRepair} from '../shared/self-repair.mjs';
+const weighted={...profile,scenarioOnly:true,selectable:false,combatPoints:null,scs:{systems:d.systems.map(s=>({...s,boxes:s.printedBoxes}))}};
+test('mobile weighted tracks use existing base arithmetic without base classification',()=>{
+ assert.equal(isStarbase(weighted),false);assert.equal(planetKillerWeightedLayout(weighted),true);assert.equal(planetKillerScenarioValuation(weighted),true);
+ const s=weighted.scs.systems.find(x=>x.id==='forward_structure');
+ assert.equal(systemDamageCapacity(weighted,s),216);
+ assert.equal(damageCellCapacity(weighted,s,s.damageBoxes[0]),10);
+ assert.equal(systemDamageCapacity({...weighted,id:'unreviewed'},s),108);
+ assert.equal(planetKillerScenarioValuation({...weighted,selectable:true}),false);
+ assert.equal(planetKillerScenarioValuation({...weighted,combatPoints:0}),false);
+ for(const n of [0,1,9,10,119,120,121,215,216]){
+  const m=weightedDamageMarkers(weighted,s,n);assert.equal(m.reduce((v,b)=>v+b.markedDamagePoints,0),n);assert.ok(m.every(b=>b.markedDamagePoints<=b.damageCapacity));assert.equal(new Set(m.map(b=>b.id)).size,m.length);
+ }
+ assert.throws(()=>weightedDamageMarkers(weighted,s,217));
+});
+test('self-repair accepts surviving weighted structure beyond its physical cell count',()=>{
+ const damage={tracks:Object.fromEntries(weighted.scs.systems.map(s=>[s.id,{marked:s.id==='forward_structure'?150:0}])),destroyedSections:[],shipDestroyed:false};
+ const condition=beginSelfRepairTurn(weighted,{damage},1);
+ const repair=selfRepairOptions(weighted,condition,1).find(x=>x.systemId==='self_repair');
+ assert.equal(repair.available,12);assert.equal(repair.targets.find(x=>x.systemId==='forward_structure').boxes,150);
+ const repaired=applySelfRepair(weighted,condition,1,[{repairSystemId:'self_repair',systemId:'forward_structure',boxes:12}]);assert.equal(repaired.damage.tracks.forward_structure.marked,138);
+});
