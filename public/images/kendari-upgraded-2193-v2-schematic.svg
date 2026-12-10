@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="612" height="792" viewBox="0 0 612 792">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="612" height="792" viewBox="0 0 612 792" aria-label="Centauri Kendari Fleet Scout (Upgraded) — 2193-2195 — 625 points">
 <defs>
 <path id="font_1_46" d="M.42135693 0 .6059324 .61099246V0H.68516179V.72898867H.5690173L.37814964 .09399414 .18366875 .72898867H.06752426V0H.14675366V.61099246L.33312888 0H.42135693Z"/>
 <path id="font_1_34" d="M.3993815 .21899414 .4625723 0H.5502038L.33449359 .72898867H.23338823L.014322398 0H.097736869L.16261193 .21899414H.3993815M.37747363 .29699708H.18198702L.28310523 .6289978 .37747363 .29699708Z"/>
@@ -4204,24 +4204,80 @@ kkkv/9k="/>
 <use data-text="h" xlink:href="#font_1_73" transform="matrix(9,0,0,-9,140.16219,178.75891)" fill="#231f20"/>
 <use data-text="i" xlink:href="#font_1_74" transform="matrix(9,0,0,-9,144.66219,178.75891)" fill="#231f20"/>
 <use data-text="p" xlink:href="#font_1_81" transform="matrix(9,0,0,-9,146.91219,178.75891)" fill="#231f20"/>
-<use data-text="S" xlink:href="#font_1_52" transform="matrix(9,0,0,-9,111.2812,188.75891)" fill="#231f20"/>
-<use data-text="e" xlink:href="#font_1_70" transform="matrix(9,0,0,-9,115.9702,188.75891)" fill="#231f20"/>
-<use data-text="r" xlink:href="#font_1_83" transform="matrix(9,0,0,-9,119.90321,188.75891)" fill="#231f20"/>
-<use data-text="v" xlink:href="#font_1_87" transform="matrix(9,0,0,-9,123.27821,188.75891)" fill="#231f20"/>
-<use data-text="i" xlink:href="#font_1_74" transform="matrix(9,0,0,-9,127.21121,188.75891)" fill="#231f20"/>
-<use data-text="c" xlink:href="#font_1_68" transform="matrix(9,0,0,-9,129.46121,188.75891)" fill="#231f20"/>
-<use data-text="e" xlink:href="#font_1_70" transform="matrix(9,0,0,-9,133.21421,188.75891)" fill="#231f20"/>
-<use data-text=":" xlink:href="#font_1_27" transform="matrix(9,0,0,-9,137.14722,188.75891)" fill="#231f20"/>
-<use data-text=" " xlink:href="#font_1_1" transform="matrix(9,0,0,-9,139.20822,188.75891)" fill="#231f20"/>
-<use data-text="2" xlink:href="#font_1_19" transform="matrix(9,0,0,-9,141.64722,188.75891)" fill="#231f20"/>
-<use data-text="1" xlink:href="#font_1_18" transform="matrix(9,0,0,-9,146.52522,188.75891)" fill="#231f20"/>
-<use data-text="9" xlink:href="#font_1_26" transform="matrix(9,0,0,-9,151.40322,188.75891)" fill="#231f20"/>
-<use data-text="3" xlink:href="#font_1_20" transform="matrix(9,0,0,-9,156.28122,188.75891)" fill="#231f20"/>
-<use data-text="-" xlink:href="#font_1_14" transform="matrix(9,0,0,-9,161.15922,188.75891)" fill="#231f20"/>
-<use data-text="2" xlink:href="#font_1_19" transform="matrix(9,0,0,-9,164.15622,188.75891)" fill="#231f20"/>
-<use data-text="1" xlink:href="#font_1_18" transform="matrix(9,0,0,-9,169.03422,188.75891)" fill="#231f20"/>
-<use data-text="9" xlink:href="#font_1_26" transform="matrix(9,0,0,-9,173.91222,188.75891)" fill="#231f20"/>
-<use data-text="5" xlink:href="#font_1_22" transform="matrix(9,0,0,-9,178.79022,188.75891)" fill="#231f20"/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4249,22 +4305,22 @@ kkkv/9k="/>
 <use data-text="h" xlink:href="#font_1_73" transform="matrix(9,0,0,-9,270.50883,89.75)" fill="#231f20"/>
 <use data-text="i" xlink:href="#font_1_74" transform="matrix(9,0,0,-9,275.00883,89.75)" fill="#231f20"/>
 <use data-text="p" xlink:href="#font_1_81" transform="matrix(9,0,0,-9,277.25883,89.75)" fill="#231f20"/>
-<use data-text="I" xlink:href="#font_1_42" transform="matrix(9,0,0,-9,216.5088,99.75)" fill="#231f20"/>
-<use data-text="n" xlink:href="#font_1_79" transform="matrix(9,0,0,-9,218.9478,99.75)" fill="#231f20"/>
-<use data-text=" " xlink:href="#font_1_1" transform="matrix(9,0,0,-9,223.4478,99.75)" fill="#231f20"/>
-<use data-text="S" xlink:href="#font_1_52" transform="matrix(9,0,0,-9,225.8868,99.75)" fill="#231f20"/>
-<use data-text="e" xlink:href="#font_1_70" transform="matrix(9,0,0,-9,230.57579,99.75)" fill="#231f20"/>
-<use data-text="r" xlink:href="#font_1_83" transform="matrix(9,0,0,-9,234.50879,99.75)" fill="#231f20"/>
-<use data-text="v" xlink:href="#font_1_87" transform="matrix(9,0,0,-9,237.88379,99.75)" fill="#231f20"/>
-<use data-text="i" xlink:href="#font_1_74" transform="matrix(9,0,0,-9,241.81679,99.75)" fill="#231f20"/>
-<use data-text="c" xlink:href="#font_1_68" transform="matrix(9,0,0,-9,244.06679,99.75)" fill="#231f20"/>
-<use data-text="e" xlink:href="#font_1_70" transform="matrix(9,0,0,-9,247.8198,99.75)" fill="#231f20"/>
-<use data-text=":" xlink:href="#font_1_27" transform="matrix(9,0,0,-9,251.75279,99.75)" fill="#231f20"/>
-<use data-text=" " xlink:href="#font_1_1" transform="matrix(9,0,0,-9,253.8138,99.75)" fill="#231f20"/>
-<use data-text="2" xlink:href="#font_1_19" transform="matrix(9,0,0,-9,256.2528,99.75)" fill="#231f20"/>
-<use data-text="1" xlink:href="#font_1_18" transform="matrix(9,0,0,-9,261.1308,99.75)" fill="#231f20"/>
-<use data-text="9" xlink:href="#font_1_26" transform="matrix(9,0,0,-9,266.0088,99.75)" fill="#231f20"/>
-<use data-text="3" xlink:href="#font_1_20" transform="matrix(9,0,0,-9,270.88679,99.75)" fill="#231f20"/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <use data-text="P" xlink:href="#font_1_49" transform="matrix(9,0,0,-9,216.5088,109.75)" fill="#231f20"/>
 <use data-text="o" xlink:href="#font_1_80" transform="matrix(9,0,0,-9,221.0088,109.75)" fill="#231f20"/>
 <use data-text="i" xlink:href="#font_1_74" transform="matrix(9,0,0,-9,225.1308,109.75)" fill="#231f20"/>
@@ -5109,4 +5165,24 @@ kkkv/9k="/>
   </g>
 </g>
 <!-- End Kendari exterior illustration -->
+<g aria-label="Service: 2193-2195">
+<use data-text="S" xlink:href="#font_1_52" transform="matrix(9.00000,0,0,-9.00000,216.50880,99.75000)" fill="#231f20"/>
+<use data-text="e" xlink:href="#font_1_70" transform="matrix(9.00000,0,0,-9.00000,221.19780,99.75000)" fill="#231f20"/>
+<use data-text="r" xlink:href="#font_1_83" transform="matrix(9.00000,0,0,-9.00000,225.13081,99.75000)" fill="#231f20"/>
+<use data-text="v" xlink:href="#font_1_87" transform="matrix(9.00000,0,0,-9.00000,228.50581,99.75000)" fill="#231f20"/>
+<use data-text="i" xlink:href="#font_1_74" transform="matrix(9.00000,0,0,-9.00000,232.43881,99.75000)" fill="#231f20"/>
+<use data-text="c" xlink:href="#font_1_68" transform="matrix(9.00000,0,0,-9.00000,234.68881,99.75000)" fill="#231f20"/>
+<use data-text="e" xlink:href="#font_1_70" transform="matrix(9.00000,0,0,-9.00000,238.44181,99.75000)" fill="#231f20"/>
+<use data-text=":" xlink:href="#font_1_27" transform="matrix(9.00000,0,0,-9.00000,242.37481,99.75000)" fill="#231f20"/>
+<use data-text=" " xlink:href="#font_1_1" transform="matrix(9.00000,0,0,-9.00000,244.43581,99.75000)" fill="#231f20"/>
+<use data-text="2" xlink:href="#font_1_19" transform="matrix(9.00000,0,0,-9.00000,246.87481,99.75000)" fill="#231f20"/>
+<use data-text="1" xlink:href="#font_1_18" transform="matrix(9.00000,0,0,-9.00000,251.75281,99.75000)" fill="#231f20"/>
+<use data-text="9" xlink:href="#font_1_26" transform="matrix(9.00000,0,0,-9.00000,256.63081,99.75000)" fill="#231f20"/>
+<use data-text="3" xlink:href="#font_1_20" transform="matrix(9.00000,0,0,-9.00000,261.50881,99.75000)" fill="#231f20"/>
+<use data-text="-" xlink:href="#font_1_14" transform="matrix(9.00000,0,0,-9.00000,266.38681,99.75000)" fill="#231f20"/>
+<use data-text="2" xlink:href="#font_1_19" transform="matrix(9.00000,0,0,-9.00000,269.38381,99.75000)" fill="#231f20"/>
+<use data-text="1" xlink:href="#font_1_18" transform="matrix(9.00000,0,0,-9.00000,274.26181,99.75000)" fill="#231f20"/>
+<use data-text="9" xlink:href="#font_1_26" transform="matrix(9.00000,0,0,-9.00000,279.13981,99.75000)" fill="#231f20"/>
+<use data-text="5" xlink:href="#font_1_22" transform="matrix(9.00000,0,0,-9.00000,284.01781,99.75000)" fill="#231f20"/>
+</g>
 </svg>

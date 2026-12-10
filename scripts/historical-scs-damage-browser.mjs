@@ -7,6 +7,7 @@ export const BATCH2_HISTORICAL_IDS=Object.freeze([
  'centauri-varilon-v1-2e-v6','centauri-varilon-v1-2e-v6-2005',
  'centauri-navask-v2-2e-wcr','centauri-navask-v2-2e-wcr-2002'
 ]);
+export const BATCH3_HISTORICAL_IDS=Object.freeze(["centauri-accelerator-primus-v1-2e-s5","centauri-accelerator-primus-v1-2e-s5-2206","centauri-kendari-upgraded-v2-2e-sf2","centauri-kendari-upgraded-v2-2e-sf2-2196"]);
 export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
  'centauri-lupa-escort-v2-2e-v4','centauri-lupa-matter-v2-2e-v4',
  'centauri-lupa-particle-v2-2e-v4','centauri-lupa-plasma-v2-2e-v4',
@@ -15,14 +16,15 @@ export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
 export async function checkBatch2DamageAlignment(page,id,dir){
  const repaired=CENTAURI_REPAIRED_SCS_IDS.includes(id);
  const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
- if(!repaired&&!reviewedBase&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
+ const batch3=BATCH3_HISTORICAL_IDS.includes(id);
+ if(!repaired&&!reviewedBase&&!batch3&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
  const h=hullProfile(id),systems=h.scs.systems.flatMap(s=>s.damageBoxes),
   ordinary=h.smallCraftDamageTracks?.ordinaryShuttles?.flat()??[],
   surplus=repaired?(h.smallCraftDamageTracks?.sourceOnlySurplusShuttleTracks?.flat()??[]):[],
   boxes=[...systems,...ordinary,...surplus];
  assert.equal(systems.length,h.damageDiagram.totalBoxes);
  assert.equal(ordinary.length,h.damageDiagram.smallCraftBoxes??0);
- if(repaired||reviewedBase){
+ if(repaired||reviewedBase||batch3){
   const sheet=page.locator('svg.live-scs-page').first();
   const markerSelector=':scope > g > rect[fill="#df1538"]';
   const readMarkers=()=>sheet.evaluate((svg,selector)=>[...svg.querySelectorAll(selector)].map(r=>{
@@ -32,7 +34,7 @@ export async function checkBatch2DamageAlignment(page,id,dir){
   assert.deepEqual(await readMarkers(),[],id+' initially undamaged');
   await page.locator('#damage-all').click();
   const expected=[...systems,...ordinary].map(b=>b.rect);
-  await page.waitForFunction(({n,selector})=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===n,{n:expected.length,selector:markerSelector});
+  await page.waitForFunction(({n,selector})=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===n,{n:expected.length,selector:markerSelector}).catch(async error=>{throw new Error(id+' actual damage overlay count: expected '+expected.length+', observed '+(await readMarkers()).length,{cause:error});});
   const sortRects=rects=>rects.map(r=>r.map(n=>n.toFixed(4)).join(',')).sort();
   assert.deepEqual(sortRects(await readMarkers()),sortRects(expected),id+' actual game damage overlays');
   const surplusMarkers=await sheet.locator('g[data-craft-track="sourceOnlySurplusShuttleTracks"]').evaluateAll(gs=>gs.map(g=>({marked:g.getAttribute('data-marked'),craft:g.getAttribute('data-craft-id')})));
