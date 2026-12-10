@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {hullProfile,hullSystems,hullWeapon} from '../../shared/hull-registry.mjs';
 import {validateShipRecord} from '../../shared/ship-validation.mjs';
+import {systemDamageCapacity} from '../../shared/starbase-rules.mjs';
 import {newCondition,effectiveCondition} from '../../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../../shared/weapon-resolution.mjs';
 import {ballisticProfile} from '../../shared/ballistic-battle.mjs';
@@ -18,7 +19,9 @@ export function assertHullAcceptance(record){
  for(const id of expected)assert.equal(fresh.damage.tracks[id].marked,0);
  const track=systems.find(s=>s.boxes>0&&Object.hasOwn(fresh.damage.tracks,s.id));
  assert.ok(track,'At least one damage track');
- fresh.damage.tracks[track.id].marked=track.boxes;
+ const capacity=systemDamageCapacity(h,track);
+ if(capacity>track.boxes){fresh.damage.tracks[track.id].marked=track.boxes;assert.ok(!effectiveCondition({libraryId:h.id,condition:fresh},1).destroyedSystems.includes(track.id),'Physical megabox count is not damage capacity');}
+ fresh.damage.tracks[track.id].marked=capacity;
  assert.equal(second.damage.tracks[track.id].marked,0,'Independent damage state');
  const condition=effectiveCondition({libraryId:h.id,condition:fresh},1);
  assert.ok(condition.destroyedSystems.includes(track.id),'Damage is reflected in effective condition');
