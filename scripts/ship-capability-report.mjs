@@ -76,7 +76,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const capacitor=h.powerModel==='capacitor';
  const reviewedVorlon=reviewedBattleDestroyerProfile(h)&&['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy','first-one-advanced-armour'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
  const reviewedLightCruiser=reviewedLightCruiserProfile(h)&&['vorlon-capacitor-power','vorlon-light-cruiser-lightning-profile'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
- if(capacitor){if(reviewedVorlon||reviewedLightCruiser||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h))check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
+ if(capacitor){if(reviewedVorlon||reviewedLightCruiser||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h)||reviewedVorlonCapacitorProfile(h))check('power','powerModel',true,'');else unsupported('power','powerModel','Capacitor hull needs an explicitly reviewed supported runtime profile');}
  if(hasFirstOneCapability(h,'advancedArmour'))check('defence','firstOne.capabilities.advancedArmour',true,'Shared advanced armour resolution is available; source review remains required');
  if(hasFirstOneCapability(h,'advancedSensors'))check('ew','firstOne.capabilities.advancedSensors',true,'Shared advanced sensor targeting and EW resolution is available; source review remains required');
  if(hasFirstOneCapability(h,'selfRepair'))check('repair','firstOne.capabilities.selfRepair',ofKind('self-repair').length>0,'Self-repair capability requires at least one printed self-repair system');

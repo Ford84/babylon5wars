@@ -8,7 +8,7 @@ import {adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import React,{useState} from 'react';
 import {hullProfile} from '../shared/vorchar.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
-import {elintBudget,validateElint,ewKey,fixedEWForUnits} from '../shared/elint.mjs';
+import {elintBudget,validateElint,ewKey,fixedEWForUnits,individualFighterEW} from '../shared/elint.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
 function Amount({label,value=0,max,min=1,onChange}){const choices=[0,...Array.from({length:Math.max(0,max-min+1)},(_,i)=>i+min)];if(!choices.includes(value))choices.push(value);return <label>{label}<select aria-label={label} value={value} onChange={e=>onChange(Number(e.target.value))}>{choices.sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}</option>)}</select></label>;}
@@ -21,7 +21,7 @@ export function EWActions(props){
 }
 function EWAllocation({t,ship,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),crew=crewFor(hull),e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(purchasedUsableEW(e,t.powerAllocation)),limit=e.offensiveLimited?Math.floor(available/2):available;
- const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.owner_id!==ship.owner_id)];
+ const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&(x.owner_id!==ship.owner_id||scout&&individualFighterEW(x)))];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
  const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
  const g=graviticShieldConfig(hull),projectors=Object.values(g?.emitters??{}).filter(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,turn,e.destroyedSystems,t.powerAllocation?.deactivated??[]));
@@ -48,7 +48,7 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  {enemies.some(x=>x.kind==='shuttle')&&<p>Each Shuttle Group Shares Its Offensive EW Lock-On (Up To Six Individual Shuttles).</p>}
  {scout&&<fieldset><legend>ELINT Fleet Support</legend><p>Support uses this same EW pool. Ranges for offensive, defensive and disruption support must be legal now and when weapons fire.</p>
  <Amount label="Blanket Protection · 4 EW Per +1 DEW Within 20 Hexes At Fire" min={e.ewLock?1:4} max={available} value={elint.blanket||0} onChange={n=>{setElint(n?{blanket:n,defensive:{},disruption:{}}:{...elint,blanket:0});if(n)setOffensive(old=>Object.fromEntries(Object.entries(old).filter(([id])=>enemies.some(x=>x.id===id))));}}/>
- {!elint.blanket&&<><h3>Offensive Support</h3><p>Spend 1 OEW to link each friendly ship, and at least 2 OEW against its enemy. That ship must commit at least 2 own OEW against the same enemy. Each pair of scout OEW adds +1; only the best scout applies. Both ships must be within 30 hexes of the scout.</p>
+ {!elint.blanket&&<><h3>Offensive Support</h3><p>Spend 1 OEW to link each friendly ship, and at least 2 OEW against its enemy. That ship must commit at least 2 own OEW against the same enemy. Each pair of scout OEW adds +1; only the best scout applies. Both units must be within 30 hexes of the scout. A super-heavy Assault Fighter uses its printed offensive bonus to qualify and receives full ship-rate loans.</p>
  {friends.filter(x=>x.kind!=='shuttle'&&(hexDistance(ship,x)<=30||offensive[x.id])).map(x=><Amount key={x.id} label={'Friendly OEW Link · '+x.label} value={offensive[x.id]||0} max={limit} onChange={n=>setOffensive(old=>({...old,[x.id]:n}))}/>)}
  <h3>Defensive Support</h3><p>Each pair of EW loaned to a friendly unit adds +1 DEW. Maximum range 50 hexes. Loans cannot reduce its defence below zero.</p>
  {friends.filter(x=>hexDistance(ship,x)<=50||elint.defensive?.[x.id]).map(x=><Amount key={x.id} label={'Loan DEW · '+x.label} min={e.ewLock?1:2} value={elint.defensive?.[x.id]||0} max={available} onChange={n=>update('defensive',x.id,n)}/>)}

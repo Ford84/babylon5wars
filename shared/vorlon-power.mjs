@@ -1,3 +1,4 @@
+import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
 // B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
 import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
@@ -63,7 +64,11 @@ export function reviewedHeavyDestroyerProfile(h){
  const caps=h?.scs?.systems?.filter(s=>s.kind==='capacitor')??[],mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
  return h?.id==='vorlon-heavy-destroyer-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&h.vorlonWeaponProfile==='heavyDestroyer'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&caps.length===1&&caps[0].boxes===26&&caps[0].rechargeRate===13&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon'&&m.attachedSections?.length===2).length===2&&mounts.filter(m=>m.weaponId==='discharge-cannon').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===2&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament'].every(r=>rules.has(r))&&!capacitorHullIssues(h,{allowActive:true}).length;
 }
-export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h);
+export function reviewedStrikeCruiserProfile(h){
+ const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
+ return h?.id==='vorlon-strike-cruiser-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&h.vorlonWeaponProfile==='strikeCruiser'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&systems.length===26&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===40&&caps[0].rechargeRate===10&&mounts.length===5&&mounts.filter(m=>m.weaponId==='lightning-gun'&&m.attachedSections?.length===2).length===4&&mounts.filter(m=>m.weaponId==='discharge-pulsar').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===0&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament','vorlon-ship-petals'].every(k=>rules.has(k))&&!capacitorHullIssues(h,{allowActive:true}).length;
+}
+export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h)||reviewedStrikeCruiserProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}
@@ -100,14 +105,15 @@ function rechargeVorlon(state,autonomous=false){
  for(const c of Object.values(n.capacitors)){
   let rate=Math.max(0,c.rechargeRate-c.penalty);
   if(autonomous)rate=Math.floor(rate*.8);
-  if(n.shutdown)rate*=2;c.charge=Math.min(c.intact,c.charge+rate);
+  rate=petalRecharge(rate,{open:n.petalsOpen===true,shutdown:n.shutdown});c.charge=Math.min(c.intact,c.charge+rate);
  }
  n.recharged=true;return n;
 }
 
-export function beginVorlonPower(state,turn,shutdown=false,autonomous=false){
+export function beginVorlonPower(state,turn,shutdown=false,autonomous=false,openPetals=false){
  assert(int(turn)&&turn===state.turn+1&&typeof shutdown==='boolean','Invalid or duplicate power turn');
  const n={...clone(state),turn,shutdown,recharged:false,payments:{}};
+ if(openPetals)n.petalsOpen=true;else delete n.petalsOpen;
  return shutdown?rechargeVorlon(n,autonomous):n;
 }
 
@@ -188,7 +194,7 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
  assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
  const autonomous=vorlonAutonomous(hull,trial);
- let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous);
+ let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous,petalsOpen(hull,trial.condition.damage));
  const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
  // EW is committed before ordinary recharge. Thrust is reserved now and
  // settled immediately after the recharge, before movement begins.

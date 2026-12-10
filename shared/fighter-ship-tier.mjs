@@ -8,7 +8,7 @@ import {fighterFlightStatus,fighterFlightData} from './centauri-combat-data.mjs'
 import {fighterWeaponReadiness} from './fighter-weapons.mjs';
 
 // Snapshot all surviving attackers before applying any ship damage.
-export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],intercepts={},shieldChoices={}},die){
+export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],intercepts={},shieldChoices={},ewContext=null},die){
  const attacks=[],skipped=[],readyFlights=structuredClone(flights);
  for(const order of orders){
   const target=ships.find(s=>s.id===order.targetId);
@@ -16,7 +16,7 @@ export function prepareFighterShipTier({flights,ships,orders,turn,aspects=[],int
   const flight=readyFlights.find(f=>f.id===order.attackerId);
   if(!flight||!fighterFlightStatus(flight).activeCount){skipped.push({...order,reason:'No surviving fighters'});continue;}
   if(order.weaponId?.startsWith('snap-')&&!fighterWeaponReadiness(fighterFlightData(flight.flightType),flight,turn).some(w=>w.id===order.weaponId&&w.ready)){skipped.push({...order,reason:'Missile or launching fighter lost'});continue;}
-  const options={turn,weaponId:order.weaponId??'primary',defenderDirection:aspects.find(a=>a.attackerId===flight.id&&a.targetId===target.id)?.direction??null,intercepts,selectedShieldId:order.weaponId?.startsWith('snap-')?null:laterTierShieldChoice({attacker:flight,target,turn,selectedId:shieldChoices[JSON.stringify(['fighter-flight',flight.id,turn,order.weaponId??'primary'])]})};
+  const options={turn,ewContext,weaponId:order.weaponId??'primary',defenderDirection:aspects.find(a=>a.attackerId===flight.id&&a.targetId===target.id)?.direction??null,intercepts,selectedShieldId:order.weaponId?.startsWith('snap-')?null:laterTierShieldChoice({attacker:flight,target,turn,selectedId:shieldChoices[JSON.stringify(['fighter-flight',flight.id,turn,order.weaponId??'primary'])]})};
   const preview=fighterShipPreview(flight,target,options);
   if(!preview.ready){skipped.push({...order,reason:'Target unavailable or aspect unresolved'});continue;}
   const attack=prepareFighterShipAttack(flight,target,options,die);

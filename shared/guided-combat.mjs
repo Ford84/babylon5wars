@@ -1,3 +1,4 @@
+import {individualFighterEW} from './elint.mjs';
 import {modernShotCard,modernShotModifiers} from './vorlon-modern-weapons.mjs';
 import {isStarbase,chooseBaseSection,basePiercingSections,systemDamageCapacity,baseCalledSystemLocation,baseCalledSection} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
@@ -64,7 +65,7 @@ function prepareLocation(s){
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));r.incoming=direction.requiresChoice?directions[source.id+':'+target.id]:direction.direction;
  s.choices[r.attack.id]={incoming:r.incoming};
  if(r.attack.pulseStack){r.stage='damage_roll';r.actorId=source.owner_id;return;}
- if(target.kind==='fighter-flight'){r.candidates=fighterFlightStatus(r.states[target.id]).activeSlots;r.stage='fighter_slot_choice';r.actorId=target.owner_id;return;}
+ if(target.kind==='fighter-flight'){r.candidates=fighterFlightStatus(r.states[target.id]).activeSlots;if(individualFighterEW(target)&&r.candidates.length===1){r.selected=r.candidates[0];s.choices[r.attack.id].fighterSlot=r.selected;r.stage='damage_roll';r.actorId=source.owner_id;}else{r.stage='fighter_slot_choice';r.actorId=target.owner_id;}return;}
  if(target.kind!=='shuttle'&&(['Pulse','Sustained'].includes(r.attack.mode)||['raking','piercing'].includes(shipModeOrNull(r.attack.mode)?.resolution))){r.raking=true;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(target.kind==='shuttle'){r.chart=null;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction)){

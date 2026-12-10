@@ -42,7 +42,7 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
- const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
+ const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th,target)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
  const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;

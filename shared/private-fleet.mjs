@@ -1,5 +1,5 @@
 import {validateFleet,validateFleetPurchaseGroups,fleetEntryPoints} from './fleet-setup.mjs';
-const fields=['ownerId','catalogId','q','r','facing','speed','fighterFlights','fighterAmmo','fleetService','baseRotation','satelliteControl','combatFlyers','boarding','hangarConversions','missileLoadout'];
+const fields=['ownerId','catalogId','q','r','facing','speed','fighterFlights','fighterAmmo','fleetService','firstOneEra','baseRotation','satelliteControl','combatFlyers','boarding','hangarConversions','missileLoadout'];
 const purchases=fields.slice(6);
 export function validatePrivateFleet(entries,members,ownerId,mapPreset,mode){
  if(!Array.isArray(entries)||entries.some(x=>!x||typeof x!=='object'||Array.isArray(x)||x.ownerId!==ownerId||Object.keys(x).some(k=>!fields.includes(k))))throw new RangeError('Submit only your own fleet and verified purchase fields');

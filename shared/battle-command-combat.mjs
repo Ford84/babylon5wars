@@ -1,3 +1,4 @@
+import {individualFighterEW} from './elint.mjs';
 import {prepareModernFire,settleModernDefence} from './vorlon-combat-bridge.mjs';
 import {modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
@@ -81,7 +82,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
    const p=['fighter-flight','shuttle'].includes(target.kind)?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);
    if(!p.allowed)return [];
-   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire?{individual:true}:{})}];
+   return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire||individualFighterEW(source)?{individual:true}:{})}];
   });
   for(const o of Object.values(s.flyerOrders??{}).flat()){
    const source=activeCombatFlyers(s).find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
