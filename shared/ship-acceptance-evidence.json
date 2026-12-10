@@ -2539,6 +2539,18 @@
         "schematic": "3271002e487068c6dc736b6ba2f3acb5b34b7fc4a46f28cd004eae912b2a8baa",
         "editable": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f"
       }
+    },
+    "centauri-dargan-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-dargan-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+      "sourceReview": "Original Centauri Dargan Strike Cruiser Version 2: 2E/SF p1, reopened from centauri_official.zip; PDF fingerprint verified. Printed 750 CP, service 2258, ramming 230, 16-turn jump, 2/3 speed turn cost, 1/2 speed delay, 3 thrust acceleration, 3+3 pivot, 2+2 roll, defence 15/16, engine efficiency 3/1, zero extra power, initiative 0, 10-EW sensors requiring 6 power, ELINT, restricted 10%, 12 Rutarian fighters, 2 ordinary shuttles (thrust 4, armour 0, defence 8/10). CSS belongs to the 20-box sensors, armour 6; no separate system or power demand. Printed mounts 1–3 Matter Cannon, 4–5 Battle Laser, 6–10 Twin Array; source weapon cards and forward/side/aft/primary hit charts reviewed. Independent exact rounded-to-0.01-point coordinate set comparison matched all 479 system and 20 shuttle squares; no power diamonds counted. Static SVG reproduced byte-identically with PyMuPDF 1.26.7; all 1844 live drawing paths match static paths; both viewBoxes 0 0 612 792. Original City-Medium, EngraversGothicBT-Regular, BadlocICG, OmniBlack, OCR-A fonts unembedded; live mappings reviewed, actual Chromium typography and final visual review outstanding. Kitchen Sink §§10.6–10.6.2 pp195–196: preprogrammed apparent ship, separate damage, reveal on sensor shutdown/destruction, incompatible action or enemy ship within five or fighter/shuttle within two, weapon signature remains masked while CSS powered. Existing runtime CSS installation linked in a scoped test, not a release approval; full normal command/view integration and unsupported specialist phases remain blocked. Stage 4: original archive PDF reopened and its SHA-256 confirmed; unchanged reviewed source SVG blobs verified against the recorded digests. Candidate acceptance is required before merge; no browser pass is claimed here.",
+      "recordSha256": "7d5e5f618c5ffc742b1d687c1c119a549689b4b49bea1435d016665f07728688",
+      "assets": {
+        "schematic": "4b8d565b037bad47d402a08d1c3979d0fec105b9f39d3783e28fe6b4bbaa701c",
+        "editable": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d"
+      }
     }
   }
 }

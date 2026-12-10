@@ -96,6 +96,7 @@ export const SHIP_MECHANIC_REGISTRY=Object.freeze({
     "tests": "tests/minbari-stage9-capital-engine.test.mjs; tests/advanced-ship-state.test.mjs",
     "sourceReference": "Neshati v1 B5Wars.net/R-1 SCS p1, initially charged Improved Neutron Lasers."
   },
+  'chameleon-sensor-suite':{implementation:'shared/chameleon-sensors.mjs; shared/battle-chameleon.mjs; shared/chameleon-interactive-research.mjs; worker/chameleon-admission.mjs',tests:'tests/dargan-css-integration.test.mjs; tests/dargan-release.test.mjs; scripts/css-final-browser.mjs',sourceReference:'Original Dargan Strike Cruiser 2E/SF p1; Kitchen Sink §§10.6–10.6.2 pp195–196; reviewed private multiplayer scope only.'},
   "printed-absent-system-fallback": {
     "implementation": "shared/vorchan-damage.mjs; shared/flash-damage.mjs",
     "tests": "tests/minbari-stage9-capital-engine.test.mjs",
