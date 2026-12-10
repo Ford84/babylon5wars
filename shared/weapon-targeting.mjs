@@ -184,8 +184,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const useJammer=!fighter||jammerExtra<rawJinking;
  const appliedRange=useJammer?jam.rangePenalty:ordinary.adjustedRangePenalty;
  const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
- const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId});
- const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious});
+ const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId,weapon});
+ const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
  const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});

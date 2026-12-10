@@ -1,3 +1,4 @@
+import {hullProfile} from './hull-registry.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {shipFireQueue,collateralKey} from './pod-collateral.mjs';
 // One choice per declared incoming attack, owned by its actual defender.
@@ -5,14 +6,14 @@ import {shipFireQueue,collateralKey} from './pod-collateral.mjs';
 import {shieldSelectionForAttack} from './advanced-defences.mjs';
 export function shieldAttackEntries({units,declarations=[],fighterOrders=[],flyerOrders=[],turn}){
  const get=id=>units.find(x=>x.id===id);
- const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):segmentedAttackId(x),source:get(x.shipId),target:get(x.targetId)}));
+ const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):segmentedAttackId(x),source:get(x.shipId),target:get(x.targetId),weapon:(()=>{const source=get(x.shipId),h=hullProfile(source?.public_state?.libraryId??source?.private_state?.trial?.libraryId);const m=h?.weaponMounts?.find(m=>m.id===x.mountId);return h?.weapons?.find(w=>w.id===m?.weaponId);})()}));
  const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId)}));
  const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId)}));
  return [...shots,...fighters,...flyers].filter(x=>x.source&&x.target);
 }
 export function shieldDecisions({attacks,playerId,turn,lookup}){
  return attacks.filter(a=>a.target.owner_id===playerId).flatMap(a=>{
-  const sel=shieldSelectionForAttack({attacker:a.source,target:a.target,turn,...(lookup?{hull:lookup(a.target)}:{})});
+  const sel=shieldSelectionForAttack({attacker:a.source,target:a.target,turn,weapon:a.weapon,...(lookup?{hull:lookup(a.target)}:{})});
   return sel.requiresChoice?[{attackId:a.id,sourceId:a.source.id,targetId:a.target.id,choices:sel.choices}]:[];
  });
 }
