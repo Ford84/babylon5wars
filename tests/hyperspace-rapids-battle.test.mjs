@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {movementOptions} from '../shared/movement-options.mjs';
+import {rapidsManoeuvreWithFlow,validateRapidsFields} from '../shared/hyperspace-hazards.mjs';
+import {resolveRapidsAtTurnEnd,rapidsManoeuvreCost} from '../shared/battle-hyperspace-rapids.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+const players=[{user_id:'p1'},{user_id:'p2'}];
+const rows=()=>players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:3+i*8,r:10,facing:i?4:1,speed:2,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,3+i*8,10,i?4:1)}}));
+const field={id:'rapids',hexes:[{q:3,r:10},{q:11,r:10}],severity:5,flowDirection:1};
+const make=()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',scenario:{hyperspaceRapids:[field],rapidsResistance:{p1:1,p2:0}}});
+test('source rapids turn alignment, signed acceleration, direction and overlapping validation',()=>{
+ const s={facing:1,motionFacing:1,speed:6};
+ assert.equal(rapidsManoeuvreWithFlow(s,{type:'turn',direction:1},1),false);
+ assert.equal(rapidsManoeuvreWithFlow({...s,facing:2,motionFacing:2},{type:'turn',direction:-1},1),true);
+ assert.equal(rapidsManoeuvreWithFlow(s,{type:'speed',change:1},1),true);
+ assert.equal(rapidsManoeuvreWithFlow(s,{type:'speed',change:-1},1),false);
+ assert.throws(()=>validateRapidsFields([field,{...field,id:'other'}]));
+ assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'normal-space',scenario:{hyperspaceRapids:[field]}}));
+});
+test('pre-scenario declaration and end-turn drift are persisted and cannot apply twice',()=>{
+ const s=make(),[a,b]=s.ships;
+ assert.equal(a.private_state.trial.hyperspaceRapids.resistanceLevels,1);
+ assert.equal(b.private_state.trial.hyperspaceRapids.resistanceLevels,0);
+ s.phase='adjust';resolveRapidsAtTurnEnd(s);
+ assert.deepEqual(s.ships.map(u=>[u.q,u.r,u.speed,u.facing]),[[8,10,2,1],[16,10,2,4]]);
+ const copy=JSON.parse(JSON.stringify(s));resolveRapidsAtTurnEnd(copy);assert.deepEqual(copy,s);
+});
+test('actual legal thrust allocation and server stage agree on rapids discount',()=>{
+ let s=make();for(const p of players)s=executeBattle(s,p.user_id,{type:'power'});
+ for(const p of players)s=executeBattle(s,p.user_id,{type:'initiative'},()=>p.user_id==='p1'?1:20);
+ s=executeBattle(s,'p1',{type:'ew'});s=executeBattle(s,'p2',{type:'ew'},()=>1);
+ const a=s.ships[0],t=a.private_state.trial,h=hullProfile(t.libraryId);
+ const choices=movementOptions(a,s.turn).flatMap(o=>o.choices),choice=choices.find(o=>o.action.type==='speed'&&o.action.change===2);assert.ok(choice);
+ const nominal=Math.ceil(2*h.accelerationCost),expected=rapidsManoeuvreCost(t,t.movement.state,h,choice.action,nominal);
+ assert.equal(expected,Math.round(nominal*.5));assert.equal(Object.values(choice.action.thrusters).reduce((n,x)=>n+x,0),expected);
+ s=executeBattle(s,'p1',{type:'move',shipId:a.id,action:choice.action});
+ const n=s.ships[0].private_state.trial.movement.state;assert.equal(n.thrustSpent,expected);assert.equal(n.history.at(-1).nominalThrust,nominal);
+});

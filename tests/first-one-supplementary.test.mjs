@@ -26,3 +26,9 @@ test('dimensional combat, reserves and distant disengagement are separate switch
  assert.equal(mayDisengageToDimension({options,driveType:'extra-dimensional',sourceDimension:'normal-space',targetDimension:'pocket'}),true);
  assert.equal(mayDisengageToDimension({options,driveType:'standard',sourceDimension:'normal-space',targetDimension:'pocket'}),false);
 });
+
+test('normal/hyperspace scanning uses advanced sensors; additional dimensions require explicit capability',()=>{
+ const sourceProfile={firstOne:{technology:true,capabilities:{advancedSensors:true}}},args={sourceProfile,options,sourceDimension:'normal-space',targetDimension:'hyperspace',friendlyPresent:true};
+ assert.equal(canScanDimension(args),true);assert.equal(canScanDimension({...args,targetDimension:'pocket'}),false);
+ assert.equal(jumpPointOriginVisible({observerProfile:sourceProfile,creatorProfile:sourceProfile,driveType:'advanced',options}),false);
+});

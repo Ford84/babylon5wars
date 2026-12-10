@@ -1,11 +1,13 @@
 // Compendium: Molecular Disruptor; Kitchen Sink §§8.5.2, 10.18.1.
 // One pending loss per successful shot, never one per rake or system hit.
 import {hullProfile,hullSystems} from './hull-registry.mjs';
-import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
+import {hasFirstOneCapability,isFirstOneWeapon} from './first-one-technology.mjs';
 const directions=['forward','aft','port','starboard'];
 const side=direction=>direction==='port'||direction==='starboard';
 const advanced=h=>hasFirstOneCapability(h,'advancedArmour');
-const advancedRace=h=>isFirstOneTechnology(h)||h?.advancedRace===true||h?.specialRules?.advancedRace===true;
+// Historical noncanonical advancedRace aliases remain supported when the card
+// has no reviewed origin. Explicit weapon origins always override platform aliases.
+const advancedWeapon=(weapon,h)=>isFirstOneWeapon(weapon,h)||(!h?.firstOne&&!h?.hybridTechnology&&weapon?.technologyOrigin===undefined&&weapon?.weaponOrigin===undefined&&weapon?.technology?.origin===undefined&&(h?.advancedRace===true||h?.specialRules?.advancedRace===true));
 export function facingStructure(h,incoming,relative,sideChoice){
  if(!h||!directions.includes(incoming))throw new RangeError('Invalid facing structure aspect');
  const systems=h.scs.systems,has=id=>systems.some(x=>x.id===id&&x.kind==='structure');
@@ -19,7 +21,7 @@ export function facingStructure(h,incoming,relative,sideChoice){
  throw new RangeError('No facing structure on '+h.id);
 }
 export function queueStructureArmourLoss(state,{weapon,attackId,targetHull,sourceHull,incoming,relative,sideChoice,hit=true}){
- if(!hit||weapon?.behaviour?.deferredStructureArmourReduction!==true||!targetHull||state.shipDestroyed||advanced(targetHull)&&!advancedRace(sourceHull))return state;
+ if(!hit||weapon?.behaviour?.deferredStructureArmourReduction!==true||!targetHull||state.shipDestroyed||advanced(targetHull)&&!advancedWeapon(weapon,sourceHull))return state;
  if(typeof attackId!=='string'||!attackId)throw new RangeError('Missing armour-loss attack ID');
  const systemId=facingStructure(targetHull,incoming,relative,sideChoice);
  const next=structuredClone(state),pending=next.pendingStructureArmourLoss??=[];

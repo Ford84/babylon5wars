@@ -51,7 +51,7 @@ export function describeHyperspaceCurrent(current){
  const parts=[];
  if(current.thrusterPenalty)parts.push('Ship thruster ratings reduced by 1 this turn (minimum 0). Small-craft turn cost is one-half speed, rounded up.');
  if(current.turnSteps)parts.push('All units turn 60° '+(current.turnSteps<0?'to port.':'to starboard.'));
- if(current.speedPercent===80)parts.push('All unit speeds reduced to 80%, rounded up.');
+ if(current.speedPercent<100)parts.push('Unit speeds reduced to '+current.speedPercent+'%, rounded up.');
  return parts.join(' ')||'No change to movement this turn.';
 }
 
@@ -67,10 +67,12 @@ export function hyperspaceCurrentForUnit(current,profile){
  return c;
 }
 
-const SIZE_ORDER=['fighter','shuttle','medium','heavy_combat','capital','enormous'];
-const RESISTED_SIZE={fighter:'none',shuttle:'fighter',medium:'shuttle',heavy_combat:'medium',capital:'heavy_combat',enormous:'capital'};
+// Table 15 (Kitchen Sink p262). 'fighter' is a legacy light-fighter alias only;
+// live resolution must identify the printed size before using this policy.
+const SIZE_ORDER=['fighter','light_fighter','medium_fighter','heavy_fighter','shuttle','medium','heavy_combat','capital','enormous'];
+const RESISTED_SIZE={fighter:'none',light_fighter:'none',medium_fighter:'light_fighter',heavy_fighter:'medium_fighter',shuttle:'heavy_fighter',medium:'shuttle',heavy_combat:'medium',capital:'heavy_combat',enormous:'capital'};
 export function hyperspaceWhirlpoolRoll(roll,profile,{otherBonuses=0}={}){
- if(!Number.isSafeInteger(roll)||!Number.isSafeInteger(otherBonuses))throw new RangeError('Invalid whirlpool roll');
+ if(!validRoll(roll)||!Number.isSafeInteger(otherBonuses))throw new RangeError('Invalid whirlpool roll');
  return roll+otherBonuses-(hasFirstOneCapability(profile,'hyperspaceResistance')?4:0);
 }
 export function hyperspaceWaveformSize(size,profile){

@@ -11,3 +11,12 @@ test("repeated drain saturates without destroying the ship",()=>{let s=fixture()
 test("adaptive protection remains distinct from ignored permanent armour",()=>{const r=shockImpact({damage:12,remaining:6,adaptiveArmour:2,reactorCapacity:30});if(r.marked!==6||r.structureDamage!==2||r.powerLost!==0)throw Error("adaptive");});
 test("a surviving fighter must drop out at the dropout step without dice",()=>{const f={slot:1,damage:5,shockDropoutTurn:4};if(!applyShockFighterDropout(f,4).forced||!applyShockFighterDropout(f,4).fighter.droppedOut||applyShockFighterDropout(f,3).forced||applyShockFighterDropout({...f,destroyed:true},4).forced||f.droppedOut)throw Error("dropout");});
 test("reactor capacity derives from baseline system load plus surplus",()=>{if(shockReactorCapacity({systemsPower:{weapon:4,sensors:5,engine:2},extraPower:4})!==15||shockReactorCapacity({systemsPower:{weapon:4,sensors:5},extraPower:-2})!==7)throw Error("capacity");});
+
+test('hardened First One Shock protection applies before power conversion, including overkill',()=>{
+ const opts={systems,selected:'gun',structure:'structure',damage:14,reactorCapacity:30,hardened:true};
+ const r=applyShockCannonHit({...opts,state:fixture()});
+ assert.equal(r.marked,6);assert.equal(r.structureDamage,4);assert.equal(r.powerLost,1);assert.deepEqual(r.trace.map(t=>t.effectiveArmour),[2,2]);assert.equal(r.state.tracks.structure.marked,0);
+ const d=applyShockCannonHit({...opts,state:fixture(),selected:'structure',damage:9});assert.equal(d.structureDamage,7);assert.equal(d.powerLost,1);assert.equal(d.state.tracks.structure.marked,0);
+ const e=applyShockCannonHit({...opts,state:{...fixture(),armourLoss:{structure:2}},selected:'structure',damage:9});assert.equal(e.structureDamage,8);assert.equal(e.powerLost,2);
+ const blocked=applyShockCannonHit({...opts,state:fixture(),damage:1});assert.equal(blocked.marked,0);assert.equal(blocked.powerLost,0);
+});

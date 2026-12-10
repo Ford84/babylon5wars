@@ -140,7 +140,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
     }
     if(linkedLocation&&(v.locationRoll!==undefined||v.primaryRoll!==undefined||v.systemChoice!==linkedLocation.systemId))throw new RangeError('Invalid called pulse location journal');
     if(shot.calledShot&&rolledDamage.pulse&&!linkedLocation&&!Number.isInteger(v.locationRoll))throw new RangeError('Missing random location for destroyed called pulse system');
-    const result=applyBeamPart({state,attacker:shooter,target,damage:rolledDamage,part:plan[i],location:selectedSection&&!rolledDamage.piercing?{...v,sideChoice:selectedSection}:v,incoming,armourPaid,linkedLocation});
+    const result=applyBeamPart({state,attacker:shooter,target,turn,damage:rolledDamage,part:plan[i],location:selectedSection&&!rolledDamage.piercing?{...v,sideChoice:selectedSection}:v,incoming,armourPaid,linkedLocation});
     if(result.requiresChoice)throw new RangeError('Incomplete recorded raking choice');state=result.state;trace.push(...result.trace);armourPaid.push(...result.trace.map(t=>t.systemId));
    }
    if(!state.shipDestroyed&&rolled.subVolleys.length!==plan.length)throw new RangeError('Incomplete plasma stream journal');
@@ -152,7 +152,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const sideChoice=calledSection??baseSection??(automaticSide||choice.sideChoice||null);
   const location=rolled.primaryRoll;
   const eligibleSystemIds=side&&hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId)?.hitCharts.primary.find(([min,max])=>location>=min&&location<=max)?.[2]==='side_thrust'?[incoming==='port'?'port_thrust':'starboard_thrust']:null;
-  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});
+  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],turn,shadowReroll:rolled.shadowReroll??null,diffuserJournal:rolled.diffuserJournal??[],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});
   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType,choices:result.choices||[]});break}
   states[target.id]=result.state;
   outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,hit:result.hit,trace:result.trace,shipDestroyed:result.state.shipDestroyed});

@@ -60,7 +60,7 @@ export const PHASE_COMMANDS=Object.freeze({
   const {settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,combat}=context;
   const ship=ccewEligible(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!Object.hasOwn(s.closeCombatEW,x.id));
   if(command.type!=='close-combat-ew'||!ship)fail('Choose eligible ship');
-  const ordinary=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions),command.allocation);
+  const ordinary=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions,s.ships,s.ewSnapshot??s.ships),command.allocation);
   const aegis=allocateShipAegis(ship,ccewUnits(s),s.turn,command.aegis??{},ordinary.targets);
   s.closeCombatEW[ship.id]={...ordinary,...(Object.keys(aegis.assignments).length?{aegis}:{})};
   if(ccewEligible(s).every(x=>Object.hasOwn(s.closeCombatEW,x.id))){record(s,'close_combat_ew_revealed',{allocations:s.closeCombatEW});startFighterDeclarations(s);}

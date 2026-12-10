@@ -233,5 +233,69 @@ test('molecular deferred armour loss respects the First Ones exception',async()=
  const x=setup(),d=x.t.condition.damage,weapon={behaviour:{deferredStructureArmourReduction:true}};
  const input={weapon,attackId:'molecular',targetHull:h,incoming:'forward'};
  assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:enemy}),d);
- assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:h}).pendingStructureArmourLoss[0].systemId,'forward_structure');
+ assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:h,weapon:{...weapon,technologyOrigin:'first-one'}}).pendingStructureArmourLoss[0].systemId,'forward_structure');
+ assert.equal(queueStructureArmourLoss(d,{...input,sourceHull:h,weapon:{...weapon,technologyOrigin:'hybrid'}}),d);
+});
+
+// FO2: actual SCS track protection with explicit weapon origin and the optional
+// hardened flag on a scoped test copy only. No registered ship data is changed.
+test('FO2 source Destroyer retains half EM protection for explicit younger weapon on First One platform',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const x=setup(),state=x.t.condition.damage;
+ const r=applyVorchanStandardVolley({state,attacker:x.v,target:x.b,damage:10,incoming:'forward',locationRoll:16,shock:true,weaponOrigin:'younger-race',weaponCategory:'electromagnetic'});
+ assert.equal(r.state.tracks.forward_structure.marked,7);
+ assert.equal(r.state.shockPowerLoss??0,0);
+});
+test('FO2 optional hardened protection at actual ship damage boundaries',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const {applyBeamPart}=await import('../shared/beam-damage.mjs');
+ const x=setup(),state=x.t.condition.damage;
+ setClientBattleHulls([{...h,hardenedAdvancedArmour:true}]);
+ try{
+  const common={state,incoming:'forward',locationRoll:16,damage:10,weaponOrigin:'first-one'};
+  assert.equal(applyVorchanStandardVolley({...common,plasma:true,weaponCategory:'plasma'}).state.tracks.forward_structure.marked,5);
+  assert.equal(applyVorchanStandardVolley({...common,matter:true,weaponCategory:'matter'}).state.tracks.forward_structure.marked,8);
+  assert.equal(applyFlashSystem({state,systemId:'forward_structure',damage:15,adaptiveArmour:1,weaponCategory:'plasma',weaponOrigin:'first-one',plasma:true}).state.tracks.forward_structure.marked,3);
+  const rake={state,damage:{raking:10,weaponCategory:'laser',weaponOrigin:'first-one'},part:{damage:10},location:{locationRoll:16},incoming:'forward',armourPaid:['forward_structure']};
+  assert.equal(applyBeamPart(rake).state.tracks.forward_structure.marked,8);
+ }finally{setClientBattleHulls([h]);}
+});
+test('FO2 piercing warhead retains ballistic armour bonus in each actual SCS path',async()=>{
+ const {advancePiercingMissile}=await import('../shared/ballistic-piercing.mjs');
+ const x=setup(),state=x.t.condition.damage,chartRoll=chart=>h.hitCharts[chart].find(([, ,token])=>token.endsWith('_structure'))?.[0];
+ const charts=['forward','primary','aft'];
+ const a={salvo:{id:'fo2-pierce',sourceId:'b',targetId:'v',ownerId:'p2',missileType:'P',weaponId:'class-s-missile-rack',technologyOrigin:'younger-race'},result:{hits:1},preview:{direction:'forward',defenderId:'p1',origin:x.b},piercingRolls:charts.map(chart=>({locationRoll:chartRoll(chart),discarded:[],primaryRoll:null}))};
+ const r=advancePiercingMissile(a,state,{die:()=>{throw Error('Pinned SCS location dice required');}});
+ assert.ok(r.trace.length>0);assert.equal(r.trace[0].armour,r.trace[0].currentArmour+2);assert.equal(r.trace[0].marked,Math.max(0,10-r.trace[0].armour));
+});
+
+test('FO2 hardened First One Shock uses half armour before structure power conversion on a real SCS track',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const x=setup(),state=x.t.condition.damage;
+ setClientBattleHulls([{...h,hardenedAdvancedArmour:true}]);
+ try{
+  const r=applyVorchanStandardVolley({state,attacker:x.v,target:x.b,damage:10,incoming:'forward',locationRoll:16,shock:true,weaponOrigin:'first-one',weaponCategory:'electromagnetic'});
+  assert.equal(r.trace[0].effectiveArmour,2);assert.equal(r.trace[0].convertedStructureDamage,8);assert.equal(r.powerLost,2);assert.equal(r.state.tracks.forward_structure.marked,0);
+  const ordinary=applyVorchanStandardVolley({state,attacker:x.v,target:x.b,damage:10,incoming:'forward',locationRoll:16,shock:true,weaponOrigin:'hybrid',weaponCategory:'electromagnetic'});
+  assert.equal(ordinary.state.tracks.forward_structure.marked,7);assert.equal(ordinary.state.shockPowerLoss??0,0);
+ }finally{setClientBattleHulls([h]);}
+});
+
+test('FO4 fully destroyed devices remain offline across shield, command, capacitor and movement consumers until restored',async()=>{
+ const {defenceState}=await import('../shared/advanced-defences.mjs');
+ const x=setup({charge:12}),t=x.t,ids=['shield_forward_port','command','power_capacitor','forward_port_thrust'];
+ for(const id of ids)t.condition.damage.tracks[id].marked=1;
+ t.condition.selfRepair.restoring=[...ids];
+ const n=projectTrial(t,2);x.v.private_state.trial=n;
+ assert.ok(ids.every(id=>effectiveCondition(n,2).destroyedSystems.includes(id)));
+ assert.equal(effectiveCondition(n,2).autonomous,true);
+ assert.equal(defenceState(x.v,2).shields.find(s=>s.id==='shield_forward_port').strength,0);
+ assert.equal(n.vorlonPower.capacitors.power_capacitor.intact,0);
+ assert.equal(n.thrusterDamageBoxes.forward_port_thrust,h.scs.systems.find(s=>s.id==='forward_port_thrust').boxes);
+ assert.equal(n.condition.damage.tracks.forward_port_thrust.marked,1);
+ for(const id of ids)n.condition.damage.tracks[id].marked=0;
+ n.condition.selfRepair.restoring=[];const restored=projectTrial(n,3);x.v.private_state.trial=restored;
+ assert.ok(ids.every(id=>!effectiveCondition(restored,3).destroyedSystems.includes(id)));
+ assert.equal(restored.vorlonPower.capacitors.power_capacitor.intact,24);
+ assert.equal(restored.thrusterDamageBoxes.forward_port_thrust,0);
 });

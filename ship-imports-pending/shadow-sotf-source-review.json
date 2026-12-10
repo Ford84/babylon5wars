@@ -1,0 +1,204 @@
+{
+  "kind": "source-inventory-not-runtime-registration",
+  "publication": "Ships of the Fleet",
+  "archive": "shadows.zip",
+  "reviewScope": "Printed header, weapon text and source identity; exact geometry and independent review pending. Null not transcribed unless marked source N/A.",
+  "records": [
+    {
+      "id": "shadow-carrier-v2-2e-sf",
+      "name": "Shadow Carrier",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow carrier.pdf",
+        "sha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d"
+      },
+      "printed": {
+        "classLabel": "Capital Ship",
+        "serviceLabel": "Ancient",
+        "combatPoints": 3000,
+        "rammingFactor": 90,
+        "jumpDelay": 8,
+        "initiativeBonus": 2,
+        "forwardAftDefence": 16,
+        "portStarboardDefence": 15,
+        "extraPower": 3,
+        "fighterCapacity": 24
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-cruiser-v2-2e-sf",
+      "name": "Shadow Cruiser",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow cruiser.pdf",
+        "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343"
+      },
+      "printed": {
+        "classLabel": "Capital Ship",
+        "serviceLabel": "Ancient",
+        "combatPoints": 2750,
+        "rammingFactor": 80,
+        "jumpDelay": 8,
+        "initiativeBonus": 2,
+        "forwardAftDefence": 16,
+        "portStarboardDefence": 15,
+        "extraPower": 0,
+        "fighterCapacity": 6
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-destroyer-v2-2e-sf",
+      "name": "Shadow Destroyer",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow destroyer.pdf",
+        "sha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4"
+      },
+      "printed": {
+        "classLabel": "Medium Ship",
+        "serviceLabel": "Ancient",
+        "combatPoints": 1250,
+        "rammingFactor": 50,
+        "jumpDelay": 8,
+        "initiativeBonus": 14,
+        "forwardAftDefence": 13,
+        "portStarboardDefence": 13,
+        "extraPower": 0,
+        "fighterCapacity": null
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-dreadnought-v2-2e-sf",
+      "name": "Shadow Dreadnought",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow dreadnought.pdf",
+        "sha256": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa"
+      },
+      "printed": {
+        "classLabel": "Capital Ship",
+        "serviceLabel": "Ancient",
+        "combatPoints": 4250,
+        "rammingFactor": 120,
+        "jumpDelay": 8,
+        "initiativeBonus": 2,
+        "forwardAftDefence": 18,
+        "portStarboardDefence": 17,
+        "extraPower": 0,
+        "fighterCapacity": 12
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-medium-fighters-v2-2e-sf",
+      "name": "Shadow Medium Fighters",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow medium fighters.pdf",
+        "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664"
+      },
+      "printed": {
+        "classLabel": "Med. Fighters",
+        "serviceLabel": "Ancient",
+        "combatPoints": 150,
+        "rammingFactor": 25,
+        "jumpDelay": null,
+        "initiativeBonus": 20,
+        "forwardAftDefence": 7,
+        "portStarboardDefence": 7,
+        "extraPower": null,
+        "fighterCapacity": null
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-regeneration-outpost-v2-2e-sf",
+      "name": "Shadow Regeneration Outpost",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow regeneration outpost.pdf",
+        "sha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb"
+      },
+      "printed": {
+        "classLabel": "Enormous Base",
+        "serviceLabel": "Ancient",
+        "combatPoints": null,
+        "rammingFactor": 250,
+        "jumpDelay": null,
+        "initiativeBonus": 2,
+        "forwardAftDefence": 21,
+        "portStarboardDefence": 21,
+        "extraPower": 0,
+        "fighterCapacity": null
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    },
+    {
+      "id": "shadow-scout-v2-2e-sf",
+      "name": "Shadow Scout",
+      "source": {
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow scout.pdf",
+        "sha256": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a"
+      },
+      "printed": {
+        "classLabel": "Medium Ship",
+        "serviceLabel": "Ancient",
+        "combatPoints": 1300,
+        "rammingFactor": 50,
+        "jumpDelay": 8,
+        "initiativeBonus": 14,
+        "forwardAftDefence": 13,
+        "portStarboardDefence": 13,
+        "extraPower": 0,
+        "fighterCapacity": null
+      },
+      "selectable": false,
+      "automaticCombatReady": false,
+      "blocking": [
+        "Full SCS physical geometry review",
+        "Specialist movement, weapons, damage and activation acceptance"
+      ]
+    }
+  ]
+}

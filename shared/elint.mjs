@@ -13,14 +13,14 @@ const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
 export const individualFighterEW=u=>u?.kind==='fighter-flight'&&u.flightType==='vorlon-assault-fighter-v2-2e-sf2'&&isVorlonAssaultFighter(fighterFlightData(u.flightType));
 export const ewKey=u=>u.kind==='shuttle'?u.carrierId+'-shuttle-flight':u.id;
 const alloc=u=>u.private_state?.trial?.ewAllocation||u.ewAllocation||u.public_state?.ew||{offensive:{},defensive:0};
-const scouts=units=>units.filter(u=>hullProfile(u.public_state?.libraryId||u.private_state?.trial?.libraryId)?.elint&&!u.withdrawn&&!u.private_state?.trial?.condition?.damage?.shipDestroyed);
+const scouts=units=>units.filter(u=>hullProfile(u.private_state?.trial?.libraryId||u.public_state?.libraryId)?.elint&&!u.withdrawn&&!u.private_state?.trial?.condition?.damage?.shipDestroyed);
 const snap=(u,units)=>units.find(x=>x.id===u.id);
 const within=(a,b,n)=>!!a&&!!b&&hexDistance(a,b)<=n;
 const rangeAtBoth=(a,b,initial,n)=>within(a,b,n)&&within(snap(a,initial),snap(b,initial),n);
 export function elintBudget(elint={}){return sum(elint.defensive)+sum(elint.disruption)+(elint.blanket||0);}
 export function validateElint({ship,units,offensive,elint={},fixed=false}){
  if(!elint||Array.isArray(elint)||typeof elint!=='object'||Object.keys(elint).some(k=>!['defensive','disruption','blanket'].includes(k)))fail('Invalid ELINT allocation');
- const isScout=!!hullProfile(ship.public_state?.libraryId||ship.private_state?.trial?.libraryId)?.elint;
+ const isScout=!!hullProfile(ship.private_state?.trial?.libraryId||ship.public_state?.libraryId)?.elint;
  const out={defensive:{},disruption:{},blanket:elint.blanket??0};
  if(!Number.isInteger(out.blanket)||out.blanket<0||!fixed&&out.blanket>0&&out.blanket<4)fail('Blanket protection requires at least four EW');
  for(const field of ['defensive','disruption']){
@@ -106,4 +106,7 @@ export function fixedEWForUnits(lock,units){
  return n;
 }
 
-export function effectiveCCEWReserve(unit,disruptions=[]){return Math.max(0,(alloc(unit).closeCombatReserve||0)-disruptions.filter(r=>r.targetId===unit.id).reduce((n,r)=>n+(r.removed?.['@ccew']||0),0));}
+export function effectiveCCEWReserve(unit,disruptions=[],units=null,initial=units){
+ const active=disruptions.filter(r=>r.targetId===unit.id&&(!units||scouts(units).some(s=>s.id===r.scoutId&&!sensorBypasses(unit,s)&&rangeAtBoth(s,unit,initial,30))));
+ return Math.max(0,(alloc(unit).closeCombatReserve||0)-active.reduce((n,r)=>n+(r.removed?.['@ccew']||0),0));
+}

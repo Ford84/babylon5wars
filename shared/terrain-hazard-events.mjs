@@ -1,3 +1,7 @@
+import {terrainUnitProfile} from './terrain-unit-profile.mjs';
+import {electromagneticStormEffects} from './first-one-environment.mjs';
+import {facingDirections} from './weapon-targeting.mjs';
+import {noteDarkMatterMovement} from './dark-matter-battle.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {hullProfile} from './vorchar.mjs';
@@ -12,7 +16,7 @@ import {graviticShieldConfig} from './gravitic-shields.mjs';
 
 const distance=(a,b)=>{const q=a.q-b.q,r=a.r-b.r;return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;};
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
-const alive=(ship,turn)=>!ship.withdrawn&&!effectiveCondition(ship.private_state.trial,turn).shipDestroyed;
+const alive=(ship,turn)=>!ship.withdrawn&&!ship.escaped&&!effectiveCondition(ship.private_state.trial,turn).shipDestroyed;
 const STORM_SIDES=['forward','aft','port','starboard'];
 const emShield=(hull,id)=>{const system=hull.scs.systems.find(x=>x.id===id);return system?.kind==='shield'&&!graviticShieldConfig(hull)&&!/gravitic|energy|shading/i.test(String(system.shieldType??system.displayName??''));};
 function stormAttacksForHull(hull,die){return hull.class==='heavy_combat'?die(2):hull.class==='capital'?die(3):hull.class==='enormous'?die(6):1;}
@@ -51,7 +55,7 @@ export function resolveGravityAtTurnEnd(s){
  const map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
  const units=[...s.ships.filter(x=>alive(x,s.turn)),...activeSmallCraft(s)];
  for(const unit of units)for(const field of fields)if(field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){
-  const isShip=unit.kind!=='fighter-flight'&&unit.kind!=='shuttle',profile=isShip?hullProfile(unit.private_state.trial.libraryId):unit.kind==='fighter-flight'?unit:unit.stats??unit,effect=resolveGravityPull({strength:field.strength,profile}),from={q:unit.q,r:unit.r};let moved=0;
+  const isShip=unit.kind!=='fighter-flight'&&unit.kind!=='shuttle',profile=terrainUnitProfile(unit),effect=resolveGravityPull({strength:field.strength,profile}),from={q:unit.q,r:unit.r};let moved=0;
   const edgeCells=field.source?null:[...boardHexes(map)].filter(p=>!boardContains(map,advanceHex(p,field.edge)));
   const toTarget=p=>field.source?distance(p,field.source):edgeCells.length?Math.min(...edgeCells.map(e=>distance(p,e))):Infinity;
   while(moved<effect.strength&&toTarget(unit)>0){
@@ -63,6 +67,7 @@ export function resolveGravityAtTurnEnd(s){
    if(isShip&&unit.private_state.trial.movement?.state)Object.assign(unit.private_state.trial.movement.state,{q:unit.q,r:unit.r});
    if(field.source&&field.physicalSource===true&&unit.q===field.source.q&&unit.r===field.source.r){if(isShip)unit.private_state.trial.condition.damage.shipDestroyed=true;else if(unit.kind==='fighter-flight')unit.destroyed=true;else unit.status='destroyed';break;}
   }
+  if(moved)noteDarkMatterMovement(s,unit,from,unit);
   if(moved)record(s,'terrain_gravity_moved',{shipId:unit.id,hazardId:field.id,from,to:{q:unit.q,r:unit.r},strength:effect.strength,...(field.source?{source:field.source}:{edge:field.edge}),firstOneResistance:environmentalResistance(profile)});
  }
 }
@@ -72,7 +77,7 @@ export function resolveElectromagneticStorms(s,die){
  for(const ship of s.ships)if(ship.private_state?.trial?.terrainHazardEffects?.turn!==s.turn)delete ship.private_state.trial.terrainHazardEffects;
  for(const unit of [...(s.fighterFlights??[]),...(s.shuttles??[])])if(unit.terrainHazardEffects?.turn!==s.turn)delete unit.terrainHazardEffects;
  for(const ship of s.ships.filter(x=>alive(x,s.turn)))for(const field of fields)if(field.hexes.some(p=>p.q===ship.q&&p.r===ship.r)){
-  const trial=ship.private_state.trial,hull=hullProfile(trial.libraryId),immune=environmentalResistance(hull),sensors=die(6),initiative=die(6)+die(6),powerRoll=immune?null:die(6),limit=hull.class==='medium'?3:hull.class==='enormous'?5:4,powerLoss=powerRoll!==null&&powerRoll<=limit?powerRoll:0;
+  const trial=ship.private_state.trial,hull=hullProfile(trial.libraryId),immune=environmentalResistance(hull),adjust=roll=>Math.max(0,electromagneticStormEffects(hull,{effectRoll:roll}).effectRoll),sensors=adjust(die(6)),initiative=adjust(die(6)+die(6)),powerRoll=immune?null:die(6),limit=hull.class==='medium'?3:hull.class==='enormous'?5:4,powerLoss=powerRoll!==null&&powerRoll<=limit?powerRoll:0;
   const previousEffects=trial.terrainHazardEffects?.turn===s.turn?trial.terrainHazardEffects:{};
   trial.terrainHazardEffects={...previousEffects,turn:s.turn,sensorLoss:(previousEffects.sensorLoss??0)+sensors,initiativeLoss:(previousEffects.initiativeLoss??0)+initiative,powerLoss:(previousEffects.powerLoss??0)+powerLoss};
   if(trial.initiative?.turn===s.turn){trial.initiative.total-=initiative;trial.initiative.environmentalLoss=(trial.initiative.environmentalLoss??0)+initiative;}
@@ -82,7 +87,7 @@ export function resolveElectromagneticStorms(s,die){
   affected.push(ship.id);
  }
  for(const unit of activeSmallCraft(s))for(const field of fields)if(field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){
-  const profile=unit.kind==='fighter-flight'?unit:unit.stats??unit,printed=profile.offensiveBonus??0,loss=die(3),initiative=die(6)+die(6),current=unit.terrainHazardEffects?.turn===s.turn?unit.terrainHazardEffects:{};
+  const profile=terrainUnitProfile(unit),adjust=roll=>Math.max(0,electromagneticStormEffects(profile,{effectRoll:roll}).effectRoll),printed=profile.offensiveBonus??0,loss=adjust(die(3)),initiative=adjust(die(6)+die(6)),current=unit.terrainHazardEffects?.turn===s.turn?unit.terrainHazardEffects:{};
   unit.terrainHazardEffects={turn:s.turn,offensiveLoss:Math.min(Math.max(0,printed-Math.ceil(printed/2)),(current.offensiveLoss??0)+loss),initiativeLoss:(current.initiativeLoss??0)+initiative};
   if(unit.initiative?.turn===s.turn){unit.initiative.total-=initiative;unit.initiative.environmentalLoss=(unit.initiative.environmentalLoss??0)+initiative;}
   record(s,'terrain_storm_resolved',{shipId:unit.id,hazardId:field.id,offensiveLoss:loss,initiativeLoss:initiative,firstOneResistance:environmentalResistance(profile)});

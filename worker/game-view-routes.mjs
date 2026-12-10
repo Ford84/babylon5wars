@@ -1,3 +1,4 @@
+import {darkMatterEventForViewer} from '../shared/dark-matter-battle.mjs';
 import {json,fail} from './http.mjs';
 import {completedOrders} from './game-access.mjs';
 import {VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
@@ -38,7 +39,7 @@ export async function gameViewRoute({req,env,db,url,gameId,game,members,user,rou
   const object=await env.SHIP_IMAGES.get(gameId+'/'+shipId);if(!object)return fail('Image not found',404);
   return new Response(object.body,{headers:{'content-type':object.httpMetadata?.contentType||'application/octet-stream','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
  }
- if(route==='events'&&req.method==='GET'){const before=url.searchParams.get('before');if(before!==null&&(!before||before.length>200))return fail('Invalid event cursor');const fields='SELECT id,turn,phase_id,actor_id,event_type,public_json,created_at FROM events WHERE game_id=?';const query=before===null?db.prepare(fields+' ORDER BY rowid DESC LIMIT 100').bind(gameId):db.prepare(fields+' AND rowid < (SELECT rowid FROM events WHERE game_id=? AND id=?) ORDER BY rowid DESC LIMIT 100').bind(gameId,gameId,before);const rows=await query.all();return json(rows.results.map(e=>({...e,public:JSON.parse(e.public_json),public_json:undefined})));}
+ if(route==='events'&&req.method==='GET'){const before=url.searchParams.get('before');if(before!==null&&(!before||before.length>200))return fail('Invalid event cursor');const fields='SELECT id,turn,phase_id,actor_id,event_type,public_json,created_at FROM events WHERE game_id=?';const query=before===null?db.prepare(fields+' ORDER BY rowid DESC LIMIT 100').bind(gameId):db.prepare(fields+' AND rowid < (SELECT rowid FROM events WHERE game_id=? AND id=?) ORDER BY rowid DESC LIMIT 100').bind(gameId,gameId,before);const rows=await query.all();return json(rows.results.flatMap(e=>{const visible=darkMatterEventForViewer(JSON.parse(e.public_json),user.id);return visible?[{...e,public:visible,public_json:undefined}]:[];}));}
  if(route==='export'&&req.method==='GET'){if(user.id!==game.host_id)return fail('Host only',403);const ships=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(gameId).all()).results;const orders=(await db.prepare('SELECT * FROM orders WHERE game_id=?').bind(gameId).all()).results;const events=(await db.prepare('SELECT * FROM events WHERE game_id=?').bind(gameId).all()).results;return json({format:'b5w-stage1-v1',exportedAt:new Date().toISOString(),game,members,ships,orders,events});}
  return null;
 }

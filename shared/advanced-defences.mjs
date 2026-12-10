@@ -1,6 +1,7 @@
+import {isRepairLocked} from './repair-restoration.mjs';
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
-import {sensorBypassesTechnology} from './vorlon-power.mjs';
+import {sensorBypassesTechnology,sensorPenetratesJammer} from './advanced-sensors.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
 // Stage 11C: common server-side defensive integration. Clear-space rules.
@@ -14,7 +15,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
 import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {isFirstOneTechnology,hasFirstOneCapability} from './first-one-technology.mjs';
+import {hasFirstOneCapability} from './first-one-technology.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
@@ -24,7 +25,7 @@ const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FL
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){
-  const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
+  const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes||isRepairLocked(t.condition,s.id)).map(s=>s.id);
   const d=advancedDefenceCondition(hull,t,turn,dead,unit.shieldTerrain);
   return d?{...d,shields:enhanceShieldSnapshot(d.shields,unit.projectedShieldBonus?.turn===turn?unit.projectedShieldBonus:null)}:d;
  }
@@ -57,9 +58,7 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
 export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
- const canonical=x=>x==='Centauri Republic'?'Centauri':x==='Minbari Federation'?'Minbari':x==='Narn'?'Narn Regime':x;
- const ancientTarget=isFirstOneTechnology(sensorProfile(target));
- const penetrates=sensorBypasses(attacker,target)||!!a&&canonical(a)===canonical(b)||!ancientTarget&&(!!a&&['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a)||unitHull(attacker)?.specialRules?.jammerPenetration===true);
+ const penetrates=sensorPenetratesJammer(sensorProfile(attacker),sensorProfile(target),{attackerRace:a,defenderRace:b});
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
  if(trial(target)?.darkMatterJammerDisabledTurn===turn)return {};
  if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});
@@ -143,7 +142,7 @@ export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unit
 // Rebuild the projection bonus from current authoritative geometry at each
 // combat tier. The snapshot contains only a scalar bonus, not the source trial.
 export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={}){
- units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'&&!hasFirstOneCapability(sensorProfile(u),'environmentalResistance')?{...clean,shieldTerrain:terrain}:clean;});
+ units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'?{...clean,shieldTerrain:terrain}:clean;});
  if(!units.some(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn&&Object.keys(trial(u).advancedSystems.projectorOrders.targets).length))return units;
  const sources=units.filter(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn).map(u=>{
   const t=trial(u),h=unitHull(u),c=effectiveCondition(t,turn);
