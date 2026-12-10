@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {readAIJournal} from './ai-journal-pagination.mjs';
 await mkdir('browser-screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:900}});
@@ -63,9 +64,10 @@ try{
  // fire_resolution; the persisted reveal is the authoritative durable proof.
  // Never treat an empty declaration, early victory or phase advance alone as
  // acceptance. Require an actual offensive shot in the first turn's reveal.
- const revealed=await api('/games/'+id+'/events');assert.equal(revealed.status,200);
- const reveal=revealed.data.find(e=>e.event_type==='fire_revealed'&&e.turn===1);
- assert.ok(reveal,JSON.stringify({game:d.game,events:revealed.data.map(e=>[e.turn,e.event_type])}));
+ const revealed=await readAIJournal(api,id);
+ const reveal=revealed.find(e=>e.event_type==='fire_revealed'&&e.turn===1);
+ assert.ok(reveal,JSON.stringify({game:d.game,eventCount:revealed.length,events:revealed.map(e=>[e.turn,e.event_type])}));
+ console.log('Verified journal reveal across '+revealed.length+' persisted events');
  const shots=reveal.public.declarations.find(x=>x.playerId===bot.user_id)?.fire.shots??[];
  assert.ok(shots.some(x=>x.role==='offensive'&&x.shipId===enemy.id&&x.targetId===own.id),JSON.stringify({message:'AI must declare a legal offensive attack',game:d.game,enemy:{q:moved.q,r:moved.r,facing:moved.facing,speed:moved.speed,ew},shots}));
  if(d.game.phase_id==='fire_resolution'&&d.game.turn===1){
@@ -77,7 +79,8 @@ try{
  // The authenticated API must retain the selected behaviour and battle.
  const resumed=await snapshot(id);assert.equal(resumed.game.opponent_behaviour,'basic');assert.equal(resumed.game.phase_id,d.game.phase_id);
  assert.equal(resumed.ships.find(x=>x.id===enemy.id).private_state,undefined);
- const events=await api('/games/'+id+'/events');assert.equal(events.status,200);assert.ok(events.data.some(e=>e.event_type==='ai_decision'));assert.ok(events.data.some(e=>e.event_type==='ship_moved'&&e.public.shipId===enemy.id));
+ const events=await readAIJournal(api,id);assert.ok(events.some(e=>e.event_type==='ai_decision'));assert.ok(events.some(e=>e.event_type==='ship_moved'&&e.public.shipId===enemy.id));
+ assert.ok(events.some(e=>e.id===reveal.id&&e.event_type==='fire_revealed'),'Fire reveal persists after reload');
  await page.screenshot({path:'browser-screens/ai-combat-reveal.png'});
  assert.deepEqual(errors,[]);console.log('PASS Basic Combat AI selector, manual deployment, UI power, server pursuit and EW, hidden orders, firing reveal and persistence');
 }finally{await browser.close();}
