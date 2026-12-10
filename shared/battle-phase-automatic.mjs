@@ -60,6 +60,10 @@ export const PHASE_AUTOMATIC=Object.freeze({
   if(!(s.operations&&true))return false;
   let changed=false;
   const {members,markShip,checkVictory,startMovement}=context;
+   // Private fleets commit a common formation barrier even when an engine
+   // is absent, destroyed or recharging. The same risk checks occur when
+   // the owner commits, but are not an opposing readiness signal.
+   if(s.cssInteractiveResearch===2){if(members(s).every(p=>s.locks[p])){startMovement(s,die);return true;}return false;}
    for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&effectiveCondition(trial(ship),s.turn).destroyedSystems.includes(x.id)))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
    if(checkVictory(s)){changed=true;}else if(members(s).every(p=>s.locks[p])){startMovement(s,die);changed=true;}
 

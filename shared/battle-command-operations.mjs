@@ -2,7 +2,7 @@ import {isStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHull} from './hull-registry.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
-import {currentMover,applyHangar,openJumpPoint,enterJump,vortexClosure} from './vorchan-operations.mjs';
+import {currentMover,applyHangar,openJumpPoint,enterJump,vortexClosure,jumpCheck} from './vorchan-operations.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {revealForObservedHangar} from './battle-chameleon.mjs';
 const fail=m=>{throw new RangeError(m)};
@@ -16,6 +16,7 @@ export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context)
  if(command.type==='jump'&&s.phase==='jump_formation'&&s.operations){
   if(typeof command.open!=='boolean')fail('Choose whether to open a jump point');
   if(command.open)openJumpPoint(s,ship,command,die);
+  else if(s.cssInteractiveResearch===2&&s.jumpPoints.some(p=>p.shipId===ship.id&&p.status==='open')&&hullProfile(t.libraryId).jumpDelay&&!e.powerOff&&!hullProfile(t.libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id)))jumpCheck(s,ship,die);
   lock();if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))startMovement(s,die);
  }else if(command.type==='vortex'&&s.phase==='vortex_closure'&&s.operations){
   vortexClosure(s,ship,command.maintain);lock();if(members(s).every(p=>s.locks[p]))next(s,'hangar');

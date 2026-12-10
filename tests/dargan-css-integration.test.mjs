@@ -25,9 +25,9 @@ const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
 const trial=u=>u.private_state.trial;
 function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
- const {fighters=false,fleet=false,...battleOptions}=options;
- const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{}}}});
- const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
+ const {fighters=false,fleet=false,pods=false,assault=false,missiles=false,piercing=false,razarik=false,...battleOptions}=options;
+ const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:razarik&&uid==='a'?{'centauri-razarik-v2-2e-sf':1}:{},...(razarik&&uid==='a'?{fighterAmmo:{loadedPerFighter:2,reserve:2}}:{}),...(pods&&uid==='a'?{boarding:{shuttles:1}}:{}),...(assault&&uid==='a'?{combatFlyers:1}:{}),...(missiles&&uid==='a'?{missileLoadout:{w_07:piercing?{P:1,F:1}:{B:1,H:2,F:1},w_08:{A:2,L:1}}}:{})}}});
+ const rows=[mk('a','p1',assault?hullProfile('centauri-decurion-v2-2e-sf'):missiles?hullProfile('earth-olympus-v3-2e-sf'):razarik?PRIMUS:fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
  assert.throws(()=>programCSSStagedShip({game,row:rows[1],actorId:'p1',command,lookup:hullProfile,catalogue}));
@@ -226,4 +226,396 @@ test('normal public hangar barrier conceals individual ship decisions and roster
  assert.ok(!JSON.stringify(after).includes(id));
  s=act(s,'p2',{type:'hangar',shipId:'d'});
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
+});
+
+import {observeCSSJump} from '../shared/battle-chameleon.mjs';
+import {cssPublicEvents,cssJumpPointView} from '../shared/chameleon-privacy.mjs';
+test('Dargan opens an ordinary jump point through the fleet coordinator without revealing engine damage or real name',t=>{
+ let s=fresh(t,{operations:true,fighters:true,fleet:true}),n=0;
+ for(let i=0;s.phase!=='jump_formation'&&i<50;i++){
+  const p=requiredActors(s)[0],own=s.ships.filter(u=>u.owner_id===p),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  if(s.phase==='power'||s.phase==='ew_commit')s=act(s,p,{type:s.phase==='power'?'power':'ew',shipId:ship.id});
+  else if(s.phase==='initiative'){const unit=own.find(u=>trial(u).initiative?.turn!==s.turn);s=act(s,p,{type:'initiative',unitId:unit.id},()=>++n);}
+  else assert.fail('Unexpected phase '+s.phase);
+ }
+ assert.equal(s.phase,'jump_formation');
+ const carrier=s.ships.find(u=>u.id==='b'),engine=real.scs.systems.find(x=>x.kind==='jump-engine');
+ trial(carrier).condition.damage.tracks[engine.id].marked=1;
+ const before=privateMultiplayerView(s,'p1');
+ assert.equal(before.jumpStatus.b,undefined);
+ assert.equal(privateMultiplayerView(s,'p2').jumpStatus.b.ready,true);
+ assert.throws(()=>act(s,'p1',{type:'jump',shipId:'b',open:true,q:carrier.q,r:carrier.r,facing:0}));
+ s=act(s,'p2',{type:'jump',shipId:'b',open:true,q:carrier.q,r:carrier.r,facing:0},sides=>sides);
+ const owner=privateMultiplayerView(s,'p2'),enemy=privateMultiplayerView(s,'p1'),point=enemy.jumpPoints[0];
+ assert.equal(point.status,'forming');assert.equal(point.activeTurn,2);assert.equal(point.label,'Jump Point');
+ assert.equal(owner.jumpPoints[0].id,point.id);
+ assert.equal(enemy.jumpStatus.b,undefined);
+ assert.equal(enemy.ships.find(u=>u.id==='b').public_state.libraryId,fake.id);
+ assert.ok(!JSON.stringify(enemy).includes(id));assert.ok(!JSON.stringify(enemy).includes(source.name));
+ const events=cssPublicEvents(s.journal);assert.ok(events.some(e=>e.type==='jump_point_opened'));
+ assert.ok(!events.some(e=>e.type==='jump_engine_check'));
+ assert.ok(!JSON.stringify(events).includes(source.name));
+ assert.deepEqual(cssPublicEvents(events),events);
+ assert.equal(trial(s.ships.find(u=>u.id==='b')).jump.lastCheck.risk>0,true);
+ // Observed closure sets the apparent engine's own recharge clock.
+ const u=s.ships.find(u=>u.id==='b'),saved=structuredClone(s),point2=s.jumpPoints[0];
+ observeCSSJump(s,u,point2,'close',hullProfile);
+ assert.equal(trial(u).chameleon.apparentJump.readyTurn,s.turn+fake.jumpDelay);
+ observeCSSJump(s,u,point2,'open',hullProfile);
+ assert.equal(trial(u).chameleon.reveal.reason,'incompatible-action');
+ // Apparent engine absent: an observed opening is impossible.
+ const v=saved.ships.find(x=>x.id==='b');
+ observeCSSJump(saved,v,point2,'open',()=>({...hullProfile(fake.id),jumpDelay:0}));
+ assert.equal(trial(v).chameleon.reveal.reason,'incompatible-action');
+});
+test('vortex projection never exports real creator label, recharge or forced closure',()=>{
+ const raw={id:'jump',kind:'jump-point',shipId:'b',owner_id:'p2',label:'Actual Secret Hull · Jump Point',q:4,r:4,facing:1,openedTurn:1,activeTurn:2,status:'open',sourceEnvironment:'normal-space',destinationEnvironment:'hyperspace',forcedClose:true,readyTurn:17};
+ const projected=cssJumpPointView(raw);
+ assert.equal(projected.label,'Jump Point');assert.equal(projected.forcedClose,undefined);assert.equal(projected.readyTurn,undefined);
+ const e=cssPublicEvents([{type:'jump_point_closed',turn:3,phase:'vortex_closure',shipId:'b',pointId:'jump',readyTurn:17}]);
+ assert.equal(e[0].readyTurn,undefined);assert.deepEqual(cssPublicEvents(e),e);
+});
+
+import {BALLISTIC_TORPEDO} from '../shared/ballistic-weapons.mjs';
+test('four-ship CSS battle launches ship torpedoes, preserves aliases, intercepts and resolves both Dargan damage tracks',t=>{
+ // Synthetic opposing launcher fixture, as in ballistic-integration.test:
+ // actual Dargan record unchanged; no invented selectable Demos profile.
+ const h=hullProfile(fake.id),mounts=h.weaponMounts,weapons=h.weapons;
+ h.weaponMounts=mounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'ballistic-torpedo'}:m);
+ h.weapons=weapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
+ t.after(()=>{h.weaponMounts=mounts;h.weapons=weapons;});
+ let s=fresh(t,{operations:true,fleet:true}),n=0,launched=false,assigned=false,grouped=false,privateSteps=0,rawId,alias;
+ const events=[];
+ for(let i=0;i<170&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0];assert.ok(p,'Missing actor in '+s.phase);
+  const v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=sides=>sides===20?6:Math.min(sides,10);
+  if(v.privatePhase){
+   privateSteps++;const other=cssResearchView(s,p==='p1'?'p2':'p1');assert.equal(other.privatePhase,undefined);
+   cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+   assert.throws(()=>act(s,p==='p1'?'p2':'p1',cmd));s=JSON.parse(JSON.stringify(s));
+  }else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const o=v.ballisticOptions[0];assert.ok(o);
+    const target=o.targets.find(x=>x.id==='b');
+    if(o.shipId==='a'&&!launched){
+     assert.ok(target);assert.equal(target.label,fake.name);assert.equal(o.stored,6);
+     assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:o.shipId,orders:[{mountId:o.mountId,salvos:[{targetId:'b',count:1,mode:'normal',missileType:'X'}]}]}));
+     cmd={type:'ballistic-launch',shipId:o.shipId,orders:[{mountId:o.mountId,salvos:[{targetId:'b',count:3,mode:'saturation'}]}]};launched=true;
+    }else cmd={type:'ballistic-launch',shipId:o.shipId,orders:[]};
+    break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id,...(ship.id==='a'?{offensive:{b:8}}:{})};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:ship.id==='b'?['w_06','w_08'].map(mountId=>({shipId:'b',mountId,gun:1,role:'defensive',mode:'Standard'})):[]}};break;
+   case 'fire_resolution':{
+    const d=v.researchDefence;assert.ok(d);
+    const incoming=d.ballisticIncoming[0],a=incoming&&d.reserves.find(r=>incoming.allowedGuns.includes([r.shipId,r.mountId,r.gun].join(':')));
+    if(incoming){
+     assert.ok(a,'Expected legal reserved gun');assert.equal(incoming.id,alias);
+     assert.throws(()=>act(s,p,{type:'defence',assignments:[],directions:{},ballisticAssignments:[{...a,attackId:rawId}]}));
+     assigned=true;
+    }
+    cmd={type:'defence',assignments:[],directions:Object.fromEntries(d.directions.map(x=>[x.id,x.choices[0]])),ballisticDirections:Object.fromEntries(d.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]])),ballisticAssignments:a?[{...a,attackId:incoming.id}]:[]};
+    die=sides=>sides===20?1:Math.min(sides,10);
+    break;
+   }
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  try{s=act(s,p,cmd,die);}catch(e){throw new Error('Phase '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  if(s.phase==='ballistic_launch'&&launched){assert.equal(cssResearchView(s,'p2').ballisticSalvos.length,0);assert.equal(cssResearchView(s,'p2').ballisticMarkers.length,0);}
+  if(s.ballisticSalvos?.length){
+   rawId=s.ballisticSalvos[0].id;alias=s.ballisticSalvos[0].publicCSSId;
+   for(const who of ['p1','p2']){
+    const view=cssResearchView(s,who);assert.match(alias,/^salvo-/);assert.equal(view.ballisticSalvos[0].id,alias);assert.equal(view.ballisticSalvos[0].mountId,undefined);assert.ok(!JSON.stringify(view.ballisticSalvos).includes(rawId));assert.equal(view.ballisticMarkers[0]?.id??alias,alias);
+   }
+  }
+  const pub=cssPublicEvents(s.journal);events.push(...pub);
+  if(pub.some(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.length))grouped=true;
+ }
+ assert.equal(s.turn,2);assert.ok(launched&&assigned&&grouped,'Missing torpedo lifecycle '+JSON.stringify({launched,assigned,grouped,privateSteps,events}));
+ const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+ assert.equal(d.chameleon.disguiseHullId,fake.id);assert.equal(d.libraryId,id);
+ // The historical Vorchan damage record may omit libraryId. Verify the
+ // actual printed system inventories instead of assuming optional metadata.
+ assert.deepEqual(Object.keys(d.chameleon.apparentDamage.tracks).sort(),hullProfile(fake.id).scs.systems.map(x=>x.id).sort());
+ assert.deepEqual(Object.keys(d.condition.damage.tracks).sort(),real.scs.systems.map(x=>x.id).sort());
+ assert.ok(events.some(e=>e.type==='ballistic_launches_revealed'&&e.salvos[0].id===alias));
+ assert.ok(!JSON.stringify(events).includes(rawId));
+});
+
+import {isBreachingPod} from '../shared/breaching-pod-rules.mjs';
+test('actual Dargan: purchased hostile pod is concealed aboard, reveals on contact and uses shared Marine mission rules',t=>{
+ let s=fresh(t,{operations:true,fleet:true,pods:true});
+ const carrier=s.ships.find(u=>u.id==='a'),target=s.ships.find(u=>u.id==='b'),pod=s.shuttles.find(isBreachingPod),pid=pod.id;
+ assert.ok(pid);assert.equal(pod.status,'aboard');
+ assert.ok(!cssResearchView(s,'p2').shuttles.some(x=>x.id===pid));
+ assert.equal(cssResearchView(s,'p1').shuttles.find(x=>x.id===pid).marineLoaded,true);
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':hangar';
+ s=act(s,'p1',{type:'hangar',shipId:'a',launch:[pid]});
+ const contact=cssResearchView(s,'p2').shuttles.find(x=>x.id===pid);
+ assert.equal(contact.craftType,'centauri-breaching-pod');
+ assert.equal(contact.marineLoaded,undefined);assert.equal(contact.originalCarrierId,undefined);assert.equal(contact.carrierId,undefined);
+ assert.equal(contact.label,'Centauri Breaching Pod');assert.ok(!JSON.stringify(contact).includes(carrier.label+' ·'));
+ // Stage the later approach at the end of a completed legal movement step,
+ // as in the shared pod lifecycle tests; not an artificial attachment.
+ s.turn=3;s.phase='boarding_approach';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp='3:boarding_approach';
+ const b=s.ships.find(u=>u.id==='b'),p=s.shuttles.find(x=>x.id===pid);
+ Object.assign(p,{q:b.q,r:b.r,facing:b.facing,speed:b.speed,movement:{turn:3,remaining:0,spent:0}});
+ refreshBattleChameleons(s,effectiveCondition);
+ assert.equal(trial(b).chameleon.reveal.reason,'proximity');
+ const view=cssResearchView(s,'p1'),opt=view.pods.options.find(x=>x.podId===pid&&x.targetId==='b');
+ assert.ok(opt);assert.equal(opt.targetLabel,source.name);
+ assert.throws(()=>act(s,'p2',{type:'pod-attach',podId:pid,targetId:'b'}));
+ s=act(s,'p1',{type:'pod-attach',podId:pid,targetId:'b'});
+ assert.equal(s.shuttles.find(x=>x.id===pid).podAttachment.targetId,'b');
+ const visible=cssResearchView(s,'p2').shuttles.find(x=>x.id===pid);
+ assert.equal(visible.podAttachment.targetId,'b');assert.equal(visible.podAttachment.structureId,undefined);
+ assert.equal(visible.podAttachment.sectionAlreadyDestroyed,undefined);
+ assert.equal(visible.marineLoaded,undefined);
+ const e=cssPublicEvents(s.journal).find(x=>x.type==='pod_attachment');
+ assert.ok(e?.attached);assert.equal(e.targetLabel,undefined);assert.equal(e.structureId,undefined);
+ // Replay after reconnection at the next turn's movement initiative.
+ s=JSON.parse(JSON.stringify(s));s.turn=4;s.phase='movement';s.unitPhaseStamp='4:movement';s.locks={};s.unitPhaseLocks={};s.unitLocks={};s.unitMoveOrder=[pid,'a','b','c','d'];
+ assert.equal(cssResearchView(s,'p1').pods.movement.canDeliver,true);
+ assert.equal(cssResearchView(s,'p2').pods.movement,null);
+ s=act(s,'p1',{type:'pod-deliver'},()=>1);
+ assert.equal(s.shuttles.find(x=>x.id===pid).marineLoaded,false);
+ const party=s.boardingParties.find(x=>x.podId===pid);
+ assert.equal(party.status,'aboard');
+ s.phase='marine_attack';s.unitPhaseStamp='4:marine_attack';s.locks={};
+ const mission=cssResearchView(s,'p1').boarding.missions.find(x=>x.partyId===party.id);
+ assert.ok(mission?.systems.length);assert.equal(cssResearchView(s,'p2').boarding.missions.length,0);
+ const systemId=mission.systems[0].id,before=trial(s.ships.find(x=>x.id==='b')).condition.damage.tracks[systemId].marked;
+ assert.throws(()=>act(s,'p2',{type:'marine-sabotage',partyId:party.id,systemId}));
+ s=act(s,'p1',{type:'marine-sabotage',partyId:party.id,systemId},()=>1);
+ assert.ok(trial(s.ships.find(x=>x.id==='b')).condition.damage.tracks[systemId].marked>before);
+ assert.equal(s.boardingParties.find(x=>x.id===party.id).lastMissionTurn,4);
+ assert.ok(!cssPublicEvents(s.journal).some(x=>x.type==='marine_security_decision'));
+});
+
+import {LARISI,armedShuttleProfile} from '../shared/combat-flyers.mjs';
+import {combatFlyerTargeting,flyerAttackId} from '../shared/flyer-fire.mjs';
+test('reviewed Decurion Larisi launches, fires at disguised Dargan and spends its single gun through ordinary commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,assault:true});
+ const craft=s.shuttles.find(x=>armedShuttleProfile(x)===LARISI),cid=craft.id;
+ assert.equal(cssResearchInteractive(s),true);
+ const blocked=structuredClone(s);trial(blocked.ships[0]).advancedSystems.tractorReservations={hidden:1};assert.equal(cssResearchInteractive(blocked),false);
+ assert.equal(cssResearchView(s,'p2').shuttles.some(x=>x.id===cid),false);
+ s.phase='hangar';s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp='1:hangar';
+ s=act(s,'p1',{type:'hangar',shipId:'a',launch:[cid],marineLoad:[cid]});
+ const visible=cssResearchView(s,'p2').shuttles.find(x=>x.id===cid);
+ assert.equal(visible.label,LARISI.name);assert.equal(visible.stats.boxes,9);assert.equal(visible.marineLoaded,undefined);assert.equal(visible.weaponHistory,undefined);
+ // Completed movement checkpoint: three hexes from target, outside CSS
+ // small-craft reveal radius. Use the real shared targeting and order rules.
+ s.turn=2;s.phase='fighter_orders';s.unitPhaseStamp='2:fighter_orders';s.locks={};s.unitPhaseLocks={};s.fighterOrders={};s.flyerOrders={};
+ const f=s.shuttles.find(x=>x.id===cid),target=s.ships.find(x=>x.id==='b');
+ Object.assign(f,{q:target.q-3,r:target.r,facing:1,motionFacing:1,speed:0,movement:{turn:2,remaining:0,spent:0}});
+ assert.equal(combatFlyerTargeting(f,target,{gun:1,turn:2}).ready,true);
+ const order={attackerId:cid,targetId:'b',gun:1};
+ assert.throws(()=>act(s,'p2',{type:'fighter-orders',orders:[],flyerOrders:[order]}));
+ assert.throws(()=>act(s,'p1',{type:'fighter-orders',orders:[],flyerOrders:[order,order]}));
+ s=act(s,'p1',{type:'fighter-orders',orders:[],flyerOrders:[order]});
+ assert.equal(s.phase,'fire_commit');
+ for(const ship of s.ships){const tr=trial(ship);tr.ewAllocation={turn:2,offensive:{},defensive:0,elint:{}};tr.powerAllocation={turn:2,deactivated:[],reactorShutdown:false};}
+ for(const ship of s.ships)s=act(s,ship.owner_id,{type:'fire',shipId:ship.id,fire:{shots:[]}});
+ const incoming=cssResearchView(s,'p2').researchDefence.incoming.find(x=>x.shipId===cid);
+ assert.equal(incoming.mode,'Individual');assert.match(incoming.id,/^craft-decl-/);assert.equal(incoming.weaponId,LARISI.weapon.id);
+ assert.ok(!JSON.stringify(incoming).includes(flyerAttackId(cid,2,1)));
+ const events=[];
+ for(let i=0;i<60&&s.turn===2&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else if(s.phase==='fire_resolution')cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(d=>[d.id,d.choices[0]]))};
+  else if(s.phase==='fighter_aspect')cmd={type:'fighter-aspect',direction:v.fighterAspect.choices[0]};
+  else if(s.phase==='vortex_closure')cmd={type:'vortex',shipId:ship.id,maintain:false};
+  else if(s.phase==='hangar')cmd={type:'hangar',shipId:ship.id};
+  else assert.fail('Unexpected '+s.phase);
+  s=act(s,p,cmd,sides=>sides===20?1:sides);
+  events.push(...cssPublicEvents(s.journal));
+ }
+ assert.equal(s.turn,3);
+ assert.ok(events.some(e=>e.type==='css_grouped_fire'&&e.attacks.some(x=>x.shipId===cid&&x.hits===1)));
+ const final=s.shuttles.find(x=>x.id===cid);assert.equal(final.weaponHistory[1],2);
+ assert.equal(cssResearchView(s,'p2').shuttles.find(x=>x.id===cid).weaponHistory,undefined);
+ const damage=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(damage.condition.damage)>0);assert.ok(marked(damage.chameleon.apparentDamage)>0);
+});
+
+test('reviewed Olympus magazines launch direct warheads privately and reveal the type only on apparent impact',t=>{
+ let s=fresh(t,{operations:true,fleet:true,missiles:true}),n=0,launched=false,seen=[];
+ for(let i=0;i<160&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=sides=>sides===20?1:sides;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const options=v.ballisticOptions.filter(o=>o.shipId==='a');
+    assert.ok(options.length>=2);const a=options.find(o=>o.mountId==='w_07').targets.find(t=>t.id==='b'),b=options.find(o=>o.mountId==='w_08').targets.find(t=>t.id==='b');
+    assert.equal(a.label,fake.name);assert.deepEqual(a.missileChoices.map(x=>x.code).sort(),['B','F','H']);assert.deepEqual(b.missileChoices.map(x=>x.code).sort(),['A','L']);
+    assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'M'}]}]}));
+    cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'H'}]},{mountId:'w_08',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'L'}]}]};launched=true;break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':assert.ok(v.researchDefence.ballisticIncoming.every(x=>x.munitionLabel==='Missile'&&!Object.hasOwn(x,'missileType')));cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  try{s=act(s,p,cmd,die);}catch(e){throw new Error('Phase '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  const events=cssPublicEvents(s.journal);seen.push(...events);
+  if(cmd.type==='ballistic-launch'){
+   assert.deepEqual(cssResearchView(s,'p1').ballisticSalvos.map(x=>x.missileType),['H','L']);
+   assert.ok(cssResearchView(s,'p2').ballisticSalvos.every(x=>!Object.hasOwn(x,'missileType')&&!Object.hasOwn(x,'maximumTravelRange')&&!Object.hasOwn(x,'mountId')));
+   const launchedEvent=events.find(e=>e.type==='ballistic_launches_revealed');assert.equal(launchedEvent.salvos.length,2);assert.ok(launchedEvent.salvos.every(x=>!Object.hasOwn(x,'missileType')));
+   assert.deepEqual(cssPublicEvents(events),events);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.H,1);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.F,1);
+  }
+ }
+ assert.equal(s.turn,2);assert.ok(launched);
+ const impact=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.length);
+ assert.ok(impact);assert.deepEqual(impact.attacks.filter(x=>x.hits>0).map(x=>x.missileType).sort(),['H','L']);
+ assert.ok(impact.attacks.every(x=>/^salvo-/.test(x.salvoId)));
+ const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+});
+
+test('reviewed Olympus launches piercing missile against actual Dargan through private commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,missiles:true,piercing:true}),n=0,launched=false,seen=[],location=0;
+ for(let i=0;i<170&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=(sides,ctx={})=>sides===20&&/Location/i.test(ctx.label??'')?1+(location++%20):1;
+  if(v.privatePhase){assert.equal(cssResearchView(s,p==='p1'?'p2':'p1').privatePhase,undefined);cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};s=JSON.parse(JSON.stringify(s));}
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const a=v.ballisticOptions.find(o=>o.shipId==='a'&&o.mountId==='w_07'),target=a?.targets.find(t=>t.id==='b');
+    assert.ok(target?.missileChoices.some(x=>x.code==='P'));assert.equal(target.label,fake.name);
+    cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'P'}]}]};launched=true;break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id,...(ship.id==='a'?{offensive:{b:4}}:{})};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  s=act(s,p,cmd,die);seen.push(...cssPublicEvents(s.journal));
+  if(cmd.type==='ballistic-launch'){
+   assert.equal(cssResearchView(s,'p1').ballisticSalvos[0].missileType,'P');
+   assert.equal(cssResearchView(s,'p2').ballisticSalvos[0].missileType,undefined);
+  }
+ }
+ assert.equal(s.turn,2);assert.ok(launched);
+ const attack=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.some(a=>a.missileType==='P'));
+ assert.ok(attack);const d=trial(s.ships.find(u=>u.id==='b'));
+ assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+});
+
+
+test('reviewed Olympus launches Flash missile against actual Dargan through private commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,missiles:true}),n=0,launched=false,seen=[],location=0;
+ for(let i=0;i<160&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=(sides,ctx={})=>sides===20&&/Location/i.test(ctx.label??'')?1+(location++%20):1;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const options=v.ballisticOptions.filter(o=>o.shipId==='a');
+    assert.ok(options.length>=2);const a=options.find(o=>o.mountId==='w_07').targets.find(t=>t.id==='b'),b=options.find(o=>o.mountId==='w_08').targets.find(t=>t.id==='b');
+    assert.equal(a.label,fake.name);assert.deepEqual(a.missileChoices.map(x=>x.code).sort(),['B','F','H']);assert.deepEqual(b.missileChoices.map(x=>x.code).sort(),['A','L']);
+    assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'M'}]}]}));
+    cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'F'}]}]};launched=true;break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':assert.ok(v.researchDefence.ballisticIncoming.every(x=>x.munitionLabel==='Missile'&&!Object.hasOwn(x,'missileType')));cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  try{s=act(s,p,cmd,die);}catch(e){throw new Error('Phase '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  const events=cssPublicEvents(s.journal);seen.push(...events);
+  if(cmd.type==='ballistic-launch'){
+   assert.deepEqual(cssResearchView(s,'p1').ballisticSalvos.map(x=>x.missileType),['F']);
+   assert.ok(cssResearchView(s,'p2').ballisticSalvos.every(x=>!Object.hasOwn(x,'missileType')&&!Object.hasOwn(x,'maximumTravelRange')&&!Object.hasOwn(x,'mountId')));
+   const launchedEvent=events.find(e=>e.type==='ballistic_launches_revealed');assert.equal(launchedEvent.salvos.length,1);assert.ok(launchedEvent.salvos.every(x=>!Object.hasOwn(x,'missileType')));
+   assert.deepEqual(cssPublicEvents(events),events);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.H,2);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.F,undefined);
+  }
+ }
+ assert.equal(s.turn,2);assert.ok(launched);
+ const impact=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.length);
+ assert.ok(impact);assert.deepEqual(impact.attacks.filter(x=>x.hits>0).map(x=>x.missileType).sort(),['F']);
+ assert.ok(impact.attacks.every(x=>/^salvo-/.test(x.salvoId)));
+ const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+});
+
+import {PRIMUS} from '../shared/primus.mjs';
+import {RAZARIK_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+import {incomingBallisticShips,resolveBallisticShipTier} from '../shared/ballistic-ship-tier.mjs';
+import {activeSmallCraft} from '../shared/small-craft-state.mjs';
+import {completeCSSGroupedDamage} from '../shared/chameleon-private-phase.mjs';
+test('purchased Razarik flight launches through CSS commands and resolves independent torpedoes against actual Dargan',t=>{
+ let s=fresh(t,{operations:true,fleet:true,razarik:true}),carrier=s.ships.find(u=>u.id==='a');
+ const f=s.fighterFlights.find(u=>u.carrierId==='a'),weapon=RAZARIK_FLIGHT_DATA.ammunitionWeapon.id;
+ assert.ok(f);applyHangar(s,carrier,{launchFighters:[f.id]});
+ // Verified completed launch checkpoint, after the next turn's power and
+ // initiative; exercise the ordinary server launch command and impact tier.
+ s.turn=2;s.phase='ballistic_launch';s.unitPhaseStamp='2:ballistic_launch';s.unitPhaseLocks={};s.locks={};s.ballisticSalvos=[];s.ballisticOrders=[];
+ for(const u of s.ships){trial(u).ewAllocation={turn:2,offensive:{},defensive:0,elint:{}};trial(u).powerAllocation={turn:2,deactivated:[],reactorShutdown:false};}
+ const target=s.ships.find(u=>u.id==='b');
+ Object.assign(f,{q:target.q-4,r:target.r,facing:1,motionFacing:1,status:'deployed',speed:0});
+ assert.equal(cssResearchInteractive(s),true);
+ const launch=cssResearchView(s,'p1').ballisticOptions.find(o=>o.shipId===f.id&&o.mountId===weapon);
+ assert.ok(launch?.targets.some(x=>x.id==='b'&&x.label===fake.name));
+ const before=f.fighters.reduce((n,x)=>n+(x.ammunition?.[weapon]??0),0);
+ const cmd={type:'ballistic-launch',shipId:f.id,orders:[{mountId:weapon,salvos:[{targetId:'b',count:2,mode:'normal'}]}]};
+ assert.throws(()=>act(s,'p2',cmd));
+ s=act(s,'p1',cmd);
+ const fired=s.fighterFlights.find(u=>u.id===f.id);
+ assert.equal(fired.fighters.reduce((n,x)=>n+(x.ammunition?.[weapon]??0),0),before-2);
+ assert.equal(s.ballisticSalvos.length,2);
+ const own=cssResearchView(s,'p1'),enemy=cssResearchView(s,'p2');
+ assert.equal(own.ballisticSalvos.length,2);assert.equal(enemy.ballisticSalvos.length,2);
+ assert.ok(enemy.ballisticSalvos.every(x=>x.weaponId===weapon&&/^salvo-/.test(x.id)&&!Object.hasOwn(x,'mountId')&&!Object.hasOwn(x,'sourceSnapshot')));
+ assert.ok(enemy.fighterFlights.find(u=>u.id===f.id).fighters.every(x=>!Object.hasOwn(x,'ammunition')));
+ s.phase='fire_resolution';s.defences=[{playerId:'p1',defence:{assignments:[]},ballistic:{assignments:[],directions:{}}},{playerId:'p2',defence:{assignments:[]},ballistic:{assignments:[],directions:{}}}];s.declarations=[];s.fighterOrders={};s.lastHexEntry={};
+ const units=()=>[...s.ships,...activeSmallCraft(s)];
+ for(const e of incomingBallisticShips(s,units(),'p2'))if(e.aspect.requiresChoice)s.defences[1].ballistic.directions[e.salvo.id]=e.aspect.choices[0];
+ const dice=sides=>sides===20?1:sides;
+ let done=false;
+ for(let k=0;k<20&&!done;k++){
+  done=resolveBallisticShipTier(s,units(),dice);
+  if(!done){const task=s.privatePhaseTask;s=JSON.parse(JSON.stringify(s));completeCSSGroupedDamage(s,task.actorId,{type:'private-phase-complete',taskId:task.id,value:task.choices[0]});}
+ }
+ assert.equal(done,true);
+ const d=trial(s.ships.find(u=>u.id==='b'));
+ assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+ const event=cssPublicEvents(s.journal).find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic');
+ assert.equal(event.attacks.length,2);assert.ok(event.attacks.every(a=>a.shipId===f.id&&a.hits===1));
+ assert.ok(!JSON.stringify(event).includes(id));assert.ok(!JSON.stringify(event).includes('sourceSnapshot'));
 });

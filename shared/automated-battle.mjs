@@ -151,11 +151,15 @@ function endTurn(s,die){
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers,scenario:s.scenario});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
    if(hasBattleChameleon(s)){
-    if(flyerOrders.length||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
+    if((s.cssInteractiveResearch!==2&&flyerOrders.length)||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
     const entries=orders.map(o=>{
      const flight=flights.find(f=>f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId),weaponId=o.weaponId??'primary',id=JSON.stringify(['fighter-flight',flight.id,s.turn,weaponId]);
      return {flight,target,interception:intercepts[id]?.total??0,options:{turn:s.turn,weaponId,defenderDirection:aspects.find(x=>x.attackerId===flight.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flight,target,turn:s.turn,selectedId:shieldChoices[id]})}};
     });
+    for(const order of flyerOrders){
+     const flyer=flyers.find(f=>f.id===order.attackerId),target=ships.find(x=>x.id===order.targetId),id=JSON.stringify(['combat-flyer',flyer.id,s.turn,order.gun]);
+     entries.push({flyer,target,order,interception:intercepts[id]?.total??0,options:{defenderDirection:aspects.find(x=>x.attackerId===flyer.id&&x.targetId===target.id)?.direction??null,selectedShieldId:laterTierShieldChoice({attacker:flyer,target,turn:s.turn,selectedId:shieldChoices[id]})}});
+    }
     const args={kind:'fighter',entries,targets:ships.filter(x=>entries.some(e=>e.target.id===x.id)),turn:s.turn};
     let r;
     if(s.cssInteractiveResearch===2){
@@ -165,6 +169,7 @@ function endTurn(s,die){
      delete s.cssGroupedTier;
     }else r=resolveCSSGroupedTier(args,die);
     for(const update of r.flightUpdates)Object.assign(s.fighterFlights.find(f=>f.id===update.id),update);
+    for(const update of r.craftUpdates??[])Object.assign(s.shuttles.find(f=>f.id===update.id),{weaponHistory:update.weaponHistory});
     for(const ship of s.ships){
      const row=r.states[ship.id];if(!row)continue;
      const t=trial(ship);t.condition.damage=row.real;
@@ -222,7 +227,7 @@ function postTurn(s,die){
  if(!s.operations){completeTurn(s,die);return;}
  for(const p of s.jumpPoints){
   if(p.status==='forming'){p.status='open';record(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}
-  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||e.destroyedSystems.includes('jump_aft_centre')||s.turn>=p.activeTurn+3)closePoint(s,p);}
+  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||s.turn>=p.activeTurn+3)closePoint(s,p);}
  }
  next(s,'vortex_closure');
 }
@@ -255,6 +260,9 @@ function beginFighterOrders(s){
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
 function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&(effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length||shipAegisOptions(x,ccewUnits(s),s.turn)?.targets.length));}
 function openFighterOrders(s){
+ // All physical boarding approaches are inside the published CSS detection
+ // radius. Resolve contact before generating actual-hull boarding options.
+ refreshBattleChameleons(s,effectiveCondition);
  if(s.enormousEWTurn!==s.turn){s.enormousEWTurn=s.turn;s.locks={};if(enormousEWActors(s).length){next(s,'enormous_ew');return;}}
  if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};

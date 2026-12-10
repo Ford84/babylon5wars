@@ -7,8 +7,12 @@ import {advanceFlashMissile} from './ballistic-flash.mjs';
 import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
 import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup} from './interception-policy.mjs';
+import {cssOf} from './chameleon-combat.mjs';
+import {chameleonDisguised} from './chameleon-sensors.mjs';
+import {cssImpactAlias} from './chameleon-ballistics.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
-import {resolveCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
+import {queueCSSGroupedDamage} from './chameleon-private-phase.mjs';
 import {lightTorpedoSalvo} from './fighter-ballistic.mjs';
 import {podCollateralHost,ballisticCollateralAttack} from './pod-collateral.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
@@ -173,22 +177,37 @@ export function resolveBallisticShipTier(s,units,die){
 // location choices in the restricted CSS workflow, never an extra public prompt.
 function resolveCSSBallisticTier(s,units,die){
  if((s.ballisticSalvos??[]).some(a=>a.proximity&&!a.cancelled&&!a.resolved))fail('CSS proximity/area ballistic resolution is not enabled');
- const entries=incomingBallisticShips(s,units).map(e=>{
-  if(isBallisticCraft(e.target)||podCollateralHost(e.source,e.target,units,{alreadyLaunched:true}))fail('CSS craft-target or collateral ballistic resolution is not enabled');
+ const entries=incomingBallisticShips(s,units).flatMap(e=>{
+  const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});
+  if(host&&chameleonDisguised(cssOf(host)))fail('Attached pod host must be revealed');
   const d=s.defences.find(d=>d.playerId===e.target.owner_id)?.ballistic??{};
   const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
-  return {target:e.target,args:{aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)}};
+  const args={origin:e.origin,aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)};
+  const primary={target:e.target,args};
+  if(!host||['F','P','X','C'].includes(e.salvo.missileType))return [primary];
+  const automatic=ballisticCollateralAttack(e,units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));
+  automatic.salvo.publicCSSId=cssImpactAlias(e.salvo)+'-collateral';
+  return [primary,{target:host,args:{...args,target:host,salvo:automatic.salvo},preparedAttack:automatic}];
  });
  const targets=units.filter(u=>entries.some(e=>e.target.id===u.id));
- const r=resolveCSSGroupedTier({kind:'ballistic',entries,targets,turn:s.turn},die);
+ const args={kind:'ballistic',entries,targets,turn:s.turn};
+ let r;
+ if(s.cssInteractiveResearch===2){
+  s.cssGroupedTier??=prepareCSSGroupedTier(args,die);
+  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true,die});
+  if(r.pending){queueCSSGroupedDamage(s,r.pending);return false;}
+  delete s.cssGroupedTier;
+ }else r=resolveCSSGroupedTier(args,die);
  for(const ship of s.ships){
   const row=r.states[ship.id];if(!row)continue;
-  const t=trial(ship);t.condition.damage=row.real;
+  const t=trial(ship);t.condition.damage=row.real;Object.assign(t,row.realMissileEffects??{});
   if(row.css)t.chameleon={...row.css,combatJournal:[...(row.css.combatJournal??[]),...r.privateResults.filter(a=>a.targetId===ship.id).map(a=>({...a,turn:s.turn,kind:'ballistic'}))].slice(-200)};
   for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
+ for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
+ for(const f of s.shuttles??[])if(r.states[f.id]?.real){applyShuttleDamageState(f,r.states[f.id].real,s.turn);Object.assign(f,r.states[f.id].realMissileEffects??{});}
+ for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&(x.hits>0||x.collateralHit===true)))a.missileRevealed=true;}
  record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
  s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;

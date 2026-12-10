@@ -41,7 +41,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
  if(privatePhaseActor(s)){
-  if(s.privatePhaseTask.kind==='css-grouped-damage'){completeCSSGroupedDamage(s,playerId,command);endTurn(s,die);}
+  if(s.privatePhaseTask.kind==='css-grouped-damage'){const kind=s.cssGroupedTier?.kind;completeCSSGroupedDamage(s,playerId,command);if(kind==='ballistic')combat(s,die);else endTurn(s,die);}
   else {completeCSSPrivateDamage(s,playerId,command);combat(s,die);}
   settleAutomaticActions(s,die);return s;
  }

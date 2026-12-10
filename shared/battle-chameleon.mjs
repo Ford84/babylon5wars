@@ -6,6 +6,14 @@ import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,ch
 import {impossibleApparentAcceleration,apparentWeaponsCompatible,apparentMovementStep} from './chameleon-observation.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
+import {jumpPointRange,jumpPointMayMaintain} from './vorlon-power.mjs';
+import {crewJumpDelay,crewQuality} from './crew-rules.mjs';
+import {hexDistance} from './phases.mjs';
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
+import {isBreachingPod,podPurchaseLimit,podProfile} from './breaching-pod-rules.mjs';
+import {armedPodProfileForFaction} from './breaching-pod-catalog.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
+import {carrierArmedShuttleProfile,combatFlyerCapacity} from './flyer-shuttle.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
 export function prepareChameleonTrial(hull,design,lookup,newDamage){
@@ -89,12 +97,46 @@ export function revealForObservedHangar(s,u,events,lookup){
  if(!observed.length)return;
  const fighterEvents=observed.filter(e=>e.type==='fighter_flight_launched'||e.type==='fighters_recovered');
  const count=xs=>xs.reduce((n,e)=>n+(e.count??1),0);
- const fighterCount=count(fighterEvents),shuttleCount=observed.length-fighterEvents.length;
+ const podEvents=observed.filter(e=>e.shuttleId&&isBreachingPod(s.shuttles.find(x=>x.id===e.shuttleId)));
+ const craftEvents=observed.filter(e=>e.shuttleId&& !isBreachingPod(s.shuttles.find(x=>x.id===e.shuttleId))&&armedShuttleProfile(s.shuttles.find(x=>x.id===e.shuttleId)));
+ const fighterCount=count(fighterEvents),shuttleCount=observed.length-fighterEvents.length-podEvents.length-craftEvents.length;
+ const podCapacity=podPurchaseLimit(h),podCompatible=podEvents.every(e=>{const id=s.shuttles.find(x=>x.id===e.shuttleId)?.craftType;return id===podProfile(h)?.id||id===armedPodProfileForFaction(h.faction)?.id;});
+ const craftCompatible=craftEvents.every(e=>armedShuttleProfile(s.shuttles.find(x=>x.id===e.shuttleId))===carrierArmedShuttleProfile(h));
  const flightType=e=>s.fighterFlights.find(f=>f.id===e.flightId)?.flightType??s.fighterFlights.find(f=>f.id===e.from)?.flightType;
  const hangar=h.hangar,track=h.scs.systems.find(x=>x.id==='hangar');
  const lost=track&&(old.apparentDamage?.tracks?.[track.id]?.marked??0)>=track.boxes;
- const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
+ const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||podEvents.length>podCapacity||!podCompatible||craftEvents.length>0&&(craftEvents.length>combatFlyerCapacity(h)||!craftCompatible)||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
  if(impossible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Kitchen Sink §§10.3.5–10.3.8 (pp185–186), §10.6.1 (p195).
+// Only validated public vortex actions are evidence. Use the apparent
+// damage track and its own observed recharge history, not the real engine.
+export function observeCSSJump(s,u,point,action,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const engine=h.scs.systems.find(x=>x.kind==='jump-engine');
+ const history=old.apparentJump??{readyTurn:1};
+ if(action==='close'){
+  if(engine&&h.jumpDelay)storeReveal(s,u,old,{...old,apparentJump:{readyTurn:s.turn+crewJumpDelay(h.jumpDelay,crewQuality(h))}});
+  return;
+ }
+ const destroyed=engine&&(old.apparentDamage?.tracks?.[engine.id]?.marked??0)>=engine.boxes;
+ const incompatible=!engine||!h.jumpDelay||destroyed||hexDistance(u,point)>jumpPointRange(h)||
+  (action==='open'&&history.readyTurn>s.turn)||
+  (action==='maintain'&&!jumpPointMayMaintain(h,{},s.turn,point.activeTurn));
+ if(incompatible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
+// Public launch counts are bounded by the apparent hull's installed
+// launchers and printed capacity. Do not reveal hidden stored ammunition.
+export function revealForObservedBallistics(s,u,salvos,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old)||!salvos.length)return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const counts=new Map();
+ for(const a of salvos)counts.set(a.weaponId,(counts.get(a.weaponId)??0)+a.count);
+ for(const [id,count] of counts){
+  const profile=shipBallisticProfile(id),capacity=(h.weaponMounts??[]).filter(m=>m.weaponId===id).length*(profile?.magazine?1:profile?.capacity??0);
+  if(count>capacity){storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));return;}
+ }
 }
 // Ordinary activation announcements disclose power, not readiness or charge history.
 export function publicWeaponActivation(u,hull,turn,condition){
