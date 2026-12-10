@@ -23,6 +23,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Package Planet-Killer source review workspace (temporary)
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 235
+        run: |
+          mkdir -p "$RUNNER_TEMP/planet-killer-review"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/planet-killer-review/workspace.tar.gz" HEAD shared scripts modules ship-imports/ship.schema.json fighter-imports weapon-imports public/fonts public/models/ships/vorlon-planet-killer.glb.gz docs/import-drafts/vorlon-planet-killer-v2-2e-sf package.json package-lock.json release.json
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 235
+        with:
+          name: planet-killer-review-workspace
+          path: ${{ runner.temp }}/planet-killer-review/
+          retention-days: 1
       - name: Fast change validation (no gameplay or Designer tests)
         if: needs.scope.outputs.mode == 'fast'
         env:
