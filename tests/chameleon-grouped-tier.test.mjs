@@ -6,7 +6,7 @@ import {newCondition} from '../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {initialiseChameleon} from '../shared/chameleon-sensors.mjs';
 import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
-import {commitBallisticLaunch,newBallisticLauncher} from '../shared/ballistic-weapons.mjs';
+import {commitBallisticLaunch,newBallisticLauncher,rollBallisticDamage} from '../shared/ballistic-weapons.mjs';
 import {resolveCSSGroupedTier} from '../shared/chameleon-grouped-tier.mjs';
 import {compareFighterShipCSS} from '../shared/fighter-ship-combat.mjs';
 import {compareBallisticShipCSS} from '../shared/ballistic-ship-impact.mjs';
