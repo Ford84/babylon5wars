@@ -433,9 +433,11 @@
       "inputSha256": "e3ce0b28346d1f95cd00641d5617ac1519c8ec894412f481335d394aa31768d3"
     },
     "/models/ships/vorlon-dreadnought.glb.gz": {
-      "sourceSha256": "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e",
-      "previousHashes": [],
-      "inputSha256": "fff94281e5e6128324ab4d7e58c1eea0e028f99d3e4aae09bbe72865b596a682"
+      "sourceSha256": "fc32d5c7fd4394236e9180985214f49a2ae7e22047374fb519061109a8178202",
+      "previousHashes": [
+        "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e"
+      ],
+      "inputSha256": "bb0d7df22ca5367b549949e9dbdda994c157aa5b26bd375c669c36e4b4a5ed10"
     },
     "/models/ships/vorlon-heavy-fighter.glb.gz": {
       "sourceSha256": "5d308bd7773036e9530c8362152df1ac7e7653da23122d56b897e141d0f1bcb7",
