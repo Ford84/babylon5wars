@@ -14,7 +14,7 @@ export function queuePrivatePhase(s,{actorId,kind,choices,context}){
 export function privatePhaseView(s,viewerId){
  const task=current(s);
  if(!task||task.actorId!==viewerId||s.diceRequest)return null;
- return {id:task.id,kind:task.kind,choices:structuredClone(task.choices),...(['css-actual-damage','css-grouped-damage'].includes(task.kind)?{shipId:task.context.targetId,...(task.context.key==='fighterSlot'?{choiceType:'fighterSlot'}:{})}:{})};
+ return {id:task.id,kind:task.kind,choices:structuredClone(task.choices),...(['css-actual-damage','css-grouped-damage'].includes(task.kind)?{shipId:task.context.targetId,...(['fighterSlot','flashFighterSlot'].includes(task.context.key)?{choiceType:'fighterSlot'}:{})}:{})};
 }
 export function completePrivatePhase(s,actorId,command){
  const task=current(s);

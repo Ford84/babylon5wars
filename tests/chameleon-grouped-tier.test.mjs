@@ -414,3 +414,26 @@ test('ordinary craft ballistic damage supports saved owner-directed fighter sele
  assert.ok(r.publicResults.every(a=>a.salvoId.startsWith('salvo-1-1-spread-')));
  assert.deepEqual(state.journal,[]);
 });
+
+test('mixed ordinary missile and Flash fighter damage replays in order with saved defender choices',()=>{
+ const {source,ships}=setup(),target={...newFighterFlight('centauri-rutarian-v2-2e-sf'),id:'flight',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:4,r:0,facing:4};
+ const units=[...ships,target],profile=shipBallisticProfile('class-s-missile-rack'),entry=code=>{
+  const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{[code]:1}}),profile,turn:1,source,mountId:'rack-'+code,orders:[{targetId:target.id,count:1,mode:'normal',missileType:code}],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+  return {target,args:{salvo:{...launch.salvos[0],publicCSSId:'salvo-1-'+(code==='B'?1:2)},source,target,units,turn:1,initial:units,disruptions:[],aspect:{direction:'forward'}}};
+ };
+ const die=()=>1;
+ let tier=prepareCSSGroupedTier({kind:'ballistic',entries:[entry('B'),entry('F')],targets:[target],turn:1},die);
+ assert.equal(tier.deferredPublic,true);
+ const selections=[];
+ let r=replayCSSGroupedTier(tier,{interactivePrivate:true,die});
+ for(let n=0;r.pending&&n<8;n++){
+  const p=r.pending;selections.push(p.key);
+  tier=JSON.parse(JSON.stringify(tier));(tier.privateChoices[p.attackId]??={})[p.group]={[p.key]:p.choices.at(-1)};
+  r=replayCSSGroupedTier(tier,{interactivePrivate:true,die});
+ }
+ assert.equal(r.pending,undefined);
+ assert.deepEqual(selections,['fighterSlot','flashFighterSlot']);
+ assert.equal(r.publicResults.length,2);
+ assert.ok(r.states.flight.real.fighters.some(x=>x.damage||x.destroyed));
+ assert.deepEqual(replayCSSGroupedTier(JSON.parse(JSON.stringify(tier)),{interactivePrivate:true}).states,r.states);
+});

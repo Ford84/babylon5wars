@@ -180,7 +180,6 @@ function resolveCSSBallisticTier(s,units,die){
  const entries=incomingBallisticShips(s,units).flatMap(e=>{
   const host=podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});
   if(host&&chameleonDisguised(cssOf(host)))fail('Attached pod host must be revealed');
-  if(e.target.podAttachment&&e.salvo.missileType==='F')fail('CSS Flash attached-pod collateral is not enabled');
   const d=s.defences.find(d=>d.playerId===e.target.owner_id)?.ballistic??{};
   const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
   const args={origin:e.origin,aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:(d.assignments??[]).filter(a=>a.attackId===e.salvo.id)};

@@ -57,7 +57,7 @@ test('CSS ballistic pod collateral reuses automatic host attack without an extra
  const {p,units,host,source}=make();
  assert.equal(cssBallisticTargetSupported(source,units.find(u=>u.id===p.id)),true);
  assert.equal(cssBallisticTargetSupported(host,units.find(u=>u.id===p.id)),false);
- assert.equal(cssBallisticTargetSupported(source,units.find(u=>u.id===p.id),{missileType:'F'}),false);
+ assert.equal(cssBallisticTargetSupported(source,units.find(u=>u.id===p.id),{missileType:'F'}),true);
  const target=units.find(u=>u.id===p.id),salvo={id:'salvo',publicCSSId:'salvo-1-1',sourceId:source.id,ownerId:'a',targetId:p.id,targetKind:'shuttle',mountId:'test_launcher',weaponId:'ballistic-torpedo',count:1,turn:1,mode:'normal',origin:{q:3,r:10}};
  const a=ballisticCollateralAttack({salvo,source,target},units,null);a.salvo.publicCSSId='salvo-1-1-collateral';
  const args={salvo,source,target,units,turn:1,initial:units,disruptions:[],aspect:{direction:'forward'}};

@@ -9,18 +9,18 @@ import {hullProfile} from './hull-registry.mjs';
 const fail=m=>{throw new RangeError(m);};
 const disguised=u=>chameleonDisguised(cssOf(u));
 const clone=x=>structuredClone(x);
-export function assertCSSFlashRecipients(units,shot){
+export function assertCSSFlashRecipients(units,shot,{missile=false}={}){
  const target=units.find(u=>u.id===shot.targetId),source=units.find(u=>u.id===shot.shipId);
  if(!target||!source)fail('Missing CSS Flash endpoints');
  const recipients=flashRecipients(units,target);
  // The published CSS rules do not specify how to conceal a differing
  // apparent blast on ordinary third parties. Fail closed until adjudicated.
  if(disguised(target)&&recipients.some(u=>!disguised(u)))fail('CSS Flash direct hit with ordinary collateral requires referee policy');
- if(recipients.some(u=>u.id===source.id&&disguised(u)))fail('CSS Flash self-collateral requires separate source snapshot');
- if(recipients.some(u=>u.podAttachment))fail('CSS Flash attached-pod collateral not supported');
+ if(!missile&&recipients.some(u=>u.id===source.id&&disguised(u)))fail('CSS Flash self-collateral requires separate source snapshot');
+ if(!missile&&recipients.some(u=>u.podAttachment))fail('CSS Flash attached-pod collateral not supported');
 }
-export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJournal,privateJournal,incoming,choices={},progress,publicDie,privateDie,missileFlash=null,actualMissileFlash=missileFlash,autoPublic=false}){
- assertCSSFlashRecipients(ships,shot);
+export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJournal,privateJournal,incoming,choices={},progress,publicDie,privateDie,missileFlash=null,actualMissileFlash=missileFlash,autoPublic=false,interactiveFighter=false}){
+ assertCSSFlashRecipients(ships,shot,{missile:!!missileFlash});
  const target=ships.find(u=>u.id===shot.targetId),recipients=flashRecipients(ships,target),hidden=recipients.filter(disguised),hiddenIds=new Set(hidden.map(u=>u.id)),source=ships.find(u=>u.id===shot.shipId);
  const currentCSS=u=>cssStates[u.id]??cssOf(u);
  const shown=shot.cssComparison?.apparent??shot,actual=shot.cssComparison?.actual??shot;
@@ -37,7 +37,7 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
    if(p.type==='location')value=priv?privateDie(p.targetId):publicDie(p.targetId);
    else if(priv)value=(currentCSS(owner).defenderPreferences??[]).find(x=>p.choices.includes(x))??p.choices[0];
    else {
-    if(!Object.hasOwn(choices,index)&&!autoPublic)return {pending:{attackId:shot.id,targetId:p.targetId,actorId:p.actorId,type:'flashChoice',index,choices:p.choices}};
+    if(!Object.hasOwn(choices,index)&&(!autoPublic||interactiveFighter&&p.type==='fighter'))return {pending:{attackId:shot.id,targetId:p.targetId,actorId:p.actorId,type:'flashChoice',index,choices:p.choices}};
     value=Object.hasOwn(choices,index)?choices[index]:p.choices[0];
    }
    if(p.type!=='location'&&!p.choices.includes(value))fail('Invalid CSS Flash defender choice');
@@ -69,9 +69,9 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
 
 // Fixed-warhead missile geometry and damage come from the ordinary ballistic
 // module. CSS Flash uses the same replay and existing mixed-collateral policy.
-export function resolveCSSFlashMissile({ships,states,cssStates,apparent,actual,turn,progress,publicDie,privateDie}){
+export function resolveCSSFlashMissile({ships,states,cssStates,apparent,actual,turn,progress,publicDie,privateDie,choices={},interactiveFighter=false}){
  const shown=flashMissileReplayArgs(apparent),real=flashMissileReplayArgs(actual);
  // The incoming aspect is selected from the same launch hex and is common.
  const shot={...shown.attack,cssComparison:{apparent:shown.attack,actual:real.attack}};
- return resolveCSSFlash({ships,states,cssStates,shot,turn,publicJournal:{},incoming:shown.incoming??real.incoming,progress,publicDie,privateDie,missileFlash:shown.missileFlash,actualMissileFlash:real.missileFlash,autoPublic:true});
+ return resolveCSSFlash({ships,states,cssStates,shot,turn,publicJournal:{},incoming:shown.incoming??real.incoming,progress,publicDie,privateDie,missileFlash:shown.missileFlash,actualMissileFlash:real.missileFlash,autoPublic:true,choices,interactiveFighter});
 }

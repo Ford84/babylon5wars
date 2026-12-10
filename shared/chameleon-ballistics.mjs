@@ -36,9 +36,8 @@ export function cssBallisticAliasMap(s){
 export function cssImpactAlias(salvo){return salvo.submunition?salvo.publicCSSId+'-sub-'+salvo.submunition:salvo.spreadIndex?salvo.publicCSSId+'-spread-'+salvo.spreadIndex:salvo.publicCSSId;}
 
 // Ordinary ballistic pod collateral uses the shared automatic host hit. Flash
-// with an attached pod is still outside the reviewed collateral policy.
+// instead uses its normal same-hex collateral reducer.
 export function cssBallisticTargetSupported(source,target,order={}){
  if(!source||!target||target.owner_id===source.owner_id)return false;
- if(target.podAttachment&&order.missileType==='F')return false;
  return !podFireBlock(source,target,{collateralSupported:true});
 }
