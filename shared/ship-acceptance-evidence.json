@@ -2755,6 +2755,126 @@
         "schematic": "7e09144f98bd1c1e81a0bcd2ba6ed58829f753b2189df042359854e0c6c15a02",
         "editable": "60be60223cb766df2dd290b5808543016ec55e09fd463cbbf872350c4a7aaa28"
       }
+    },
+    "centauri-aurillia-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 457 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "95392bc9c27da3e61754ebaa000f4a4242f10639469b7bb160cc4328134bf526",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-1985": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6-1985",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 449 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "7d28947a452c561e72e886f081d0e46bfd3e80676f0d84b4bcabad28c9ec4d65",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-2010": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-aurillia-v1-2e-v6-2010",
+      "dataRevision": 1,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 441 active ship cells, 27 shuttle cells, 11 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred.",
+      "recordSha256": "1fee91d6936e9dbb9fe3215c31b4a24479dd907495cc54967f726b7c7b744dfd",
+      "assets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-centaurum-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri centaurum battleship.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 648 active ship cells, 36 ordinary shuttle cells and 20 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained across both dated Centaurum configurations; detached light-particle-beam panel assigned only to 2005. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "a90e3c7a5548c533314386c7752fa2a80b001659b57e36079483905205da9569",
+      "assets": {
+        "schematic": "852f2e3e184532adc995323c71d6a15af6794d3c3cb324624b8fe85b72aab114",
+        "editable": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-centaurum-v2-2e-wcr-2005",
+      "dataRevision": 1,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri centaurum battleship.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 622 active ship cells, 36 ordinary shuttle cells and 20 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained across both dated Centaurum configurations; detached light-particle-beam panel assigned only to 2005. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "8830047f7dcb309b9f0116bea039dc73153dcc7e8f4353a6addba84ef0731a36",
+      "assets": {
+        "schematic": "852f2e3e184532adc995323c71d6a15af6794d3c3cb324624b8fe85b72aab114",
+        "editable": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+      }
+    },
+    "centauri-sakar-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-sakar-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri sakar carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 545 active ship cells, 36 ordinary shuttle cells and 6 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained; all four other Sakar hangars have 12 fighters each (48 total confirmed by WCR Sakar Class Carrier narrative) and separate six launch rates; primary hangar holds 4 shuttles. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "72b76f05f6894306b73fbf0b71dca8776e9bacf7fee425c67cd28f360716c1e5",
+      "assets": {
+        "schematic": "2c2ce7a378ddd5b31f9c207a17fbf8a10417158eda42c4cf39a1036c980902b2",
+        "editable": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+      }
+    },
+    "centauri-sakar-v3-2e-wcr-1980": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-sakar-v3-2e-wcr-1980",
+      "dataRevision": 1,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri sakar carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 527 active ship cells, 36 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained; all four other Sakar hangars have 12 fighters each (48 total confirmed by WCR Sakar Class Carrier narrative) and separate six launch rates; primary hangar holds 4 shuttles. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "2d5da38f575273140bd08d67b332f2a2440bb2654553cd915c557ee0e8dbba62",
+      "assets": {
+        "schematic": "2c2ce7a378ddd5b31f9c207a17fbf8a10417158eda42c4cf39a1036c980902b2",
+        "editable": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 464 active ship cells, 18 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "93111995ff928d2d4a309b93c8a47efead8e4b6f6edcd4c6159536581dde09b0",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-1990": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr-1990",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 452 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "4cbad2195dab99c27d2cccf8246669f3f94c7ad26c7b5bf2404b841b25697dd5",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-2006": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-v2-2e-wcr-2006",
+      "dataRevision": 1,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri talvan attack cruiser.pdf Version 2: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 452 active ship cells, 18 ordinary shuttle cells and 11 mounts. Refit panels remain on the original page; superseded tracks are excluded. Historical forward armour and sensor changes and shared refit-panel firing arcs checked separately. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred.",
+      "recordSha256": "4ac1099cb1d1493574b9a2b45539da4eccc9cd8ef6583fe6d4e89bbd5545562c",
+      "assets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      }
     }
   }
 }

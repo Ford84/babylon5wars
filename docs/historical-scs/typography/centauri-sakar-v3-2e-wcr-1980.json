@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Sakar Carrier"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri sakar carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 527 active ship cells, 36 ordinary shuttle cells and 9 mounts. Refit panels remain on the original page; superseded tracks are excluded. Printed 33% limited deployment retained; all four other Sakar hangars have 12 fighters each (48 total confirmed by WCR Sakar Class Carrier narrative) and separate six launch rates; primary hangar holds 4 shuttles. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred."
+}

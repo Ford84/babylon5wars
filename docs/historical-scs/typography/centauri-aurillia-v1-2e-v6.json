@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Aurillia Cruiser"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "TurnCost",
+        "TurnDelay"
+      ]
+    }
+  ],
+  "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 457 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred."
+}
