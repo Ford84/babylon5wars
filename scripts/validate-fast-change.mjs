@@ -92,6 +92,10 @@ if(paths.some(p=>p==='shared/advanced-sensors.mjs')){
 if(paths.some(p=>['shared/self-repair.mjs','shared/structure-self-repair.mjs','shared/battle-structure-repair.mjs','shared/repair-restoration.mjs'].includes(p))){
  for(const name of ['self-repair','battle-self-repair','critical-repair','first-one-repair-completion','structure-self-repair','repair-draft','advanced-defences','multiple-sensors','command-systems','hangar-bays','vorlon-power-stage2','vorlon-destroyer-source-combat','battle-ai-specialists','guided-combat'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
 }
+// FO5: exercise real terrain reducers, small-craft profiles, event visibility and combat.
+if(paths.some(p=>['shared/terrain-hazards.mjs','shared/terrain-hazard-events.mjs','shared/dark-matter-battle.mjs','shared/terrain-unit-profile.mjs'].includes(p))){
+ for(const name of ['first-one-environment','terrain-hazards','first-one-environment-completion','advanced-defences','gravitic-shields','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
+}
 // Shared presentation modules use focused domain regressions instead of
 // automatically launching the independent Planet-Cracker browser workflow.
 for(const [files,names] of [

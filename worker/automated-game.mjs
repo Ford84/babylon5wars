@@ -1,3 +1,4 @@
+import {darkMatterEventForViewer} from '../shared/dark-matter-battle.mjs';
 import {fleetEntryFromStoredShip,battlePersistenceStatements} from './battle-persistence.mjs';
 import {SCENARIO_RULES} from '../shared/battle-phase-data.mjs';
 import {validateFleet} from '../shared/fleet-setup.mjs';
@@ -67,6 +68,6 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);
-  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events});
+  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
  }catch(e){if(/constraint|revision conflict|unique/i.test(String(e)))return error('Battle changed; refresh before trying again');if(e instanceof RangeError||e instanceof TypeError)return error(e.message,400);throw e;}
 }
