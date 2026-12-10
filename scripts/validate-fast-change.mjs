@@ -1,4 +1,4 @@
-// Fast PRs use targeted checks; unmapped UI receives a compile fallback.
+// Fast PRs use targeted checks; Three.js tests and unmapped UI install locked dependencies only when needed.
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -110,11 +110,12 @@ if(has('tests/centauri-fleet-review.test.mjs')){
  run(['--test','--test-name-pattern=Complete guided battle acceptance: centauri-','tests/hull-battle-acceptance.test.mjs']);
 }
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
+const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
+// Three.js geometry checks use the locked dependencies, but never launch a browser.
+if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
 if(domainPlan.unmappedUI.length){
  console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));
- for(const args of [['ci','--no-audit','--no-fund'],['run','build']]){
-  const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');
- }
+ npm(['run','build']);
 }
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');
