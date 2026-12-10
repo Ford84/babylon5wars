@@ -136,7 +136,7 @@ export function rollVorchanDamage({dice,...args}){
  const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
  return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
-function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false}={}){
+function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false,bypassDiffuser=false}={}){
  const s=systems.get(id);
  if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
@@ -146,7 +146,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  const policy=advancedTrackArmour({advanced,firstOneWeapon,category:weaponCategory==='electromagnetic-ignore'?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null),ignoresArmour:weaponCategory==='electromagnetic-ignore',permanent:currentArmour,ordinaryPermanent,adaptive:armourBypass?0:adaptiveArmour,alreadyPaid:armourPaid.includes(id),erodesArmour:plasmaStream}),armour=armourBypass?0:policy.armour,adaptive=armourBypass?0:policy.adaptive,allowErosion=policy.allowErosion;
  const erosion=allowErosion&&damage>=5&&currentArmour>0;
  if(erosion){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+1;}
- const postArmour=Math.max(0,damage-armour-adaptive),hull=hullProfile(next.libraryId),absorption=absorbShadowTrack(hull,next,postArmour,{...diffuserContext,systemId:id},chooseDiffuser),penetrated=absorption.penetrating;
+ const postArmour=Math.max(0,damage-armour-adaptive),hull=hullProfile(next.libraryId),absorption=bypassDiffuser?{penetrating:postArmour,absorbed:0,tendrilId:null}:absorbShadowTrack(hull,next,postArmour,{...diffuserContext,systemId:id},chooseDiffuser),penetrated=absorption.penetrating;
  // Shadow Flash overflow starts a fresh location roll if a tendril absorbs anything.
  const marked=flashShadow&&absorption.absorbed?0:Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
@@ -247,4 +247,18 @@ export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourM
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
  next.shipDestroyed=!!next.shipDestroyed||shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};
+}
+
+ // Fighter Bomb recovery, Compendium PDF p243. The landing energy already exhausted one
+ // chosen diffuser; overflow cannot be absorbed by another or reduced by armour.
+ // The caller supplies the server-selected random surviving physical system.
+export function applyShadowRecoveryOverflow(state,amount,systemId){
+ const h=hullProfile(state?.libraryId);
+ if(!h?.shadow?.fighterBomb||state.shipDestroyed||!Number.isSafeInteger(amount)||amount<1)throw new RangeError('Invalid Fighter Bomb recovery overflow');
+ const next=structuredClone(state),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,{...s,boxes:systemDamageCapacity(h,s),armour:s.armour}])),s=systems.get(systemId),primary=[...systems.values()].find(s=>s.kind==='structure'&&s.section==='primary'),trace=[];
+ if(!s?.verified||!primary||next.tracks[systemId]?.marked>=s.boxes)throw new RangeError('Recovery overflow requires a surviving physical system');
+ let remaining=applyToTrack(next,systemId,amount,false,trace,systems,{armourBypass:true,bypassDiffuser:true});
+ if(remaining&&primary.id!==systemId&&!next.shipDestroyed)remaining=applyToTrack(next,primary.id,remaining,false,trace,systems,{armourBypass:true,bypassDiffuser:true});
+ next.shipDestroyed=!!next.shipDestroyed||shadowPilotDestroyed(h,next)||next.tracks[primary.id].marked>=primary.boxes||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(h);
+ return {state:next,trace,remaining};
 }

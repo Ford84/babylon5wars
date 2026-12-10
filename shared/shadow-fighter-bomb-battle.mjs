@@ -1,8 +1,13 @@
+import {shadowDiffuserState,diffuserOnline} from './shadow-diffusers.mjs';
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {movementHeading} from './movement-rules.mjs';
+import {applyShadowRecoveryOverflow} from './vorchan-damage.mjs';
+import {scopedDice} from './dice.mjs';
 // Stage 7 dedicated battle adapters; no source hull is activated.
 import {hullProfile} from './hull-registry.mjs';
 import {liveShip,trialOf,recordBattleEvent} from './battle-state-access.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
-import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,finishShadowFighterDiffusers} from './shadow-fighter-bombs.mjs';
+import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,recoverBombFighter,recoveryEnergyPlan,finishShadowFighterDiffusers} from './shadow-fighter-bombs.mjs';
 import {fighterBombCarrierProfile,fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE as FIGHTER} from './shadow-medium-fighter-source.mjs';
 import {newFighterFlight} from './centauri-combat-data.mjs';
@@ -51,7 +56,7 @@ export function reconcileShadowBombs(s){
    for(const x of flight.fighters){
     const link=ledger.links.find(y=>y.id===x.shadowBombLink);
     if(!link)throw new RangeError('Missing original Fighter Bomb link');
-    if(['active','severed'].includes(link.status)&&(x.destroyed||x.damage>=FIGHTER.structureBoxes)){
+    if(['active','severed'].includes(link.status)&&(flight.status==='destroyed'||x.destroyed||x.damage>=FIGHTER.structureBoxes)){
      const lost=loseBombFighter(ledger,link.id);ledger=lost.ledger;track.marked=lost.marked;
      if(lost.carrierDestroyed)d.shipDestroyed=true;
      record(s,'shadow_fighter_lost',{shipId:u.id,fighterId:link.id,structureLost:lost.structureLost,carrierDestroyed:lost.carrierDestroyed});
@@ -60,6 +65,7 @@ export function reconcileShadowBombs(s){
    }
   }
   d.shadowBombs=ledger;
+  refreshLateShadowPain(t,s.turn);
  }
 }
 export function settleShadowBombOrders(s){
@@ -90,5 +96,76 @@ export function finishShadowFighterTurn(s){
   const f=s.fighterFlights[i];
   if(!isShadowFighter(f)||f.status!=='deployed'||f.launchedTurn>=s.turn)continue;
   s.fighterFlights[i]=finishShadowFighterDiffusers(f,s.turn);
+ }
+}
+
+function refreshLateShadowPain(t,turn){
+ const p=t.condition.shadowPilot;
+ if(p?.turn!==turn||!p.closed)return;
+ // Recovery is after critical upkeep. Preserve the next-turn pain from any
+ // newly marked cells without re-running the closed critical queue.
+ const marked=t.condition.damage.tracks;
+ const damage=Object.entries(p.marked).reduce((n,[id,start])=>n+Math.max(0,(marked[id]?.marked??0)-start),0);
+ Object.assign(p,{penetratingDamage:damage,pain:Math.floor((damage+p.tendrilLoss)/10),penaltyTurn:turn+1});
+}
+const heading=u=>Math.abs(u.speed)===0?null:movementHeading(u);
+function recoveryDevices(h,d){
+ return (shadowDiffuserState(h,d)?.devices??[]).filter(x=>diffuserOnline(h,d,x)).map(x=>({systemId:x.systemId,capacity:x.tendrils.filter(t=>!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0)}));
+}
+export function shadowRecoveryOptions(s,u){
+ if(!u?.private_state?.trial||!hasFighterBombCarrier(hull(u))||!liveShip(u,s.turn)||!ledgerOf(u))return [];
+ const t=trialOf(u),d=t.condition.damage,m=t.movement?.state??{},r=phaseRestrictions(d,s.turn);
+ if(r.fighterBlocked||r.fireBlocked||m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)return [];
+ const devices=recoveryDevices(hull(u),d);
+ return (s.fighterFlights??[]).filter(f=>isShadowFighter(f)&&f.carrierId===u.id&&f.owner_id===u.owner_id&&f.status==='deployed'&&f.launchedTurn<s.turn&&f.q===u.q&&f.r===u.r&&heading(f)===heading({...u,motionFacing:m.motionFacing??u.facing})&&Math.abs(f.speed)>=Math.abs(u.speed)&&Math.abs(f.speed)<=Math.abs(u.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&ledgerOf(u).links.some(l=>l.id===x.shadowBombLink&&l.status==='active')).map(x=>({id:x.shadowBombLink,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot,transfer:x.damage+x.shadowDiffuser.tendrils.reduce((n,v)=>n+v,0),devices})));
+}
+export function shadowHangarOptions(s,u){
+ const recover=shadowRecoveryOptions(s,u);
+ return {shadowBomb:true,shadowRecovery:recover,available:recover.length>0,capacity:0,rate:0,aboard:[],recover:[],fighterAboard:[],fighterSlots:[],lossOptions:[],lossRequired:0,rejoinFlights:[],tractorRecover:[],podReload:[],marineLoad:[],reasons:recover.length?[]:['No eligible linked fighters in landing position'],fighterSupport:{recover:[],pilots:[],combine:[],ammo:[],reserve:0,capacity:0,ammoStock:0,ammoStocks:{},pilotTurns:0,combineTurns:0}};
+}
+export function applyShadowFighterRecovery(s,u,command,die){
+ if(!hasFighterBombCarrier(hull(u))||s.phase!=='hangar')throw new RangeError('Fighter Bomb recovery unavailable');
+ if(['launch','recover','loss','launchFighters','launchFighterSlots','tractorRecover','marineLoad','podReload','recoverFighters','replacePilots','recombineFlights','reloadAmmo','rejoinFlights','cargoTransfers'].some(k=>command[k]?.length)||command.collectOnLaunch)throw new RangeError('Shadow carriers do not use conventional hangar servicing');
+ const orders=command.shadowRecover??[];
+ if(!Array.isArray(orders)||orders.some(o=>!o||typeof o.id!=='string')||new Set(orders.map(o=>o.id)).size!==orders.length)throw new RangeError('Invalid Fighter Bomb recovery orders');
+ reconcileShadowBombs(s);
+ const initial=shadowRecoveryOptions(s,u);
+ for(const o of orders){
+  const option=initial.find(x=>x.id===o.id);
+  if(!option||option.transfer>0&&option.devices.length&&!option.devices.some(x=>x.systemId===o.device)||option.transfer>0&&!option.devices.length&&o.device!=null)throw new RangeError('Choose a linked fighter and one online carrier diffuser');
+ }
+ for(const o of orders){
+  const option=shadowRecoveryOptions(s,u).find(x=>x.id===o.id);
+  // A previous landing may have destroyed/severed a later fighter's link.
+  if(!option||option.transfer>0&&option.devices.length&&!option.devices.some(x=>x.systemId===o.device)){record(s,'shadow_fighter_recovery_blocked',{shipId:u.id,fighterId:o.id,reason:'Carrier, link or selected diffuser changed'});continue;}
+  const flight=s.fighterFlights.find(f=>f.id===option.flightId),fighter=flight.fighters.find(x=>x.slot===option.slot),t=trialOf(u),h=hull(u);
+  const result=recoverBombFighter(ledgerOf(u),{id:o.id,fighter,turn:s.turn,landingLegal:true});
+  let d=t.condition.damage;d.shadowBombs=result.ledger;
+  flight.fighters=flight.fighters.filter(x=>x.slot!==option.slot);
+  if(!flight.fighters.some(x=>!x.destroyed&&x.damage<FIGHTER.structureBoxes))flight.status='reabsorbed';
+  let absorbed=0,overflow=result.transfer,trace=[],randomSystem=null,randomRoll=null;
+  if(result.transfer>0&&option.devices.length){
+   const diffuser=shadowDiffuserState(h,d),device=diffuser.devices.find(x=>x.systemId===o.device),tendrils=device.tendrils.map(x=>({...x,systemId:device.systemId})),allocations=[];
+   let left=result.transfer;
+   for(const x of tendrils.filter(x=>!x.destroyed)){const amount=Math.min(left,Math.max(0,x.capacity-x.stored));if(amount){allocations.push({tendrilId:x.id,amount});left-=amount;}}
+   const plan=recoveryEnergyPlan({amount:result.transfer,device:device.systemId,tendrils,allocations});
+   for(const update of plan.updates)device.tendrils.find(x=>x.id===update.tendrilId).stored=update.stored;
+   d.shadowDiffusers=diffuser;absorbed=plan.absorbed;overflow=plan.overflow;
+  }
+  if(overflow){
+   // The source says random system, without specifying a table.
+   // Provisional uniform choice of intact physical systems, excluding structure
+   // unless no other surviving system exists; excess marks primary structure.
+   const alive=h.scs.systems.filter(x=>x.verified&&d.tracks[x.id]&&d.tracks[x.id].marked<x.boxes),systems=alive.filter(x=>x.kind!=='structure'),eligible=systems.length?systems:alive;
+   if(!eligible.length)throw new RangeError('No surviving system for recovery overflow');
+   randomRoll=eligible.length===1?1:scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Fighter Bomb Recovery Overflow'})(eligible.length);
+   if(!Number.isSafeInteger(randomRoll)||randomRoll<1||randomRoll>eligible.length)throw new RangeError('Invalid recovery overflow die');
+   randomSystem=eligible[randomRoll-1].id;
+   const hit=applyShadowRecoveryOverflow(d,overflow,randomSystem);d=hit.state;trace=hit.trace;
+  }
+  t.condition.damage=d;refreshLateShadowPain(t,s.turn);
+  u.private_state.trial=projectTrial(t,s.turn);
+  record(s,'shadow_fighter_reabsorbed',{shipId:u.id,fighterId:o.id,flightId:flight.id,slot:option.slot,transfer:result.transfer,diffuser:o.device??null,absorbed,overflow,randomSystem,randomRoll,trace,reusableTurn:s.turn+1});
+  reconcileShadowBombs(s);
  }
 }

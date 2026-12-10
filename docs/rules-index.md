@@ -374,3 +374,5 @@ Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/
 - Stage 7 fighter adapters: disabled source catalogue lookup, independent polarity shot-slot readiness/history, per-fighter diffuser state after armour, no dropout, Shadow hangar critical exception. Defender choice and optional flight critical routes remain gated. No source ship activation.
 
 - Stage 7 carrier launch: source-locked capability and purchase points, essence ledger, Weapons Fire bomb declaration and launch, new flight state, linked hull loss, end-turn fighter discharge, no jump-point transit. Source hulls disabled; recovery adapter and combined acceptance pending.
+
+- Stage 7 recovery adapter: dedicated landing options, chosen carrier diffuser, no-armour/no-second-diffuser overflow damage route, released structure link and next-turn replenishment, late pain and phase UI. Random system selection and late critical timing are documented provisional decisions, pending battle acceptance.
