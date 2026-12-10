@@ -200,6 +200,8 @@ const familyGroups={
     "earth-hyperion-rail-cruiser",
     "centauri-astur",
     "centauri-centurion",
+    // Temporary strike-cruiser tactical token sizing; not a source dimension or model approval.
+    "centauri-dargan",
     "centauri-decurion",
     "centauri-balvarin",
     "centauri-balvarix",

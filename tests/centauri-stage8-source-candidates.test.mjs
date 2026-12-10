@@ -19,8 +19,10 @@ for(const h of [lias,dargan])test(h.name+' candidate satisfies versioned source 
  assert.equal(schema.valid,true,JSON.stringify(schema.issues));
  assert.equal(r.valid,true,JSON.stringify(r.issues));
  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
- if(h===dargan)assert.equal(hullProfile(h.id),null,'CSS candidate must remain unregistered');
- else{const active=hullProfile(h.id);assert.equal(active?.automaticCombatReady,true);assert.equal(active?.selectable,true);assert.equal(active.activationEvidence.sourceSha256,h.source.sha256);}
+ const active=hullProfile(h.id);assert.equal(active?.automaticCombatReady,true);assert.equal(active?.selectable,true);assert.equal(active.activationEvidence.sourceSha256,h.source.sha256);
+ // This older prepared bundle retains its historical mechanic ID and disabled flags.
+ // The canonical registered record uses the independently reviewed suite ID.
+ if(h===dargan){assert.ok(active.sourceMechanics.some(m=>m.id==='chameleon-sensor-suite'));assert.deepEqual(chameleonEquipmentIssues(active),[]);}
  const findings=shipCapabilityReport(h).findings.filter(f=>['missing-or-invalid','unsupported'].includes(f.status));
  const allowed=h===dargan?['sourceMechanics.chameleon-sensors']:[];
  assert.deepEqual(findings.filter(f=>!allowed.includes(f.path)),[],JSON.stringify(findings));
