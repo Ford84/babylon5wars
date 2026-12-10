@@ -678,7 +678,7 @@ test('server admission preflights actual Dargan without activating production or
  const mk=(uid,owner,h,q,r,facing,programmed=false)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,speed:0,public_state_json:'{}',private_state_json:JSON.stringify({trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},...(programmed?{chameleonDisguiseHullId:fake.id,chameleonDefenderPreferences:['sensors']}: {})}})});
  const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',candidate,9,8,3,true),mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)];
  const body={expectedRevision:3},input={rows,members,game,body,actorId:'p1'};
- assert.equal(CSS_PRIVATE_START_ENABLED,false);
+ assert.equal(CSS_PRIVATE_START_ENABLED,true);
  assert.throws(()=>prepareCSSPrivateStart({...input,actorId:'p2'}));
  assert.throws(()=>prepareCSSPrivateStart({...input,game:{...game,private_fleets:0}}));
  assert.throws(()=>prepareCSSPrivateStart({...input,body:{...body,cssInteractiveResearch:2}}));

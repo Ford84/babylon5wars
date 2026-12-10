@@ -173,7 +173,69 @@ try{
   assert.equal(await openSheet.locator('svg.live-scs-page g > rect[fill="#df1538"]').count(),3);
   await rendered(host,real.id);await openSheet.getByRole('button',{name:'Close',exact:true}).click();
  });
+
+ await check('Registered Dargan private purchase, owner programming, production start and real revelation',async()=>{
+  const actual=hullProfile('centauri-dargan-v2-2e-sf');assert.equal(actual.selectable,true);
+  const releaseTitle='Dargan Release '+uid,created=await api(host,'/games',{body:{title:releaseTitle,mapPreset:'standard',privateFleets:true},status:201}),battle=created.id;
+  const invite=await api(host,'/games/'+battle+'/invite',{body:{}});await api(guest,'/invitations/redeem',{body:{token:invite.token}});
+  const get=p=>api(p,'/games/'+battle),entry=(ownerId,catalogId,q,r,facing)=>({ownerId,catalogId,q,r,facing,speed:0,fighterFlights:{}});
+  const purchase=async(p,x)=>api(p,'/games/'+battle+'/private-fleet',{body:{expectedRevision:(await get(p)).game.revision,entries:[x]},status:201});
+  await purchase(host,entry(h.id,fake.id,3,14,0));await purchase(guest,entry(g.id,actual.id,9,8,3));
+  const concealed=await get(host),own=await get(guest);assert.equal(concealed.ships.length,1);assert.ok(!JSON.stringify(concealed).includes(actual.id));
+  assert.equal(own.cssProgramming.length,1);const order=own.cssProgramming[0];
+  await api(host,'/games/'+battle+'/css-programming',{body:{expectedRevision:concealed.game.revision,shipId:order.shipId,disguiseHullId:fake.id,preferences:[]},status:400});
+  await api(host,'/games/'+battle+'/start',{body:{expectedRevision:concealed.game.revision,fighterCriticals:false,fighterRepair:false},status:400});
+  await Promise.all([button(host,'Battle Lobby').click(),button(guest,'Battle Lobby').click()]);
+  await Promise.all([open(host,releaseTitle),open(guest,releaseTitle)]);
+  await heading(guest,'Private Fleet Programming').waitFor();
+  await guest.getByLabel('Apparent vessel for '+order.name).selectOption(fake.id);
+  const programmed=guest.waitForResponse(r=>r.url().endsWith('/css-programming')&&r.request().method()==='POST');await button(guest,'Save Private Programme').click();assert.equal((await programmed).status(),200);
+  const staged=await get(host);assert.ok(!JSON.stringify(staged).includes(actual.id));assert.equal(staged.cssProgramming.length,0);
+  await api(host,'/games/'+battle+'/start',{body:{expectedRevision:staged.game.revision,fighterCriticals:false,fighterRepair:false}});
+  await Promise.all([heading(host,'Tactical Battlefield').waitFor(),heading(guest,'Tactical Battlefield').waitFor()]);
+  const enemy=await get(host),owner=await get(guest);
+  assert.equal(enemy.ships.find(x=>x.id===order.shipId).public_state.libraryId,fake.id);
+  assert.equal(owner.ships.find(x=>x.id===order.shipId).private_state.trial.libraryId,actual.id);
+  assert.ok(!JSON.stringify(enemy).includes(actual.id));assert.deepEqual(await api(host,'/games/'+battle+'/export'),enemy);
+  await sheet(host,'Opposing Fleet',fake,0);await sheet(guest,'Your Fleet',actual,0);
+  const send=async(p,v,command)=>api(p,'/games/'+battle+'/battle-command',{body:{expectedRevision:v.game.revision,command}});
+  let turn=1,steps=0,shots=0;
+  for(;turn===1&&steps<100;steps++){
+   const [a,b]=await Promise.all([get(host),get(guest)]);
+   assert.equal(a.game.revision,b.game.revision);assert.equal(a.game.phase_id,b.game.phase_id);assert.ok(!JSON.stringify(a).includes(actual.id));
+   const p=a.needsAction?host:guest,v=p===host?a:b;assert.ok(v.needsAction);
+   const ship=v.ships.find(x=>x.owner_id===(p===host?h.id:g.id));let cmd;
+   if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+   else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+   else switch(v.game.phase_id){
+    case 'power':cmd={type:'power',shipId:ship.id};break;
+    case 'initiative':cmd={type:'initiative',unitId:ship.id};break;
+    case 'ew_commit':cmd={type:'ew',shipId:ship.id,offensive:p===host?{[order.shipId]:8}:{}};break;
+    case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+    case 'movement':cmd={type:'movement-done'};break;
+    case 'fire_commit':{const fire=p===host?[{shipId:ship.id,targetId:order.shipId,mountId:'twin_nose_port',gun:1,role:'offensive',mode:'Standard',order:1}]:[];shots+=fire.length;cmd={type:'fire',shipId:ship.id,fire:{shots:fire}};break;}
+    case 'fire_resolution':{const d=v.privateDefence;cmd={type:'defence',assignments:[],directions:Object.fromEntries(d.directions.map(x=>[x.id,x.choices[0]])),shieldChoices:Object.fromEntries(d.shieldChoices.map(x=>[x.id,x.choices[0].id]))};break;}
+    case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+    case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+    default:assert.fail('Unexpected live Dargan phase '+v.game.phase_id);
+   }
+   const result=await send(p,v,cmd);turn=result.turn;
+  }
+  assert.equal(turn,2);assert.equal(shots,1);assert.ok(steps<100);
+  const nextOwner=await get(guest),nextEnemy=await get(host),privateTrial=nextOwner.ships.find(x=>x.id===order.shipId).private_state.trial;
+  const marked=d=>Object.values(d.tracks).reduce((n,t)=>n+t.marked,0);
+  const actualMarks=marked(privateTrial.condition.damage),apparentMarks=marked(privateTrial.chameleon.apparentDamage);
+  assert.equal(marked(nextEnemy.ships.find(x=>x.id===order.shipId).public_state.damage),apparentMarks);
+  assert.ok((await api(host,'/games/'+battle+'/events')).some(e=>e.event_type==='css_public_fire'));
+  // Genuine command through Worker, not a SQL-injected reveal.
+  await send(guest,nextOwner,{type:'power',shipId:order.shipId,deactivated:['sensors']});
+  const revealed=await get(host);assert.equal(revealed.ships.find(x=>x.id===order.shipId).public_state.libraryId,actual.id);
+  assert.equal(revealed.ships.find(x=>x.id===order.shipId).private_state,undefined);
+  assert.ok((await api(host,'/games/'+battle+'/events')).some(e=>e.event_type==='chameleon_revealed'));
+  await host.waitForFunction(id=>document.querySelector('.ship-status-grid')?.textContent?.includes('Dargan'),actual.id);
+  await sheet(host,'Opposing Fleet',actual,actualMarks);
+ });
  assert.deepEqual(errors,[],'Browser page errors');
- console.log('PASS all restricted CSS inspection and private fleet acceptance cases; live CSS remains disabled');
+ console.log('PASS synthetic privacy and registered Dargan private start/reveal acceptance');
 }catch(e){for(const [i,p] of [host,guest].entries())await p.screenshot({path:dir+'/failure-'+i+'.png'}).catch(()=>{});throw e;}
 finally{sqlite?.close();await browser.close();}

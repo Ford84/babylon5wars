@@ -22,7 +22,7 @@ test('Omega hull and registered variants share model only, each keeps its own sh
  for(const id of ids){
   const m=hullModel(id),v=SHOWCASE_MODELS.find(x=>x.id===id);
   assert.equal(m.url,'/models/ships/earth-omega.glb.gz');
-  assert.equal(m.previewSize,42);assert.equal(showcaseFormation(m).length,1);
+  assert.equal(m.previewSize,43.75);assert.equal(m.mapSize,21.875);assert.equal(showcaseFormation(m).length,1);
   assert.equal(v.url,m.url);assert.equal(showcaseSheet(v).url,hullProfile(id).scsImage);
  }
  assert.equal(new Set(ids.map(id=>showcaseSheet(hullModel(id)).url)).size,3);
