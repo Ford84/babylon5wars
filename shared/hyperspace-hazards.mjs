@@ -89,3 +89,32 @@ export function validateHyperspaceWaveforms(input=[]){
   return {id:w.id,hexes:cells,speed,direction:dir};
  });
 }
+
+// Rapids, §12.5.11: acceleration/deceleration and slides compare their
+// translational impulse to the flow; turns compare alignment before/after.
+// The printed example explicitly makes a turn away from alignment opposing.
+// Pivots, rolls and extended turns need a separate source-reviewed policy.
+export function rapidsManoeuvreWithFlow(state,action,flowDirection){
+ if(!direction(flowDirection)||!direction(state.motionFacing??state.facing))fail('Invalid rapids heading');
+ const mod=n=>(n%6+6)%6,sep=(a,b)=>Math.min(mod(a-b),mod(b-a));
+ const reference=state.motionFacing??state.facing,heading=mod(reference+(state.speed<0?3:0));
+ if(action.type==='speed'){
+  if(!Number.isSafeInteger(action.change)||!action.change)fail('Invalid rapids speed change');
+  return sep(mod(reference+(action.change<0?3:0)),flowDirection)<=1;
+ }
+ if(![-1,1].includes(action.direction))fail('Invalid rapids manoeuvre direction');
+ if(action.type==='slide')return sep(mod(heading+action.direction),flowDirection)<=1;
+ if(action.type==='turn')return sep(mod(heading+action.direction*(action.steps??1)),flowDirection)<sep(heading,flowDirection);
+ fail('Unreviewed rapids manoeuvre');
+}
+export function validateRapidsFields(input=[]){
+ if(!Array.isArray(input)||input.length>32)fail('Invalid rapids field list');
+ const seen=new Set(),ids=new Set();
+ return input.map(f=>{
+  if(!f||typeof f.id!=='string'||!f.id||f.id.length>80||ids.has(f.id)||!nat(f.severity)||f.severity<1||f.severity>10||!direction(f.flowDirection)||!Array.isArray(f.hexes)||!f.hexes.length||f.hexes.length>10000||f.hexes.some(p=>!point(p)||Math.abs(p.q)>10000||Math.abs(p.r)>10000))fail('Invalid rapids field');
+  if(Object.keys(f).some(k=>!['id','severity','flowDirection','hexes'].includes(k)))fail('Unknown rapids field property');
+  ids.add(f.id);
+  const hexes=f.hexes.map(({q,r})=>{const k=q+':'+r;if(seen.has(k))fail('Overlapping rapids fields require reviewed combination rules');seen.add(k);return {q,r};});
+  return {id:f.id,severity:f.severity,flowDirection:f.flowDirection,hexes};
+ });
+}

@@ -1,3 +1,4 @@
+import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {finishCSSBurstCriticals} from './chameleon-burst-journal.mjs';
 import {shieldProjectionSnapshot} from './advanced-defences.mjs';
@@ -242,7 +243,7 @@ function completeTurn(s,die=rollDie){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveGravityAtTurnEnd(s);if(checkVictory(s,die))return;
+ resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }

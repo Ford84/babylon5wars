@@ -355,3 +355,5 @@ Compendium PDF p233 (printed p232); Kitchen Sink §§12.5.6–8,12.5.12–14. Co
 Compendium PDF p233; Kitchen Sink §§12.5.9–11,12.5.14, Tables 14–15. Shared current remains one roll, now also resolves shuttle profile. Table 15 distinguishes fighter sizes; reviewed Vorlon fighters explicitly declare hyperspace resistance. Pure whirlpool and rapids policies added, pending full authoritative movement and scenario integration. See docs/first-one-fo6.md. No new drive behaviour or unsupported hull activation.
 
 FO6 waveform experimental adapter uses internal scenario-only finite rows and saved moving position, resolving standard damage via existing armour and location paths. Public admission, map controls, small-craft scenarios and combined hazard movement remain gated. See FO6 development record.
+
+FO6 rapids experimental slice: §12.5.11 source directional speed/slide/ordinary turn cost applied before physical allocation, shared legal choices and authoritative reducer, immutable-at-play owner declarations, end-turn drift. Unsupported specialist, combined hazard, operations and AI scenarios are gated. No public setup activation.

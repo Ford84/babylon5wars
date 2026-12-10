@@ -1,3 +1,4 @@
+import {rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isLightCombatVessel,engineSystem} from './lcv-rules.mjs';
@@ -19,6 +20,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
+  try{cost=rapidsManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
