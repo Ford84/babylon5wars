@@ -284,3 +284,6 @@ Host setup now supports four battlefield types using the existing database field
 
 ## Model viewer presentation restoration
 Restore the pre-#260 camera angle, automatic orbit and per-projection camera persistence across model selections. Remove the Forward/Aft labels and forced forward reset; retain #271 asset-local orientation corrections and individual formation facing. Restore the previous desktop diagnostic with explicit marker-absence checks. Candidate CI and deployment not yet verified.
+
+## CI efficiency stage 3 — specialist consolidation candidate
+Replace the 14 independent specialist/Designer PR triggers with central planned jobs and manually dispatched diagnostics. Preserve focused mechanics, unique browser/runtime coverage and the existing consolidated gate; require Designer and specialist results when planned. AI extended simulation, CSS full/baseline comparisons and experimental asset generation remain manual. Ordinary model changes and unrelated hull activations avoid specialist workflows. Representative pure routing checks and test inventory verified; exact-revision CI pending. Historical push workflow retirement and build/test execution efficiency are separate subsequent stages. No gameplay or deployment changes.

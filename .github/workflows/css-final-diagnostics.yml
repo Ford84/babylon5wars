@@ -1,17 +1,16 @@
 name: CSS final release diagnostics
 on:
-  pull_request:
-    paths:
-      - 'shared/chameleon-*.mjs'
-      - 'shared/battle-chameleon.mjs'
-      - 'worker/chameleon-*.mjs'
-      - 'shared/private-fleet.mjs'
-      - 'worker/private-fleet.mjs'
-      - 'src/CSSBattlePreview.jsx'
-      - 'src/ChameleonProgramming.jsx'
-      - 'scripts/css-final-browser.mjs'
-      - '.github/workflows/css-final-diagnostics.yml'
+  workflow_call:
+    inputs:
+      consolidated:
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: 'Optional known baseline SHA/ref for full comparative diagnostics'
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -19,6 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   focused-css:
+    if: ${{ !inputs.consolidated }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,6 +32,7 @@ jobs:
       - name: Verify private coordinator and carrier operations
         run: node --test tests/chameleon-*.test.mjs tests/battle-chameleon.test.mjs tests/dargan-css-integration.test.mjs tests/dargan-release.test.mjs tests/private-fleet.test.mjs tests/breaching-pod-lifecycle.test.mjs tests/grappling-claw-lifecycle.test.mjs tests/boarding-battle.test.mjs tests/marine-missions.test.mjs tests/pod-collateral.test.mjs tests/armed-breaching-pods.test.mjs tests/larisi-assault-shuttle.test.mjs tests/combat-flyer-integration.test.mjs tests/minbari-assault-flyer-integration.test.mjs
   full-game:
+    if: ${{ !inputs.consolidated }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,13 +45,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run test:game
   main-baseline:
-    if: github.event_name == 'pull_request'
+    if: ${{ !inputs.consolidated && inputs.baseline_ref != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.baseline_ref }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

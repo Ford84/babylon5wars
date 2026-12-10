@@ -1,10 +1,5 @@
 name: Stage 3 final comparative acceptance
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/stage3-final.yml'
-      - 'scripts/stage3-fleet-performance.mjs'
-      - 'tests/fixtures/stage3-performance.jsx'
   workflow_dispatch:
 permissions:
   contents: read

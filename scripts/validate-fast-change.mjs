@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {git} from './acceptance-revision.mjs';
 import {posix} from 'node:path';
 import {domainTestPlan,directImportPaths} from './ci-test-dependencies.mjs';
+import {specialistPlan} from './ci-specialists.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
 assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
@@ -17,7 +18,9 @@ for(const path of paths){
 }
 const domainPlan=domainTestPlan(paths);
 console.log('Domain test plan: '+JSON.stringify(domainPlan));
-const related=new Set(domainPlan.tests);
+const specialists=specialistPlan(paths);
+console.log('Specialist plan: '+JSON.stringify(specialists));
+const related=new Set([...domainPlan.tests,...specialists.tests]);
 const has=p=>paths.includes(p);
 const model=route==='model-import';
 const modelFilesChanged=paths.some(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p));
@@ -113,7 +116,7 @@ if(has('tests/centauri-fleet-review.test.mjs')){
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
 const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
 // Three.js geometry checks use the locked dependencies, but never launch a browser.
-if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length)npm(['ci','--no-audit','--no-fund']);
+if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
 if(domainPlan.unmappedUI.length){
  console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));

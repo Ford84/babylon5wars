@@ -40,14 +40,15 @@ test('new capacitor power architecture plus ship data needs full integrated rele
  const p=planPaths(['shared/vorlon-power.mjs','shared/vorlon-combat-bridge.mjs','ship-imports/vorlon-stage2/battle-destroyer.draft.json']);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);
 });
 
-test('standalone Planet-Cracker browser auto-runs only on dedicated scenario changes and remains manually dispatchable',()=>{
+test('Planet-Cracker automatic acceptance is centrally scoped and original diagnostic remains manual',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/planet-cracker-stage4.yml',import.meta.url),'utf8');
- const section=workflow.match(/    paths:\n([\s\S]*?)  workflow_dispatch:/);
- assert.ok(section,'Dedicated paths and manual dispatch must remain present');
- const actual=[...section[1].matchAll(/^      - '([^']+)'$/gm)].map(m=>m[1]);
- assert.deepEqual(actual,["shared/planet-cracker-*.mjs","shared/planet-killer-*.mjs","shared/ships/vorlon/vorlon-planet-killer-*.mjs","ship-imports/vorlon-planet-killer-*/**","src/PlanetCrackerSetup.jsx","src/ScenarioMapOverlay.jsx","scripts/planet-cracker-browser.mjs","tests/planet-cracker-*.test.mjs","tests/planet-killer-*.test.mjs",".github/workflows/planet-cracker-stage4.yml"]);
+ assert.doesNotMatch(workflow,/^  pull_request:/m);
+ assert.match(workflow,/workflow_dispatch:/);
  assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
- assert.ok(GROUPS.includes('planet-cracker'));
+ for(const path of ['shared/planet-cracker-beam.mjs','shared/planet-killer-state.mjs','shared/ships/vorlon/vorlon-planet-killer-v1.mjs','ship-imports/vorlon-planet-killer-v1/ship.json','src/PlanetCrackerSetup.jsx','src/ScenarioMapOverlay.jsx','scripts/planet-cracker-browser.mjs','tests/planet-cracker-battle.test.mjs','tests/planet-killer-stage5.test.mjs','.github/workflows/planet-cracker-stage4.yml']){
+  const p=planPaths([path]);assert.ok(p.groups.includes('planet-cracker'),path);assert.ok(p.specialists.tests.includes('tests/planet-killer-stage5.test.mjs'),path);
+ }
+ for(const path of ['shared/weapon-effects.mjs','shared/visual-size-catalogue.mjs','src/Map3D.jsx','src/FleetSetup.jsx'])assert.ok(!planPaths([path]).groups.includes('planet-cracker'),path);
  assert.equal(planPaths(['.github/workflows/planet-cracker-stage4.yml']).route,'maintenance');
 });
 
@@ -79,5 +80,5 @@ test('native desktop checks are scoped to the changed interaction domain',()=>{
  const gate=readFileSync(new URL('../.github/workflows/regression.yml',import.meta.url),'utf8');
  assert.match(gate,/DESKTOP_REQUIRED:/);
  assert.match(gate,/DESKTOP_RESULT:/);
- assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP"\]/);
+ assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP","DESIGNER"\]/);
 });

@@ -1,9 +1,5 @@
 name: Stage 3 seam mesh experiment
 on:
-  pull_request:
-    paths:
-      - 'scripts/simplify-seam-model.mjs'
-      - '.github/workflows/seam-mesh-review.yml'
   workflow_dispatch:
 permissions:
   contents: read
