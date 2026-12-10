@@ -15,7 +15,12 @@ const clone=x=>structuredClone(x);
 const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const options={simultaneousDimensions:true,crossDimensionalSensors:true,hyperspaceReserves:true,concealJumpPointOrigins:true,advancedDriveNoScatter:true};
-const ownersAt=(s,b)=>new Set(b.ships.filter(u=>live(u,b.turn)).map(u=>u.owner_id));
+const ownersAt=(s,b)=>{
+ const actors=requiredActors(b),ownShips=b.ships.filter(u=>live(u,b.turn)||actors.includes(u.owner_id));
+ // Escape survivors remain legitimate local actors even after the carrier is
+ // destroyed. A dead or departed ship grants no remote observation by itself.
+ return new Set([...ownShips,...(b.shuttles??[]).filter(c=>c.status==='deployed'),...(b.fighterFlights??[]).filter(c=>c.status==='deployed'&&c.fighters.some(f=>!f.destroyed&&!f.droppedOut))].map(u=>u.owner_id));
+};
 const boardBy=(s,id)=>s.boards.find(b=>b.locationId===id);
 const locBy=(s,id)=>s.topology.locations.find(l=>l.id===id);
 const shipBy=(s,id)=>s.boards.flatMap(b=>b.battle.ships).find(u=>u.id===id);
@@ -32,14 +37,14 @@ export function createOperationalDimensionalBattle(rows,players,{reserveIds=[],m
  for(const row of rows){
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial,h=hullProfile(t?.libraryId);
   const admission=dimensionalHullAdmission(h);check(admission.allowed,'Dimensional hull unavailable: '+admission.reasons.join('; '));
-  check(dimensionalPurchaseAdmission(t),'No purchased specialist craft or hidden hulls in dimensional trial');
+  check(dimensionalPurchaseAdmission(t,h),'Only reviewed aboard Heavy Fighter complements; no unsupported specialist purchases');
  }
  const base=createBattle(rows,players,mapPreset,{operations:true,combatFlow:'guided',interactiveDice:false,initialDie});
- check(!base.fighterFlights.length&&base.shuttles.every(x=>x.status==='aboard'),'Initial dimensional trial has ship-only combat');
+ check(base.fighterFlights.every(x=>x.status==='aboard'&&x.flightType==='vorlon-heavy-fighter-v2-2e-sf')&&base.shuttles.every(x=>x.status==='aboard'),'Dimensional trial requires reviewed carried craft');
  const units=base.ships.map(u=>({id:u.id,ownerId:u.owner_id,hullId:trial(u).libraryId,...moves(u),reserve:reserveIds.includes(u.id)}));
  const topology=createDimensionalScenario({owners,units,mapPreset,simultaneous,maximumLocations,options:{...options,simultaneousDimensions:simultaneous,hyperspaceReserves:simultaneous}},hullProfile);
  const template=localBattle(base,{dimension:'normal-space'},[]);
- const boards=topology.locations.map(loc=>{const ids=new Set(topology.units.filter(u=>u.locationId===loc.id).map(u=>u.id));return {locationId:loc.id,battle:localBattle(template,loc,base.ships.filter(x=>ids.has(x.id)),base.shuttles.filter(x=>ids.has(x.carrierId)))};});
+ const boards=topology.locations.map(loc=>{const ids=new Set(topology.units.filter(u=>u.locationId===loc.id).map(u=>u.id));return {locationId:loc.id,battle:localBattle(template,loc,base.ships.filter(x=>ids.has(x.id)),base.shuttles.filter(x=>ids.has(x.carrierId)),base.fighterFlights.filter(x=>ids.has(x.carrierId)))};});
  return {schema:1,kind:'operational-dimensional-research',turn:1,status:'active',owners,topology,boards,template,journal:[]};
 }
 function verifyRoot(s){check(s?.kind==='operational-dimensional-research'&&s.status==='active'&&s.topology.turn===s.turn,'Dimensional battle unavailable');}
@@ -47,7 +52,7 @@ function activeBoard(s,b){return b.battle.status==='active'&&b.battle.turn===s.t
 function appendLocal(s,b,next){for(const e of next.journal??[])s.journal.push({...e,locationId:b.locationId});next.journal=[];b.battle=next;}
 function safeCommand(board,owner,command){
  check(command&&typeof command.type==='string','Invalid local battle command');
- check(!['enter-jump','pod-attach','grapple-attach','grapple-transfer','crash-attach','fighter-orders'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
+ check(!['enter-jump','pod-attach','grapple-attach','grapple-transfer','crash-attach'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
  if(command.type==='tractor-orders')check(Object.keys(command).every(k=>['type','shipId','attach','release','consent'].includes(k))&&['attach','release','consent'].every(k=>command[k]===undefined||Array.isArray(command[k])&&!command[k].length),'No tractor links in dimensional trial');
  if(command.type==='hangar')check(Object.keys(command).every(k=>['type','shipId','loss'].includes(k)),'Dimensional trial permits hangar loss decisions only');
  if(command.type==='vortex')check(command.maintain===false,'Dimensional trial closes all transition points');
@@ -62,13 +67,14 @@ function confirmed(s,u,order){
 function transferShip(s,b,u,oldLocation,newLocation){
  const source=b.battle,x=source.ships.find(v=>v.id===u.id);check(x,'Missing transfer ship');
  const targetBoard=boardBy(s,newLocation),destination=targetBoard.battle;
- const carried=source.shuttles.filter(c=>c.carrierId===x.id&&c.status==='aboard');
- source.ships=source.ships.filter(v=>v.id!==x.id);source.shuttles=source.shuttles.filter(c=>!carried.some(z=>z.id===c.id));
+ const carried=source.shuttles.filter(c=>c.carrierId===x.id&&c.status==='aboard'),fighters=source.fighterFlights.filter(f=>f.carrierId===x.id&&f.status==='aboard');
+ source.ships=source.ships.filter(v=>v.id!==x.id);source.shuttles=source.shuttles.filter(c=>!carried.some(z=>z.id===c.id));source.fighterFlights=source.fighterFlights.filter(f=>!fighters.some(z=>z.id===f.id));
  Object.assign(x,{q:u.q,r:u.r,facing:u.facing,speed:u.speed});const t=trial(x);
  if(t.movement?.state)Object.assign(t.movement.state,{q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed,rolled:u.rolled,remaining:0});
  if(u.arrivalScatter)t.dimensionalArrivalPenalty={turn:u.arrivalScatter.turn,penalty:u.arrivalScatter.penalty};else delete t.dimensionalArrivalPenalty;
  x.private_state.trial=projectTrial(t,s.turn);
  destination.ships.push(x);for(const c of carried)destination.shuttles.push({...c,q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed});
+ for(const f of fighters)destination.fighterFlights.push({...f,q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed});
 }
 function closeFormationPoints(s,b){
  for(const p of b.battle.jumpPoints)if(p.status!=='closed'&&p.openedTurn===s.turn){closePoint(b.battle,p);}
@@ -134,7 +140,7 @@ export function executeOperationalDimensionalCommand(state,ownerId,locationId,co
   check(drive.operational,'Drive is not released for dimensional combat');
   if(command.transition.mode==='proximity')check(operationalDimensionalView(s,ownerId).locations.some(l=>l.id===command.transition.locationId&&(l.local||l.scan)&&l.contacts.length),'Destination is not a known local location');
   check(jumpAvailability(b.battle,ship).ready,'Jump drive unavailable');
-  check(!b.battle.shuttles.some(c=>c.carrierId===ship.id&&c.status==='deployed'),'Recover deployed craft before dimensional transition');
+  check(![...b.battle.shuttles,...b.battle.fighterFlights].some(c=>c.carrierId===ship.id&&c.status==='deployed'),'Recover deployed craft before dimensional transition');
   // The ordinary jump command performs cost, risk and local geometry checks.
   s.topology=announceDimensionalTransition(s.topology,ownerId,ship.id,command.transition,{resolveProfile:hullProfile,authoriseDrive:()=>({ready:true,type:drive.type})});
   delete local.transition;
@@ -148,6 +154,9 @@ export function operationalDimensionalView(s,ownerId,locationId=null){
  const scanState=clone(s.topology);for(const u of scanState.units){const ship=shipBy(s,u.id);if(u.active&&!u.disengaged&&ship){if(!live(ship,s.turn))u.active=false;else Object.assign(u,moves(ship));}}
  const topology=dimensionalView(scanState,ownerId,hullProfile,{sensorOperational:u=>{const ship=shipBy(s,u.id);if(!ship)return false;const condition=effectiveCondition(trial(ship),s.turn);return !condition.powerOff&&condition.sensorStrength>0;}});
  const available=s.boards.filter(b=>ownersAt(s,b.battle).has(ownerId));
+ // Local escape/critical actors may need to finish an authorised choice even
+ // after their last operational ship is lost. Expose that board only to them.
+ for(const b of available){const known=topology.locations.find(l=>l.id===b.locationId);if(known){known.local=true;known.scan=false;}else{const l=locBy(s,b.locationId);topology.locations.push({id:l.id,dimension:l.dimension,mapPreset:l.mapPreset,local:true,scan:false,contacts:[]});}}
  const selected=locationId===null?available[0]:available.find(b=>b.locationId===locationId);
  // Only a live friendly unit grants the ordinary local battle projection.
  const local=selected?{locationId:selected.locationId,turn:selected.battle.turn,phaseId:selected.battle.phase,environment:locBy(s,selected.locationId).dimension,waiting:!activeBoard(s,selected),...battleView(selected.battle,ownerId)}:null;

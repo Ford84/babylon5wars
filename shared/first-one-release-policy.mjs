@@ -2,7 +2,7 @@
 // never faction, player-supplied state or a blanket First One label.
 // Kitchen Sink §§10.18.5, 10.18.5.1–2, 10.18.10, 12.6–12.6.3.
 import {isFirstOneTechnology,hasFirstOneCapability,firstOneTechnologyProfile} from './first-one-technology.mjs';
-import {reviewedVorlonCapacitorProfile} from './vorlon-power.mjs';
+import {reviewedVorlonCapacitorProfile,reviewedVorlonFighterCarrier} from './vorlon-power.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 export const DIMENSIONAL_DRIVES=Object.freeze(['standard','advanced','traveller','phasing','extra-dimensional']);
 export function dimensionalDriveProfile(hull){
@@ -29,9 +29,13 @@ export function dimensionalHullAdmission(hull){
  if(hull?.fixedFighterComplement||hull?.hangar?.breachingPods||hull?.hangar?.assaultShuttles||hull?.hangar?.flyers||hull?.hangar?.cargoFlyers)reasons.push('Fixed specialist craft require combined acceptance');
  return {allowed:reasons.length===0,drive,reasons};
 }
-export function dimensionalPurchaseAdmission(p={}){
- const nonempty=o=>Object.values(o??{}).some(Boolean);
- return !nonempty(p.fighterFlights)&&!p.fighterComplement?.length&&!p.combatFlyers&&!nonempty(p.boarding)&&!nonempty(p.hangarConversions)&&!nonempty(p.missileLoadout)&&!p.chameleonDisguiseHullId;
+export function dimensionalPurchaseAdmission(p={},hull=null){
+ const nonempty=o=>Object.values(o??{}).some(Boolean),heavy='vorlon-heavy-fighter-v2-2e-sf';
+ const flights=Object.entries(p.fighterFlights??{}).filter(([,n])=>n!==0),complement=p.fighterComplement??[];
+ // Only the existing reviewed carrier/fighter combination; original fleet
+ // validation continues to enforce actual hangar size and purchase legality.
+ const aboard=!flights.length&&!complement.length||reviewedVorlonFighterCarrier(hull)&&flights.every(([id,n])=>id===heavy&&Number.isSafeInteger(n)&&n>0)&&complement.every(f=>f.flightType===heavy&&Array.isArray(f.fighters)&&f.fighters.length>0&&f.fighters.every(x=>!x.telepath));
+ return aboard&&!p.combatFlyers&&!nonempty(p.boarding)&&!nonempty(p.hangarConversions)&&!nonempty(p.missileLoadout)&&!p.chameleonDisguiseHullId;
 }
 export function firstOneAcceptanceReport(hulls){
  return hulls.filter(h=>isFirstOneTechnology(h)||Object.values(firstOneTechnologyProfile(h).capabilities).some(Boolean)||h.hybridTechnology===true).map(h=>({id:h.id,revision:h.dataRevision??null,active:h.selectable===true&&h.automaticCombatReady===true,technology:firstOneTechnologyProfile(h),dimensional:dimensionalHullAdmission(h)}));

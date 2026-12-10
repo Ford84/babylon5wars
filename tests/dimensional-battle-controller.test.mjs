@@ -63,3 +63,16 @@ test('actual tractor attach, release and consent fields cannot bypass trial scop
  const s=make(),b=s.boards[0];
  for(const orders of [{attach:[{sourceId:'a1',beamId:'fake',targetId:'b1'}]},{release:['fake']},{consent:['a1']},{attach:'invalid'}])assert.throws(()=>step(s,b,'a',{type:'tractor-orders',...orders}),/No tractor links/);
 });
+
+test('a reviewed carried heavy fighter flight transfers with its carrier without duplication',()=>{
+ const carrier=hullProfile('vorlon-heavy-cruiser-v2-2e-sf'),fleet=rows.map(r=>r.id==='a1'?{...r,private_state:{trial:{libraryId:carrier.id,shipDataRevision:carrier.dataRevision,firstOneEra:'primordial',fighterFlights:{'vorlon-heavy-fighter-v2-2e-sf':1}}}}:r);
+ let s=createOperationalDimensionalBattle(fleet,players,{reserveIds:['ar','br'],agreement:['a','b']}),steps=0,announced=false;
+ const home=s.boards.find(b=>b.battle.ships.some(u=>u.id==='ar')).locationId;
+ const initial=s.boards.flatMap(b=>b.battle.fighterFlights).find(f=>f.carrierId==='a1');assert.ok(initial);assert.equal(initial.fighters.length,6);
+ while(s.turn===1&&s.status==='active'&&steps++<300){const b=s.boards.find(b=>requiredActors(b.battle).length);assert.ok(b);const actor=requiredActors(b.battle)[0];let cmd=defaultCommand(b.battle,actor);if(cmd.type==='power')cmd={...cmd,shutdown:false};const ship=b.battle.ships.find(x=>x.id==='a1');if(!announced&&actor==='a'&&ship&&b.battle.phase==='jump_formation'){cmd={type:'jump',shipId:'a1',open:true,q:ship.q,r:ship.r,facing:ship.facing,transition:{mode:'proximity',dimension:'hyperspace',locationId:home,q:10,r:16,facing:1}};announced=true;}s=step(s,b,actor,cmd);}
+ assert.ok(announced);assert.equal(s.turn,2);const final=s.boards.flatMap(b=>b.battle.fighterFlights).filter(f=>f.id===initial.id);assert.equal(final.length,1);assert.equal(final[0].status,'aboard');assert.deepEqual(final[0].fighters,initial.fighters);assert.ok(s.boards.find(b=>b.locationId===home).battle.fighterFlights.some(f=>f.id===initial.id));
+});
+test('pending carrier escape remains visible and actionable after loss of the local carrier',()=>{
+ const s=make(),b=s.boards.find(b=>b.battle.ships.some(x=>x.id==='ar')),x=b.battle.ships.find(x=>x.id==='ar');x.private_state.trial.condition.damage.shipDestroyed=true;b.battle.carrierEscape={carrierId:x.id,actorId:'a',roll:11,count:1,craft:b.battle.shuttles.map(c=>({id:c.id,label:c.label}))};
+ const view=operationalDimensionalView(s,'a',b.locationId);assert.ok(view.local);assert.ok(view.actionLocations.includes(b.locationId));assert.ok(view.locations.some(l=>l.id===b.locationId&&l.local));assert.equal(operationalDimensionalView(s,'b',b.locationId).local,null);
+});

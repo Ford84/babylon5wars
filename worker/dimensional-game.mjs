@@ -15,7 +15,7 @@ export function validateDimensionalFleetChoice(game,fleet,mode,reserves=[]){
  check(Array.isArray(reserves)&&reserves.every(i=>Number.isInteger(i)&&i>=0&&i<fleet.length)&&new Set(reserves).size===reserves.length,'Invalid reserve selection');
  if(!mode){check(!reserves.length,'Reserve selection requires dimensional agreement');return;}
  check(dimensionalSetupEligible(game),'Dimensional trial requires a clear normal-space private multiplayer free-deployment game');
- check(fleet.every(x=>dimensionalHullAdmission(hullProfile(x.catalogId)).allowed&&dimensionalPurchaseAdmission(x)),'Dimensional trial requires reviewed operational advanced-jump hulls without specialist purchases');
+ check(fleet.every(x=>dimensionalHullAdmission(hullProfile(x.catalogId)).allowed&&dimensionalPurchaseAdmission(x,hullProfile(x.catalogId))),'Dimensional trial requires reviewed operational advanced-jump hulls with compatible carried craft');
  check(mode==='simultaneous'||!reserves.length,'Refuge mode has no reserve boards');
  check(reserves.length<fleet.length,'At least one ship must deploy on the primary map');
 }

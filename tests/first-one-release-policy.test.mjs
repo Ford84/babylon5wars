@@ -19,3 +19,7 @@ test('empty loadouts are allowed; specialist craft and unsupported purchases rem
  assert.equal(dimensionalPurchaseAdmission({fighterFlights:{f:0},boarding:{shuttles:0},hangarConversions:{hangar:0}}),true);
  for(const p of [{fighterFlights:{f:1}},{fighterComplement:[{}]},{combatFlyers:1},{boarding:{shuttles:1}},{hangarConversions:{hangar:1}},{missileLoadout:{x:1}},{chameleonDisguiseHullId:'test'}])assert.equal(dimensionalPurchaseAdmission(p),false);
 });
+
+test('reviewed carrier heavy fighters may be carried; other flight types remain gated',()=>{
+ const h=hullProfile('vorlon-heavy-cruiser-v2-2e-sf');assert.equal(dimensionalPurchaseAdmission({fighterFlights:{'vorlon-heavy-fighter-v2-2e-sf':1}},h),true);assert.equal(dimensionalPurchaseAdmission({fighterFlights:{'vorlon-assault-fighter-v2-2e-sf2':1}},h),false);assert.equal(dimensionalPurchaseAdmission({fighterFlights:{'vorlon-heavy-fighter-v2-2e-sf':1}},hullProfile('vorlon-battle-destroyer-v2-2e-sf')),false);
+});
