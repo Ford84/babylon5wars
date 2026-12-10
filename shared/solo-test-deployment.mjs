@@ -4,7 +4,9 @@ import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {defaultFleetPosition,combatFlyerCapacity,validateFleet,fleetDeploymentLimits,MAX_BATTLE_SHIPS} from './fleet-setup.mjs';
 
-export const testShips=()=>listBuiltinShips().filter(x=>x.selectable&&x.automaticCombatReady);
+// Private multiplayer CSS hulls must not be generated in solo test fleets.
+import {RELEASED_CSS_HULL_IDS} from './chameleon-release.mjs';
+export const testShips=()=>listBuiltinShips().filter(x=>x.selectable&&x.automaticCombatReady&&!RELEASED_CSS_HULL_IDS.includes(x.id));
 export function testCentre(preset){const m=MAP_PRESETS[preset];if(!m)throw new RangeError('Unknown map');const c=boardCentre(m);return {q:Math.floor(c.q),r:Math.floor(c.r)};}
 // Axial coordinates projected onto a Euclidean hex lattice. One common
 // centre, evenly spaced ideal points, nearest available legal hex, and

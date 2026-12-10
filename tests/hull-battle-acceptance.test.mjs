@@ -1,3 +1,4 @@
+import {assertDarganPrivateAcceptance} from './helpers/dargan-private-acceptance.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {acceptanceEvidence} from '../shared/ship-activation-registry.mjs';
 import {damageSystemCandidates} from '../shared/vorchan-damage.mjs';
@@ -63,7 +64,8 @@ const requestedId=process.env.ACCEPTANCE_HULL_ID;
 const requestedHull=requestedId?BUILTIN_SHIP_CATALOG.find(h=>h.id===requestedId):null;
 if(requestedId)assert.ok(requestedHull,'Unknown requested acceptance hull '+requestedId);
 const acceptanceHulls=[...new Map([...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari,...(requestedHull?[requestedHull]:[])].map(h=>[h.id,h])).values()];
-for(const h of acceptanceHulls)test('Complete guided battle acceptance: '+h.id,t=>{
+for(const h of acceptanceHulls)test((h.chameleonSensors?'Complete private automatic turn and revelation: ':'Complete guided battle acceptance: ')+h.id,t=>{
+ if(h.chameleonSensors){t.diagnostic(JSON.stringify(assertDarganPrivateAcceptance(h.id)));return;}
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);

@@ -110,10 +110,9 @@ for(const name of names){
   }
   const actual=blockers(h);
   console.log('CENTAURI CORE CAPABILITY '+id+' '+JSON.stringify(actual));
-  // Chameleon private interactive integration is deliberately still gated.
-  const expected=name==='dargan'?actual.filter(f=>f.capability==='mechanics'&&f.path==='sourceMechanics.chameleon-sensor-suite'):[];
-  if(name==='dargan')assert.equal(expected.length,1,'Dargan still requires the reviewed CSS registration gate');
-  assert.deepEqual(actual.filter(f=>!expected.includes(f)),[],'Unexpected import capability blockers');
+  // The reviewed CSS implementation now supports this source mechanic. The
+  // archived draft itself must still be disabled; only its verified registration is released.
+  assert.deepEqual(actual,[],'Unexpected import capability blockers');
  });
  test(id+': real importer read-only review (never activate drafts)',async(t)=>{
   // Dargan already has a pending import on main. Use an isolated destination so
@@ -130,8 +129,8 @@ for(const name of names){
   assert.equal(report.applied,false);
   assert.equal(report.registered,false);
   assert.equal(report.selectable,false);
-  if(name==='dargan')assert.equal(report.development,true);
-  else{assert.notEqual(report.development,true,'Base still requires development');assert.equal(report.ready,false,'Original PDF and completed source review must precede activation');}
+  assert.notEqual(report.development,true,'Reviewed mechanics must be supported');
+  assert.equal(report.ready,false,'Original PDF and completed source review must precede activation');
  });
 }
 

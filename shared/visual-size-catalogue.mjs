@@ -200,6 +200,10 @@ const familyGroups={
     "earth-hyperion-rail-cruiser",
     "centauri-astur",
     "centauri-centurion",
+    // Strike Cruiser has no reviewed mesh yet; assign the standard cruiser token category.
+    "vorlon-strike-cruiser",
+    // Temporary strike-cruiser tactical token sizing; not a source dimension or model approval.
+    "centauri-dargan",
     "centauri-decurion",
     "centauri-balvarin",
     "centauri-balvarix",
