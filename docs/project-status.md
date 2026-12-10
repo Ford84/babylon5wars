@@ -240,3 +240,6 @@ Strike Cruiser registration candidate (PR 228): original supplied Version 1: 2E/
 
 
 Planet-Killer stage: reusable deterministic Planet-Cracker Beam rules foundation proposed separately from source hull registration. Source p89 / PDF p90 and original 2E/SF SCS reviewed. Scenario earliest firing turn, once-per-battle, destroyed command/beam restrictions, four-hex area removal and stellar exemptions. No live battle command, persistent scenario-object representation or activation yet. Focused tests added; CI pending.
+
+
+Planet-Killer next stage (PR 232): server-owned scenario configuration, private beam declaration, simultaneous ship-fire snapshot/settlement, persistent one-use receipt, unit/embarked craft/recovery removal, linked object hazards, owner firing control and view fields. Fixture integration tests added. No real hull registered or activated; full scenario setup/map, model association and source import remain. CI pending.

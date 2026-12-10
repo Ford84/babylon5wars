@@ -25,6 +25,8 @@ function mountFor(hull){
  const mount=mounts[0],system=hull.scs?.systems?.find(s=>s.id===mount.id&&s.kind==='weapon'&&s.section==='forward');
  return system&&positive(system.boxes)?system:null;
 }
+export const isPlanetCrackerHull=hull=>!!mountFor(hull);
+export const planetCrackerObjectKind=kind=>physicalKinds.has(kind)||zoneKinds.has(kind);
 export const planetCrackerSystem=(hull,systemId)=>mountFor(hull)?.id===systemId&&id(systemId);
 export function planetCrackerHexes(ship){
  requireRule(hex(ship)&&Number.isInteger(ship.facing)&&ship.facing>=0&&ship.facing<6,'Invalid beam origin or facing');
@@ -46,7 +48,7 @@ export function planetCrackerReadiness({hull,damage,turn,readyTurn=1,firedTurn=n
  if(firedTurn!==null)return {ready:false,reason:'already-fired'};
  if(turn<readyTurn)return {ready:false,reason:'scenario-recharge'};
  const commandDead=damageTrack(damage,command[0])>=command[0].boxes;
- const beamDead=damageTrack(damage,beam)>=beam.boxes||(damage.sectionsLost??[]).includes(beam.section);
+ const beamDead=damageTrack(damage,beam)>=beam.boxes||[...(damage.sectionsLost??[]),...(damage.destroyedSections??[])].includes(beam.section);
  if(commandDead)return {ready:false,reason:'command-destroyed'};
  if(beamDead)return {ready:false,reason:'beam-destroyed'};
  return {ready:true,reason:null};
