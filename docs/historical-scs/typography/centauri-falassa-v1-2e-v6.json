@@ -24,8 +24,8 @@
       "role": "speed, turn cost and turn delay",
       "samples": [
         "Speed",
-        "Turn Cost",
-        "Turn Delay"
+        "TurnCost",
+        "TurnDelay"
       ]
     },
     {
@@ -49,5 +49,5 @@
       ]
     }
   ],
-  "sourceReview": "Original V6 embedded font subsets F1\u2013F5 compared to project CSS mappings and actual bundled font binaries in standalone Chromium; all five custom faces used. Original static embedded glyph shapes retained; live OCR-A actual project face. Source geometry unchanged; integrated app-specific typography gate still outstanding."
+  "sourceReview": "Original V6 embedded font subsets F1–F5 compared to project CSS mappings and actual bundled font binaries in standalone Chromium; all five custom faces used. Original static embedded glyph shapes retained; live OCR-A actual project face. Source geometry unchanged; integrated app-specific typography gate still outstanding. Rechecked original Falassa PDF page 1 on 10 December 2026: the visible OCR-A labels are Turn Cost and Turn Delay; the live SVG encodes their spacing in the individual positioned glyph coordinates, so the exact DOM text probes are TurnCost and TurnDelay, as for Aurillia. No SVG, font, damage geometry, gameplay, or browser assertion changed."
 }
