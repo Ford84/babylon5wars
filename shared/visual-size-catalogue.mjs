@@ -48,20 +48,20 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
   },
   "satellite": {
     "label": "Orbital satellite (provisional)",
-    "percent": 25,
+    "percent": 20,
     "provisional": true
   },
   "civilianStation": {
     "label": "Civilian station (provisional)",
-    "percent": 250,
+    "percent": 200,
     "provisional": true
   },
   "starbase": {
     "label": "Military starbase (provisional)",
-    "percent": 300,
+    "percent": 240,
     "provisional": true
   }
-}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number(((row.provisional?14:17.5)*row.percent/100).toFixed(4)),previewSize:Number(((row.provisional?28:35)*row.percent/100).toFixed(4))})])));
+}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
 export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
 export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
  if(row.provisional)return [id,row];
