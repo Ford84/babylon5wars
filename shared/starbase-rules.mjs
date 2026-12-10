@@ -1,4 +1,5 @@
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
+import {planetKillerMegaboxIds} from './planet-killer-source-layout.mjs';
 // B5W 2E Rules Compendium PDF pp115–117; Kitchen Sink §§9.4.1–9.4.8.
 // Base rules are selected by reviewed physical section data, never faction or size.
 const data=(h,id)=>h?.sourceMechanics?.find(m=>m.id===id)?.printedData;
@@ -20,11 +21,11 @@ const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f2304
 export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
-const megas=(h,s)=>data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[];
-export function damageCellCapacity(h,s,box){return isStarbase(h)&&megas(h,s).includes(box.id)?10:1;}
+const megas=(h,s)=>isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
+export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;
- return s.boxes+(isStarbase(h)?9*megas(h,s).length:0);
+ return s.boxes+9*megas(h,s).length;
 }
 // Mark complete ten-point cells first, ordinary boxes next; use an explicit
 // partial megabox when the remaining ordinary cells cannot represent the total.

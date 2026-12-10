@@ -41,6 +41,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
+  if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??'fixed');if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
   validateSatelliteDeployment(hull,row.speed??0,t.satelliteControl);

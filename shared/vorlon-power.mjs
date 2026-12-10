@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
 import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
 // B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
 import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
@@ -68,7 +69,7 @@ export function reviewedStrikeCruiserProfile(h){
  const systems=h?.scs?.systems??[],caps=systems.filter(s=>s.kind==='capacitor'),mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
  return h?.id==='vorlon-strike-cruiser-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10'&&h.faction==='Vorlon Empire'&&h.class==='capital'&&h.vorlonWeaponProfile==='strikeCruiser'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&systems.length===26&&caps.length===1&&caps[0].id==='power_capacitor'&&caps[0].boxes===40&&caps[0].rechargeRate===10&&mounts.length===5&&mounts.filter(m=>m.weaponId==='lightning-gun'&&m.attachedSections?.length===2).length===4&&mounts.filter(m=>m.weaponId==='discharge-pulsar').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===0&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament','vorlon-ship-petals'].every(k=>rules.has(k))&&!capacitorHullIssues(h,{allowActive:true}).length;
 }
-export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h)||reviewedStrikeCruiserProfile(h);
+export const reviewedVorlonCapacitorProfile=h=>reviewedPlanetKillerProfile(h)||reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h)||reviewedStrikeCruiserProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}

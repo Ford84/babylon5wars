@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
 import {needsDevelopment,validateDevelopmentSource,developmentFiles,developmentPlan,refreshDevelopment,refreshAllDevelopment} from './ship-development.mjs';
 import {shipCapabilityReport} from './ship-capability-report.mjs';
 import {validateImportVersion} from './ship-import-schema.mjs';
@@ -22,7 +23,7 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  if(ship.selectable!==false||ship.automaticCombatReady!==false)throw Error('Input flags must remain disabled until source review is complete');
  if(!Array.isArray(ship.weapons))throw Error('Missing weapon list');
  ship.weapons=ship.weapons.map(w=>{
-  if(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions)throw Error('Unsupported ship weapon: '+w.id);
+  if(!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(ship))&&(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions))throw Error('Unsupported ship weapon: '+w.id);
   if(Object.keys(w).some(k=>!['id','mounts','technologyOrigin'].includes(k)))throw Error('Weapon imports accept only id, mounts and reviewed technology origin; review special installations separately');
   return shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{});
  });
