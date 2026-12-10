@@ -25,3 +25,5 @@ for(const preset of Object.keys(MAP_PRESETS))test('all playable hulls covered by
  }
 });
 test('two ship test remains available',()=>{const entries=twoShipTestFleet(members,'standard');assert.equal(entries.length,2);assert.equal(entries[0].catalogId,entries[1].catalogId);assert.equal(validateFleet(entries,members,'standard','free').length,2);});
+
+test('Dargan remains excluded from solo deployments',()=>{assert.ok(!testShips().some(h=>h.id==='centauri-dargan-v2-2e-sf'));assert.ok(circularTestBatches(members).flat().every(e=>e.catalogId!=='centauri-dargan-v2-2e-sf'));});

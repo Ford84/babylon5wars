@@ -22,10 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify actual Lias registration and Dargan development import
+      - name: Verify actual Lias and Dargan registration
         run: |
           node --input-type=module -e "import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs'; import {verifyActivation} from './scripts/verify-ship-activation.mjs'; import assert from 'node:assert/strict'; const h=IMPORTED_SHIP_SOURCES.find(x=>x.id==='centauri-lias-v2-2e-sf'); assert.ok(h?.automaticCombatReady); assert.deepEqual(await verifyActivation(h),[]);"
-          node scripts/import-ship.mjs ship-imports-pending/centauri-dargan-v2-2e-sf --refresh
+          # The Dargan is now registered; never re-import its historical pending bundle.
+          node --test tests/dargan-release.test.mjs
           node --test tests/centauri-stage8-source-candidates.test.mjs tests/centauri-stage8c-operations.test.mjs
           git diff --exit-code
       - name: Minimal source checkout for local original-PDF import
