@@ -1,3 +1,4 @@
+import {hasBioDrives} from './shadow-stage1.mjs';
 import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticEmitterOnline} from './gravitic-shields.mjs';
 import {isCapacitorHull,vorlonAutonomous} from './vorlon-power.mjs';
 import {isStarbase,basePowerNetwork,baseSectionPowerDemand} from './starbase-rules.mjs';
@@ -90,7 +91,8 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
- const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
+ if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Bio-Drive extra thrust purchase is unresolved on the original SCS');
+ const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
  const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');

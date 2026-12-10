@@ -1,3 +1,4 @@
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
 // Advanced ship-fire adapters. These work on reviewed cards and immutable
@@ -24,7 +25,7 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null}){
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
@@ -41,7 +42,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const category=weapon.class.toLowerCase();
- return {weaponId:weapon.id,mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
+ return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};

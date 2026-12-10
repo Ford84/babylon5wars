@@ -59,7 +59,9 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
  const criticalEventId='event-'+((c.repairCriticals?.length??0)+1);
  if(sys.kind==='command'&&labels.includes('Systems Disabled Next Turn')&&!labels.includes('Fire Control Reduced By 1'))labels.push('Fire Control Reduced By 1 (Severe Power Loss)');
  for(const label of labels){
-  const ops=operations(sys,label,hull);if(!ops.length)continue;
+  const diffuserIndex=sys.kind==='energy-diffuser'?c.damage.shadowDiffusers?.devices.findIndex(d=>d.systemId===sys.id):-1;
+  const diffuserPath=['condition','damage','shadowDiffusers','devices',diffuserIndex];
+  const ops=label==='Diffuser Ratings Reduced'&&diffuserIndex>=0?[...(result.diffuser.rateLoss?[number([...diffuserPath,'ratePenalty'],result.diffuser.rateLoss)]:[]),...(result.diffuser.capacityLoss?[number([...diffuserPath,'capacityPenalty'],result.diffuser.capacityLoss)]:[])]:operations(sys,label,hull);if(!ops.length)continue;
   c.repairCriticals??=[];c.repairCriticalBases??={};
   for(const op of ops.filter(x=>x.type==='flag'||x.type==='level')){
    const k=pathKey(op.path);
