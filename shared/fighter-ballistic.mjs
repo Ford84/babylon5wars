@@ -18,7 +18,7 @@ export function fighterBallisticOptions(f,units,turn,{terrain='clear-space'}={})
  return fighterBallisticOptionsForInstallation(f,units,turn,fighterFlightData(f.flightType),{terrain});
 }
 export function fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain='clear-space'}={}){
- if(f.status!=='deployed'||f.ballisticCommittedTurn===turn)return [];
+ if(f.status!=='deployed'||f.terrainLanded||f.ballisticCommittedTurn===turn)return [];
  const p=data.ammunitionWeapon;if(!p)return [];
  const slots=fighterFlightStatus(f).activeSlots,stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+fighterAmmoRemainingThisTurn(x,p,turn),0);
  if(!stored)return [];
@@ -78,5 +78,5 @@ export function commitFighterBallisticsForInstallation(f,units,turn,orders,data,
  n.ballisticCommittedTurn=turn;return {flight:n,salvos};
 }
 export function lightTorpedoGuidance(source,target,turn,{blockingHexes=[]}={}){
- return source.kind==='fighter-flight'&&source.status==='deployed'&&fighterFlightStatus(source).activeCount>0&&(!source.skinDancing)&&(fighterNavigatorActive(source)||navigatorGuidesTarget(source,fighterFlightData(source.flightType),target.id,turn)||(!source.ballisticOtherFire&&inArc(source,target)))&&lineOfSight({shooter:source,target,blockingHexes}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
+ return source.kind==='fighter-flight'&&source.status==='deployed'&&!source.terrainLanded&&fighterFlightStatus(source).activeCount>0&&(!source.skinDancing)&&(fighterNavigatorActive(source)||navigatorGuidesTarget(source,fighterFlightData(source.flightType),target.id,turn)||(!source.ballisticOtherFire&&inArc(source,target)))&&lineOfSight({shooter:source,target,blockingHexes}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
 }

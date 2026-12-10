@@ -1,3 +1,5 @@
+import {terrainBlockingHexes} from './terrain-physical.mjs';
+import {lineOfSight} from './weapon-targeting.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -68,8 +70,8 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    return {...shot,aimHex:{q:aimHex.q,r:aimHex.r},darkMatterBlind:true};
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
-  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn});
-  for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
+  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario)});
+  for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&!shot.darkMatterBlind&&!lineOfSight({shooter:ship,target,blockingHexes:terrainBlockingHexes(s.scenario)}).clear)fail('Line of sight blocked by terrain');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');
   for(const a of s.ballisticSalvos??[])if(cancel.includes(a.id)){a.cancelled=true;record(s,'ballistic_self_destruct',{salvoId:a.id,shipId:ship.id});}
@@ -86,7 +88,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const fighterAttacks=Object.values(s.fighterOrders||{}).flat().flatMap(o=>{
    const source=ships.find(f=>f.kind==='fighter-flight'&&f.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);
    if(!source||!target||o.role==='defensive')return [];
-   const options={turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
+   const options={blockingHexes:terrainBlockingHexes(s.scenario),turn:s.turn,weaponId:o.weaponId??'primary',defenderDirection:directions[source.id+':'+target.id]};
    const p=['fighter-flight','shuttle'].includes(target.kind)?{...fighterTargeting(source,target,options),weapon:selectFighterWeapon(fighterFlightData(source.flightType),source,s.turn,options.weaponId)}:fighterShipPreview(source,target,options);
    if(!p.allowed)return [];
    return [{id:JSON.stringify(['fighter-flight',source.id,s.turn,p.weapon.id]),source,target,direction:p.direction,interceptable:p.weapon.interceptable===true,flightSize:p.weapon.snapFire?1:fighterFlightStatus(source).activeCount,...(p.weapon.snapFire||individualFighterEW(source)?{individual:true}:{})}];

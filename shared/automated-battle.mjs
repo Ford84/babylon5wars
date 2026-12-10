@@ -1,4 +1,4 @@
-import {expandPlanetaryDebris} from './terrain-physical.mjs';
+import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {finishCSSBurstCriticals} from './chameleon-burst-journal.mjs';
 import {shieldProjectionSnapshot} from './advanced-defences.mjs';
@@ -115,11 +115,11 @@ function endTurn(s,die){
  refreshGrapples(s);
 
  if(s.operations&&s.fighterOrders&&s.fighterResolvedTurn!==s.turn){
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),shuttles=activeShuttles(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),small=[...flights,...shuttles],geometry=(a,b,o)=>{const g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary',defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),shuttles=activeShuttles(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),small=[...flights,...shuttles],geometry=(a,b,o)=>{const g=fighterTargeting(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),weaponId:o.weaponId??'primary',defenderDirection:s.fighterAspects?.find(x=>x.attackerId===a.id&&x.targetId===b.id)?.direction});return {...g,allowed:g.ready};};
   const orders=Object.values(s.fighterOrders).flat().filter(o=>flights.some(f=>f.id===o.attackerId)&&small.some(f=>f.id===o.targetId));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>shuttles.some(f=>f.id===o.attackerId&&f.craftType)&&small.some(f=>f.id===o.targetId));
-  if(!s.fighterAspects){s.fighterAspects=orders.flatMap(o=>{const a=flights.find(f=>f.id===o.attackerId),b=small.find(f=>f.id===o.targetId),g=fighterTargeting(a,b,{weaponId:o.weaponId??'primary'});return g.incoming.choices?[{...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null}]:[];});}
-  for(const o of flyerOrders){if(s.fighterAspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;const a=small.find(x=>x.id===o.attackerId),b=small.find(x=>x.id===o.targetId),g=combatFlyerTargeting(a,b,{gun:o.gun,turn:s.turn});if(g.incoming.requiresChoice)s.fighterAspects.push({...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null});}
+  if(!s.fighterAspects){s.fighterAspects=orders.flatMap(o=>{const a=flights.find(f=>f.id===o.attackerId),b=small.find(f=>f.id===o.targetId),g=fighterTargeting(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),weaponId:o.weaponId??'primary'});return g.incoming.choices?[{...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null}]:[];});}
+  for(const o of flyerOrders){if(s.fighterAspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;const a=small.find(x=>x.id===o.attackerId),b=small.find(x=>x.id===o.targetId),g=combatFlyerTargeting(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),gun:o.gun,turn:s.turn});if(g.incoming.requiresChoice)s.fighterAspects.push({...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null});}
   if(s.fighterAspects.some(x=>!x.direction)){next(s,'fighter_aspect');return;}
   s.fighterResolvedTurn=s.turn;
   {const intercepts={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=intercepts[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
@@ -137,12 +137,12 @@ function endTurn(s,die){
   for(const o of orders){
    if(aspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;
    const a=flights.find(x=>x.id===o.attackerId),b=ships.find(x=>x.id===o.targetId);
-   const p=fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary'});
+   const p=fighterShipPreview(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),turn:s.turn,weaponId:o.weaponId??'primary'});
    if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:committedDirections[a.id+':'+b.id]??null});
   }
   for(const o of flyerOrders){
    if(aspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;
-   const a=flyers.find(x=>x.id===o.attackerId),b=ships.find(x=>x.id===o.targetId),p=combatFlyerTargeting(a,b,{turn:s.turn,gun:o.gun});
+   const a=flyers.find(x=>x.id===o.attackerId),b=ships.find(x=>x.id===o.targetId),p=combatFlyerTargeting(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),turn:s.turn,gun:o.gun});
    if(p.incoming.requiresChoice)aspects.push({...o,actorId:b.owner_id,choices:p.incoming.choices,direction:committedDirections[a.id+':'+b.id]??null});
   }
   s.fighterAspects=aspects;

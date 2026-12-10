@@ -22,7 +22,7 @@ import {checkMountArc,lineOfSight,verifyBaseCalledShot} from './weapon-targeting
 const mounts=new Map(LIB.weaponMounts.map(m=>[m.id,m]));
 const isId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 const integer=x=>Number.isInteger(x);
-export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,elintDisruptions=[]}){
+export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,elintDisruptions=[],blockingHexes=[]}){
  if(!Array.isArray(ships)||!isId(playerId)||!integer(turn)||turn<1||!fire||typeof fire!=='object'||Array.isArray(fire))throw new RangeError('Invalid fire declaration');
  if(!Array.isArray(fire.shots)||fire.shots.length>ships.reduce((n,s)=>n+(hullProfile(s.public_state?.libraryId)?.weaponMounts.reduce((a,m)=>a+(independentGunCount(hullProfile(s.public_state?.libraryId)?.weapons.find(w=>w.id===m.weaponId))),0)||0),0)||fire.shots.length>1000)throw new RangeError('Invalid fire shots');
  const byId=new Map(ships.map(s=>[s.id,s])),used=new Set(),out=[];
@@ -61,19 +61,19 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const arc=checkMountArc({shooter:ship,target:aimTarget,arc:mount.arc,sameHexPrevious:shot.darkMatterBlind?null:ship.sameHexPrevious?.[target.id]??null});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
    const aimUnits=shot.darkMatterBlind?ships.map(x=>x.id===target.id?aimTarget:x):ships;
-   if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits}).clear)throw new RangeError('Line of sight blocked by enormous unit');
+   if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits,blockingHexes}).clear)throw new RangeError('Line of sight blocked by terrain or enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||ew.ownOffensive+ew.offensive<4)throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
    // small-craft paths have been verified. Never accept client geometry.
    if(shot.calledShot!=null&&shot.targetIds!==undefined)throw new RangeError('Called shots cannot select a target stack');
    if(mode==='Pulse'&&(shot.targetIds!==undefined||isPulseCraft(target))){
-    validatePulseTargetSelection({source:ship,shot,weapon,mount,units:ships,turn});
+    validatePulseTargetSelection({source:ship,shot,weapon,mount,units:ships,turn,blockingHexes});
     // All stack identities are verified before reveal; no damage is assigned here.
    }
    if(shot.mode==='Sustained'){
     if(['shuttle','fighter-flight','combat-flyer'].includes(target.kind))throw new RangeError('Small-craft sustained fire is not yet enabled');
-    const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn})});
+    const readiness=advancedFireReadiness({weapon,trial:ship.private_state.trial,mountId:mount.id,gun:shot.gun,turn,order:shot,conditions:verifiedSustainedConditions({source:ship,target,mount,turn,blockingHexes})});
     if(!readiness.ready)throw new RangeError(readiness.reason);
    }else if(ship.private_state?.trial?.advancedSystems?.sustained?.[mount.id]?.active)throw new RangeError('Sustained attack must finish before normal fire');
    if(shot.calledShot!=null){if(shot.darkMatterBlind)throw new RangeError('Called shots are unavailable against stale dark-matter contacts');verifyBaseCalledShot({shooter:ship,target,weapon,mode,calledShot:shot.calledShot,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null});}

@@ -36,14 +36,14 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const weapon={...profile.weapon,guns:profile.weapon.guns??1,linked:profile.weapon.linked===true,interceptable:true};
  return {...p,threshold:p.threshold-loan,...(loan?{elintDefensive:-loan}:{}),allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,...(shield?{shield}:{}),...(profile.weapon.class==='Plasma'?{weaponCategory:'plasma'}:{}),chanceToHit:direction?p.threshold-loan:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
 }
-export function validateCombatFlyerOrders({flyers,targets,playerId,turn,orders}){
+export function validateCombatFlyerOrders({flyers,targets,playerId,turn,orders,blockingHexes=[]}){
  check(Array.isArray(orders),'Invalid Flyer orders');const seen=new Set();
  return orders.map(o=>{
-  const a=flyers.find(x=>x.id===o.attackerId&&x.owner_id===playerId),b=targets.find(x=>x.id===o.targetId&&x.owner_id!==playerId);
+  const a=flyers.find(x=>x.id===o.attackerId&&x.owner_id===playerId&&!x.terrainLanded),b=targets.find(x=>x.id===o.targetId&&x.owner_id!==playerId);
   check(a&&b&&armedShuttleProfile(a)?.weapon.gunIds.includes(o.gun),'Invalid Flyer cannon or target');
 
   const id=flyerAttackId(a.id,turn,o.gun);
-  check(!seen.has(id)&&combatFlyerTargeting(a,b,{gun:o.gun,turn,blockingHexes:enormousBlockingHexes(targets)}).allowed,'Duplicate or illegal Flyer shot');
+  check(!seen.has(id)&&combatFlyerTargeting(a,b,{gun:o.gun,turn,blockingHexes:[...blockingHexes,...enormousBlockingHexes(targets)]}).allowed,'Duplicate or illegal Flyer shot');
   seen.add(id);return {attackerId:a.id,targetId:b.id,gun:o.gun};
  });
 }

@@ -7,6 +7,7 @@ import {SHUTTLE} from './small-craft-state.mjs';
 import {failBattle as fail} from './battle-state-access.mjs';
 export function newShuttleMovement(x,turn=(x.movement?.turn||0)+1){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action,{nebula=false}={}){
+ if(x.terrainLanded)fail('Landed craft cannot manoeuvre');
  const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:smallCraftTurnCost(n)+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
  const gravitic=podGraviticDrive(n);
  if(action.retainPivot!==undefined&&(action.type!=='turn'||typeof action.retainPivot!=='boolean'||action.retainPivot&&!gravitic))fail('Only gravitic pods may retain pivot during a turn');
@@ -53,6 +54,7 @@ export function shuttleMovementOptions(x){
 
 export function newFighterMovement(x,turn){newShuttleMovement(x,turn);if(!x.flightType||!isVorlonAssaultFighter(fighterOperationalStats(x)))x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action,{nebula=false}={}){
+ if(x.terrainLanded)fail('Landed craft cannot manoeuvre');
  const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');
  const gravitic=d.specialRules?.graviticDrive===true,superHeavy=isVorlonAssaultFighter(d);
@@ -61,7 +63,7 @@ export function moveFighter(x,action,{nebula=false}={}){
  switch(action.type){
  case 'speed':if(m.started||!Number.isInteger(action.change)||!action.change||!gravitic&&![0,3].includes((n.facing-n.motionFacing+6)%6))fail('Change speed before movement; conventional fighters must be aligned');cost=Math.abs(action.change);const oldSpeed=n.speed;n.speed+=action.change;if(superHeavy&&m.turnDelay){const elapsed=Math.max(0,assaultFighterTurnDelay(d,oldSpeed)-m.turnDelay);m.turnDelay=Math.max(0,assaultFighterTurnDelay(d,n.speed)-elapsed);}m.remaining=Math.abs(n.speed);break;
  case 'advance':if(m.remaining<1)fail('No movement remains');Object.assign(n,advanceHex(n,heading));m.remaining--;if(superHeavy)m.turnDelay=Math.max(0,m.turnDelay-1);m.normalSinceSlide=true;break;
- case 'turn':{const steps=action.steps??action.direction;if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');const shorten=action.shortenBy??0;if(!Number.isInteger(shorten)||shorten<0||!superHeavy&&shorten)fail('Invalid turn shortening');if(superHeavy&&m.turnDelay)fail('Complete fighter turn delay before turning');const delay=superHeavy?assaultFighterTurnDelay(d,n.speed):0;if(shorten>Math.max(0,delay-1))fail('Turn shortening exceeds delay');cost=smallCraftTurnCost(n)*Math.abs(steps)+shorten;const travel=(heading+steps+6)%6,offset=(n.facing-heading+6)%6;n.facing=action.retainPivot?(travel+offset)%6:travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);if(superHeavy)m.turnDelay=delay-shorten;break;}
+ case 'turn':{const steps=action.steps??action.direction;if(x.terrainLanded||!Number.isInteger(steps)||!steps||Math.abs(steps)>3)fail('Invalid fighter turn');const shorten=action.shortenBy??0;if(!Number.isInteger(shorten)||shorten<0||!superHeavy&&shorten)fail('Invalid turn shortening');if(superHeavy&&m.turnDelay)fail('Complete fighter turn delay before turning');const delay=superHeavy?assaultFighterTurnDelay(d,n.speed):0;if(shorten>Math.max(0,delay-1))fail('Turn shortening exceeds delay');cost=smallCraftTurnCost(n)*Math.abs(steps)+shorten;const travel=(heading+steps+6)%6,offset=(n.facing-heading+6)%6;n.facing=action.retainPivot?(travel+offset)%6:travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);if(superHeavy)m.turnDelay=delay-shorten;break;}
  case 'slide':if(![-1,1].includes(action.direction)||!m.remaining||!m.normalSinceSlide||m.slideDirection!==null&&m.slideDirection!==action.direction)fail('Invalid slide');cost=1;Object.assign(n,advanceHex(n,(heading+action.direction+6)%6));m.remaining--;if(superHeavy)m.turnDelay=Math.max(0,m.turnDelay-1);m.slideDirection=action.direction;m.normalSinceSlide=false;break;
  case 'pivot':if(!Number.isInteger(action.steps)||!action.steps||Math.abs(action.steps)>3)fail('Invalid pivot');cost=Math.abs(action.steps);n.facing=(n.facing+action.steps+6)%6;break;
  case 'jink':if(!Number.isInteger(action.levels)||action.levels<1||(n.jinking??0)+action.levels>d.jinkingLimit)fail('Invalid jinking level');cost=action.levels*(nebula?2:1);n.jinking=(n.jinking??0)+action.levels;break;
