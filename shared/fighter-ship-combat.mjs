@@ -1,7 +1,7 @@
 import {individualFighterEW} from './elint.mjs';
 import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
-import {cssOf,chameleonCombatTarget,compareCSSFighterAttack} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSFighterAttack,cssApparentShieldChoice} from './chameleon-combat.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {crewDefence} from './crew-rules.mjs';
@@ -75,7 +75,8 @@ export function prepareFighterShipAttack(flight,ship,options,die){
 export function compareFighterShipCSS(flight,ship,options,roll,interception=0){
  if(!chameleonDisguised(cssOf(ship)))throw new RangeError('No active CSS disguise');
  const actualPreview=fighterShipPreview(flight,ship,options);
- const apparentPreview=fighterShipPreview(flight,chameleonCombatTarget(ship),{...options,selectedShieldId:null});
+ const apparentTarget=chameleonCombatTarget(ship);
+ const apparentPreview=fighterShipPreview(flight,apparentTarget,{...options,selectedShieldId:cssApparentShieldChoice(flight,apparentTarget,options.turn)});
  return {...compareCSSFighterAttack({flight,roll,actualPreview,apparentPreview,interception}),actualPreview,apparentPreview};
 }
 export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[],privateGroups=[],publicChoices={},privateChoices={},turn=ship.private_state?.trial?.ewAllocation?.turn??1,attackId=null}){

@@ -1,3 +1,4 @@
+import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite,satelliteReleased} from './orbital-satellite.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
@@ -58,14 +59,15 @@ function participants(s,a,b,consent=false){
  const source=model(a,s.turn),target=model(b,s.turn,consent,true);
  return {source,target,velocityDifference:target.kind==='shuttle'?tractorVelocityDifference(source,target):undefined};
 }
+const cssVisibleParticipant=(s,u)=>s.cssInteractiveResearch!==2||!chameleonDisguised(t(u)?.chameleon);
 export function tractorOptions(s,playerId){
  const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment)];
  const out=[];
- for(const a of s.ships.filter(x=>x.owner_id===playerId&&!x.public_state?.grappling&&!x.private_state?.trial?.capturedWeaponsLocked)){
+ for(const a of s.ships.filter(x=>x.owner_id===playerId&&cssVisibleParticipant(s,x)&&!x.public_state?.grappling&&!x.private_state?.trial?.capturedWeaponsLocked)){
   for(const beam of beams(a,s.turn)){
    const link=links.find(l=>l.sourceId===a.id&&l.beamId===beam.id),power=reservation(a,beam.id,s.turn),choices=[];
    if(!link&&beam.operational&&power>0&&!links.some(l=>l.targetId===a.id))for(const b of targets){
-    if(b.id===a.id||isStarbase(hull(b))||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
+    if(b.id===a.id||!cssVisibleParticipant(s,b)||isStarbase(hull(b))||b.public_state?.grappling||links.some(l=>l.targetId===b.id||l.sourceId===b.id))continue;
     try{
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.

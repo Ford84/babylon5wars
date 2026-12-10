@@ -8,7 +8,7 @@ import {flashRecipients} from './flash-damage.mjs';
 import {isBallisticCraft,prepareBallisticCraftAttack,advanceBallisticCraftAttack} from './ballistic-craft-impact.mjs';
 import {shuttleDamageState} from './flyer-shuttle.mjs';
 import {cssImpactAlias} from './chameleon-ballistics.mjs';
-import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget,cssApparentShieldChoice} from './chameleon-combat.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack,flyerAttackId} from './flyer-fire.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {ballisticShipPreview,compareBallisticShipCSS,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
@@ -141,7 +141,7 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
    const order=e.order,options={...e.options,intercepts:{[flyerAttackId(source.id,turn,order.gun)]:{total:intercept,contributions:[]}}};
    const run=(victim,opts,d)=>{let first=true;return prepareCombatFlyerShipAttack(source,victim,order,turn,sides=>first?(first=false,roll):d(sides),opts);};
    const shown=cssActive(target)?chameleonCombatTarget(target):target;
-   const publicAttack=run(shown,cssActive(target)?{...options,selectedShieldId:null}:options,port.visible({...context,label:'Individual Shuttle Damage'}));
+   const publicAttack=run(shown,cssActive(target)?{...options,selectedShieldId:cssApparentShieldChoice(source,shown,turn)}:options,port.visible({...context,label:'Individual Shuttle Damage'}));
    apparent={preview:publicAttack.preview,result:publicAttack.result};
    const preview=combatFlyerTargeting(source,target,{gun:order.gun,turn,defenderDirection:options.defenderDirection,intercept,selectedShieldId:options.selectedShieldId});
    if(!preview.ready)fail('Individual craft aspect/defence unresolved');
