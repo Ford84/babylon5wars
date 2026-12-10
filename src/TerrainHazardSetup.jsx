@@ -1,9 +1,15 @@
 import React,{useState} from 'react';
+import HyperspaceHazardSetup from './HyperspaceHazardSetup.jsx';
+import {HYPERSPACE_HAZARD_TYPES} from '../shared/hyperspace-scenario-setup.mjs';
 import {MAP_PRESETS,boardHexes,boardContains} from '../shared/battle-setup.mjs';
 import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGlobalStorm,newTerrainZone,paintTerrainHexes,hexKey} from '../shared/terrain-editor.mjs';
 import {FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import TerrainHexPicker from './TerrainHexPicker.jsx';
-export default function TerrainHazardSetup({game,busy,onSave}){
+export default function TerrainHazardSetup(props){
+ const {game}=props,advanced=(game.terrain_hazards??[]).some(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type));
+ return <>{!advanced&&<GraphicalTerrainHazardSetup {...props}/>}{game.map_environment==='hyperspace'&&game.mode==='multiplayer'&&game.private_fleets!==1&&(advanced||!(game.terrain_hazards??[]).length)&&<HyperspaceHazardSetup {...props}/>}</>;
+}
+function GraphicalTerrainHazardSetup({game,busy,onSave}){
  const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
  const [type,setType]=useState(()=>battlefieldType(game)),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
  const zone=zones.find(h=>h.id===selected);

@@ -32,7 +32,7 @@ export const podActors=s=>[...new Set((s.shuttles??[]).map(x=>x.owner_id))].filt
 export function commitPodAttach(s,ownerId,command,die){
  const o=podOptions(s,ownerId).find(x=>x.podId===command.podId&&x.targetId===command.targetId);check(command.type==='pod-attach'&&o,'Illegal pod attachment');
  const p=pod(s,o.podId),b=find(s,o.targetId),roll=o.needsRoll?rollDice(die,10,1,{actorId:ownerId,unitId:p.id,targetId:b.id,label:'Breaching Pod Attachment',presentation:thresholdExplanation({title:'Pod Attachment Results',threshold:Math.abs(b.speed)-Math.abs(p.speed),comparison:'atLeast',lines:['Pod Speed: '+Math.abs(p.speed),'Target Speed: '+Math.abs(b.speed),'Speed Difference: '+(Math.abs(b.speed)-Math.abs(p.speed))],success:'Pod Attaches',failure:'Attachment Fails'})})[0]:null;
- const result=podAttachment({pod:{...p,thrust:shuttleEffectiveThrust(p)},target:{...b,class:h(b).class},turn:s.turn,section:o.section,roll});
+ const result=podAttachment({pod:{...p,thrust:shuttleEffectiveThrust(p)},target:{...b,class:h(b).class},turn:s.turn,section:o.section,advancedArmour:hasFirstOneCapability(h(b),'advancedArmour'),roll});
  p.attachAttemptTurn=s.turn;
  if(result.attached){p.podAttachment={targetId:b.id,targetOwnerId:b.owner_id,section:o.section,side:o.side,structureId:o.structureId,attachedTurn:s.turn,sectionAlreadyDestroyed:destroyed(b,o.structureId),relativeFacing:mod6(p.facing-b.facing)};syncPod(p,b);p.movement.remaining=0;}
  log(s,'pod_attachment',{...o,roll,...result});

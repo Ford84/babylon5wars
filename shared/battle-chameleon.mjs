@@ -1,3 +1,5 @@
+import {sensorProfile} from './advanced-defences.mjs';
+import {sensorBypassesTechnology} from './advanced-sensors.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {initialiseCSSDefences,cssConventionalDefencesSupported,publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
 // Authoritative battle adapter for ship-mounted Chameleon Sensor Suites.
@@ -40,8 +42,8 @@ function storeReveal(s,u,old,next){
  }
 }
 function observers(s,condition,position=null){
- const ships=(s.ships??[]).map(u=>({id:u.id,ownerId:u.owner_id,kind:'ship',q:u.q,r:u.r,active:!u.withdrawn&&!u.escaped&&!condition(trial(u),s.turn).shipDestroyed}));
- const craft=[...(s.shuttles??[]),...(s.fighterFlights??[])].map(u=>({id:u.id,ownerId:u.owner_id,kind:u.kind==='fighter-flight'?'fighter':'shuttle',q:u.q,r:u.r,active:u.status==='deployed'&&u.escapedTurn!==s.turn&&(u.kind!=='fighter-flight'||u.fighters?.length>0&&fighterFlightStatus(u).activeCount>0)}));
+ const ships=(s.ships??[]).map(u=>{const c=condition(trial(u),s.turn);return {id:u.id,ownerId:u.owner_id,kind:'ship',q:u.q,r:u.r,active:!u.withdrawn&&!u.escaped&&!c.shipDestroyed,sensorProfile:c.sensorStrength===0?null:sensorProfile(u)};});
+ const craft=[...(s.shuttles??[]),...(s.fighterFlights??[])].map(u=>({id:u.id,ownerId:u.owner_id,kind:u.kind==='fighter-flight'?'fighter':'shuttle',q:u.q,r:u.r,active:u.status==='deployed'&&u.escapedTurn!==s.turn&&(u.kind!=='fighter-flight'||u.fighters?.length>0&&fighterFlightStatus(u).activeCount>0),sensorProfile:u.kind==='fighter-flight'&&u.flightType&&!u.flightCriticals?.specialLost?sensorProfile(u):null}));
  return [...ships,...craft].map(u=>position?.id===u.id?{...u,q:position.q,r:position.r}:u);
 }
 // Call on the authoritative state, including individual visited hexes of a batched move.
@@ -53,7 +55,13 @@ export function refreshBattleChameleons(s,condition,position=null){
   const old=trial(u)?.chameleon;if(!chameleonDisguised(old))continue;
   let next=reconcileChameleon(old,chameleonCondition(u,s.turn,condition),s.turn);
   const point=units.find(x=>x.id===u.id);
-  if(chameleonDisguised(next)&&point?.active&&chameleonObservers(point,units).length)next=revealChameleon(next,'proximity',s.turn);
+  if(chameleonDisguised(next)&&point?.active){
+   // Existing CSS release is strictly two-player. The real hull, not the
+   // apparent signature, determines whether its masking resists sensors.
+   const targetProfile=sensorProfile(u),advanced=units.some(o=>o.active&&o.ownerId!==point.ownerId&&sensorBypassesTechnology(o.sensorProfile,targetProfile));
+   if(advanced)next=revealChameleon(next,'advanced-sensors',s.turn);
+   else if(chameleonObservers(point,units).length)next=revealChameleon(next,'proximity',s.turn);
+  }
   if(next!==old)storeReveal(s,u,old,next);
  }
  return s;

@@ -199,6 +199,12 @@ jobs:
     uses: ./.github/workflows/scs-desktop-dismiss.yml
     with:
       scopes: ${{ needs.scope.outputs.desktop_scopes }}
+  specialist-first-one-dimensional:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'first-one-dimensional')
+    uses: ./.github/workflows/first-one-dimensional-acceptance.yml
+    with:
+      consolidated: true
   specialist-css:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'css')
@@ -243,9 +249,39 @@ jobs:
     needs: scope
     if: needs.scope.outputs.designer == 'true'
     uses: ./.github/workflows/ship-designer-v1.yml
+  fo-release-comparison:
+    name: FO release full regression (${{ matrix.side }})
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 279
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'baseline' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Compare full ordinary game regression at exact revision
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          set -o pipefail
+          npm run test:game | tee fo-regression.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fo-release-regression-${{ matrix.side }}
+          path: fo-regression.log
+          if-no-files-found: warn
   merge-gate:
     name: Consolidated merge gate
-    needs: [scope, regression, converter, browser, native-desktop, designer, specialist-css, specialist-centauri, specialist-vorlon, specialist-positioned-text, specialist-secundus, specialist-worker-parity, specialist-gpu-compression]
+    needs: [scope, regression, converter, browser, native-desktop, designer, specialist-first-one-dimensional, specialist-css, specialist-centauri, specialist-vorlon, specialist-positioned-text, specialist-secundus, specialist-worker-parity, specialist-gpu-compression]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -264,4 +300,4 @@ jobs:
           SPECIALISTS: ${{ needs.scope.outputs.specialists }}
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
-          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP","DESIGNER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} const planned=JSON.parse(e.SPECIALISTS),needs=JSON.parse(e.NEEDS_JSON),ids=["css","centauri","vorlon","positioned-text","secundus","worker-parity","gpu-compression"]; assert.ok(Array.isArray(planned)&&planned.every(s=>ids.includes(s))); for(const id of ids)assert.equal(needs["specialist-"+id].result,planned.includes(id)?"success":"skipped",id+" did not complete as planned"); console.log("All applicable checks passed on the integrated revision.");'
+          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP","DESIGNER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} const planned=JSON.parse(e.SPECIALISTS),needs=JSON.parse(e.NEEDS_JSON),ids=["first-one-dimensional","css","centauri","vorlon","positioned-text","secundus","worker-parity","gpu-compression"]; assert.ok(Array.isArray(planned)&&planned.every(s=>ids.includes(s))); for(const id of ids)assert.equal(needs["specialist-"+id].result,planned.includes(id)?"success":"skipped",id+" did not complete as planned"); console.log("All applicable checks passed on the integrated revision.");'

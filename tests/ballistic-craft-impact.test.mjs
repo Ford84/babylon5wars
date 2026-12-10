@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newSentriFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
+import {newSentriFlight,newFighterFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
 import {expandBallisticSalvo,advanceBallisticCraftAttack,prepareBallisticCraftAttack} from '../shared/ballistic-craft-impact.mjs';
 import {ballisticOriginSource} from '../shared/ballistic-ship-impact.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
@@ -47,4 +47,24 @@ test('fighter interception uses unique groups against the launch hex and support
  assert.throws(()=>resolveFighterDefensiveFire({...args,assignments:[...args.assignments,...args.assignments]}),/Invalid/);
  assert.throws(()=>resolveFighterDefensiveFire({...args,defensiveInterceptMission:false}),/cannot protect/);
  assert.throws(()=>resolveFighterDefensiveFire({...args,attacks:[{...incoming,ballistic:false}]}),/only engages ballistic/);
+});
+
+test('automatic interception removes projectiles before saturation and skips the roll if none survive',()=>{
+ const target={kind:'shuttle',id:'s',owner_id:'p2',q:5,r:0,facing:4,status:'deployed',stats:{defence:{forward:12},armour:1}};
+ const args={salvo:{...salvo,targetId:'s',targetKind:'shuttle',mode:'saturation',count:3},source,target,units:[source,target],turn:1,initial:[source,target],disruptions:[],aspect:{direction:'forward',requiresChoice:false}};
+ const intercepts=[1,2,3].map(n=>({gunId:'g'+n,base:0,automaticIntercept:true}));
+ const partial=prepareBallisticCraftAttack({...args,intercepts:intercepts.slice(0,1)},()=>1);
+ assert.equal(partial.result.hits,2);assert.equal(partial.result.automaticInterceptionCount,1);
+ const full=prepareBallisticCraftAttack({...args,intercepts},()=>{throw Error('fully intercepted salvo must not roll');});
+ assert.equal(full.result.hits,0);assert.equal(full.result.automaticInterceptionCount,3);
+});
+
+test('reviewed Vorlon fighter defensive reserve automatically intercepts Younger Race ballistic shot only when opted in',()=>{
+ const flight={...newFighterFlight('vorlon-heavy-fighter-v2-2e-sf',2),id:'vf',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:5,r:0,facing:4};
+ const group=fighterDefensiveReserve(flight,1).groups[0];
+ const incoming={id:'i',source,target:flight,ballistic:true,launchHex:{q:0,r:0},interceptable:true,technologyOrigin:'younger-race'};
+ const args={flight,turn:1,assignments:[{groupId:group.id,attackId:'i'}],attacks:[incoming]};
+ assert.equal(resolveFighterDefensiveFire(args).modifiers.i.total,group.rating);
+ const enhanced=resolveFighterDefensiveFire({...args,firstOneRules:{automaticBallisticInterception:true}}).modifiers.i;
+ assert.equal(enhanced.total,0);assert.equal(enhanced.contributions[0].automaticIntercept,true);
 });

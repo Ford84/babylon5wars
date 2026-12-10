@@ -16,13 +16,13 @@ test('map environment registry is explicit and rejects inherited or unknown valu
  for(const bad of ['toString','__proto__','unknown',null,42])assert.equal(isMapEnvironment(bad),false);
  assert.deepEqual(Object.keys(MAP_ENVIRONMENTS),['normal-space','hyperspace','nebula','electromagnetic-storm']);
 });
-test('scenario terrain is separate from map artwork and First One resistance bypasses nebula defence penalties',()=>{
+test('scenario terrain is separate from map artwork and First One resistance retains nebula shield terrain',()=>{
  const rowsNow=rows(),normal=createBattle(rowsNow,members),nebula=createBattle(rowsNow,members,'standard',{scenario:{id:'nebula',label:'Nebula',terrain:'Nebula',terrainType:'nebula'}});
  assert.equal(nebula.mapEnvironment,'normal-space');assert.equal(nebula.scenario.terrainType,'nebula');
  assert.throws(()=>createBattle(rowsNow,members,'standard',{scenario:{terrainType:'unknown'}}),/Invalid scenario terrain type/);
  const ordinary={id:'ordinary',public_state:{libraryId:'centauri-vorchan-v3-2e-sf'}},firstOne={id:'first-one',public_state:{libraryId:'vorlon-battle-destroyer-v2-2e-sf'}};
  const projected=shieldProjectionSnapshot([ordinary,firstOne],1,{terrain:nebula.scenario.terrainType});
- assert.equal(projected.find(x=>x.id==='ordinary').shieldTerrain,'nebula');assert.equal(projected.find(x=>x.id==='first-one').shieldTerrain,undefined);
+ assert.equal(projected.find(x=>x.id==='ordinary').shieldTerrain,'nebula');assert.equal(projected.find(x=>x.id==='first-one').shieldTerrain,'nebula');
 });
 test('battle initialization stores validated terrain hazard zones in authoritative scenario state',()=>{
  const hazards=[{id:'belt-1',type:'asteroid',hexes:[{q:4,r:8}]}];

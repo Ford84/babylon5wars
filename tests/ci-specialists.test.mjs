@@ -32,10 +32,14 @@ test('all specialist unit dependencies exist and all called workflows are gated'
 });
 test('only changed specialist capabilities trigger automatic diagnostics',()=>{
  const p=(...paths)=>specialistPlan(paths);
- for(const path of ['shared/ship-assets.mjs','public/models/ships/example.glb.gz','shared/ship-activations.json','shared/ships/earth/example.mjs','src/FighterActions.jsx','src/OperationsActions.jsx','worker/account-routes.mjs','docs/testing-guide.md']){
+ for(const path of ['shared/ship-assets.mjs','public/models/ships/example.glb.gz','shared/ship-activations.json','shared/ships/earth/example.mjs','src/FighterActions.jsx','worker/account-routes.mjs','docs/testing-guide.md']){
   assert.deepEqual(p(path).jobs,[],path);
   assert.deepEqual(p(path).groups,[],path);
  }
+ assert.deepEqual(p('src/OperationsActions.jsx').jobs,['first-one-dimensional']);
+ assert.deepEqual(p('shared/dimensional-battle-controller.mjs').jobs,['first-one-dimensional']);
+ assert.ok(p('worker/dimensional-game.mjs').tests.includes('tests/dimensional-worker-persistence.test.mjs'));
+ assert.match(workflow('first-one-dimensional-acceptance'),/if:.*!inputs\.consolidated/);
  assert.deepEqual(p('shared/chameleon-sensors.mjs').jobs,['css']);
  assert.deepEqual(p('shared/ships/centauri/centauri-lias-v2-2e-sf.mjs').jobs,['centauri']);
  assert.deepEqual(p('shared/vorlon-ship-petals.mjs').jobs,['vorlon']);
@@ -72,7 +76,7 @@ test('full comparisons, native typography and extended AI diagnostics are preser
  assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --webkit/);
  assert.match(workflow('secundus-original-artwork'),/--ship=centauri-secundus-v2-2e-sf --sheet-only/);
  const full=planPaths([],{forceFull:true});
- assert.ok(full.specialists.jobs.includes('css')&&full.specialists.jobs.includes('vorlon'));
+ assert.ok(full.specialists.jobs.includes('css')&&full.specialists.jobs.includes('vorlon')&&full.specialists.jobs.includes('first-one-dimensional'));
  assert.ok(!full.specialists.jobs.includes('gpu-compression'));
  assert.ok(full.designer);
 });

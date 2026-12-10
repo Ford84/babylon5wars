@@ -93,3 +93,12 @@ test('First Ones combined current maintains reverse movement and pivot heading w
  const current=hyperspaceCurrentForUnit(resolveHyperspaceCurrent(20,7),{firstOneTechnology:true});
  assert.deepEqual(currentMotion({speed:-10,facing:0,motionFacing:2},current),{speed:-9,facing:0,motionFacing:2});
 });
+
+test('per-unit resistant current preserves reverse travel and orientation without modifying shared roll',()=>{
+ const profile={firstOne:{technology:true,capabilities:{hyperspaceResistance:true}}};
+ const shared={turn:1,...resolveHyperspaceCurrent(20,7)},unit={facing:1,motionFacing:3,speed:-11};
+ const resistant=hyperspaceCurrentForUnit(shared,profile);
+ assert.deepEqual(currentMotion(unit,resistant),{facing:1,motionFacing:3,speed:-10});
+ assert.deepEqual(currentMotion(unit,shared),{facing:0,motionFacing:2,speed:-9});
+ assert.match(describeHyperspaceCurrent(resistant),/90%/);
+});

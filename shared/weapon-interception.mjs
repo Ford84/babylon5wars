@@ -1,3 +1,4 @@
+import {sensorProfile} from './advanced-defences.mjs';
 import {modernShotCard,modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
@@ -48,13 +49,14 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   const group=byAttack.get(a.attackId)||[];
   let base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
   if(scenario.terrainType==='nebula')base=Math.min(0,base+1);
-  const defenderProfile=byId.get(a.shipId)?.public_state;
-  const attackerProfile=attack.fighter?attack.source?.public_state:byId.get(attack.shipId)?.public_state;
-  const incomingWeapon=attack.fighter?{category:attack.ballistic?'ballistic':attack.weaponCategory,technologyOrigin:attack.weaponOrigin??attack.weapon?.technologyOrigin}:attack.vorlon?modernShotCard(attack,null):attackMount?{...weaponRecord(attackMount.weaponId),...(attack.technologyOrigin?{technologyOrigin:attack.technologyOrigin}:{})}:null;
-  const firstOne=improvedDefensiveFire({defenderProfile,incomingWeapon,attackerProfile,options:scenario.firstOneRules??{}});
+  const defenderProfile=sensorProfile(byId.get(a.shipId))??hull;
+  const attackerProfile=attack.fighter?sensorProfile(attack.source):sensorProfile(byId.get(attack.shipId))??sourceHull;
+  const advancedTargeting=base!==weapon.intercept;
+  const incomingWeapon=attack.fighter?{category:attack.ballistic?'ballistic':attack.weaponCategory,technologyOrigin:attack.technologyOrigin??attack.weaponOrigin??attack.weapon?.technologyOrigin}:attack.vorlon?modernShotCard(attack,null):attackMount?{...(sourceHull?.weapons.find(w=>w.id===attackMount.weaponId)??weaponRecord(attackMount.weaponId)),...(attack.technologyOrigin?{technologyOrigin:attack.technologyOrigin}:{})}:null;
+  const firstOne=improvedDefensiveFire({defenderProfile,incomingWeapon,defensiveWeapon:weapon,attackerProfile,options:scenario.firstOneRules??{}});
   if(firstOne.ratingMultiplier>1)base*=firstOne.ratingMultiplier;
   const nonStackingGroup=nonStackingInterceptionGroup(weapon);
-  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting,...(firstOne.ratingMultiplier>1?{firstOneMultiplier:firstOne.ratingMultiplier}:{}),...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};

@@ -1,3 +1,6 @@
+import {rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
+import {terrainUnitProfile} from './terrain-unit-profile.mjs';
+import {whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {isVorlonAssaultFighter,assaultFighterTurnDelay} from './vorlon-assault-fighter.mjs';
 import {shuttleEffectiveThrust,podGraviticDrive} from './breaching-pod-catalog.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -13,7 +16,7 @@ export function moveShuttle(x,action,{nebula=false}={}){
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');
  if(!m||!Object.hasOwn(costs,action.type))fail('Invalid shuttle manoeuvre');
  if(m.extendedTurn&&!['advance','extended-complete','extended-cancel'].includes(action.type))fail('Complete The Extended Shuttle Turn First');
- const cost=costs[action.type],available=Math.max(0,shuttleEffectiveThrust(n,SHUTTLE.thrust)-(nebula?1:0));if(!Number.isInteger(cost)||cost<0||m.spent+cost>available)fail('Insufficient shuttle thrust');
+ const context={...x,extendedTurn:x.movement.extendedTurn},cost=rapidsManoeuvreCost(x,context,terrainUnitProfile(x),action,whirlpoolManoeuvreCost(x,context,action,costs[action.type])),available=Math.max(0,shuttleEffectiveThrust(n,SHUTTLE.thrust)-(nebula?1:0));if(!Number.isInteger(cost)||cost<0||m.spent+cost>available)fail('Insufficient shuttle thrust');
  const heading=movementHeading(n),offset=(n.facing-n.motionFacing+6)%6;
  if(action.type==='speed'){
   if(m.started||!Number.isInteger(action.change)||action.change===0||!gravitic&&![0,3].includes(offset))fail('Change shuttle speed before movement, while aligned with travel');
@@ -38,7 +41,7 @@ export function moveShuttle(x,action,{nebula=false}={}){
   const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started)fail('Complete The Extended Turn At The Start Of Next Movement');
   const travel=(heading+ext.direction+6)%6;n.facing=travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);m.turnDelay=Math.ceil(Math.abs(n.speed)/3);m.extendedTurn=null;
  }else if(action.type==='extended-cancel'){
-  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started||ext.totalCost-ext.initialThrust<=available)fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
+  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started)fail('Only An Impossible Extended Turn Can Be Cancelled');const completion={type:'extended-complete'},nominal=ext.totalCost-ext.initialThrust,needed=rapidsManoeuvreCost(x,context,terrainUnitProfile(x),completion,whirlpoolManoeuvreCost(x,context,completion,nominal));if(needed<=available)fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
  }else n.rolled=!n.rolled;
  m.spent+=cost;m.started=true;return n;
 }
@@ -68,6 +71,7 @@ export function moveFighter(x,action,{nebula=false}={}){
  case 'roll':cost=1;n.rolled=!n.rolled;break;
  default:fail('Invalid fighter manoeuvre');
  }
+ const context={...x,extendedTurn:x.movement.extendedTurn};cost=rapidsManoeuvreCost(x,context,d,action,whirlpoolManoeuvreCost(x,context,action,cost));
  if(m.spent+cost>Math.max(0,d.freeThrust-(nebula?1:0)))fail('Insufficient fighter thrust');m.spent+=cost;n.thrustUsed=m.spent;if(action.type!=='jink')m.started=true;return n;
 }
 export function fighterMovementOptions(x){

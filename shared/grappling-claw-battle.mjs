@@ -1,4 +1,4 @@
-import {attachmentBlocked} from './vorlon-power.mjs';
+import {attachmentBlocked} from './advanced-armour.mjs';
 import {thresholdExplanation,boardingExplanation,boardingModifierParts} from './roll-presentation.mjs';
 // Equipment-gated attachment lifecycle. No hull is granted a claw by this module.
 import {grappleRoll,grappleCapacity,grappleClassRank,verifiedClaw,grappleFollowerPose} from './grappling-claw-rules.mjs';

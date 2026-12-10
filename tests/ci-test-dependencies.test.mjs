@@ -23,7 +23,12 @@ test('rules changes select targeted dependency tests even when test filenames di
  assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents'));
  assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat'));
  assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat'));
- assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules'));
+ assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration'));
+ assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));
+ assert.ok(p('shared/advanced-sensors.mjs').tests.includes('tests/first-one-sensor-completion.test.mjs'));
+ assert.ok(p('shared/battle-structure-repair.mjs').tests.includes('tests/structure-self-repair.test.mjs'));
+ assert.ok(p('shared/battle-hyperspace-whirlpool.mjs').tests.includes('tests/hyperspace-whirlpool-battle.test.mjs'));
+ assert.ok(p('shared/shadow-equipment.mjs').tests.includes('tests/specialist-combat-integration.test.mjs'));
  assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat'));
  assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
  assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2'));

@@ -19,7 +19,7 @@ const unit=(type=id,owner='p1',name='v',count=6)=>({...newFighterFlight(type,cou
 const geometry=()=>({allowed:true,range:1,direction:'forward'});
 test('actual Heavy Fighter source: 48 unique 15-box tracks, printed statistics, no capacitor',()=>{
  const source=JSON.parse(readFileSync(new URL('../fighter-imports/'+id+'/fighter.json',import.meta.url)));
- assert.deepEqual(d,source);assert.equal(d.combatPoints,175);assert.equal(d.fullFlightCombatPoints,1050);assert.equal(d.structureBoxes,15);assert.equal(d.freeThrust,14);assert.equal(d.specialRules.emShield,1);assert.equal(d.specialRules.adaptiveArmour,2);assert.equal(d.specialRules.dropoutModifier,-4);
+ assert.deepEqual(d,{...source,environmentalResistance:true,hyperspaceResistance:true});assert.equal(d.combatPoints,175);assert.equal(d.fullFlightCombatPoints,1050);assert.equal(d.structureBoxes,15);assert.equal(d.freeThrust,14);assert.equal(d.specialRules.emShield,1);assert.equal(d.specialRules.adaptiveArmour,2);assert.equal(d.specialRules.dropoutModifier,-4);
  const cells=d.flightTracks.flatMap(f=>f.fighters.flatMap(x=>[...x.damageBoxes,x.droppedOutRect,x.destroyedRect]));assert.equal(cells.length,816);assert.equal(new Set(cells.map(JSON.stringify)).size,816);assert.equal(d.flightTracks.length,8);assert.ok(d.flightTracks.every(f=>f.fighters.length===6&&f.fighters.every(x=>x.damageBoxes.length===15)));assert.equal(d.powerModel,undefined);assert.equal(d.advancedSensors,undefined);
  assert.equal(d.selectable,true);assert.deepEqual(fighterOptionsForCarrier({faction:d.faction,hangar:{fighters:6}}),[d]);
 });

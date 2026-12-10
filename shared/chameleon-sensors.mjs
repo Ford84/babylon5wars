@@ -36,7 +36,7 @@ export function chameleonObservers(unit,observers){
 }
 
 export function revealChameleon(state,reason,turn){
- requireCSS(["proximity","incompatible-action","sensor-disabled","sensor-destroyed","ship-destroyed"].includes(reason)&&Number.isInteger(turn)&&turn>0,"Invalid Chameleon reveal");
+ requireCSS(["proximity","advanced-sensors","incompatible-action","sensor-disabled","sensor-destroyed","ship-destroyed"].includes(reason)&&Number.isInteger(turn)&&turn>0,"Invalid Chameleon reveal");
  if(!chameleonDisguised(state))return state;
  return {...state,revealed:true,reveal:{reason,turn}};
 }

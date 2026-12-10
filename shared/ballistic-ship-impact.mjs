@@ -1,3 +1,5 @@
+import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
+import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {isStarbase,baseBearingSections,chooseBaseSection} from './starbase-rules.mjs';
 import {harmAttackModifier,piercingMissileEligibility} from './ship-missile-technology.mjs';
@@ -14,12 +16,12 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {facingDirections,targetFireControlIndex,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
-import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack,sensorBypasses} from './advanced-defences.mjs';
+import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack,sensorBypasses,sensorProfile} from './advanced-defences.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
 const fail=m=>{throw new RangeError(m);};
-import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
+import {ballisticSalvoProfile,ballisticWeaponOrigin} from './ballistic-profiles.mjs';
 const profile=ballisticSalvoProfile;
 export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  const origin={...source,...salvo.origin,id:JSON.stringify(['ballistic-origin',salvo.sourceId,salvo.mountId]),sameHexPrevious:{}};
@@ -31,7 +33,7 @@ export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  }
  return origin;
 }
-export function ballisticShipPreview({salvo,source,target,units,turn,initial=units,disruptions=[],lastHexEntry={},direction,shieldId,intercepts=[],fighterModifier=0}){
+export function ballisticShipPreview({salvo,source,target,units,turn,initial=units,disruptions=[],lastHexEntry={},direction,shieldId,intercepts=[],fighterModifier=0,firstOneRules={}}){
  if(!source||source.id!==salvo.sourceId||!target||target.id!==salvo.targetId)fail('Invalid ballistic impact identity');
  if(target.kind==='fighter-flight'||target.kind==='shuttle'||target.kind==='combat-flyer')fail('Small craft require the ballistic flight adapter');
  const th=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
@@ -45,7 +47,9 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th,target)[selected],fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
- const defensiveEW=target.private_state.trial.ewAllocation?.defensive??0;
+ const allocatedDEW=target.private_state.trial.ewAllocation?.defensive??0;
+ // Fighter-launched ballistics already face ordinary ship DEW; only ships get the optional 50% uplift.
+ const defensiveEW=source.kind==='fighter-flight'||source.kind==='combat-flyer'||light?allocatedDEW:enhancedSensorDefensiveEW({attackerProfile:sensorProfile(source),targetProfile:th,defensiveEW:allocatedDEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
  const condition=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn);
  const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&th.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
@@ -61,8 +65,10 @@ export function prepareBallisticShipAttack(args,die){
  const preview=ballisticShipPreview(args),salvo=args.salvo;
  if(!preview.ready)fail(preview.reason);
  if(preview.automaticMiss)return {salvo,preview,result:{roll:null,hits:0},volleys:[]};
- if(args.intercepts?.some(x=>x.automaticIntercept))return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true},volleys:[]};
- const result=rollBallisticShipSalvo({salvo,target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
+ const intercepted=automaticBallisticCount(salvo.count,args.intercepts??[]);
+ if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[]};
+ const result=rollBallisticShipSalvo({salvo:{...salvo,count:salvo.count-intercepted},target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
+ if(intercepted)result.automaticInterceptionCount=intercepted;
  return {salvo,preview,result,volleys:[]};
 }
 // Use the same salvo roll and the existing saturation table on each signature.
@@ -128,7 +134,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});

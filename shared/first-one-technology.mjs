@@ -7,7 +7,7 @@ export const FIRST_ONE_CAPABILITIES=Object.freeze([
 export const WEAPON_TECHNOLOGY_ORIGINS=Object.freeze(['first-one','younger-race','hybrid']);
 
 export function isFirstOneTechnology(profile){
- return profile?.firstOne?.technology===true||profile?.firstOneTechnology===true;
+ return typeof profile?.firstOne?.technology==='boolean'?profile.firstOne.technology:profile?.firstOneTechnology===true;
 }
 
 const LEGACY_CAPABILITY_FIELDS=Object.freeze({
@@ -23,12 +23,12 @@ export function hasFirstOneCapability(profile,capability){
  if(!FIRST_ONE_CAPABILITIES.includes(capability))throw new RangeError('Unknown First One capability');
  // A canonical capability map is authoritative; legacy aliases apply only to
  // pre-framework records so disabled canonical capabilities stay disabled.
- if(profile?.firstOne?.capabilities&&typeof profile.firstOne.capabilities==='object')return profile.firstOne.capabilities[capability]===true||capability==='advancedArmour'&&profile.firstOne.capabilities.advancedArmor===true;
+ if(profile?.firstOne?.capabilities&&typeof profile.firstOne.capabilities==='object')return profile.firstOne.capabilities[capability]===true||capability==='advancedArmour'&&!Object.hasOwn(profile.firstOne.capabilities,'advancedArmour')&&profile.firstOne.capabilities.advancedArmor===true;
  if(capability==='advancedArmour'&&profile?.firstOne?.capabilities?.advancedArmor===true)return true;
  if(capability==='advancedArmour'&&profile?.traits?.includes('advanced-armour'))return true;
  return (LEGACY_CAPABILITY_FIELDS[capability]??[]).some(path=>{
   const value=path.split('.').reduce((v,k)=>v==null?undefined:v[k],profile);
-  return value===true||path===capability&&value!==undefined&&value!==null&&value!==false;
+  return value===true||path===capability&&value!==null&&typeof value==='object'&&!Array.isArray(value);
  });
 }
 

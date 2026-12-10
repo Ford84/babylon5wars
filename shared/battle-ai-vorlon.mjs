@@ -1,3 +1,4 @@
+import {allocateStructureRepair} from './battle-structure-repair.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals} from './vorlon-fighter-petals.mjs';
@@ -102,6 +103,7 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
 // Adjust only through server-issued options. Reserve open petals for quiet
 // recharge/pursuit, close them under immediate threat to protect armour.
 export function aiVorlonAdjust(o,baseline,option,unit){
+ if(option?.structureRepair)return {...baseline,allocations:allocateStructureRepair(option)};
  if(!option||!option.fighterPetals&&!unit.private_state?.trial||option.fighterPetals&&!Object.hasOwn(option,'petalsOpen'))return baseline;
  const enemies=[...o.enemies.filter(e=>eligible(o,e)),...(o.enemyFighters??[])];
  const distance=Math.min(Infinity,...enemies.map(e=>hexDistance(unit,e)));
@@ -112,9 +114,9 @@ export function aiVorlonAdjust(o,baseline,option,unit){
   return {...baseline,petalsOpen:!wounded&&distance>5};
  }
  const t=unit.private_state.trial,h=hullProfile(t.libraryId);
- if(!isCapacitorHull(h))return baseline;
- const charge=reconcileCapacitors(h,t.vorlonPower,t.condition),capacity=Object.values(charge.capacitors).reduce((n,c)=>n+c.intact,0);
- const petalsOpen=distance>10&&capacitorCharge(charge)<capacity*.8;
+ if(!h)return baseline;
+ const charge=isCapacitorHull(h)&&t.vorlonPower?reconcileCapacitors(h,t.vorlonPower,t.condition):null,capacity=charge?Object.values(charge.capacitors).reduce((n,c)=>n+c.intact,0):0;
+ const petalsOpen=!!charge&&distance>10&&capacitorCharge(charge)<capacity*.8;
  const priority={command:10,'power-capacitor':9,capacitor:9,engine:8,sensor:7,sensors:7,weapon:6,thruster:5,shield:4,structure:3};
  const usage=new Map(),criticalUsage=new Map(),allocations=[];
  const weight=id=>priority[h.scs.systems.find(s=>s.id===id)?.kind]??1;

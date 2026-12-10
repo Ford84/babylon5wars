@@ -1,5 +1,5 @@
 import {assertCSSFlashRecipients,resolveCSSFlash} from './chameleon-flash-journal.mjs';
-import {electroPulseCandidates,electroPulseCriticalCount,electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
+import {electroPulseCandidates,electroPulseCriticalCount,electroPulseUnitEligible,electroPulseWeaponOrigin} from './electro-pulse-resolution.mjs';
 import {prepareCSSBurstJournal} from './chameleon-burst-journal.mjs';
 import {isBurstBeam} from './burst-beam-resolution.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -158,7 +158,7 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null,{interactiv
  };
  const cssEPJournal=({shot,source,target,state,effects,journal})=>{
   tier.epJournals??={};if(tier.epJournals[shot.id])return tier.epJournals[shot.id];
-  const slots=electroPulseCandidates(target,state,effects),out={...journal,damageDice:[]};
+  const slots=electroPulseCandidates(target,state,effects,electroPulseWeaponOrigin(source,shot)),out={...journal,damageDice:[]};
   if(!slots.length)out.epSkipped=true;
   else {
    if(target.kind==='fighter-flight'){const slot=choices[shot.id]?.epSlot;if(!slots.includes(slot))return {publicPending:{attackId:shot.id,type:'epSlot',actorId:source.owner_id,choices:slots}};out.epSlot=slot;}
