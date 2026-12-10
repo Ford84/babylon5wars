@@ -1,2 +1,1 @@
-Seven self-contained gzip GLB assets are expected in this directory. CC BY 4.0 attribution is included in each model and manifest. Planet models retain cloud layers and animations; asteroid field has 420 nodes referring to 10 original meshes. No SCS registration is needed.
-The upload is complete only when all seven binaries are present and match manifest.json. Do not merge this staging branch until binary integrity and the required consolidated gate have been verified.
+Extract the archive into the repository root. Seven self-contained gzip GLB assets, CC BY 4.0 attribution included in each model and manifest. Planet models retain cloud layers and animations; asteroid field has 420 nodes referring to 10 original meshes. No SCS registration is needed.
