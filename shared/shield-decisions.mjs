@@ -4,9 +4,9 @@ import {shipFireQueue,collateralKey} from './pod-collateral.mjs';
 import {shieldSelectionForAttack} from './advanced-defences.mjs';
 export function shieldAttackEntries({units,declarations=[],fighterOrders=[],flyerOrders=[],turn}){
  const get=id=>units.find(x=>x.id===id);
- const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId)}));
- const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId)}));
- const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId)}));
+ const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId),mountId:x.mountId,gun:x.gun,mode:x.mode,collateralFor:x.collateralFor}));
+ const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId),weaponId:x.weaponId??'primary'}));
+ const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId),gun:x.gun}));
  return [...shots,...fighters,...flyers].filter(x=>x.source&&x.target);
 }
 export function shieldDecisions({attacks,playerId,turn,lookup}){
