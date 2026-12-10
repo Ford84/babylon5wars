@@ -122,7 +122,8 @@ export function cssPrivateOperationsView(s,playerId){
  const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true,...(own(x)?selected(f,['pilot','armourLoss','derelictRecovered','lastDamagedTurn','lastDropoutTurn','shockDropoutTurn','ammunition','ammo','weaponHistory']):{})})),...(own(x)?selected(x,['carrierId','movement','motionFacing','initiative','launchedTurn','escapedTurn','weaponHistory','lastWeaponTurn','flightCriticals','thrustUsed','combatPivoted','hangarBayId','ammunition','ammo','schemaVersion']): {})}));
  const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{
   const h=hangarOptions(s,x);
-  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired,lossOptions:h.lossOptions.map(c=>({id:c.id,label:c.label,...(c.boxes!==undefined?{boxes:c.boxes}:{})})),fighterSupport:clone(h.fighterSupport),rejoinFlights:clone(h.rejoinFlights??[]),podReload:clone(h.podReload),podReloadTurns:h.podReloadTurns,marineLoad:clone(h.marineLoad),...(h.bays?{bays:clone(h.bays),...Object.fromEntries(['recoveryBays','boxWeights','occupiedBoxes','fighterBayOptions','recoveryBayOptions'].filter(k=>Object.hasOwn(h,k)).map(k=>[k,clone(h[k])]))}:{})}];
+  const safeCraftLabel=(id,fallback)=>{const c=(s.shuttles??[]).find(u=>u.id===id);return c&&c.owner_id!==playerId?(armedShuttleProfile(c)?armedShuttleName(c):breachingPodProfileById(c.craftType)?.name??'Shuttle'):fallback;};
+  return [x.id,{available:h.available,reasons:[...h.reasons],capacity:h.capacity,rate:h.rate,aboard:[...h.aboard],recover:[...h.recover],fighterAboard:h.fighterAboard.map(f=>({id:f.id,label:f.label,count:f.count,activeSlots:[...f.activeSlots]})),fighterSlots:h.fighterSlots.map(f=>({id:f.id,flightId:f.flightId,slot:f.slot,label:f.label})),lossRequired:h.lossRequired,lossOptions:h.lossOptions.map(c=>({id:c.id,label:safeCraftLabel(c.id,c.label),...(c.boxes!==undefined?{boxes:c.boxes}:{})})),tractorRecover:(h.tractorRecover??[]).map(c=>({id:c.id,label:safeCraftLabel(c.id,c.label),willing:c.willing})),fighterSupport:clone(h.fighterSupport),rejoinFlights:clone(h.rejoinFlights??[]),podReload:clone(h.podReload),podReloadTurns:h.podReloadTurns,marineLoad:clone(h.marineLoad),...(h.bays?{bays:h.bays.map(b=>({...clone(b),occupants:(b.occupants??[]).map(c=>({...clone(c),label:safeCraftLabel(c.id,c.label)}))})),...Object.fromEntries(['recoveryBays','boxWeights','occupiedBoxes','fighterBayOptions','recoveryBayOptions'].filter(k=>Object.hasOwn(h,k)).map(k=>[k,clone(h[k])]))}:{})}];
  })):{};
  return {shuttles,fighterFlights,hangars};
 }
@@ -133,6 +134,9 @@ function visibleDefence(s,u,own,lookup){
  const t=u.private_state.trial,disguised=!own&&chameleonDisguised(t.chameleon);
  // Do not disclose private power or EW choices while either side can submit.
  if(!own&&s.phase==='power')return {};
+ // An unsupported research snapshot may be inspected read-only, but must
+ // not substitute actual equipment for a missing apparent defence record.
+ if(disguised&&!t.chameleon.apparentDefences)return {};
  const shown=disguised?chameleonCombatTarget(u,lookup):u;
  const d=defenceState(shown,s.turn,lookup(shown.private_state.trial.libraryId));
  if(!d)return {};

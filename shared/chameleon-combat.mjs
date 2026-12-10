@@ -17,7 +17,9 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const h=lookup(css.disguiseHullId);
  if(!h)fail('Missing registered CSS apparent hull');
  const t=unit.private_state.trial;
- const turn=t.ewAllocation?.turn??t.powerAllocation?.turn??1,defences=apparentDefenceTrial(css,h,turn);
+ // Power for the new turn is committed before its EW allocation. Do not
+ // evaluate a newly programmed apparent shield against last turn's EW stamp.
+ const turn=Math.max(t.ewAllocation?.turn??1,t.powerAllocation?.turn??1,css.apparentDefences?.powerTurn??0),defences=apparentDefenceTrial(css,h,turn);
  const condition={...newCondition(h.id),damage:structuredClone(css.apparentDamage),...(css.apparentConditionEffects?{effects:structuredClone(css.apparentConditionEffects)}:{})};
  const dead=h.scs.systems.filter(x=>(condition.damage.tracks[x.id]?.marked??0)>=x.boxes).map(x=>x.id);
  const burst=burstPowerConstraints({condition},turn,dead);

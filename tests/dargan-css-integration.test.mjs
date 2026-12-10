@@ -692,3 +692,18 @@ test('server admission preflights actual Dargan without activating production or
  assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(id));
  assert.equal(cssResearchView(s,'p2').ships.find(x=>x.id==='b').private_state.trial.libraryId,id);
 });
+
+test('apparent defensive power on the next turn is visible without consulting stale EW or real equipment',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf'),d=trial(s.ships.find(x=>x.id==='b'));
+ d.chameleon=initialiseCSSDefences({...d.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ d.ewAllocation={turn:1,offensive:{},defensive:0,elint:{}};
+ d.powerAllocation={turn:2,deactivated:[],reactorShutdown:false};
+ d.chameleon.apparentDefences.powerTurn=2;
+ d.chameleon.apparentDefences.deactivated=['shield_port'];
+ s.turn=2;s.phase='initiative';
+ const shown=cssResearchView(s,'p1').ships.find(x=>x.id==='b');
+ assert.equal(shown.public_state.libraryId,h.id);
+ assert.equal(shown.public_state.advancedDefence.shields.find(x=>x.id==='shield_port').strength,0);
+ assert.ok(shown.public_state.advancedDefence.shields.find(x=>x.id==='shield_starboard').strength>0);
+ assert.equal(shown.private_state,undefined);
+});
