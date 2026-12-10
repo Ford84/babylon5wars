@@ -1,6 +1,6 @@
 import {petalArmour} from './vorlon-ship-petals.mjs';
 import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs';
-import {advancedTrackArmour} from './advanced-armour.mjs';
+import {advancedTrackArmour,hasHardenedAdvancedArmour} from './advanced-armour.mjs';
 import {hasFirstOneCapability,isFirstOneWeapon,weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {attachmentSectionsDestroyed} from './vorlon-power.mjs';
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
@@ -123,14 +123,14 @@ export function rollVorchanDamage({dice,...args}){
  const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
  return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
-function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false}={}){
+function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,hardened=false,flash=false,rakingSubVolley=false}={}){
  const s=systems.get(id);
  if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
  const remaining=Math.max(0,s.boxes-previous);
  if(remaining===0)return damage;
  const currentArmour=Math.max(0,s.armour-(next.armourLoss?.[id]||0)),ordinaryPermanent=matter?0:plasma?Math.floor(currentArmour/2):currentArmour*armourMultiplier;
- const policy=advancedTrackArmour({advanced,firstOneWeapon,category:weaponCategory==='electromagnetic-ignore'?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null),ignoresArmour:weaponCategory==='electromagnetic-ignore',permanent:currentArmour,ordinaryPermanent,adaptive:armourBypass?0:adaptiveArmour,alreadyPaid:armourPaid.includes(id),erodesArmour:plasmaStream}),armour=armourBypass?0:policy.armour,adaptive=armourBypass?0:policy.adaptive,allowErosion=policy.allowErosion;
+ const policy=advancedTrackArmour({advanced,firstOneWeapon,category:weaponCategory==='electromagnetic-ignore'?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null),ignoresArmour:weaponCategory==='electromagnetic-ignore',permanent:currentArmour,ordinaryPermanent,adaptive:armourBypass?0:adaptiveArmour,alreadyPaid:armourPaid.includes(id),erodesArmour:plasmaStream,hardened,flash,rakingSubVolley}),armour=armourBypass?0:policy.armour,adaptive=armourBypass?0:policy.adaptive,allowErosion=policy.allowErosion;
  const erosion=allowErosion&&damage>=5&&currentArmour>0;
  if(erosion){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+1;}
  const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);
@@ -139,14 +139,14 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
-export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false}){
+export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,rakingSubVolley=false}){
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
  const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,{...system,boxes:systemDamageCapacity(hull,system),armour:isStarbase(hull)?system.armour:petalArmour(hull,state,system)}]));
  const chart=hitCharts(state.libraryId);
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile??attackerHull):weaponOrigin==='first-one';
- const armourContext={advanced,firstOneWeapon,weaponCategory};
+ const armourContext={advanced,firstOneWeapon,weaponCategory,hardened:hasHardenedAdvancedArmour(hull),rakingSubVolley};
  const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const lostBaseSection=isStarbase(hull)&&!noOverkill&&state.sectionsLost?.includes(forcedChart??sideChoice);
  const hit=linkedLocation?structuredClone(linkedLocation):vorchanHitToken({incoming,locationRoll:lostBaseSection?(primaryRoll??locationRoll):locationRoll,primaryRoll,sideChoice,libraryId:state.libraryId,forcedChart:lostBaseSection?'primary':forcedChart,baseBearing});
@@ -166,7 +166,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  let structure=sectionStructure(hit.section);
  if(shock&&advanced&&!firstOneWeapon){
   // Direct damage still applies; the ordinary EM power-drain conversion is suppressed.
-  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore'});
+  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',rakingSubVolley});
  }
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;
@@ -217,7 +217,7 @@ export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourM
  const next=structuredClone(state),hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,{...s,boxes:systemDamageCapacity(hull,s),armour:isStarbase(hull)?s.armour:petalArmour(hull,state,s)}])),s=systems.get(systemId),trace=[];
  if(!s||!next.tracks[systemId]||next.tracks[systemId].marked>=s.boxes)throw new RangeError('Flash requires a surviving physical system');
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile):weaponOrigin==='first-one';
- const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory});
+ const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory,hardened:hasHardenedAdvancedArmour(hull),flash:true});
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
  next.shipDestroyed=structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};

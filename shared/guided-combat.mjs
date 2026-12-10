@@ -6,7 +6,7 @@ import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,replayBurstBeamHit} from './burst-beam-resolution.mjs';
 import {flashDamage,replayFlashAttack} from './flash-damage.mjs';
-import {electroPulseCandidates,electroPulseCriticalCount,replayElectroPulseHit} from './electro-pulse-resolution.mjs';
+import {electroPulseCandidates,electroPulseCriticalCount,replayElectroPulseHit,electroPulseWeaponOrigin} from './electro-pulse-resolution.mjs';
 import {shipFireQueue} from './pod-collateral.mjs';
 import {replayPulseAllocation} from './pulse-allocation.mjs';
 import {isPulseCraft} from './small-craft-pulse.mjs';
@@ -38,7 +38,7 @@ function nextAttack(s){
  Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,awaitingBaseOpposite:false,baseOpposite:undefined,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&!fighterFlightStatus(r.states[shot.targetId]).activeCount))});
  const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
  if(shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state?.libraryId,shot.mountId))){
-  const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[]);
+  const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[],electroPulseWeaponOrigin(s.fireSnapshot.find(x=>x.id===shot.shipId),shot));
   if(!slots.length){d.epSkipped=true;r.skipDamage=true;}else if(target.kind==='fighter-flight'){r.stage='ep_choice';r.candidates=slots;}
   r.epEffect=null;
  }

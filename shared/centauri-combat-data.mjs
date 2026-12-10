@@ -4,7 +4,7 @@ import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defenc
 import {fighterMissileLoss} from './fighter-ammunition.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData} from './fighter-catalog.mjs';
-import {advancedTrackArmour} from './advanced-armour.mjs';
+import {advancedTrackArmour,hasHardenedAdvancedArmour} from './advanced-armour.mjs';
 import {hasFirstOneCapability} from './first-one-technology.mjs';
 export {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData};
 // Direct transcription from official Centauri Versions 2 and 3: 2E/SF PDFs.
@@ -69,7 +69,7 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,shieldStrength=0,attackId=null},dataOverride=null){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,shieldStrength=0,attackId=null,flash=false},dataOverride=null){
  if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
  if(typeof shock!=='boolean'||shock&&(!Number.isSafeInteger(turn)||turn<1))throw new RangeError('Invalid Shock Cannon fighter damage turn');
  if(weaponCategory!==null&&typeof weaponCategory!=='string'||typeof firstOneWeapon!=='boolean'||weaponOrigin!==null&&!['first-one','younger-race','hybrid'].includes(weaponOrigin))throw new RangeError('Invalid advanced-technology fighter damage context');
@@ -93,7 +93,7 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const category=shock?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null);
   const shieldAbsorbed=Math.min(rawDamage,shieldStrength),incoming=rawDamage-shieldAbsorbed;
   const adaptation=armourBypass?{state:null,protection:0}:fighterAdaptiveHit(data,fighter,{category,attackId:attackId?(linked?JSON.stringify([attackId,volleyIndex]):attackId):null,turn,damageBeforeArmour:incoming});
-  const armourResult=advancedTrackArmour({advanced,firstOneWeapon,category,permanent:currentArmour,ordinaryPermanent:matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour,adaptive:adaptation.protection,alreadyPaid:false,erodesArmour:armourErosion,ignoresArmour:matter||shock});
+  const armourResult=advancedTrackArmour({advanced,firstOneWeapon,category,permanent:currentArmour,ordinaryPermanent:matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour,adaptive:adaptation.protection,alreadyPaid:false,erodesArmour:armourErosion,ignoresArmour:matter||shock,hardened:hasHardenedAdvancedArmour(data),flash});
   const armour=armourBypass?0:armourResult.armour+armourResult.adaptive;
   const armourLost=armourErosion&&armourResult.allowErosion?Math.min(currentArmour,Math.floor(incoming/5)):0;
   const shockImmune=shock&&advanced&&!firstOneWeapon;

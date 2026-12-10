@@ -1,3 +1,4 @@
+import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {graviticShieldConfig} from './gravitic-shields.mjs';
 import {advancedEMImmune} from './advanced-armour.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
@@ -41,7 +42,7 @@ export function replayBurstBeamHit({source,target,state,attack,turn,journal=[],e
    const slots=burstFighterChoices({activeSlots:fighterFlightStatus(state).activeSlots,alreadyForced:effects.filter(e=>e.targetId===target.id).map(e=>e.slot)});
    if(!slots.length)return done(state,{...result,skipped:true});
    const slot=slots.length===1?slots[0]:read('fighter',slots);
-   const dropout={...result,slot,effect:true,dropoutAtEndOfTurn:true};
+   const dropout={...result,slot,effect:true,dropoutAtEndOfTurn:true,...(weaponTechnologyOrigin(weapon,sourceHull)==='first-one'?{weaponOrigin:'first-one'}:{})};
    return done(state,{...dropout,kind:'fighter-dropout'},dropout);
   }
   if(state.shipDestroyed)return done(state,{...result,skipped:true});

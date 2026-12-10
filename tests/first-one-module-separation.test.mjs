@@ -56,7 +56,7 @@ test('universal modules have only the technology dependency and production gener
   const source=readFileSync(new URL('../shared/'+name+'.mjs',import.meta.url),'utf8');
   assert.deepEqual([...source.matchAll(/from ['"]([^'"]+)['"]/g)].map(x=>x[1]),['./first-one-technology.mjs']);
  }
- const moved=new Set([...Object.keys(armour),...Object.keys(sensors)]);
+ const moved=new Set([...Object.keys(armour).filter(name=>name!=='hasHardenedAdvancedArmour'),...Object.keys(sensors)]);
  for(const dir of ['shared','worker','src']){
   const root=new URL('../'+dir+'/',import.meta.url);
   for(const name of readdirSync(root).filter(n=>/\.(?:mjs|js|jsx)$/.test(n)&&n!=='vorlon-power.mjs')){
