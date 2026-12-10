@@ -10,7 +10,7 @@ const fail=message=>{throw new RangeError(message);};
 const byId=hull=>new Map(hull.scs.systems.map(s=>[s.id,s]));
 const marked=(damage,s,hull)=>{const n=damage.tracks[s.id]?.marked;if(!integer(n)||n>systemDamageCapacity(hull,s))fail('Invalid damage track '+s.id);return n;};
 const repairSystems=hull=>hull.scs.systems.filter(s=>s.kind==='self-repair');
-const unavailable=new Set(['self-repair','structure-self-repair','fighter','shuttle','lifeboat']);
+const unavailable=new Set(['self-repair','structure-self-repair','fighter','shuttle','lifeboat','pilot']);
 // Shadow diffuser criticals destroy a segment permanently (Kitchen Sink §§7.4.16,10.18.2.1).
 // The diffuser resolver, not repair orders, records this authoritative ID list.
 export function recordDiffuserSegmentLoss(damage,segmentId){
