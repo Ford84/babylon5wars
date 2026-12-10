@@ -1,3 +1,4 @@
+import {phasingIssues} from './shadow-phasing.mjs';
 import {diffuserIssues} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowStage1Issues} from './shadow-stage1.mjs';
 import {planetKillerScenarioValuation,planetKillerWeightedLayout,reviewedPlanetKillerProfile,planetKillerSpecialMount} from './planet-killer-source-layout.mjs';
@@ -22,6 +23,7 @@ export function validateShipRecord(ship){
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
  if(ship.serviceYear===null&&!isCapacitorHull(ship))bad('serviceYear','Null service year reserved for capacitor draft with printed service label');
+ for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
  for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
  for(const issue of shadowStage1Issues(ship))bad(issue.path,issue.message);
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);

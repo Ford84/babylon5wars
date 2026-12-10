@@ -342,3 +342,7 @@ Planet-Cracker Stage 4 presentation: the existing scenario start validator is re
 - Stage 2 ship-gun connection: canonical post-armour track hook, deterministic standard/beam/Flash defender journals, separate overkill and fresh Flash rerolls, guided critical tendril destruction and Pilot pain, Adjust Ship Systems discharge and reversible critical rating repair. Other incoming damage paths and source hull tests remain outstanding. No activation.
 
 - Stage 2 incoming fire follow-up: direct fighter groups, standard ballistic and piercing missile adapters accept staged per-volley defender choices; Flash missiles reuse Flash replay. Source-specific terrain, collisions, special EM and mixed research paths remain gated. Tests require a verified source hull.
+
+
+## Shadow Stage 3 — Phasing Drive
+Compendium PDF pp238–239 and p240. Explicit track and printed jump delay; full phasing, drive damage overload, half-phase reserve and modifiers, rescue eligibility and one-turn docking state. Six standalone JavaScript smoke checks passed; Node and integrated tests pending. See docs/shadow-phasing.md. No hull activation.

@@ -12,7 +12,7 @@ export function shadowStage1Issues(h){
  if(h?.shadow===undefined)return [];
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!h.shadow||typeof h.shadow!=='object'||Array.isArray(h.shadow))return [{path:'shadow',message:'Invalid Shadow capability profile'}];
- const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions'];
+ const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions','phasingDrive'];
  if(Object.keys(h.shadow).some(k=>k!=='diffusers'&&(!keys.includes(k)||typeof h.shadow[k]!=='boolean')))bad('shadow','Unreviewed Shadow capability');
  if(h.selectable===true||h.automaticCombatReady===true)bad('shadow','Stage 1 only; diffuser, phasing and weapon integration not reviewed');
  if(hasShadowLayout(h)){
