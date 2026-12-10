@@ -24,6 +24,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {prepareCSSStandardTier,replayCSSStandardTier} from './chameleon-standard-tier.mjs';
 import {cssPublicAttack,cssPublicOutcome} from './chameleon-privacy.mjs';
 import {darkMatterPublicAttack} from './dark-matter-battle.mjs';
+import {queueCSSPrivateDamage} from './chameleon-private-phase.mjs';
 const trial=x=>x.private_state.trial;
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 const fail=m=>{throw new RangeError(m)};
@@ -40,9 +41,11 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   s.attacks=s.cssShipTier.attacks.map(a=>cssPublicAttack(a,s.cssShipTier.snapshot,hullProfile));
   record(s,'css_public_fire',{attacks:s.attacks});
  }
- const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die);
+ const tier=s.cssShipTier,adjudication=replayCSSStandardTier(tier,s.choices??{},die,{interactivePrivate:[1,2].includes(s.cssInteractiveResearch)});
  const aliases=Object.fromEntries(tier.attacks.map(a=>[a.id,a.publicId]));
  tier.privateChoices=adjudication.privateChoices;
+ const privatePending=adjudication.pending[0];
+ if(privatePending?.privateCSS){s.pending=[];queueCSSPrivateDamage(s,privatePending);return;}
  s.pending=adjudication.pending.map(x=>({...x,targetId:x.targetId??tier.attacks.find(a=>a.id===x.attackId)?.targetId}));
  if(!adjudication.complete)return;
  // Commit only after both damage tracks and every ordinary defender choice

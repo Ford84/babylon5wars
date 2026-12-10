@@ -5,16 +5,21 @@ import ShipSystems from './ShipSystems.jsx';
 import {labelSystem} from '../shared/ship-condition.mjs';
 import CSSResearchActions from './CSSResearchActions.jsx';
 import DiceRequest from './DiceRequest.jsx';
+import {observerShipSummary,observerSheet,observerSheetKey} from '../shared/observer-ship.mjs';
 // The server has already selected each ship's visible libraryId and damage.
 // No true identity lookup, custom uploaded image, or battle command is used.
 export default function CSSBattlePreview({detail,userId,send,busy}){
- const [selected,setSelected]=useState(''),[showSheet,setShowSheet]=useState(false),[mode,setMode]=useState('3d');
+ const [selected,setSelected]=useState(''),[showSheet,setShowSheet]=useState(false),[mode,setMode]=useState('3d'),[apparent,setApparent]=useState(false);
  const ships=detail.ships??[],current=ships.find(s=>s.id===selected)??ships[0];
  const Map=mode==='3d'?Map3D:Map2D;
+ const sheet=current?observerSheet(current,userId,apparent):null;
+ const privateApparent=current?.owner_id===userId&&!!current.private_state?.apparentShip;
+ const select=id=>{setSelected(id);setApparent(false);};
  return <section className="panel"><h2>Restricted Battlefield Inspection</h2><p>Turn {detail.turn} · {detail.phase} · {detail.interactive?'Ship-Only Research':'Read Only'}</p><label>View<select value={mode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label>
- <Map ships={ships} selected={current?.id} setSelected={setSelected} preset={detail.game.map_preset} environment={detail.game.map_environment}/>
- <div className="ship-status-grid">{ships.map(s=><button key={s.id} type="button" className="secondary" onClick={()=>{setSelected(s.id);setShowSheet(true);}}><strong>{s.label}</strong><span>{s.owner_id===userId?'Your Fleet':'Opposing Fleet'} · Hex {s.q}, {s.r}</span><span>{s.public_state?.condition?.shipDestroyed?'Destroyed':'Open SCS'}</span></button>)}</div>
- {current&&showSheet&&<ShipSystems key={current.id+':'+current.public_state.libraryId} ship={current} turn={detail.turn} preview onClose={()=>setShowSheet(false)}/>}
+ <Map ships={ships} selected={current?.id} setSelected={select} preset={detail.game.map_preset} environment={detail.game.map_environment}/>
+ <div className="ship-status-grid">{ships.map(s=>{const summary=observerShipSummary(s);return <button key={s.id} type="button" className="secondary" onClick={()=>{select(s.id);setShowSheet(true);}}><strong>{summary.label}</strong><span>{summary.hullClass} · {s.owner_id===userId?'Your Fleet':'Opposing Fleet'} · Hex {s.q}, {s.r}</span>{summary.defence&&<span>Defence {summary.defence.forward}/{summary.defence.port}</span>}<span>{summary.shipDestroyed?'Destroyed':'Open SCS'}</span></button>;})}</div>
+ {privateApparent&&<div><button type="button" onClick={()=>{setApparent(false);setShowSheet(true);}}>Open Actual SCS</button> <button type="button" className="secondary" onClick={()=>{setApparent(true);setShowSheet(true);}}>Open Private Apparent SCS</button></div>}
+ {sheet&&showSheet&&<ShipSystems key={observerSheetKey(sheet)} ship={sheet} turn={detail.turn} preview onClose={()=>setShowSheet(false)}/>}
  {current&&current.owner_id!==userId&&Object.hasOwn(current.public_state??{},'weaponStatus')&&<div><h3>Observed Weapon Activation</h3>{current.public_state.weaponStatus===null?<p>Activation Status Not Disclosed</p>:Object.entries(current.public_state.weaponStatus).map(([id,active])=><p key={id}>{labelSystem(id,current.public_state.libraryId)} · {active?'Powered':'Inactive'}</p>)}</div>}
  {current?.public_state?.activeGraviticShields&&<div><h3>Announced Gravitic Shield Emitters</h3>{current.public_state.activeGraviticShields.map(id=><p key={id}>{labelSystem(id,current.public_state.libraryId)}</p>)}{!current.public_state.activeGraviticShields.length&&<p>No Active Emitters</p>}</div>}
  {current?.public_state?.adaptiveArmour&&<div><h3>Announced Adaptive Armour</h3>{Object.entries(current.public_state.adaptiveArmour).map(([c,n])=><p key={c}>{c} +{n}</p>)}{!Object.keys(current.public_state.adaptiveArmour).length&&<p>No Allocated Points</p>}</div>}
