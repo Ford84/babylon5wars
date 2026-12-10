@@ -338,3 +338,5 @@ Planet-Cracker Stage 4 presentation: the existing scenario start validator is re
 
 ## Shadow Stage 2 — diffuser rules foundation
 2E Compendium PDF pp237–238; Shadow Cruiser 2:2E/SF p1 and Patrol Cruiser 1:2E/WA p1. Explicit physical diffuser/tendril mappings, side and per-volley choice, persistent storage, discharge and critical plans. See docs/shadow-diffusers.md. No activation. Six standalone JS smoke checks executed; Node CI pending.
+
+- Stage 2 ship-gun connection: canonical post-armour track hook, deterministic standard/beam/Flash defender journals, separate overkill and fresh Flash rerolls, guided critical tendril destruction and Pilot pain, Adjust Ship Systems discharge and reversible critical rating repair. Other incoming damage paths and source hull tests remain outstanding. No activation.

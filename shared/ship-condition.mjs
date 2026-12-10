@@ -1,4 +1,5 @@
-import {hasBioDrives,hasIntegratedPilot,shadowPilotEffects,bioFreeThrust,finishShadowPilotTurn} from './shadow-stage1.mjs';
+import {hasShadowDiffusers,diffuserCriticalOptions,applyDiffuserCritical} from './shadow-diffusers.mjs';
+import {hasBioDrives,hasIntegratedPilot,shadowPilotEffects,bioFreeThrust,finishShadowPilotTurn,recordShadowTendrilLoss} from './shadow-stage1.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
 import {isCapacitorHull,vorlonAutonomous,reconcileCapacitors,vorlonCapacitorCritical} from './vorlon-power.mjs';
 import {aegisCritical} from './aegis-sensor-pods.mjs';
@@ -95,7 +96,7 @@ export function criticalChecksForShip(trial,turn){
  for(const [systemId,l] of Object.entries(!isLightCombatVessel(hullProfile(trial.libraryId))&&trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }
-export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
+export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserChoices=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {})}};
@@ -127,6 +128,13 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
    e.weapons[id]=w;entry.effects=newEffects;
    if(barrelCritical){const loss=loseArrayBarrel(card,w.destroyedGuns||[]);w.destroyedGuns=loss.destroyedGuns;entry.effects=['Gun '+loss.gun+' Destroyed'];if(loss.mountDestroyed){c.damage.tracks[id].marked=sys.boxes;entry.effects.push(card.name+' Destroyed');}}
    if(crit.requiresRuleClarification)entry.clarification='Printed weapon chart omits 13. This scenario treats 13 as no additional effect.';
+  }else if(sys.kind==='energy-diffuser'){
+   const h=hullProfile(n.libraryId),plan=diffuserCriticalOptions(h,c.damage,id,m);
+   if(plan.lose&&diffuserChoices===null){entry.effects=['Choose '+plan.lose+' Tendril'+(plan.lose===1?'':'s')+' To Destroy'];return {trial:n,result:entry,requiresSecondary:false,diffuserPending:plan};}
+   const resolved=applyDiffuserCritical(h,c.damage,id,m,diffuserChoices??[]);c.damage=resolved.damage;
+   if(resolved.pain&&hasIntegratedPilot(h))n.condition=recordShadowTendrilLoss(h,c,turn,resolved.pain);
+   entry.effects=[...(diffuserChoices??[]).map(t=>'Tendril '+t+' Destroyed'),...(plan.rateLoss||plan.capacityLoss?['Diffuser Ratings Reduced']:[])];
+   entry.diffuser={...plan,chosen:diffuserChoices??[],pain:resolved.pain,overflow:resolved.overflow};
   }else if(sys.kind==='capacitor'){
    const hull=hullProfile(n.libraryId);n.vorlonPower=reconcileCapacitors(hull,n.vorlonPower,n.condition);
    const previous=n.vorlonPower.capacitors[id];n.vorlonPower=vorlonCapacitorCritical(n.vorlonPower,id,m);const current=n.vorlonPower.capacitors[id];
@@ -188,6 +196,7 @@ export function finishShipTurn(trial,turn,die=rollDie){
  for(const check of criticalChecksForShip(n,turn)){
   if(!['officers','magazine','control-destroyed'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
+  if(resolved.diffuserPending)throw new RangeError('Diffuser critical requires a guided owner choice');
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
   n=resolved.trial;
   if(resolved.result.magazineExplosion){const journal=[];for(;;){const replay=replayMagazineExplosion({state:n.condition.damage,explosion:resolved.result.magazineExplosion,journal});if(replay.complete){n.condition.damage=replay.state;resolved.result.magazineTrace=replay.trace;break;}const p=replay.pending;journal.push({kind:p.kind,volley:p.volley,value:p.kind==='system'?p.choices[0]:die(20)});}}

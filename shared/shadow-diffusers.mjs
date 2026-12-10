@@ -28,7 +28,7 @@ export function diffuserIssues(h){
 export function initialShadowDiffusers(h){
  if(!hasShadowDiffusers(h))return undefined;
  if(diffuserIssues(h).length)fail('Unreviewed Shadow diffuser configuration');
- return {devices:h.shadow.diffusers.map(d=>({systemId:d.systemId,side:d.side,dischargeRate:d.dischargeRate,tendrils:d.tendrils.map(t=>({...t,stored:0,destroyed:false})),destroyedOnce:false})),sideTurn:0,sideChoices:[],dischargedTurn:0};
+ return {devices:h.shadow.diffusers.map(d=>({systemId:d.systemId,side:d.side,dischargeRate:d.dischargeRate,ratePenalty:0,capacityPenalty:0,tendrils:d.tendrils.map(t=>({...t,stored:0,destroyed:false})),destroyedOnce:false})),sideTurn:0,sideChoices:[],dischargedTurn:0};
 }
 
 export function shadowDiffuserState(h,damage){
@@ -118,7 +118,7 @@ export function applyDiffuserCritical(h,damage,id,total,chosen){
   if(chosen.includes(t.id)){pain+=t.capacity;t.destroyed=true;t.stored=0;}
   else t.capacity=Math.max(0,t.capacity-p.capacityLoss);
  }
- d.dischargeRate=Math.max(0,d.dischargeRate-p.rateLoss);
+ d.dischargeRate=Math.max(0,d.dischargeRate-p.rateLoss);d.ratePenalty=(d.ratePenalty??0)+p.rateLoss;d.capacityPenalty=(d.capacityPenalty??0)+p.capacityLoss;
  next.shadowDiffusers=state;
  return {damage:next,pain,plan:p,overflow:d.tendrils.filter(t=>!t.destroyed&&t.stored>t.capacity).map(t=>({id:t.id,stored:t.stored,capacity:t.capacity}))};
 }
@@ -151,4 +151,18 @@ export function diffuserReplay(journal=[]){
  if(!Array.isArray(journal))fail('Invalid diffuser decision journal');
  let cursor=0;
  return {choose(prompt){const v=journal[cursor++];if(v===undefined)throw new AwaitDiffuser(prompt);if(!prompt.choices.includes(v))fail('Invalid diffuser replay decision');return v;},finish(){if(cursor!==journal.length)fail('Unused diffuser decisions');}};
+}
+
+// Recompute reversible rating penalties after ordinary critical repair. Never
+// resurrect a destroyed tendril, release its energy or heal its historical pain.
+export function refreshDiffuserRatings(h,damage){
+ if(!hasShadowDiffusers(h))return damage;
+ const next=structuredClone(damage),state=structuredClone(shadowDiffuserState(h,damage));
+ for(const d of state.devices){
+  const printed=h.shadow.diffusers.find(x=>x.systemId===d.systemId);
+  d.dischargeRate=Math.max(0,printed.dischargeRate-(d.ratePenalty??0));
+  for(const t of d.tendrils)if(!t.destroyed)t.capacity=Math.max(0,printed.tendrils.find(x=>x.id===t.id).capacity-(d.capacityPenalty??0));
+  if(next.tracks[d.systemId].marked===0)d.destroyedOnce=false;
+ }
+ next.shadowDiffusers=state;return next;
 }
