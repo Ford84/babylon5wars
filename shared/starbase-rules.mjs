@@ -1,3 +1,4 @@
+import {planetCrackerSystem} from './planet-cracker-beam.mjs';
 // B5W 2E Rules Compendium PDF pp115–117; Kitchen Sink §§9.4.1–9.4.8.
 // Base rules are selected by reviewed physical section data, never faction or size.
 const data=(h,id)=>h?.sourceMechanics?.find(m=>m.id===id)?.printedData;
@@ -186,6 +187,7 @@ export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){retur
 // Geometry is checked at declaration; this predicate also protects replay.
 export function ordinaryCalledSystemEligible(h,s){
  if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
+ if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
  if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
  // Preserve existing special Aegis exception. Nonstandard First One hulls
  // are left to their own reviewed rules instead of inferring exposed systems.

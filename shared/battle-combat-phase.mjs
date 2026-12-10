@@ -1,3 +1,4 @@
+import {preparePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {modernShotModifiers} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -103,6 +104,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  }
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
+ preparePlanetCrackerTier(s);
  if((s.combatFlow==='guided'||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
