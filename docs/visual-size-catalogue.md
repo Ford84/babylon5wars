@@ -40,3 +40,7 @@ The Battle Destroyer family (Battle Destroyer, Destroyer Escort, Scout, Light Ca
 ## Concurrent historical Centauri registrations (PR #237)
 
 Assign missing visual-only categories to the newly registered base families: Tacit (and Taras variant) Destroyer; Celerian (and Kasta/Nalor variants), Sakar and Talvan Cruiser; Optine (and Valtor variant) Battlecruiser; Centaurum Battleship. Dated configurations inherit their parent category. These are proposed display classifications based on the registered source names, HCV/capital classes, family links and existing comparable ships, not new canon dimensions. No source, activation or combat data changes.
+
+## Super-Heavy Fighter category
+
+Owner-approved `superheavyFighter` is 130% of ordinary Fighter linear extent, i.e. 13% of Sharlin (2.275 tactical / 4.55 viewer units). Both fighter categories are exempt from the First One racial multiplier. Use the reviewed printed super-heavy fighter classification or explicit registered asset identity. Craft count is independent of size: a one-craft source uses a centred single tactical and viewer slot; flights retain their existing positions. No change to movement, combat, hangar cost or rules classifications.

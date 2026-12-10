@@ -6,6 +6,10 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "label": "Fighter",
     "percent": 10
   },
+  "superheavyFighter": {
+    "label": "Super-Heavy Fighter",
+    "percent": 13
+  },
   "shuttle": {
     "label": "Shuttle / breaching pod",
     "percent": 15
@@ -68,7 +72,7 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
 export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
 export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
- if(row.provisional||id==='fighter')return [id,row];
+ if(row.provisional||['fighter','superheavyFighter'].includes(id))return [id,row];
  const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
  return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
 })));
@@ -310,6 +314,10 @@ const assetGroups={
     "vorlon-heavy-fighter",
     "vorlon-heavy-fighter-open"
   ],
+  "superheavyFighter": [
+    "vorlon-assault-fighter",
+    "vorlon-assault-fighter-open"
+  ],
   "shuttle": [
     "centauri-larisi-rc1",
     "centauri-scion-breaching-pod",
@@ -345,7 +353,12 @@ const assetId=url=>typeof url==='string'?url.split('/').at(-1)?.replace(/\.glb(?
 // Only registered parent/refit relationships imply inheritance, not shared mesh URLs.
 // A substitute mesh can be used by ships of different physical sizes.
 export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set()){
- if(kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??''))return 'fighter';
+ const fighterKind=kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??'');
+ // The printed fighter classification (or an explicit reviewed asset identity)
+ // determines display size, not the number of craft or the source mesh.
+ const superheavy=typeof record?.class==='string'&&/^super[- ]?heavy fighter$/i.test(record.class);
+ const assaultFamily=familyId(record?.id)==='vorlon-assault-fighter';
+ if(fighterKind||superheavy||assaultFamily)return superheavy||assaultFamily||VISUAL_ASSET_FAMILIES[assetId(record?.url??record?.modelUrl)]==='superheavyFighter'?'superheavyFighter':'fighter';
  if(kind==='shuttle'||record?.kind==='shuttle')return 'shuttle';
  if(!record)return null;
  const id=record.id;

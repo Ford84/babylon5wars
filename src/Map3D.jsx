@@ -3,7 +3,7 @@ import {ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
-import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,FIGHTER_DISPLAY_POSITIONS,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
+import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
@@ -65,7 +65,7 @@ function makeFighterFormation(flight,fighterGeometries){
  const group=new THREE.Group();
  const config=tacticalFighterModel(flight),positions=config.formation,loaded=fighterGeometries.get(tacticalFighterModelKey(flight,config));
  for(const slot of activeFighterSlots(flight)){
-  const p=positions[slot-1],display=FIGHTER_DISPLAY_POSITIONS[slot-1];if(!p||!display)continue;
+  const p=positions[slot-1],display=fighterDisplayPosition(config,slot);if(!p||!display)continue;
   const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
   if(!loaded)mesh.scale.setScalar(config.mapSize/4.8);
   const [x,height,z,pitch,bank]=display;
@@ -253,7 +253,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
     if(model.format==='stl'){
      const g=source.clone();g.center();const [x,y,z]=model.mapRotation||[0,0,0];g.rotateX(x);g.rotateY(y);g.rotateZ(z);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid fighter model bounds');const scale=model.mapSize/extent;g.scale(scale,scale,scale);g.computeVertexNormals();colourSentri(g);ownedGeometry.add(g);fighterGeometries.set(id,()=>new THREE.Mesh(g,sentriMaterial));
     }else{
-     const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);object.rotation.set(...(model.mapRotation||[0,0,0]));pivot.updateMatrixWorld(true);
+     const object=source.clone(true);const pivot=new THREE.Group();pivot.add(object);object.rotation.set(...(model.mapRotation||[0,0,0]));if(model.shapeScale)object.scale.multiply(new THREE.Vector3(...model.shapeScale));pivot.updateMatrixWorld(true);
      const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
      const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid fighter model bounds');
      const centred=new THREE.Group();pivot.position.copy(centre.negate());centred.add(pivot);centred.scale.setScalar((model.mapSize||4.8)/extent);

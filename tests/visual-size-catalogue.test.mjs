@@ -7,7 +7,7 @@ import {shipDisplayName} from '../shared/ship-races.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent,showcaseFormation,tacticalHullModel,tacticalFighterModel,showcaseOpenPetalModel} from '../shared/ship-assets.mjs';
 test('visual size targets retain the agreed linear proportions',()=>{
- for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
+ for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['superheavyFighter',13,2.275,4.55],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
 test('registered hull catalogue assigns every current hull and preserves variants',()=>{
@@ -18,7 +18,7 @@ test('registered hull catalogue assigns every current hull and preserves variant
  assert.equal(rows.find(r=>r.id==='earth-omega-v3-2e-sf')?.size?.id,'battlecruiser');
  const byId=new Map(rows.map(r=>[r.id,r]));
  for(const [id,parent] of [['centauri-privateer-alzara-v1-2e-rp2','centauri-altarian-v2-2e-sf'],['centauri-plasma-kutai-v1-2e-s5','centauri-kutai-v2-2e-sf'],['minbari-letann-v2-2e-sf2','minbari-tinashi-v3-2e-sf'],['narn-gquonth-v2-2e-sf','narn-gquan-v3-2e-sf']])assert.equal(byId.get(id)?.size,byId.get(parent)?.size,id);
- for(const fighter of FIGHTER_CATALOG)assert.equal(visualSizeFor(fighter,{kind:'fighter'}).percent,10);
+ for(const fighter of FIGHTER_CATALOG)assert.equal(visualSizeFor(fighter,{kind:'fighter'}).percent,/^super[- ]?heavy fighter$/i.test(fighter.class)?13:10);
  assert.equal(visualSizeFor({}, {kind:'shuttle'}).percent,15);
  assert.equal(visualSizeFor({id:'unknown',name:'Cruiser'}),null);
 });
@@ -35,7 +35,7 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   assert.equal(actual.mapSize,row.size.mapSize,row.id);assert.equal(actual.previewSize,row.size.previewSize,row.id);
   const viewer=SHOWCASE_MODELS.find(m=>m.id===row.id);if(viewer)assert.equal(viewer.previewSize,row.size.previewSize,row.id);
  }
- for(const f of FIGHTER_CATALOG){const model=fighterModel(f.id);const expected=visualSizeFor(f,{kind:'fighter'});assert.equal(model.mapSize,expected.mapSize,f.id);assert.equal(model.previewSize,expected.previewSize,f.id);assert.equal(model.formation.length,6);}
+ for(const f of FIGHTER_CATALOG){const model=fighterModel(f.id);const expected=visualSizeFor(f,{kind:'fighter'});assert.equal(model.mapSize,expected.mapSize,f.id);assert.equal(model.previewSize,expected.previewSize,f.id);assert.equal(model.formation.length,f.fighterCount===1?1:6);}
  for(const id of ['scion','larisi','earthPod','narnPod','minbariPod','minbariFlyer']){const m=SMALL_CRAFT_ASSETS[id];assert.equal(m.mapSize,2.625,id);assert.equal(m.previewSize,5.25,id);}
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
@@ -82,7 +82,7 @@ test('Sharlin keeps its absolute extent, Shargoti is exactly 125%, and larger sh
 test('non-fighter mobile categories receive exactly 1.25x for Shadow and Vorlon, not hybrid younger races',()=>{
  for(const [id,size] of Object.entries(STANDARD_VISUAL_SIZES)){
   const first=FIRST_ONE_VISUAL_SIZES[id];
-  if(size.provisional||id==='fighter'){assert.equal(first,size);continue;}
+  if(size.provisional||['fighter','superheavyFighter'].includes(id)){assert.equal(first,size);continue;}
   assert.equal(first.percent,size.percent*1.25);
   assert.equal(first.mapSize,size.mapSize*1.25);assert.equal(first.previewSize,size.previewSize*1.25);
  }
@@ -143,4 +143,13 @@ test('newly registered historical Centauri families have explicit visual sizes, 
   assert.equal(VISUAL_HULL_FAMILIES['centauri-'+family],category);
   for(const slug of ids){const id='centauri-'+slug;assert.equal(byId.get(id)?.category,category,id);assert.equal(byId.get(id)?.size,STANDARD_VISUAL_SIZES[category],id);}
  }
+});
+
+ test('Super-Heavy Fighter scale is reusable and does not receive First One capital scaling',()=>{
+ for(const faction of ['Earth Alliance','Centauri Republic','Minbari','Vorlon Empire','Shadows']){
+  const f={id:'test-fighter',faction,class:'super-heavy fighter',fighterCount:1};assert.equal(visualSizeFor(f,{kind:'fighter'}),STANDARD_VISUAL_SIZES.superheavyFighter);
+ }
+ assert.equal(visualSizeFor({id:'unknown',name:'Superheavy Fighter'},{kind:'fighter'}),STANDARD_VISUAL_SIZES.fighter);
+ assert.equal(visualSizeFor({id:'vorlon-assault-fighter',url:'/models/ships/vorlon-heavy-fighter.glb.gz'},{kind:'fighter'}),STANDARD_VISUAL_SIZES.superheavyFighter);
+ assert.equal(visualSizeFor({id:'vorlon-assault-fighter-open',url:'/models/ships/vorlon-assault-fighter-open.glb.gz',sheetPending:true}),STANDARD_VISUAL_SIZES.superheavyFighter);
 });

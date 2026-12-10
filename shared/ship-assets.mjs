@@ -8,6 +8,7 @@ import {facingYawRadians} from './ship-facing.mjs';
 import {shipDisplayName} from './ship-races.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {visualSizeFor,STANDARD_VISUAL_SIZES} from './visual-size-catalogue.mjs';
+import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
 export function withVisualSize(model,record=model,kind){
  const size=visualSizeFor(record,{lookup:hullProfile,kind});
  const named=model.label?{...model,label:shipDisplayName(model.label)}:model;
@@ -63,6 +64,10 @@ export function glbPreviewExtent(model,size){
  return Math.max(extent,1);
 }
 export const FIGHTER_FORMATION=Object.freeze([[-3,-5],[3,-5],[-5,0],[5,0],[-3,5],[3,5]]);
+export const INDIVIDUAL_FIGHTER_FORMATION=Object.freeze([Object.freeze([0,0])]);
+const fighterRecord=id=>FIGHTER_CATALOG.find(f=>f.id===id);
+const formationFor=f=>f?.fighterCount===1?INDIVIDUAL_FIGHTER_FORMATION:FIGHTER_FORMATION;
+export function fighterDisplayPosition(model,slot){return model.formation?.length===1?(slot===1?[0,0,0,0,0]:null):FIGHTER_DISPLAY_POSITIONS[slot-1];}
 // Explicit 3D display offsets [x, height, z, pitch, bank]. These slots occupy
 // a broad volume and are shared by every fighter model and race.
 export const FIGHTER_DISPLAY_POSITIONS=Object.freeze([
@@ -79,9 +84,9 @@ export const FIGHTER_SHOWCASE_OFFSETS=Object.freeze([
 export function showcaseFormation(model){
  const size=model.previewSize||MODEL_DEFAULTS.previewSize;
  const category=model.visualSizeCategory;
- const isFighter=category==='fighter';
+ const isFighter=['fighter','superheavyFighter'].includes(category);
  const positions=isLightCombatVessel(hullProfile(model.id)??model)?[[-.9,0,-.9,0,0],[.9,.35,-.9,0,0],[-.9,.35,.9,0,0],[.9,0,.9,0,0]]
-  :isFighter?FIGHTER_SHOWCASE_OFFSETS
+  :isFighter?(model.formation?.length===1?[[0,0,0,0,0]]:FIGHTER_SHOWCASE_OFFSETS)
   :category==='shuttle'&&/breaching-pod|^scion$/.test(model.id)?FIGHTER_FORMATION.map(([x,z])=>[x/3,0,z/3,0,0])
   :category==='shuttle'?[[0,0,-1.2,0,0],[-.9,0,.6,0,0],[.9,0,.6,0,0]]:[[0,0,0,0,0]];
  return positions.map(([x,y,z,pitch,bank])=>[x*size,y*size,z*size,pitch,bank]);
@@ -98,15 +103,17 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'earth-starfury-gamma-v1-2e-sf2':{id:'earth-starfury-gamma',label:'Anti-Raider Starfury (Aurora Gamma Model)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'earth-badger-v2-2e-sf':{id:'earth-badger',label:'Badger Long-Range Fighter',faction:'Earth Alliance',url:'/models/fighters/earth-badger.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'vorlon-heavy-fighter-v2-2e-sf':{id:'vorlon-heavy-fighter',label:'Vorlon Heavy Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ // Provisional derived presentation, not a new mesh or a change to the reviewed FCS.
+ 'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],shapeScale:Object.freeze([1.15,1.10,1]),modelProxyFor:'vorlon-heavy-fighter',formation:INDIVIDUAL_FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
-}).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,'fighter'))])));
+}).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
-export function fighterModel(id){return FIGHTER_MODELS[id]||withVisualSize({format:'token',formation:FIGHTER_FORMATION},{id},'fighter');}
-// Fighter pose is public flight state; only the matching Heavy Fighter pair
-// is registered. Staged Assault Fighter remains a token until its own model.
+export function fighterModel(id){const f=fighterRecord(id);return FIGHTER_MODELS[id]||withVisualSize({format:'token',formation:formationFor(f)},f??{id},'fighter');}
+// Both reviewed Vorlon fighters have petal rules. The Assault Fighter uses
+// the same provisional source mesh pair with its own shape, size and identity.
 export function tacticalFighterModel(flight){
  const model=fighterModel(flight?.flightType),url='/models/ships/vorlon-heavy-fighter-open.glb.gz';
- return flight?.flightType==='vorlon-heavy-fighter-v2-2e-sf'&&flight.vorlonPetalsOpen===true&&Object.hasOwn(modelImports.imports,url)?{...model,url,petalPose:'open'}:model;
+ return ['vorlon-heavy-fighter-v2-2e-sf','vorlon-assault-fighter-v2-2e-sf2'].includes(flight?.flightType)&&flight.vorlonPetalsOpen===true&&Object.hasOwn(modelImports.imports,url)?{...model,url,petalPose:'open'}:model;
 }
 export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight)){
  return model.petalPose==='open'?flight.flightType+':petals-open':flight?.flightType;

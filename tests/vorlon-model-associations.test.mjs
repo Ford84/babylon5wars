@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {verifyRegistryRenames} from '../scripts/model-import-review.mjs';
 import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel,showcaseOpenPetalModel,showcaseFormation} from '../shared/ship-assets.mjs';
+import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel,showcaseOpenPetalModel,showcaseFormation,tacticalFighterModel,tacticalFighterModelKey,fighterDisplayPosition} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
@@ -95,4 +95,13 @@ test('viewer-only petal toggle uses the matching asset and retains the original 
  }
  for(const id of ['vorlon-light-cruiser-v2-2e-sf','vorlon-heavy-cruiser-v2-2e-sf','vorlon-dreadnought-v2-2e-sf','vorlon-planet-killer-v2-2e-sf','attack-cruiser-rc2'])assert.equal(showcaseOpenPetalModel(SHOWCASE_MODELS.find(m=>m.id===id)),null,id);
  assert.equal(showcaseOpenPetalModel(undefined),null);
+});
+
+test('Assault Fighter interim textured model is independent, centred, super-heavy and bound to its own FCS',()=>{
+ const id='vorlon-assault-fighter-v2-2e-sf2',data=fighterFlightData(id),m=fighterModel(id),heavy=fighterModel('vorlon-heavy-fighter-v2-2e-sf');
+ assert.equal(data.modelDeferred,true,'Dedicated geometry remains pending');assert.equal(data.fighterCount,1);assert.equal(data.combatPoints,295);assert.equal(data.weapon.guns,2);
+ assert.equal(m.modelProxyFor,heavy.id);assert.equal(m.url,heavy.url);assert.notEqual(m.id,heavy.id);assert.equal(m.visualSizeCategory,'superheavyFighter');assert.equal(m.mapSize,2.275);assert.equal(m.previewSize,4.55);assert.deepEqual(m.shapeScale,[1.15,1.1,1]);assert.deepEqual(m.formation,[[0,0]]);assert.deepEqual(fighterDisplayPosition(m,1),[0,0,0,0,0]);assert.equal(fighterDisplayPosition(m,2),null);assert.deepEqual(showcaseFormation(m),[[0,0,0,0,0]]);
+ assert.equal(heavy.mapSize,1.75);assert.equal(heavy.formation.length,6);assert.equal(heavy.shapeScale,undefined);assert.equal(showcaseSheet(m).id,id);assert.equal(showcaseSheet(m).url,data.scsImage);assert.equal(SHOWCASE_MODELS.filter(x=>x.id===m.id).length,1);
+ for(const open of [false,true]){const flight={flightType:id,vorlonPetalsOpen:open},pose=tacticalFighterModel(flight);assert.equal(pose.url,heavy.url.replace('.glb.gz',open?'-open.glb.gz':'.glb.gz'));assert.equal(pose.id,m.id);assert.equal(pose.mapSize,m.mapSize);assert.deepEqual(pose.shapeScale,m.shapeScale);assert.equal(tacticalFighterModelKey(flight),id+(open?':petals-open':''));verifyAsset(pose);}
+ const preview=showcaseOpenPetalModel(m);assert.equal(preview.mapSize,m.mapSize);assert.deepEqual(preview.shapeScale,m.shapeScale);assert.equal(showcaseSheet(preview).id,id);
 });
