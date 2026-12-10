@@ -1,23 +1,24 @@
 import {AttackRollResult,DamageRollResult} from './RollResults.jsx';
 import React,{useEffect,useRef,useState} from 'react';
-import {weaponEffects,sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
+import {isWeaponPlaybackEvent,weaponEffects,sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
 export function useWeaponPlayback(events,gameId,ready=true,paused=false){
  const seen=useRef({gameId:null,ids:new Set()}),[volley,setVolley]=useState(null);
- const latest=ready&&events.find(e=>e.event_type==='weapons_fired'&&e.public?.attacks?.length);
+ const latest=ready&&events.find(e=>isWeaponPlaybackEvent(e)&&weaponEffects(e).length);
  useEffect(()=>{
   if(!ready){seen.current={gameId:null,ids:new Set()};setVolley(null);return;}
   if(paused)return;
-  const shots=events.filter(e=>e.event_type==='weapons_fired');
+  const shots=events.filter(isWeaponPlaybackEvent);
   if(seen.current.gameId!==gameId){seen.current={gameId,ids:new Set(shots.map(e=>e.id))};setVolley(null);return;}
   const fresh=shots.filter(e=>!seen.current.ids.has(e.id));
   for(const e of shots)seen.current.ids.add(e.id);
-  if(fresh.length){const e=fresh[0];setVolley({id:e.id,startedAt:performance.now(),effects:weaponEffects(e)});}
+  if(fresh.length){const e=fresh[0],special=fresh.filter(x=>x.event_type==='planet_cracker_fired');const ordinary=fresh.find(x=>x.event_type==='weapons_fired'&&weaponEffects(x).length);const effects=[...(ordinary?weaponEffects(ordinary):[]),...special.flatMap(weaponEffects)];if(effects.length)setVolley({id:e.id,startedAt:performance.now(),effects});}
  },[events,gameId,ready,paused]);
  useEffect(()=>{if(!volley)return;const timeout=setTimeout(()=>setVolley(null),weaponPlaybackDuration(volley.effects)+100);return()=>clearTimeout(timeout);},[volley]);
  return {volley,latest,replay:()=>latest&&setVolley({id:latest.id,startedAt:performance.now(),effects:weaponEffects(latest)})};
 }
 export function ShotResults({event,replay}){
  if(!event)return null;
+ if(event.event_type==='planet_cracker_fired')return <section className="panel"><h2>Latest Weapon Fire · Turn {event.turn}</h2><p>Planet-Cracker Beam · {(event.public.removedUnits??[]).length} Units And {(event.public.removedObjects??[]).length} Objects Removed · No Attack Or Damage Roll</p><button className="secondary" onClick={replay}>Replay Weapon Effects</button></section>;
  return <section className="panel"><h2>Latest Weapon Fire · Turn {event.turn}</h2>{event.public.attacks.map(a=><div key={a.id}><AttackRollResult attack={a}/>{a.hit&&!a.damageDiscarded?<DamageRollResult result={a.damageResult||{dice:a.damageDice,damage:a.damage}}/>:<p>{a.damageDiscarded?'Target Already Destroyed · No Further Damage':'No Damage Roll'}</p>}</div>)}<button className="secondary" onClick={replay}>Replay Weapon Effects</button></section>;
 }
 export default function WeaponEffects2D({volley,xy}){
@@ -27,6 +28,7 @@ export default function WeaponEffects2D({volley,xy}){
  return <g pointerEvents="none" aria-label="Weapon Fire Animation">{volley.effects.map(e=>{
   const s=sampleWeaponEffect(e,elapsed);if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){s.t=1;s.tail=0;}if(!s.visible)return null;
   const a=xy(e.from.q,e.from.r),b=xy(e.to.q,e.to.r),point=t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),head=point(s.t),tail=point(e.effect==='beam'?0:s.tail);
+  if(e.effect==='planet-cracker')return <g key={e.id} data-planet-cracker-effect="true" opacity={s.beamOpacity}><title>Planet-Cracker Beam</title><line x1={a.x} y1={a.y} x2={head.x} y2={head.y} stroke="#ff963d" strokeWidth="12" strokeLinecap="round"/><line x1={a.x} y1={a.y} x2={head.x} y2={head.y} stroke={e.colour} strokeWidth="5" strokeLinecap="round"/><line x1={a.x} y1={a.y} x2={head.x} y2={head.y} stroke="white" strokeWidth="1.8" strokeLinecap="round"/></g>;
   return <g key={e.id}><title>{e.hit?'Hit':'Miss'} · Weapon Fire</title>{s.t<1&&<><line x1={tail.x} y1={tail.y} x2={head.x} y2={head.y} stroke={e.colour} strokeWidth={e.effect==='plasma'?3:1.6} strokeLinecap="round"/><circle cx={head.x} cy={head.y} r={e.effect==='plasma'?2.2:1.4} fill="white"/></>}{s.impact>0&&<circle cx={b.x} cy={b.y} r={3+(1-s.impact)*9} fill="none" stroke={e.colour} opacity={s.impact} strokeWidth="2"/>}</g>;
  })}</g>;
 }

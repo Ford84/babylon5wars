@@ -1,0 +1,26 @@
+{
+  "status": "source-reviewed-except-deployment",
+  "source": {
+    "sha256": "d568a9bce910ed5e96839045c6b9da21723c3755e76ce71ab4863a955b234589",
+    "page": 1,
+    "archiveMember": "Variants-6/centauri soladon escort cruiser.pdf",
+    "revision": "Version 1: 2E/V6",
+    "publication": "Variants-6"
+  },
+  "printedDeployment": "Uncommon/Rare",
+  "selectable": false,
+  "automaticCombatReady": false,
+  "combatPoints": 475,
+  "serviceYear": 2002,
+  "sourceDamageBoxes": 426,
+  "shuttleDamageBoxes": 18,
+  "weaponMounts": 14,
+  "validation": {
+    "importerDryRun": true,
+    "mechanics": "supported",
+    "standaloneChromiumTypography": true,
+    "registered": false
+  },
+  "blocker": "Original Variants-6 sheet states Uncommon/Rare but does not give the condition. No verified primary narrative located. Do not guess; keep out of imported registry and activation list until resolved.",
+  "sourceReview": "Original PDF, numbered weapons and firing arc symbols (including shared symbols 2/3 and 4/5), printed data, all damage cells, active overlay and static/live artwork compared. Embedded V6 static glyphs retained; all five actual game fonts loaded in Chromium. No source-review acceptance receipt issued because deployment remains unresolved."
+}

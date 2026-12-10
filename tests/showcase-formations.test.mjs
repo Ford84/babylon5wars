@@ -7,7 +7,7 @@ import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 test('public model viewer groups small craft across factions without altering individual visual scale',()=>{
  for(const m of SHOWCASE_MODELS){
-  const count=isLightCombatVessel(hullProfile(m.id)??m)?4:m.visualSizeCategory==='fighter'||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
+  const count=isLightCombatVessel(hullProfile(m.id)??m)?4:(['fighter','superheavyFighter'].includes(m.visualSizeCategory)&&m.formation?.length!==1)||(m.visualSizeCategory==='shuttle'&&/breaching-pod|^scion$/.test(m.id))?6:m.visualSizeCategory==='shuttle'?3:1;
   const positions=showcaseFormation(m);
   assert.equal(positions.length,count,m.id);
   assert.equal(new Set(positions.map(JSON.stringify)).size,count,m.id);

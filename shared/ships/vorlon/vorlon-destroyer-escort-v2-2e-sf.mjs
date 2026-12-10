@@ -56,7 +56,7 @@ export default {
  "deployment": "Uncommon",
  "importContractVersion": 2,
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":25,"damageBoxCount":463,"mountCount":3,"sourceReviewed":false,"readyForCombat":false},
- "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+ "modelUrl": "/models/ships/vorlon-battle-destroyer.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "reuseModel": true

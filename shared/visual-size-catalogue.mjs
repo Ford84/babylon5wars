@@ -1,10 +1,14 @@
 // Visual only. Sharlin / heavy cruiser = 100%, 17.5 map units and 35 viewer units.
 // Preserve the existing Sharlin extent; installations retain their former absolute sizes.
-// Shadow and Vorlon mobile craft use 1.25 times the younger-race category.
+// Shadow and Vorlon mobile craft except fighters use 1.25 times the younger-race category.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
     "percent": 10
+  },
+  "superheavyFighter": {
+    "label": "Super-Heavy Fighter",
+    "percent": 13
   },
   "shuttle": {
     "label": "Shuttle / breaching pod",
@@ -46,6 +50,10 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "label": "Superheavy vessel",
     "percent": 175
   },
+  "planetKiller": {
+    "label": "Planet-killer",
+    "percent": 250
+  },
   "satellite": {
     "label": "Orbital satellite (provisional)",
     "percent": 20,
@@ -64,7 +72,7 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
 export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
 export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
- if(row.provisional)return [id,row];
+ if(row.provisional||['fighter','superheavyFighter'].includes(id))return [id,row];
  const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
  return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
 })));
@@ -101,9 +109,9 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "centauri-tacit",
     "earth-delphi",
     "earth-warlock",
-    "vorlon-battle-destroyer",
     "centauri-altarian",
     "centauri-altarian-magnus",
     "centauri-altaron",
@@ -129,6 +137,7 @@ const familyGroups={
     "narn-vakar"
   ],
   "frigate": [
+    "vorlon-battle-destroyer",
     "earth-olympus-gunship",
     "earth-artemis-gunship",
     "earth-artemis-alpha",
@@ -190,6 +199,9 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "centauri-celerian",
+    "centauri-sakar",
+    "centauri-talvan",
     "earth-hecate-alpha",
     "earth-hecate-beta",
     "earth-hyperion-pulse-cruiser",
@@ -200,9 +212,8 @@ const familyGroups={
     "earth-hyperion-rail-cruiser",
     "centauri-astur",
     "centauri-centurion",
-    // Strike Cruiser has no reviewed mesh yet; assign the standard cruiser token category.
+    // Owner-approved single fighter mesh substitute; retain cruiser sizing, not fighter sizing.
     "vorlon-strike-cruiser",
-    // Temporary strike-cruiser tactical token sizing; not a source dimension or model approval.
     "centauri-dargan",
     "centauri-decurion",
     "centauri-balvarin",
@@ -251,6 +262,7 @@ const familyGroups={
     "narn-trann"
   ],
   "battlecruiser": [
+    "centauri-optine",
     "earth-omega",
     "centauri-primus",
     "centauri-secundus",
@@ -261,6 +273,7 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "centauri-centaurum",
     "vorlon-dreadnought",
     "earth-nova",
     "earth-nova-alpha",
@@ -271,6 +284,10 @@ const familyGroups={
   "superheavy": [
     "earth-poseidon",
     "centauri-garut"
+  ],
+  "planetKiller": [
+    // Owner-approved dedicated linear display size; not a physical canon measurement.
+    "vorlon-planet-killer"
   ],
   "satellite": [
     "earth-osat-standard",
@@ -297,6 +314,10 @@ const assetGroups={
     "vorlon-heavy-fighter",
     "vorlon-heavy-fighter-open"
   ],
+  "superheavyFighter": [
+    "vorlon-assault-fighter",
+    "vorlon-assault-fighter-open"
+  ],
   "shuttle": [
     "centauri-larisi-rc1",
     "centauri-scion-breaching-pod",
@@ -306,7 +327,10 @@ const assetGroups={
     "narn-breaching-pod"
   ],
   "destroyer": [
-    "shadow-scout-destroyer",
+    "shadow-scout-destroyer"
+  ],
+  "frigate": [
+    "vorlon-battle-destroyer-open",
     "vorlon-destroyer",
     "vorlon-destroyer-open"
   ],
@@ -317,7 +341,8 @@ const assetGroups={
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser"
+    "shadow-cruiser",
+    "shadow-double-cruiser"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
@@ -329,7 +354,10 @@ const assetId=url=>typeof url==='string'?url.split('/').at(-1)?.replace(/\.glb(?
 // Only registered parent/refit relationships imply inheritance, not shared mesh URLs.
 // A substitute mesh can be used by ships of different physical sizes.
 export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set()){
- if(kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??''))return 'fighter';
+ const fighterKind=kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??'');
+ const superheavy=typeof record?.class==='string'&&/^super[- ]?heavy fighter$/i.test(record.class);
+ const assaultFamily=familyId(record?.id)==='vorlon-assault-fighter';
+ if(fighterKind||superheavy||assaultFamily)return superheavy||assaultFamily||VISUAL_ASSET_FAMILIES[assetId(record?.url??record?.modelUrl)]==='superheavyFighter'?'superheavyFighter':'fighter';
  if(kind==='shuttle'||record?.kind==='shuttle')return 'shuttle';
  if(!record)return null;
  const id=record.id;

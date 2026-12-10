@@ -6785,7 +6785,7 @@
     }
   ],
   "vorlonWeaponProfile": "lightCruiser",
-  "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+  "modelUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
   "modelFormat": "glb-gzip",
   "modelConfig": {"mapSize":9.8,"previewSize":19.6,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
   "reuseModel": true

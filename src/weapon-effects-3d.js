@@ -10,12 +10,14 @@ export function createWeaponAnimator(scene,render,xy){
    const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:effect.colour,depthTest:false}));
    const head=new THREE.Mesh(new THREE.SphereGeometry(effect.effect==='plasma'?.8:.45,8,6),new THREE.MeshBasicMaterial({color:effect.colour,depthTest:false}));
    const impact=new THREE.Mesh(new THREE.RingGeometry(.7,1.1,24),new THREE.MeshBasicMaterial({color:effect.colour,transparent:true,side:THREE.DoubleSide,depthTest:false}));impact.rotation.x=-Math.PI/2;
-   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact};
+   let beam=null,core=null;if(effect.effect==='planet-cracker'){beam=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,1,12),new THREE.MeshBasicMaterial({color:0xff963d,transparent:true,depthTest:false,depthWrite:false}));core=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1,12),new THREE.MeshBasicMaterial({color:0xfff0a1,transparent:true,depthTest:false,depthWrite:false}));beam.renderOrder=21;core.renderOrder=22;group.add(beam,core);}
+   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core};
   });
   const tick=()=>{
    const elapsed=performance.now()-volley.startedAt;
    for(const o of objects){const e=o.effect,s=sampleWeaponEffect(e,elapsed),a=xy(e.from.q,e.from.r),b=xy(e.to.q,e.to.r);o.group.visible=s.visible;if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){s.t=1;s.tail=0;}
     const head={x:a.x+(b.x-a.x)*s.t,z:a.z+(b.z-a.z)*s.t},tailT=e.effect==='beam'?0:s.tail,tail={x:a.x+(b.x-a.x)*tailT,z:a.z+(b.z-a.z)*tailT};
+    if(o.beam){const direction=new THREE.Vector3(head.x-a.x,0,head.z-a.z),length=direction.length();for(const mesh of [o.beam,o.core]){mesh.visible=length>0;mesh.position.set((a.x+head.x)/2,4,(a.z+head.z)/2);mesh.scale.y=Math.max(.001,length);if(length>0)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.material.opacity=s.beamOpacity*(mesh===o.beam?.45:1);}o.line.visible=o.head.visible=o.impact.visible=false;continue;}
     o.line.geometry.attributes.position.array.set([tail.x,4,tail.z,head.x,4,head.z]);o.line.geometry.attributes.position.needsUpdate=true;o.line.geometry.computeBoundingSphere();o.line.visible=s.t<1;
     o.head.position.set(head.x,4,head.z);o.head.visible=s.t<1;o.impact.position.set(b.x,4,b.z);o.impact.visible=s.impact>0;o.impact.scale.setScalar(1+(1-s.impact)*5);o.impact.material.opacity=s.impact;
    }

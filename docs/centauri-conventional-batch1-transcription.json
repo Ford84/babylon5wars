@@ -1,0 +1,376 @@
+{
+  "formatVersion": 1,
+  "status": "transcribed-candidates-not-approved",
+  "registrationAllowed": false,
+  "archive": {
+    "name": "centauri-conventional-batch1-transcribed.zip",
+    "bytes": 21562071,
+    "sha256": "f344f672a9f582d82b6aa04886faa53aa1dab8f16c2bac4758a5ffbc9288c09d",
+    "internalManifestSha256": "8e6e456352be05329ccbab0d4762897a574ab4d30e927dd0a1853b902c6fcce1"
+  },
+  "originalSourceCount": 13,
+  "baseConfigurations": 13,
+  "historicalRefits": 14,
+  "rawSourceGroupsMapped": 435,
+  "rawSourceCellsMapped": 5122,
+  "dryRun": {
+    "passed": 26,
+    "failed": 1,
+    "registered": 0,
+    "referenceRevision": "5896a5d841b9cee02517a33aeedd8b8465568590",
+    "dependencyScope": "Pending parent candidates included locally; no actual registry changes"
+  },
+  "sourceBlockers": {
+    "tacit-turn-cost": "Printed formula 1/2 speed conflicts with printed table 2/3 speed.",
+    "nalor-sensor": "1857 source sensor rating blank; do not guess. 1975 prints 8.",
+    "kasta-deployment": "Base Rare inferred from combined Rare/Uncommon heading and 2007 explicit Uncommon; review precedence.",
+    "speed-three": "Optine and Valtor print 1 x speed, but speed 3 table cell is 2.",
+    "soladon-deployment": "Printed conditional Uncommon/Rare designation requires date review."
+  },
+  "configurations": [
+    {
+      "id": "centauri-tacit-v3-2e-wcr",
+      "start": 1820,
+      "combatPoints": 300,
+      "sensorStrength": 6,
+      "systemBoxes": 266,
+      "shuttleCells": 27,
+      "mountCount": 5,
+      "recordSha256": "9763aa03093d03a773986852ad39f5d658f0e835ec4966a2335225f593227a5d",
+      "dryRunPassed": true,
+      "blockers": [
+        "tacit-turn-cost"
+      ]
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr-1990",
+      "start": 1990,
+      "combatPoints": 325,
+      "sensorStrength": 6,
+      "systemBoxes": 254,
+      "shuttleCells": 27,
+      "mountCount": 7,
+      "recordSha256": "775f7cdde16a1c472c904fd12c6c9f3c3ac5088d7c1e3229ab86ebe8a0588737",
+      "dryRunPassed": true,
+      "blockers": [
+        "tacit-turn-cost"
+      ]
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr",
+      "start": 1850,
+      "combatPoints": 580,
+      "sensorStrength": 7,
+      "systemBoxes": 419,
+      "shuttleCells": 18,
+      "mountCount": 9,
+      "recordSha256": "0d5d55bdd9a54ff09cf0b390caa0a50ba4a674bcbe55bfcda98deb9b735ad66f",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-1975",
+      "start": 1975,
+      "combatPoints": 615,
+      "sensorStrength": 8,
+      "systemBoxes": 415,
+      "shuttleCells": 18,
+      "mountCount": 11,
+      "recordSha256": "7d4ccf1e2d88f19e33b1710a1d8e7c7724fd3e4a08dbc2de02d862e4a34a8570",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-2007",
+      "start": 2007,
+      "combatPoints": 650,
+      "sensorStrength": 8,
+      "systemBoxes": 410,
+      "shuttleCells": 18,
+      "mountCount": 11,
+      "recordSha256": "71df71e4ff67e51cfea4604019ee71285ce400c16d368d6c6552b9ec1288ffa4",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "start": 1872,
+      "combatPoints": 575,
+      "sensorStrength": 7,
+      "systemBoxes": 457,
+      "shuttleCells": 27,
+      "mountCount": 9,
+      "recordSha256": "dc9ea40e0b9d7c8251bbc4c60e9bfa18715c87305efe4057929e1f13478ae00c",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "start": 1985,
+      "combatPoints": 595,
+      "sensorStrength": 8,
+      "systemBoxes": 449,
+      "shuttleCells": 27,
+      "mountCount": 9,
+      "recordSha256": "6f0267cc30d0a66efb623db61ad6645ed854eba9350bccff9516040abc9a1e62",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "start": 2010,
+      "combatPoints": 625,
+      "sensorStrength": 8,
+      "systemBoxes": 441,
+      "shuttleCells": 27,
+      "mountCount": 11,
+      "recordSha256": "d600be504f726b98e016e7524d537595b48917cd3d07d7724549aafac3a6ac03",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "start": 1857,
+      "combatPoints": 580,
+      "sensorStrength": null,
+      "systemBoxes": 399,
+      "shuttleCells": 18,
+      "mountCount": 9,
+      "recordSha256": "163880f4ac2950ad77a821ccf0d9a11fe09c7b1fd4966fd07208ecfd1ad1d22f",
+      "dryRunPassed": false,
+      "blockers": [
+        "nalor-sensor"
+      ]
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "start": 1975,
+      "combatPoints": 600,
+      "sensorStrength": 8,
+      "systemBoxes": 395,
+      "shuttleCells": 18,
+      "mountCount": 11,
+      "recordSha256": "c49c7645df797465d9e016a28209a8411bf3db8e8f326841478a84f534c9d19f",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "start": 1973,
+      "combatPoints": 575,
+      "sensorStrength": 7,
+      "systemBoxes": 404,
+      "shuttleCells": 18,
+      "mountCount": 8,
+      "recordSha256": "447109617bc89478ca2eb6d117d93e37afcde298468357086bf5d5d1ce45fc75",
+      "dryRunPassed": true,
+      "blockers": [
+        "kasta-deployment"
+      ]
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "start": 2007,
+      "combatPoints": 600,
+      "sensorStrength": 8,
+      "systemBoxes": 404,
+      "shuttleCells": 18,
+      "mountCount": 10,
+      "recordSha256": "8e4f29d9d519f301b8028f08c9b5489134e68971d0f1ac70892a30dc3a0589f6",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "start": 1875,
+      "combatPoints": 485,
+      "sensorStrength": 7,
+      "systemBoxes": 545,
+      "shuttleCells": 36,
+      "mountCount": 6,
+      "recordSha256": "f8455c64af3f9dc50ef29f486f1ded2bca1788b884596d5bd11058f23a1bf829",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "start": 1980,
+      "combatPoints": 500,
+      "sensorStrength": 7,
+      "systemBoxes": 527,
+      "shuttleCells": 36,
+      "mountCount": 9,
+      "recordSha256": "56b37238003e921a0ecb9b5dd4c40f5fe5341caf69fa714cafc6744195fb10d9",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "start": 1860,
+      "combatPoints": 600,
+      "sensorStrength": 7,
+      "systemBoxes": 464,
+      "shuttleCells": 18,
+      "mountCount": 9,
+      "recordSha256": "c982fbd6ce708c53ac4ac111eb28d6d91f8a3e3058066a33bee08d069182deef",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "start": 1990,
+      "combatPoints": 625,
+      "sensorStrength": 8,
+      "systemBoxes": 452,
+      "shuttleCells": 18,
+      "mountCount": 11,
+      "recordSha256": "1740a4669fd3f533ece3d304412e3e5a865b7c42e41fcad8edb66cfed3d56ee0",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "start": 2006,
+      "combatPoints": 675,
+      "sensorStrength": 8,
+      "systemBoxes": 452,
+      "shuttleCells": 18,
+      "mountCount": 11,
+      "recordSha256": "565cc9e4e162032c242df18828a58d35504735147bd71ae1dc7789f54c021d08",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "start": 1966,
+      "combatPoints": 750,
+      "sensorStrength": 8,
+      "systemBoxes": 648,
+      "shuttleCells": 36,
+      "mountCount": 20,
+      "recordSha256": "9cdefdee1a988f7fd44ac246c6c535afb037d69374857f1b4530a1d10b41c8a0",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "start": 2005,
+      "combatPoints": 850,
+      "sensorStrength": 8,
+      "systemBoxes": 622,
+      "shuttleCells": 36,
+      "mountCount": 20,
+      "recordSha256": "544ff452f92ee356de1a5e22fc3b6fd365d4a717af49c3ceaae35dc394b5cb86",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "start": 1840,
+      "combatPoints": 665,
+      "sensorStrength": 7,
+      "systemBoxes": 499,
+      "shuttleCells": 18,
+      "mountCount": 15,
+      "recordSha256": "e9964d8295bbd0f510c1938478d64a023bff116b6bf99d4254d3a91558d679d6",
+      "dryRunPassed": true,
+      "blockers": [
+        "speed-three"
+      ]
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "start": 1966,
+      "combatPoints": 700,
+      "sensorStrength": 8,
+      "systemBoxes": 487,
+      "shuttleCells": 18,
+      "mountCount": 17,
+      "recordSha256": "ae120934fb34515c719243c9b9c4bd77c4bc1d3f7043cb08d0f19d8ac0fd45d9",
+      "dryRunPassed": true,
+      "blockers": [
+        "speed-three"
+      ]
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "start": 2005,
+      "combatPoints": 750,
+      "sensorStrength": 8,
+      "systemBoxes": 471,
+      "shuttleCells": 18,
+      "mountCount": 17,
+      "recordSha256": "ec9415e25516c33f1abe9fcf3b660f309751da67835b47aef466f24f893e3c72",
+      "dryRunPassed": true,
+      "blockers": [
+        "speed-three"
+      ]
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "start": 1870,
+      "combatPoints": 675,
+      "sensorStrength": 7,
+      "systemBoxes": 499,
+      "shuttleCells": 18,
+      "mountCount": 15,
+      "recordSha256": "490fb308a4a3e234dda456aef1024dce1e5b4b32ecf6a88d6d90182465daa944",
+      "dryRunPassed": true,
+      "blockers": [
+        "speed-three"
+      ]
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "start": 1966,
+      "combatPoints": 710,
+      "sensorStrength": 8,
+      "systemBoxes": 487,
+      "shuttleCells": 18,
+      "mountCount": 17,
+      "recordSha256": "c5ff995e9616522b8de8c0249a8d368a2613b4ea6decd2f1929b1355e106f0e6",
+      "dryRunPassed": true,
+      "blockers": [
+        "speed-three"
+      ]
+    },
+    {
+      "id": "centauri-falassa-v1-2e-v6",
+      "start": 2003,
+      "combatPoints": 450,
+      "sensorStrength": 6,
+      "systemBoxes": 305,
+      "shuttleCells": 18,
+      "mountCount": 10,
+      "recordSha256": "18bb8f1754c29cd0c28392b3f47bc8651c8325df9f08facfe14e245fc7801591",
+      "dryRunPassed": true,
+      "blockers": []
+    },
+    {
+      "id": "centauri-soladon-v1-2e-v6",
+      "start": 2002,
+      "combatPoints": 475,
+      "sensorStrength": 8,
+      "systemBoxes": 426,
+      "shuttleCells": 18,
+      "mountCount": 14,
+      "recordSha256": "2958393cba8e5cf88be9a3d6755f1a861d0e757c73e85aafaa220d99575c6dde",
+      "dryRunPassed": true,
+      "blockers": [
+        "soladon-deployment"
+      ]
+    },
+    {
+      "id": "centauri-taras-v1-2e-v6",
+      "start": 2002,
+      "combatPoints": 355,
+      "sensorStrength": 6,
+      "systemBoxes": 253,
+      "shuttleCells": 27,
+      "mountCount": 6,
+      "recordSha256": "7c134ca4f66916eb129103aa3dbe434d44719c759fb3a142a9dc7964cce40539",
+      "dryRunPassed": true,
+      "blockers": []
+    }
+  ]
+}

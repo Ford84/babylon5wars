@@ -20,7 +20,8 @@ export const WEAPON_CATALOG=freeze(Object.fromEntries(definitions.map(({record:w
 export function weaponBehaviour(id){return weaponRecord(id).behaviour;}
 // Coverage is queried separately so saved cards and reviewed hull fingerprints remain unchanged.
 export const weaponSpecialistCoverage=(id,domain='ship')=>delegatedWeaponBehaviours(id,domain);
-export function weaponRecord(id){if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
+export const PLANET_CRACKER_CARD=freeze({id:"planet-cracker-beam",name:"Planet-Cracker Beam",class:"Electromagnetic",modes:["Special"],powerRequired:0,printedPower:96,maximumRange:4,fireControl:[null,null,null],armingTurns:1000,firingOptions:[],intercept:null,damage:"Destroys all physical targets in forward row",scenarioOnly:true,behaviour:{},verification:{sourceReviewed:true,registeredForShipFire:false}});
+export function weaponRecord(id){if(id===PLANET_CRACKER_CARD.id)return PLANET_CRACKER_CARD;if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}
 

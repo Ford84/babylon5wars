@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Taras Strike Destroyer"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "TurnCost",
+        "TurnDelay"
+      ]
+    }
+  ],
+  "sourceReview": "Second reading of the original one-page Version 1: 2E/V6 Variants-6/centauri taras strike destroyer.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 253 ship cells, 27 shuttle cells, 6 mounts. Taras source 2002 355 CP, 0 extra power, Uncommon Tacit variant. 0.02-point deduplication removes one duplicated vector cell in aft structure (38 actual cells). Two medium plasma cannons, four light particle beams. Original V6 embedded-font static SVG preserved. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied."
+}

@@ -1,3 +1,4 @@
+import {planetKillerScenarioValuation,planetKillerWeightedLayout,reviewedPlanetKillerProfile,planetKillerSpecialMount} from './planet-killer-source-layout.mjs';
 import {chameleonEquipmentIssues} from './chameleon-sensors.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -23,7 +24,7 @@ export function validateShipRecord(ship){
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- if(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true)bad('combatPoints','Zero requires explicitly provisional unknown printed valuation');
+ if(!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
  for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
@@ -32,6 +33,7 @@ export function validateShipRecord(ship){
  if(!systems.length)bad('scs.systems','Missing systems');
  unique(systems,'scs.systems');const weaponIds=unique(weapons,'weapons');unique(mounts,'weaponMounts');
  const boxes=new Set(),numbers=new Set();let total=0;
+ if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1))&&(!planetKillerScenarioValuation(ship)||!planetKillerWeightedLayout(ship)||systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1&&(s.kind!=='structure'||b.value!==10)))))bad('scs.systems','Invalid source-specific weighted damage cells');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
@@ -41,8 +43,8 @@ export function validateShipRecord(ship){
   for(const b of array(s.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[2]<=r[0]||r[3]<=r[1])bad(p,'Invalid damage rectangle');else{const key=r.join(',');if(boxes.has(key))bad(p,'Duplicate damage rectangle');boxes.add(key);}total++;}
  }
  if(ship.damageDiagram?.totalBoxes!==total)bad('damageDiagram.totalBoxes','Whole-sheet count mismatch');
- for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length)bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
- for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360)bad(p,'Invalid or unverified arc');}
+ for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length&&!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(ship)))bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
+ for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!planetKillerSpecialMount(ship,m)&&(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360))bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
  const lcv=isLightCombatVessel(ship),osat=isOrbitalSatellite(ship),base=isStarbase(ship);
  if(base){try{validateStarbaseLayout(ship);}catch(e){bad('baseLayout',e.message);}

@@ -54,7 +54,7 @@ export default {
  "vorlonWeaponProfile": "heavyDestroyer",
  "variantOf": "vorlon-battle-destroyer-v2-2e-sf",
  "deployment": "Common",
- "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+ "modelUrl": "/models/ships/vorlon-battle-destroyer.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "importContractVersion": 2,

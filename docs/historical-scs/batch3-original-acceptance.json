@@ -1,0 +1,98 @@
+{
+  "centauri-accelerator-primus-v1-2e-s5": {
+    "hullId": "centauri-accelerator-primus-v1-2e-s5",
+    "dataRevision": 1,
+    "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+    "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+    "recordSha256": "25f2aea0b038ed4b50c0cca9c2e6ef23c59ffa3532e7f18bb6d4f6fb482fd360",
+    "assets": {
+      "schematic": "f102f88316ff52e9f99921ca3876a11a735637cae0cdc8b9073a93e3f574e92a",
+      "editable": "5f9f35e5c9634265207e23cf5c0ce4f54cd42ed242416da4e962c2ca8f14aa07",
+      "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+    },
+    "rulesRegression": {
+      "result": "passed",
+      "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+    },
+    "battleAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+    },
+    "browserAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+    }
+  },
+  "centauri-accelerator-primus-v1-2e-s5-2206": {
+    "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
+    "dataRevision": 1,
+    "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+    "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+    "recordSha256": "859ca0cf9e8d71fcaca495f555f176d8ee2db76cd175e3ab67bda74a8ad822ff",
+    "assets": {
+      "schematic": "83be1b680c23a929c52c1a97378a8c28cc49a5d6b71deddcca42c16e0488b6fb",
+      "editable": "5a18fa0054359c7248c933c89d482e8b9dfbc8fb72133d47151d69149c924b42",
+      "model": "5ba9bac1e60b79da04b57f04a0a8d48283826a1d0cd06e89bcbed375037bbcda"
+    },
+    "rulesRegression": {
+      "result": "passed",
+      "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+    },
+    "battleAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+    },
+    "browserAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, centauri-accelerator-primus-v1-2e-s5-2206 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+    }
+  },
+  "centauri-kendari-upgraded-v2-2e-sf2": {
+    "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
+    "dataRevision": 1,
+    "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+    "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+    "recordSha256": "f492a53af4126222427880b567d2b771b065d83089c91bc359cead56c4f85472",
+    "assets": {
+      "schematic": "62a203e5d70c0e549ae32f77be10af5cd712b78930b5214082cf73d4c3d45314",
+      "editable": "8c8108f3825345237db7e3d1c5fb59ad69bc9bab45c678bbfecc7afadba86a8e",
+      "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
+    },
+    "rulesRegression": {
+      "result": "passed",
+      "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+    },
+    "battleAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+    },
+    "browserAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+    }
+  },
+  "centauri-kendari-upgraded-v2-2e-sf2-2196": {
+    "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+    "dataRevision": 1,
+    "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+    "sourceReview": "Original official SCS review and historical source derivation in docs/rules-index.md, Stage 8; 5 December 2026.",
+    "recordSha256": "2af2d33bc8d2207fb24a0416031aefeb39a63e46ac7c05059d63c3426010fed9",
+    "assets": {
+      "schematic": "c4179250d4764f9e950c973b06f8189f458141717c3b4e481fb939fb6776ece2",
+      "editable": "46ae1e607eead1afabcb0d914af69d522b9faf5fd0681fba261e971ad3df1a26",
+      "model": "35a28bd0c362d1d3f07e64a5c6a5c0f274d87567c79bd1202210cb17682afee2"
+    },
+    "rulesRegression": {
+      "result": "passed",
+      "reference": "GitHub Actions Simulator regression 47533119410, commit 456d9109fc749d824d0b2c947821e997b6b5944c"
+    },
+    "battleAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, mechanics job 145714512269; complete guided battle, specialist mechanics and save reload"
+    },
+    "browserAcceptance": {
+      "result": "passed",
+      "reference": "Pending hull final acceptance 47533119376, centauri-kendari-upgraded-v2-2e-sf2-2196 browser job; editable SCS, damage coordinates, loaded model and command selection where applicable"
+    }
+  }
+}

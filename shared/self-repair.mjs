@@ -1,11 +1,12 @@
 import {isCapacitorHull,vorlonRepairRate} from './vorlon-power.mjs';
+import {systemDamageCapacity} from './starbase-rules.mjs';
 // B5W Second Edition Rules Compendium, Self-Repair Systems;
 // Kitchen Sink 10.18.2 and 7.4.14. Ordinary ship self-repair, not fighter
 // recovery or special structure regeneration. Call with server-owned state.
 const integer=n=>Number.isInteger(n)&&n>=0;
 const fail=message=>{throw new RangeError(message);};
 const byId=hull=>new Map(hull.scs.systems.map(s=>[s.id,s]));
-const marked=(damage,s)=>{const n=damage.tracks[s.id]?.marked;if(!integer(n)||n>s.boxes)fail('Invalid damage track '+s.id);return n;};
+const marked=(damage,s,hull)=>{const n=damage.tracks[s.id]?.marked;if(!integer(n)||n>systemDamageCapacity(hull,s))fail('Invalid damage track '+s.id);return n;};
 const repairSystems=hull=>hull.scs.systems.filter(s=>s.kind==='self-repair');
 const unavailable=new Set(['self-repair','structure-self-repair','fighter','shuttle','lifeboat']);
 export function selfRepairCritical(total){return total>=19;}
@@ -18,12 +19,12 @@ export function beginSelfRepairTurn(hull,condition,turn){
  if(old?.turn===turn)return n;
  if(old?.turn>turn)fail('Cannot rewind repair ledger');
  const d=n.damage,systems=hull.scs.systems;
- n.selfRepair={turn,committed:false,spent:{...old?.spent},restoring:[...new Set([...(old?.restoring??[]),...systems.filter(s=>!unavailable.has(s.kind)&&s.kind!=='structure'&&marked(d,s)===s.boxes).map(s=>s.id)])],eligible:Object.fromEntries(systems.map(s=>[s.id,marked(d,s)]))};
+ n.selfRepair={turn,committed:false,spent:{...old?.spent},restoring:[...new Set([...(old?.restoring??[]),...systems.filter(s=>!unavailable.has(s.kind)&&s.kind!=='structure'&&marked(d,s,hull)===s.boxes).map(s=>s.id)])],eligible:Object.fromEntries(systems.map(s=>[s.id,marked(d,s,hull)]))};
  return n;
 }
 export function selfRepairBudget(hull,condition,systemId){
  const s=byId(hull).get(systemId);if(s?.kind!=='self-repair')fail('Not a self-repair system');
- const intact=s.boxes-marked(condition.damage,s),rate=s.repairRate??s.iconValue;
+ const intact=s.boxes-marked(condition.damage,s,hull),rate=s.repairRate??s.iconValue;
  if(!integer(rate)||rate===0)fail('Invalid repair rating');
  const halvings=condition.effects?.selfRepair?.[systemId]?.halvings??0;
  const spent=condition.selfRepair?.spent?.[systemId]??0;
@@ -40,8 +41,8 @@ function eligible(hull,condition,s,repair){
  const d=condition.damage;
  if(unavailable.has(s.kind)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
  if((d.destroyedSections??[]).includes(s.section)||(d.sectionsLost??[]).includes(s.section))return 0;
- if(s.kind==='structure'&&marked(d,s)===s.boxes)return 0;
- return Math.min(marked(d,s),condition.selfRepair?.eligible?.[s.id]??0);
+ if(s.kind==='structure'&&marked(d,s,hull)===systemDamageCapacity(hull,s))return 0;
+ return Math.min(marked(d,s,hull),condition.selfRepair?.eligible?.[s.id]??0);
 }
 function eligibleCritical(condition,systems,hit,turn){
  const target=systems.get(hit.systemId);

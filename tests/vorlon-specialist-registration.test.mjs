@@ -24,7 +24,7 @@ test('public Assault Fighter purchases retain weighted capacity, individual iden
  for(const name of ['vorlon-assault-fighter-live.svg','vorlon-assault-fighter-v2-schematic.svg']){
   const source=read('fighter-imports-pending/'+A+'/'+name),publicAsset=read('public/images/'+name);assert.equal(sha(source),sha(publicAsset));
  }
- assert.equal(f.modelDeferred,true);
+ assert.equal(f.modelDeferred,false);
 });
 test('normal public fleet validates selected age and rejects illegal Ancient complement',()=>{
  const members=[{user_id:'p1'},{user_id:'p2'}],fleet=[{ownerId:'p1',catalogId:C,q:5,r:10,facing:1,speed:0,fighterFlights:{[A]:3},firstOneEra:'primordial'},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:8,r:10,facing:4,speed:0,fighterFlights:{}}];

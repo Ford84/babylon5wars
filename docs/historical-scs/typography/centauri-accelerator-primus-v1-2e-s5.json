@@ -1,0 +1,57 @@
+{
+  "sourceSha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+  "sourceReview": "Original published PDF font list and positioned text traces independently matched to existing live source text. The source fonts are unembedded. Retained the correct bundled City, Badloc, Engravers, Omni and OCR-A faces and City Medium Italic for accelerated fire rules. Historical notes and service text use the original City size/coordinates and source glyph advances. No damage geometry was altered. Static fallback still has substituted outlines; not typography-certified.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Accelerator Primus Battlecruiser"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement table",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Service: 2090-2205",
+        "Point Value: 725"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "accelerator special weapon rules",
+      "samples": [
+        "Special: Can fire at an",
+        "accelerated ROF for less"
+      ]
+    }
+  ]
+}

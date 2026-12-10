@@ -1,0 +1,54 @@
+{
+  "sourceSha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+  "sourceReview": "Original published PDF font list and positioned text traces independently matched to existing live source text. The source fonts are unembedded. Retained the correct bundled City, Badloc, Engravers, Omni and OCR-A faces. Historical notes and service text use the original City size/coordinates and source glyph advances. No damage geometry was altered. Static fallback still has substituted outlines; not typography-certified.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
+      "samples": [
+        "Centauri Kendari Fleet Scout (Upgraded)"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement table",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section names and weapon numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STBD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Service: 2196+",
+        "Point Value: 625",
+        "Vulnerable to Criticals",
+        "Ablated Armor",
+        "Sluggish",
+        "Restricted Deployment (10%)",
+        "ELINT Ship"
+      ]
+    }
+  ]
+}

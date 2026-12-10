@@ -53,7 +53,7 @@ export default {
  "sourceMechanics": [{"id":"vorlon-capacitor-power","kind":"mechanic","description":"Scenario starting charge and full capacitor lifecycle acceptance","sourceReference":"Rules Compendium PDF pp234–235"},{"id":"vorlon-lightning-attachment","kind":"mechanic","description":"HCV dual attachment interpreted as forward and physical mounting side; no independent side structure track exists. Forward section loss alone cannot destroy the prong. Independent ruling pending.","sourceReference":"Rules Compendium PDF pp89–90; Battle Destroyer v2 SCS"},{"id":"vorlon-limited-autonomy","kind":"mechanic","description":"Remaining autonomous hangar duration and command effects","sourceReference":"Rules Compendium PDF pp234–235"},{"id":"first-one-advanced-armour","kind":"mechanic","description":"Complete specialist electromagnetic immunity and combat tier coverage","sourceReference":"Rules Compendium PDF pp232–233"}],
  "importContractVersion": 2,
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":25,"damageBoxCount":473,"mountCount":3,"sourceReviewed":false,"readyForCombat":false},
- "modelUrl": "/models/ships/vorlon-destroyer.glb.gz",
+ "modelUrl": "/models/ships/vorlon-battle-destroyer.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":4.9,"previewSize":9.8,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "modelDeferred": false,
