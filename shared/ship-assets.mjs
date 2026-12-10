@@ -103,17 +103,16 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'earth-starfury-gamma-v1-2e-sf2':{id:'earth-starfury-gamma',label:'Anti-Raider Starfury (Aurora Gamma Model)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'earth-badger-v2-2e-sf':{id:'earth-badger',label:'Badger Long-Range Fighter',faction:'Earth Alliance',url:'/models/fighters/earth-badger.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'vorlon-heavy-fighter-v2-2e-sf':{id:'vorlon-heavy-fighter',label:'Vorlon Heavy Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],formation:FIGHTER_FORMATION},
- // Provisional derived presentation, not a new mesh or a change to the reviewed FCS.
- 'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],shapeScale:Object.freeze([1.15,1.10,1]),modelProxyFor:'vorlon-heavy-fighter',formation:INDIVIDUAL_FIGHTER_FORMATION},
+ // Native gun apertures face +Z in both supplied models; align to canonical -Z.
+ 'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-assault-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0],formation:INDIVIDUAL_FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
 export function fighterModel(id){const f=fighterRecord(id);return FIGHTER_MODELS[id]||withVisualSize({format:'token',formation:formationFor(f)},f??{id},'fighter');}
-// Both reviewed Vorlon fighters have petal rules. The Assault Fighter uses
-// the same provisional source mesh pair with its own shape, size and identity.
+// Public committed petal state chooses the appropriate dedicated model pair.
 export function tacticalFighterModel(flight){
- const model=fighterModel(flight?.flightType),url='/models/ships/vorlon-heavy-fighter-open.glb.gz';
- return ['vorlon-heavy-fighter-v2-2e-sf','vorlon-assault-fighter-v2-2e-sf2'].includes(flight?.flightType)&&flight.vorlonPetalsOpen===true&&Object.hasOwn(modelImports.imports,url)?{...model,url,petalPose:'open'}:model;
+ const model=fighterModel(flight?.flightType);
+ return flight?.vorlonPetalsOpen===true?(showcaseOpenPetalModel(model)??model):model;
 }
 export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight)){
  return model.petalPose==='open'?flight.flightType+':petals-open':flight?.flightType;
@@ -130,7 +129,8 @@ export function hullModel(id){
 const OPEN_PETAL_HULL_ASSETS=Object.freeze({
  '/models/ships/vorlon-transport.glb.gz':'/models/ships/vorlon-transport-open.glb.gz',
  '/models/ships/vorlon-battle-destroyer.glb.gz':'/models/ships/vorlon-battle-destroyer-open.glb.gz',
- '/models/ships/vorlon-heavy-fighter.glb.gz':'/models/ships/vorlon-heavy-fighter-open.glb.gz'
+ '/models/ships/vorlon-heavy-fighter.glb.gz':'/models/ships/vorlon-heavy-fighter-open.glb.gz',
+ '/models/ships/vorlon-assault-fighter.glb.gz':'/models/ships/vorlon-assault-fighter-open.glb.gz'
 });
 // Viewer-only pose selection: keep SCS identity, formation, and approved size.
 export function showcaseOpenPetalModel(model){

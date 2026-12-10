@@ -23,8 +23,7 @@ test('registered hull catalogue assigns every current hull and preserves variant
  assert.equal(visualSizeFor({id:'unknown',name:'Cruiser'}),null);
 });
 test('Shadow ships receive 25% larger linear sizes, but fighters retain standard size',()=>{
- for(const [slug,percent,folder] of [['shadow-fighter',10,'fighters'],['shadow-scout-destroyer',37.5,'ships'],['shadow-patrol-cruiser',75,'ships'],['shadow-cruiser',100,'ships'],['shadow-battle-cruiser',156.25,'ships']])assert.equal(visualSizeFor({id:slug,url:'/models/'+folder+'/'+slug+'.glb.gz',sheetPending:true}).percent,percent);
- assert.equal(visualSizeFor({id:'shadow-double-cruiser',url:'/models/ships/shadow-double-cruiser.glb.gz',sheetPending:true}),null);
+ for(const [slug,percent,folder] of [['shadow-fighter',10,'fighters'],['shadow-scout-destroyer',37.5,'ships'],['shadow-patrol-cruiser',75,'ships'],['shadow-cruiser',100,'ships'],['shadow-double-cruiser',100,'ships'],['shadow-battle-cruiser',156.25,'ships']])assert.equal(visualSizeFor({id:slug,url:'/models/'+folder+'/'+slug+'.glb.gz',sheetPending:true}).percent,percent);
 });
 
 test('runtime hull and preview entries use one catalogue, except provisional station sizes',()=>{
@@ -39,7 +38,15 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  for(const id of ['scion','larisi','earthPod','narnPod','minbariPod','minbariFlyer']){const m=SMALL_CRAFT_ASSETS[id];assert.equal(m.mapSize,2.625,id);assert.equal(m.previewSize,5.25,id);}
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
- assert.equal(PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-double-cruiser').visualSizeCategory,undefined);
+ for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
+  const cruiser=models.find(m=>m.id==='shadow-cruiser'),double=models.find(m=>m.id==='shadow-double-cruiser');
+  assert.ok(cruiser&&double);
+  assert.equal(double.visualSizeCategory,'cruiser');
+  assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
+  assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
+  assert.equal(showcaseFormation(double).length,1);
+  for(const m of models.filter(m=>m.faction==='Shadows'))assert.ok(m.visualSizeCategory,m.id);
+ }
 });
 
 test('viewer groups all actual LCVs, not medium patrol ships',()=>{
@@ -145,11 +152,8 @@ test('newly registered historical Centauri families have explicit visual sizes, 
  }
 });
 
- test('Super-Heavy Fighter scale is reusable and does not receive First One capital scaling',()=>{
- for(const faction of ['Earth Alliance','Centauri Republic','Minbari','Vorlon Empire','Shadows']){
-  const f={id:'test-fighter',faction,class:'super-heavy fighter',fighterCount:1};assert.equal(visualSizeFor(f,{kind:'fighter'}),STANDARD_VISUAL_SIZES.superheavyFighter);
- }
+test('Super-Heavy Fighter size is reusable across factions without extra First One scaling',()=>{
+ for(const faction of ['Earth Alliance','Centauri Republic','Minbari','Vorlon Empire','Shadows']){const f={id:'test-fighter',faction,class:'super-heavy fighter',fighterCount:1};assert.equal(visualSizeFor(f,{kind:'fighter'}),STANDARD_VISUAL_SIZES.superheavyFighter);}
  assert.equal(visualSizeFor({id:'unknown',name:'Superheavy Fighter'},{kind:'fighter'}),STANDARD_VISUAL_SIZES.fighter);
- assert.equal(visualSizeFor({id:'vorlon-assault-fighter',url:'/models/ships/vorlon-heavy-fighter.glb.gz'},{kind:'fighter'}),STANDARD_VISUAL_SIZES.superheavyFighter);
- assert.equal(visualSizeFor({id:'vorlon-assault-fighter-open',url:'/models/ships/vorlon-assault-fighter-open.glb.gz',sheetPending:true}),STANDARD_VISUAL_SIZES.superheavyFighter);
+ for(const id of ['vorlon-assault-fighter','vorlon-assault-fighter-open']){const m=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.visualSizeCategory,'superheavyFighter');assert.equal(m.mapSize,2.275);assert.equal(m.previewSize,4.55);}
 });

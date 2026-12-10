@@ -341,7 +341,8 @@ const assetGroups={
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser"
+    "shadow-cruiser",
+    "shadow-double-cruiser"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
@@ -354,8 +355,6 @@ const assetId=url=>typeof url==='string'?url.split('/').at(-1)?.replace(/\.glb(?
 // A substitute mesh can be used by ships of different physical sizes.
 export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set()){
  const fighterKind=kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??'');
- // The printed fighter classification (or an explicit reviewed asset identity)
- // determines display size, not the number of craft or the source mesh.
  const superheavy=typeof record?.class==='string'&&/^super[- ]?heavy fighter$/i.test(record.class);
  const assaultFamily=familyId(record?.id)==='vorlon-assault-fighter';
  if(fighterKind||superheavy||assaultFamily)return superheavy||assaultFamily||VISUAL_ASSET_FAMILIES[assetId(record?.url??record?.modelUrl)]==='superheavyFighter'?'superheavyFighter':'fighter';

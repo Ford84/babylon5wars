@@ -23,7 +23,7 @@ The size percentages are owner-approved for fighters (12%), shuttles (20%), scou
 
 Explicit proposed families live in `shared/visual-size-catalogue.mjs`. They cover the registered Centauri, Minbari, Narn and civilian hulls and the known Shadow assets. Registered refits/variants inherit a resolvable parent size before their own proposed category. A substitute model is not proof of identical hull dimensions. For example, Shargoti is a battlecruiser although it uses a Sharlin mesh; Letann is a Tinashi variant, and G'Quonth inherits the G'Quan size. Kendari/Ventrus are a shared light-cruiser family. Independent large scouts and civilian ships are assigned provisional visual classes for review. No unknown ship is automatically classified by name.
 
-A fighter is 12% **per craft**, with six existing formation slots unchanged; shuttles and breaching pods use 20%. Satellite, civilian-station and starbase figures are provisional suggestions, not yet approved. The Double Cruiser requires an explicit size decision. Further unregistered models and hulls should be added as their source identities are reviewed.
+A fighter is 12% **per craft**, with six existing formation slots unchanged; shuttles and breaching pods use 20%. Satellite, civilian-station and starbase figures are provisional suggestions, not yet approved. The Double Cruiser uses the approved cruiser extent (see revision below). Further unregistered models and hulls should be added as their source identities are reviewed.
 
 ## Integration boundary
 
@@ -41,6 +41,10 @@ The Battle Destroyer family (Battle Destroyer, Destroyer Escort, Scout, Light Ca
 
 Assign missing visual-only categories to the newly registered base families: Tacit (and Taras variant) Destroyer; Celerian (and Kasta/Nalor variants), Sakar and Talvan Cruiser; Optine (and Valtor variant) Battlecruiser; Centaurum Battleship. Dated configurations inherit their parent category. These are proposed display classifications based on the registered source names, HCV/capital classes, family links and existing comparable ships, not new canon dimensions. No source, activation or combat data changes.
 
+## Shadow Double Cruiser and viewer camera continuity
+
+The stacked Double Cruiser is assigned the same maximum linear display extent as the ordinary Shadow Cruiser: cruiser 80% base, 100% after Shadow scaling, 17.5 map / 35 viewer units. Its existing geometry and proportions are unchanged; it is a single prepared model, not a new playable hull. All six Shadow previews now use the common orthographic frame. The viewer retains camera orientation, distance and zoom when switching models within the same projection mode, while provisional perspective previews keep their own camera state. Closing the viewer starts a fresh viewing session.
+
 ## Super-Heavy Fighter category
 
-Owner-approved `superheavyFighter` is 130% of ordinary Fighter linear extent, i.e. 13% of Sharlin (2.275 tactical / 4.55 viewer units). Both fighter categories are exempt from the First One racial multiplier. Use the reviewed printed super-heavy fighter classification or explicit registered asset identity. Craft count is independent of size: a one-craft source uses a centred single tactical and viewer slot; flights retain their existing positions. No change to movement, combat, hangar cost or rules classifications.
+Owner-approved `superheavyFighter`: 130% of ordinary Fighter extent, 13% of Sharlin (2.275 tactical / 4.55 viewer units). Both fighter classes are exempt from the First One multiplier. Reviewed printed class determines display size independently of formation size. Single-craft units use a centred slot; flights retain their existing positions. No rules or hangar capacity change.

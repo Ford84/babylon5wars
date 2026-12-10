@@ -308,6 +308,34 @@
         0,
         0
       ]
+    },
+    {
+      "id": "vorlon-assault-fighter",
+      "label": "Assault Fighter",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-assault-fighter.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        3.141592653589793,
+        0
+      ]
+    },
+    {
+      "id": "vorlon-assault-fighter-open",
+      "label": "Assault Fighter (Open Petals)",
+      "faction": "Vorlon Empire",
+      "url": "/models/ships/vorlon-assault-fighter-open.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        3.141592653589793,
+        0
+      ]
     }
   ],
   "imports": {
@@ -487,6 +515,16 @@
         "bf3f11c4dcefefdb63a283ececfcc4151be4da1542165df363c636b6efd97e6e"
       ],
       "inputSha256": "cd4a2196a464b4e1de033bea0c147adc8a29fbdb3f75d118430a8dc7a90e034e"
+    },
+    "/models/ships/vorlon-assault-fighter.glb.gz": {
+      "sourceSha256": "25c0344feeb5366189db2409cc591f6be269eec354d1c7979299c13673981d3f",
+      "previousHashes": [],
+      "inputSha256": "024e15238c0e3d8ed95c8f504241322fe2d3a1ec8627f8dafa08314ee03b6c6d"
+    },
+    "/models/ships/vorlon-assault-fighter-open.glb.gz": {
+      "sourceSha256": "ab978aee6a24a820473f3040bb227a79df69db8e8d2c4fa3a6903cf25e36fade",
+      "previousHashes": [],
+      "inputSha256": "ad1bd5ff78d2d53f42471edf4e9cd921df4b76742b1e10e93d183a8cc5fdbe4b"
     }
   },
   "renames": [

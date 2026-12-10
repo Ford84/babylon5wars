@@ -14,7 +14,7 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 export {SHOWCASE_MODELS};
 const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false, canTogglePetals = false, onTogglePetals }) {
-  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), cameraState = useRef(null);
+  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), cameraState = useRef({});
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
   const [status, setStatus] = useState('Loading model…');
 
@@ -37,6 +37,8 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071328);
     const commonScale=!!model.visualSizeCategory;
+    const cameraMode=commonScale?'orthographic':'perspective';
+    host.dataset.cameraProjection=cameraMode;
     const camera=commonScale?new THREE.OrthographicCamera(-36,36,36,-36,.1,1000):new THREE.PerspectiveCamera(38,1,.1,1000);
     camera.position.set(34, 25, 42);
     scene.add(new THREE.HemisphereLight(0xd8e7ff, 0x25213b, 2.2));
@@ -64,7 +66,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
     const initialDistance=camera.position.distanceTo(controls.target);
-    if(cameraState.current){const saved=cameraState.current;camera.position.copy(saved.position);controls.target.copy(saved.target);camera.zoom=saved.zoom;camera.updateProjectionMatrix();controls.update();}
+    if(cameraState.current[cameraMode]){const saved=cameraState.current[cameraMode];camera.position.copy(saved.position);controls.target.copy(saved.target);camera.zoom=saved.zoom;camera.updateProjectionMatrix();controls.update();}
     const reportZoom=()=>{const value=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);if(host.dataset.cameraZoom!==value)host.dataset.cameraZoom=value;};
     const zoom=factor=>{
       if(!alive||pausedRef.current)return;
@@ -131,7 +133,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);if(commonScale){mesh.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mesh),size=b.getSize(new THREE.Vector3()),centre=b.getCenter(new THREE.Vector3()),factor=model.previewSize/glbPreviewExtent(model,size);mesh.position.sub(centre).multiplyScalar(factor);mesh.scale.multiplyScalar(factor);}addFormation(mesh);setStatus(model.label+countLabel+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);if(model.previewRotation)object.rotation.set(...model.previewRotation);if(model.shapeScale)object.scale.multiply(new THREE.Vector3(...model.shapeScale));const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);addFormation(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);addFormation(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+countLabel+(model.modelProxyFor?' · provisional derived model':'')+' · drag to rotate · Shift + scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive)return;const object=source.clone(true);if(model.previewRotation)object.rotation.set(...model.previewRotation);const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const scale=(model.previewSize||28)/glbPreviewExtent(model,size);if(commonScale){const pivot=new THREE.Group();pivot.add(object);pivot.position.copy(centre.negate());const scaled=new THREE.Group();scaled.add(pivot);scaled.scale.setScalar(scale);addFormation(scaled);}else{object.position.copy(centre.multiplyScalar(-scale));object.scale.setScalar(scale);addFormation(object);}group.rotation.y=modelYawCorrection(model);setStatus(model.label+countLabel+' · drag to rotate · Shift + scroll to zoom');})().catch(()=>{if(alive)setStatus('Model asset unavailable: '+model.label);});
     }else (lease=acquireModelAsset(model)).ready.then(source=>{
       if(!alive)return;
       const loaded=source.clone();
@@ -153,7 +155,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
       });
 
     return () => {
-      cameraState.current={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
+      cameraState.current[cameraMode]={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
       alive = false;
       if(frame !== null) cancelAnimationFrame(frame);
       playback.current = null;
@@ -220,7 +222,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
       </div>
       {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} openerRef={scsOpener} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
-      {open && <ModelViewport key={model.id} model={displayModel} paused={scsOpen} canTogglePetals={!!openPetalModel} onTogglePetals={()=>setPetalsOpen(value=>!value)} />}
+      {open && <ModelViewport model={displayModel} paused={scsOpen} canTogglePetals={!!openPetalModel} onTogglePetals={()=>setPetalsOpen(value=>!value)} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
   );
