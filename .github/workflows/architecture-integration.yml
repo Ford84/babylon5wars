@@ -1,0 +1,81 @@
+name: Architecture integration
+on:
+  pull_request:
+    branches: [architecture-integration]
+  push:
+    branches: [architecture-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: architecture-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  equivalence:
+    name: Architecture equivalence and isolation
+    if: github.ref == 'refs/heads/architecture-integration' || (github.event_name == 'pull_request' && github.base_ref == 'architecture-integration')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/architecture-isolation.mjs
+      - run: npm ci --no-audit --no-fund
+      - name: Compare pinned production-source baseline
+        run: |
+          baseline="$RUNNER_TEMP/architecture-baseline"
+          git worktree add --detach "$baseline" cfabdc461e5c87cc7fde11d309a5f39fb81f4c90
+          if cmp -s package-lock.json "$baseline/package-lock.json"; then
+            ln -s "$PWD/node_modules" "$baseline/node_modules"
+          else
+            (cd "$baseline" && npm ci --no-audit --no-fund)
+          fi
+          node scripts/architecture-equivalence.mjs "$baseline" "$PWD"
+      - name: Integrated game regression
+        if: github.event_name != 'pull_request'
+        run: npm run test:game
+      - name: Integrated Designer regression
+        if: github.event_name != 'pull_request'
+        run: npm run test:designer
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: architecture-frontend
+          path: dist/
+  deploy:
+    name: Deploy isolated architecture test
+    needs: equivalence
+    if: github.ref == 'refs/heads/architecture-integration' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    environment: architecture-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/architecture-isolation.mjs
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: architecture-frontend
+          path: dist/
+      - name: Migrate only the isolated database
+        run: npx wrangler d1 migrations apply b5w-architecture-test --remote --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy only the isolated Worker
+        run: npx wrangler deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify test endpoint
+        run: |
+          curl --fail --silent --show-error --retry 5 https://babylon5wars-architecture-test.brettsidford.workers.dev/api/health | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{if(JSON.parse(s).ok!==true)process.exitCode=1})'
