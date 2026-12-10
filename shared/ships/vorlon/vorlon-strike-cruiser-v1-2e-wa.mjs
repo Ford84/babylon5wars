@@ -50,7 +50,7 @@ export default {
  "modelDeferred": false,
  "modelUrl": "/models/ships/vorlon-heavy-fighter.glb.gz",
  "modelFormat": "glb-gzip",
- "modelConfig": {"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "modelConfig": {"mapSize":17.5,"previewSize":35,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "reuseModel": true,
  "selectable": false,
  "automaticCombatReady": false,

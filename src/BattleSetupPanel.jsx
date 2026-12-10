@@ -1,3 +1,5 @@
+import {scenarioMapCells} from '../shared/planet-cracker-scenario-ui.mjs';
+import {ScenarioHexOverlay,ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {landscapePoint,landscapeBoardFrame} from '../shared/map-camera.mjs';
 import {landscapeFacingDegrees,FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import React, {useState} from 'react';
@@ -17,13 +19,14 @@ export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,
  </div></section>;
 }
 
-export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[],environment}) {
+export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[],environment,scenarioObjects,planetCrackerOptions}) {
   const [editing,setEditing]=useState(0),theme=mapEnvironment(environment);
   const map=MAP_PRESETS[mapPreset]||MAP_PRESETS.standard,{columns,rows,shape}=map;
   const size=7, dx=Math.sqrt(3)*size, dy=1.5*size, margin=12;
   const frame=landscapeBoardFrame(map),ratio=size/12;
   const xy=(q,r)=>{const p=landscapePoint(dx*(q+r/2),dy*r);return {x:margin+p.x-frame.minX*ratio,y:margin+p.z-frame.minZ*ratio};};
   const width=2*margin+frame.width*ratio,height=2*margin+frame.depth*ratio;
+  const scenarioCells=scenarioMapCells(map,scenarioObjects,planetCrackerOptions);
   const choose=(i,key,value)=>onChange(positions.map((p,j)=>j===i?{...p,[key]:value}:p));
   const setFacing=(i,value)=>choose(i,'facing',value);
   return <section className="starting-position" aria-labelledby="starting-position-title">
@@ -38,8 +41,9 @@ export function StartingPositions({mapPreset, positions, onChange, disabled,labe
       <div className="starting-map-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="starting-map" data-board-shape={shape||"axial"} role="img" aria-label={`Starting position map, ${columns} columns by ${rows} rows`}>
         <rect width={width} height={height} rx="8" fill={theme.fallback}/><image href={theme.background} width={width} height={height} preserveAspectRatio="xMidYMid slice" pointerEvents="none"/>
         {Array.from(boardHexes(map),({q,r})=>{const p=xy(q,r);return <polygon data-q={q} data-r={r} key={`${q}-${r}`} onClick={()=>!disabled&&onChange(positions.map((item,j)=>j===editing?{...item,q,r}:item))} points={Array.from({length:6},(_,k)=>`${p.x+size*Math.cos((60*k-30)*Math.PI/180)},${p.y+size*Math.sin((60*k-30)*Math.PI/180)}`).join(' ')} fill="transparent" stroke={theme.grid} strokeOpacity=".72" strokeWidth=".7"/>})}
+        <ScenarioHexOverlay cells={scenarioCells} xy={xy} size={size}/>
         {positions.map((p,i)=>{const c=xy(p.q,p.r);return <g key={i} pointerEvents="none" transform={`translate(${c.x} ${c.y})`}><circle r="6" fill={i?'#d8ad77':'#82d3ed'} stroke="white"/><path d="M0 -12 L4 -4 L0 -6 L-4 -4 Z" fill="#fff" transform={`rotate(${landscapeFacingDegrees(p.facing)})`}/><text y="17" textAnchor="middle" fill="white" fontSize="8">{labels[i]||('Ship '+(i+1))}</text></g>})}
-      </svg></div>
+      </svg><ScenarioMapLegend objects={scenarioObjects} cells={scenarioCells}/></div>
     </div>
   </section>;
 }
