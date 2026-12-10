@@ -237,3 +237,6 @@ Stage 4: guided and Chromium specialist acceptance passed on 8db35b6 (run 484343
 
 
 Strike Cruiser registration candidate (PR 228): original supplied Version 1: 2E/WA PDF SHA-256 b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10; normal importer dry run and --apply executed against exact checkout 353921f with local original. 26 systems, 672 damage cells, 5 weapon mounts. All generated registration blobs matched local importer Git hashes; source activation verification returned no issues. Enabled candidate, no model required (token fallback), 2950 CP, source-backed 33% cap. Consolidated gate and focused typography verification required before merge. Original PDF remains outside Git.
+
+
+Planet-Killer stage: reusable deterministic Planet-Cracker Beam rules foundation proposed separately from source hull registration. Source p89 / PDF p90 and original 2E/SF SCS reviewed. Scenario earliest firing turn, once-per-battle, destroyed command/beam restrictions, four-hex area removal and stellar exemptions. No live battle command, persistent scenario-object representation or activation yet. Focused tests added; CI pending.
