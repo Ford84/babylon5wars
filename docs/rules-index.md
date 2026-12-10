@@ -390,3 +390,7 @@ Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Crui
 
 ## Shadow Stage 9 — Regeneration Outpost
 Original 2E/SF v2 SCS PDF p1; source reference, scenario valuation, stationary pivot, weighted structure and multi-hangar allocation helpers staged. Six isolated tests passed. No full import/activation. See docs/shadow-outpost.md.
+
+
+## Shadow Stage 10 — Telepathy and special scenarios
+Compendium PDF pp240–241,243; WotA printed pp57–58. Staged scenario policy, telepathy profile/relocation/temporary movement ledger, autonomous deployment plan, Energy Damping Field exposure, shutdown and rearming. Eleven isolated checks passed. See docs/shadow-special-scenarios.md. No enabled scenario.
