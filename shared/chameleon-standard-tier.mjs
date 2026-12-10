@@ -100,7 +100,7 @@ export function prepareCSSStandardTier(s,units,die){
 // ordinary workflow; private choices use the owning player's predeclared
 // preference order, or a deterministic digital-umpire fallback. This avoids
 // exposing a private hit through an extra required action.
-export function replayCSSStandardTier(tier,publicChoices={},die=null){
+export function replayCSSStandardTier(tier,publicChoices={},die=null,{interactivePrivate=false}={}){
  const choices=clone(tier.choices),privateChoices=clone(tier.privateChoices);
  for(const [id,v] of Object.entries(publicChoices))choices[id]={...choices[id],...v};
  for(const [id,v] of Object.entries(choices))privateChoices[id]={incoming:v.incoming,...privateChoices[id]};
@@ -176,7 +176,7 @@ export function replayCSSStandardTier(tier,publicChoices={},die=null){
   const r=adjudicateVorchanShipTier(args);
   if(r.complete)return {...r,privateChoices};
   const p=r.pending[0];
-  if(!p?.privateCSS)return {...r,privateChoices};
+  if(!p?.privateCSS||interactivePrivate)return {...r,privateChoices};
   const a=tier.attacks.find(x=>x.id===p.attackId),u=tier.snapshot.find(x=>x.id===a.targetId);
   const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming'}[p.type];
   if(!key||!p.choices?.length)fail('Incomplete private CSS journal');

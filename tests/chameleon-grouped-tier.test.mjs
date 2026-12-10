@@ -110,3 +110,35 @@ test('grouped fighter and ballistic apparent exposures stay in the apparent ledg
   assert.equal(t.advancedSystems,undefined);
  }
 });
+
+import {prepareCSSGroupedTier,replayCSSGroupedTier} from '../shared/chameleon-grouped-tier.mjs';
+import {queueCSSGroupedDamage,completeCSSGroupedDamage} from '../shared/chameleon-private-phase.mjs';
+import {privatePhaseView,privatePhaseActor} from '../shared/battle-private-phases.mjs';
+test('grouped private hit choices survive serialization and do not change public dice or phase',()=>{
+ let fixture;
+ // Search real reviewed hit-chart rolls, not a fabricated damage prompt.
+ for(let location=1;location<=20&&!fixture;location++){
+  const {target}=setup(),flight={...newSentriFlight(),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1};
+  const options={turn:1},roll=Array.from({length:20},(_,i)=>i+1).find(r=>compareFighterShipCSS(flight,target,options,r).hiddenHits>0);
+  let first=true;
+  const tier=prepareCSSGroupedTier({kind:'fighter',entries:[{flight,target,options}],targets:[target],turn:1},sides=>first?(first=false,roll):sides===20?location:Math.min(sides,9));
+  const r=replayCSSGroupedTier(tier,{interactivePrivate:true});
+  if(r.pending)fixture={tier,target,r};
+ }
+ assert.ok(fixture,'Expected a private defender choice from a source hit chart');
+ let {tier,target,r}=fixture;
+ let s={turn:1,status:'active',phase:'fire_resolution',locks:{p1:true,p2:true},ships:[target],cssGroupedTier:tier,journal:[]};
+ const tape=JSON.stringify(tier.publicTape),original=JSON.stringify(tier.states);
+ for(let i=0;r.pending&&i<100;i++){
+  queueCSSGroupedDamage(s,r.pending);s=JSON.parse(JSON.stringify(s));
+  assert.equal(privatePhaseActor(s),'p2');assert.equal(privatePhaseView(s,'p1'),null);
+  const task=privatePhaseView(s,'p2'),command={type:'private-phase-complete',taskId:task.id,value:task.choices[0]};
+  assert.equal(task.shipId,'b');
+  assert.throws(()=>completeCSSGroupedDamage(s,'p1',command));
+  completeCSSGroupedDamage(s,'p2',command);
+  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+ }
+ assert.equal(r.pending,undefined);assert.equal(s.phase,'fire_resolution');assert.deepEqual(s.journal,[]);
+ assert.equal(JSON.stringify(s.cssGroupedTier.states),original);assert.equal(JSON.stringify(r.publicTape),tape);
+ assert.ok(marked(r.states.b.real)>0);assert.equal(privatePhaseActor(s),null);
+});

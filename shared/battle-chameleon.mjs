@@ -5,6 +5,7 @@ import {initialiseCSSDefences,cssConventionalDefencesSupported,publicCSSAdaptive
 import {chameleonDisguiseAllowed,chameleonEquipmentIssues,initialiseChameleon,chameleonDisguised,chameleonOnline,chameleonObservers,revealChameleon,reconcileChameleon,chameleonPublicIdentity,classifyChameleonHit,commitApparentDamage,apparentSignature} from './chameleon-sensors.mjs';
 import {impossibleApparentAcceleration,apparentWeaponsCompatible,apparentMovementStep} from './chameleon-observation.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
 const trial=u=>u.private_state?.trial;
 const fail=m=>{throw new RangeError(m);};
 export function prepareChameleonTrial(hull,design,lookup,newDamage){
@@ -77,6 +78,24 @@ export function revealForObservedGuns(s,u,shots,lookup){
  const observed=shots.map(shot=>({weaponId:real.weaponMounts.find(m=>m.id===shot.mountId)?.weaponId,mode:shot.mode}));
  if(!apparentWeaponsCompatible(apparent,observed))storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
 }
+// Kitchen Sink p195 §10.6.1: a publicly observable action impossible
+// for the apparent hull reveals the disguise. Use validated carrier events,
+// not submitted orders or private aboard maintenance. Printed capacity and
+// launch/recovery rate are necessary bounds; no invented fighter allowance.
+export function revealForObservedHangar(s,u,events,lookup){
+ const old=trial(u)?.chameleon;if(!chameleonDisguised(old))return;
+ const h=lookup(old.disguiseHullId);if(!h)fail('Missing apparent hull');
+ const observed=events.filter(e=>e.shipId===u.id&&['fighter_flight_launched','fighters_recovered','shuttle_launched','shuttle_recovered'].includes(e.type));
+ if(!observed.length)return;
+ const fighterEvents=observed.filter(e=>e.type==='fighter_flight_launched'||e.type==='fighters_recovered');
+ const count=xs=>xs.reduce((n,e)=>n+(e.count??1),0);
+ const fighterCount=count(fighterEvents),shuttleCount=observed.length-fighterEvents.length;
+ const flightType=e=>s.fighterFlights.find(f=>f.id===e.flightId)?.flightType??s.fighterFlights.find(f=>f.id===e.from)?.flightType;
+ const hangar=h.hangar,track=h.scs.systems.find(x=>x.id==='hangar');
+ const lost=track&&(old.apparentDamage?.tracks?.[track.id]?.marked??0)>=track.boxes;
+ const impossible=lost||!hangar||count(observed)>(h.hangarRate??2)||fighterCount>(hangar.fighters??0)||shuttleCount>(hangar.shuttles??0)||fighterEvents.some(e=>{const type=flightType(e);return !type||!fighterAllowedInHangar(h,fighterFlightData(type));});
+ if(impossible)storeReveal(s,u,old,revealChameleon(old,'incompatible-action',s.turn));
+}
 // Ordinary activation announcements disclose power, not readiness or charge history.
 export function publicWeaponActivation(u,hull,turn,condition){
  const c=chameleonCondition(u,turn,condition);
@@ -96,7 +115,7 @@ export function projectedChameleonShip(s,u,playerId,lookup,condition){
   for(const id of forced)if(Object.hasOwn(signature,id))signature[id]=false;
  }
  const p=chameleonPublicIdentity(css,{real,apparent,realDamage:t.condition.damage,condition:c,apparentWeaponStatus:signature});
- return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus,...(disguise&&css.apparentDefences?.advancedSystems?.graviticPower?.turn===s.turn?{activeGraviticShields:[...css.apparentDefences.advancedSystems.graviticPower.active]}:{}),...(publicCSSAdaptiveArmour(css)!==null?{adaptiveArmour:publicCSSAdaptiveArmour(css)}:{})}};
+ return {id:u.id,owner_id:u.owner_id,label:disguise?p.label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:p.libraryId,hullClass:p.hullClass,trial:true,damage:{...p.damage,libraryId:p.libraryId},weaponStatus:p.weaponStatus,...(disguise&&css.apparentDefences?.advancedSystems?.graviticPower?.turn===s.turn?{activeGraviticShields:[...css.apparentDefences.advancedSystems.graviticPower.active]}:{}),...(publicCSSAdaptiveArmour(css)!==null?{adaptiveArmour:publicCSSAdaptiveArmour(css)}:{})}};
 }
 // Shared dual-hit dispatch contract for combat-tier adapters. Both thresholds must
 // be obtained from the ordinary targeting engine. Caller supplies authoritative
