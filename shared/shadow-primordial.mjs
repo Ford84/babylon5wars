@@ -113,15 +113,17 @@ export function buildPrimordialShadow(h,resolveWeapon){
 }
 
 export function primordialProfileIssues(h){
- if(!h?.shadow?.primordial&&!isNativePrimordial(h)&&!h?.primordialUpgrade)return [];
+ if(!h?.shadow?.primordial&&shadowSource(h)?.era!=='Primordial'&&!h?.primordialUpgrade)return [];
  const s=shadowSource(h),issues=[],bad=(path,message)=>issues.push({path,message});
+ const additionalPoints=h.shadowEnhancements?.points??0;
+ if(!uint(additionalPoints))bad('shadowEnhancements.points','Invalid enhancement valuation');
  if(!hasPrimordialShadow(h))bad('shadow.primordial','Requires source-locked native or derived Primordial Shadow vessel');
  if(h.serviceLabel!=='Primordial')bad('serviceLabel','Primordial label required');
  if(s?.era==='Primordial'){
-  if(h.primordialUpgrade||h.combatPoints!==s.points||h.initiativeBonus!==3)bad('primordialUpgrade','Native Battle Cruiser statistics already include Primordial benefits');
+  if(h.primordialUpgrade||h.combatPoints!==s.points+additionalPoints||h.initiativeBonus!==3)bad('primordialUpgrade','Native Battle Cruiser statistics already include Primordial benefits');
   if(h.limitedDeploymentPercent!==33)bad('limitedDeploymentPercent','Printed Battle Cruiser restriction is 33%');
  }else if(s?.upgrade){
-  if(h.combatPoints!==s.points*6/5||h.primordialUpgrade?.upgradePoints!==s.points/5||h.class!==s.class||h.initiativeBonus!==s.initiativeBonus+1)bad('primordialUpgrade','Wrong source upgrade valuation or class');
+  if(h.combatPoints!==s.points*6/5+additionalPoints||h.primordialUpgrade?.upgradePoints!==s.points/5||h.class!==s.class||h.initiativeBonus!==s.initiativeBonus+1)bad('primordialUpgrade','Wrong source upgrade valuation or class');
   if(h.weaponMounts?.some(m=>m.weaponId==='light-molecular-slicer-beam')||h.primordialUpgrade?.weaponUpgrades?.some(u=>upgrades[u.from]!==u.to||!h.weaponMounts?.some(m=>m.id===u.mountId&&m.weaponId===u.to)))bad('primordialUpgrade.weaponUpgrades','Apply the slicer replacements exactly once');
  }
  return issues;
@@ -187,6 +189,7 @@ export function additionalTendrilQuote(h,{portId,starboardId,capacity}){
 
 export function planShadowEnhancements(h,{diffuserIncreases=[],additionalTendrils=null}={}){
  if(!Array.isArray(diffuserIncreases)||h.shadowEnhancements)fail('Enhancements are selected once against the standard layout');
+ if(!diffuserIncreases.length&&!additionalTendrils)fail('Select at least one Shadow enhancement');
  const n=copy(h),used=new Set(),increases=[];let points=0;
  for(const r of diffuserIncreases){
   const q=diffuserIncreaseQuote(n,r);
@@ -204,7 +207,11 @@ export function planShadowEnhancements(h,{diffuserIncreases=[],additionalTendril
   }
  }
  n.shadowEnhancements={diffuserIncreases:increases,additionalTendrils:extra,points,source:'Wars of the Ancients pp58–59'};
- n.combatPoints+=points;n.selectable=false;n.automaticCombatReady=false;n.completeForAutomaticCombat=false;
+ n.combatPoints+=points;
+ // Distinguish draft identities from the parent; the final importer assigns
+ // a source-reviewed ID tied to the actual enhanced SCS and its fingerprint.
+ n.id=h.id+'-enhanced-'+increases.map(q=>encodeURIComponent(q.portId)+'-'+encodeURIComponent(q.starboardId)+'-'+q.increase).concat(extra?['tendrils-'+encodeURIComponent(extra.portId)+'-'+encodeURIComponent(extra.starboardId)+'-'+extra.capacity]:[]).join('_');
+ n.name=h.name+' (Enhanced)';n.selectable=false;n.automaticCombatReady=false;n.completeForAutomaticCombat=false;
  n.verification={...n.verification,readyForCombat:false,activationBlocked:['Enhanced diffuser labels and tendril SCS geometry require source review']};delete n.activationEvidence;
  return n;
 }
@@ -225,4 +232,34 @@ export function shadowFighterControl(f,carriers,carrierAvailable){
 export function autonomousShadowPurchase(count){
  if(!uint(count)||count<1||count>6)fail('Autonomous Shadow flight must contain 1–6 fighters');
  return {count,points:count*150,linkedStructureBoxes:0,initiativeBonus:17,offensiveBonus:6};
+}
+
+export function shadowEnhancementIssues(h){
+ if(h?.shadowEnhancements===undefined)return [];
+ try{
+  const e=h.shadowEnhancements;
+  if(!e||!uint(e.points)||!Array.isArray(e.diffuserIncreases))fail('Missing enhancement purchase record');
+  const before=copy(h);delete before.shadowEnhancements;
+  if(!uint(before.combatPoints)||before.combatPoints<e.points)fail('Invalid enhancement points');
+  before.combatPoints-=e.points;
+  const extra=e.additionalTendrils??null;
+  if(extra){
+   for(const id of [extra.portId,extra.starboardId]){
+    const d=before.shadow.diffusers.find(x=>x.systemId===id),t=d?.tendrils.filter(x=>x.id===id+':extra-tendril')??[];
+    if(t.length!==1||t[0].capacity!==extra.capacity)fail('Missing added tendril');
+    d.tendrils=d.tendrils.filter(x=>x.id!==id+':extra-tendril');
+   }
+  }
+  for(const q of e.diffuserIncreases){
+   for(const id of [q.portId,q.starboardId]){
+    const d=before.shadow.diffusers.find(x=>x.systemId===id);
+    if(!d||d.dischargeRate!==q.newRate)fail('Diffuser rating differs from purchase');
+    d.dischargeRate=q.oldRate;
+   }
+  }
+  const plan=planShadowEnhancements(before,{diffuserIncreases:e.diffuserIncreases.map(({portId,starboardId,increase})=>({portId,starboardId,increase})),additionalTendrils:extra?{portId:extra.portId,starboardId:extra.starboardId,capacity:extra.capacity}:null});
+  const want=plan.shadowEnhancements;
+  if(want.points!==e.points||JSON.stringify(want.diffuserIncreases)!==JSON.stringify(e.diffuserIncreases)||JSON.stringify(want.additionalTendrils)!==JSON.stringify(extra)||JSON.stringify(plan.shadow.diffusers)!==JSON.stringify(h.shadow.diffusers))fail('Inconsistent Shadow enhancement purchase or layout');
+  return [];
+ }catch(err){return [{path:'shadowEnhancements',message:err.message}];}
 }

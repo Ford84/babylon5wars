@@ -384,3 +384,5 @@ Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/
 Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Cruiser and Ancient Shadow cards. Staged source-locked upgrades, pilot first-hit/pain rules, era exclusions/33% limit, telepathy eligibility and pricing, autonomous fighter modifiers and symmetric diffuser/tendril enhancement planner. Eleven isolated cases passed; no activation. See docs/shadow-primordial.md.
 
 - Stage 8 follow-up: original WotA p59 explicitly permits one-turn Heavy Slicer Piercing; staged profile and tests now follow text while preserving SCS discrepancy. Autonomous fighter status derived from carrier presence and applies -3 initiative/-2 offensive; independent scenario purchase helper only. Source initiative check and roster preview added.
+
+- Stage 8 final validation: combined enhancement cost, native pilot capability, unique draft identities, 15 isolated core checks passed, three integration cases authored. Shared optional higher-level Ancients and accelerated jump charging explicitly outside this upgrade.
