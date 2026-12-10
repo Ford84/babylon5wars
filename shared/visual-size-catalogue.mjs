@@ -1,66 +1,78 @@
-// Visual-only scale proposal. No combat class, model file, SCS or saved state is modified.
-// Cruiser = 14 map units and 28 viewer units, matching the existing Shadow baseline.
+// Visual only. Sharlin / heavy cruiser = 100%, 17.5 map units and 35 viewer units.
+// Preserve the existing Sharlin extent; installations retain their former absolute sizes.
+// Shadow and Vorlon mobile craft use 1.25 times the younger-race category.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
-    "percent": 12
+    "percent": 10
   },
   "shuttle": {
     "label": "Shuttle / breaching pod",
-    "percent": 20
+    "percent": 15
   },
   "patrol": {
     "label": "Patrol boat / light combat vessel",
-    "percent": 25
+    "percent": 20
   },
   "destroyer": {
     "label": "Scout / destroyer",
-    "percent": 35
+    "percent": 30
   },
   "frigate": {
     "label": "Frigate / gunship",
-    "percent": 50
+    "percent": 40
   },
   "lightCruiser": {
     "label": "Light / patrol cruiser",
-    "percent": 70
+    "percent": 60
   },
   "cruiser": {
     "label": "Standard cruiser / carrier",
-    "percent": 100
+    "percent": 80
   },
   "heavyCruiser": {
     "label": "Heavy cruiser / heavy carrier",
-    "percent": 125
+    "percent": 100
   },
   "battlecruiser": {
     "label": "Battlecruiser",
-    "percent": 150
+    "percent": 125
   },
   "battleship": {
     "label": "Battleship / dreadnought",
-    "percent": 175
+    "percent": 150
   },
   "superheavy": {
     "label": "Superheavy vessel",
-    "percent": 200
+    "percent": 175
   },
   "satellite": {
     "label": "Orbital satellite (provisional)",
-    "percent": 25,
+    "percent": 20,
     "provisional": true
   },
   "civilianStation": {
     "label": "Civilian station (provisional)",
-    "percent": 250,
+    "percent": 200,
     "provisional": true
   },
   "starbase": {
     "label": "Military starbase (provisional)",
-    "percent": 300,
+    "percent": 240,
     "provisional": true
   }
-}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
+}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
+export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
+export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
+ if(row.provisional)return [id,row];
+ const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
+ return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
+})));
+export function firstOneVisualRace(record){
+ // Explicit faction takes precedence; technology and borrowed meshes do not confer scale.
+ if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
+ return /^(?:shadow|vorlon)-/i.test(record?.id??'');
+}
 const familyGroups={
   "patrol": [
     "vorlon-transport",
@@ -277,7 +289,9 @@ const familyGroups={
 export const VISUAL_HULL_FAMILIES=Object.freeze(Object.fromEntries(Object.entries(familyGroups).flatMap(([category,families])=>families.map(id=>[id,category]))));
 const assetGroups={
   "fighter": [
-    "shadow-fighter"
+    "shadow-fighter",
+    "vorlon-heavy-fighter",
+    "vorlon-heavy-fighter-open"
   ],
   "shuttle": [
     "centauri-larisi-rc1",
@@ -288,7 +302,12 @@ const assetGroups={
     "narn-breaching-pod"
   ],
   "destroyer": [
-    "shadow-scout-destroyer"
+    "shadow-scout-destroyer",
+    "vorlon-destroyer",
+    "vorlon-destroyer-open"
+  ],
+  "patrol": [
+    "vorlon-transport-open"
   ],
   "lightCruiser": [
     "shadow-patrol-cruiser"
@@ -327,5 +346,5 @@ export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set
  // Unknown assets deliberately require review; never guess a class from a name.
  return null;
 }
-export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?STANDARD_VISUAL_SIZES[category]:null;}
+export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;}
 export function visualSizeCatalogue(records,options={}){const byId=new Map(records.map(r=>[r.id,r]));const lookup=options.lookup??(id=>byId.get(id));return records.map(record=>({id:record.id,name:record.name??record.label??record.id,faction:record.faction,category:visualSizeCategory(record,{...options,lookup}),size:visualSizeFor(record,{...options,lookup})}));}
