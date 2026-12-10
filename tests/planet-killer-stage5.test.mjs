@@ -21,11 +21,11 @@ const units=s=>[...s.ships,...activeShuttles(s).map(shuttleCombatUnit),...active
 const die=(n,ctx)=>n===20?(ctx?.label?.includes('Initiative')?(ctx.actorId==='p1'?2:19):ctx?.label?.includes('Primary')?8:ctx?.label?.includes('Location')?16:1):n;
 const object=(id,kind,hexes,hazardIds=[])=>({id,kind,label:id,hexes,hazardIds});
 const hex=(q,r=10)=>({q,r});
-function fixture({readyTurn=1,extraEnemy=false,opposingBeam=false,combatFlow='guided'}={}){
- const specs=[{id:'pk',ownerId:'p1',catalogId:PK,q:5,r:10,facing:1},{id:'victim',ownerId:'p2',catalogId:opposingBeam?PK:V,q:9,r:10,facing:4},...(extraEnemy?[{id:'outside',ownerId:'p2',catalogId:V,q:13,r:10,facing:4}]:[])];
+function fixture({readyTurn=1,extraEnemy=false,opposingBeam=false,combatFlow='guided',clearReturnLane=false}={}){
+ const specs=[{id:'pk',ownerId:'p1',catalogId:PK,q:5,r:10,facing:1},{id:'victim',ownerId:'p2',catalogId:opposingBeam?PK:V,q:clearReturnLane?6:9,r:10,facing:4},...(extraEnemy?[{id:'outside',ownerId:'p2',catalogId:V,q:13,r:10,facing:4}]:[])];
  const entries=validateFleet(specs.map(({id,...e})=>({...e,speed:0,fighterFlights:{}})),players,'standard','free');
  const rows=entries.map((e,i)=>{const h=hullProfile(e.catalogId);return {id:specs[i].id,label:h.name,owner_id:e.ownerId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:e.fighterFlights}}};});
- const scenario={...SCENARIO_RULES,vorlonStartingCharge:{pk:{power_capacitor:0}},terrainHazards:[{id:'planet-linked',type:'asteroid',hexes:[hex(6,11)]},{id:'star-linked',type:'asteroid',hexes:[hex(8,11)]},{id:'unlinked',type:'asteroid',hexes:[hex(7),hex(7,11)]}],planetCracker:{readyTurn,objects:[object('planet','planet',[hex(6),hex(6,11)],['planet-linked']),object('star','star',[hex(8)],['star-linked']),object('moon','moon',[hex(10)]),object('dust','dust',[hex(7)])]}};
+ const scenario={...SCENARIO_RULES,vorlonStartingCharge:{pk:{power_capacitor:0}},terrainHazards:[{id:'planet-linked',type:'asteroid',hexes:[hex(6,11)]},{id:'star-linked',type:'asteroid',hexes:[hex(8,11)]},{id:'unlinked',type:'asteroid',hexes:[hex(7),hex(7,11)]}],planetCracker:{readyTurn,objects:[object('planet','planet',[hex(clearReturnLane?9:6),hex(6,11)],['planet-linked']),object('star','star',[hex(8)],['star-linked']),object('moon','moon',[hex(10)]),object('dust','dust',[hex(7)])]}};
  return createBattle(rows,players,'standard',{operations:true,combatFlow,scenario});
 }
 function defaultCommand(s,actor,view){let cmd;
@@ -68,7 +68,7 @@ function play(initial,{fireTurn=1,returnFire=false,stop=s=>s.status==='finished'
  return {s,events,observations,committed,hidden,returnOrders,steps};
 }
 for(const combatFlow of ['guided','automatic'])test('registered '+combatFlow+' battle: delayed beam, simultaneous conventional fire, victory and actual damage',()=>{
- const result=play(fixture({readyTurn:2,combatFlow}),{fireTurn:2,returnFire:true});
+ const result=play(fixture({readyTurn:2,combatFlow,clearReturnLane:true}),{fireTurn:2,returnFire:true});
  const {s,events}=result;assert.equal(s.status,'finished');assert.equal(s.winner,'p1');assert.equal(result.committed,1);assert.ok(result.hidden>=1);assert.equal(result.returnOrders,1);
  const beams=events.filter(e=>e.type==='planet_cracker_fired');assert.equal(beams.length,1);assert.equal(beams[0].turn,2);assert.deepEqual(beams[0].hexes,[6,7,8,9].map(q=>hex(q)));assert.deepEqual(beams[0].removedUnits,['victim']);assert.deepEqual(beams[0].removedObjects,['planet']);
  const ordinary=events.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks);assert.ok(ordinary.some(a=>a.shipId==='victim'&&a.targetId==='pk'&&a.hit&&a.damageDice.length>0),'Simultaneous conventional return fire must actually hit');
