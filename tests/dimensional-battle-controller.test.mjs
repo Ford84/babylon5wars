@@ -44,3 +44,22 @@ test('real jump formation transfers an operational ship and its aboard craft at 
  assert.ok(!s.boards.find(b=>b.locationId!==home&&b.battle.ships.some(x=>x.id==='a1')));
  assert.equal(s.topology.units.find(x=>x.id==='a1').locationId,home);
 });
+
+// Source-backed generic capability admission is exercised with different hulls,
+// not merely a mocked First One flag.
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {dimensionalHullAdmission} from '../shared/first-one-release-policy.mjs';
+test('each newly admitted reviewed hull runs a complete real guided local turn',()=>{
+ const eligible=HULL_PROFILES.filter(x=>dimensionalHullAdmission(x).allowed);
+ assert.ok(eligible.length>2);
+ for(const hull of eligible){
+  const fleet=rows.slice(0,2).map(r=>({...r,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,firstOneEra:'primordial',fighterFlights:{}}}}));
+  let s=createOperationalDimensionalBattle(fleet,players,{agreement:['a','b']}),steps=0;
+  while(s.turn===1&&s.status==='active'&&steps++<300){const b=s.boards.find(b=>requiredActors(b.battle).length);assert.ok(b,hull.id);const actor=requiredActors(b.battle)[0];s=step(s,b,actor,defaultCommand(b.battle,actor));}
+  assert.equal(s.turn,2,hull.id);assert.equal(s.status,'active',hull.id);
+ }
+});
+test('actual tractor attach, release and consent fields cannot bypass trial scope',()=>{
+ const s=make(),b=s.boards[0];
+ for(const orders of [{attach:[{sourceId:'a1',beamId:'fake',targetId:'b1'}]},{release:['fake']},{consent:['a1']},{attach:'invalid'}])assert.throws(()=>step(s,b,'a',{type:'tractor-orders',...orders}),/No tractor links/);
+});

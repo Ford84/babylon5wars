@@ -267,3 +267,6 @@ Stage 5 second verification (58d2c00, run 48595743927): 36/36 focused rules test
 
 ## FO8 — dimensional combat research
 Separate locality ledger, guarded transition closure, SFA reserves, owner-filtered scans and global primary absence policy implemented in shared/dimensional-combat.mjs. Production remains single-map. Full controller/Worker/UI integration and drive/scatter acceptance pending; see docs/first-one-fo8.md.
+
+## FO9 — universal integration candidate
+Shared capability/equipment admission replaces two-hull dimensional allowlists; actual reviewed hulls exercise the local reducer in the acceptance matrix. No new SCS data or activation records. Explicit capability denials and powered scans enforced, tractor payload gate corrected. See docs/first-one-fo9.md for open release gates. No production deployment or merge; full browser and special-drive acceptance pending.

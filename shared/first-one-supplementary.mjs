@@ -31,12 +31,13 @@ export function interceptWithYoungerDoubledRating({base,defenderProfile,incoming
 }
 export function canScanDimension({sourceProfile,options={},targetDimension,sourceDimension,friendlyPresent=false,observedEnemyTransition=false,beaconPresent=false}={}){
  const c=firstOneSupplementaryOptions(options);
- return !!(c.crossDimensionalSensors&&hasFirstOneCapability(sourceProfile,'dimensionalCombat')&&targetDimension!==sourceDimension&&(friendlyPresent||observedEnemyTransition||beaconPresent));
+ const normalPair=['normal-space','hyperspace'].includes(sourceDimension)&&['normal-space','hyperspace'].includes(targetDimension);
+ return !!(c.crossDimensionalSensors&&hasFirstOneCapability(sourceProfile,'advancedSensors')&&(normalPair||hasFirstOneCapability(sourceProfile,'dimensionalCombat'))&&targetDimension!==sourceDimension&&(friendlyPresent||observedEnemyTransition||beaconPresent));
 }
 export function jumpPointOriginVisible({observerProfile,creatorProfile,driveType='standard',options={}}={}){
  const c=firstOneSupplementaryOptions(options);
  if(['traveller','phasing','extra-dimensional'].includes(driveType))return false;
- return !(c.concealJumpPointOrigins&&isFirstOneTechnology(creatorProfile)&&!hasFirstOneCapability(observerProfile,'advancedSensors'));
+ return !(c.concealJumpPointOrigins&&isFirstOneTechnology(creatorProfile)&&(driveType==='advanced'||!hasFirstOneCapability(observerProfile,'advancedSensors')));
 }
 export function driveAvoidsScatter(driveType,options={}){
  const c=firstOneSupplementaryOptions(options);

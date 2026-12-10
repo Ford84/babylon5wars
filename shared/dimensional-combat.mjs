@@ -3,7 +3,7 @@
 // drive readiness, dice, movement snapshots, or visibility flags are trusted.
 import {MAP_PRESETS,boardContains,boardHexAt} from './battle-setup.mjs';
 import {isFirstOneTechnology,hasFirstOneCapability} from './first-one-technology.mjs';
-import {firstOneSupplementaryOptions,driveAvoidsScatter,jumpPointOriginVisible} from './first-one-supplementary.mjs';
+import {firstOneSupplementaryOptions,driveAvoidsScatter,jumpPointOriginVisible,canScanDimension} from './first-one-supplementary.mjs';
 const fail=m=>{throw new RangeError(m)};
 const check=(ok,m)=>{if(!ok)fail(m)};
 const id=x=>typeof x==='string'&&x.length>0&&x.length<=128;
@@ -34,7 +34,7 @@ const beacon=(s,loc)=>s.beacons.includes(loc);
 const knows=(s,owner,loc)=>presence(s,owner,loc)||observed(s,owner,loc)||beacon(s,loc);
 const profileOf=(u,resolve)=>{const p=resolve(u.hullId);check(p,'Unverified dimensional hull');return p};
 function capableScan(p,source,destination,s){
- return s.options.crossDimensionalSensors&&hasFirstOneCapability(p,'advancedSensors')&&source!==destination&&permitted(s,p,destination)&&permitted(s,p,source);
+ return canScanDimension({sourceProfile:p,options:s.options,sourceDimension:source,targetDimension:destination,friendlyPresent:true})&&permitted(s,p,destination)&&permitted(s,p,source);
 }
 export function createDimensionalScenario({owners,units,mapPreset='standard',primaryDimension='normal-space',simultaneous=true,options={},maximumLocations=16,extraDimensions=[],beaconOnPrimary=false},resolveProfile){
  check(typeof resolveProfile==='function','Authoritative hull resolver required');
@@ -183,11 +183,11 @@ export function finishDimensionalTurn(state){
 }
 // Read model: no hidden location identifiers, hull IDs, labels, damage,
 // speed, orders or opposing journal entries from unobserved maps.
-export function dimensionalView(s,ownerId,resolveProfile){
+export function dimensionalView(s,ownerId,resolveProfile,{sensorOperational=()=>true}={}){
  check(s.owners.includes(ownerId),'Unknown dimensional observer');
  const visible=s.locations.flatMap(loc=>{
   const local=presence(s,ownerId,loc.id);
-  const scan=!local&&knows(s,ownerId,loc.id)&&s.units.some(u=>alive(u)&&u.ownerId===ownerId&&capableScan(profileOf(u,resolveProfile),board(s,u.locationId).dimension,loc.dimension,s));
+  const scan=!local&&knows(s,ownerId,loc.id)&&s.units.some(u=>alive(u)&&u.ownerId===ownerId&&sensorOperational(u)&&capableScan(profileOf(u,resolveProfile),board(s,u.locationId).dimension,loc.dimension,s));
   if(!local&&!scan&&loc.id!==s.primaryLocationId)return [];
   return [{id:loc.id,dimension:loc.dimension,mapPreset:loc.mapPreset,local,scan,contacts:local||scan?s.units.filter(u=>alive(u)&&u.locationId===loc.id).map(u=>({id:u.ownerId===ownerId?u.id:undefined,ownerId:u.ownerId===ownerId?ownerId:undefined,class:profileOf(u,resolveProfile).class,q:u.q,r:u.r,facing:u.facing,...(u.ownerId===ownerId?{speed:u.speed,motionFacing:u.motionFacing,rolled:u.rolled}:{})})):[]}];
  });

@@ -1,0 +1,14 @@
+# FO9 — Universal capability integration and acceptance
+Stacked on FO8 #266, baseline 06bb5e11f9bfd5e7a116906ed4823ae0ac2417e5. Source: Kitchen Sink §§10.18.5–5.2 pp207–208, §10.18.10 pp210–211, §§12.6–12.6.3 pp265–266; activated hull registry and source-reviewed Vorlon equipment profiles. No source ship statistics or activation receipts modified.
+
+## Integration
+- A shared equipment/capability admission function replaces FO8's duplicate two-ID lists in Worker and operational controller. Reviewed capacitor drive lifecycle, verified jump-engine boxes and positive delay, advanced-race sensors, existing activation, supported class and compatible equipment are required. Archaic and modern reviewed weapon profiles reuse existing combat reducers. Carrier hulls may participate only without purchased fighters/other specialist loads. Planet-Killer, Transport without jump engine, CSS and unsupported craft remain blocked. No faction name grants a capability.
+- Explicit canonical technology/armour false overrides conflicting legacy values. Legacy descriptor objects remain supported; arbitrary strings, arrays and numbers cannot grant capability. Normal/hyperspace scanning uses advanced sensors; additional dimensions require explicit dimensional capability; live sensors must remain powered and intact. Advanced jump-point origins remain concealed unless friendly presence on both sides establishes the origin.
+- Tractor gate now checks the actual attach/release/consent payload rather than unrelated field names. No cross-map specialist links. Private setup displays capability-specific rejection reasons.
+- Report: node scripts/first-one-acceptance-report.mjs. The report inventories registered advanced/hybrid capability records and separates ordinary activated combat from dimensional admission; it is not a release certificate.
+
+## Acceptance
+Focused tests exercise every admitted registered hull for a real guided turn, previously tested transfer, canonical false/legacy precedence, sensor/drive policy and payload gates. Existing FO6–FO8 scenario restrictions preserved; latest CI must pass. No merge/deploy.
+
+## Open release gates
+The source supplies distinct Traveller departure-fire and damage exceptions, half/full phasing drive overload and diffuser/docking rules, EDJD abduction and EW/power-turn rules. The activated register has no reviewed operational special drive hulls. Do not activate these by inventing source data or treating them as an ordinary capacitor jump; a special-drive engine and source-reviewed equipment still required. Shadow/other Ancient-race and hybrid-specific hull activation remains separate source import work. FO6 combined hazards, FO7 optional linked combat, FO8 reserve beginning-of-turn variant, deployed craft transfers, boarding, linked ships and two-client browser acceptance remain outstanding. A green focused suite is not full universal acceptance.

@@ -3,19 +3,19 @@
 import {json,fail,readBody} from './http.mjs';
 import {fleetEntryFromStoredShip} from './battle-persistence.mjs';
 import {validateFleet,validateFleetPurchaseGroups} from '../shared/fleet-setup.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {dimensionalHullAdmission,dimensionalPurchaseAdmission} from '../shared/first-one-release-policy.mjs';
 import {createOperationalDimensionalBattle,executeOperationalDimensionalCommand,operationalDimensionalView} from '../shared/dimensional-battle-controller.mjs';
 const modes=['simultaneous','refuge'];
-const hulls=new Set(['vorlon-battle-destroyer-v2-2e-sf','vorlon-light-cruiser-v2-2e-sf']);
 const check=(ok,msg='Dimensional trial admission unavailable')=>{if(!ok)throw new RangeError(msg)};
 const trial=row=>JSON.parse(row.private_state_json).trial;
 export function dimensionalSetupEligible(game){return game.private_fleets===1&&game.mode==='multiplayer'&&!game.shipyard_test&&(game.map_environment??'normal-space')==='normal-space'&&(game.terrain_type??'clear-space')==='clear-space'&&!(game.terrain_hazards??[]).length&&(game.deployment_mode??'free')==='free';}
-const empty=o=>Object.values(o??{}).every(v=>v===0||v===false||v===null);
 export function validateDimensionalFleetChoice(game,fleet,mode,reserves=[]){
  check(mode===undefined||mode===null||modes.includes(mode),'Invalid dimensional agreement');
  check(Array.isArray(reserves)&&reserves.every(i=>Number.isInteger(i)&&i>=0&&i<fleet.length)&&new Set(reserves).size===reserves.length,'Invalid reserve selection');
  if(!mode){check(!reserves.length,'Reserve selection requires dimensional agreement');return;}
  check(dimensionalSetupEligible(game),'Dimensional trial requires a clear normal-space private multiplayer free-deployment game');
- check(fleet.every(x=>hulls.has(x.catalogId)&&empty(x.fighterFlights)&&!x.combatFlyers&&empty(x.boarding)&&empty(x.hangarConversions)&&empty(x.missileLoadout)),'Dimensional trial supports reviewed Vorlon Battle Destroyers and Light Cruisers only, without specialist purchases');
+ check(fleet.every(x=>dimensionalHullAdmission(hullProfile(x.catalogId)).allowed&&dimensionalPurchaseAdmission(x)),'Dimensional trial requires reviewed operational advanced-jump hulls without specialist purchases');
  check(mode==='simultaneous'||!reserves.length,'Refuge mode has no reserve boards');
  check(reserves.length<fleet.length,'At least one ship must deploy on the primary map');
 }
