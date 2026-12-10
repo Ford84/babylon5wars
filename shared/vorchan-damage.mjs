@@ -173,7 +173,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
   if(actualSelected){const sys=systems.get(actualSelected);structure=sys.kind==='structure'?actualSelected:sectionStructure(sys.section);}
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
   if(next.tracks[structure]?.marked===systems.get(structure)?.boxes&&structure!==primary)structure=primary;
-  const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
+  const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,hardened:armourContext.hardened,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
   const n=result.state;n.shipDestroyed=structureDestroyed(n,systems,'primary')||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
   return {requiresChoice:false,hit:{...hit,systemId:actualSelected},state:n,trace:result.trace,unallocated:0,powerLost:result.powerLost,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
  }

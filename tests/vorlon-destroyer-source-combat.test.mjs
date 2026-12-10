@@ -268,3 +268,15 @@ test('FO2 piercing warhead retains ballistic armour bonus in each actual SCS pat
  const r=advancePiercingMissile(a,state,{die:()=>{throw Error('Pinned SCS location dice required');}});
  assert.ok(r.trace.length>0);assert.equal(r.trace[0].armour,r.trace[0].currentArmour+2);assert.equal(r.trace[0].marked,Math.max(0,10-r.trace[0].armour));
 });
+
+test('FO2 hardened First One Shock uses half armour before structure power conversion on a real SCS track',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const x=setup(),state=x.t.condition.damage;
+ setClientBattleHulls([{...h,hardenedAdvancedArmour:true}]);
+ try{
+  const r=applyVorchanStandardVolley({state,attacker:x.v,target:x.b,damage:10,incoming:'forward',locationRoll:16,shock:true,weaponOrigin:'first-one',weaponCategory:'electromagnetic'});
+  assert.equal(r.trace[0].effectiveArmour,2);assert.equal(r.trace[0].convertedStructureDamage,8);assert.equal(r.powerLost,2);assert.equal(r.state.tracks.forward_structure.marked,0);
+  const ordinary=applyVorchanStandardVolley({state,attacker:x.v,target:x.b,damage:10,incoming:'forward',locationRoll:16,shock:true,weaponOrigin:'hybrid',weaponCategory:'electromagnetic'});
+  assert.equal(ordinary.state.tracks.forward_structure.marked,7);assert.equal(ordinary.state.shockPowerLoss??0,0);
+ }finally{setClientBattleHulls([h]);}
+});
