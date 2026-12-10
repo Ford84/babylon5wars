@@ -4,7 +4,7 @@ import {fleetDeploymentLimits,addFleetPurchase} from '../shared/fleet-setup.mjs'
 import {validateVorlonFighterDeployment,vorlonAssaultDeploymentProfile,fleetFirstOneEra,reviewedVorlonDeploymentHull,VORLON_ASSAULT_ID as A,VORLON_HEAVY_FIGHTER_ID as H} from '../shared/vorlon-deployment.mjs';
 import {fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
-import strike from '../ship-imports-pending/vorlon-strike-cruiser-v1-2e-wa/ship.json' with {type:'json'};
+import strike from '../ship-imports/vorlon-strike-cruiser-v1-2e-wa/ship.json' with {type:'json'};
 const C='vorlon-heavy-carrier-v2-2e-sf',members=[{user_id:'p1'}];
 const entry=(h,a,era)=>({ownerId:'p1',catalogId:C,fighterFlights:{[H]:h,[A]:a},...(era?{firstOneEra:era}:{})});
 test('Ancient limit counts one Heavy Fighter flight and one individual Assault Fighter as one family member',()=>{

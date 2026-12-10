@@ -2539,6 +2539,18 @@
         "schematic": "3271002e487068c6dc736b6ba2f3acb5b34b7fc4a46f28cd004eae912b2a8baa",
         "editable": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f"
       }
+    },
+    "vorlon-strike-cruiser-v1-2e-wa": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-strike-cruiser-v1-2e-wa",
+      "dataRevision": 1,
+      "sourceSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+      "sourceReview": "Compared original source text, system/individual fighter tracks, exact drawing rectangles, shaded arc glyphs, hit charts and printed weapon data; local Chromium actual bundled font checks and rebuilt static fallback. Specialist runtime activation is separate; no claim of complete battle acceptance.",
+      "recordSha256": "520f8c645ea607c400a8dc6e654db3a174c7e5ccc1e6e6d9fc2d3ba5867bd4b6",
+      "assets": {
+        "schematic": "727f62199190b5a69237f82e956244fac18730c78ab24f666703850976fcd3a2",
+        "editable": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a"
+      }
     }
   }
 }

@@ -1,0 +1,58 @@
+{
+  "sourceSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+  "sourceReview": "Original Version 1: 2E/WA PDF lists six unembedded source fonts (pdffonts: City-MediumItalic, OCR-A, OmniBlack, BadlocICG, EngraversGothicBT-Regular, City-Medium). Compared source artwork and actual editable text families and samples. Previous exact-SVG local Chromium review reports six loaded custom font faces, zero substitutions; rebuilt static fallback retained. Integrated Chromium check required for this registration.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Title and name/counter fields",
+      "samples": [
+        "Vorlon Strike Cruiser",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and system ratings",
+      "samples": [
+        "4",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Printed statistics and body text",
+      "samples": [
+        "Point Value: 2950"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "Italic special notes",
+      "samples": [
+        "Can have 2 points pre-assigned",
+        "Note: Non-interceptable"
+      ]
+    }
+  ]
+}
