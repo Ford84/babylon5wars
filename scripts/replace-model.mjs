@@ -124,10 +124,11 @@ function finalize(r){
  console.log(JSON.stringify(info));recordImport(r);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const [stage,path,input]=process.argv.slice(2),r=validateRequest(JSON.parse(readFileSync(path,'utf8')),{localInput:stage==='install'});
+ const [stage,path,input]=process.argv.slice(2),r=validateRequest(JSON.parse(readFileSync(path,'utf8')),{localInput:true});
  if(stage==='download'){
-  const res=spawnSync('curl',['--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--max-filesize',String(MAX),'--silent','--show-error','--output',input,r.url],{stdio:'inherit'});
-  assert.equal(res.status,0,'Dropbox download failed');
+  const packed=Buffer.concat([".model-transfer/part-00",".model-transfer/part-01",".model-transfer/part-02",".model-transfer/part-03",".model-transfer/part-04",".model-transfer/part-05",".model-transfer/part-06",".model-transfer/part-07",".model-transfer/part-08",".model-transfer/part-09",".model-transfer/part-10",".model-transfer/part-11",".model-transfer/part-12",".model-transfer/part-13",".model-transfer/part-14",".model-transfer/part-15"].map(p=>readFileSync(p)));
+  assert.equal(hash(packed),r.sha256,'Transferred bytes mismatch');
+  writeFileSync(input,packed);
  }else if(stage==='prepare'){prepare(r,input);writeFileSync(path,JSON.stringify(r,null,2)+'\n');}
  else if(stage==='needs-optimisation')console.log(Boolean(r.optimise||TACTICAL_VARIANTS[r.target]));
  else if(stage==='install'){assert.ok(!r.optimise&&!TACTICAL_VARIANTS[r.target],'Existing tactical variant: use the automated preparation workflow to regenerate it safely');prepare(r,input);recordImport(r);}
