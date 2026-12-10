@@ -276,3 +276,6 @@ The public model viewer uses fixed Forward (-Z) and Aft (+Z) grid markers, proje
 
 ## Grouped shield defence choices candidate
 Ordinary Defence and Damage groups incoming attacks by actual source, target and identical eligible shield set. Equal current hit and absorption protection receives a deterministic default; individual weapon/gun overrides and the original per-attack validated payload remain. Unequal protection needs a deliberate choice; sustained beam choices stay individual because absorption history can differ. Ballistic salvos retain their launch-specific choices with equivalent-shield defaults. Private CSS research interface unchanged. No combat rule, shield state, saved battle or server validation change. Focused tests added; exact-head CI pending.
+
+## Map artwork — 10 December 2026
+Nebula and Electromagnetic Storm backgrounds are registered alongside Normal Space and Hyperspace. Deployment previews and both battlefield renderers share the registry. Migration `20261210_map_artwork.sql` stores artwork independently of the existing physical environment constraint; older games retain their backgrounds. New artwork does not enable scenario terrain effects. Focused map/persistence tests and route checks run during preparation; deployment pending.

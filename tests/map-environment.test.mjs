@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync} from 'node:fs';
+import {gameBoard} from '../worker/game-access.mjs';
 import assert from 'node:assert/strict';
 import {MAP_ENVIRONMENTS,DEFAULT_MAP_ENVIRONMENT,isMapEnvironment,mapEnvironment} from '../shared/map-environment.mjs';
 import {createBattle,battleView,executeBattle} from '../shared/automated-battle.mjs';
@@ -11,7 +14,7 @@ test('map environment registry is explicit and rejects inherited or unknown valu
  assert.equal(DEFAULT_MAP_ENVIRONMENT,'normal-space');assert.equal(mapEnvironment(undefined).label,'Normal Space');
  assert.equal(mapEnvironment('hyperspace').background,'/images/maps/hyperspace.webp');
  for(const bad of ['toString','__proto__','unknown',null,42])assert.equal(isMapEnvironment(bad),false);
- assert.deepEqual(Object.keys(MAP_ENVIRONMENTS),['normal-space','hyperspace']);
+ assert.deepEqual(Object.keys(MAP_ENVIRONMENTS),['normal-space','hyperspace','nebula','electromagnetic-storm']);
 });
 test('scenario terrain is separate from map artwork and First One resistance bypasses nebula defence penalties',()=>{
  const rowsNow=rows(),normal=createBattle(rowsNow,members),nebula=createBattle(rowsNow,members,'standard',{scenario:{id:'nebula',label:'Nebula',terrain:'Nebula',terrainType:'nebula'}});
@@ -51,4 +54,34 @@ test('map environment survives battle state persistence and commands without alt
  assert.equal(battleView(hyper,'p1').mapEnvironment,'hyperspace');assert.equal(battleView(hyper,'p2').mapEnvironment,'hyperspace');
  delete normal.mapEnvironment;assert.equal(battleView(normal,'p1').mapEnvironment,'normal-space');
  assert.throws(()=>createBattle(rows(),members,'standard',{mapEnvironment:'invalid'}),/Invalid map environment/);
+});
+
+test('new map artwork persists independently of physical space and terrain rules',()=>{
+ for(const artwork of ['nebula','electromagnetic-storm']){
+  let battle=createBattle(rows(),members,'standard',{mapEnvironment:artwork});
+  assert.equal(battle.mapEnvironment,'normal-space');
+  assert.equal(battle.scenario.terrainType,'clear-space');
+  battle=executeBattle(JSON.parse(JSON.stringify(battle)),'p1',{type:'power'});
+  for(const owner of ['p1','p2'])assert.equal(battleView(battle,owner).mapEnvironment,artwork);
+  battle.mapEnvironment='hyperspace';
+  assert.equal(battleView(battle,'p1').mapEnvironment,'hyperspace');
+ }
+});
+
+test('map artwork migration preserves old rows and round trips every choice through the API projection',()=>{
+ const db=new DatabaseSync(':memory:');
+ try{
+  for(const name of readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  db.exec("INSERT INTO users(id,display_name,password_hash) VALUES('host','Host','disabled'); INSERT INTO games(id,title,host_id) VALUES('map-test','Map Test','host');");
+  assert.equal(gameBoard(db.prepare("SELECT * FROM games WHERE id='map-test'").get()).map_environment,'normal-space');
+  for(const artwork of Object.keys(MAP_ENVIRONMENTS)){
+   const physical=artwork==='hyperspace'?'hyperspace':'normal-space';
+   db.prepare("UPDATE games SET map_environment=?,map_artwork=? WHERE id='map-test'").run(physical,artwork);
+   const row=db.prepare("SELECT * FROM games WHERE id='map-test'").get();
+   assert.equal(gameBoard(row).map_environment,artwork);
+  }
+  assert.throws(()=>db.prepare("UPDATE games SET map_artwork='invalid' WHERE id='map-test'").run(),/CHECK constraint/);
+  assert.equal(gameBoard({map_environment:'normal-space',map_artwork:null}).map_environment,'normal-space');
+  assert.equal(gameBoard({map_environment:'hyperspace',map_artwork:null}).map_environment,'hyperspace');
+ }finally{db.close();}
 });
