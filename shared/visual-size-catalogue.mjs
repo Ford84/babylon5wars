@@ -46,6 +46,10 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "label": "Superheavy vessel",
     "percent": 175
   },
+  "planetKiller": {
+    "label": "Planet-killer",
+    "percent": 250
+  },
   "satellite": {
     "label": "Orbital satellite (provisional)",
     "percent": 20,
@@ -270,8 +274,10 @@ const familyGroups={
   ],
   "superheavy": [
     "earth-poseidon",
-    "centauri-garut",
-    // Planet-Killer uses the largest established mobile category as a display convention, not a physical dimension.
+    "centauri-garut"
+  ],
+  "planetKiller": [
+    // Owner-approved dedicated linear display size; not a physical canon measurement.
     "vorlon-planet-killer"
   ],
   "satellite": [

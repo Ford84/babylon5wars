@@ -28,3 +28,7 @@ A fighter is 12% **per craft**, with six existing formation slots unchanged; shu
 ## Integration boundary
 
 The runtime now resolves approved categories centrally for registered hulls and variants, prepared models, fighters (including individual formation tokens), shuttles and hull fallback tokens. Classified Minbari models use the same normalisation path as other factions; unclassified models and provisional station/satellite categories retain existing rendering. Map targets use maximum linear extent and retain hex anchors; the classified model viewer uses a common orthographic frame and independent user zoom. The existing Shadow targets, model bytes, saved games and combat rules are unchanged. Actual WebGL appearance and browser fixture expectations still require visual verification; no visual acceptance claimed.
+
+## Dedicated Planet-Killer visual category
+
+Owner-approved dedicated category `planetKiller`: 250% of the current Sharlin baseline (17.5 map / 35 viewer units), or 43.75 map / 87.5 viewer units before racial scaling. The Vorlon 1.25 multiplier produces 312.5%, 54.6875 map / 109.375 viewer units. It supersedes the prior Superheavy assignment; no SCS or gameplay changes. The older table above is the historical proposed baseline, not the current runtime scale table.
