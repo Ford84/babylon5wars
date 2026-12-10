@@ -45,7 +45,12 @@ export function changedHistoricalSheets(paths){
  }
  for(const path of paths){
   const match=path.match(/^public\/images\/([a-z0-9-]+)-live\.svg$/)||path.match(/^docs\/historical-scs\/typography\/([a-z0-9-]+)\.json$/);
-  if(match)candidates.add(match[1]);
+  if(match){
+   // A live artwork slug may equal a legacy archive directory, not its hull ID.
+   // Only canonical IDs enter the identity-checked lookup.
+   const id=Object.keys(legacyArchiveDirs).find(key=>legacyArchiveDirs[key]===match[1])??match[1];
+   candidates.add(id);
+  }
  }
  return [...candidates].filter(id=>{
   const path=archivePath(id);

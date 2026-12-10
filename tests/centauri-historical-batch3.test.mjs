@@ -40,3 +40,7 @@ test('newer Plasma Kutai typography and surplus-shuttle proof routing remain act
   assert.ok(typographyReview(id).requiredFonts.some(f=>f.family==='City'));
  }
 });
+
+test('legacy artwork slugs resolve exactly once to canonical historical hull IDs',()=>{
+ assert.deepEqual(changedHistoricalSheets(['public/images/accelerator-primus-2206-live.svg','public/images/kendari-upgraded-2196-live.svg']),['centauri-accelerator-primus-v1-2e-s5-2206','centauri-kendari-upgraded-v2-2e-sf2-2196']);
+});
