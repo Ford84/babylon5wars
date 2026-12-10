@@ -1,3 +1,4 @@
+import {diffuserCritical,recordIntegratedPilotDamage} from './shadow-equipment.mjs';
 import {specialistCondition,reconcileSpecialistDamage} from './specialist-combat-state.mjs';
 import {captureStructureRepairLoss} from './structure-self-repair.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
@@ -95,11 +96,20 @@ export function criticalChecksForShip(trial,turn){
  for(const [systemId,l] of Object.entries(!isLightCombatVessel(hullProfile(trial.libraryId))&&trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }
-export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){
+export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null){
  if(!Number.isInteger(roll)||roll<1||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),enhancement=enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0,...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {})}};
   if(planetCrackerSystem(hullProfile(trial.libraryId),id))return {trial:projectTrial(n,turn),result:{...entry,effects:[]},requiresSecondary:false};
+  if(sys.kind==='energy-diffuser'&&hullProfile(n.libraryId)?.shadowEquipment){
+   const specialist=c.damage.specialist,choices=specialist.diffusers.segments.filter(t=>t.systemId===id&&!t.destroyed).map(t=>t.id),required=Math.min(choices.length,m<=10?0:m>=25?2:1);
+   if(required&&diffuserSegments===null)return {trial:n,result:{...entry,effects:[`Select ${required} attached tendril(s) to destroy`]},requiresSecondary:false,diffuserPending:{choices,required}};
+   const critical=diffuserCritical(specialist.diffusers,{systemId:id,roll:m,destroySegments:diffuserSegments??[]});
+   specialist.diffusers=critical.state;
+   specialist.pilot=recordIntegratedPilotDamage(specialist.pilot,{turn,destroyedSegmentCapacity:critical.painDamage});
+   entry.effects=[...(diffuserSegments??[]).map(x=>'Destroyed '+x),...(critical.dischargeLoss?['Discharge Rating Reduced By '+critical.dischargeLoss]:[]),...(critical.capacityLoss?['Remaining Tendril Capacity Reduced By '+critical.capacityLoss]:[])];
+   return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
+  }
   const magazineRackId=sys.kind==='reload-rack'?'reload-rack':hullWeapon(trial.libraryId,id)?.id;
   if(check.kind==='magazine'&&roll>=SHIP_MISSILE_RACKS[magazineRackId]?.criticalMin){
    const plan=magazineExplosionPlan(magazineRackId,n.ballisticLaunchers[id],roll,sys.section);
@@ -190,6 +200,7 @@ export function finishShipTurn(trial,turn,die=rollDie){
   if(!['officers','magazine','control-destroyed'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
+  if(resolved.diffuserPending)throw new RangeError('Diffuser critical requires a guided defender decision');
   n=resolved.trial;
   if(resolved.result.magazineExplosion){const journal=[];for(;;){const replay=replayMagazineExplosion({state:n.condition.damage,explosion:resolved.result.magazineExplosion,journal});if(replay.complete){n.condition.damage=replay.state;resolved.result.magazineTrace=replay.trace;break;}const p=replay.pending;journal.push({kind:p.kind,volley:p.volley,value:p.kind==='system'?p.choices[0]:die(20)});}}
   results.push(resolved.result);

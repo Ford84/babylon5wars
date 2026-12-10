@@ -1,3 +1,4 @@
+import {dischargeDiffuser} from './shadow-equipment.mjs';
 import {snapshotStructureRepairTurn,structureRepairEntries,commitStructureRepairOrders} from './battle-structure-repair.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals,fighterPetalsOpen,setFighterPetals} from './vorlon-fighter-petals.mjs';
@@ -20,6 +21,11 @@ export function snapshotRepairTurn(s,deps=defaults){
   if(h)t.condition=beginSelfRepairTurn(h,t.condition,s.turn);
  }
 }
+function dischargeOptions(h,t,turn){
+ if(!h.shadowEquipment||!t.condition.damage.specialist)return [];
+ const d=t.condition.damage.specialist.diffusers;
+ return d.systems.filter(x=>x.marked<x.boxes&&x.lastDischargeTurn<turn&&x.dischargeRate>0).map(x=>({systemId:x.id,available:x.dischargeRate,segments:d.segments.filter(t=>t.systemId===x.id&&!t.destroyed&&t.stored>0).map(({id,stored})=>({id,stored}))})).filter(x=>x.segments.length);
+}
 function eligibleShips(s,deps){
  return s.ships.filter(ship=>deps.live(ship,s.turn)).flatMap(ship=>{
   const t=trial(ship),h=deps.profile(t.libraryId);
@@ -27,7 +33,8 @@ function eligibleShips(s,deps){
   // A legacy battle without a current snapshot cannot repair this turn.
   const options=selfRepairOptions(h,vorlonRepairCondition(h,t,s.turn),s.turn).filter(o=>o.available>0&&(o.targets.length||o.criticals.length));
   const petals=hasVorlonShipPetals(h)&&t.condition.selfRepair?.turn===s.turn&&!t.condition.selfRepair.committed;
-  return options.length||petals?[{ship,options,...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{})}]:[];
+  const diffusers=dischargeOptions(h,t,s.turn);
+  return options.length||petals||diffusers.length?[{ship,options,...(diffusers.length?{diffusers}:{}),...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{})}]:[];
  });
 }
 function eligibleFighters(s){
@@ -59,10 +66,16 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  if(!entry)throw new RangeError('Choose your eligible ship for self-repair');
  const ship=entry.ship,t=trial(ship),h=deps.profile(t.libraryId);
  if(Object.hasOwn(command,'petalsOpen')&&(!Object.hasOwn(entry,'petalsOpen')||typeof command.petalsOpen!=='boolean'))throw new RangeError('Petal adjustment unavailable');
- const condition=applySelfRepair(h,vorlonRepairCondition(h,t,s.turn),s.turn,command.allocations);
+ if(!Array.isArray(command.allocations))throw new RangeError('Repair allocations must be an array');
+ const available=entry.diffusers??[],orders=command.diffuserDischarge??[];
+ if(!Array.isArray(orders)||new Set(orders.map(x=>x?.systemId)).size!==orders.length||orders.some(x=>!available.some(y=>y.systemId===x?.systemId)||!Array.isArray(x.orders)))throw new RangeError('Invalid diffuser discharge sources');
+ const regular=entry.options.length||Object.hasOwn(entry,'petalsOpen');
+ if(!regular&&command.allocations.length)throw new RangeError('No eligible repairs');
+ const condition=regular?applySelfRepair(h,vorlonRepairCondition(h,t,s.turn),s.turn,command.allocations):structuredClone(t.condition);
+ for(const d of available)condition.damage.specialist.diffusers=dischargeDiffuser(condition.damage.specialist.diffusers,{turn:s.turn,systemId:d.systemId,orders:orders.find(x=>x.systemId===d.systemId)?.orders??[]});
  if(Object.hasOwn(command,'petalsOpen'))condition.damage=setShipPetals(h,condition.damage,command.petalsOpen);
  // No state or journal mutation until validation and projection succeed.
  const n=deps.project(restoreCompletedCriticals(t,{...structuredClone(t),condition}),s.turn);
  ship.private_state.trial=n;
- s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points,...(()=>{const h=condition.repairCriticals.find(x=>x.id===a.criticalId);return {systemId:h.systemId,label:h.label,paid:h.paid,cost:h.cost,completed:h.completedTurn===s.turn};})()}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),declined:command.allocations.length===0,...(Object.hasOwn(command,'petalsOpen')?{petalsOpen:command.petalsOpen}:{})});
+ s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points,...(()=>{const h=condition.repairCriticals.find(x=>x.id===a.criticalId);return {systemId:h.systemId,label:h.label,paid:h.paid,cost:h.cost,completed:h.completedTurn===s.turn};})()}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),...(available.length?{diffuserDischarge:orders}:{}),declined:command.allocations.length===0,...(Object.hasOwn(command,'petalsOpen')?{petalsOpen:command.petalsOpen}:{})});
 }
