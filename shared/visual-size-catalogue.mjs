@@ -1,5 +1,6 @@
-// Visual-only scale proposal. No combat class, model file, SCS or saved state is modified.
-// Cruiser = 14 map units and 28 viewer units, matching the existing Shadow baseline.
+// Visual-only scale: younger-race cruiser = 14 map units and 28 viewer units.
+// Mobile ships cap at 125%; Shadow and Vorlon equivalents are 25% larger.
+// Provisional fixed installations, combat classes, assets and saved state are unchanged.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
@@ -31,19 +32,19 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
   },
   "heavyCruiser": {
     "label": "Heavy cruiser / heavy carrier",
-    "percent": 125
+    "percent": 110
   },
   "battlecruiser": {
     "label": "Battlecruiser",
-    "percent": 150
+    "percent": 120
   },
   "battleship": {
     "label": "Battleship / dreadnought",
-    "percent": 175
+    "percent": 125
   },
   "superheavy": {
     "label": "Superheavy vessel",
-    "percent": 200
+    "percent": 125
   },
   "satellite": {
     "label": "Orbital satellite (provisional)",
@@ -61,6 +62,16 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "provisional": true
   }
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
+export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
+export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
+ const multiplier=row.provisional?1:FIRST_ONE_VISUAL_MULTIPLIER;
+ return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(4)),previewSize:Number((row.previewSize*multiplier).toFixed(4))})];
+})));
+export function firstOneVisualRace(record){
+ // Race identity, not mixed technology or a borrowed model mesh.
+ if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
+ return /^(?:shadow|vorlon)-/i.test(record?.id??'');
+}
 const familyGroups={
   "patrol": [
     "vorlon-transport",
@@ -277,7 +288,9 @@ const familyGroups={
 export const VISUAL_HULL_FAMILIES=Object.freeze(Object.fromEntries(Object.entries(familyGroups).flatMap(([category,families])=>families.map(id=>[id,category]))));
 const assetGroups={
   "fighter": [
-    "shadow-fighter"
+    "shadow-fighter",
+    "vorlon-heavy-fighter",
+    "vorlon-heavy-fighter-open"
   ],
   "shuttle": [
     "centauri-larisi-rc1",
@@ -288,16 +301,26 @@ const assetGroups={
     "narn-breaching-pod"
   ],
   "destroyer": [
-    "shadow-scout-destroyer"
+    "shadow-scout-destroyer",
+    "vorlon-destroyer",
+    "vorlon-destroyer-open"
+  ],
+  "patrol": [
+    "vorlon-transport-open"
   ],
   "lightCruiser": [
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser"
+    "shadow-cruiser",
+    "vorlon-novo-carrier"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
+  ],
+  "superheavy": [
+    "shadow-double-cruiser",
+    "vorlon-planet-killer"
   ]
 };
 export const VISUAL_ASSET_FAMILIES=Object.freeze(Object.fromEntries(Object.entries(assetGroups).flatMap(([category,ids])=>ids.map(id=>[id,category]))));
@@ -327,5 +350,5 @@ export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set
  // Unknown assets deliberately require review; never guess a class from a name.
  return null;
 }
-export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?STANDARD_VISUAL_SIZES[category]:null;}
+export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;}
 export function visualSizeCatalogue(records,options={}){const byId=new Map(records.map(r=>[r.id,r]));const lookup=options.lookup??(id=>byId.get(id));return records.map(record=>({id:record.id,name:record.name??record.label??record.id,faction:record.faction,category:visualSizeCategory(record,{...options,lookup}),size:visualSizeFor(record,{...options,lookup})}));}
