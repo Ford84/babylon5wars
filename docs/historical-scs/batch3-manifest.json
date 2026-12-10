@@ -1,0 +1,44 @@
+{
+  "centauri-accelerator-primus-v1-2e-s5": {
+    "points": 725,
+    "period": "2090-2205",
+    "traits": [],
+    "asset": "/images/accelerator-primus-2090-v1-schematic.svg",
+    "boxes": 521,
+    "craft": 20,
+    "source": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f"
+  },
+  "centauri-accelerator-primus-v1-2e-s5-2206": {
+    "points": 725,
+    "period": "2206+",
+    "traits": [
+      "Vulnerable to Criticals"
+    ],
+    "asset": "/images/accelerator-primus-2206-v1-schematic.svg",
+    "boxes": 521,
+    "craft": 20,
+    "source": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f"
+  },
+  "centauri-kendari-upgraded-v2-2e-sf2": {
+    "points": 625,
+    "period": "2193-2195",
+    "traits": [],
+    "asset": "/images/kendari-upgraded-2193-v2-schematic.svg",
+    "boxes": 417,
+    "craft": 20,
+    "source": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f"
+  },
+  "centauri-kendari-upgraded-v2-2e-sf2-2196": {
+    "points": 625,
+    "period": "2196+",
+    "traits": [
+      "Vulnerable to Criticals",
+      "Ablated Armor",
+      "Sluggish"
+    ],
+    "asset": "/images/kendari-upgraded-2196-v2-schematic.svg",
+    "boxes": 417,
+    "craft": 20,
+    "source": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f"
+  }
+}
