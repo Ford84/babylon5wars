@@ -625,7 +625,7 @@ import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
 import {initialiseCSSDefences,recordCSSAdaptiveExposures} from '../shared/chameleon-defences.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
 test('CSS stage 3 admits reviewed real adaptive state and protects independent apparent state',t=>{
- const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf'),u=s.ships.find(x=>x.id==='c'),actual=trial(u);
+ const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf');
  assert.ok(h.adaptiveArmour);
  const advanced=initialiseAdvancedState(h);
  assert.equal(cssRealEquipmentSupported(h,advanced),true);
@@ -641,4 +641,26 @@ test('CSS stage 3 admits reviewed real adaptive state and protects independent a
  assert.equal(enemy.ships.find(x=>x.id==='b').private_state,undefined);
  assert.ok(!JSON.stringify(enemy).includes('stage3-private-exposure'));
  assert.ok(JSON.stringify(owner).includes('stage3-private-exposure'));
+});
+
+import {tractorOptions,commitTractorOrders,resolveTractorOrders} from '../shared/battle-tractors.mjs';
+test('CSS tractor options use ordinary mechanics but never offer a concealed endpoint',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),source=s.ships.find(x=>x.id==='a'),visible=s.ships.find(x=>x.id==='c'),hidden=s.ships.find(x=>x.id==='b');
+ // A source with a verified installed tractor, with a generous test reserve.
+ const h=hullProfile('minbari-white-star-v3-2e-sf'),a=trial(source);
+ Object.assign(a,{libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
+ a.advancedSystems.tractorReservations={tractor:100};
+ Object.assign(source,{q:4,r:4,facing:0,speed:0});Object.assign(visible,{q:4,r:4,facing:0,speed:0});Object.assign(hidden,{q:4,r:4,facing:0,speed:0});
+ s.phase='link_unlink';s.tractorOrders={};
+ const option=tractorOptions(s,'p1').find(x=>x.sourceId==='a');
+ assert.ok(option);assert.ok(option.choices.some(x=>x.targetId==='c'));assert.ok(!option.choices.some(x=>x.targetId==='b'));
+ assert.throws(()=>commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:'b'}]}));
+ commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:'c'}],consent:['c']});
+ if(tractorOptions(s,'p2').length)commitTractorOrders(s,'p2',{});
+ resolveTractorOrders(s);
+ assert.equal(s.tractorLinks[0].targetId,'c');
+ assert.equal(s.tractorLinks[0].requiredPower,Math.ceil(hullProfile(trial(visible).libraryId).rammingFactor/4));
+ const view=cssResearchView(s,'p2');
+ assert.ok(view.tractorLinks.some(l=>l.sourceId==='a'&&l.targetId==='c'));
+ assert.ok(view.tractorLinks.every(l=>!Object.hasOwn(l,'allocatedPower')&&!Object.hasOwn(l,'requiredPower')));
 });

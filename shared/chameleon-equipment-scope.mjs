@@ -7,10 +7,10 @@ export function cssRealEquipmentSupported(h,a){
  if(!h||isCapacitorHull(h)||!cssConventionalDefencesSupported(h))return false;
  try{
   const c=advancedSystemConfig(h),initial=initialiseAdvancedState(h);
-  if(c.tractors.length||Object.keys(c.sustained).length||Object.values(c.gravitic?.emitters??{}).some(e=>e.projector))return false;
+  if(Object.values(c.gravitic?.emitters??{}).some(e=>e.projector))return false;
   if(!initial)return !a;
   if(!record(a)||keys(a)!==keys(initial)||a.revision!==initial.revision)return false;
-  if(!record(a.tractorReservations)||keys(a.tractorReservations)||!record(a.sustained)||keys(a.sustained)||!Array.isArray(a.combatFlyers)||a.combatFlyers.length)return false;
+  if(!record(a.tractorReservations)||Object.entries(a.tractorReservations).some(([id,n])=>!c.tractors.includes(id)||!Number.isSafeInteger(n)||n<0)||!record(a.sustained)||keys(a.sustained)!==keys(initial.sustained)||Object.values(a.sustained).some(x=>!record(x)||x.active!==null)||!Array.isArray(a.combatFlyers)||a.combatFlyers.length)return false;
   if(!record(a.shields)||!record(a.jammers)||keys(a.shields)!==keys(initial.shields)||keys(a.jammers)!==keys(initial.jammers))return false;
   if(Object.values(a.shields).some(s=>!record(s)||!Number.isInteger(s.criticalLoss)||s.criticalLoss<0||typeof s.absorptionDisabled!=='boolean'))return false;
   if(Object.values(a.jammers).some(s=>!record(s)||typeof s.critical!=='string'))return false;

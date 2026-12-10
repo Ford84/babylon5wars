@@ -75,6 +75,10 @@ export function cssPublicEvents(events){
   if(e.type==='grapple_attachment')return [{...base,sourceId:e.sourceId,targetId:e.targetId,section:e.section,roll:e.roll,success:e.success===true}];
   if(e.type==='grapple_released')return [{...base,sourceId:e.sourceId,targetId:e.targetId}];
   if(e.type==='grapple_followed')return [{...base,sourceId:e.sourceId,targetId:e.targetId,q:e.q,r:e.r,speed:e.speed}];
+  if(e.type==='tractor_attached')return [{...base,sourceId:e.sourceId,targetId:e.targetId,beamId:e.beamId,kind:e.kind,attachedTurn:e.attachedTurn}];
+  if(e.type==='tractor_released')return [{...base,sourceId:e.sourceId,targetId:e.targetId}];
+  if(e.type==='tractor_followed')return [{...base,sourceId:e.sourceId,targetId:e.targetId,q:e.q,r:e.r,speed:e.speed}];
+  if(e.type==='tractor_craft_boarded')return [{...base,shipId:e.shipId,craftId:e.craftId,status:e.status}];
   if(e.type==='ship_captured')return [{...base,shipId:e.shipId,previousOwnerId:e.previousOwnerId,ownerId:e.ownerId,recaptured:e.recaptured,weaponLock:e.weaponLock}];
   if(e.type==='jump_point_opened'&&e.point)return [{...base,shipId:e.shipId,point:cssJumpPointView(e.point)}];
   if(e.type==='jump_point_activated')return [{...base,shipId:e.shipId,pointId:e.pointId,activeTurn:e.activeTurn}];
@@ -113,7 +117,7 @@ export function cssPrivateOperationsView(s,playerId){
   return {...geometry(x),label:own(x)?x.label:armed?armedShuttleName(x):profile.name??'Shuttle',damage:x.damage,stats:clone(profile),...(x.craftType?{craftType:x.craftType}:{}),
    ...(a?{podAttachment:selected(a,['targetId','targetOwnerId','section','side','attachedTurn','relativeFacing'])}:{}),
    public_state:{libraryId:profile.id,hullClass:'shuttle',travelFacing:travel(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},
-   ...(own(x)?selected(x,['carrierId','originalCarrierId','slot','podSlot','podSlotNumber','marineLoaded','marineCasualties','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled','weaponHistory','combatPivoted','lastDamagedTurn','lastDropoutTurn','deliveryTurn','detachedTurn','reloadTurn']):{})};
+   ...(own(x)?selected(x,['carrierId','originalCarrierId','capturedBy','capturedTurn','slot','podSlot','podSlotNumber','marineLoaded','marineCasualties','movement','motionFacing','initiative','launchedTurn','escapedTurn','rolled','weaponHistory','combatPivoted','lastDamagedTurn','lastDropoutTurn','deliveryTurn','detachedTurn','reloadTurn']):{})};
  });
  const fighterFlights=(s.fighterFlights??[]).filter(visible).map(x=>({...geometry(x),label:own(x)?x.label:fighterFlightData(x.flightType).name,flightType:x.flightType,jinking:x.jinking,fighters:x.fighters.map(f=>({slot:f.slot,damage:f.damage,destroyed:f.destroyed===true,droppedOut:f.droppedOut===true,...(own(x)?selected(f,['pilot','armourLoss','derelictRecovered','lastDamagedTurn','lastDropoutTurn','shockDropoutTurn','ammunition','ammo','weaponHistory']):{})})),...(own(x)?selected(x,['carrierId','movement','motionFacing','initiative','launchedTurn','escapedTurn','weaponHistory','lastWeaponTurn','flightCriticals','thrustUsed','combatPivoted','hangarBayId','ammunition','ammo','schemaVersion']): {})}));
  const hangars=s.operations&&s.phase==='hangar'?Object.fromEntries(s.ships.filter(own).map(x=>{
