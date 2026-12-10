@@ -14,3 +14,9 @@ test('live SCS maps all 281 boxes exactly once and partial damage uses its actua
  const partial=scsDamageMarkers({tracks:{sensors:{marked:3}}});assert.equal(partial.length,3);assert.ok(partial.every(x=>x.systemId==='sensors'&&x.rect.length===4));
  const all=scsDamageMarkers({tracks:Object.fromEntries(SCS.systems.map(x=>[x.id,{marked:x.boxes}]))});assert.equal(all.length,281);assert.equal(new Set(all.map(x=>x.id)).size,281);
 });
+
+test('Planet-Cracker settled event plays an uninterrupted four-hex beam without damage-roll impacts',()=>{
+ const event={id:'settled',event_type:'planet_cracker_fired',public:{hexes:[6,7,8,9].map(q=>({q,r:10})),removedUnits:['a'],removedObjects:['planet']}};
+ const [e]=weaponEffects(event);assert.equal(e.effect,'planet-cracker');assert.deepEqual(e.from,{q:5,r:10});assert.deepEqual(e.to,{q:9,r:10});assert.equal(sampleWeaponEffect(e,180).t,1);assert.equal(sampleWeaponEffect(e,900).visible,true);assert.equal(sampleWeaponEffect(e,900).impact,0);assert.equal(sampleWeaponEffect(e,weaponPlaybackDuration([e])).visible,false);
+ assert.deepEqual(weaponEffects({...event,event_type:'planet_cracker_cancelled'}),[]);assert.deepEqual(weaponEffects({...event,public:{hexes:[{q:1,r:1}]}}),[]);assert.equal(event.public.hexes.length,4);
+});

@@ -29,7 +29,7 @@ export default function FleetSetup({detail,userId,busy,onSave,onStart}){
  const [environment,setEnvironment]=useState(game.map_environment||DEFAULT_MAP_ENVIRONMENT);
  const [planetDraft,setPlanetDraft]=useState(newPlanetCrackerDraft);
  const requiresPlanetScenario=entries.some(e=>e.catalogId===PLANET_KILLER_ID);
- const showPlanetSetup=actualHost&&(requiresPlanetScenario||privateMode);
+ const showPlanetSetup=actualHost&&(requiresPlanetScenario||privateMode)&&!(detail.cssProgramming??[]).length;
  let planetOptions={},planetError='';if(showPlanetSetup)try{planetOptions=planetCrackerStartOptions(planetDraft,{mapPreset:game.map_preset,environment,terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],shipIds:ships.map(s=>s.id),requiresScenario:requiresPlanetScenario});}catch(e){planetError=e.message;}
  const deploymentOptions=planetOptions.planetCrackerScenario?deploymentPlanetCrackerOptions(entries):[];
  const [race,setRace]=useState('centauri'),raceShips=shipsForRace(catalog,race);
