@@ -1,0 +1,28 @@
+name: Planet-Killer source review workspace
+on:
+  push:
+    branches: [codex/planet-killer-source-review-workspace]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            shared
+            scripts
+            ship-imports
+            public/fonts
+            public/models/ships/vorlon-planet-killer.glb.gz
+            docs/import-drafts/vorlon-planet-killer-v2-2e-sf
+            modules/starship-designer
+          sparse-checkout-cone-mode: false
+      - run: |
+          git archive --format=zip --output=/tmp/planet-killer-workspace.zip HEAD shared scripts ship-imports public/fonts public/models/ships/vorlon-planet-killer.glb.gz docs/import-drafts/vorlon-planet-killer-v2-2e-sf modules/starship-designer package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: planet-killer-source-review-workspace
+          path: /tmp/planet-killer-workspace.zip
+          retention-days: 1
