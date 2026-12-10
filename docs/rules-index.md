@@ -358,3 +358,7 @@ Stage 4 adapters: source card registered on development branch, one mount budget
 
 ## Shadow Stage 5 — phased weapons
 Compendium PDF pp85–86 and Destroyer, Scout, Shadow Omega 2E/SF SCS. Four source cards registered on development branch; pulse grouping, per-pulse damage and shared cutter slots reuse existing engines. Weapon-specific younger gravitic shield/energy-web bypass, retain EM/First One fields and EW/interception. Six helper checks passed; integrated Node tests pending. See docs/shadow-phased-weapons.md.
+
+
+## Shadow Stage 6 — standard/heavy slicer and vortex
+Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitchen Sink §§8.5.4.2, 8.6.8. Source profiles and shared offensive/defensive charge allocation and vortex transit reducer staged. Standard and heavy modes follow cards; 20 vs 24 vortex base explicit unresolved choice. Seven standalone checks passed; see docs/shadow-stage6.md. No promotion yet.
