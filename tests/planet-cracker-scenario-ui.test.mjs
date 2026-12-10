@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {MAP_PRESETS,boardHexAt} from '../shared/battle-setup.mjs';
+import {PLANET_KILLER_ID,planetCrackerHexes} from '../shared/planet-cracker-beam.mjs';
+import {newPlanetCrackerDraft,newScenarioObject,parseScenarioHexes,planetCrackerStartOptions,deploymentPlanetCrackerOptions,scenarioMapCells} from '../shared/planet-cracker-scenario-ui.mjs';
+const ctx={mapPreset:'standard',environment:'normal-space',terrainType:'clear-space',terrainHazards:[{id:'gravity',type:'gravity'}],shipIds:['ship'],requiresScenario:true};
+test('explicit scenario editor builds the exact validated start payload and rejects invalid drafts',()=>{
+ const d=newPlanetCrackerDraft();
+ assert.throws(()=>planetCrackerStartOptions(d,ctx),/Enable/);
+ assert.deepEqual(planetCrackerStartOptions(d,{...ctx,requiresScenario:false}),{});
+ const object=newScenarioObject(d,'standard');
+ const draft={enabled:true,readyTurn:'3',objects:[{...object,hexText:'5,10; 6,10',hazardIds:['gravity']}]};
+ const p=planetCrackerStartOptions(draft,ctx).planetCrackerScenario;
+ assert.deepEqual(p,{readyTurn:3,objects:[{id:object.id,kind:'planet',label:object.label,hexes:[{q:5,r:10},{q:6,r:10}],hazardIds:['gravity']}]});
+ assert.throws(()=>planetCrackerStartOptions(draft,{...ctx,environment:'hyperspace'}),/clear normal-space/);
+ assert.throws(()=>planetCrackerStartOptions({...draft,readyTurn:'0'},ctx),/Invalid/);
+ assert.throws(()=>planetCrackerStartOptions({...draft,objects:[{...draft.objects[0],hexText:'999,10'}]},ctx),/hexes/);
+ assert.throws(()=>parseScenarioHexes('5,10,11'),/pairs/);
+ assert.deepEqual(parseScenarioHexes('5,10\n6,10'),[{q:5,r:10},{q:6,r:10}]);
+ assert.notEqual(newScenarioObject(draft,'standard').id,object.id);
+});
+test('map presentation uses only public object cells and the selected owner option; clips board edge',()=>{
+ const map=MAP_PRESETS.standard,objects=[{id:'p',kind:'planet',label:'Planet',hexes:[{q:6,r:10}]},{id:'s',kind:'star',label:'Star',hexes:[{q:7,r:10}]},{id:'z',kind:'dust',label:'Dust',hexes:[{q:8,r:10}]}];
+ const entry={catalogId:PLANET_KILLER_ID,q:5,r:10,facing:1};
+ const [option]=deploymentPlanetCrackerOptions([entry]);
+ assert.deepEqual(option.hexes,planetCrackerHexes(entry));
+ const cells=scenarioMapCells(map,objects,[option],option.shipId);
+ assert.equal(cells.filter(c=>c.beam).length,4);
+ assert.deepEqual(cells.filter(c=>c.category).map(c=>c.category),['physical','stellar','zone']);
+ assert.equal(scenarioMapCells(map,objects,[option],'other').filter(c=>c.beam).length,0);
+ assert.equal(scenarioMapCells(map,objects,[{...option,ready:false}],option.shipId).filter(c=>c.beam).length,0);
+ assert.equal(scenarioMapCells(map,[],[{...option,hexes:[{q:19,r:10},{q:20,r:10}]}],option.shipId).length,1);
+ const rect=MAP_PRESETS['standard-rect'],valid=boardHexAt(rect,0,0);
+ assert.equal(scenarioMapCells(rect,[{...objects[0],hexes:[valid,{q:0,r:valid.r-1}]}]).length,1);
+ assert.equal(scenarioMapCells(map,objects.filter(o=>o.id==='s'),[],null).length,1);
+});
