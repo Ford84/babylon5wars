@@ -188,9 +188,15 @@ jobs:
           name: acceptance-${{ matrix.group }}
           path: ci-browser-results/
           if-no-files-found: warn
+  native-desktop:
+    needs: scope
+    if: needs.scope.outputs.desktop == 'true'
+    uses: ./.github/workflows/scs-desktop-dismiss.yml
+    with:
+      scopes: ${{ needs.scope.outputs.desktop_scopes }}
   merge-gate:
     name: Consolidated merge gate
-    needs: [scope, regression, converter, browser]
+    needs: [scope, regression, converter, browser, native-desktop]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -202,5 +208,7 @@ jobs:
           CONVERTER_RESULT: ${{ needs.converter.result }}
           BROWSER_REQUIRED: ${{ needs.scope.outputs.browser }}
           BROWSER_RESULT: ${{ needs.browser.result }}
+          DESKTOP_REQUIRED: ${{ needs.scope.outputs.desktop }}
+          DESKTOP_RESULT: ${{ needs.native-desktop.result }}
         run: |
-          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} console.log("All applicable checks passed on the integrated revision.");'
+          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} console.log("All applicable checks passed on the integrated revision.");'
