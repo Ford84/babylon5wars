@@ -14,6 +14,12 @@ on:
       browser:
         description: 'Whether any browser groups are required'
         value: ${{ jobs.scope.outputs.browser }}
+      desktop:
+        description: 'Whether native desktop browser checks are required'
+        value: ${{ jobs.scope.outputs.desktop }}
+      desktop_scopes:
+        description: 'Comma-separated native desktop test domains'
+        value: ${{ jobs.scope.outputs.desktop_scopes }}
       designer:
         description: 'Whether Designer-specific verification is needed'
         value: ${{ jobs.scope.outputs.designer }}
@@ -32,6 +38,8 @@ jobs:
       browser: ${{ steps.scope.outputs.browser }}
       converter: ${{ steps.scope.outputs.converter }}
       designer: ${{ steps.scope.outputs.designer }}
+      desktop: ${{ steps.scope.outputs.desktop }}
+      desktop_scopes: ${{ steps.scope.outputs.desktop_scopes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,4 +56,4 @@ jobs:
         run: |
           plan=$(node scripts/ci-plan.mjs "$BASE" "$EVENT")
           echo "$plan"
-          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","fast","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||typeof p.converter!=="boolean"||typeof p.designer!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter,"designer="+p.designer].join("\n")+"\n");'
+          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","fast","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||!Array.isArray(p.desktopScopes)||p.desktopScopes.some(s=>!["dismissal","showcase","map"].includes(s))||typeof p.converter!=="boolean"||typeof p.designer!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter,"designer="+p.designer,"desktop="+Boolean(p.desktopScopes.length),"desktop_scopes="+p.desktopScopes.join(",")].join("\n")+"\n");'

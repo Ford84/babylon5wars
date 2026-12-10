@@ -80,6 +80,10 @@ if(route==='gameplay'||route==='ship-import'){
 if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
  for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
 }
+// Orientation/registry edits exercise their focused facing and alias assertions,
+ // even when the fast model-import route would otherwise run only byte checks.
+if(has('shared/ship-assets.mjs')||has('tests/ship-assets.test.mjs'))related.add('tests/ship-assets.test.mjs');
+if(has('src/viewer-wheel.mjs')||has('tests/viewer-wheel.test.mjs'))related.add('tests/viewer-wheel.test.mjs');
 // Shared presentation modules use focused domain regressions instead of
 // automatically launching the independent Planet-Cracker browser workflow.
 for(const [files,names] of [

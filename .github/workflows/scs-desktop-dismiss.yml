@@ -1,16 +1,11 @@
 name: SCS desktop dismissal
 on:
-  pull_request:
-    paths:
-      - 'src/Map3D.jsx'
-      - 'src/viewer-wheel.mjs'
-      - 'tests/viewer-wheel.test.mjs'
-      - 'tests/fixtures/viewer-scroll.*'
-      - 'src/ShowcaseSheet.jsx'
-      - 'src/VorchanShowcase.jsx'
-      - 'src/style.css'
-      - 'scripts/showcase-scs-desktop-browser.mjs'
-      - '.github/workflows/scs-desktop-dismiss.yml'
+  workflow_call:
+    inputs:
+      scopes:
+        description: 'Comma-separated planned desktop domains'
+        required: true
+        type: string
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,10 +32,12 @@ jobs:
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install ${{ matrix.engine }}
       - name: Wheel input unit regression
+        if: github.event_name == 'workflow_dispatch' || contains(inputs.scopes, 'showcase') || contains(inputs.scopes, 'map')
         run: node --test tests/viewer-wheel.test.mjs
-      - name: Desktop scroll, zoom and SCS dismissal against real previews
+      - name: Planned native desktop interaction checks
         env:
           ENGINE: ${{ matrix.engine }}
+          SCOPES: ${{ inputs.scopes || 'dismissal,showcase,map' }}
         run: |
           node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/scs-vite.log 2>&1 &
           server=$!
@@ -49,4 +46,4 @@ jobs:
             if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
             sleep 1
           done
-          node scripts/showcase-scs-desktop-browser.mjs "--$ENGINE"
+          node scripts/showcase-scs-desktop-browser.mjs "--$ENGINE" "--scope=$SCOPES"

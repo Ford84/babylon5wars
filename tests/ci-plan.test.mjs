@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {GROUPS,FOCUSED_TESTS,planPaths,planRevision} from '../scripts/ci-plan.mjs';
+import {GROUPS,FOCUSED_TESTS,DESKTOP_SCOPES,planPaths,planRevision} from '../scripts/ci-plan.mjs';
 import {BROWSER_SUITES} from '../scripts/ci-browser-suites.mjs';
 test('ordinary ship imports use focused checks; manual full acceptance remains available',()=>{
  const fast=(paths,route,designer=false,options={})=>{const p=planPaths(paths,options);assert.equal(p.mode,'fast',JSON.stringify(paths));assert.equal(p.route,route);assert.equal(p.designer,designer);assert.equal(p.converter,false);assert.deepEqual(p.groups,[]);};
@@ -57,4 +57,27 @@ test('specialist workflow retains both Stage 5 rules and authenticated browser j
  assert.match(workflow,/node --test[^\n]*tests\/planet-killer-stage5\.test\.mjs/);
  assert.match(workflow,/^  scenario-browser:/m);
  assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
+});
+
+test('native desktop checks are scoped to the changed interaction domain',()=>{
+ const scopes=paths=>planPaths(paths).desktopScopes;
+ assert.deepEqual(scopes(['shared/ship-assets.mjs','tests/ship-assets.test.mjs']),[]);
+ assert.deepEqual(scopes(['public/models/ships/example.glb.gz','shared/model-imports.json']),[]);
+ assert.deepEqual(scopes(['src/Map3D.jsx']),['map']);
+ assert.deepEqual(scopes(['src/ShowcaseSheet.jsx']),['dismissal']);
+ assert.deepEqual(scopes(['src/viewer-wheel.mjs']),['showcase','map']);
+ assert.deepEqual(scopes(['src/VorchanShowcase.jsx']),['dismissal','showcase']);
+ assert.deepEqual(scopes(['src/style.css']),DESKTOP_SCOPES);
+ assert.deepEqual(scopes(['shared/weapon-effects.mjs','docs/testing-guide.md']),[]);
+ assert.deepEqual(scopes(['scripts/showcase-scs-desktop-browser.mjs']),DESKTOP_SCOPES);
+ assert.deepEqual(planRevision('', 'workflow_dispatch').desktopScopes,DESKTOP_SCOPES);
+ assert.deepEqual(planPaths(['package.json'],{scriptOnlyPackage:true}).desktopScopes,[]);
+ const workflow=readFileSync(new URL('../.github/workflows/scs-desktop-dismiss.yml',import.meta.url),'utf8');
+ assert.match(workflow,/workflow_call:/);
+ assert.match(workflow,/workflow_dispatch:/);
+ assert.doesNotMatch(workflow,/^  pull_request:/m);
+ const gate=readFileSync(new URL('../.github/workflows/regression.yml',import.meta.url),'utf8');
+ assert.match(gate,/DESKTOP_REQUIRED:/);
+ assert.match(gate,/DESKTOP_RESULT:/);
+ assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP"\]/);
 });
