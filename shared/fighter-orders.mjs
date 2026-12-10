@@ -3,7 +3,7 @@ import {selectFighterWeapon,fighterOrderKeys} from './fighter-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
 export function commitFighterOrders(flights,commitments,playerId,orders,geometry,turn=1,shipTargets=[]){
  if(Object.hasOwn(commitments,playerId)||!Array.isArray(orders))throw new RangeError('Invalid or already committed fighter orders');
- const active=flights.filter(f=>f.status==='deployed'&&fighterFlightStatus(f).activeCount>0),own=active.filter(f=>f.owner_id===playerId),seen=new Set();
+ const active=flights.filter(f=>f.status==='deployed'&&fighterFlightStatus(f).activeCount>0),own=active.filter(f=>f.owner_id===playerId&&!f.terrainLanded),seen=new Set();
  const validated=orders.map(o=>{
   const a=own.find(f=>f.id===o.attackerId),b=[...active,...shipTargets].find(f=>f.id===o.targetId&&f.owner_id!==playerId);
   const keys=a?fighterOrderKeys(a,fighterFlightData(a.flightType),o.weaponId??'primary'):[];

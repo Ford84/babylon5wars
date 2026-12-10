@@ -14,19 +14,19 @@ import {podFireBlock} from './breaching-pod-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 export const lightTorpedoSalvo=s=>fighterBallisticProfile(s.weaponId)!==null;
 const inArc=(f,t)=>standardFighterArc(f,t,bearingDegrees(f,t,{sameHexPrevious:f.sameHexPrevious?.[t.id]}));
-export function fighterBallisticOptions(f,units,turn,{terrain='clear-space'}={}){
- return fighterBallisticOptionsForInstallation(f,units,turn,fighterFlightData(f.flightType),{terrain});
+export function fighterBallisticOptions(f,units,turn,{terrain='clear-space',blockingHexes=[]}={}){
+ return fighterBallisticOptionsForInstallation(f,units,turn,fighterFlightData(f.flightType),{terrain,blockingHexes});
 }
-export function fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain='clear-space'}={}){
- if(f.status!=='deployed'||f.ballisticCommittedTurn===turn)return [];
+export function fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain='clear-space',blockingHexes=[]}={}){
+ if(f.status!=='deployed'||f.terrainLanded||f.ballisticCommittedTurn===turn)return [];
  const p=data.ammunitionWeapon;if(!p)return [];
  const slots=fighterFlightStatus(f).activeSlots,stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+fighterAmmoRemainingThisTurn(x,p,turn),0);
  if(!stored)return [];
- const nebula=terrain==='nebula',range=nebula?Math.floor(p.range/2):p.range,targets=units.filter(t=>t.owner_id!==f.owner_id&&!t.withdrawn&&!t.public_state?.condition?.shipDestroyed&&!t.private_state?.trial?.condition?.damage?.shipDestroyed&&(!t.kind||t.status==='deployed')&&!podFireBlock(f,t,{collateralSupported:true})&&inArc(f,t)&&lineOfSight({shooter:f,target:t,units}).clear).flatMap(t=>{const distance=ballisticDistance(f,t),limit=jammerBlocksLink(f,t,turn)?Math.floor(range/2):range;return distance<=limit?[{id:t.id,label:t.label??t.id,kind:t.kind??'ship',distance,limit}]:[];});
+ const nebula=terrain==='nebula',range=nebula?Math.floor(p.range/2):p.range,targets=units.filter(t=>t.owner_id!==f.owner_id&&!t.withdrawn&&!t.public_state?.condition?.shipDestroyed&&!t.private_state?.trial?.condition?.damage?.shipDestroyed&&(!t.kind||t.status==='deployed')&&!podFireBlock(f,t,{collateralSupported:true})&&inArc(f,t)&&lineOfSight({shooter:f,target:t,units,blockingHexes}).clear).flatMap(t=>{const distance=ballisticDistance(f,t),limit=jammerBlocksLink(f,t,turn)?Math.floor(range/2):range;return distance<=limit?[{id:t.id,label:t.label??t.id,kind:t.kind??'ship',distance,limit}]:[];});
  return targets.length?[{mountId:p.id,name:p.name,stored,capacity:p.launchIntervalTurns>1?stored:slots.length*p.launchRate,targets,independent:true,navigatorAvailable:navigatorGuidanceAvailable(f,data),tailGunnerAvailable:tailGunnerGuidanceAvailable(f,data)}]:[];
 }
-export function commitFighterBallistics(f,units,turn,orders,{terrain='clear-space'}={}){
- return commitFighterBallisticsForInstallation(f,units,turn,orders,fighterFlightData(f.flightType),{terrain});
+export function commitFighterBallistics(f,units,turn,orders,{terrain='clear-space',blockingHexes=[]}={}){
+ return commitFighterBallisticsForInstallation(f,units,turn,orders,fighterFlightData(f.flightType),{terrain,blockingHexes});
 }
 // Assign each active craft to no more than one target. Search is bounded by the
 // six craft in a flight; a greedy allocation can reject a legal split when
@@ -50,8 +50,8 @@ export function planSingleTargetFighterLaunches(craft,orders){
  if(!search(0))throw new RangeError('Each fighter must launch its missiles at one target per turn');
  return allocation;
 }
-export function commitFighterBallisticsForInstallation(f,units,turn,orders,data,{terrain='clear-space'}={}){
- const [option]=fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain}),p=data.ammunitionWeapon;
+export function commitFighterBallisticsForInstallation(f,units,turn,orders,data,{terrain='clear-space',blockingHexes=[]}={}){
+ const [option]=fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain,blockingHexes}),p=data.ammunitionWeapon;
  check(option&&Array.isArray(orders)&&orders.length<=1&&(!orders.length||orders[0].mountId===p.id&&Array.isArray(orders[0].salvos)),'Invalid fighter ballistic order');
  const n=structuredClone(f),salvos=[],seen=new Set();
  const requested=orders[0]?.salvos??[];
@@ -78,5 +78,5 @@ export function commitFighterBallisticsForInstallation(f,units,turn,orders,data,
  n.ballisticCommittedTurn=turn;return {flight:n,salvos};
 }
 export function lightTorpedoGuidance(source,target,turn,{blockingHexes=[]}={}){
- return source.kind==='fighter-flight'&&source.status==='deployed'&&fighterFlightStatus(source).activeCount>0&&(!source.skinDancing)&&(fighterNavigatorActive(source)||navigatorGuidesTarget(source,fighterFlightData(source.flightType),target.id,turn)||(!source.ballisticOtherFire&&inArc(source,target)))&&lineOfSight({shooter:source,target,blockingHexes}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
+ return source.kind==='fighter-flight'&&source.status==='deployed'&&!source.terrainLanded&&fighterFlightStatus(source).activeCount>0&&(!source.skinDancing)&&(fighterNavigatorActive(source)||navigatorGuidesTarget(source,fighterFlightData(source.flightType),target.id,turn)||(!source.ballisticOtherFire&&inArc(source,target)))&&lineOfSight({shooter:source,target,blockingHexes}).clear&&!jammerBlocksLink(source,target,turn)?fighterOperationalStats(source).offensiveBonus:0;
 }

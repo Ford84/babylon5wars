@@ -54,6 +54,7 @@ export function applyShuttleDamageState(craft,state,turn){
  if(isCombatFlyer(craft)&&craft.damage>old)craft.lastDamagedTurn=turn;
 }
 export function flyerCombatPivotForShuttle(craft,steps,turn){
+ if(craft.terrainLanded)throw RangeError('Landed craft cannot pivot');
  if(!isCombatFlyer(craft)||craft.podAttachment||craft.movement?.remaining!==0||craft.movement.combatPivot)throw new RangeError('Combat Flyer combat pivot unavailable');
  // Adapt existing shuttle movement state to the individual Flyer rule helper.
  const x={...craft,kind:'combat-flyer',movement:{...craft.movement,turn,complete:true,history:craft.movement.history??[]}};

@@ -10,6 +10,7 @@ import {SHUTTLE} from './small-craft-state.mjs';
 import {failBattle as fail} from './battle-state-access.mjs';
 export function newShuttleMovement(x,turn=(x.movement?.turn||0)+1){x.combatPivoted=false;x.movement={remaining:Math.abs(x.speed),spent:0,started:false,turnDelay:x.movement?.turnDelay||0,slideDirection:null,normalSinceSlide:true,turn,extendedTurn:x.movement?.extendedTurn||null};}
 export function moveShuttle(x,action,{nebula=false}={}){
+ if(x.terrainLanded)fail('Landed craft cannot manoeuvre');
  const n=structuredClone(x),m=n.movement,costs={advance:0,speed:Math.abs(action.change),turn:smallCraftTurnCost(n)+(action.shortenBy||0),slide:1,pivot:Math.abs(action.steps),roll:1,'extended-start':action.initialThrust,'extended-complete':m.extendedTurn?m.extendedTurn.totalCost-m.extendedTurn.initialThrust:NaN,'extended-cancel':0};
  const gravitic=podGraviticDrive(n);
  if(action.retainPivot!==undefined&&(action.type!=='turn'||typeof action.retainPivot!=='boolean'||action.retainPivot&&!gravitic))fail('Only gravitic pods may retain pivot during a turn');
@@ -56,6 +57,7 @@ export function shuttleMovementOptions(x){
 
 export function newFighterMovement(x,turn){newShuttleMovement(x,turn);if(!x.flightType||!isVorlonAssaultFighter(fighterOperationalStats(x)))x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action,{nebula=false}={}){
+ if(x.terrainLanded)fail('Landed craft cannot manoeuvre');
  const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');
  const gravitic=d.specialRules?.graviticDrive===true,superHeavy=isVorlonAssaultFighter(d);

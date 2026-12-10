@@ -1,3 +1,4 @@
+import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {commitEnormousEW,enormousEWActors} from './enormous-ew.mjs';
 import {enormousBlockingHexes} from './weapon-targeting.mjs';
 import {applySatellitePivot,satellitePivotOptions} from './orbital-satellite.mjs';
@@ -34,10 +35,10 @@ export const PHASE_COMMANDS=Object.freeze({
  },
  ballistic_launch:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next,attackShips}=context;
-  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).length);
+  const units=attackShips(s),ship=ballisticLaunchUnits(s).find(x=>x.id===command.shipId&&x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)}).length);
   if(command.type!=='ballistic-launch'||!ship)fail('Choose an eligible ballistic launcher ship');
   if(hasDarkMatterZones(s))for(const launcher of command.orders??[])for(const salvo of launcher.salvos??[]){const target=units.find(x=>x.id===salvo.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn))fail('Ballistic target is hidden or stale in dark matter; obtain a current ping contact first');}
-  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders,{terrain:s.scenario?.terrainType}):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
+  const result=ship.kind==='fighter-flight'?commitFighterBallistics(units.find(x=>x.id===ship.id)??ship,units,s.turn,command.orders,{terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)}):commitShipBallistics(ship,units,s.turn,command.orders,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)});if(result.flight)Object.assign(ship,result.flight);else ship.private_state.trial=result.trial;
   s.unitPhaseLocks[ship.id]=true;(s.ballisticOrders??=[]).push({shipId:ship.id,salvos:result.salvos});
   record(s,'ballistic_orders_committed',{shipId:ship.id});
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});if(hasDarkMatterZones(s)){s.ballisticLaunchTurn=s.turn;context.beginJump(s,die);}else next(s,'ew_commit');}
@@ -87,9 +88,9 @@ export const PHASE_COMMANDS=Object.freeze({
  fighter_orders:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,next}=context;
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:enormousBlockingHexes(s.ships)});
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]});
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
-  const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,orders:command.flyerOrders??[]});
+  const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario),orders:command.flyerOrders??[]});
   if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
 

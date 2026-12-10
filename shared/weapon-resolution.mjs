@@ -1,3 +1,4 @@
+import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
@@ -28,7 +29,7 @@ export function initialWeaponHistory(turn=1,libraryId=LIB.id){
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false,scenario={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
- blockingHexes=[...blockingHexes,...enormousBlockingHexes(ships)];
+ blockingHexes=[...blockingHexes,...terrainBlockingHexes(scenario),...enormousBlockingHexes(ships)];
  const byId=new Map(ships.map(s=>[s.id,s]));
  const defenceMap=new Map(defences.flatMap(d=>(d.defence?.assignments||[]).map(a=>[a.attackId,a])));
  const shieldChoices=Object.assign({},...defences.map(d=>d.shieldChoices??{}));
