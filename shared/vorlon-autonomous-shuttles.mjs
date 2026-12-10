@@ -4,7 +4,7 @@
 import {isCapacitorHull,vorlonAutonomous} from './vorlon-power.mjs';
 const check=(v,m)=>{if(!v)throw new RangeError(m)};
 export function autonomousShuttlePlan(hull,trial,turn,options,{launch,recover,loss}){
- const supported=isCapacitorHull(hull)&&hull.vorlonWeaponProfile==='battleDestroyer',pending=trial.autonomousShuttleOperation;
+ const supported=isCapacitorHull(hull)&&['battleDestroyer','heavyDestroyer'].includes(hull.vorlonWeaponProfile),pending=trial.autonomousShuttleOperation;
  if(!supported)return {launch,recover,defer:false,pending:null};
  if(pending){
   check(!launch.length&&!recover.length,'Finish the pending autonomous shuttle operation before declaring new orders');

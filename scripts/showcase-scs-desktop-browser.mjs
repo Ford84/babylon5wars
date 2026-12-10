@@ -1,7 +1,10 @@
+import {spawn} from 'node:child_process';
+import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 const chrome=process.argv.includes('--chrome'),isWebKit=process.argv.includes('--webkit');
 const browser=await (isWebKit?webkit:chromium).launch({headless:!process.argv.includes('--headed'),...(chrome?{channel:'chrome'}:isWebKit?{}:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})});
+let fixtureServer;
 try{
  const context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:false,isMobile:false,deviceScaleFactor:1});
  const page=await context.newPage(),errors=[];
@@ -90,7 +93,19 @@ try{
   await checkWheel();
  }
  await modelButton.click();
- await page.goto('http://127.0.0.1:5173/tests/fixtures/viewer-scroll.html');
+ // The Worker preview serves dist, not source-only Vite fixtures.
+ // Keep the real application checks on the Worker, and run the exact map
+ // fixture against a separate Vite server only when it is unavailable there.
+ const fixturePath='/tests/fixtures/viewer-scroll.html';
+ let fixtureOrigin='http://127.0.0.1:5173';
+ const fixtureAvailable=async origin=>{try{const res=await fetch(origin+fixturePath,{signal:AbortSignal.timeout(1000)});return res.ok&&(await res.text()).includes('viewer-scroll.jsx');}catch{return false;}};
+ if(!await fixtureAvailable(fixtureOrigin)){
+  fixtureOrigin='http://127.0.0.1:5176';
+  fixtureServer=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5176','--strictPort'],{stdio:'inherit'});
+  let ready=false;for(let i=0;i<60;i++){if(fixtureServer.exitCode!==null)throw Error('Fixture Vite exited');if(await fixtureAvailable(fixtureOrigin)){ready=true;break;}await sleep(500);}
+  assert.ok(ready,'Map wheel fixture server did not start');
+ }
+ await page.goto(fixtureOrigin+fixturePath);
  const mapCanvas=page.locator('.map3d-viewport canvas');await mapCanvas.waitFor({state:'visible'});
  await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>0);
  await checkWheel(mapCanvas);
@@ -99,4 +114,4 @@ try{
  await page.waitForFunction(z=>Number(document.querySelector('.map3d-viewport').dataset.cameraZoom)>z,afterWheel);
  assert.deepEqual(errors,[]);
  console.log('PASS desktop dismissal '+(chrome?'Google Chrome':isWebKit?'WebKit':'Chromium')+' '+process.platform);
-}finally{await browser.close();}
+}finally{fixtureServer?.kill();await browser.close();}

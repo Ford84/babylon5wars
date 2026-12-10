@@ -59,7 +59,11 @@ export function reviewedModernVorlonProfile(h){
  if(new Set(mounts.map(m=>m.id)).size!==mounts.length||mounts.some(m=>!m.arc?.verified||!systems.some(s=>s.id===m.id&&s.kind==='weapon')))return false;
  return true;
 }
-export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h);
+export function reviewedHeavyDestroyerProfile(h){
+ const caps=h?.scs?.systems?.filter(s=>s.kind==='capacitor')??[],mounts=h?.weaponMounts??[],rules=new Set(h?.sourceMechanics?.map(r=>r.id)??[]);
+ return h?.id==='vorlon-heavy-destroyer-v1-2e-wa'&&h.dataRevision===1&&h.source?.sha256==='02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136'&&h.faction==='Vorlon Empire'&&h.class==='heavy_combat'&&h.vorlonWeaponProfile==='heavyDestroyer'&&isCapacitorHull(h)&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedArmour')&&hasFirstOneCapability(h,'advancedSensors')&&caps.length===1&&caps[0].boxes===26&&caps[0].rechargeRate===13&&mounts.length===3&&mounts.filter(m=>m.weaponId==='lightning-cannon'&&m.attachedSections?.length===2).length===2&&mounts.filter(m=>m.weaponId==='discharge-cannon').length===1&&mounts.every(m=>m.arc?.verified)&&h.hangar?.fighters===0&&h.hangar.shuttles===2&&['vorlon-capacitor-power','vorlon-lightning-attachment','first-one-advanced-armour','vorlon-limited-autonomy','vorlon-archaic-armament'].every(r=>rules.has(r))&&!capacitorHullIssues(h,{allowActive:true}).length;
+}
+export const reviewedVorlonCapacitorProfile=h=>reviewedBattleDestroyerProfile(h)||reviewedLightCruiserProfile(h)||reviewedModernVorlonProfile(h)||reviewedHeavyDestroyerProfile(h);
 export function capacitorHullIssues(h,{allowActive=false}={}){
  const s=Array.isArray(h?.scs?.systems)?h.scs.systems:[],caps=s.filter(x=>x.kind==='capacitor'),issues=[],bad=(path,message)=>issues.push({path,message});
  if(!isCapacitorHull(h)){if(caps.length)bad('powerModel','Capacitor requires explicit power model');return issues}

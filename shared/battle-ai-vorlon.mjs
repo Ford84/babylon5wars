@@ -1,7 +1,7 @@
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {isCapacitorHull,capacitorCharge,reconcileCapacitors,prepareVorlonAllocation} from './vorlon-power.mjs';
-import {modernProfiles,activeLightningCriticals,worstLightningCritical} from './vorlon-modern-weapons.mjs';
+import {dischargeLevel,lightningWeaponId,dischargeWeaponId,modernProfiles,activeLightningCriticals,worstLightningCritical} from './vorlon-modern-weapons.mjs';
 import {checkMountArc,lineOfSight,targetFireControlIndex,weaponRangePenalty,facingDirections} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 
@@ -37,7 +37,7 @@ function value(ship,target,profile,condition,turn,trial,critical){
  const ew=trial.ewAllocation?.turn===turn?trial.ewAllocation.offensive?.[target.id]??0:0;
  const penalty=weaponRangePenalty({range:d,penaltyPerStep:-(profile.rangePenaltyPerHex+(critical?.effects.includes('range_penalty_worsened')?1:0)),hexesPerStep:profile.rangeHexesPerStep});
  const hit=Math.max(0,Math.min(20,defence+fc+ew-(target.defensiveEW??0)+penalty*(ew?1:2)+(condition.fireModifier??0)));
- const damage=profile.damageDice.count*(5.5-(critical?.effects.includes('damage_minus_2_per_die_minimum_1')?2:0))+profile.damageDice.bonus;
+ const damage=profile.pulse?profile.pulse.damagePerPulse*2:profile.damageDice.count*((profile.damageDice.sides+1)/2-(critical?.effects.includes('damage_minus_2_per_die_minimum_1')?2:0))+profile.damageDice.bonus;
  return hit/20*damage;
 }
 // Repeatedly compare all affordable prong combinations / discharge levels.
@@ -48,13 +48,13 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
  let charge=capacitorCharge(reconcileCapacitors(h,t.vorlonPower,t.condition));
  const available=h.weaponMounts.filter(m=>m.arc?.verified&&!condition.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id));
  const targets=o.enemies.filter(e=>eligible(o,e)).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id)).slice(0,8).map(e=>({...e,owner_id:e.ownerId,public_state:{libraryId:e.libraryId,rolled:!!e.rolled},hullClass:hullProfile(e.libraryId)?.class}));
- const used=new Set(),counts=new Map(),orders=[],criticals=activeLightningCriticals(t);
+ const used=new Map(),counts=new Map(),orders=[],criticals=activeLightningCriticals(t);
  for(let step=0;step<16&&charge>0;step++){
   const candidates=[];
   for(const target of targets){
    if(!lineOfSight({shooter:ship,target,units:[...targets,...(o.friendlyPositions??[])]}).clear)continue;
    const mounts=available.filter(m=>checkMountArc({shooter:ship,target,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[target.id]??null}).allowed);
-   const prongs=mounts.filter(m=>m.weaponId==='lightning-cannon'&&!used.has(m.id)).map(m=>m.id);
+   const prongs=mounts.filter(m=>m.weaponId===lightningWeaponId(p)&&(used.get(m.id)??0)<(p.lightning?.[0]?.shotsPerMount??1)).map(m=>m.id);
    for(const profile of p.lightning??[]){
     if(profile.power>charge)continue;
     for(const ids of combinations(prongs,profile.prongs)){
@@ -62,11 +62,10 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
      if(score>0)candidates.push({score,power:profile.power,order:{kind:'lightning',mountIds:ids,mode:profile.modes[0],targetId:target.id}});
     }
    }
-   if(p.discharge)for(const m of mounts.filter(m=>m.weaponId==='discharge-gun'&&(counts.get(m.id)??0)<4))for(let level=1;level<=3;level++){
-    const power=p.discharge.power*level;if(power>charge)continue;
-    const profile={...p.discharge,power,damageDice:{...p.discharge.damageDice,count:p.discharge.damageDice.count+level-1,bonus:p.discharge.damageDice.bonus+level-1}};
+   if(p.discharge)for(const m of mounts.filter(m=>m.weaponId===dischargeWeaponId(p)&&(counts.get(m.id)??0)<(p.discharge.shotsPerMount??4)))for(let level=1;level<=(p.discharge.levels?.length??3);level++){
+    const profile=dischargeLevel(p.discharge,level),power=profile.power;if(power>charge)continue;
     const score=value(ship,target,profile,condition,o.turn,t,null);
-    if(score>0)candidates.push({score,power,order:{kind:'discharge',mountId:m.id,powerLevel:level,mode:'Raking',targetId:target.id}});
+    if(score>0)candidates.push({score,power,order:{kind:'discharge',mountId:m.id,powerLevel:level,mode:profile.modes[0],targetId:target.id}});
    }
   }
   // Prefer useful damage now but preserve charge when a cheaper shot is nearly
@@ -79,7 +78,7 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
   }
   if(!selected)break;
   orders.push(selected.order);charge-=selected.power;
-  for(const id of selected.order.mountIds??[])used.add(id);
+  for(const id of selected.order.mountIds??[])used.set(id,(used.get(id)??0)+1);
   if(selected.order.kind==='discharge')counts.set(selected.order.mountId,(counts.get(selected.order.mountId)??0)+1);
  }
  return {...baseline,fire:{shots:[],vorlonOrders:orders}};
