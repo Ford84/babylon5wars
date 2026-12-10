@@ -177,7 +177,7 @@ function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStrea
  let structure=sectionStructure(hit.section);
  if(shock&&advanced&&!firstOneWeapon){
   // Direct damage still applies; the ordinary EM power-drain conversion is suppressed.
-  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',rakingSubVolley,shadowReroll,specialistPort,turn,attackerId,diffuserJournal});
+  return applyStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',rakingSubVolley,shadowReroll,specialistPort,turn,attackerId,diffuserJournal});
  }
  if(shock&&specialistPort)throw new RangeError('Specialist Shock damage route requires separate acceptance');
  if(shock){

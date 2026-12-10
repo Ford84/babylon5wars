@@ -38,3 +38,37 @@ test('penetrating pilot wounds persist in canonical condition; active phasing dr
  const n=projectTrial({libraryId:id,condition:{...newCondition(id),damage:result.state}},2);assert.equal(effectiveCondition(n,3).initiativeModifier,-2);
  const d=structuredClone(n.condition.damage);d.specialist.phasing={turn:2,destroyed:false};d.tracks.phase.marked=1;const fatal=projectTrial({...n,condition:{...n.condition,damage:d}},2);assert.equal(fatal.condition.damage.shipDestroyed,true);
 }));
+
+import {beginCriticals,advanceCriticals,criticalView} from '../shared/guided-criticals.mjs';
+import {repairOptionsForOwner,commitRepairOrders,repairActors} from '../shared/battle-self-repair.mjs';
+test('guided diffuser critical uses actual actor and persisted tendril selection',()=>withHull(()=>{
+ const condition=newCondition(id);condition.damage.tracks.diffuser_port.marked=6;condition.damage.criticalCandidates=['diffuser_port'];
+ const trial=projectTrial({libraryId:id,condition},1),ship={id:'shadow',owner_id:'owner',label:'Shadow',private_state:{trial}},s={turn:1,phase:'fire_resolution',ships:[ship],journal:[]};
+ assert.equal(beginCriticals(s),true);
+ const cmd=(type,value)=>({type,stage:s.criticalResolution.stage,checkId:s.criticalResolution.check.id,value});
+ assert.throws(()=>advanceCriticals(s,'enemy',cmd('critical-roll'),()=>20),/prompt has changed/);
+ advanceCriticals(s,'owner',cmd('critical-roll'),()=>20);
+ assert.equal(criticalView(s).diffuserPending.required,2);
+ advanceCriticals(s,'owner',cmd('critical-ok'),()=>20);
+ advanceCriticals(s,'owner',cmd('critical-choice','p1'),()=>20);
+ assert.throws(()=>advanceCriticals(s,'owner',cmd('critical-choice','p1'),()=>20),/eligible attached tendril/);
+ assert.equal(advanceCriticals(s,'owner',cmd('critical-choice','p2'),()=>20),true);
+ const d=ship.private_state.trial.condition.damage.specialist;
+ assert.equal(d.diffusers.segments.filter(t=>t.destroyed).length,2);
+ assert.equal(d.diffusers.systems.find(t=>t.id==='diffuser_port').dischargeRate,12);
+ assert.equal(d.pilot.damageByTurn[1],26);
+}));
+test('actual adjustment flow rejects opposing or excessive diffuser orders and commits once',()=>withHull(()=>{
+ const condition=newCondition(id);condition.damage.specialist.diffusers.segments[0].stored=8;condition.damage.specialist.diffusers.segments[1].stored=9;
+ const trial=projectTrial({libraryId:id,condition},1),ship={id:'shadow',owner_id:'owner',label:'Shadow',private_state:{trial}},s={turn:1,phase:'adjust',status:'active',ships:[ship],journal:[]};
+ assert.deepEqual(repairActors(s),['owner']);assert.equal(repairOptionsForOwner(s,'enemy').length,0);
+ const command={shipId:'shadow',allocations:[],diffuserDischarge:[{systemId:'diffuser_port',orders:[{segmentId:'p1',amount:8},{segmentId:'p2',amount:9}]}]};
+ assert.throws(()=>commitRepairOrders(s,'enemy',command),/eligible ship/);
+ assert.throws(()=>commitRepairOrders(s,'owner',command),/rating exceeded/);
+ command.diffuserDischarge[0].orders[1].amount=7;
+ commitRepairOrders(s,'owner',command);
+ const d=ship.private_state.trial.condition.damage.specialist.diffusers;
+ assert.equal(d.segments[0].stored,0);assert.equal(d.segments[1].stored,2);
+ assert.deepEqual(repairActors(s),[]);
+ assert.throws(()=>commitRepairOrders(s,'owner',command),/eligible ship/);
+}));
