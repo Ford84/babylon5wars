@@ -1,3 +1,4 @@
+import {segmentedAttackId} from './shadow-slicer.mjs';
 // Compendium, Attaching a Pod: a shot at an attached hostile pod also
 // automatically damages the friendly host, whether or not the pod is hit.
 import {isBreachingPod} from './breaching-pod-rules.mjs';
@@ -19,7 +20,7 @@ export function collateralShots(shot,units){
  return out;
 }
 export const collateralShot=(shot,units)=>collateralShots(shot,units)[0]??null;
-export const collateralKey=shot=>collateralAttackId([shot.shipId,shot.mountId,shot.gun].join(':'))+(shot.collateralIndex?':'+shot.collateralIndex:'');
+export const collateralKey=shot=>collateralAttackId(segmentedAttackId(shot))+(shot.collateralIndex?':'+shot.collateralIndex:'');
 export function shipFireQueue(declarations,units){
  return declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').flatMap(x=>{const a={...x,playerId:d.playerId};return [a,...collateralShots(a,units)];}));
 }

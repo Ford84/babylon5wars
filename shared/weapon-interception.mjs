@@ -1,3 +1,4 @@
+import {segmentedAttackId} from './shadow-slicer.mjs';
 import {modernShotCard,modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
@@ -16,7 +17,7 @@ import {improvedDefensiveFire} from './first-one-supplementary.mjs';
 // exactly one incoming shot. Additional guns degrade by one point each,
 // never contributing a positive modifier. All decisions precede attack dice.
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
-const attackId=s=>[s.shipId,s.mountId,s.gun].join(':');
+const attackId=segmentedAttackId;
 const mounts=new Map([...LIB.weaponMounts,...VORCHAR.weaponMounts,...MOGRATH.weaponMounts,...MOGRATTI.weaponMounts,...PRIMUS.weaponMounts].map(m=>[m.id,m]));
 export function interceptModifiers({declarations,defences,fighterAttacks=[],ships=[],fighterModifiers={},scenario={}}){
  if(!Array.isArray(declarations)||!Array.isArray(defences))throw new RangeError('Committed fire and defence required');
@@ -36,7 +37,7 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||reserve.vorlon||!canProtectFriendly(weaponRecord(mount.weaponId)))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
   const sourceHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId);
   const attackMount=sourceHull?.weaponMounts.find(m=>m.id===attack.mountId)||mounts.get(attack.mountId);
-  if(!attack.fighter&&attackMount&&!modernInterceptable(attack,attack.vorlon?false:weaponTypeForRecord(weaponRecord(attackMount.weaponId),attack.mode).interceptable))throw new RangeError('Laser weapons cannot be intercepted');
+  if(!attack.fighter&&attackMount&&!modernInterceptable(attack,attack.vorlon?false:weaponTypeForRecord(weaponRecord(attackMount.weaponId),attack.mode).interceptable))throw new RangeError('This weapon cannot be intercepted');
   if(!attack.fighter&&(attack.targetIds!==undefined||(!reserve.vorlon&&nonStackingInterceptionGroup(weaponRecord(mount.weaponId))))&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
   if(attack.fighter){
    const defender=byId.get(a.shipId);

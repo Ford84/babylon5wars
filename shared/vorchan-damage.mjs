@@ -1,3 +1,4 @@
+import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {phaseDamageFatal} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,initialShadowDiffusers,absorbShadowTrack,markDiffuserDestroyed,diffuserReplay,AwaitDiffuser} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPrimaryToken,shadowPilotDestroyed} from './shadow-stage1.mjs';
@@ -119,11 +120,12 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
  if(!option.damageDice)throw new RangeError('Weapon has no offensive damage profile');
- const {count,sides,bonus,rangeHexesPerStep,rangeRounding}=option.damageDice;let perHex=option.damageDice.perHex??0;
+ const diceProfile=isLightSlicer(weapon)?slicerFormula(committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count):option.damageDice;
+ const {count,sides,bonus,rangeHexesPerStep,rangeRounding}=diceProfile;let perHex=diceProfile.perHex??0;
  if(terrain==='nebula'&&weapon.class==='Plasma')perHex*=2;
  const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
- return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
+ return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isLightSlicer(weapon)?{ignorePermanentArmour:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 export function rollVorchanDamage({dice,...args}){
  if(args.committedShot?.vorlon)return rollModernDamage(args.committedShot,{dice,...args});
@@ -133,13 +135,13 @@ export function rollVorchanDamage({dice,...args}){
  const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
  return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
-function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false}={}){
+function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false}={}){
  const s=systems.get(id);
  if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
  const remaining=Math.max(0,s.boxes-previous);
  if(remaining===0)return damage;
- const currentArmour=Math.max(0,s.armour-(next.armourLoss?.[id]||0)),ordinaryPermanent=matter?0:plasma?Math.floor(currentArmour/2):currentArmour*armourMultiplier;
+ const currentArmour=Math.max(0,s.armour-(next.armourLoss?.[id]||0)),ordinaryPermanent=matter||ignorePermanentArmour?0:plasma?Math.floor(currentArmour/2):currentArmour*armourMultiplier;
  const policy=advancedTrackArmour({advanced,firstOneWeapon,category:weaponCategory==='electromagnetic-ignore'?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null),ignoresArmour:weaponCategory==='electromagnetic-ignore',permanent:currentArmour,ordinaryPermanent,adaptive:armourBypass?0:adaptiveArmour,alreadyPaid:armourPaid.includes(id),erodesArmour:plasmaStream}),armour=armourBypass?0:policy.armour,adaptive=armourBypass?0:policy.adaptive,allowErosion=policy.allowErosion;
  const erosion=allowErosion&&damage>=5&&currentArmour>0;
  if(erosion){next.armourLoss??={};next.armourLoss[id]=(next.armourLoss[id]||0)+1;}
@@ -150,7 +152,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  if(marked)phaseDamageFatal(next,id,previous+marked);
  if(marked&&s.kind==='energy-diffuser')markDiffuserDestroyed(hull,next,id);
  if(marked&&s.kind!=='cargo'&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
- trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
+ trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter||ignorePermanentArmour?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
 export function applyVorchanStandardVolley(args){
@@ -159,7 +161,7 @@ export function applyVorchanStandardVolley(args){
  const replay=diffuserReplay(args.diffuserJournal??[]);
  try{const result=applyStandardVolleyCore({...args,chooseDiffuser:replay.choose});if(!result.requiresChoice)replay.finish();return result;}catch(e){if(e instanceof AwaitDiffuser)return {requiresChoice:true,choiceType:'diffuser',choices:e.prompt.choices,diffuserPending:e.prompt};throw e;}
 }
-function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,chooseDiffuser=null,diffuserTurn=null,diffuserAttackerId=null,diffuserRelative=null}){
+function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,chooseDiffuser=null,diffuserTurn=null,diffuserAttackerId=null,diffuserRelative=null}){
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
@@ -168,7 +170,7 @@ function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaS
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile??attackerHull):weaponOrigin==='first-one';
  const relative=Number.isFinite(diffuserRelative)?diffuserRelative:hasShadowDiffusers(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const diffuserContext={incoming,relative,turn:diffuserTurn??attacker?.private_state?.trial?.powerAllocation?.turn,attackerId:diffuserAttackerId??attacker?.id};
- const armourContext={advanced,firstOneWeapon,weaponCategory,diffuserContext,chooseDiffuser};
+ const armourContext={advanced,firstOneWeapon,weaponCategory,ignorePermanentArmour,diffuserContext,chooseDiffuser};
  const baseBearing=isStarbase(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;
  const lostBaseSection=isStarbase(hull)&&!noOverkill&&state.sectionsLost?.includes(forcedChart??sideChoice);
  const hit=linkedLocation?structuredClone(linkedLocation):vorchanHitToken({incoming,locationRoll:lostBaseSection?(primaryRoll??locationRoll):locationRoll,primaryRoll,sideChoice,libraryId:state.libraryId,forcedChart:lostBaseSection?'primary':forcedChart,baseBearing});
