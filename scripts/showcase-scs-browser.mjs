@@ -90,6 +90,22 @@ try{
  await choices.selectOption('vorlon-light-cruiser-v2-2e-sf');assert.equal(await toggle.count(),0);
  await choices.selectOption('vorlon-heavy-fighter');await toggle.waitFor();assert.equal(await toggle.innerText(),'Open Petals');await modelButton.click();
  console.log('PASS Vorlon viewer petal toggle, SCS identity, zoom retention and selection reset');
+ // All Shadow models share orthographic comparison scale. Switching models
+ // must retain the user's zoom, including the stacked Double Cruiser.
+ await page.locator('#model-race-choice').selectOption('shadows');
+ await choices.selectOption('shadow-cruiser');await modelButton.click();
+ await status.getByText(/drag to rotate/).waitFor();
+ assert.equal(await view.getAttribute('data-camera-projection'),'orthographic');
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ const shadowZoom=await view.getAttribute('data-camera-zoom');assert.ok(Number(shadowZoom)>1);
+ for(const id of ['shadow-double-cruiser','shadow-battle-cruiser','shadow-fighter','shadow-patrol-cruiser','shadow-scout-destroyer','shadow-cruiser']){
+  await choices.selectOption(id);
+  await page.waitForFunction(({label})=>document.querySelector('.model-viewer-status')?.textContent.startsWith(label)&&document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate'),{label:SHOWCASE_MODELS.find(m=>m.id===id).label});
+  assert.equal(await view.getAttribute('data-camera-projection'),'orthographic',id);
+  assert.equal(await view.getAttribute('data-camera-zoom'),shadowZoom,id);
+ }
+ await modelButton.click();
+ console.log('PASS common Shadow camera projection and zoom retention across model selections');
  assert.deepEqual(errors,[]);
  await mkdir('browser-screens/showcase-scs',{recursive:true});await writeFile('browser-screens/showcase-scs/results.json',JSON.stringify(all,null,2));
 }finally{await browser.close();}
