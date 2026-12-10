@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {git} from './acceptance-revision.mjs';
 import {posix} from 'node:path';
-import {domainTestPlan} from './ci-test-dependencies.mjs';
+import {domainTestPlan,directImportPaths} from './ci-test-dependencies.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
 assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
@@ -72,7 +72,7 @@ if(route==='ship-import'){
  for(const path of paths.filter(p=>/^public\/models\/.*\.glb\.gz$/.test(p)&&existsSync(p))){const {validateAssetBytes}=await import('./audit-assets.mjs');validateAssetBytes(readFileSync(path),'glb-gzip');}
  for(const name of ['ship-import','ship-development','imported-ship-modules'])related.add('tests/'+name+'.test.mjs');
 }
-// Preserve direct basename coverage; find direct imports for unmapped modules.
+// Preserve direct basename coverage and specialist direct-import dependencies.
 // Do not traverse the entire battle graph for small changes.
 const testNames=readdirSync('tests').filter(n=>n.endsWith('.test.mjs'));
 const knownTests=new Set(testNames);
@@ -80,10 +80,11 @@ for(const path of paths){
  const name=path.split('/').at(-1)?.replace(/\.(?:mjs|js|cjs|jsx)$/,'');
  if(knownTests.has(name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
 }
-if(domainPlan.unmapped.length||domainPlan.unmappedUI.length){
- const changed=new Set([...domainPlan.unmapped,...domainPlan.unmappedUI]);
+const changed=new Set(directImportPaths(paths));
+if(changed.size){
+ const designerTests=new Set(readdirSync('modules/starship-designer/tests').filter(n=>n.endsWith('.test.mjs')));
  for(const name of testNames){
-  if(['hull-battle-acceptance.test.mjs','centauri-fleet-review.test.mjs'].includes(name))continue;
+  if(designerTests.has(name)||['hull-battle-acceptance.test.mjs','centauri-fleet-review.test.mjs'].includes(name))continue;
   const path='tests/'+name,source=readFileSync(path,'utf8');
   const specs=[...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/g)].map(m=>m[1]);
   if(specs.some(s=>s.startsWith('.')&&changed.has(posix.normalize(posix.join('tests',s)))))related.add(path);
