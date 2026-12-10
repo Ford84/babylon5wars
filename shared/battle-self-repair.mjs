@@ -1,3 +1,4 @@
+import {psiEffectsAt} from './shadow-special-scenarios.mjs';
 import {hasShadowDiffusers,diffuserDischargeOptions,dischargeShadowDiffusers,refreshDiffuserRatings} from './shadow-diffusers.mjs';
 import {beginShadowPilotTurn} from './shadow-stage1.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
@@ -27,7 +28,7 @@ function eligibleShips(s,deps){
   // A legacy battle without a current snapshot cannot repair this turn.
   const options=selfRepairOptions(h,vorlonRepairCondition(h,t,s.turn),s.turn).filter(o=>o.available>0&&(o.targets.length||o.criticals.length));
   const petals=hasVorlonShipPetals(h)&&t.condition.selfRepair?.turn===s.turn&&!t.condition.selfRepair.committed;
-  const diffusers=diffuserDischargeOptions(h,t.condition.damage,s.turn);
+  const diffusers=diffuserDischargeOptions(h,t.condition.damage,s.turn,{telepathLocked:!!psiEffectsAt(t.condition.damage,s.turn)?.diffuserBleedBlocked});
   return options.length||petals||diffusers.length?[{ship,options,...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{}),...(diffusers.length?{diffuserDischarges:diffusers}:{})}]:[];
  });
 }
@@ -65,7 +66,7 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  const condition=repairAvailable?applySelfRepair(h,repairCondition,s.turn,command.allocations):structuredClone(repairCondition);
  // Discharge options were snapshotted before repair; newly restored devices
  // cannot be added to the same command. Preserve original eligibility.
- if(entry.diffuserDischarges){const requested=command.diffuserDischarges??[];condition.damage.shadowDiffusers=dischargeShadowDiffusers(h,t.condition.damage,s.turn,requested).shadowDiffusers;}
+ if(entry.diffuserDischarges){const requested=command.diffuserDischarges??[];condition.damage.shadowDiffusers=dischargeShadowDiffusers(h,t.condition.damage,s.turn,requested,{telepathLocked:!!psiEffectsAt(t.condition.damage,s.turn)?.diffuserBleedBlocked}).shadowDiffusers;}
  if(Object.hasOwn(command,'petalsOpen'))condition.damage=setShipPetals(h,condition.damage,command.petalsOpen);
  // No state or journal mutation until validation and projection succeed.
  const repaired=restoreCompletedCriticals(t,{...structuredClone(t),condition});

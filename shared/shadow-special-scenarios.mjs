@@ -82,3 +82,12 @@ export function autonomousFlightPlan({scenarioAuthorised,ownerId,flightId,count,
  check(scenarioAuthorised===true&&typeof ownerId==='string'&&ownerId&&typeof flightId==='string'&&flightId&&integer(count,1,6)&&Number.isSafeInteger(q)&&Number.isSafeInteger(r)&&integer(facing,0,5)&&Number.isSafeInteger(speed)&&integer(turn,1),'Invalid autonomous deployment');
  return {id:flightId,owner_id:ownerId,flightType:'shadow-medium-fighter-v2-2e-sf',kind:'fighter-flight',status:'deployed',carrierId:null,shadowAutonomous:true,launchedTurn:turn-1,q,r,facing,speed,count,combatPoints:count*150,structureLinks:0};
 }
+
+export const psiEffectsAt=(damage,turn)=>damage?.shadowTelepathy?.turn===turn?damage.shadowTelepathy:null;
+export const cloudStateAt=(trial,turn)=>trial?.shadowCloud?.exposure?.turn===turn?trial.shadowCloud:null;
+export function specialCondition(trial,turn,base,firstOne){
+ const psi=psiEffectsAt(trial?.condition?.damage,turn),cloud=cloudStateAt(trial,turn);
+ if(!psi&&!cloud)return base;
+ const e=cloud?cloudEffects(cloud.exposure,{freeThrust:base.freeThrust,sensors:base.sensorStrength,weaponCount:0,firstOne}):null;
+ return {...base,freeThrust:Math.max(0,(e?.freeThrust??base.freeThrust)-(psi?.freeThrustLoss??0)),sensorStrength:e?.sensors??base.sensorStrength,...(psi?{shadowTelepathy:{...psi}}:{}),...(cloud?{shadowCloud:{consecutive:cloud.exposure.consecutive,engineCostMultiplier:e.engineCostMultiplier,disabled:[...cloud.disabled],drainJumpDrive:e.drainJumpDrive}}:{})};
+}

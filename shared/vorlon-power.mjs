@@ -171,7 +171,7 @@ export function advancedSensorPolicy({advanced=false,defenceFirstOne=false}){
 export function vorlonAutonomous(hull,trial){
  if(!isCapacitorHull(hull))return false;
  const command=hull.scs.systems.filter(s=>s.kind==='command');
- return trial.vorlonAutonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes);
+ return trial.vorlonAutonomous===true||trial.shadowTelepathControl?.autonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes);
 }
 export const capacitorCharge=state=>Object.values(state.capacitors).reduce((n,c)=>n+c.charge,0);
 // Stable automatic routing; initial Battle Destroyer has one capacitor.

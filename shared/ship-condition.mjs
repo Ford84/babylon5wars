@@ -1,3 +1,5 @@
+import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {specialCondition} from './shadow-special-scenarios.mjs';
 import {hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,diffuserCriticalOptions,applyDiffuserCritical} from './shadow-diffusers.mjs';
@@ -65,7 +67,7 @@ export function effectiveCondition(trial,turn){
  const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn)+(autonomous?2:0)+(hazardEffects.sensorLoss??0);
  const phasing=phaseRestrictions(d,turn);
  const thrusterRatings=Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)||phasing.reserved.includes(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)]));
- return {destroyedSystems:destroyed,shipDestroyed,...(phasing.mode||phasing.fireBlocked?{shadowPhase:phasing}:{}),...(hasIntegratedPilot(hull)?{shadowPilot:pilot}:{}),commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
+ const base={destroyedSystems:destroyed,shipDestroyed,...(phasing.mode||phasing.fireBlocked?{shadowPhase:phasing}:{}),...(hasIntegratedPilot(hull)?{shadowPilot:pilot}:{}),commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:hasBioDrives(hull)?(shipDestroyed||powerOff||commandDisabled?0:bioFreeThrust(thrusterRatings,pilot.penalty+havoc.thrust)):isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(autonomous?Math.floor(((engine?.iconValue??10)+crew.freeThrust)*.75):(engine?.iconValue??10)+crew.freeThrust)-e.engineLoss-havoc.thrust),
  engineShort,
  sensorStrength:isStarbase(hull)?commandDisabled||powerOff?0:Math.max(0,baseSensorStrength(hull,trial,destroyed,trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[])+crew.sensorStrength-(command?.sensorLoss??0)-havoc.sensors-harmLossForTurn(trial,turn)):commandDisabled||powerOff?0:multi?sensorPool(sensorArrays,sensorGlobalLoss):dead(sensor?.id??'sensors')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,hull.sensorStrength+crew.sensorStrength-sensorGlobalLoss),
@@ -76,6 +78,7 @@ export function effectiveCondition(trial,turn){
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings,
  hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
+ return specialCondition(trial,turn,base,isFirstOneTechnology(hull));
 }
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.

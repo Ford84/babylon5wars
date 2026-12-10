@@ -1,3 +1,4 @@
+import {psiEffectsAt} from './shadow-special-scenarios.mjs';
 // Compendium PDF pp238–239 (Phasing Drive, Half-Phasing), p240 (telepathy).
 const structuredCopy=structuredClone;
 const sizes={"light_combat":0,"medium":1,"heavy_combat":2,"capital":3,"enormous":4};
@@ -29,8 +30,8 @@ export function phaseStatus(unit,turn){
 export function phaseRestrictions(damage,turn,weaponId=null){
  const mode=phaseMode(damage,turn),half=mode==='half',full=mode==='out'||mode==='in';
  const dock=damage?.shadowRescue;
- const docking=!!dock&&dock.startedTurn<=turn;
- return {mode,half,full,fireBlocked:full||docking||half&&weaponId==='vortex-disruptor',fighterBlocked:half||full,fireModifier:half?-10:0,reserved:half?damage.shadowPhase.drives:[]};
+ const docking=!!dock&&dock.startedTurn<=turn,psi=psiEffectsAt(damage,turn);
+ return {mode,half,full,fireBlocked:full||docking||!!psi?.weaponsBlocked||half&&weaponId==='vortex-disruptor',fighterBlocked:half||full||!!psi?.hangarBlocked,fireModifier:half?-10:0,reserved:half?damage.shadowPhase.drives:[]};
 }
 
 export function phaseDefenceModifier(unit,turn,ballistic=false){
@@ -44,7 +45,7 @@ export function phaseAvailability(h,trial,turn,{mode='out',telepathLocked=false,
  const marked=d?.tracks?.[p.id]?.marked;
  if(!int(marked)||marked>p.boxes)fail('Missing verified Phasing Drive track');
  if(d.shipDestroyed)reasons.push('Ship Destroyed');
- if(telepathLocked)reasons.push('Telepathic Lock');
+ if(telepathLocked||psiEffectsAt(d,turn)?.driveBlocked)reasons.push('Telepathic Lock');
  if(powerOff||trial.powerAllocation?.deactivated?.includes(p.id))reasons.push('Phasing Drive Unpowered');
  if(linked)reasons.push('Release External Links First');
  if(phaseMode(d,turn))reasons.push('Phasing Drive Already Used This Turn');
@@ -105,7 +106,7 @@ const matching=(a,b)=>a.q===b.q&&a.r===b.r&&a.speed===b.speed&&a.facing===b.faci
 
 export function rescueEligibility({rescuerHull,targetHull,rescuer,target,turn,telepathLocked=false,targetLocked=false,linked=false}){
  const a=rescuer.trial,b=target.trial,da=a.condition.damage,db=b.condition.damage;
- if(!hasPhasing(rescuerHull)||!hasPhasing(targetHull)||rescuer.id===target.id||rescuer.owner_id!==target.owner_id||!matching(rescuer,target)||da.shipDestroyed||db.shipDestroyed||da.shadowRescue||db.shadowRescue||telepathLocked||targetLocked||linked||phaseMode(da,turn)||phaseMode(db,turn))return false;
+ if(!hasPhasing(rescuerHull)||!hasPhasing(targetHull)||rescuer.id===target.id||rescuer.owner_id!==target.owner_id||!matching(rescuer,target)||da.shipDestroyed||db.shipDestroyed||da.shadowRescue||db.shadowRescue||telepathLocked||targetLocked||psiEffectsAt(da,turn)?.dockingEscapeBlocked||psiEffectsAt(db,turn)?.dockingEscapeBlocked||linked||phaseMode(da,turn)||phaseMode(db,turn))return false;
  if(!Object.hasOwn(sizes,rescuerHull.class)||!Object.hasOwn(sizes,targetHull.class)||sizes[rescuerHull.class]<sizes[targetHull.class])return false;
  const available=phaseAvailability(rescuerHull,a,turn);
  const unavailable=phaseAvailability(targetHull,b,turn);

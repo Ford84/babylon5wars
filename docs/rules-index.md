@@ -394,3 +394,5 @@ Original 2E/SF v2 SCS PDF p1; source reference, scenario valuation, stationary p
 
 ## Shadow Stage 10 — Telepathy and special scenarios
 Compendium PDF pp240–241,243; WotA printed pp57–58. Staged scenario policy, telepathy profile/relocation/temporary movement ledger, autonomous deployment plan, Energy Damping Field exposure, shutdown and rearming. Eleven isolated checks passed. See docs/shadow-special-scenarios.md. No enabled scenario.
+
+- Stage 10 staged authoritative adapter functions and canonical restrictions; no phase routing or activation. Movement/rotation, cloud power, fighter, visibility, scenario accounting and UI work outstanding.

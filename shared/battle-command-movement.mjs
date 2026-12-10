@@ -55,6 +55,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   recoverHangarGrapple(s,ship,command);
  }else if(command.type==='move'&&s.phase==='movement'){
   const action=command.action,advanceAfter=command.advanceAfter??0;
+  if(t.shadowTelepathControl?.turn===s.turn&&t.shadowTelepathControl.straightLineOnly&&action?.type!=='advance')fail('Vorlon telepath must maintain straight-line movement');
   if(t.condition.damage.shadowRescue&&(action?.type!=='advance'||command.enterPointId))fail('Rescue pair must maintain matched straight-line movement during docking and escape');
   const held=tractorTargetLink(s,ship.id);
   if(held){

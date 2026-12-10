@@ -1,3 +1,4 @@
+import {cloudStateAt,cloudModeAllowed} from './shadow-special-scenarios.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
@@ -47,7 +48,9 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(trial?.destroyedSystems?.includes(mountId))reasons.push('Mount destroyed');
  if(trial?.powerAllocation?.deactivated?.includes(mountId))reasons.push('Mount deactivated');
  if(!mount.firingArcVerified)reasons.push('Physical SCS firing arc unverified');
- const weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),mode),guardian=guardianModeForMount(trial,mountId);
+ const printed=hull.weapons.find(w=>w.id===mount.weaponId),cloud=cloudStateAt(trial,turn);
+ if(cloud&&(cloud.disabled.includes(mountId)||cloud.exposure.consecutive>=3||mode!=null&&!cloudModeAllowed(printed,mode,cloud.exposure)))reasons.push('Energy Damping Field prevents this shot');
+ const weapon=weaponForMode(printed,mode),guardian=guardianModeForMount(trial,mountId);
  if(weapon?.vorlonDynamicOnly)reasons.push('Use modern Vorlon weapon orders');
  if(modeSwitchingWeapon(weapon)&&guardian?.mode==='switching')reasons.push(weapon.name+' changing modes');
  const state=trial?.weaponReadiness?.[mountId]?.[gun];
