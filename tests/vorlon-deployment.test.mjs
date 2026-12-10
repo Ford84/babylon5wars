@@ -24,7 +24,7 @@ test('Primordial service allows individual quantities, records Vorlon pilot elig
  assert.throws(()=>fleetFirstOneEra([entry(0,0,'unknown')]),/age/);
  const a=vorlonAssaultDeploymentProfile(),p=vorlonAssaultDeploymentProfile('primordial');
  assert.equal(a.pilotKind,'servant');assert.equal(a.telepathEligible,false);assert.equal(p.pilotKind,'vorlon');assert.equal(p.telepathEligible,true);
- assert.ok(!fighterOptionsForCarrier(hullProfile(C)).some(x=>x.id===A));
+ assert.ok(fighterOptionsForCarrier(hullProfile(C)).some(x=>x.id===A));
 });
 test('source-backed Strike Cruiser 33 percent cap uses existing fleet percentage validator',()=>{
  const S=strike.id,lookup=id=>id===S?strike:hullProfile(id);

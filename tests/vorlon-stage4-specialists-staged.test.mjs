@@ -64,9 +64,9 @@ import {newFighterFlight,resolveFlightAttack,resolveFighterVolleys} from '../sha
 import {newFighterMovement,moveFighter,fighterMovementOptions} from '../shared/small-craft-movement.mjs';
 import {resolveFighterCritical} from '../shared/fighter-support.mjs';
 import {fighterShieldStrength,fighterAdaptiveState} from '../shared/fighter-advanced-defences.mjs';
-test('staged individual craft uses actual shared fighter resolution without appearing in fleet options',()=>{
+test('registered individual craft uses shared fighter resolution and rejects unreviewed carriers',()=>{
  const carrier={faction:'Vorlon Empire',hangar:{fighters:12}},profile=fighterFlightData(d.id);
- assert.equal(profile.selectable,false);assert.ok(!FIGHTER_CATALOG.some(x=>x.id===d.id));assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===d.id));
+ assert.equal(profile.selectable,true);assert.equal(FIGHTER_CATALOG.filter(x=>x.id===d.id).length,1);assert.ok(!fighterOptionsForCarrier(carrier).some(x=>x.id===d.id));
  assert.throws(()=>newFighterFlight(d.id,2));const unit={...newFighterFlight(d.id,1),kind:'fighter-flight',id:'assault'};
  assert.equal(resolveFlightAttack(unit,10,11,fighterWeaponOptions(profile)[0]).hits,0);
  assert.equal(resolveFlightAttack(unit,10,10,fighterWeaponOptions(profile)[0]).hits,1);

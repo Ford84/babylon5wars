@@ -10,9 +10,10 @@ export const A='vorlon-assault-fighter-v2-2e-sf2',C='vorlon-light-carrier-v2-2e-
 export function fixture(){
  const players=[{user_id:'p1'},{user_id:'p2'}];
  const rows=[['carrier0','p1','vorlon-heavy-carrier-v2-2e-sf',5,10,1],['scout','p1',S,4,9,1],['carrier1','p2',C,8,10,4]].map(([id,owner_id,libraryId,q,r,facing])=>{
-  const h=hullProfile(libraryId),purchase=libraryId===C||id==='carrier0'?fighterPurchase(h,{[A]:1},{},{stagedAssault:true}):{flights:[]};
-  // Existing internal prebuilt-complement seam, not a public purchase.
-  return {id,owner_id,label:h.name+' '+id,q,r,facing,speed:0,private_state:{trial:{libraryId,shipDataRevision:h.dataRevision,firstOneEra:'primordial',fighterComplement:purchase.flights}}};
+  const h=hullProfile(libraryId),fighterFlights=libraryId===C||id==='carrier0'?{[A]:1}:{};
+  // Re-run the accepted guided scenario through normal public purchase and battle initialisation.
+  fighterPurchase(h,fighterFlights);
+  return {id,owner_id,label:h.name+' '+id,q,r,facing,speed:0,private_state:{trial:{libraryId,shipDataRevision:h.dataRevision,firstOneEra:'primordial',fighterFlights}}};
  });
  return createBattle(rows,players,'standard',{operations:true,combatFlow:'guided'});
 }

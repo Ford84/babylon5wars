@@ -23,8 +23,8 @@ test('staged individual purchase mixes six ordinary fighters and three Assault F
  assert.equal(p.flights.length,4);assert.ok(p.flights.filter(f=>f.flightType===A).every(f=>f.fighters.length===1));
  assert.throws(()=>fighterPurchase(h,{[A]:7},{},{stagedAssault:true}));
  assert.throws(()=>fighterPurchase(h,{[H]:1,[A]:4},{},{stagedAssault:true}));
- assert.throws(()=>fighterPurchase(h,{[A]:1}));
- assert.ok(!fighterOptionsForCarrier(h).some(f=>f.id===A));
+ assert.equal(fighterPurchase(h,{[A]:1}).points,295);
+ assert.ok(fighterOptionsForCarrier(h).some(f=>f.id===A));
  assert.throws(()=>fighterPurchase(hullProfile('centauri-primus-v3-2e-sf'),{[A]:1},{},{stagedAssault:true}));
 });
 test('launch and recover individual craft, retain damage and weighted occupancy',()=>{
