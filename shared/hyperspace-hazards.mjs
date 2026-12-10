@@ -1,0 +1,68 @@
+// Kitchen Sink §§12.5.9–11, Tables 14–15 (printed pp261–263);
+// Compendium PDF p233 (printed p232). Pure rules; no faction defaults.
+import {hyperspaceWhirlpoolRoll,hyperspaceWaveformSize,hyperspaceRapidsSeverity} from './hyperspace-currents.mjs';
+import {advanceHex} from './movement-rules.mjs';
+const fail=m=>{throw new RangeError(m)};
+const nat=n=>Number.isSafeInteger(n)&&n>=0;
+const direction=n=>nat(n)&&n<6;
+const point=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
+const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+b.q-a.r-b.r));
+const className=profile=>String(profile?.class??'').toLowerCase().replaceAll(' ','_').replaceAll('-','_');
+export const WAVEFORM_MULTIPLIERS=Object.freeze({none:0,light_fighter:.5,medium_fighter:.75,heavy_fighter:1,shuttle:1,medium:2,heavy_combat:4,capital:6,enormous:10});
+export function waveformClass(profile,kind='ship'){
+ const size=className(profile);
+ if(kind==='shuttle')return 'shuttle';
+ if(kind==='fighter-flight'||kind==='fighter'){
+  if(['light_fighter','medium_fighter','heavy_fighter'].includes(size))return size;
+  fail('Unreviewed waveform fighter size '+size);
+ }
+ if(['medium','heavy_combat','capital','enormous'].includes(size))return size;
+ fail('Unreviewed waveform hull size '+size);
+}
+export function waveformDamage({speed,waveSpeed=0,size,profile}){
+ if(!nat(speed)||!nat(waveSpeed)||!Object.hasOwn(WAVEFORM_MULTIPLIERS,size)||size==='none')fail('Invalid waveform damage input');
+ const effectiveSize=hyperspaceWaveformSize(size,profile),factor=WAVEFORM_MULTIPLIERS[effectiveSize];
+ return {size,effectiveSize,factor,relativeSpeed:speed+waveSpeed,damage:Math.round((speed+waveSpeed)*factor),mode:'standard',armourApplies:true};
+}
+const WHIRLPOOL_MULTIPLIERS=Object.freeze({light_fighter:.5,medium_fighter:.5,heavy_fighter:.5,shuttle:.5,medium:2,heavy_combat:4,capital:6,enormous:10});
+export function whirlpoolSingularity({roll,size,speed,profile,agile=false,eliteHelmsman=false,pilotQuality=0,travellerImmune=false}){
+ if(!nat(speed)||!Object.hasOwn(WHIRLPOOL_MULTIPLIERS,size)||!nat(pilotQuality)||pilotQuality>2||typeof travellerImmune!=='boolean')fail('Invalid whirlpool unit');
+ // A reviewed Traveller-drive adapter must supply the exception explicitly.
+ if(travellerImmune)return {outcome:'unaffected',adjustedRoll:null,sideDamage:0,primaryDamage:0};
+ const fighter=size.endsWith('_fighter'),otherBonuses=(size==='enormous'?2:0)-(agile?1:0)-(eliteHelmsman?1:0)-(fighter?pilotQuality:0);
+ const adjustedRoll=hyperspaceWhirlpoolRoll(roll,profile,{otherBonuses}),damage=Math.floor(speed*WHIRLPOOL_MULTIPLIERS[size]);
+ return {adjustedRoll,outcome:adjustedRoll<=4?'ride-edge':adjustedRoll<=8?'flung':adjustedRoll<=15?'expelled':'destroyed',sideDamage:adjustedRoll>=16?0:damage,primaryDamage:adjustedRoll>=5&&adjustedRoll<=15?damage:0};
+}
+export function whirlpoolThrustCost({base,range,withSpiral}){
+ if(!nat(base)||!nat(range)||typeof withSpiral!=='boolean')fail('Invalid whirlpool thrust cost');
+ if(range>50)return base;
+ const factor=range<=10?(withSpiral?.5:2):range<=30?(withSpiral?2/3:1.5):(withSpiral?.75:1.25);
+ return Math.round(base*factor);
+}
+// Axial hex geometry: choose the neighbour on the requested side of the
+// radial line closest to the angular tangent; tie goes towards the centre.
+export function whirlpoolStep(position,centre,{clockwise=true,inward=false}={}){
+ if(!point(position)||!point(centre)||typeof clockwise!=='boolean')fail('Invalid whirlpool geometry');
+ const radius=distance(position,centre);if(radius===0||radius>50)return {...position};
+ const xy=p=>({x:p.q+p.r/2,y:p.r*Math.sqrt(3)/2}),a=xy({q:position.q-centre.q,r:position.r-centre.r});
+ const candidates=Array.from({length:6},(_,d)=>advanceHex(position,d)).map(p=>{const b=xy({q:p.q-position.q,r:p.r-position.r});return {p,range:distance(p,centre),tangent:(a.x*b.y-a.y*b.x)*(clockwise?1:-1)};}).filter(x=>inward?x.range<radius:x.range<=radius&&x.tangent>1e-9);
+ candidates.sort((a,b)=>inward?b.tangent-a.tangent||a.range-b.range:b.tangent-a.tangent||a.range-b.range);
+ return candidates[0]?.p??{...position};
+}
+export function rapidsThrustCost({base,severity,profile,resistanceLevels=2,withFlow}){
+ if(!nat(base)||!nat(severity)||severity>10||typeof withFlow!=='boolean')fail('Invalid rapids thrust cost');
+ const strength=hyperspaceRapidsSeverity(severity,profile,{resistanceLevels});
+ return {strength,cost:Math.round(base*(1+(withFlow?-1:1)*strength/10))};
+}
+export function rapidsDrift(position,{severity,flowDirection,profile,resistanceLevels=2}){
+ if(!point(position)||!direction(flowDirection)||!nat(severity)||severity>10)fail('Invalid rapids drift');
+ const strength=hyperspaceRapidsSeverity(severity,profile,{resistanceLevels});let to={q:position.q,r:position.r};
+ for(let i=0;i<strength;i++)to=advanceHex(to,flowDirection);
+ return {strength,to};
+}
+// Scenario setup contract only. Callers store this immutable selection at
+// initialisation; it is never a movement-command input.
+export function validateRapidsResistance(input={},ownerIds=[]){
+ if(!input||Array.isArray(input)||typeof input!=='object'||Object.entries(input).some(([id,n])=>!ownerIds.includes(id)||![0,1,2].includes(n)))fail('Invalid pre-scenario rapids resistance declaration');
+ return Object.freeze(Object.fromEntries(ownerIds.map(id=>[id,input[id]??2])));
+}

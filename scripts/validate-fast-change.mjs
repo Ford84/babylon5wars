@@ -96,6 +96,10 @@ if(paths.some(p=>['shared/self-repair.mjs','shared/structure-self-repair.mjs','s
 if(paths.some(p=>['shared/terrain-hazards.mjs','shared/terrain-hazard-events.mjs','shared/dark-matter-battle.mjs','shared/terrain-unit-profile.mjs'].includes(p))){
  for(const name of ['first-one-environment','terrain-hazards','first-one-environment-completion','advanced-defences','gravitic-shields','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
 }
+// FO6: current and source-backed hazard rules.
+if(paths.some(p=>['shared/hyperspace-currents.mjs','shared/hyperspace-hazards.mjs','shared/battle-hyperspace-waveforms.mjs'].includes(p))){
+ for(const name of ['first-one-hyperspace-resistance','hyperspace-currents','hyperspace-interactions','first-one-hyperspace-hazards','hyperspace-waveform-battle','advanced-movement-integration','first-one-environment-completion','vorlon-destroyer-source-combat'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
+}
 // Shared presentation modules use focused domain regressions instead of
 // automatically launching the independent Planet-Cracker browser workflow.
 for(const [files,names] of [
