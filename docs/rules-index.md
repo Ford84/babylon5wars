@@ -348,3 +348,7 @@ Planet-Cracker Stage 4 presentation: the existing scenario start validator is re
 Compendium PDF pp238–239 and p240. Explicit track and printed jump delay; full phasing, drive damage overload, half-phase reserve and modifiers, rescue eligibility and one-turn docking state. Six standalone JavaScript smoke checks passed; Node and integrated tests pending. See docs/shadow-phasing.md. No hull activation.
 
 - Stage 3 adapters: dedicated jump formation, half-phase movement reservation, attack defence/fire restrictions, ordinary physical drive damage fatality, end-turn departure and rematerialisation, owner rescue docking and destruction propagation. Phase-in placement, linked manoeuvres, terrain object mapping and integrated testing outstanding.
+
+
+## Shadow Stage 4 — Light Molecular Slicer Beam
+Compendium PDF pp84–85; Patrol Cruiser 1:2E/WA and Strike Destroyer 4:2E/V4. Staged source card and budget helper, precharged history, ordered segment identity and penalty, per-segment dice. Six core smoke checks passed; adapter work pending. See docs/shadow-slicer.md.
