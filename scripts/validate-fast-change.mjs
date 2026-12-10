@@ -80,6 +80,10 @@ if(route==='gameplay'||route==='ship-import'){
 if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
  for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
 }
+// First One armour crosses damage, boarding, and specialist effect boundaries.
+if(paths.some(p=>p==='shared/advanced-armour.mjs')){
+ for(const name of ['first-one-armour-completion','first-one-fighter-armour','first-one-module-separation','vorlon-armour-stage2d','vorlon-destroyer-source-combat','vorlon-activation-blockers','molecular-disruptor-combat','shock-cannon-integration','shock-cannon-rules','adaptive-armour','ship-missile-technology','ballistic-craft-impact','ballistic-integration','boarding-battle','boarding-eligibility','boarding-rules','grappling-claw-lifecycle','grappling-claw-rules','tractor-beams','battle-tractors','narn-burst-replay','guided-combat'])related.add('tests/'+name+'.test.mjs');
+}
 // Shared presentation modules use focused domain regressions instead of
 // automatically launching the independent Planet-Cracker browser workflow.
 for(const [files,names] of [

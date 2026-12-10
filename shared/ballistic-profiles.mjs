@@ -45,5 +45,5 @@ export function ballisticWeaponOrigin(salvo,sourceProfile){
  const mount=sourceProfile?.weaponMounts?.find(m=>m.id===salvo.mountId);
  const card=sourceProfile?.weapons?.find(w=>w.id===(mount?.weaponId??salvo.weaponId));
  const weapon=card?{...profile,...card}:profile;
- return weaponTechnologyOrigin(weapon,sourceProfile);
+ return weaponTechnologyOrigin({...weapon,technologyOrigin:salvo.technologyOrigin??salvo.weaponOrigin??weapon.technologyOrigin??weapon.weaponOrigin??weapon.technology?.origin},sourceProfile);
 }
